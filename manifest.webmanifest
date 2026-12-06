@@ -1,0 +1,28 @@
+{
+ "name": "Kuwait Diaries",
+ "short_name": "Kuwait Diaries",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#abc1d1",
+ "theme_color": "#abc1d1",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
