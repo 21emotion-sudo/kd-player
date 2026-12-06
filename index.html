@@ -256,7 +256,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.3.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 하나씩(문장마다 N번) → <b>A</b> 전체(고른 문장 또는 그날 전체를 차례로 N번) → 끔<br>⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날 (반복 중에는 문장 이동)<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.3.1<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 하나씩(문장마다 N번) → <b>A</b> 전체(고른 문장 또는 그날 전체를 차례로 N번) → 끔<br>⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날 (반복 중에는 문장 이동)<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -281,7 +281,7 @@ function safeJSON(s) { try { return JSON.parse(s); } catch (e) { return null; } 
 function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
-const API = '__API_NOT_SET__';
+const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
 const API_FN = { listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }) };
 async function gs(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
@@ -1044,7 +1044,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.3.0';
+const VER = '1.3.1';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
