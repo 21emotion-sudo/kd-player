@@ -253,7 +253,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <footer id="ctl">
       <div class="prog"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
       <div class="crow">
-        <button id="bLoop" title="반복: 끔 → 1 → A → 1A → 끔"></button>
+        <button id="bLoop" title="반복: 끔 → 1A → 1 → A → 끔"></button>
         <button class="ic sm" id="bPrev" title="처음으로 / 이전 날"><svg class="i"><use href="#i-prev"/></svg></button>
         <button class="ic" id="bRew" title="이전 말풍선 (누르고 있으면 계속)"><svg class="i"><use href="#i-rew"/></svg></button>
         <button id="bPlay" title="재생"><svg class="i"><use href="#i-play"/></svg></button>
@@ -301,7 +301,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.7<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.8<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -732,19 +732,19 @@ function startLoop(kind, scope, at) {
   loop = { kind, scope, list, k: list.indexOf(at), rep: 0, pass: 0, N: S.n, mode: kind === 'A' ? 'group' : 'each' };
   seekTo(loop.list[loop.k], true); status();
 }
-/* repeat button: off -> 1 (each line N times) -> A (all lines in turn, N rounds) -> off */
+/* repeat button: off -> 1A (every line N times, one after another) -> 1 (this line N times) -> A (all lines in turn, N rounds) -> off */
 function cycleLoop() {
   if (!cur) return;
   if (!loop) {
     let scope, at = Math.max(0, curIdx(au.currentTime));
     if (sel.size) { scope = [...sel]; clearSel(); at = scope.includes(at) ? at : Math.min(...scope); }
     else scope = cur.bubbles.map((b, j) => j);
-    startLoop('1', scope, at); return;
+    startLoop('1A', scope, at); return;
   }
-  const at = loop.list[loop.k], next = { '1': 'A', 'A': '1A' }[loop.kind];
+  const at = loop.list[loop.k], next = { '1A': '1', '1': 'A' }[loop.kind];
   if (!next) { stopLoop(); return; }
   const was = !au.paused || !!gw;
-  loop = Object.assign(loop, { kind: next, list: loop.scope, k: loop.scope.indexOf(at), rep: 0, pass: 0, mode: next === 'A' ? 'group' : 'each' });
+  loop = Object.assign(loop, { kind: next, list: next === '1' ? [at] : loop.scope, k: next === '1' ? 0 : loop.scope.indexOf(at), rep: 0, pass: 0, mode: next === 'A' ? 'group' : 'each' });
   if (!was) play();
   status();
 }
@@ -1235,7 +1235,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.6.7';
+const VER = '1.6.8';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
