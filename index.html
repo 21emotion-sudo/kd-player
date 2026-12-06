@@ -79,6 +79,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sv .sV{color:#1b5fd1;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-skip-ink:none}
 .say.r .bub .sS{color:#c02a00}
 .say.r .bub .sV{color:#1046a8}
+.sec+.sec{margin-top:26px;padding-top:18px;border-top:2px dashed rgba(255,255,255,.55)}
+.sec+.sec::before{content:attr(data-t);display:block;width:max-content;margin:-31px auto 14px;padding:3px 14px;border-radius:12px;background:rgba(0,0,0,.28);color:#fff;font-size:14px;font-weight:700}
 .b .voc{display:none;font-size:calc(var(--fk)*.95);color:rgba(20,30,40,.7);line-height:1.5;margin-top:4px}
 .nogl .b .voc{display:block}
 .voc b{font-weight:600;color:#1f2b36}
@@ -276,7 +278,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.5.2<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -353,6 +355,7 @@ let cur = null;            // {f, bubbles, url}
 let active = -1;
 let loop = null;           // line repeat state
 let queue = null;          // day repeat state
+let multi = null;          // several days shown as one continuous scroll {ids, sec: {id: bubbles}}
 let sel = new Set(); let selMode = false;
 let pick = [];             // picked file ids in playlist
 let syncing = false;
@@ -573,7 +576,7 @@ function renderLyrics() {
   if (!cur) return;
   if (!cur.bubbles.length) { li.innerHTML = '<div class="empty">이 파일에는 가사가 없습니다.</div>'; return; }
   const me = S.me;
-  li.innerHTML = cur.bubbles.map((b, i) => {
+  const one = bs => bs.map((b, i) => {
     const ko = b.ko ? `<div class="ko">${esc(b.ko)}</div>` : '';
     const cnt = '<div class="cnt"></div>';
     const en = bubbleHTML(b);
@@ -588,6 +591,13 @@ function renderLyrics() {
     if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '); return `<div class="b expr" data-i="${i}"><div class="en">${esc(e)}</div><div class="ko">${esc(k || '')}</div>${cnt}</div>`; }
     return `<div class="b ${b.kind === 'exhead' ? 'exhead' : 'narr'}${b.kind === 'diary' ? ' diary' : ''}" data-i="${i}"><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
   }).join('');
+  const st = $('#lyr').scrollTop;
+  if (multi && multi.ids.includes(cur.f.id)) {
+    const T = id => esc(label(fileById(id)).t1);
+    li.innerHTML = multi.ids.map(id => id === cur.f.id ? `<div class="sec cur" data-t="${T(id)}">${one(cur.bubbles)}</div>`
+      : `<div class="sec" data-t="${T(id)}" data-f="${id}">${one(multi.sec[id] || []).replace(/ data-i="/g, ' data-o="')}</div>`).join('');
+    $('#lyr').scrollTop = st;
+  } else li.innerHTML = one(cur.bubbles);
   active = -1; markSel(); applyStyle(); tick(true);
 }
 function fillSpeakers() {
@@ -619,6 +629,7 @@ const WAV_MAX = 7.5e6; // bytes of source audio (~15 min) – larger files play 
 async function openTrack(f, opt) {
   opt = opt || {};
   if (!opt.keepQueue) queue = null;
+  if (!opt.keepQueue && !opt.keepMulti) multi = null;
   stopLoop(); cancelGap(); clearSel();
   closeAll();
   $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…';
@@ -733,21 +744,41 @@ function segEnd() {
   if (g > 0) startGap(g, go); else go();
 }
 /* day repeat (queue of files) */
-function startQueue(ids) {
+async function startQueue(ids) {
   if (!ids.length) return;
   queue = { ids: ids.slice(), k: 0, rep: 0, pass: 0, N: S.tn, mode: S.tmode };
+  multi = null;
+  if (ids.length > 1) {
+    closeAll();
+    const sec = {};
+    for (const id of ids) {
+      const f = fileById(id); if (!f) continue;
+      try {
+        if (!HAVE[id]) { toast('내려받는 중… ' + label(f).t1); await download(f); }
+        const meta = await DB.get('kv', 'lyr:' + id) || { lyr: [] };
+        sec[id] = buildBubbles(meta.lyr || [], f).bubbles;
+      } catch (e) { console.warn('sec', id, e); }
+    }
+    multi = { ids: ids.filter(id => sec[id]), sec };
+  }
   openTrack(fileById(ids[0]), { play: true, keepQueue: true });
+}
+/* the day has ended: back to its very beginning (paused) */
+function toStart(f) {
+  if (f && cur && f.id !== cur.f.id) { openTrack(f, { keepMulti: true }).then(() => $('#lyr').scrollTo({ top: 0, behavior: 'smooth' })); return; }
+  cancelGap(); gapLine = -1; au.currentTime = 0; tick(true, true);
+  $('#lyr').scrollTo({ top: 0, behavior: 'smooth' }); status();
 }
 function onEnded() {
   if (loop) { segEnd(); return; }
-  if (!queue) { status(); return; }
+  if (!queue) { toStart(multi ? fileById(multi.ids[0]) : null); return; }
   const Q = queue; const inf = !Q.N;
   if (Q.mode === 'each' || Q.ids.length === 1) {
     Q.rep++;
-    if (!inf && Q.rep >= Q.N) { Q.rep = 0; Q.k++; if (Q.k >= Q.ids.length) { queue = null; toast('날짜 반복 끝'); status(); return; } }
+    if (!inf && Q.rep >= Q.N) { Q.rep = 0; Q.k++; if (Q.k >= Q.ids.length) { queue = null; toast('날짜 반복 끝'); toStart(fileById(Q.ids[0])); return; } }
   } else {
     Q.k++;
-    if (Q.k >= Q.ids.length) { Q.k = 0; Q.pass++; if (!inf && Q.pass >= Q.N) { queue = null; toast('날짜 반복 끝'); status(); return; } }
+    if (Q.k >= Q.ids.length) { Q.k = 0; Q.pass++; if (!inf && Q.pass >= Q.N) { queue = null; toast('날짜 반복 끝'); toStart(fileById(Q.ids[0])); return; } }
   }
   const f = fileById(Q.ids[Q.k]);
   if (cur && f && f.id === cur.f.id) { au.currentTime = 0; play(); status(); }
@@ -854,6 +885,10 @@ function dayStep(d) {
   const on = !au.paused || !!gw;
   if (loop) stopLoop();
   if (d < 0 && au.currentTime > 3) { cancelGap(); gapLine = -1; au.currentTime = 0; tick(true, true); if (on) play(); return; }
+  if (multi) {   // continuous view: move between the selected days, keep the view
+    const k = multi.ids.indexOf(cur.f.id), id = multi.ids[k + d];
+    if (k >= 0 && id) { if (queue) { queue.k = queue.ids.indexOf(id); queue.rep = 0; } openTrack(fileById(id), { play: on, keepQueue: !!queue, keepMulti: true }); return; }
+  }
   const fs = folderFiles(cur.f); const k = fs.findIndex(x => x.id === cur.f.id); const nf = fs[k + d];
   if (!nf) { if (d < 0) { cancelGap(); au.currentTime = 0; tick(true, true); if (on) play(); } toast(d < 0 ? '첫 번째 날입니다' : '마지막 날입니다'); return; }
   openTrack(nf, { play: on });
@@ -894,7 +929,7 @@ function clearSel() { sel.clear(); selMode = false; markSel(); }
 (() => {
   const li = $('#lyrIn'); let timer = null, sx = 0, sy = 0, longDone = false;
   li.addEventListener('pointerdown', e => {
-    const el = e.target.closest('.b'); if (!el) return;
+    const el = e.target.closest('.b'); if (!el || el.dataset.i == null) return;
     sx = e.clientX; sy = e.clientY; longDone = false;
     timer = setTimeout(() => { longDone = true; selMode = true; const i = +el.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); if (!sel.size) selMode = false; markSel(); if (navigator.vibrate) navigator.vibrate(15); }, 450);
   });
@@ -906,6 +941,11 @@ function clearSel() { sel.clear(); selMode = false; markSel(); }
   li.addEventListener('click', e => {
     const el = e.target.closest('.b'); if (!el) return;
     if (longDone) { longDone = false; return; }
+    if (el.dataset.o != null) {   // a bubble of another selected day: jump there
+      const id = el.closest('.sec').dataset.f, b = multi && multi.sec[id] && multi.sec[id][+el.dataset.o]; if (!b) return;
+      if (queue) { queue.k = Math.max(0, queue.ids.indexOf(id)); queue.rep = 0; }
+      openTrack(fileById(id), { play: true, at: b.start + 0.01, keepQueue: !!queue, keepMulti: true }); return;
+    }
     const i = +el.dataset.i;
     if (selMode) { sel.has(i) ? sel.delete(i) : sel.add(i); if (!sel.size) selMode = false; markSel(); return; }
     if (loop) stopLoop();
@@ -1107,7 +1147,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.5.2';
+const VER = '1.6.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
