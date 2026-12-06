@@ -32,20 +32,22 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
 .tabs button{flex:1;padding:8px 2px;border-radius:9px;font-size:14px;background:#eef1f4;color:#445}
 .tabs button.on{background:var(--accent);color:#fff;font-weight:600}
-#plist{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
-.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #f0f2f4}
+#sbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:48px;border-bottom:1px solid #f0f2f4}
 .row.cur{background:#fff8d6}
 .row .ck{width:26px;height:26px;border-radius:7px;border:2px solid #c5cdd4;flex:none;display:grid;place-items:center;font-size:15px;color:#fff}
 .row .ck.on{background:var(--accent);border-color:var(--accent)}
-.row .tx{flex:1;min-width:0}
-.row .t1{font-weight:700;font-size:16px}
-.row .t2{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tx{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.row .t1{font-weight:700;font-size:16px;flex:none}
+.row .t2{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .st{font-size:12px;color:var(--mute);flex:none;min-width:40px;text-align:right;display:inline-flex;align-items:center;gap:3px;justify-content:flex-end}
 .row .st.ok{color:#2e8b57}
 .pfoot{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));display:flex;flex-direction:column;gap:8px;background:#fafbfc}
 .pfoot .l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .pfoot .sync{font-size:12px;color:var(--mute)}
-#porder{display:none;flex-direction:column;gap:4px;max-height:34vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#porder{display:none;flex-direction:column;gap:4px;padding:10px 12px 14px;background:#fafbfc;border-top:1px solid var(--line)}
+#tmHint{font-size:12px;color:#556;line-height:1.45}
+#tmHint b{color:var(--accent)}
 #porder.show{display:flex}
 #porder .cap{font-size:12px;color:var(--mute)}
 .po{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 0 0 10px;min-height:44px;font-size:14px;-webkit-user-select:none;user-select:none}
@@ -184,7 +186,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #toast{position:fixed;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;display:none;max-width:90%;text-align:center}
 #nosleep{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
 @media (max-width:899px){
-  #side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:86%;border-radius:18px 18px 0 0;border:0;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s;z-index:50}
+  #side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:92%;border-radius:18px 18px 0 0;border:0;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s;z-index:50}
   #side.open{transform:none}
   #side .hd{padding-top:12px}
 }
@@ -218,14 +220,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <aside id="side">
     <div class="hd"><b>재생목록</b><span id="store" class="sync"></span><button id="bSort" title="정렬 순서"></button><button class="x btn g" id="bListClose">닫기</button></div>
     <div class="tabs" id="tabs"></div>
-    <div id="plist"></div>
+    <div id="sbody"><div id="plist"></div><div id="porder"></div></div>
     <div class="pfoot">
-      <div id="porder"></div>
       <div class="l">
         <span id="pickN">날짜 선택 0</span>
         <span class="stp"><button id="tnM">−</button><span id="tnV">×1</span><button id="tnP">+</button></span>
         <span class="seg" id="tmode"><button data-v="each">하나씩</button><button data-v="group">묶음</button></span>
       </div>
+      <div id="tmHint"></div>
       <div class="l">
         <button class="btn" id="bQueue" disabled>▶ 선택 날짜 재생</button>
         <button class="btn g" id="bPickClr">선택 해제</button>
@@ -294,7 +296,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.5<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.6<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -426,6 +428,7 @@ function applyStyle() {
   $('#bSort').textContent = S.desc ? '최신순 ↓' : '날짜순 ↑';
   $('#tnV').textContent = S.tn ? '×' + S.tn : '∞';
   document.querySelectorAll('#tmode button').forEach(b => b.classList.toggle('on', b.dataset.v === S.tmode));
+  tmHint();
 }
 
 /* =========================================================
@@ -1094,10 +1097,21 @@ $('#plist').addEventListener('click', e => {
   if (S.tn !== 1) startQueue([id]); else openTrack(f, { play: true });
 });
 $('#bQueue').onclick = () => startQueue(pick);
+/* what 하나씩 / 묶음 will do with the picked days */
+function tmHint() {
+  const el = $('#tmHint'); if (!el) return;
+  const N = S.tn ? S.tn + '번' : '계속';
+  let ds = (LIB ? pick.map(id => fileById(id)).filter(Boolean).map(f => label(f).t1) : []);
+  if (!ds.length) ds = ['Day 8', 'Day 9'];
+  const sh = ds.length > 3 ? ds.slice(0, 3).concat('…') : ds;
+  el.innerHTML = S.tmode === 'each'
+    ? `<b>하나씩</b>: 한 날짜를 ${N} 듣고 다음 날짜로 · ${sh.map(d => d === '…' ? d : d + (S.tn ? ' ×' + S.tn : '')).join(' → ')}`
+    : `<b>묶음</b>: 선택한 날짜를 순서대로 한 바퀴, 그걸 ${N} · (${sh.join(' → ')}) ${S.tn ? '×' + S.tn : '∞'}`;
+}
 /* picked days: play order, changed by drag and drop (≡ handle) */
 function renderOrder() {
   const po = $('#porder');
-  po.classList.toggle('show', pick.length > 0);
+  po.classList.toggle('show', pick.length > 0); tmHint();
   po.innerHTML = (pick.length > 1 ? '<div class="cap">재생 순서 · ≡ 를 끌어서 바꾸세요</div>' : '<div class="cap">재생 순서</div>') +
     pick.map((id, k) => { const f = fileById(id); const L = f ? label(f) : { t1: id }; return `<div class="po" data-id="${id}"><span class="n">${k + 1}</span><div class="tx"><b>${esc(L.t1)}</b><span>${esc(L.t2 || '')}</span></div><button class="rm" title="빼기">✕</button><span class="h">${ICON('grip')}</span></div>`; }).join('');
 }
@@ -1107,21 +1121,20 @@ $('#porder').addEventListener('click', e => {
 });
 $('#porder').addEventListener('pointerdown', e => {
   const h = e.target.closest('.h'); if (!h) return;
-  const it = h.closest('.po'), box = $('#porder'); e.preventDefault();
-  it.classList.add('drag'); let y0 = e.clientY, scr = 0;
+  const it = h.closest('.po'), box = $('#porder'), sc = $('#sbody'); e.preventDefault();
+  it.classList.add('drag'); const off = e.clientY - it.getBoundingClientRect().top; let ty = 0, scr = 0;
   const move = ev => {
     const y = ev.clientY;
     const rest = [...box.querySelectorAll('.po')].filter(x => x !== it);
     let before = null;
     for (const x of rest) { const r = x.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = x; break; } }
-    const top0 = it.getBoundingClientRect().top;
     if (before) { if (it.nextElementSibling !== before) box.insertBefore(it, before); }
     else if (box.lastElementChild !== it) box.appendChild(it);
-    y0 += it.getBoundingClientRect().top - top0;             // keep the item under the finger after it moved in the list
-    it.style.transform = `translateY(${y - y0}px)`;
-    const br = box.getBoundingClientRect();                  // scroll the order list near its edges
-    scr = y < br.top + 24 ? -6 : y > br.bottom - 24 ? 6 : 0;
-    if (scr) box.scrollTop += scr;
+    const nat = it.getBoundingClientRect().top - ty;         // keep the item under the finger, wherever it now sits in the list
+    ty = y - off - nat; it.style.transform = `translateY(${ty}px)`;
+    const br = sc.getBoundingClientRect();                   // scroll the list near its edges
+    scr = y < br.top + 30 ? -8 : y > br.bottom - 30 ? 8 : 0;
+    if (scr) sc.scrollTop += scr;
     [...box.querySelectorAll('.po .n')].forEach((n, k) => n.textContent = k + 1);
   };
   const up = () => {
@@ -1208,7 +1221,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.6.5';
+const VER = '1.6.6';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
