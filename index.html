@@ -75,6 +75,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .noko .b .ko{display:none}
 .gl{font-size:.62em;color:rgba(0,0,0,.45);font-weight:400}
 .nogl .gl{display:none}
+.sv .sS{color:#1b5fd1}
+.sv .sV{color:#d4380d}
+.say.r .bub .sS{color:#1046a8}
+.say.r .bub .sV{color:#c02a00}
+.b .voc{display:none;font-size:calc(var(--fk)*.95);color:rgba(20,30,40,.7);line-height:1.5;margin-top:4px}
+.nogl .b .voc{display:block}
+.voc b{font-weight:600;color:#1f2b36}
+.voc i{font-style:normal;color:rgba(0,0,0,.25);padding:0 4px}
+.say.r .voc{text-align:right}
+.lgS{color:#1b5fd1;font-weight:700}.lgV{color:#d4380d;font-weight:700}
 .say{display:flex;gap:8px;align-items:flex-start}
 .say .av{width:var(--av);height:var(--av);border-radius:38%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:calc(var(--av)*.42);background-size:cover;background-position:center 30%;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .say .av.ph{font-size:0}
@@ -245,7 +255,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
     <div class="set">
       <label class="sw">한글 번역 보이기 <input type="checkbox" id="ko"></label>
+      <label class="sw">주어·동사 색 표시 (<span class="lgS">주어</span> · <span class="lgV">동사</span>) <input type="checkbox" id="sv"></label>
       <label class="sw">단어 뜻 (괄호 안 한글) 보이기 <input type="checkbox" id="gl"></label>
+      <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 단어·숙어와 뜻을 한글 번역 아래에 모아서 보여 줍니다.</div>
       <label class="sw">인물 사진 보이기 <input type="checkbox" id="ph"></label>
       <label class="sw">지금 문장 말고는 흐리게 <input type="checkbox" id="dimO"></label>
       <label class="sw">재생 중 화면 켜 두기 <input type="checkbox" id="wake"></label>
@@ -264,7 +276,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.4.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.5.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -278,7 +290,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    ========================================================= */
 const $ = s => document.querySelector(s);
 const au = $('#au');
-const DEF = { desc: false, fe: 26, fk: 15, ko: true, gl: true, ph: true, dim: true, wake: true, me: 'Joe', gx: 1, mode: 'each',
+const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, gl: true, ph: true, dim: true, wake: true, me: 'Joe', gx: 1, mode: 'each',
   n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
@@ -386,7 +398,7 @@ function applyStyle() {
   document.documentElement.style.setProperty('--fk', S.fk + 'px');
   document.documentElement.style.setProperty('--av', Math.round(Math.min(64, Math.max(40, S.fe * 1.7))) + 'px');
   const li = $('#lyrIn');
-  li.classList.toggle('noko', !S.ko); li.classList.toggle('nogl', !S.gl);
+  li.classList.toggle('noko', !S.ko); li.classList.toggle('nogl', !S.gl); li.classList.toggle('sv', S.sv);
   li.classList.toggle('dim', S.dim && !!cur && active >= 0);
   au.playbackRate = S.rate; try { au.preservesPitch = true; au.webkitPreservesPitch = true; } catch (e) { }
   $('#nV').textContent = S.n ? '×' + S.n : '∞';
@@ -506,14 +518,14 @@ function attachKo(bs) {
     if (b.kind === 'exhead') { b.ko = '오늘의 표현'; return; }
     if (b.kind === 'expr') return;
     const L = K.lines || []; const want = b.kind === 'say' ? b.spk : '';
-    const kos = [];
+    const kos = []; b.m = []; b.g = [];
     b.parts.forEach(part => {
       const np = norm(part); let p = ptr[b.day] || 0; let hit = -1;
       for (let pass = 0; pass < 2 && hit < 0; pass++) {
         const from = pass ? 0 : p, to = pass ? L.length : Math.min(L.length, p + 10);
         for (let i = from; i < to; i++) { const k = norm(L[i].k); if (k && np.startsWith(k) && sameSpk(L[i].s, want)) { hit = i; break; } }
       }
-      if (hit >= 0) { ptr[b.day] = hit + 1; if (!kos.includes(L[hit].ko)) kos.push(L[hit].ko); }
+      if (hit >= 0) { ptr[b.day] = hit + 1; if (!kos.includes(L[hit].ko)) { kos.push(L[hit].ko); b.m.push(...(L[hit].m || [])); b.g.push(...(L[hit].g || [])); } }
     });
     b.ko = kos.join(' ');
   });
@@ -533,7 +545,28 @@ function faceCSS() {
 }
 function spkColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; }
 function enHTML(s) {
-  return esc(s).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? ` <span class="gl">(${g})</span>` : m);
+  return esc(s).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? `<span class="gl"> (${g})</span>` : m);
+}
+/* English of a bubble with subject / verb spans (b.m = [['S'|'V', text], ...] in order, from the ko file) */
+function bubbleHTML(b) {
+  const full = b.parts.join(' ');
+  if (!b.m || !b.m.length) return enHTML(full);
+  let out = '', pos = 0;
+  for (const [r, tx] of b.m) {
+    const k = full.indexOf(tx, pos); if (k < 0) continue;
+    out += enHTML(full.slice(pos, k)) + `<span class="s${r}">${esc(tx)}</span>`; pos = k + tx.length;
+  }
+  return out + enHTML(full.slice(pos));
+}
+/* words / idioms with their meaning, shown under the translation when the inline glosses are hidden */
+function vocHTML(b) {
+  let g = b.g && b.g.length ? b.g : [];
+  if (!g.length) {   // no list in the ko file: take up to 3 words before each gloss
+    const re = /([A-Za-z][A-Za-z'’-]*(?:\s+[A-Za-z][A-Za-z'’-]*){0,2})\s*\(([^)]*)\)/g; let m;
+    const full = b.parts.join(' ');
+    while ((m = re.exec(full))) if (HANGUL.test(m[2])) g.push([m[1], m[2]]);
+  }
+  return g.length ? `<div class="voc">${g.map(([w, k]) => `<b>${esc(w)}</b> ${esc(k)}`).join('<i>·</i>')}</div>` : '';
 }
 function renderLyrics() {
   const li = $('#lyrIn');
@@ -543,16 +576,17 @@ function renderLyrics() {
   li.innerHTML = cur.bubbles.map((b, i) => {
     const ko = b.ko ? `<div class="ko">${esc(b.ko)}</div>` : '';
     const cnt = '<div class="cnt"></div>';
-    const en = b.parts.map(enHTML).join(' ');
+    const en = bubbleHTML(b);
+    const voc = b.kind === 'expr' || b.kind === 'exhead' ? '' : vocHTML(b);
     if (b.kind === 'say') {
       const mine = sameSpk(b.spk, me) && me;
-      if (mine) return `<div class="b say r" data-i="${i}"><div class="col"><div class="bub">${en}</div>${ko}</div>${cnt}</div>`;
+      if (mine) return `<div class="b say r" data-i="${i}"><div class="col"><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
       const fc = S.ph && faceKey(b.spk);
-      return `<div class="b say l" data-i="${i}"><div class="av${fc ? ' ph f-' + fc : ''}" style="background-color:${spkColor(b.spk)}">${esc(b.spk.replace(/^Eng\. /, '')[0])}</div><div class="col"><div class="nm">${esc(b.spk)}</div><div class="bub">${en}</div>${ko}</div>${cnt}</div>`;
+      return `<div class="b say l" data-i="${i}"><div class="av${fc ? ' ph f-' + fc : ''}" style="background-color:${spkColor(b.spk)}">${esc(b.spk.replace(/^Eng\. /, '')[0])}</div><div class="col"><div class="nm">${esc(b.spk)}</div><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
     }
-    if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.day}${koDate(b.day) ? ' · ' + esc(koDate(b.day)) : ''}</div><div class="en">${en}</div>${ko}${cnt}</div>`;
+    if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.day}${koDate(b.day) ? ' · ' + esc(koDate(b.day)) : ''}</div><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
     if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '); return `<div class="b expr" data-i="${i}"><div class="en">${esc(e)}</div><div class="ko">${esc(k || '')}</div>${cnt}</div>`; }
-    return `<div class="b ${b.kind === 'exhead' ? 'exhead' : 'narr'}${b.kind === 'diary' ? ' diary' : ''}" data-i="${i}"><div class="en">${en}</div>${ko}${cnt}</div>`;
+    return `<div class="b ${b.kind === 'exhead' ? 'exhead' : 'narr'}${b.kind === 'diary' ? ' diary' : ''}" data-i="${i}"><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
   }).join('');
   active = -1; markSel(); applyStyle(); tick(true);
 }
@@ -1019,7 +1053,7 @@ $('#bFocusOut').onclick = () => setFocus(false);
 function loadSetUI() {
   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
-  $('#ko').checked = S.ko; $('#gl').checked = S.gl; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#wake').checked = S.wake;
+  $('#ko').checked = S.ko; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#wake').checked = S.wake;
   $('#gx').value = S.gx; $('#gxV').textContent = '×' + S.gx; $('#rate').value = S.rate; $('#rateV').textContent = S.rate.toFixed(1) + '×';
   document.querySelectorAll('[data-dl]').forEach(c => c.checked = !!S.dl[c.dataset.dl]);
   usage();
@@ -1028,6 +1062,7 @@ $('#fe').oninput = e => { S.fe = +e.target.value; $('#feV').textContent = S.fe +
 $('#fk').oninput = e => { S.fk = +e.target.value; $('#fkV').textContent = S.fk + 'px'; saveS(); applyStyle(); };
 $('#ko').onchange = e => { S.ko = e.target.checked; saveS(); applyStyle(); };
 $('#gl').onchange = e => { S.gl = e.target.checked; saveS(); applyStyle(); };
+$('#sv').onchange = e => { S.sv = e.target.checked; saveS(); applyStyle(); };
 $('#ph').onchange = e => { S.ph = e.target.checked; saveS(); renderLyrics(); };
 $('#dimO').onchange = e => { S.dim = e.target.checked; saveS(); applyStyle(); };
 $('#wake').onchange = e => { S.wake = e.target.checked; saveS(); wake(!au.paused); };
@@ -1072,7 +1107,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.4.0';
+const VER = '1.5.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
