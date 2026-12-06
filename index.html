@@ -45,6 +45,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pfoot{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));display:flex;flex-direction:column;gap:8px;background:#fafbfc}
 .pfoot .l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .pfoot .sync{font-size:12px;color:var(--mute)}
+#porder{display:none;flex-direction:column;gap:4px;max-height:34vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#porder.show{display:flex}
+#porder .cap{font-size:12px;color:var(--mute)}
+.po{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 0 0 10px;min-height:44px;font-size:14px;-webkit-user-select:none;user-select:none}
+.po .n{flex:none;width:22px;height:22px;border-radius:11px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.po .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po .tx b{font-weight:700;margin-right:6px}
+.po .tx span{color:var(--mute);font-size:12px}
+.po .rm{flex:none;width:34px;height:44px;color:#99a;font-size:18px}
+.po .h{flex:none;width:44px;height:44px;display:grid;place-items:center;color:#778;touch-action:none;cursor:grab}
+.po .h .i{width:22px;height:22px}
+.po.drag{position:relative;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.22);border-color:var(--accent);background:#f3f8ff}
 .btn{padding:9px 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;font-size:15px}
 .btn.g{background:#e8ecf0;color:#334}
 .btn:disabled{opacity:.4}
@@ -185,6 +197,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-grip" viewBox="0 0 24 24"><path d="M4 8h16M4 12h16M4 16h16"/></symbol>
  <symbol id="i-plist" viewBox="0 0 24 24"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M14 14.2v6.6l6-3.3z" fill="currentColor"/></symbol>
  <symbol id="i-max" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
  <symbol id="i-rew" viewBox="0 0 24 24"><path d="M11 6.5L4 12l7 5.5zM20 6.5L13 12l7 5.5z" fill="currentColor"/></symbol>
@@ -207,6 +220,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="tabs" id="tabs"></div>
     <div id="plist"></div>
     <div class="pfoot">
+      <div id="porder"></div>
       <div class="l">
         <span id="pickN">날짜 선택 0</span>
         <span class="stp"><button id="tnM">−</button><span id="tnV">×1</span><button id="tnP">+</button></span>
@@ -280,7 +294,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.3<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.4<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1061,6 +1075,7 @@ function renderList() {
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
   files.forEach(f => renderRowState(f.id));
   $('#pickN').textContent = '날짜 선택 ' + pick.length;
+  renderOrder();
   $('#bQueue').disabled = !pick.length;
 }
 function renderRowState(id) {
@@ -1078,6 +1093,44 @@ $('#plist').addEventListener('click', e => {
   if (S.tn !== 1) startQueue([id]); else openTrack(f, { play: true });
 });
 $('#bQueue').onclick = () => startQueue(pick);
+/* picked days: play order, changed by drag and drop (≡ handle) */
+function renderOrder() {
+  const po = $('#porder');
+  po.classList.toggle('show', pick.length > 0);
+  po.innerHTML = (pick.length > 1 ? '<div class="cap">재생 순서 · ≡ 를 끌어서 바꾸세요</div>' : '<div class="cap">재생 순서</div>') +
+    pick.map((id, k) => { const f = fileById(id); const L = f ? label(f) : { t1: id }; return `<div class="po" data-id="${id}"><span class="n">${k + 1}</span><div class="tx"><b>${esc(L.t1)}</b><span>${esc(L.t2 || '')}</span></div><button class="rm" title="빼기">✕</button><span class="h">${ICON('grip')}</span></div>`; }).join('');
+}
+$('#porder').addEventListener('click', e => {
+  const rm = e.target.closest('.rm'); if (!rm) return;
+  const k = pick.indexOf(rm.closest('.po').dataset.id); if (k >= 0) pick.splice(k, 1); renderList();
+});
+$('#porder').addEventListener('pointerdown', e => {
+  const h = e.target.closest('.h'); if (!h) return;
+  const it = h.closest('.po'), box = $('#porder'); e.preventDefault();
+  it.classList.add('drag'); let y0 = e.clientY, scr = 0;
+  const move = ev => {
+    const y = ev.clientY;
+    const rest = [...box.querySelectorAll('.po')].filter(x => x !== it);
+    let before = null;
+    for (const x of rest) { const r = x.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = x; break; } }
+    const top0 = it.getBoundingClientRect().top;
+    if (before) { if (it.nextElementSibling !== before) box.insertBefore(it, before); }
+    else if (box.lastElementChild !== it) box.appendChild(it);
+    y0 += it.getBoundingClientRect().top - top0;             // keep the item under the finger after it moved in the list
+    it.style.transform = `translateY(${y - y0}px)`;
+    const br = box.getBoundingClientRect();                  // scroll the order list near its edges
+    scr = y < br.top + 24 ? -6 : y > br.bottom - 24 ? 6 : 0;
+    if (scr) box.scrollTop += scr;
+    [...box.querySelectorAll('.po .n')].forEach((n, k) => n.textContent = k + 1);
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    it.classList.remove('drag'); it.style.transform = '';
+    pick = [...box.querySelectorAll('.po')].map(x => x.dataset.id); renderList();
+  };
+  // on window: moving the item in the list drops pointer capture
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+});
 $('#bSort').onclick = () => { S.desc = !S.desc; saveS(); applyStyle(); renderList(); };
 $('#bPickClr').onclick = () => { pick = []; renderList(); };
 $('#tnM').onclick = () => { S.tn = S.tn === 0 ? 20 : Math.max(1, S.tn - 1); saveS(); applyStyle(); if (queue) queue.N = S.tn; status(); };
@@ -1154,7 +1207,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.6.3';
+const VER = '1.6.4';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
