@@ -58,6 +58,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
 #top{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--safe-t)) 8px 6px;background:rgba(171,193,209,.96);border-bottom:1px solid rgba(0,0,0,.06);z-index:5}
 #top .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#22313d}
+#top #bList{width:auto;height:36px;padding:0 10px 0 7px;display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.55);border-radius:18px;font-size:14px;font-weight:700}
+#top #bList .i{width:22px;height:22px}
 .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .i.s{width:16px;height:16px}
 #tt{flex:1;min-width:0;text-align:center;cursor:pointer}
@@ -175,7 +177,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   #side .hd{padding-top:12px}
 }
 @media (min-width:900px){
-  #bList{display:none}
+  #top #bList{display:none}
   #side .x{display:none}
   .crow{max-width:700px}
 }
@@ -183,7 +185,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+ <symbol id="i-plist" viewBox="0 0 24 24"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M14 14.2v6.6l6-3.3z" fill="currentColor"/></symbol>
  <symbol id="i-max" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
  <symbol id="i-rew" viewBox="0 0 24 24"><path d="M11 6.5L4 12l7 5.5zM20 6.5L13 12l7 5.5z" fill="currentColor"/></symbol>
  <symbol id="i-ff" viewBox="0 0 24 24"><path d="M13 6.5L20 12l-7 5.5zM4 6.5L11 12l-7 5.5z" fill="currentColor"/></symbol>
@@ -219,14 +221,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   </aside>
   <main id="main">
     <header id="top">
-      <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-menu"/></svg></button>
+      <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
       <div id="tt"><div id="tTitle">Kuwait Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg></button>
     </header>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
-    <div id="lyr"><div id="lyrIn"><div class="empty">☰ 재생목록에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
+    <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 [목록]에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
     <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn g" id="bSelClr">해제</button></div>
     <footer id="ctl">
       <div class="prog"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
@@ -278,7 +280,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.1<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.2<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1150,7 +1152,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.6.1';
+const VER = '1.6.2';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
