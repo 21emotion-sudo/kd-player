@@ -1,5 +1,5 @@
 /* Kuwait Diaries – service worker: the app opens without internet; a refresh / relaunch picks up new versions. */
-const CACHE = 'kd-1.6.0';
+const CACHE = 'kd-1.6.1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

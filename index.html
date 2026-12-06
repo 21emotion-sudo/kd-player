@@ -278,7 +278,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.1<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -665,8 +665,8 @@ function play() { if (!cur) { openList(); return; } au.playbackRate = S.rate; co
 function pause() { cancelGap(); au.pause(); }
 function setPlayIcon(on) { $('#bPlay').innerHTML = ICON(on ? 'pause' : 'play'); }
 /* pause for repeating aloud */
-function startGap(sec, after) {
-  gw = { end: Date.now() + sec * 1000 };
+function startGap(sec, after, bi) {   // bi = bubble that stays highlighted while repeating aloud
+  gw = { end: Date.now() + sec * 1000, bi };
   au.pause(); setPlayIcon(true);
   gw.timer = setTimeout(() => { gw = null; after(); }, sec * 1000);
   raf(); status();
@@ -730,7 +730,7 @@ function stopLoop(done) {
   status();
 }
 function segEnd() {
-  const L = loop; const b = cur.bubbles[L.list[L.k]];
+  const L = loop; const bi = L.list[L.k], b = cur.bubbles[bi];
   const inf = !L.N;
   if (L.mode === 'each') {
     L.rep++;
@@ -741,7 +741,7 @@ function segEnd() {
   }
   const g = gapFor(b);
   const go = () => { if (loop !== L) return; seekTo(L.list[L.k], true); status(); };
-  if (g > 0) startGap(g, go); else go();
+  if (g > 0) startGap(g, go, bi); else go();
 }
 /* day repeat (queue of files) */
 async function startQueue(ids) {
@@ -800,18 +800,21 @@ function tick(force, jump) {
     if (loop) {
       const b = cur.bubbles[loop.list[loop.k]];
       lend = isFinite(b.end) ? b.end : au.duration;
-      if (t >= lend - 0.03) { segEnd(); return; }
+      if (t >= lend - 0.12) { segEnd(); return; }
       if (t < b.start - 0.6) { au.currentTime = b.start; }
     }
     // pause after every spoken line so it can be repeated aloud (×0 = no pause)
     if (S.gx > 0 && !document.hidden) {
       const li = lineIdx(t), l = cur.lines[li];
-      if (l && li !== gapLine && isFinite(l.end) && l.end < lend - 0.01 && t >= l.end - 0.05 && (!au.duration || l.end < au.duration - 0.1)) {
-        gapLine = li; startGap(S.gx * lineDur(l) / S.rate, () => play()); return;
+      if (l && li !== gapLine && isFinite(l.end) && l.end < lend - 0.01 && t >= l.end - 0.12 && (!au.duration || l.end < au.duration - 0.1)) {
+        // stop just before the next line and stay on this bubble; resume exactly where the next line starts
+        gapLine = li; const at = l.end;
+        startGap(S.gx * lineDur(l) / S.rate, () => { au.currentTime = at; play(); }, l.bi);
+        tick(true); return;
       }
     }
   }
-  const i = loop ? loop.list[loop.k] : curIdx(t);
+  const i = gw && gw.bi != null ? gw.bi : loop ? loop.list[loop.k] : curIdx(t);
   if (i !== active || force) {
     const li = $('#lyrIn');
     const old = li.querySelector('.b.on'); if (old) old.classList.remove('on');
@@ -1147,7 +1150,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.6.0';
+const VER = '1.6.1';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
