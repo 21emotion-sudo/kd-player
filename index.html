@@ -301,7 +301,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.9<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.10<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -673,6 +673,7 @@ async function openTrack(f, opt) {
     const L = label(f);
     $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · ');
     renderLyrics(); fillSpeakers(); renderList();
+    if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
     localStorage.setItem('kdp.last', f.id);
     setMediaMeta();
     await new Promise(r => { if (au.readyState >= 1) r(); else au.addEventListener('loadedmetadata', r, { once: true }); });
@@ -774,20 +775,36 @@ async function startQueue(ids) {
   if (!ids.length) return;
   queue = { ids: ids.slice(), k: 0, rep: 0, pass: 0, N: S.tn, mode: S.tmode };
   multi = null;
-  if (ids.length > 1) {
-    closeAll();
-    const sec = {};
-    for (const id of ids) {
-      const f = fileById(id); if (!f) continue;
-      try {
-        if (!HAVE[id]) { toast('내려받는 중… ' + label(f).t1); await download(f); }
-        const meta = await DB.get('kv', 'lyr:' + id) || { lyr: [] };
-        sec[id] = buildBubbles(meta.lyr || [], f).bubbles;
-      } catch (e) { console.warn('sec', id, e); }
-    }
-    multi = { ids: ids.filter(id => sec[id]), sec };
-  }
+  if (ids.length > 1) { closeAll(); multi = await buildMulti(ids); }
   openTrack(fileById(ids[0]), { play: true, keepQueue: true });
+}
+/* bubbles of several days, for the AllDay continuous view */
+async function buildMulti(ids) {
+  const sec = {};
+  for (const id of ids) {
+    const f = fileById(id); if (!f) continue;
+    try {
+      if (!HAVE[id]) { toast('내려받는 중… ' + label(f).t1); await download(f); }
+      const meta = await DB.get('kv', 'lyr:' + id) || { lyr: [] };
+      sec[id] = buildBubbles(meta.lyr || [], f).bubbles;
+    } catch (e) { console.warn('sec', id, e); }
+  }
+  return { src: ids.join(), ids: ids.filter(id => sec[id]), sec };
+}
+/* AllDay: make sure every picked day is in the view (the days being played, else the days ticked in the playlist).
+   jump = also open the first of them when the day on screen is not one of them */
+let multiBusy = false;
+async function syncMulti(jump) {
+  if (S.tmode !== 'group' || !cur || multiBusy) return;
+  const ids = (queue && queue.ids.length > 1 ? queue.ids : pick).slice();
+  if (ids.length < 2) return;
+  if (!multi || multi.src !== ids.join()) {
+    multiBusy = true;
+    try { multi = await buildMulti(ids); } finally { multiBusy = false; }
+    if (S.tmode !== 'group' || !cur) return;
+  }
+  if (multi.ids.includes(cur.f.id)) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
+  else if (jump && multi.ids.length) openTrack(fileById(multi.ids[0]), { play: !au.paused || !!gw, keepQueue: !!queue, keepMulti: true });
 }
 /* the day has ended: back to its very beginning (paused) */
 function toStart(f) {
@@ -1125,7 +1142,7 @@ function renderOrder() {
 }
 $('#porder').addEventListener('click', e => {
   const rm = e.target.closest('.rm'); if (!rm) return;
-  const k = pick.indexOf(rm.closest('.po').dataset.id); if (k >= 0) pick.splice(k, 1); renderList();
+  const k = pick.indexOf(rm.closest('.po').dataset.id); if (k >= 0) pick.splice(k, 1); renderList(); if (S.tmode === 'group') syncMulti(false);
 });
 $('#porder').addEventListener('pointerdown', e => {
   const h = e.target.closest('.h'); if (!h) return;
@@ -1149,6 +1166,7 @@ $('#porder').addEventListener('pointerdown', e => {
     window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
     it.classList.remove('drag'); it.style.transform = '';
     pick = [...box.querySelectorAll('.po')].map(x => x.dataset.id); renderList();
+    if (S.tmode === 'group') syncMulti(false);
   };
   // on window: moving the item in the list drops pointer capture
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -1160,7 +1178,8 @@ $('#tnP').onclick = () => { S.tn = S.tn === 0 ? 0 : S.tn >= 20 ? 0 : S.tn + 1; s
 $('#dmode').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; S.tmode = b.dataset.v; saveS(); applyStyle();
   if (queue && queue.mode !== S.tmode) { queue.mode = S.tmode; queue.rep = 0; queue.pass = 0; }
-  if (cur && multi) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
+  if (S.tmode === 'group') syncMulti(true);
+  else if (cur && multi) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
   status(); toast(S.tmode === 'each' ? 'EachDay: 이 날짜만 보기 · 날짜마다 반복' : 'AllDay: 선택한 날짜 전체 보기 · 전체를 반복');
 });
 /* EachDay / AllDay only matters when several days are picked or playing */
@@ -1236,7 +1255,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.6.9';
+const VER = '1.6.10';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
