@@ -111,21 +111,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .prog input{flex:1;accent-color:var(--accent);height:28px}
 .crow{display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:620px;margin:0 auto}
-.crow{display:grid;grid-template-columns:1fr auto auto auto 1fr;gap:14px;align-items:center}
-.crow .ic{width:50px;height:50px;border-radius:25px;display:grid;place-items:center;color:#334}
-.crow .ic .i{width:28px;height:28px}
+.crow{display:flex;justify-content:space-between;gap:2px;align-items:center}
+.crow .ic{width:42px;height:50px;border-radius:21px;display:grid;place-items:center;color:#334;flex:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.crow .ic .i{width:26px;height:26px}
+.crow .ic.sm .i{width:22px;height:22px}
+.crow .ic:active{background:rgba(0,0,0,.07)}
 .crow2{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:4px 10px;margin-top:6px;max-width:620px;margin-left:auto;margin-right:auto}
 .crow2 .cell{display:flex;flex-direction:column;align-items:center;gap:2px}
 .crow2 .cap{font-size:11px;color:#5b6670;line-height:1.2}
 .crow2 .stp button{width:32px;height:32px}
 .crow2 .stp span{min-width:40px;font-size:15px}
-#bPlay{width:64px;height:64px;border-radius:32px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+#bPlay{width:60px;height:60px;border-radius:30px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
 #bPlay .i{width:30px;height:30px}
-#bLoop{justify-self:start;height:44px;padding:0 12px;border-radius:12px;background:#e8ecf0;font-weight:700;font-size:15px;color:#334;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+#bLoop{flex:none;height:44px;min-width:48px;padding:0 10px;border-radius:12px;background:#e8ecf0;font-weight:700;font-size:14px;color:#334;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#bLoop .tx{display:none}
+@media (min-width:430px){#bLoop .tx{display:inline}}
 #bFocus2{justify-self:end}
 #bLoop.on{background:var(--sel);color:#fff}
-#bLoop .rw{position:relative;display:inline-grid;place-items:center;margin-right:5px}
-#bLoop .bd{position:absolute;right:-6px;top:-8px;min-width:17px;height:17px;border-radius:9px;background:#fff;color:var(--sel);font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 3px;box-shadow:0 0 0 1.5px var(--sel)}
+#bLoop .rw{position:relative;display:inline-grid;place-items:center}
+#bLoop .bd{position:absolute;right:-9px;top:-9px;min-width:17px;height:17px;border-radius:9px;background:#fff;color:var(--sel);font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 3px;box-shadow:0 0 0 1.5px var(--sel)}
 #bSort{font-size:13px;padding:6px 9px;border-radius:9px;background:#eef1f4;color:#445;white-space:nowrap}
 #upd{display:none;font-size:12px;background:var(--sel);color:#fff;border-radius:12px;padding:4px 9px;white-space:nowrap}
 #upd.show{display:inline-block}
@@ -134,7 +138,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* focus mode */
 #bFocusOut{display:none;position:absolute;top:calc(8px + var(--safe-t));right:8px;width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.75);z-index:9;color:#22313d}
 .focus #top,.focus #ctl .prog,.focus #stat,.focus #side,.focus .crow2{display:none}
-.focus #bFocusOut{display:grid;place-items:center}
+.focus #bFocusOut{display:none}
 .focus #lyr{padding-top:40px}
 /* sheets */
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88%;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s;z-index:50;display:flex;flex-direction:column}
@@ -169,6 +173,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
  <symbol id="i-max" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+ <symbol id="i-rew" viewBox="0 0 24 24"><path d="M11 6.5L4 12l7 5.5zM20 6.5L13 12l7 5.5z" fill="currentColor"/></symbol>
+ <symbol id="i-ff" viewBox="0 0 24 24"><path d="M13 6.5L20 12l-7 5.5zM4 6.5L11 12l-7 5.5z" fill="currentColor"/></symbol>
  <symbol id="i-min" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 19.5L9 12l10-7.5z" fill="currentColor"/><path d="M5 19V5"/></symbol>
@@ -209,14 +215,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     </header>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
     <div id="lyr"><div id="lyrIn"><div class="empty">☰ 재생목록에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
-    <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn g" id="bSelClr">해제</button></div>
+    <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn g" id="bSelClr">해제</button></div>
     <footer id="ctl">
       <div class="prog"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
       <div class="crow">
-        <button id="bLoop" title="반복: 끔 → 1(하나씩) → A(전체) → 끔"></button>
-        <button class="ic" id="bPrev" title="처음으로 / 이전 날"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button id="bLoop" title="반복: 끔 → 1 → A → 1A → 끔"></button>
+        <button class="ic sm" id="bPrev" title="처음으로 / 이전 날"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button class="ic" id="bRew" title="이전 말풍선 (누르고 있으면 계속)"><svg class="i"><use href="#i-rew"/></svg></button>
         <button id="bPlay" title="재생"><svg class="i"><use href="#i-play"/></svg></button>
-        <button class="ic" id="bNext" title="다음 날"><svg class="i"><use href="#i-next"/></svg></button>
+        <button class="ic" id="bFf" title="다음 말풍선 (누르고 있으면 계속)"><svg class="i"><use href="#i-ff"/></svg></button>
+        <button class="ic sm" id="bNext" title="다음 날"><svg class="i"><use href="#i-next"/></svg></button>
         <button class="ic" id="bFocus" title="가사 크게"><svg class="i"><use href="#i-max"/></svg></button>
       </div>
       <div class="crow2">
@@ -256,7 +264,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.3.1<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 하나씩(문장마다 N번) → <b>A</b> 전체(고른 문장 또는 그날 전체를 차례로 N번) → 끔<br>⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날 (반복 중에는 문장 이동)<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.4.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -643,25 +651,31 @@ function gapFor(b) {
   return S.gx * (last ? lineDur(last) : 1) / S.rate;
 }
 /* line repeat */
-function startLoop(list, mode, k, fromSel) {
-  if (!cur || !list.length) return;
-  loop = { list: list.slice().sort((a, b) => a - b), k: k || 0, rep: 0, pass: 0, N: S.n, mode: mode || 'each', sel: !!fromSel };
+/* repeat kinds: '1' = this line N times, then stop · 'A' = all lines in turn, N rounds · '1A' = every line N times, one after another
+   scope = the selected lines, or the whole day */
+function startLoop(kind, scope, at) {
+  if (!cur || !scope.length) return;
+  scope = scope.slice().sort((a, b) => a - b);
+  if (at == null || scope.indexOf(at) < 0) at = scope[0];
+  const list = kind === '1' ? [at] : scope;
+  loop = { kind, scope, list, k: list.indexOf(at), rep: 0, pass: 0, N: S.n, mode: kind === 'A' ? 'group' : 'each' };
   seekTo(loop.list[loop.k], true); status();
 }
 /* repeat button: off -> 1 (each line N times) -> A (all lines in turn, N rounds) -> off */
 function cycleLoop() {
   if (!cur) return;
   if (!loop) {
-    if (sel.size) { const l = [...sel]; clearSel(); startLoop(l, 'each', 0, true); return; }
-    startLoop([Math.max(0, curIdx(au.currentTime))], 'each'); return;
+    let scope, at = Math.max(0, curIdx(au.currentTime));
+    if (sel.size) { scope = [...sel]; clearSel(); at = scope.includes(at) ? at : Math.min(...scope); }
+    else scope = cur.bubbles.map((b, j) => j);
+    startLoop('1', scope, at); return;
   }
-  if (loop.mode === 'each') {
-    const i = loop.list[loop.k];
-    if (loop.sel) { loop.mode = 'group'; loop.rep = 0; loop.pass = 0; }
-    else { const all = cur.bubbles.map((b, j) => j); loop = { list: all, k: Math.max(0, i), rep: 0, pass: 0, N: S.n, mode: 'group', sel: false }; }
-    status(); return;
-  }
-  stopLoop();
+  const at = loop.list[loop.k], next = { '1': 'A', 'A': '1A' }[loop.kind];
+  if (!next) { stopLoop(); return; }
+  const was = !au.paused || !!gw;
+  loop = Object.assign(loop, { kind: next, list: loop.scope, k: loop.scope.indexOf(at), rep: 0, pass: 0, mode: next === 'A' ? 'group' : 'each' });
+  if (!was) play();
+  status();
 }
 function stopLoop(done) {
   if (!loop) return; loop = null;
@@ -750,13 +764,14 @@ function scrollToEl(el) {
   const target = box.scrollTop + (r.top - br.top) - box.clientHeight * 0.32;
   box.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
 }
+const LOOPNAME = { '1': '1 이 문장', 'A': 'A 전체', '1A': '1A 하나씩' };
 function status() {
   let s = '';
   const cntEls = document.querySelectorAll('.cnt.show'); cntEls.forEach(e => e.classList.remove('show'));
   if (loop) {
     const L = loop; const N = L.N || '∞';
     const r = L.mode === 'each' ? `${L.rep + 1}/${N}` : `${L.pass + 1}/${N}바퀴`;
-    s = `<b>${L.mode === 'each' ? '1 하나씩' : 'A 전체'} 반복</b> ${L.list.length > 1 ? (L.k + 1) + '/' + L.list.length + '문장 · ' : ''}${r}`;
+    s = `<b>${LOOPNAME[L.kind]} 반복</b> ${L.list.length > 1 ? (L.k + 1) + '/' + L.list.length + '문장 · ' : ''}${r}`;
     const el = document.querySelector(`.b[data-i="${L.list[L.k]}"] .cnt`); if (el) { el.textContent = r; el.classList.add('show'); }
   }
   if (queue) {
@@ -768,8 +783,8 @@ function status() {
 
   $('#stat').innerHTML = s;
   $('#bLoop').classList.toggle('on', !!loop);
-  const rk = loop ? (loop.mode === 'each' ? '1' : 'A') : '';
-  $('#bLoop').innerHTML = `<span class="rw">${ICON('rep').replace('class="i"', 'class="i s"')}${rk ? `<span class="bd">${rk}</span>` : ''}</span> ${loop ? (rk === '1' ? '하나씩' : '전체') : '반복'}`;
+  const rk = loop ? loop.kind : '';
+  $('#bLoop').innerHTML = `<span class="rw">${ICON('rep').replace('class="i"', 'class="i s"')}${rk ? `<span class="bd">${rk}</span>` : ''}</span><span class="tx">${rk ? LOOPNAME[rk].slice(rk.length + 1) : '반복'}</span>`;
 }
 
 /* ---------- media session (lock screen) ---------- */
@@ -802,8 +817,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !a
 function folderFiles(f) { const fo = LIB && LIB.folders.find(x => x.key === f.folder); return fo ? fo.files.slice().sort(sortFiles).map(x => Object.assign({ folder: fo.key, flabel: fo.label }, x)) : []; }
 function dayStep(d) {
   if (!cur) { openList(); return; }
-  if (loop) { step(d); return; }
   const on = !au.paused || !!gw;
+  if (loop) stopLoop();
   if (d < 0 && au.currentTime > 3) { cancelGap(); gapLine = -1; au.currentTime = 0; tick(true, true); if (on) play(); return; }
   const fs = folderFiles(cur.f); const k = fs.findIndex(x => x.id === cur.f.id); const nf = fs[k + d];
   if (!nf) { if (d < 0) { cancelGap(); au.currentTime = 0; tick(true, true); if (on) play(); } toast(d < 0 ? '첫 번째 날입니다' : '마지막 날입니다'); return; }
@@ -812,13 +827,24 @@ function dayStep(d) {
 /* ---------- step lines ---------- */
 function step(d) {
   if (!cur) return;
-  let i = curIdx(au.currentTime);
-  if (d < 0 && i >= 0 && au.currentTime - cur.bubbles[i].start > 1.2) d = 0; // first press = restart this line
-  i = Math.max(0, Math.min(cur.bubbles.length - 1, i + d));
   const on = !au.paused || !!gw;
-  if (loop && loop.list.length === 1) { loop.list = [i]; loop.k = 0; loop.rep = 0; }
+  if (loop) {   // move inside the repeat: '1' follows to the next line, 'A' / '1A' move within their lines
+    const L = loop;
+    if (L.kind === '1') { const sc = L.scope, j = Math.max(0, Math.min(sc.length - 1, sc.indexOf(L.list[0]) + d)); L.list = [sc[j]]; L.k = 0; }
+    else L.k = Math.max(0, Math.min(L.list.length - 1, L.k + d));
+    L.rep = 0; seekTo(L.list[L.k], on); status(); return;
+  }
+  const i = Math.max(0, Math.min(cur.bubbles.length - 1, Math.max(0, curIdx(au.currentTime)) + d));
   seekTo(i, on);
   status();
+}
+/* rewind / fast-forward buttons: one bubble per tap, keeps going while held */
+function holdBtn(el, d) {
+  let t1 = null, t2 = null;
+  const stop = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); stop(); step(d); t1 = setTimeout(() => { t2 = setInterval(() => step(d), 320); }, 450); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
+  el.addEventListener('contextmenu', e => e.preventDefault());
 }
 
 /* =========================================================
@@ -985,8 +1011,9 @@ function closeAll() { $('#side').classList.remove('open'); $('#sheetSet').classL
 $('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').onclick = closeAll;
 $('#bSet').onclick = openSet; $('#veil').onclick = closeAll;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
-$('#bFocus').onclick = () => document.body.classList.add('focus');
-$('#bFocusOut').onclick = () => document.body.classList.remove('focus');
+function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max'); $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
+$('#bFocus').onclick = () => setFocus(!document.body.classList.contains('focus'));
+$('#bFocusOut').onclick = () => setFocus(false);
 
 /* ---------- settings UI ---------- */
 function loadSetUI() {
@@ -1022,14 +1049,15 @@ $('#bWipe').onclick = async () => {
 $('#bPlay').onclick = () => { if (au.paused && !gw) play(); else pause(); };
 $('#bPrev').onclick = () => dayStep(-1);
 $('#bNext').onclick = () => dayStep(1);
+holdBtn($('#bRew'), -1); holdBtn($('#bFf'), 1);
 $('#bLoop').onclick = cycleLoop;
 const setRate = r => { S.rate = Math.round(Math.min(1.2, Math.max(0.8, r)) * 10) / 10; saveS(); applyStyle(); };
 $('#rM').onclick = () => setRate(S.rate - 0.1);
 $('#rP').onclick = () => setRate(S.rate + 0.1);
 $('#nM').onclick = () => { S.n = S.n === 0 ? 20 : Math.max(1, S.n - 1); saveS(); applyStyle(); if (loop) loop.N = S.n; markSel(); status(); };
 $('#nP').onclick = () => { S.n = S.n === 0 ? 0 : S.n >= 20 ? 0 : S.n + 1; saveS(); applyStyle(); if (loop) loop.N = S.n; markSel(); status(); };
-$('#bSelPlay1').onclick = () => { const l = [...sel]; clearSel(); startLoop(l, 'each', 0, true); };
-$('#bSelPlayA').onclick = () => { const l = [...sel]; clearSel(); startLoop(l, 'group', 0, true); };
+$('#bSelPlay1').onclick = () => { const l = [...sel]; clearSel(); startLoop('1A', l); };
+$('#bSelPlayA').onclick = () => { const l = [...sel]; clearSel(); startLoop('A', l); };
 $('#bSelClr').onclick = clearSel;
 let seeking = false;
 $('#seek').addEventListener('input', e => { seeking = true; if (au.duration) $('#tCur').textContent = fmt(e.target.value / 1000 * au.duration); });
@@ -1039,12 +1067,12 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); $('#bPlay').click(); }
   else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'r' || e.key === 'R') $('#bLoop').click();
-  else if (e.key === 'Escape') { closeAll(); clearSel(); document.body.classList.remove('focus'); }
+  else if (e.key === 'Escape') { closeAll(); clearSel(); setFocus(false); }
 });
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.3.1';
+const VER = '1.4.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
