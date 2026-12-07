@@ -206,8 +206,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #akMic{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;padding-top:14px;padding-bottom:14px}
 @keyframes akp{50%{opacity:.75}}
 .akbtn .btn{flex:1}
-#akKeyBox{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
-#akKeyBox .lb{font-size:14px;font-weight:600;color:#334;margin-bottom:6px}
+#akNoKey{font-size:14px;color:#445;line-height:1.5;margin:4px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#akNoKey .btn{padding:6px 12px;font-size:14px}
 #akKeyBox .lb span{font-weight:400;color:var(--mute)}
 .akkey{display:flex;gap:8px}
 .akkey input{flex:1;min-width:0;font-size:16px;padding:9px 10px;border:1px solid #cfd6dc;border-radius:10px}
@@ -329,11 +329,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <textarea id="akQ" rows="3" placeholder="예) 이 문장을 ○○○ 이렇게 말하면 안 돼?"></textarea>
     <button class="btn" id="akMic"><span id="akMicT">🎤 누르고 있는 동안 말하기 · 떼면 바로 질문</span></button>
     <div class="akbtn"><button class="btn" id="akGo">AI에게 묻기</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
-    <div id="akKeyBox">
-      <div class="lb">Gemini API 키 <span id="akKeySt"></span></div>
-      <div class="akkey"><input type="password" id="akKey" placeholder="AIza… 로 시작하는 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn g" id="akKeySave">저장</button></div>
-      <div class="aknote">키는 이 휴대폰 안에만 저장되고, 질문할 때 Google Gemini로만 보냅니다. 키 만들기: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> → Create API key → 복사</div>
-    </div>
+    <div id="akNoKey">앱 안에서 바로 답을 받으려면 Gemini 키가 필요해요. <button class="btn g" id="akToSet">설정에서 키 넣기</button></div>
     <div id="akWait"></div><div id="akAns"></div>
   </div>
 </div>
@@ -361,10 +357,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <label class="sw">매일 (continuous) <input type="checkbox" data-dl="continuous"></label>
       <div style="font-size:12px;color:var(--mute)">끈 폴더도 목록에는 보이고, 누르면 그때 내려받습니다. 드라이브에서 지운 파일은 기기에서도 지워집니다.</div>
     </div>
+    <div class="set" id="akKeyBox">
+      <div class="lb">AI 질문 · Gemini API 키 <span id="akKeySt"></span></div>
+      <div class="akkey"><input type="password" id="akKey" placeholder="AIza… 로 시작하는 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn g" id="akKeySave">저장</button></div>
+      <div class="aknote">키는 이 휴대폰 안에만 저장되고, 질문할 때 Google Gemini로만 보냅니다. 키 만들기: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> → Create API key → 복사</div>
+    </div>
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.4<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.5<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1395,14 +1396,16 @@ function akKeyUI() {
   const k = localStorage.getItem('kdp.gk') || '';
   $('#akGo').style.display = k ? '' : 'none';
   $('#akClaude').classList.toggle('g', !!k);
-  $('#akKeySt').textContent = k ? '· 저장됨 (…' + k.slice(-4) + ')' : '· 넣으면 앱 안에서 바로 답을 받아요';
+  $('#akNoKey').style.display = k ? 'none' : '';
+  $('#akKeySt').textContent = k ? '· 저장됨 (…' + k.slice(-4) + ')' : '· 넣으면 AI 질문 창에서 바로 답을 받아요';
   $('#akKey').value = ''; $('#akKey').placeholder = k ? '바꿀 때만 새 키 붙여넣기' : 'AIza… 로 시작하는 키 붙여넣기';
   $('#akKeySave').textContent = '저장';
 }
+$('#akToSet').onclick = () => { closeAll(); openSet(); setTimeout(() => { $('#akKeyBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#akKey').focus(); }, 350); };
 $('#akKeySave').onclick = () => {
   const v = $('#akKey').value.trim();
   if (!v) { if (localStorage.getItem('kdp.gk') && confirm('저장된 키를 지울까요?')) { localStorage.removeItem('kdp.gk'); akKeyUI(); toast('키를 지웠습니다'); } return; }
-  localStorage.setItem('kdp.gk', v); akKeyUI(); toast('키를 저장했습니다 · 이제 [AI에게 묻기]');
+  localStorage.setItem('kdp.gk', v); akKeyUI(); toast('키를 저장했습니다');
 };
 async function askGemini(q, ctx) {
   const key = localStorage.getItem('kdp.gk'); if (!key) throw new Error('Gemini 키가 없습니다');
@@ -1454,7 +1457,7 @@ var micSt = null, micDown = false;
 function micT(t) { $('#akMicT').textContent = t; }
 function micRelease() { if (rec) { rec.cancel = true; micStop(); } if (micSt) { micSt.getTracks().forEach(t => t.stop()); micSt = null; } }
 async function micStart() {
-  const key = localStorage.getItem('kdp.gk'); if (!key) { toast('아래에 Gemini 키를 먼저 넣으세요'); return; }
+  const key = localStorage.getItem('kdp.gk'); if (!key) { toast('설정에서 Gemini 키를 먼저 넣으세요'); return; }
   if (!navigator.mediaDevices || !window.MediaRecorder) { toast('이 브라우저는 녹음을 지원하지 않아요'); return; }
   if (!micSt || !micSt.getTracks().some(t => t.readyState === 'live')) {   // the mic stays open while the sheet is open, so the next press starts at once
     try { micSt = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { micSt = null; toast('마이크 사용을 허용해 주세요'); return; }
@@ -1519,6 +1522,7 @@ $('#bFocusOut').onclick = () => setFocus(false);
 
 /* ---------- settings UI ---------- */
 function loadSetUI() {
+  akKeyUI();
   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
   $('#ko').checked = S.ko; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#wake').checked = S.wake;
@@ -1575,7 +1579,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.8.4';
+const VER = '1.8.5';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
