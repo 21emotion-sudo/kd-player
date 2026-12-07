@@ -189,13 +189,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #akKo{font-size:14px;color:var(--mute);margin-top:3px}
 #akQ{width:100%;box-sizing:border-box;font-size:16px;line-height:1.4;padding:10px 12px;border:1px solid #cfd6dc;border-radius:12px;resize:vertical;font-family:inherit}
 .akbtn{display:flex;gap:8px;margin:10px 0}
+.akai{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:#334;font-weight:600}
+.akai .seg button{padding:7px 12px;font-size:14px}
+.aknote{font-size:12px;color:var(--mute);line-height:1.5}
 .akbtn .btn{flex:1}
-#akWait{font-size:14px;color:var(--accent);margin-bottom:6px}
-.qa{border-top:1px solid var(--line);padding:10px 0}
-.qa .q{font-size:14px;color:var(--mute);margin-bottom:6px}
-.qa .q b{color:#334}
-.qa .a{font-size:16px;line-height:1.55;white-space:pre-wrap;color:#1b1b1b}
-.qa.err .a{color:#b0412e;font-size:14px}
 .sheet .hd{display:flex;align-items:center;padding:14px 16px 8px;border-bottom:1px solid var(--line)}
 .sheet .hd b{flex:1;font-size:17px}
 .sheet .bd{overflow:auto;padding:6px 16px calc(20px + var(--safe-b))}
@@ -304,8 +301,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div id="akEn"></div><div id="akKo"></div>
     </div>
     <textarea id="akQ" rows="3" placeholder="예) 이 문장을 ○○○ 이렇게 말하면 안 돼? (키보드 마이크로 말해도 돼요)"></textarea>
-    <div class="akbtn"><button class="btn" id="akGo">AI에게 묻기</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
-    <div id="akWait"></div><div id="akAns"></div>
+    <div class="akai"><span>내 AI</span><span class="seg" id="akAi"><button data-v="claude">Claude</button><button data-v="chatgpt">ChatGPT</button><button data-v="gemini">Gemini</button></span></div>
+    <div class="akbtn"><button class="btn" id="akGo">Claude에서 묻기</button><button class="btn g" id="akCopy">질문 복사</button></div>
+    <div class="aknote">질문은 각자 쓰는 AI 앱(사이트)으로 넘어가서, 그 AI 계정으로 답을 받습니다. 문장·앞뒤 문장·해석이 함께 들어가요. 다른 AI를 쓰면 [질문 복사] 후 붙여넣으세요.</div>
   </div>
 </div>
 <div class="sheet" id="sheetSet">
@@ -335,7 +333,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.1<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.2<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -362,7 +360,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }) };
+const API_FN = { listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }) };
 async function gs(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
     const q = new URLSearchParams(API_FN[fn](args));
@@ -1312,8 +1310,7 @@ function openAsk() {
   if (!cur || !cur.bubbles.length) { toast('먼저 날짜를 고르세요'); return; }
   if (!au.paused || gw) pause();
   akI = Math.max(0, active >= 0 ? active : curIdx(au.currentTime)); akShow();
-  $('#akGo').style.display = LIB && LIB.ask ? '' : 'none';
-  $('#akClaude').classList.toggle('g', !!(LIB && LIB.ask));
+  akAiUI();
   $('#sheetAsk').classList.add('open'); $('#veil').classList.add('show');
 }
 function akShow() {
@@ -1328,21 +1325,33 @@ function akCtx() {
 }
 $('#akPrev').onclick = () => { if (akI > 0) { akI--; akShow(); } };
 $('#akNext').onclick = () => { if (akI + 1 < cur.bubbles.length) { akI++; akShow(); } };
+/* each person asks their OWN AI: the question (with the line in context) opens in their AI app / site */
+const AIS = {
+  claude: { name: 'Claude', url: t => 'https://claude.ai/new?q=' + encodeURIComponent(t) },
+  chatgpt: { name: 'ChatGPT', url: t => 'https://chatgpt.com/?q=' + encodeURIComponent(t) },
+  gemini: { name: 'Gemini', url: t => 'https://gemini.google.com/app', paste: true }   // Gemini takes no prefilled question: paste it
+};
+function akAiUI() {
+  if (!AIS[S.ai]) S.ai = 'claude';
+  document.querySelectorAll('#akAi button').forEach(b => b.classList.toggle('on', b.dataset.v === S.ai));
+  $('#akGo').textContent = AIS[S.ai].name + '에서 묻기';
+}
+$('#akAi').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ai = b.dataset.v; saveS(); akAiUI(); });
+function akPrompt() {
+  const q = $('#akQ').value.trim(); if (!q) { toast('질문을 입력하세요'); return null; }
+  return `영어 공부 중 질문이에요 (Kuwait Diaries 오디오, 쿠웨이트 건설 현장 이야기). 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 영어 문장 추측 → 그렇게 말해도 되는지(⭕/🔺/❌) → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;
+}
+async function akCopyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) { } ta.remove(); return ok; }
+}
 $('#akGo').onclick = async () => {
-  const q = $('#akQ').value.trim().slice(0, 500); if (!q) { toast('질문을 입력하세요'); return; }
-  const en = bubText(cur.bubbles[akI]);
-  $('#akGo').disabled = true; $('#akWait').textContent = 'AI가 답을 쓰는 중… (5~15초)';
-  let html;
-  try { const t = await gs('ask', q, akCtx()); html = `<div class="qa"><div class="q"><b>${esc(en)}</b><br>Q. ${esc(q)}</div><div class="a">${esc(t.trim().replace(/\n{2,}/g, '\n'))}</div></div>`; $('#akQ').value = ''; }
-  catch (e) { html = `<div class="qa err"><div class="q">Q. ${esc(q)}</div><div class="a">답을 받지 못했습니다: ${esc(e.message || e)}\n[Claude 앱에서 묻기]로 물어보세요.</div></div>`; }
-  finally { $('#akGo').disabled = false; $('#akWait').textContent = ''; }
-  $('#akAns').insertAdjacentHTML('afterbegin', html);
+  const t = akPrompt(); if (!t) return; const A = AIS[S.ai] || AIS.claude;
+  const copied = await akCopyText(t);   // always on the clipboard too, in case the AI page does not take it
+  window.open(A.url(t), '_blank');
+  toast(A.paste ? (copied ? '질문을 복사했어요 · Gemini 입력창에 붙여넣기 하세요' : 'Gemini를 열었어요 · 질문을 붙여넣으세요') : A.name + ' 열기 · 안 채워져 있으면 붙여넣기 (복사돼 있어요)');
 };
-$('#akClaude').onclick = () => {
-  const q = $('#akQ').value.trim(); if (!q) { toast('질문을 입력하세요'); return; }
-  const txt = `영어 공부 중 질문이에요 (Kuwait Diaries 오디오). 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 영어 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;
-  window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
-};
+$('#akCopy').onclick = async () => { const t = akPrompt(); if (!t) return; toast(await akCopyText(t) ? '질문을 복사했어요 · 쓰는 AI에 붙여넣으세요' : '복사하지 못했습니다'); };
 $('#bAsk').onclick = openAsk;
 $('#bSet').onclick = openSet; $('#veil').onclick = closeAll;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
@@ -1408,7 +1417,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.7.1';
+const VER = '1.7.2';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
