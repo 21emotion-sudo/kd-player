@@ -155,6 +155,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .crow .ic .i{width:26px;height:26px}
 .crow .ic.sm .i{width:22px;height:22px}
 .crow .ic:active{background:rgba(0,0,0,.07)}
+#bFlip{width:46px;height:36px;border-radius:10px;border:1.5px solid #9aa6b1;color:#334;font-weight:800;font-size:13px;letter-spacing:-.5px}
+#bFlip .fl i{font-style:normal;font-weight:400;font-size:11px;margin:0 1px}
+#bFlip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.b .ko.sub{color:rgba(20,30,40,.72);font-size:calc(var(--fk)*1.08)}
+.b .ko.sub .sS{color:#c0391b}.b .ko.sub .sV{color:#1b5fd1}
 .crow2{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:4px 10px;margin-top:6px;max-width:620px;margin-left:auto;margin-right:auto}
 #dmRow{display:none;align-items:center;gap:8px;max-width:620px;margin:4px auto 0;font-size:12px;color:#5b6670}
 #dmRow.show{display:flex}
@@ -299,6 +304,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
         <button id="bPlay" title="재생"><svg class="i"><use href="#i-play"/></svg></button>
         <button class="ic" id="bFf" title="다음 말풍선 (누르고 있으면 계속)"><svg class="i"><use href="#i-ff"/></svg></button>
         <button class="ic sm" id="bNext" title="다음 날"><svg class="i"><use href="#i-next"/></svg></button>
+        <button class="ic" id="bFlip" title="한영 반전: 한글을 말풍선 안에, 영어를 밖에"><span class="fl">한<i>⇄</i>영</span></button>
         <button class="ic" id="bFocus" title="가사 크게"><svg class="i"><use href="#i-max"/></svg></button>
       </div>
       <div id="dmRow"><span class="seg" id="dmode" title="여러 날짜 반복 방식"><button data-v="each">EachDay</button><button data-v="group">AllDay</button></span><span id="dmTxt"></span></div>
@@ -358,7 +364,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.3<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.4<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -677,9 +683,10 @@ function renderLyrics() {
   if (!cur.bubbles.length) { li.innerHTML = '<div class="empty">이 파일에는 가사가 없습니다.</div>'; return; }
   const me = S.me;
   const one = bs => bs.map((b, i) => {
-    const ko = b.ko ? `<div class="ko">${esc(b.ko)}</div>` : '';
     const cnt = '<div class="cnt"></div>';
-    const en = bubbleHTML(b);
+    // 한영 반전: Korean big inside the bubble, English small underneath
+    const fl = S.flip && b.ko, en = fl ? esc(b.ko) : bubbleHTML(b);
+    const ko = fl ? `<div class="ko sub">${bubbleHTML(b)}</div>` : b.ko ? `<div class="ko">${esc(b.ko)}</div>` : '';
     const voc = b.kind === 'expr' || b.kind === 'exhead' ? '' : vocHTML(b);
     if (b.kind === 'say') {
       const mine = sameSpk(b.spk, me) && me;
@@ -688,7 +695,7 @@ function renderLyrics() {
       return `<div class="b say l" data-i="${i}"><div class="av${fc ? ' ph f-' + fc : ''}" style="background-color:${spkColor(b.spk)}">${esc(b.spk.replace(/^Eng\. /, '')[0])}</div><div class="col"><div class="nm">${esc(b.spk)}</div><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
     }
     if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.day}${koDate(b.day) ? ' · ' + esc(koDate(b.day)) : ''}</div><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
-    if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '); return `<div class="b expr" data-i="${i}"><div class="en">${esc(e)}</div><div class="ko">${esc(k || '')}</div>${cnt}</div>`; }
+    if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '), f = S.flip && k; return `<div class="b expr" data-i="${i}"><div class="en">${esc(f ? k : e)}</div><div class="ko">${esc(f ? e : (k || ''))}</div>${cnt}</div>`; }
     return `<div class="b ${b.kind === 'exhead' ? 'exhead' : 'narr'}${b.kind === 'diary' ? ' diary' : ''}" data-i="${i}"><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
   }).join('');
   const st = $('#lyr').scrollTop;
@@ -1497,6 +1504,13 @@ $('#akClaude').onclick = () => {
   window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
 };
 $('#bAsk').onclick = () => openAsk();
+function flipUI() { $('#bFlip').classList.toggle('on', !!S.flip); }
+$('#bFlip').onclick = () => {
+  S.flip = !S.flip; saveS(); flipUI();
+  const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; if (cur) tick(true, true);
+  toast(S.flip ? '한영 반전: 한글이 말풍선 안에' : '원래대로: 영어가 말풍선 안에');
+};
+flipUI();
 $('#bSet').onclick = openSet; $('#veil').onclick = closeAll;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max'); $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
@@ -1561,7 +1575,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.8.3';
+const VER = '1.8.4';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
