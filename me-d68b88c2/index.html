@@ -140,7 +140,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* selection bar */
 #selbar{display:none;align-items:center;gap:8px;padding:8px 10px;background:#fff3ec;border-top:1px solid #ffd2bd}
 #selbar.show{display:flex}
-#selbar b{flex:1;font-size:15px}
+#selbar b{flex:1;font-size:15px;min-width:0;white-space:nowrap}
+#selbar .btn{white-space:nowrap;padding-left:10px;padding-right:10px;font-size:15px}
+@media (max-width:420px){#selbar{gap:6px;padding:8px}#selbar .btn{padding-left:8px;padding-right:8px}}
+#bSelAsk{display:inline-flex;align-items:center;gap:4px;background:#3a6ea5;color:#fff;border-color:#3a6ea5}
+#bSelAsk .i{width:18px;height:18px}
 /* controls */
 #ctl{background:var(--ctl);border-top:1px solid var(--line);padding:6px 12px calc(8px + var(--safe-b));z-index:5}
 .prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -280,7 +284,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     </header>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
     <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 [목록]에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
-    <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn g" id="bSelClr">해제</button></div>
+    <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn" id="bSelAsk"><svg class="i"><use href="#i-ask"/></svg>AI 질문</button><button class="btn g" id="bSelClr">해제</button></div>
     <footer id="ctl">
       <div class="prog"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
       <div class="crow">
@@ -348,7 +352,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.8<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.9<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1064,16 +1068,17 @@ function holdBtn(el, d) {
 function markSel() {
   document.querySelectorAll('#lyrIn .b').forEach(el => el.classList.toggle('sel', sel.has(+el.dataset.i)));
   $('#selbar').classList.toggle('show', sel.size > 0);
-  $('#selN').textContent = sel.size + '개 선택';
+  $('#selN').textContent = sel.size + '개';
 
 }
+let selLast = -1;
 function clearSel() { sel.clear(); selMode = false; markSel(); }
 (() => {
   const li = $('#lyrIn'); let timer = null, sx = 0, sy = 0, longDone = false;
   li.addEventListener('pointerdown', e => {
     const el = e.target.closest('.b'); if (!el || el.dataset.i == null) return;
     sx = e.clientX; sy = e.clientY; longDone = false;
-    timer = setTimeout(() => { longDone = true; selMode = true; const i = +el.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); if (!sel.size) selMode = false; markSel(); if (navigator.vibrate) navigator.vibrate(15); }, 450);
+    timer = setTimeout(() => { longDone = true; selMode = true; const i = +el.dataset.i; sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); if (navigator.vibrate) navigator.vibrate(15); }, 450);
   });
   const cancel = e => { if (timer && e && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) { clearTimeout(timer); timer = null; } };
   li.addEventListener('pointermove', cancel);
@@ -1089,7 +1094,7 @@ function clearSel() { sel.clear(); selMode = false; markSel(); }
       openTrack(fileById(id), { play: true, at: b.start + 0.01, keepQueue: !!queue, keepMulti: true }); return;
     }
     const i = +el.dataset.i;
-    if (selMode) { sel.has(i) ? sel.delete(i) : sel.add(i); if (!sel.size) selMode = false; markSel(); return; }
+    if (selMode) { sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); return; }
     if (loop) stopLoop();
     seekTo(i, true);
   });
@@ -1344,13 +1349,14 @@ $('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').on
 let akI = -1;
 function bubText(b) { return b.parts.join(' ').replace(/\s*\([^)]*[ㄱ-ㆎ가-힣][^)]*\)/g, '').replace(/\s+/g, ' ').trim(); }
 function akWhoOf(b) { return b.kind === 'say' ? b.spk : ({ title: '제목', diary: '일기', narr: '장면', exhead: '오늘의 표현', expr: '오늘의 표현' })[b.kind] || ''; }
-function openAsk() {
+function openAsk(at) {
   if (!cur || !cur.bubbles.length) { toast('먼저 날짜를 고르세요'); return; }
   if (!au.paused || gw) pause();
-  akI = Math.max(0, active >= 0 ? active : curIdx(au.currentTime)); akShow();
+  akI = at != null && cur.bubbles[at] ? at : Math.max(0, active >= 0 ? active : curIdx(au.currentTime)); akShow();
   akKeyUI();
   $('#sheetAsk').classList.add('open'); $('#veil').classList.add('show');
 }
+$('#bSelAsk').onclick = () => { const i = sel.has(selLast) ? selLast : Math.max(...sel); if (sel.size === 1) clearSel(); openAsk(i); };
 function akShow() {
   const b = cur.bubbles[akI];
   $('#akWho').textContent = `${akWhoOf(b)} · ${akI + 1}/${cur.bubbles.length}`;
@@ -1408,7 +1414,7 @@ $('#akClaude').onclick = () => {
   const txt = `영어 공부 중 질문이에요 (Kuwait Diaries 오디오). 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 영어 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;
   window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
 };
-$('#bAsk').onclick = openAsk;
+$('#bAsk').onclick = () => openAsk();
 $('#bSet').onclick = openSet; $('#veil').onclick = closeAll;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max'); $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
@@ -1473,7 +1479,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.7.8';
+const VER = '1.7.9';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
