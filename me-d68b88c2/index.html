@@ -195,6 +195,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #akKo{font-size:14px;color:var(--mute);margin-top:3px}
 #akQ{width:100%;box-sizing:border-box;font-size:16px;line-height:1.4;padding:10px 12px;border:1px solid #cfd6dc;border-radius:12px;resize:vertical;font-family:inherit}
 .akbtn{display:flex;gap:8px;margin:10px 0}
+#akMic{width:100%;margin-top:8px;background:#fff;color:#3a6ea5;border:2px solid #3a6ea5;font-weight:700}
+#akMic.rec{background:#d9363e;border-color:#d9363e;color:#fff;animation:akp 1.2s infinite}
+#akMic:disabled{opacity:.6}
+@keyframes akp{50%{opacity:.75}}
 .akbtn .btn{flex:1}
 #akKeyBox{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 #akKeyBox .lb{font-size:14px;font-weight:600;color:#334;margin-bottom:6px}
@@ -315,7 +319,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div class="nav"><button id="akPrev" title="앞 문장">◀</button><span id="akWho"></span><button id="akNext" title="뒤 문장">▶</button></div>
       <div id="akEn"></div><div id="akKo"></div>
     </div>
-    <textarea id="akQ" rows="3" placeholder="예) 이 문장을 ○○○ 이렇게 말하면 안 돼? (키보드 마이크로 말해도 돼요)"></textarea>
+    <textarea id="akQ" rows="3" placeholder="예) 이 문장을 ○○○ 이렇게 말하면 안 돼?"></textarea>
+    <button class="btn" id="akMic"><span id="akMicT">🎤 말로 질문하기 (Gemini 받아쓰기)</span></button>
     <div class="akbtn"><button class="btn" id="akGo">AI에게 묻기</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
     <div id="akKeyBox">
       <div class="lb">Gemini API 키 <span id="akKeySt"></span></div>
@@ -352,7 +357,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.9<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1343,7 +1348,7 @@ $('#bSyncNow').onclick = () => sync(true);
 /* ---------- sheets ---------- */
 function openList() { if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('.row.cur'); if (r) r.scrollIntoView({ block: 'center' }); }
 function openSet() { fillSpeakers(); loadSetUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
-function closeAll() { $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#veil').classList.remove('show'); }
+function closeAll() { if (rec) { rec.cancel = true; micStop(); } $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#veil').classList.remove('show'); }
 $('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').onclick = closeAll;
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
@@ -1389,6 +1394,9 @@ async function askGemini(q, ctx) {
   const key = localStorage.getItem('kdp.gk'); if (!key) throw new Error('Gemini 키가 없습니다');
   const body = { systemInstruction: { parts: [{ text: ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: '[문맥]\n' + ctx + '\n\n[질문]\n' + q }] }],
     generationConfig: { maxOutputTokens: 4096, temperature: 0.4 } };
+  return gemCall(key, body);
+}
+async function gemCall(key, body) {
   let r;
   try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${ASK_MODEL}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) }); }
   catch (e) { throw new Error('인터넷 연결을 확인하세요'); }
@@ -1409,6 +1417,52 @@ $('#akGo').onclick = async () => {
   finally { $('#akGo').disabled = false; $('#akWait').textContent = ''; }
   $('#akAns').insertAdjacentHTML('afterbegin', html);
 };
+/* dictation: record the question, Gemini writes it down (English words in English) */
+const DICT_SYS = "너는 받아쓰기 도우미다. 음성은 한국인 영어 학습자가 영어 문장에 대해 묻는 말로, 한국어와 영어가 섞여 있다. 들리는 그대로 받아 적어라. 영어로 말한 부분은 영어 알파벳으로, 한국어로 말한 부분은 한글로 적는다. 발음이 서툴러도 [참고 문장]을 참고해서 학습자가 실제로 말한 영어 단어를 알아내라. 단, 학습자가 참고 문장과 다르게 말한 단어는 참고 문장으로 고치지 말고 말한 그대로 적어라 (그 차이가 질문의 핵심이다). 답하거나 설명하지 말고 받아쓴 글만 출력하라. 말소리가 없으면 빈 줄만 출력하라.";
+var rec = null;
+function b64(buf) { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+async function recToWav(blob) {   // any recorded format -> 16 kHz mono WAV (Gemini reads WAV everywhere)
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+  const src = await new Promise((ok, no) => { const p = ac.decodeAudioData(blob, ok, no); if (p && p.then) p.then(ok, no); }).catch(() => null);
+  try { ac.close(); } catch (e) { } if (!src) throw new Error('녹음을 읽지 못했습니다');
+  const R = 16000, n = Math.max(1, Math.ceil(src.duration * R)), oc = new OfflineAudioContext(1, n, R);
+  const bs = oc.createBufferSource(); bs.buffer = src; bs.connect(oc.destination); bs.start();
+  const d = (await oc.startRendering()).getChannelData(0), out = new DataView(new ArrayBuffer(44 + d.length * 2));
+  const w = (o, t) => [...t].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); out.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, R, true); out.setUint32(28, R * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 0x7fff, true);
+  return out.buffer;
+}
+function micT(t) { $('#akMicT').textContent = t; }
+async function micStart() {
+  const key = localStorage.getItem('kdp.gk'); if (!key) { toast('아래에 Gemini 키를 먼저 넣으세요'); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('이 브라우저는 녹음을 지원하지 않아요'); return; }
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('마이크 사용을 허용해 주세요'); return; }
+  const mr = new MediaRecorder(st), ch = [], t0 = Date.now();
+  const rec0 = rec = { mr, st, ch, t0, iv: setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); micT(`■ 말한 뒤 눌러서 끝내기 · ${s}초`); if (s >= 60) micStop(); }, 250) };
+  mr.ondataavailable = e => e.data && e.data.size && ch.push(e.data);
+  mr.onstop = () => { if (!rec0.cancel) micDone(ch, mr.mimeType); };
+  mr.start(); $('#akMic').classList.add('rec'); micT('■ 말한 뒤 눌러서 끝내기 · 0초');
+}
+function micStop() {
+  if (!rec) return; const r = rec; rec = null; clearInterval(r.iv);
+  try { r.mr.stop(); } catch (e) { } r.st.getTracks().forEach(t => t.stop()); $('#akMic').classList.remove('rec');
+}
+async function micDone(ch, type) {
+  const btn = $('#akMic'); btn.disabled = true; micT('Gemini가 받아쓰는 중…');
+  try {
+    const buf = await new Blob(ch, { type: type || 'audio/webm' }).arrayBuffer(); if (buf.byteLength < 1000) throw new Error('녹음이 너무 짧아요');
+    const wav = await recToWav(buf);
+    const ref = bubText(cur.bubbles[akI]);
+    const t = await gemCall(localStorage.getItem('kdp.gk'), { systemInstruction: { parts: [{ text: DICT_SYS }] },
+      contents: [{ role: 'user', parts: [{ text: '[참고 문장]\n' + ref }, { inlineData: { mimeType: 'audio/wav', data: b64(wav) } }] }],
+      generationConfig: { maxOutputTokens: 2048, temperature: 0 } });
+    const q = $('#akQ'); q.value = (q.value.trim() ? q.value.trim() + ' ' : '') + t.trim(); toast('받아썼어요. 고칠 곳이 있으면 고친 뒤 [AI에게 묻기]');
+  } catch (e) { toast(/비었/.test(e.message) ? '말소리를 못 알아들었어요. 다시 해 주세요' : '받아쓰기 실패: ' + (e.message || e)); }
+  finally { btn.disabled = false; micT('🎤 말로 질문하기 (Gemini 받아쓰기)'); }
+}
+$('#akMic').onclick = () => rec ? micStop() : micStart();
 $('#akClaude').onclick = () => {
   const q = $('#akQ').value.trim(); if (!q) { toast('질문을 입력하세요'); return; }
   const txt = `영어 공부 중 질문이에요 (Kuwait Diaries 오디오). 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 영어 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;
@@ -1479,7 +1533,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.7.9';
+const VER = '1.8.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
