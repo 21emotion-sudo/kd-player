@@ -130,6 +130,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .expr .ko{color:#24323d;font-weight:600}
 .b.on .bub{box-shadow:0 0 0 3px rgba(58,110,165,.85)}
 .b.on.narr .en,.b.on.title .en,.b.on.expr .en,.b.on.exhead .en{box-shadow:0 0 0 3px rgba(58,110,165,.85)}
+#lyrIn:not(.dim) .b.on .bub,#lyrIn:not(.dim) .b.on.narr .en,#lyrIn:not(.dim) .b.on.title .en,#lyrIn:not(.dim) .b.on.expr .en,#lyrIn:not(.dim) .b.on.exhead .en{box-shadow:0 0 0 5px #2563b8,0 4px 14px rgba(0,0,0,.28)}
 .b.sel::after{content:"✓";position:absolute;top:-6px;right:-4px;width:26px;height:26px;border-radius:13px;background:var(--sel);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;z-index:2}
 .say.r.sel::after{right:auto;left:-4px}
 .b.sel .bub,.b.sel.narr .en,.b.sel.expr .en,.b.sel.title .en{outline:3px solid var(--sel);outline-offset:2px}
@@ -347,7 +348,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.7<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.8<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1472,7 +1473,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.7.7';
+const VER = '1.7.8';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
