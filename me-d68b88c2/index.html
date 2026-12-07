@@ -365,7 +365,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.6<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.7<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1381,6 +1381,7 @@ function openAsk(at) {
   akI = at != null && cur.bubbles[at] ? at : Math.max(0, active >= 0 ? active : curIdx(au.currentTime)); akShow();
   akKeyUI();
   $('#sheetAsk').classList.add('open'); $('#veil').classList.add('show');
+  micWarm();   // ask for the mic as the sheet opens, so the first press of the mic button records at once
 }
 $('#bSelAsk').onclick = () => { const i = sel.has(selLast) ? selLast : Math.max(...sel); if (sel.size === 1) clearSel(); openAsk(i); };
 function akShow() {
@@ -1459,30 +1460,41 @@ async function recToWav(blob) {   // any recorded format -> 16 kHz mono WAV (Gem
 }
 /* push to talk: hold the button and speak, let go and the question is asked */
 const MIC_IDLE = '🎤 누르고 있는 동안 말하기 · 떼면 바로 질문';
-var micSt = null, micDown = false;
+var micSt = null, micDown = false, micAsk = null;
 function micT(t) { $('#akMicT').textContent = t; }
+function micLive() { return micSt && micSt.getTracks().some(t => t.readyState === 'live'); }
+function micOpen() {   // one getUserMedia at a time; resolves to true when the mic is open
+  if (micLive()) return Promise.resolve(true);
+  if (!micAsk) micAsk = navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { micSt = s; return true; }, () => { micSt = null; return false; }).finally(() => { micAsk = null; });
+  return micAsk;
+}
+function micWarm() {
+  if (!localStorage.getItem('kdp.gk') || !navigator.mediaDevices || !window.MediaRecorder) return;
+  micOpen().then(ok => { if (ok && !$('#sheetAsk').classList.contains('open')) micRelease(); });
+}
 function micRelease() { if (rec) { rec.cancel = true; micStop(); } if (micSt) { micSt.getTracks().forEach(t => t.stop()); micSt = null; } }
 async function micStart() {
   const key = localStorage.getItem('kdp.gk'); if (!key) { toast('설정에서 Gemini 키를 먼저 넣으세요'); return; }
   if (!navigator.mediaDevices || !window.MediaRecorder) { toast('이 브라우저는 녹음을 지원하지 않아요'); return; }
-  if (!micSt || !micSt.getTracks().some(t => t.readyState === 'live')) {   // the mic stays open while the sheet is open, so the next press starts at once
-    try { micSt = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { micSt = null; toast('마이크 사용을 허용해 주세요'); return; }
-    if (!micDown) { toast('이제 버튼을 누른 채로 말하세요'); return; }
+  let tap = false;
+  if (!micLive()) {   // the mic stays open while the sheet is open, so the next press starts at once
+    if (!(await micOpen())) { toast('마이크 사용을 허용해 주세요'); return; }
+    tap = !micDown;   // the finger left the button to tap "allow": record now anyway, a second tap asks
   }
-  if (!micDown || rec) return;
-  const mr = new MediaRecorder(micSt), ch = [], t0 = Date.now();
-  const rec0 = rec = { mr, ch, t0, iv: setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); micT(`● 말하는 중… 떼면 바로 질문 · ${s}초`); if (s >= 60) micUp(); }, 250) };
+  if ((!micDown && !tap) || rec) return;
+  const mr = new MediaRecorder(micSt), ch = [], t0 = Date.now(), msg = tap ? '다시 누르면 바로 질문' : '떼면 바로 질문';
+  const rec0 = rec = { mr, ch, t0, tap, iv: setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); micT(`● 말하는 중… ${msg} · ${s}초`); if (s >= 60) micUp(true); }, 250) };
   mr.ondataavailable = e => e.data && e.data.size && ch.push(e.data);
   mr.onstop = () => { if (!rec0.cancel) micDone(ch, mr.mimeType); };
-  mr.start(); $('#akMic').classList.add('rec'); micT('● 말하는 중… 떼면 바로 질문 · 0초');
+  mr.start(); $('#akMic').classList.add('rec'); micT(`● 말하는 중… ${msg} · 0초`);
 }
 function micStop() {
   if (!rec) return; const r = rec; rec = null; clearInterval(r.iv);
   try { r.mr.stop(); } catch (e) { } $('#akMic').classList.remove('rec');
 }
-function micUp() {
-  micDown = false; if (!rec) return;
-  if (Date.now() - rec.t0 < 700) { rec.cancel = true; micStop(); micT(MIC_IDLE); toast('버튼을 누른 채로 말하고, 다 말한 뒤 떼세요'); return; }
+function micUp(force) {
+  micDown = false; if (!rec || (rec.tap && force !== true)) return;
+  if (!rec.tap && Date.now() - rec.t0 < 700) { rec.cancel = true; micStop(); micT(MIC_IDLE); toast('버튼을 누른 채로 말하고, 다 말한 뒤 떼세요'); return; }
   const r = rec; clearInterval(r.iv); micT('Gemini가 받아쓰는 중…');
   setTimeout(() => { if (rec === r) micStop(); }, 350);   // keep the last word
 }
@@ -1502,7 +1514,9 @@ async function micDone(ch, type) {
 }
 (() => {
   const b = $('#akMic');
-  b.addEventListener('pointerdown', e => { if (b.disabled || e.button > 0) return; e.preventDefault(); micDown = true; try { b.setPointerCapture(e.pointerId); } catch (x) { } micStart(); });
+  b.addEventListener('pointerdown', e => { if (b.disabled || e.button > 0) return; e.preventDefault();
+    if (rec && rec.tap) { micUp(true); return; }   // tap mode: this tap ends the question
+    micDown = true; try { b.setPointerCapture(e.pointerId); } catch (x) { } micStart(); });
   ['pointerup', 'pointercancel'].forEach(ev => b.addEventListener(ev, micUp));
   b.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('visibilitychange', () => { if (document.hidden) micRelease(); });
@@ -1585,7 +1599,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.8.6';
+const VER = '1.8.7';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
