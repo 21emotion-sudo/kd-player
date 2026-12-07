@@ -77,8 +77,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
 #top{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--safe-t)) 8px 6px;background:rgba(171,193,209,.96);border-bottom:1px solid rgba(0,0,0,.06);z-index:5}
 #top .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#22313d}
-#top #bList{width:auto;height:36px;padding:0 10px 0 7px;display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.55);border-radius:18px;font-size:14px;font-weight:700}
-#top #bList .i{width:22px;height:22px}
+#top #bList,#top #bAsk{width:auto;height:36px;padding:0 10px 0 7px;display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.55);border-radius:18px;font-size:14px;font-weight:700}
+#top #bList .i,#top #bAsk .i{width:22px;height:22px}
+#top #bAsk{padding:0 10px 0 8px;margin-right:2px}
 .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .i.s{width:16px;height:16px}
 #tt{flex:1;min-width:0;text-align:center;cursor:pointer}
@@ -190,6 +191,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #akQ{width:100%;box-sizing:border-box;font-size:16px;line-height:1.4;padding:10px 12px;border:1px solid #cfd6dc;border-radius:12px;resize:vertical;font-family:inherit}
 .akbtn{display:flex;gap:8px;margin:10px 0}
 .akbtn .btn{flex:1}
+#akKeyBox{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+#akKeyBox .lb{font-size:14px;font-weight:600;color:#334;margin-bottom:6px}
+#akKeyBox .lb span{font-weight:400;color:var(--mute)}
+.akkey{display:flex;gap:8px}
+.akkey input{flex:1;min-width:0;font-size:16px;padding:9px 10px;border:1px solid #cfd6dc;border-radius:10px}
+.aknote{font-size:12px;color:var(--mute);line-height:1.5;margin-top:6px}
 #akWait{font-size:14px;color:var(--accent);margin-bottom:6px}
 .qa{border-top:1px solid var(--line);padding:10px 0}
 .qa .q{font-size:14px;color:var(--mute);margin-bottom:6px}
@@ -267,7 +274,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div id="tt"><div id="tTitle">Kuwait Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
-      <button class="ic" id="bAsk" title="AI에게 질문"><svg class="i"><use href="#i-ask"/></svg></button>
+      <button class="ic" id="bAsk" title="AI에게 질문"><svg class="i"><use href="#i-ask"/></svg><span>AI 질문</span></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg></button>
     </header>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
@@ -305,6 +312,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     </div>
     <textarea id="akQ" rows="3" placeholder="예) 이 문장을 ○○○ 이렇게 말하면 안 돼? (키보드 마이크로 말해도 돼요)"></textarea>
     <div class="akbtn"><button class="btn" id="akGo">AI에게 묻기</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
+    <div id="akKeyBox">
+      <div class="lb">Gemini API 키 <span id="akKeySt"></span></div>
+      <div class="akkey"><input type="password" id="akKey" placeholder="AIza… 로 시작하는 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn g" id="akKeySave">저장</button></div>
+      <div class="aknote">키는 이 휴대폰 안에만 저장되고, 질문할 때 Google Gemini로만 보냅니다. 키 만들기: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> → Create API key → 복사</div>
+    </div>
     <div id="akWait"></div><div id="akAns"></div>
   </div>
 </div>
@@ -335,7 +347,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.6<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.7<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1335,8 +1347,7 @@ function openAsk() {
   if (!cur || !cur.bubbles.length) { toast('먼저 날짜를 고르세요'); return; }
   if (!au.paused || gw) pause();
   akI = Math.max(0, active >= 0 ? active : curIdx(au.currentTime)); akShow();
-  $('#akGo').style.display = LIB && LIB.ask ? '' : 'none';
-  $('#akClaude').classList.toggle('g', !!(LIB && LIB.ask));
+  akKeyUI();
   $('#sheetAsk').classList.add('open'); $('#veil').classList.add('show');
 }
 function akShow() {
@@ -1351,12 +1362,42 @@ function akCtx() {
 }
 $('#akPrev').onclick = () => { if (akI > 0) { akI--; akShow(); } };
 $('#akNext').onclick = () => { if (akI + 1 < cur.bubbles.length) { akI++; akShow(); } };
+/* the owner's own Gemini key, kept only on this phone; the app asks Gemini directly */
+const ASK_MODEL = 'gemini-flash-latest';
+const ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 영어 회화 선생님이다. 학습자는 'Kuwait Diaries'(쿠웨이트 공항 건설 현장의 PMC 건축가 이야기) 오디오로 영어를 공부한다. [문맥]에 나온 문장에 대한 학습자의 [질문]에 한국어로 답하라.\n- 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있거나 잘못 받아 적혀 있을 수 있다. [문맥]의 영어 문장과 비교해서 학습자가 말하려던 영어 문장을 추측하고, 맨 먼저 \"말씀하신 문장: <영어 문장>\"을 적어라 (영어 문장을 바꿔 묻는 질문이 아니면 이 줄은 생략).\n- 이어서 ① 그렇게 말해도 되는지 결론 한 줄 (⭕ 자연스러움 / 🔺 문법은 맞지만 어색함·뜻이 달라짐 / ❌ 틀림) ② 원래 문장과의 차이(문법·뉘앙스·상황)를 2~4줄 ③ 필요하면 더 자연스러운 영어 표현 1~2개와 한국어 뜻.\n- 다른 종류의 질문(단어 뜻, 발음, 문법 등)이면 그 질문에 맞게 바로 답한다.\n- 전체 12줄 이내. 제목·표·마크다운 기호(**, #) 없이 짧은 줄로. 영어 문장은 영어로 그대로 쓴다.";
+function akKeyUI() {
+  const k = localStorage.getItem('kdp.gk') || '';
+  $('#akGo').style.display = k ? '' : 'none';
+  $('#akClaude').classList.toggle('g', !!k);
+  $('#akKeySt').textContent = k ? '· 저장됨 (…' + k.slice(-4) + ')' : '· 넣으면 앱 안에서 바로 답을 받아요';
+  $('#akKey').value = ''; $('#akKey').placeholder = k ? '바꿀 때만 새 키 붙여넣기' : 'AIza… 로 시작하는 키 붙여넣기';
+  $('#akKeySave').textContent = '저장';
+}
+$('#akKeySave').onclick = () => {
+  const v = $('#akKey').value.trim();
+  if (!v) { if (localStorage.getItem('kdp.gk') && confirm('저장된 키를 지울까요?')) { localStorage.removeItem('kdp.gk'); akKeyUI(); toast('키를 지웠습니다'); } return; }
+  localStorage.setItem('kdp.gk', v); akKeyUI(); toast('키를 저장했습니다 · 이제 [AI에게 묻기]');
+};
+async function askGemini(q, ctx) {
+  const key = localStorage.getItem('kdp.gk'); if (!key) throw new Error('Gemini 키가 없습니다');
+  const body = { systemInstruction: { parts: [{ text: ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: '[문맥]\n' + ctx + '\n\n[질문]\n' + q }] }],
+    generationConfig: { maxOutputTokens: 4096, temperature: 0.4 } };
+  let r;
+  try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${ASK_MODEL}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('인터넷 연결을 확인하세요'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const m = (j.error && j.error.message) || ('오류 ' + r.status); throw new Error(r.status === 400 || r.status === 403 ? '키가 맞지 않거나 사용할 수 없습니다 (' + m.slice(0, 80) + ')' : m.slice(0, 120)); }
+  const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+  const t = parts.map(x => x.thought ? '' : (x.text || '')).join('').trim();
+  if (!t) throw new Error('AI 답이 비었습니다');
+  return t;
+}
 $('#akGo').onclick = async () => {
   const q = $('#akQ').value.trim().slice(0, 500); if (!q) { toast('질문을 입력하세요'); return; }
   const en = bubText(cur.bubbles[akI]);
   $('#akGo').disabled = true; $('#akWait').textContent = 'AI가 답을 쓰는 중… (5~15초)';
   let html;
-  try { const t = await gs('ask', q, akCtx()); html = `<div class="qa"><div class="q"><b>${esc(en)}</b><br>Q. ${esc(q)}</div><div class="a">${esc(t.trim().replace(/\n{2,}/g, '\n'))}</div></div>`; $('#akQ').value = ''; }
+  try { const t = await askGemini(q, akCtx()); html = `<div class="qa"><div class="q"><b>${esc(en)}</b><br>Q. ${esc(q)}</div><div class="a">${esc(t.replace(/\n{2,}/g, '\n'))}</div></div>`; $('#akQ').value = ''; }
   catch (e) { html = `<div class="qa err"><div class="q">Q. ${esc(q)}</div><div class="a">답을 받지 못했습니다: ${esc(e.message || e)}\n[Claude 앱에서 묻기]로 물어보세요.</div></div>`; }
   finally { $('#akGo').disabled = false; $('#akWait').textContent = ''; }
   $('#akAns').insertAdjacentHTML('afterbegin', html);
@@ -1431,7 +1472,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.7.6';
+const VER = '1.7.7';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
