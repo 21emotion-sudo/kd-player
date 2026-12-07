@@ -44,6 +44,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .row .t2{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .st{font-size:12px;color:var(--mute);flex:none;min-width:40px;text-align:right;display:inline-flex;align-items:center;gap:3px;justify-content:flex-end}
 .row .st.ok{color:#2e8b57}
+.plr .pli{width:26px;height:26px;flex:none;display:grid;place-items:center;color:var(--accent)}
+.plr .pe{flex:none;padding:6px 10px;border-radius:9px;background:#eef1f4;color:#334;font-size:13px;font-weight:600}
+.plr .pd{flex:none;width:34px;height:34px;color:#99a;font-size:17px}
 .pfoot{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));display:flex;flex-direction:column;gap:8px;background:#fafbfc}
 .pfoot .l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .pfoot .sync{font-size:12px;color:var(--mute)}
@@ -236,6 +239,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div id="tmHint"></div>
       <div class="l">
         <button class="btn" id="bQueue" disabled>▶ 선택 날짜 재생</button>
+        <button class="btn g" id="bPlSave" disabled>목록 저장</button>
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
@@ -297,13 +301,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">재생 속도 <span id="rateV"></span></div><input type="range" id="rate" min="0.8" max="1.2" step="0.1"></div>
     <div class="set"><div class="lb">자동 다운로드 폴더</div>
       <label class="sw">매일 (continuous) <input type="checkbox" data-dl="continuous"></label>
-      <label class="sw">모음 (compilations/continuous) <input type="checkbox" data-dl="compc"></label>
       <div style="font-size:12px;color:var(--mute)">끈 폴더도 목록에는 보이고, 누르면 그때 내려받습니다. 드라이브에서 지운 파일은 기기에서도 지워집니다.</div>
     </div>
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.6.12<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -322,7 +325,8 @@ const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, gl: true, ph: tru
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
-if (S.tab !== 'continuous' && S.tab !== 'compc') S.tab = 'continuous';
+if (S.tab !== 'continuous' && S.tab !== 'pl') S.tab = 'continuous';
+if (!Array.isArray(S.pls)) S.pls = [];   // saved playlists [{id, name, ids:[file ids], at}] (this device)
 S.rate = Math.round(Math.min(1.2, Math.max(0.8, +S.rate || 1)) * 10) / 10;
 function safeJSON(s) { try { return JSON.parse(s); } catch (e) { return null; } }
 function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
@@ -396,7 +400,8 @@ const fmt = t => { if (!isFinite(t) || t < 0) t = 0; const m = Math.floor(t / 60
 const norm = s => String(s).replace(/\([^)]*\)/g, m => HANGUL.test(m) ? ' ' : m).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 let toastT;
 function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms || 2500); }
-function allFiles(lib) { const out = []; (lib && lib.folders || []).forEach(fo => fo.files.forEach(f => out.push(Object.assign({ folder: fo.key, flabel: fo.label }, f)))); return out; }
+const HIDDEN_FOLDERS = { compc: 1 };   // 모음 tab removed (2026-12-07): saved playlists replace it
+function allFiles(lib) { const out = []; (lib && lib.folders || []).filter(fo => !HIDDEN_FOLDERS[fo.key]).forEach(fo => fo.files.forEach(f => out.push(Object.assign({ folder: fo.key, flabel: fo.label }, f)))); return out; }
 function fileById(id) { return allFiles(LIB).find(f => f.id === id); }
 function dayRange(name) {
   const m = /Day(\d+)(?:-(\d+))?/i.exec(name); if (!m) return null;
@@ -1111,12 +1116,21 @@ async function usage() {
    Playlist UI
    ========================================================= */
 function renderTabs() {
-  const fs = (LIB && LIB.folders) || [{ key: 'continuous', label: '매일' }, { key: 'compc', label: '모음' }];
-  $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(f.label)}${f.files ? ' ' + f.files.length : ''}</button>`).join('');
+  const fs = ((LIB && LIB.folders) || [{ key: 'continuous', label: '매일' }]).filter(f => !HIDDEN_FOLDERS[f.key]);
+  $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(f.label)}${f.files ? ' ' + f.files.length : ''}</button>`).join('') +
+    `<button data-k="pl" class="${S.tab === 'pl' ? 'on' : ''}">재생목록 ${S.pls.length}</button>`;
 }
 function renderList() {
-  const fo = LIB && LIB.folders.find(x => x.key === S.tab);
   const pl = $('#plist');
+  if (S.tab === 'pl') renderPls(pl); else renderFiles(pl);
+  $('#pickN').textContent = '날짜 선택 ' + pick.length;
+  $('#plist').classList.toggle('choosing', pick.length > 0 && S.tab !== 'pl');
+  renderOrder();
+  $('#bQueue').disabled = !pick.length; $('#bPlSave').disabled = !pick.length;
+  $('#bPlSave').textContent = editPl && S.pls.some(x => x.id === editPl) ? '저장(수정)' : '목록 저장';
+}
+function renderFiles(pl) {
+  const fo = LIB && LIB.folders.find(x => x.key === S.tab);
   if (!fo) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px">아직 목록이 없습니다.<br>⟳ 동기화를 눌러 주세요.</div>'; return; }
   const files = fo.files.slice().sort(sortFiles); if (S.desc) files.reverse();
   pl.innerHTML = files.map(f0 => {
@@ -1125,11 +1139,48 @@ function renderList() {
     return `<div class="row${cur && cur.f.id === f.id ? ' cur' : ''}" data-id="${f.id}"><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(f.id) + 1 : ''}</div><div class="tx"><div class="t1">${esc(L.t1)}</div><div class="t2">${esc(L.t2 || f.name)}</div></div><div class="st" id="st_${f.id}"></div></div>`;
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
   files.forEach(f => renderRowState(f.id));
-  $('#pickN').textContent = '날짜 선택 ' + pick.length;
-  $('#plist').classList.toggle('choosing', pick.length > 0);
-  renderOrder();
-  $('#bQueue').disabled = !pick.length;
 }
+/* ---- saved playlists (재생목록 tab) ---- */
+let editPl = null;   // id of the saved playlist loaded into the selection for editing
+function plDays(p) { return p.ids.map(id => fileById(id)).filter(Boolean); }
+function renderPls(pl) {
+  if (!S.pls.length) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px;line-height:1.7">저장한 재생목록이 없습니다.<br>[매일] 탭에서 날짜를 체크하고<br>아래 <b>목록 저장</b>을 누르면 여기에 모입니다.</div>'; return; }
+  pl.innerHTML = S.pls.map(p => {
+    const fs = plDays(p), names = fs.map(f => label(f).t1);
+    const playing = queue && queue.ids.join() === fs.map(f => f.id).join();
+    return `<div class="row plr${playing ? ' cur' : ''}" data-p="${p.id}"><div class="pli">${ICON('plist')}</div><div class="tx"><div class="t1">${esc(p.name)}</div><div class="t2">${fs.length}개 · ${esc(names.join(', '))}</div></div><button class="pe" title="불러와서 고치기">편집</button><button class="pd" title="삭제">✕</button></div>`;
+  }).join('');
+}
+function plAutoName(ids) {
+  const ns = ids.map(id => fileById(id)).filter(Boolean).map(f => label(f).t1);
+  if (!ns.length) return '재생목록';
+  const d = ns.map(n => (/^Day (\d+)$/.exec(n) || [])[1]).map(Number);
+  if (d.every(x => x) && d.length > 1) { const lo = Math.min(...d), hi = Math.max(...d); if (hi - lo + 1 === d.length) return `Day ${lo}–${hi}`; }
+  return ns.length > 1 ? `${ns[0]} 외 ${ns.length - 1}개` : ns[0];
+}
+function savePl() {
+  if (!pick.length) return;
+  const ed = editPl && S.pls.find(x => x.id === editPl);
+  const name = prompt('재생목록 이름', ed ? ed.name : plAutoName(pick));
+  if (name == null) return;
+  const nm = name.trim() || plAutoName(pick);
+  let p = ed && ed.name === nm ? ed : S.pls.find(x => x.name === nm);
+  if (p && p !== ed && !confirm(`'${nm}' 재생목록이 이미 있습니다. 덮어쓸까요?`)) return;
+  if (p) { p.ids = pick.slice(); p.at = Date.now(); if (ed && p !== ed && ed.name !== nm) { /* saved under another name: keep the old one */ } }
+  else if (ed && ed.name !== nm && confirm(`'${ed.name}'의 이름을 '${nm}'(으)로 바꿀까요?\n[취소]를 누르면 새 재생목록으로 따로 저장합니다.`)) { ed.name = nm; ed.ids = pick.slice(); ed.at = Date.now(); p = ed; }
+  else { p = { id: 'p' + Date.now().toString(36), name: nm, ids: pick.slice(), at: Date.now() }; S.pls.unshift(p); }
+  saveS(); editPl = null; toast(`'${p.name}' 저장됨 (${p.ids.length}개)`);
+  renderTabs(); renderList();
+}
+$('#plist').addEventListener('click', e => {
+  const r = e.target.closest('.plr'); if (!r) return; e.stopPropagation();
+  const p = S.pls.find(x => x.id === r.dataset.p); if (!p) return;
+  const ids = plDays(p).map(f => f.id);
+  if (e.target.closest('.pd')) { if (confirm(`'${p.name}' 재생목록을 지울까요?`)) { S.pls = S.pls.filter(x => x !== p); if (editPl === p.id) editPl = null; saveS(); renderTabs(); renderList(); } return; }
+  if (e.target.closest('.pe')) { pick = ids; editPl = p.id; S.tab = 'continuous'; saveS(); renderTabs(); renderList(); toast(`'${p.name}' 편집 중 · 체크/순서를 바꾸고 [저장(수정)]`); return; }
+  if (!ids.length) { toast('이 재생목록의 파일이 없습니다'); return; }
+  pick = ids; editPl = null; startQueue(ids);
+}, true);
 function renderRowState(id) {
   const el = document.getElementById('st_' + id); if (!el) return;
   const sm = n => ICON(n).replace('class="i"', 'class="i s"');
@@ -1204,7 +1255,8 @@ $('#porder').addEventListener('pointerdown', e => {
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 });
 $('#bSort').onclick = () => { S.desc = !S.desc; saveS(); applyStyle(); renderList(); };
-$('#bPickClr').onclick = () => { pick = []; renderList(); };
+$('#bPickClr').onclick = () => { pick = []; editPl = null; renderList(); };
+$('#bPlSave').onclick = savePl;
 $('#tnM').onclick = () => { S.tn = S.tn === 0 ? 20 : Math.max(1, S.tn - 1); saveS(); applyStyle(); if (queue) queue.N = S.tn; status(); };
 $('#tnP').onclick = () => { S.tn = S.tn === 0 ? 0 : S.tn >= 20 ? 0 : S.tn + 1; saveS(); applyStyle(); if (queue) queue.N = S.tn; status(); };
 $('#dmode').addEventListener('click', e => {
@@ -1287,7 +1339,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.6.12';
+const VER = '1.7.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
