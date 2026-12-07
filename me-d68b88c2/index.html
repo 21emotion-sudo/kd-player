@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Kuwait Diaries</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kuwait Diaries">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#abc1d1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --fe:26px; --fk:15px;
+  --bg:#abc1d1; --panel:#ffffff; --ink:#1b1b1b; --mute:#6b7680;
+  --me:#fae54b; --other:#ffffff; --accent:#3a6ea5; --line:#e3e8ec;
+  --ctl:#f7f8fa; --sel:#ff7a45;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#app{display:flex;height:100%;height:100dvh}
+/* ---------- playlist (sidebar on wide screens, sheet on phones) ---------- */
+#side{width:340px;flex:none;background:var(--panel);display:flex;flex-direction:column;border-right:1px solid var(--line);z-index:30}
+#side .hd{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 12px 8px;border-bottom:1px solid var(--line)}
+#side .hd b{flex:1;font-size:17px}
+.tabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:8px 2px;border-radius:9px;font-size:14px;background:#eef1f4;color:#445}
+.tabs button.on{background:var(--accent);color:#fff;font-weight:600}
+#sbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:48px;border-bottom:1px solid #f0f2f4}
+.row.cur{background:#fff8d6}
+.row .ck::after{content:'';position:absolute;inset:-14px -14px -14px -14px}
+.choosing .row .ck{border-color:var(--accent)}
+.row .ck{position:relative;width:26px;height:26px;border-radius:7px;border:2px solid #c5cdd4;flex:none;display:grid;place-items:center;font-size:15px;color:#fff}
+.row .ck.on{background:var(--accent);border-color:var(--accent)}
+.row .tx{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.row .t1{font-weight:700;font-size:16px;flex:none}
+.row .t2{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{font-size:12px;color:var(--mute);flex:none;min-width:40px;text-align:right;display:inline-flex;align-items:center;gap:3px;justify-content:flex-end}
+.row .st.ok{color:#2e8b57}
+.plr .pli{width:26px;height:26px;flex:none;display:grid;place-items:center;color:var(--accent)}
+.plr .pe{flex:none;padding:6px 10px;border-radius:9px;background:#eef1f4;color:#334;font-size:13px;font-weight:600}
+.plr .pd{flex:none;width:34px;height:34px;color:#99a;font-size:17px}
+.pfoot{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));display:flex;flex-direction:column;gap:8px;background:#fafbfc}
+.pfoot .l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.pfoot .sync{font-size:12px;color:var(--mute)}
+#porder{display:none;flex-direction:column;gap:4px;padding:10px 12px 14px;background:#fafbfc;border-top:1px solid var(--line)}
+#tmHint{font-size:12px;color:#556;line-height:1.45}
+#tmHint b{color:var(--accent)}
+#porder.show{display:flex}
+#porder .cap{font-size:12px;color:var(--mute)}
+.po{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 0 0 10px;min-height:44px;font-size:14px;-webkit-user-select:none;user-select:none}
+.po .n{flex:none;width:22px;height:22px;border-radius:11px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.po .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po .tx b{font-weight:700;margin-right:6px}
+.po .tx span{color:var(--mute);font-size:12px}
+.po .rm{flex:none;width:34px;height:44px;color:#99a;font-size:18px}
+.po .h{flex:none;width:44px;height:44px;display:grid;place-items:center;color:#778;touch-action:none;cursor:grab}
+.po .h .i{width:22px;height:22px}
+.po.drag{position:relative;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.22);border-color:var(--accent);background:#f3f8ff}
+.btn{padding:9px 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;font-size:15px}
+.btn.g{background:#e8ecf0;color:#334}
+.btn:disabled{opacity:.4}
+.stp{display:inline-flex;align-items:center;border:1px solid #cfd6dc;border-radius:10px;overflow:hidden;background:#fff}
+.stp button{width:36px;height:34px;font-size:20px;color:#456}
+.stp span{min-width:44px;text-align:center;font-weight:700;font-size:15px}
+.seg{display:inline-flex;border:1px solid #cfd6dc;border-radius:10px;overflow:hidden}
+.seg button{padding:7px 10px;font-size:13px;background:#fff}
+.seg button.on{background:#334;color:#fff}
+/* ---------- main ---------- */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+#top{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--safe-t)) 8px 6px;background:rgba(171,193,209,.96);border-bottom:1px solid rgba(0,0,0,.06);z-index:5}
+#top .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#22313d}
+#top #bList{width:auto;height:36px;padding:0 10px 0 7px;display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.55);border-radius:18px;font-size:14px;font-weight:700}
+#top #bList .i{width:22px;height:22px}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.i.s{width:16px;height:16px}
+#tt{flex:1;min-width:0;text-align:center;cursor:pointer}
+#tTitle{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tSub{font-size:12px;color:#3d4c58;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#syncChip{font-size:12px;padding:4px 8px;border-radius:12px;background:rgba(255,255,255,.6);white-space:nowrap}
+#lyr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 10px 40vh}
+#lyrIn{max-width:980px;margin:0 auto}
+.empty{color:#2d3b47;text-align:center;margin-top:24vh;font-size:17px;line-height:1.7}
+/* bubbles */
+.b{margin:0 0 14px;transition:opacity .25s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative}
+.dim .b{opacity:.42}
+.dim .b.on,.dim .b.sel{opacity:1}
+.b .ko{font-size:var(--fk);color:rgba(20,30,40,.55);line-height:1.45;margin-top:5px}
+.noko .b .ko{display:none}
+.gl{font-size:.62em;color:rgba(0,0,0,.45);font-weight:400}
+.nogl .gl{display:none}
+.sv .sS{color:#d4380d}
+.sv .sV{color:#1b5fd1;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-skip-ink:none}
+.say.r .bub .sS{color:#c02a00}
+.say.r .bub .sV{color:#1046a8}
+.sec+.sec{margin-top:26px;padding-top:18px;border-top:2px dashed rgba(255,255,255,.55)}
+.sec+.sec::before{content:attr(data-t);display:block;width:max-content;margin:-31px auto 14px;padding:3px 14px;border-radius:12px;background:rgba(0,0,0,.28);color:#fff;font-size:14px;font-weight:700}
+.b .voc{display:none;font-size:calc(var(--fk)*.95);color:rgba(20,30,40,.7);line-height:1.5;margin-top:4px}
+.nogl .b .voc{display:block}
+.voc b{font-weight:600;color:#1f2b36}
+.voc i{font-style:normal;color:rgba(0,0,0,.25);padding:0 4px}
+.say.r .voc{text-align:right}
+.lgS{color:#d4380d;font-weight:700}.lgV{color:#1b5fd1;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.say{display:flex;gap:8px;align-items:flex-start}
+.say .av{width:var(--av);height:var(--av);border-radius:38%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:calc(var(--av)*.42);background-size:cover;background-position:center 30%;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.say .av.ph{font-size:0}
+.say .col{min-width:0;max-width:84%;display:flex;flex-direction:column;align-items:flex-start}
+.say .nm{font-size:13px;color:#2d3b47;margin:0 0 4px 2px}
+.bub{background:var(--other);border-radius:4px 20px 20px 20px;padding:11px 15px;font-size:var(--fe);line-height:1.35;word-break:keep-all;overflow-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+.say.r{justify-content:flex-end}
+.say.r .col{align-items:flex-end}
+.say.r .bub{background:var(--me);border-radius:20px 4px 20px 20px}
+.say.r .ko{text-align:right}
+.narr,.title,.expr,.exhead{text-align:center;margin-left:auto;margin-right:auto;max-width:92%}
+.narr .en{display:inline-block;background:rgba(255,255,255,.38);border-radius:14px;padding:8px 14px;font-size:calc(var(--fe)*.78);line-height:1.4;color:#24323d}
+.diary .en{background:rgba(255,255,255,.62);font-style:italic}
+.title{padding:6px 0 4px}
+.title .d{display:inline-block;background:rgba(0,0,0,.28);color:#fff;border-radius:12px;padding:3px 12px;font-size:13px;margin-bottom:6px}
+.title .en{font-size:calc(var(--fe)*.95);font-weight:800;color:#1d2a35}
+.exhead .en{font-weight:700;font-size:calc(var(--fe)*.7);color:#2d3b47}
+.expr .en{display:inline-block;background:#fff;border-radius:14px;padding:9px 16px;font-size:calc(var(--fe)*.85);font-weight:700;border:2px dashed #8fa7b8}
+.expr .ko{color:#24323d;font-weight:600}
+.b.on .bub{box-shadow:0 0 0 3px rgba(58,110,165,.85)}
+.b.on.narr .en,.b.on.title .en,.b.on.expr .en,.b.on.exhead .en{box-shadow:0 0 0 3px rgba(58,110,165,.85)}
+.b.sel::after{content:"✓";position:absolute;top:-6px;right:-4px;width:26px;height:26px;border-radius:13px;background:var(--sel);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;z-index:2}
+.say.r.sel::after{right:auto;left:-4px}
+.b.sel .bub,.b.sel.narr .en,.b.sel.expr .en,.b.sel.title .en{outline:3px solid var(--sel);outline-offset:2px}
+.b .cnt{display:none;position:absolute;bottom:-8px;right:6px;background:#334;color:#fff;border-radius:10px;font-size:12px;padding:2px 8px;z-index:2}
+.b.on .cnt.show{display:block}
+.say.r .cnt{right:auto;left:6px}
+/* selection bar */
+#selbar{display:none;align-items:center;gap:8px;padding:8px 10px;background:#fff3ec;border-top:1px solid #ffd2bd}
+#selbar.show{display:flex}
+#selbar b{flex:1;font-size:15px}
+/* controls */
+#ctl{background:var(--ctl);border-top:1px solid var(--line);padding:6px 12px calc(8px + var(--safe-b));z-index:5}
+.prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.prog input{flex:1;accent-color:var(--accent);height:28px}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:620px;margin:0 auto}
+.crow{display:flex;justify-content:space-between;gap:2px;align-items:center}
+.crow .ic{width:42px;height:50px;border-radius:21px;display:grid;place-items:center;color:#334;flex:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.crow .ic .i{width:26px;height:26px}
+.crow .ic.sm .i{width:22px;height:22px}
+.crow .ic:active{background:rgba(0,0,0,.07)}
+.crow2{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:4px 10px;margin-top:6px;max-width:620px;margin-left:auto;margin-right:auto}
+#dmRow{display:none;align-items:center;gap:8px;max-width:620px;margin:4px auto 0;font-size:12px;color:#5b6670}
+#dmRow.show{display:flex}
+#dmRow .seg button{padding:6px 10px;font-size:13px;font-weight:600}
+#dmTxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focus #dmRow{display:none}
+.crow2 .cell{display:flex;flex-direction:column;align-items:center;gap:2px}
+.crow2 .cap{font-size:11px;color:#5b6670;line-height:1.2}
+.crow2 .stp button{width:32px;height:32px}
+.crow2 .stp span{min-width:40px;font-size:15px}
+#bPlay{width:60px;height:60px;border-radius:30px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+#bPlay .i{width:30px;height:30px}
+#bLoop{flex:none;height:44px;min-width:48px;padding:0 10px;border-radius:12px;background:#e8ecf0;font-weight:700;font-size:14px;color:#334;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#bLoop .tx{display:none}
+@media (min-width:430px){#bLoop .tx{display:inline}}
+#bFocus2{justify-self:end}
+#bLoop.on{background:var(--sel);color:#fff}
+#bLoop .rw{position:relative;display:inline-grid;place-items:center}
+#bLoop .bd{position:absolute;right:-9px;top:-9px;min-width:17px;height:17px;border-radius:9px;background:#fff;color:var(--sel);font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 3px;box-shadow:0 0 0 1.5px var(--sel)}
+#bSort{font-size:13px;padding:6px 9px;border-radius:9px;background:#eef1f4;color:#445;white-space:nowrap}
+#upd{display:none;font-size:12px;background:var(--sel);color:#fff;border-radius:12px;padding:4px 9px;white-space:nowrap}
+#upd.show{display:inline-block}
+#stat{min-height:18px;text-align:center;font-size:13px;color:#445;margin-top:3px}
+#stat b{color:var(--sel)}
+/* focus mode */
+#bFocusOut{display:none;position:absolute;top:calc(8px + var(--safe-t));right:8px;width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.75);z-index:9;color:#22313d}
+.focus #top,.focus #ctl .prog,.focus #stat,.focus #side,.focus .crow2{display:none}
+.focus #bFocusOut{display:none}
+.focus #lyr{padding-top:40px}
+/* sheets */
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88%;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s;z-index:50;display:flex;flex-direction:column}
+.sheet.open{transform:none}
+.akctx{background:#f3f6f9;border-radius:12px;padding:8px 12px 10px;margin:8px 0 10px}
+.akctx .nav{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:4px}
+.akctx .nav span{flex:1;text-align:center}
+.akctx .nav button{width:36px;height:30px;border-radius:8px;background:#e3e9ef;color:#334;font-size:13px}
+#akEn{font-size:18px;line-height:1.4;color:#1b1b1b}
+#akKo{font-size:14px;color:var(--mute);margin-top:3px}
+#akQ{width:100%;box-sizing:border-box;font-size:16px;line-height:1.4;padding:10px 12px;border:1px solid #cfd6dc;border-radius:12px;resize:vertical;font-family:inherit}
+.akbtn{display:flex;gap:8px;margin:10px 0}
+.akbtn .btn{flex:1}
+#akWait{font-size:14px;color:var(--accent);margin-bottom:6px}
+.qa{border-top:1px solid var(--line);padding:10px 0}
+.qa .q{font-size:14px;color:var(--mute);margin-bottom:6px}
+.qa .q b{color:#334}
+.qa .a{font-size:16px;line-height:1.55;white-space:pre-wrap;color:#1b1b1b}
+.qa.err .a{color:#b0412e;font-size:14px}
+.sheet .hd{display:flex;align-items:center;padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.sheet .hd b{flex:1;font-size:17px}
+.sheet .bd{overflow:auto;padding:6px 16px calc(20px + var(--safe-b))}
+.set{padding:12px 0;border-bottom:1px solid #f0f2f4}
+.set .lb{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:8px}
+.set .lb span{color:var(--mute);font-weight:400}
+.set input[type=range]{width:100%;accent-color:var(--accent)}
+.set select{width:100%;font-size:16px;padding:8px;border-radius:9px;border:1px solid #cfd6dc;background:#fff}
+.sw{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding:6px 0}
+.sw input{width:22px;height:22px;accent-color:var(--accent)}
+#veil{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;z-index:40}
+#veil.show{display:block}
+#toast{position:fixed;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;display:none;max-width:90%;text-align:center}
+#nosleep{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
+@media (max-width:899px){
+  #side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:92%;border-radius:18px 18px 0 0;border:0;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s;z-index:50}
+  #side.open{transform:none}
+  #side .hd{padding-top:12px}
+}
+@media (min-width:900px){
+  #top #bList{display:none}
+  #side .x{display:none}
+  .crow{max-width:700px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-grip" viewBox="0 0 24 24"><path d="M4 8h16M4 12h16M4 16h16"/></symbol>
+ <symbol id="i-plist" viewBox="0 0 24 24"><path d="M3 6h13M3 11h13M3 16h7"/><path d="M14 14.2v6.6l6-3.3z" fill="currentColor"/></symbol>
+ <symbol id="i-max" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+ <symbol id="i-rew" viewBox="0 0 24 24"><path d="M11 6.5L4 12l7 5.5zM20 6.5L13 12l7 5.5z" fill="currentColor"/></symbol>
+ <symbol id="i-ff" viewBox="0 0 24 24"><path d="M13 6.5L20 12l-7 5.5zM4 6.5L11 12l-7 5.5z" fill="currentColor"/></symbol>
+ <symbol id="i-min" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
+ <symbol id="i-ask" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M10.2 9.6a2 2 0 1 1 2.9 1.8c-.7.3-1.1.8-1.1 1.5v.4"/><path d="M12 15.6v.1"/></symbol>
+ <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 19.5L9 12l10-7.5z" fill="currentColor"/><path d="M5 19V5"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4.5L15 12 5 19.5z" fill="currentColor"/><path d="M19 5v14"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></symbol>
+ <symbol id="i-rep" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+ <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol>
+ <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M12 13v8M9 18l3 3 3-3"/><path d="M20 16.6A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+</svg>
+<div id="app">
+  <aside id="side">
+    <div class="hd"><b>재생목록</b><span id="store" class="sync"></span><button id="bSort" title="정렬 순서"></button><button class="x btn g" id="bListClose">닫기</button></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="sbody"><div id="plist"></div><div id="porder"></div></div>
+    <div class="pfoot">
+      <div class="l">
+        <span id="pickN">날짜 선택 0</span>
+        <span class="stp"><button id="tnM">−</button><span id="tnV">×1</span><button id="tnP">+</button></span>
+      </div>
+      <div id="tmHint"></div>
+      <div class="l">
+        <button class="btn" id="bQueue" disabled>▶ 선택 날짜 재생</button>
+        <button class="btn g" id="bPlSave" disabled>목록 저장</button>
+        <button class="btn g" id="bPickClr">선택 해제</button>
+      </div>
+      <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
+    </div>
+  </aside>
+  <main id="main">
+    <header id="top">
+      <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
+      <div id="tt"><div id="tTitle">Kuwait Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div>
+      <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
+      
+      <button class="ic" id="bAsk" title="AI에게 질문"><svg class="i"><use href="#i-ask"/></svg></button>
+      <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg></button>
+    </header>
+    <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
+    <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 [목록]에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
+    <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn g" id="bSelClr">해제</button></div>
+    <footer id="ctl">
+      <div class="prog"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
+      <div class="crow">
+        <button id="bLoop" title="반복: 끔 → 1A → 1 → A → 끔"></button>
+        <button class="ic sm" id="bPrev" title="처음으로 / 이전 날"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button class="ic" id="bRew" title="이전 말풍선 (누르고 있으면 계속)"><svg class="i"><use href="#i-rew"/></svg></button>
+        <button id="bPlay" title="재생"><svg class="i"><use href="#i-play"/></svg></button>
+        <button class="ic" id="bFf" title="다음 말풍선 (누르고 있으면 계속)"><svg class="i"><use href="#i-ff"/></svg></button>
+        <button class="ic sm" id="bNext" title="다음 날"><svg class="i"><use href="#i-next"/></svg></button>
+        <button class="ic" id="bFocus" title="가사 크게"><svg class="i"><use href="#i-max"/></svg></button>
+      </div>
+      <div id="dmRow"><span class="seg" id="dmode" title="여러 날짜 반복 방식"><button data-v="each">EachDay</button><button data-v="group">AllDay</button></span><span id="dmTxt"></span></div>
+      <div class="crow2">
+        <div class="cell"><span class="cap">반복 횟수</span><span class="stp" title="문장 반복 횟수"><button id="nM">−</button><span id="nV">×3</span><button id="nP">+</button></span></div>
+        <div class="cell"><span class="cap">따라하기 간격</span><span class="stp" title="문장 뒤 쉬는 시간 = 문장 길이 × 이 값"><button id="gM">−</button><span id="gV">×1</span><button id="gP">+</button></span></div>
+        <div class="cell"><span class="cap">재생 속도</span><span class="stp" title="재생 속도 0.8 ~ 1.2"><button id="rM">−</button><span id="rV">1.0</span><button id="rP">+</button></span></div>
+      </div>
+      <div id="stat"></div>
+    </footer>
+  </main>
+</div>
+
+<div id="veil"></div>
+<div class="sheet" id="sheetAsk">
+  <div class="hd"><b>AI에게 질문</b><button class="btn g" data-close>닫기</button></div>
+  <div class="bd">
+    <div class="akctx">
+      <div class="nav"><button id="akPrev" title="앞 문장">◀</button><span id="akWho"></span><button id="akNext" title="뒤 문장">▶</button></div>
+      <div id="akEn"></div><div id="akKo"></div>
+    </div>
+    <textarea id="akQ" rows="3" placeholder="예) 이 문장을 ○○○ 이렇게 말하면 안 돼? (키보드 마이크로 말해도 돼요)"></textarea>
+    <div class="akbtn"><button class="btn" id="akGo">AI에게 묻기</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
+    <div id="akWait"></div><div id="akAns"></div>
+  </div>
+</div>
+<div class="sheet" id="sheetSet">
+  <div class="hd"><b>설정</b><button class="btn g" data-close>닫기</button></div>
+  <div class="bd">
+    <div class="set"><div class="lb">영어 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
+    <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
+    <div class="set">
+      <label class="sw">한글 번역 보이기 <input type="checkbox" id="ko"></label>
+      <label class="sw">주어·동사 색 표시 (<span class="lgS">주어</span> · <span class="lgV">동사</span>) <input type="checkbox" id="sv"></label>
+      <label class="sw">단어 뜻 (괄호 안 한글) 보이기 <input type="checkbox" id="gl"></label>
+      <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 단어·숙어와 뜻을 한글 번역 아래에 모아서 보여 줍니다.</div>
+      <label class="sw">인물 사진 보이기 <input type="checkbox" id="ph"></label>
+      <label class="sw">지금 문장 말고는 흐리게 <input type="checkbox" id="dimO"></label>
+      <label class="sw">재생 중 화면 켜 두기 <input type="checkbox" id="wake"></label>
+    </div>
+    <div class="set"><div class="lb">나 (오른쪽 노란 말풍선)</div><select id="me"></select></div>
+    <div class="set"><div class="lb">따라하기 간격 <span id="gxV"></span></div>
+      <input type="range" id="gx" min="0" max="2" step="0.5">
+      <div style="font-size:12px;color:var(--mute);margin-top:6px">문장(음성 한 덩어리)이 끝날 때마다 문장 길이 × 이 값만큼 쉬어서 따라 말할 시간을 줍니다. ×0 = 쉬지 않고 이어 듣기. 아래 화면의 "따라하기 간격"과 같은 설정입니다. 화면이 꺼진 상태에서는 쉬지 않고 재생합니다.</div>
+    </div>
+    <div class="set"><div class="lb">재생 속도 <span id="rateV"></span></div><input type="range" id="rate" min="0.8" max="1.2" step="0.1"></div>
+    <div class="set"><div class="lb">자동 다운로드 폴더</div>
+      <label class="sw">매일 (continuous) <input type="checkbox" data-dl="continuous"></label>
+      <div style="font-size:12px;color:var(--mute)">끈 폴더도 목록에는 보이고, 누르면 그때 내려받습니다. 드라이브에서 지운 파일은 기기에서도 지워집니다.</div>
+    </div>
+    <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
+      <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
+    </div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.7.3<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+  </div>
+</div>
+<div id="toast"></div>
+<audio id="au" preload="auto" playsinline></audio>
+<video id="nosleep" muted playsinline loop src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAXAbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAll0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABfG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATxzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAK/+EAFmdCwArZHsBEAAADAAQAAAMACDxImSABAAVoy4PLIAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAApAAAAKQAAAABhzdHRzAAAAAAAAAAEAAAACAABAAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAABAAAAAQAAABxzdHN6AAAAAAAAAAAAAAACAAAChgAAAAoAAAAYc3RjbwAAAAAAAAACAAAGBQAACKsAAAKRdHJhawAAAFx0a2hkAAAAAwAAAAAAAAAAAAAAAgAAAAAAAAfQAAAAAAAAAAAAAAABAQAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAJGVkdHMAAAAcZWxzdAAAAAAAAAABAAAH0AAABAAAAQAAAAACCW1kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAAH0AAAEKAVcQAAAAAAC1oZGxyAAAAAAAAAABzb3VuAAAAAAAAAAAAAAAAU291bmRIYW5kbGVyAAAAAbRtaW5mAAAAEHNtaGQAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAXhzdGJsAAAAfnN0c2QAAAAAAAAAAQAAAG5tcDRhAAAAAAAAAAEAAAAAAAAAAAABABAAAAAAH0AAAAAAADZlc2RzAAAAAAOAgIAlAAIABICAgBdAFQAAAAAAH0AAAAE/BYCAgAUViFblAAaAgIABAgAAABRidHJ0AAAAAAAAH0AAAAE/AAAAIHN0dHMAAAAAAAAAAgAAABAAAAQAAAAAAQAAAoAAAAAoc3RzYwAAAAAAAAACAAAAAQAAAAEAAAABAAAAAgAAAAgAAAABAAAAWHN0c3oAAAAAAAAAAAAAABEAAAAVAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAABxzdGNvAAAAAAAAAAMAAAXwAAAIiwAACLUAAAAac2dwZAEAAAByb2xsAAAAAgAAAAH//wAAABxzYmdwAAAAAHJvbGwAAAABAAAAEQAAAAEAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAC7W1kYXTeAgBMYXZjNjAuMzEuMTAyAAIwQA4AAAJwBgX//2zcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MyBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MTExIG1lPWhleCBzdWJtZT03IHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTEgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0xIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PS0yIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0xIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAADmWIhAW///8PRQABT3+AARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZo4CvqAARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAc="></video>
+
+<script>
+'use strict';
+/* =========================================================
+   Kuwait Diaries Player – client
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const au = $('#au');
+const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, gl: true, ph: true, dim: true, wake: true, me: 'Joe', gx: 1, mode: 'each',
+  n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true }, tab: 'continuous' };
+let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
+S.dl = Object.assign({}, DEF.dl, S.dl || {});
+if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
+if (S.tab !== 'continuous' && S.tab !== 'pl') S.tab = 'continuous';
+if (!Array.isArray(S.pls)) S.pls = [];   // saved playlists [{id, name, ids:[file ids], at}] (this device)
+S.rate = Math.round(Math.min(1.2, Math.max(0.8, +S.rate || 1)) * 10) / 10;
+function safeJSON(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
+
+/* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
+const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
+const API_FN = { ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }) };
+/* owner lock: when the server has APP_KEY set, every call carries the access code (asked once, kept on this device) */
+let codeAsk = null;
+async function gs(fn, ...args) {
+  try { return await gs1(fn, ...args); }
+  catch (e) {
+    if (!/^locked/.test(e.message)) throw e;
+    if (!codeAsk) codeAsk = new Promise(res => setTimeout(() => {
+      const c = prompt(/bad/.test(e.message) && localStorage.getItem('kdp.k') ? 'AI 접속 코드가 맞지 않습니다. 다시 입력하세요' : 'AI 질문 접속 코드를 입력하세요');
+      if (c != null && c.trim()) localStorage.setItem('kdp.k', c.trim());
+      res(c != null && c.trim()); codeAsk = null;
+    }, 0));
+    if (!(await codeAsk)) throw new Error('AI 접속 코드가 필요합니다');
+    try { return await gs1(fn, ...args); }
+    catch (e2) { throw /^locked/.test(e2.message) ? new Error('AI 접속 코드가 맞지 않습니다 (다시 누르면 새로 입력)') : e2; }
+  }
+}
+async function gs1(fn, ...args) {
+  if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
+    const q = new URLSearchParams(API_FN[fn](args));
+    const k = localStorage.getItem('kdp.k'); if (k) q.set('k', k);
+    let r;
+    try { r = await fetch(API + '?' + q, { cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결 없음'); }
+    if (!r.ok) throw new Error('서버 ' + r.status);
+    let j; try { j = await r.json(); } catch (e) { throw new Error('서버 응답 오류 (Apps Script 액세스를 "모든 사용자"로 배포했는지 확인)'); }
+    if (!j.ok) throw new Error(j.e || '서버 오류');
+    return j.r;
+  }
+  return new Promise((res, rej) => {
+    if (!(window.google && google.script && google.script.run)) return rej(new Error('서버 연결 없음'));
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args);
+  });
+}
+
+/* ---------- IndexedDB ---------- */
+const DB = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('kdp', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('files'); d.createObjectStore('kv'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (st, mode, fn) => {
+    const d = await open();
+    return new Promise((res, rej) => {
+      const t = d.transaction(st, mode); const q = fn(t.objectStore(st));
+      t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  };
+  return {
+    get: (st, k) => tx(st, 'readonly', s => s.get(k)),
+    put: (st, k, v) => tx(st, 'readwrite', s => s.put(v, k)),
+    del: (st, k) => tx(st, 'readwrite', s => s.delete(k)),
+    keys: st => tx(st, 'readonly', s => s.getAllKeys()),
+    clear: st => tx(st, 'readwrite', s => s.clear())
+  };
+})();
+
+/* ---------- state ---------- */
+let LIB = null;            // catalog from Drive
+let HAVE = {};             // id -> {mod,size,title,nl}
+const KO = {};             // day -> translation json
+const INFL = {};           // id -> download promise
+const PROG = {};           // id -> download fraction
+let cur = null;            // {f, bubbles, url}
+let active = -1;
+let loop = null;           // line repeat state
+let queue = null;          // day repeat state
+let multi = null;          // several days shown as one continuous scroll {ids, sec: {id: bubbles}}
+let sel = new Set(); let selMode = false;
+let pick = [];             // picked file ids in playlist
+let syncing = false;
+let userScrollT = 0;
+let gw = null;             // pause for repeating aloud {end, timer}
+let gapLine = -1;          // lyric line whose pause was already taken
+const ICON = n => '<svg class="i"><use href="#i-'+n+'"/></svg>';
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const HANGUL = /[ㄱ-ㆎ가-힣]/;
+const fmt = t => { if (!isFinite(t) || t < 0) t = 0; const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + String(s).padStart(2, '0'); };
+const norm = s => String(s).replace(/\([^)]*\)/g, m => HANGUL.test(m) ? ' ' : m).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+let toastT;
+function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms || 2500); }
+const HIDDEN_FOLDERS = { compc: 1 };   // 모음 tab removed (2026-12-07): saved playlists replace it
+function allFiles(lib) { const out = []; (lib && lib.folders || []).filter(fo => !HIDDEN_FOLDERS[fo.key]).forEach(fo => fo.files.forEach(f => out.push(Object.assign({ folder: fo.key, flabel: fo.label }, f)))); return out; }
+function fileById(id) { return allFiles(LIB).find(f => f.id === id); }
+function dayRange(name) {
+  const m = /Day(\d+)(?:-(\d+))?/i.exec(name); if (!m) return null;
+  return [+m[1], m[2] ? +m[2] : +m[1]];
+}
+const WD = { Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토', Sun: '일' };
+function koDate(d) { const k = KO[d]; if (!k || !k.date) return ''; const m = /\d{4}\.(\d\d)\.(\d\d) \((\w+)\)/.exec(k.date); return m ? `${+m[1]}.${+m[2]} (${WD[m[3]] || m[3]})` : k.date; }
+function label(f) {
+  const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
+  if (!r) return { t1: n, t2: '' };
+  if (r[0] === r[1] && !/Weekly|Weeks|Monthly/i.test(n)) {
+    const k = KO[r[0]]; const h = HAVE[f.id];
+    const ttl = (k && k.title) || (h && h.title ? h.title.replace(/^Day \d+ · /, '').replace(/ \((repeat|continuous)\)$/, '') : '');
+    return { t1: 'Day ' + r[0], t2: [koDate(r[0]), ttl].filter(Boolean).join(' · ') };
+  }
+  const kind = /Monthly/i.test(n) ? '월간' : /2Weeks/i.test(n) ? '2주' : /Weekly/i.test(n) ? '주간' : '모음';
+  return { t1: `${kind} · Day ${r[0]}–${r[1]}`, t2: [koDate(r[0]), koDate(r[1])].filter(Boolean).join(' ~ ') };
+}
+function sortFiles(a, b) {
+  const ra = dayRange(a.name) || [9999, 9999], rb = dayRange(b.name) || [9999, 9999];
+  return ra[0] - rb[0] || ra[1] - rb[1] || a.name.localeCompare(b.name);
+}
+
+/* ---------- style / settings ---------- */
+function applyStyle() {
+  document.documentElement.style.setProperty('--fe', S.fe + 'px');
+  document.documentElement.style.setProperty('--fk', S.fk + 'px');
+  document.documentElement.style.setProperty('--av', Math.round(Math.min(64, Math.max(40, S.fe * 1.7))) + 'px');
+  const li = $('#lyrIn');
+  li.classList.toggle('noko', !S.ko); li.classList.toggle('nogl', !S.gl); li.classList.toggle('sv', S.sv);
+  li.classList.toggle('dim', S.dim && !!cur && active >= 0);
+  au.playbackRate = S.rate; try { au.preservesPitch = true; au.webkitPreservesPitch = true; } catch (e) { }
+  $('#nV').textContent = S.n ? '×' + S.n : '∞';
+  $('#gV').textContent = '×' + S.gx;
+  $('#rV').textContent = S.rate.toFixed(1); au.playbackRate = S.rate;
+  $('#bSort').textContent = S.desc ? '최신순 ↓' : '날짜순 ↑';
+  $('#tnV').textContent = S.tn ? '×' + S.tn : '∞';
+  document.querySelectorAll('#dmode button').forEach(b => b.classList.toggle('on', b.dataset.v === S.tmode));
+  tmHint();
+}
+
+/* =========================================================
+   Lyrics: read the synced lyrics stored inside the audio file
+   mp3 -> ID3v2 USLT (LRC text)  |  ogg/opus -> Vorbis comment LYRICS
+   ========================================================= */
+function decText(enc, u8) {
+  let lab = enc === 0 ? 'latin1' : enc === 3 ? 'utf-8' : enc === 2 ? 'utf-16be' : 'utf-16le';
+  if (enc === 1 && u8.length >= 2) {
+    if (u8[0] === 0xfe && u8[1] === 0xff) { lab = 'utf-16be'; u8 = u8.subarray(2); }
+    else if (u8[0] === 0xff && u8[1] === 0xfe) { u8 = u8.subarray(2); }
+  }
+  return new TextDecoder(lab).decode(u8).replace(/\u0000+$/, '');
+}
+function termLen(enc, u8, p) { // returns index after the terminator
+  if (enc === 1 || enc === 2) { for (let i = p; i + 1 < u8.length; i += 2) if (u8[i] === 0 && u8[i + 1] === 0) return i + 2; return u8.length; }
+  for (let i = p; i < u8.length; i++) if (u8[i] === 0) return i + 1; return u8.length;
+}
+function parseID3(u8) {
+  if (!(u8[0] === 0x49 && u8[1] === 0x44 && u8[2] === 0x33)) return null;
+  const ver = u8[3], flags = u8[5];
+  const ss = o => (u8[o] & 127) << 21 | (u8[o + 1] & 127) << 14 | (u8[o + 2] & 127) << 7 | (u8[o + 3] & 127);
+  const size = ss(6);
+  let b = u8.subarray(10, 10 + size);
+  if (flags & 0x80) { // unsynchronisation
+    const o = []; for (let i = 0; i < b.length; i++) { o.push(b[i]); if (b[i] === 0xff && b[i + 1] === 0) i++; } b = Uint8Array.from(o);
+  }
+  let p = 0; const res = {};
+  if (flags & 0x40) p += ver === 4 ? ((b[0] & 127) << 21 | (b[1] & 127) << 14 | (b[2] & 127) << 7 | (b[3] & 127)) : ((b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]) + 4);
+  while (p + 10 <= b.length) {
+    const id = String.fromCharCode(b[p], b[p + 1], b[p + 2], b[p + 3]);
+    if (!/^[A-Z0-9]{4}$/.test(id)) break;
+    const fs = ver === 4 ? ((b[p + 4] & 127) << 21 | (b[p + 5] & 127) << 14 | (b[p + 6] & 127) << 7 | (b[p + 7] & 127)) : (b[p + 4] << 24 | b[p + 5] << 16 | b[p + 6] << 8 | b[p + 7]) >>> 0;
+    const d = b.subarray(p + 10, p + 10 + fs); p += 10 + fs;
+    if (id === 'USLT' && !res.lrc && d.length > 5) { const enc = d[0]; const q = termLen(enc, d, 4); res.lrc = decText(enc, d.subarray(q)); }
+    else if (id === 'TIT2' && !res.title) res.title = decText(d[0], d.subarray(1));
+  }
+  return res;
+}
+function parseOgg(u8) {
+  const packets = []; let curP = []; let p = 0;
+  while (p + 27 <= u8.length && packets.length < 2) {
+    if (!(u8[p] === 0x4f && u8[p + 1] === 0x67 && u8[p + 2] === 0x67 && u8[p + 3] === 0x53)) break;
+    const n = u8[p + 26]; let q = p + 27 + n;
+    for (let i = 0; i < n; i++) {
+      const L = u8[p + 27 + i]; curP.push(u8.subarray(q, q + L)); q += L;
+      if (L < 255) { let len = 0; curP.forEach(x => len += x.length); const pk = new Uint8Array(len); let o = 0; curP.forEach(x => { pk.set(x, o); o += x.length; }); packets.push(pk); curP = []; if (packets.length >= 2) break; }
+    }
+    p = q;
+  }
+  const t = packets[1]; if (!t) return null;
+  const dv = new DataView(t.buffer, t.byteOffset, t.byteLength);
+  let o = /^OpusTags/.test(new TextDecoder().decode(t.subarray(0, 8))) ? 8 : 7;
+  const vl = dv.getUint32(o, true); o += 4 + vl; const cnt = dv.getUint32(o, true); o += 4;
+  const res = {};
+  for (let i = 0; i < cnt && o + 4 <= t.length; i++) {
+    const l = dv.getUint32(o, true); o += 4; const s = new TextDecoder().decode(t.subarray(o, o + l)); o += l;
+    const k = s.indexOf('='); const key = s.slice(0, k).toUpperCase(), val = s.slice(k + 1);
+    if (key === 'LYRICS') res.lrc = val; if (key === 'TITLE') res.title = val;
+  }
+  return res;
+}
+function parseLRC(text) {
+  const out = [];
+  String(text || '').split(/\r?\n/).forEach(l => {
+    const m = /^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/.exec(l.trim());
+    if (m) out.push([+m[1] * 60 + +m[2], m[3]]);
+  });
+  return out.sort((a, b) => a[0] - b[0]);
+}
+function readMeta(buf) {
+  const u8 = new Uint8Array(buf);
+  let r = null;
+  try { r = parseID3(u8) || parseOgg(u8); } catch (e) { console.warn(e); }
+  r = r || {};
+  return { title: r.title || '', lyr: parseLRC(r.lrc) };
+}
+
+/* =========================================================
+   Bubbles: one bubble per speaker turn
+   ========================================================= */
+const SPK = /^([A-Z][\w.]*(?: [A-Z][\w.]*){0,2}):\s+(.+)$/;
+function buildBubbles(lyr, f) {
+  const out = []; const lines = []; const r = dayRange(f.name); let day = r ? r[0] : 0; let inEx = false;
+  lyr.forEach(([t, raw]) => {
+    const text = raw.trim(); if (!text) return;
+    let kind, spk = '', body = text, m;
+    if ((m = /^Day (\d+)\.?\s*(.*)$/.exec(text))) { kind = 'title'; day = +m[1]; inEx = false; body = m[2]; }
+    else if (/^Today's expressions/i.test(text)) { kind = 'exhead'; inEx = true; }
+    else if (inEx && text.includes(' = ')) kind = 'expr';
+    else if ((m = SPK.exec(text)) && !/^(Diary note|Note)$/i.test(m[1])) { kind = 'say'; spk = m[1]; body = m[2]; }
+    else kind = /^Diary note/i.test(text) ? 'diary' : 'narr';
+    const pv = out[out.length - 1];
+    if (pv && pv.day === day && ((kind === 'say' && pv.kind === 'say' && pv.spk === spk) || (kind === 'narr' && (pv.kind === 'narr' || pv.kind === 'diary')))) { pv.parts.push(body); lines.push({ start: Math.max(0, t), bi: out.length - 1 }); return; }
+    out.push({ kind, spk, day, start: Math.max(0, t), parts: [body] });
+    lines.push({ start: Math.max(0, t), bi: out.length - 1 });
+  });
+  out.forEach((b, i) => b.end = i + 1 < out.length ? out[i + 1].start : Infinity);
+  lines.forEach((l, i) => l.end = i + 1 < lines.length ? lines[i + 1].start : Infinity);
+  attachKo(out);
+  return { bubbles: out, lines };
+}
+function sameSpk(a, b) { a = (a || '').toLowerCase(); b = (b || '').toLowerCase(); return a === b || (a && b && (a.endsWith(b) || b.endsWith(a) || a.split(' ').pop() === b.split(' ').pop())); }
+function attachKo(bs) {
+  const ptr = {};
+  bs.forEach(b => {
+    const K = KO[b.day]; if (!K) return;
+    if (b.kind === 'title') { b.ko = K.title_ko || ''; return; }
+    if (b.kind === 'exhead') { b.ko = '오늘의 표현'; return; }
+    if (b.kind === 'expr') return;
+    const L = K.lines || []; const want = b.kind === 'say' ? b.spk : '';
+    const kos = []; b.m = []; b.g = [];
+    b.parts.forEach(part => {
+      const np = norm(part); let p = ptr[b.day] || 0; let hit = -1;
+      for (let pass = 0; pass < 2 && hit < 0; pass++) {
+        const from = pass ? 0 : p, to = pass ? L.length : Math.min(L.length, p + 10);
+        for (let i = from; i < to; i++) { const k = norm(L[i].k); if (k && np.startsWith(k) && sameSpk(L[i].s, want)) { hit = i; break; } }
+      }
+      if (hit >= 0) { ptr[b.day] = hit + 1; if (!kos.includes(L[hit].ko)) { kos.push(L[hit].ko); b.m.push(...(L[hit].m || [])); b.g.push(...(L[hit].g || [])); } }
+    });
+    b.ko = kos.join(' ');
+  });
+}
+const PAL = ['#e57373', '#64b5f6', '#81c784', '#ba68c8', '#ffb74d', '#4db6ac', '#f06292', '#7986cb', '#a1887f'];
+/* portraits: english/data/faces/<Name>.jpg -> FACE[name] = data url */
+const FACE = {};
+const faceName = n => n.replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function faceKey(spk) {
+  const a = spk.replace(/^(Eng|Mr|Mrs|Ms|Dr)\.? /i, '');
+  for (const k of [faceName(a), faceName(a.split(' ')[0])]) if (k && FACE[k]) return k;
+  return '';
+}
+function faceCSS() {
+  let st = $('#faceCss'); if (!st) { st = document.createElement('style'); st.id = 'faceCss'; document.head.appendChild(st); }
+  st.textContent = Object.keys(FACE).map(k => `.av.f-${k}{background-image:url(${FACE[k].url})}`).join('\n');
+}
+function spkColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; }
+function enHTML(s) {
+  return esc(s).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? `<span class="gl"> (${g})</span>` : m);
+}
+/* English of a bubble with subject / verb spans (b.m = [['S'|'V', text], ...] in order, from the ko file) */
+function bubbleHTML(b) {
+  const full = b.parts.join(' ');
+  if (!b.m || !b.m.length) return enHTML(full);
+  let out = '', pos = 0;
+  for (const [r, tx] of b.m) {
+    const k = full.indexOf(tx, pos); if (k < 0) continue;
+    out += enHTML(full.slice(pos, k)) + `<span class="s${r}">${esc(tx)}</span>`; pos = k + tx.length;
+  }
+  return out + enHTML(full.slice(pos));
+}
+/* words / idioms with their meaning, shown under the translation when the inline glosses are hidden */
+function vocHTML(b) {
+  let g = b.g && b.g.length ? b.g : [];
+  if (!g.length) {   // no list in the ko file: take up to 3 words before each gloss
+    const re = /([A-Za-z][A-Za-z'’-]*(?:\s+[A-Za-z][A-Za-z'’-]*){0,2})\s*\(([^)]*)\)/g; let m;
+    const full = b.parts.join(' ');
+    while ((m = re.exec(full))) if (HANGUL.test(m[2])) g.push([m[1], m[2]]);
+  }
+  return g.length ? `<div class="voc">${g.map(([w, k]) => `<b>${esc(w)}</b> ${esc(k)}`).join('<i>·</i>')}</div>` : '';
+}
+function renderLyrics() {
+  const li = $('#lyrIn');
+  if (!cur) return;
+  if (!cur.bubbles.length) { li.innerHTML = '<div class="empty">이 파일에는 가사가 없습니다.</div>'; return; }
+  const me = S.me;
+  const one = bs => bs.map((b, i) => {
+    const ko = b.ko ? `<div class="ko">${esc(b.ko)}</div>` : '';
+    const cnt = '<div class="cnt"></div>';
+    const en = bubbleHTML(b);
+    const voc = b.kind === 'expr' || b.kind === 'exhead' ? '' : vocHTML(b);
+    if (b.kind === 'say') {
+      const mine = sameSpk(b.spk, me) && me;
+      if (mine) return `<div class="b say r" data-i="${i}"><div class="col"><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
+      const fc = S.ph && faceKey(b.spk);
+      return `<div class="b say l" data-i="${i}"><div class="av${fc ? ' ph f-' + fc : ''}" style="background-color:${spkColor(b.spk)}">${esc(b.spk.replace(/^Eng\. /, '')[0])}</div><div class="col"><div class="nm">${esc(b.spk)}</div><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
+    }
+    if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.day}${koDate(b.day) ? ' · ' + esc(koDate(b.day)) : ''}</div><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
+    if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '); return `<div class="b expr" data-i="${i}"><div class="en">${esc(e)}</div><div class="ko">${esc(k || '')}</div>${cnt}</div>`; }
+    return `<div class="b ${b.kind === 'exhead' ? 'exhead' : 'narr'}${b.kind === 'diary' ? ' diary' : ''}" data-i="${i}"><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
+  }).join('');
+  const st = $('#lyr').scrollTop;
+  if (multi && S.tmode === 'group' && multi.ids.includes(cur.f.id)) {   // AllDay: every picked day in one scroll; EachDay: this day only
+    const T = id => esc(label(fileById(id)).t1);
+    li.innerHTML = multi.ids.map(id => id === cur.f.id ? `<div class="sec cur" data-t="${T(id)}">${one(cur.bubbles)}</div>`
+      : `<div class="sec" data-t="${T(id)}" data-f="${id}">${one(multi.sec[id] || []).replace(/ data-i="/g, ' data-o="')}</div>`).join('');
+    $('#lyr').scrollTop = st;
+  } else li.innerHTML = one(cur.bubbles);
+  active = -1; markSel(); applyStyle(); tick(true);
+}
+function fillSpeakers() {
+  const set = new Set(['Joe']);
+  if (cur) cur.bubbles.forEach(b => b.kind === 'say' && set.add(b.spk));
+  if (S.me) set.add(S.me);
+  $('#me').innerHTML = ['<option value="">(없음)</option>'].concat([...set].map(s => `<option ${s === S.me ? 'selected' : ''}>${esc(s)}</option>`)).join('');
+}
+
+/* =========================================================
+   Audio: daily-size files are decoded to WAV so that every line
+   starts exactly on time (mp3 seeking can be off by a second)
+   ========================================================= */
+async function toWav(buf) {
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!C) throw new Error('no audio ctx');
+  const ctx = new C(1, 24000, 24000);
+  const ab = await new Promise((res, rej) => { const p = ctx.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
+  const ch = ab.getChannelData(0), sr = ab.sampleRate, n = ch.length;
+  const out = new ArrayBuffer(44 + n * 2), v = new DataView(out);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  const i16 = new Int16Array(out, 44, n);
+  for (let i = 0; i < n; i++) { const s = ch[i]; i16[i] = s <= -1 ? -32768 : s >= 1 ? 32767 : (s * 32767) | 0; }
+  return new Blob([out], { type: 'audio/wav' });
+}
+const WAV_MAX = 7.5e6; // bytes of source audio (~15 min) – larger files play the mp3 directly
+
+async function openTrack(f, opt) {
+  opt = opt || {};
+  if (!opt.keepQueue) queue = null;
+  if (!opt.keepQueue && !opt.keepMulti) multi = null;
+  if (!opt.keepLoop) stopLoop();
+  cancelGap(); clearSel();
+  closeAll();
+  $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…';
+  try {
+    if (!HAVE[f.id]) { toast('내려받는 중…'); await download(f); }
+    const rec = await DB.get('files', f.id);
+    if (!rec) throw new Error('파일 없음');
+    const meta = await DB.get('kv', 'lyr:' + f.id) || { lyr: [] };
+    let blob = null;
+    if ((rec.buf.byteLength || 0) <= WAV_MAX) { try { blob = await toWav(rec.buf.slice(0)); } catch (e) { console.warn('wav', e); } }
+    if (!blob) blob = new Blob([rec.buf], { type: f.mime || 'audio/mpeg' });
+    if (cur && cur.url) URL.revokeObjectURL(cur.url);
+    const bl = buildBubbles(meta.lyr || [], f);
+    cur = { f, url: URL.createObjectURL(blob), bubbles: bl.bubbles, lines: bl.lines, title: meta.title || '' };
+    au.src = cur.url; au.load();
+    applyStyle();
+    const L = label(f);
+    $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · ');
+    renderLyrics(); fillSpeakers(); renderList();
+    if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
+    localStorage.setItem('kdp.last', f.id);
+    setMediaMeta();
+    await new Promise(r => { if (au.readyState >= 1) r(); else au.addEventListener('loadedmetadata', r, { once: true }); });
+    if (cur.bubbles.length) cur.bubbles[cur.bubbles.length - 1].end = au.duration || Infinity;
+    if (cur.lines.length) cur.lines[cur.lines.length - 1].end = au.duration || Infinity;
+    if (opt.at) au.currentTime = opt.at;
+    if (opt.play) play();
+    status();
+  } catch (e) { console.error(e); toast('열 수 없음: ' + (e.message || e)); $('#tSub').textContent = '오류'; }
+}
+
+/* ---------- playback ---------- */
+function play() { if (!cur) { openList(); return; } au.playbackRate = S.rate; const p = au.play(); if (p && p.catch) p.catch(e => console.warn(e)); }
+function pause() { cancelGap(); au.pause(); }
+function setPlayIcon(on) { $('#bPlay').innerHTML = ICON(on ? 'pause' : 'play'); }
+/* pause for repeating aloud */
+function startGap(sec, after, bi) {   // bi = bubble that stays highlighted while repeating aloud
+  gw = { end: Date.now() + sec * 1000, bi };
+  au.pause(); setPlayIcon(true);
+  gw.timer = setTimeout(() => { gw = null; after(); }, sec * 1000);
+  raf(); status();
+}
+function cancelGap() { if (!gw) return; clearTimeout(gw.timer); gw = null; setPlayIcon(!au.paused); status(); }
+function lineIdx(t) {
+  const L = cur ? cur.lines : []; let lo = 0, hi = L.length - 1, ans = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (L[m].start <= t + 0.02) { ans = m; lo = m + 1; } else hi = m - 1; }
+  return ans;
+}
+function lineDur(l) { const e = isFinite(l.end) ? l.end : au.duration; return Math.max(0.4, Math.min(30, e - l.start - 0.3)); }
+function curIdx(t) {
+  const bs = cur ? cur.bubbles : []; let lo = 0, hi = bs.length - 1, ans = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (bs[m].start <= t + 0.05) { ans = m; lo = m + 1; } else hi = m - 1; }
+  return ans;
+}
+function seekTo(i, andPlay) {
+  if (!cur || i < 0 || i >= cur.bubbles.length) return;
+  cancelGap(); gapLine = -1;
+  au.currentTime = cur.bubbles[i].start + 0.01; tick(true, true);
+  if (andPlay) play();
+}
+/* "Today's expressions" part: no pause for repeating aloud */
+const NOGAP = { exhead: 1, expr: 1 };
+function gapFor(b) {
+  if (document.hidden || !S.gx || NOGAP[b.kind]) return 0;
+  const bi = cur.bubbles.indexOf(b); let last = null;
+  cur.lines.forEach(l => { if (l.bi === bi) last = l; });
+  return S.gx * (last ? lineDur(last) : 1) / S.rate;
+}
+/* line repeat */
+/* repeat kinds: '1' = this line N times, then stop · 'A' = all lines in turn, N rounds · '1A' = every line N times, one after another
+   scope = the selected lines, or the whole day */
+function startLoop(kind, scope, at, whole) {
+  if (!cur || !scope.length) return;
+  scope = scope.slice().sort((a, b) => a - b);
+  if (at == null || scope.indexOf(at) < 0) at = scope[0];
+  const list = kind === '1' ? [at] : scope;
+  loop = { kind, scope, list, k: list.indexOf(at), rep: 0, pass: 0, N: S.n, mode: kind === 'A' ? 'group' : 'each', whole: !!whole };
+  seekTo(loop.list[loop.k], true); status();
+}
+/* repeat button: off -> 1A (every line N times, one after another) -> 1 (this line N times) -> A (all lines in turn, N rounds) -> off */
+function cycleLoop() {
+  if (!cur) return;
+  if (!loop) {
+    let scope, at = Math.max(0, curIdx(au.currentTime)), whole = false;
+    if (sel.size) { scope = [...sel]; clearSel(); at = scope.includes(at) ? at : Math.min(...scope); }
+    else { scope = cur.bubbles.map((b, j) => j); whole = true; }
+    startLoop('1A', scope, at, whole); return;
+  }
+  const at = loop.list[loop.k], next = { '1A': '1', '1': 'A' }[loop.kind];
+  if (!next) { stopLoop(); return; }
+  const was = !au.paused || !!gw;
+  loop = Object.assign(loop, { kind: next, list: next === '1' ? [at] : loop.scope, k: next === '1' ? 0 : loop.scope.indexOf(at), rep: 0, pass: 0, mode: next === 'A' ? 'group' : 'each' });
+  if (!was) play();
+  status();
+}
+function stopLoop(done) {
+  if (!loop) return; loop = null;
+  if (gw) { cancelGap(); if (!done) play(); }
+  document.querySelectorAll('.cnt.show').forEach(e => e.classList.remove('show'));
+  if (done) { pause(); toast('반복 끝'); }
+  status();
+}
+/* AllDay with several days on screen: 1A and A repeat run through all of those days as one */
+function loopDays(L) {
+  if (!L || !L.whole || L.kind === '1' || S.tmode !== 'group' || !multi || multi.ids.length < 2 || !cur || !multi.ids.includes(cur.f.id)) return null;
+  return multi.ids;
+}
+function segEnd() {
+  const L = loop; const bi = L.list[L.k], b = cur.bubbles[bi];
+  const inf = !L.N, days = loopDays(L), di = days ? days.indexOf(cur.f.id) : -1;
+  let day = null;                       // the day to move on to
+  if (L.mode === 'each') {
+    L.rep++;
+    if (!inf && L.rep >= L.N) {
+      L.rep = 0; L.k++;
+      if (L.k >= L.list.length) { if (days && di + 1 < days.length) day = days[di + 1]; else { stopLoop(true); return; } }
+    }
+  } else {
+    L.k++;
+    if (L.k >= L.list.length) {
+      if (days && di + 1 < days.length) day = days[di + 1];
+      else { L.k = 0; L.pass++; if (!inf && L.pass >= L.N) { stopLoop(true); return; } if (days) day = days[0]; }
+    }
+  }
+  const g = gapFor(b);
+  const go = day ? () => { if (loop === L) loopDay(L, day); } : () => { if (loop !== L) return; seekTo(L.list[L.k], true); status(); };
+  if (g > 0) startGap(g, go, bi); else go();
+}
+async function loopDay(L, id) {
+  L.moving = true; au.pause(); L.list = [0]; L.k = 0;   // the old day must not count line ends while the next one loads
+  if (queue) { const q = queue.ids.indexOf(id); if (q >= 0) { queue.k = q; queue.rep = 0; } }
+  try { await openTrack(fileById(id), { keepQueue: !!queue, keepMulti: true, keepLoop: true }); } finally { L.moving = false; }
+  if (loop !== L || !cur || cur.f.id !== id) return;
+  L.scope = cur.bubbles.map((b, j) => j); L.list = L.scope; L.k = 0; L.rep = 0;
+  seekTo(0, true); status();
+}
+/* day repeat (queue of files) */
+async function startQueue(ids) {
+  if (!ids.length) return;
+  queue = { ids: ids.slice(), k: 0, rep: 0, pass: 0, N: S.tn, mode: S.tmode };
+  multi = null;
+  if (ids.length > 1) { closeAll(); multi = await buildMulti(ids); }
+  openTrack(fileById(ids[0]), { play: true, keepQueue: true });
+}
+/* bubbles of several days, for the AllDay continuous view */
+async function buildMulti(ids) {
+  const sec = {};
+  for (const id of ids) {
+    const f = fileById(id); if (!f) continue;
+    try {
+      if (!HAVE[id]) { toast('내려받는 중… ' + label(f).t1); await download(f); }
+      const meta = await DB.get('kv', 'lyr:' + id) || { lyr: [] };
+      sec[id] = buildBubbles(meta.lyr || [], f).bubbles;
+    } catch (e) { console.warn('sec', id, e); }
+  }
+  return { src: ids.join(), ids: ids.filter(id => sec[id]), sec };
+}
+/* AllDay: make sure every picked day is in the view (the days being played, else the days ticked in the playlist).
+   jump = also open the first of them when the day on screen is not one of them */
+let multiBusy = false;
+async function syncMulti(jump) {
+  if (S.tmode !== 'group' || !cur || multiBusy) return;
+  const ids = (queue && queue.ids.length > 1 ? queue.ids : pick).slice();
+  if (ids.length < 2) return;
+  if (!multi || multi.src !== ids.join()) {
+    multiBusy = true;
+    try { multi = await buildMulti(ids); } finally { multiBusy = false; }
+    if (S.tmode !== 'group' || !cur) return;
+  }
+  if (multi.ids.includes(cur.f.id)) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
+  else if (jump && multi.ids.length) openTrack(fileById(multi.ids[0]), { play: !au.paused || !!gw, keepQueue: !!queue, keepMulti: true });
+}
+/* the day has ended: back to its very beginning (paused) */
+function toStart(f) {
+  if (f && cur && f.id !== cur.f.id) { openTrack(f, { keepMulti: true }).then(() => $('#lyr').scrollTo({ top: 0, behavior: 'smooth' })); return; }
+  cancelGap(); gapLine = -1; au.currentTime = 0; tick(true, true);
+  $('#lyr').scrollTo({ top: 0, behavior: 'smooth' }); status();
+}
+function onEnded() {
+  if (loop) { if (!loop.moving) segEnd(); return; }
+  if (!queue) { toStart(multi ? fileById(multi.ids[0]) : null); return; }
+  const Q = queue; const inf = !Q.N;
+  if (Q.mode === 'each' || Q.ids.length === 1) {
+    Q.rep++;
+    if (!inf && Q.rep >= Q.N) { Q.rep = 0; Q.k++; if (Q.k >= Q.ids.length) { queue = null; toast('날짜 반복 끝'); toStart(fileById(Q.ids[0])); return; } }
+  } else {
+    Q.k++;
+    if (Q.k >= Q.ids.length) { Q.k = 0; Q.pass++; if (!inf && Q.pass >= Q.N) { queue = null; toast('날짜 반복 끝'); toStart(fileById(Q.ids[0])); return; } }
+  }
+  const f = fileById(Q.ids[Q.k]);
+  if (cur && f && f.id === cur.f.id) { au.currentTime = 0; play(); status(); }
+  else if (f) openTrack(f, { play: true, keepQueue: true });
+}
+au.addEventListener('ended', onEnded);
+au.addEventListener('play', () => { setPlayIcon(true); wake(true); raf(); if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; });
+au.addEventListener('pause', () => { if (!gw) { setPlayIcon(false); wake(false); } if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; });
+au.addEventListener('timeupdate', () => tick());
+au.addEventListener('loadedmetadata', () => { $('#tDur').textContent = fmt(au.duration); });
+let rafOn = false;
+function raf() { if (rafOn) return; rafOn = true; const f = () => { if (au.paused && !gw) { rafOn = false; return; } tick(); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+let lastStat = 0;
+function tick(force, jump) {
+  if (!cur) return;
+  const t = au.currentTime;
+  if (!gw && !au.paused) {
+    let lend = Infinity;
+    if (loop && loop.moving) return;
+    if (loop) {
+      const b = cur.bubbles[loop.list[loop.k]];
+      lend = isFinite(b.end) ? b.end : au.duration;
+      if (t >= lend - 0.12) { segEnd(); return; }
+      if (t < b.start - 0.6) { au.currentTime = b.start; }
+    }
+    // pause after every spoken line so it can be repeated aloud (×0 = no pause)
+    if (S.gx > 0 && !document.hidden) {
+      const li = lineIdx(t), l = cur.lines[li];
+      if (l && li !== gapLine && !NOGAP[cur.bubbles[l.bi].kind] && isFinite(l.end) && l.end < lend - 0.01 && t >= l.end - 0.12 && (!au.duration || l.end < au.duration - 0.1)) {
+        // stop just before the next line and stay on this bubble; resume exactly where the next line starts
+        gapLine = li; const at = l.end;
+        startGap(S.gx * lineDur(l) / S.rate, () => { au.currentTime = at; play(); }, l.bi);
+        tick(true); return;
+      }
+    }
+  }
+  const i = gw && gw.bi != null ? gw.bi : loop ? loop.list[loop.k] : curIdx(t);
+  if (i !== active || force) {
+    const li = $('#lyrIn');
+    const old = li.querySelector('.b.on'); if (old) old.classList.remove('on');
+    active = i;
+    const el = li.querySelector(`.b[data-i="${i}"]`);
+    if (el) { el.classList.add('on'); if (Date.now() - userScrollT > 3500 || jump) scrollToEl(el); }
+    li.classList.toggle('dim', S.dim && i >= 0);
+    status();
+  }
+  if (!seeking) { $('#seek').value = au.duration ? Math.round(t / au.duration * 1000) : 0; $('#tCur').textContent = fmt(t); }
+  if (gw && Date.now() - lastStat > 200) { lastStat = Date.now(); status(); }
+}
+function scrollToEl(el) {
+  const box = $('#lyr'); const r = el.getBoundingClientRect(), br = box.getBoundingClientRect();
+  const target = box.scrollTop + (r.top - br.top) - box.clientHeight * 0.32;
+  box.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+}
+const LOOPNAME = { '1': '1 이 문장', 'A': 'A 전체', '1A': '1A 하나씩' };
+function status() {
+  let s = '';
+  const cntEls = document.querySelectorAll('.cnt.show'); cntEls.forEach(e => e.classList.remove('show'));
+  if (loop) {
+    const L = loop; const N = L.N || '∞';
+    const r = L.mode === 'each' ? `${L.rep + 1}/${N}` : `${L.pass + 1}/${N}바퀴`;
+    const D = loopDays(L);
+    s = `<b>${LOOPNAME[L.kind]} 반복</b> ${D ? (D.indexOf(cur.f.id) + 1) + '/' + D.length + '일 · ' : ''}${L.list.length > 1 ? (L.k + 1) + '/' + L.list.length + '문장 · ' : ''}${r}`;
+    const el = document.querySelector(`.b[data-i="${L.list[L.k]}"] .cnt`); if (el) { el.textContent = r; el.classList.add('show'); }
+  }
+  if (queue) {
+    const Q = queue; const N = Q.N || '∞';
+    // several days: "선택 3개 중 1번째 · 전체 1/1바퀴" (AllDay) or "· 이 날짜 1/2회" (EachDay); one day: "날짜 반복 1/2회"
+    const r = (Q.mode === 'each' || Q.ids.length === 1) ? `${Q.ids.length > 1 ? '이 날짜 ' : ''}${Q.rep + 1}/${N}회` : `전체 ${Q.pass + 1}/${N}바퀴`;
+    s += (s ? ' · ' : '') + (Q.ids.length > 1 ? `<b>선택 ${Q.ids.length}개 중 ${Q.k + 1}번째</b> · ${r}` : `<b>날짜 반복</b> ${r}`);
+  }
+  if (gw) s += (s ? ' · ' : '') + `따라 말하기 ${Math.max(0, (gw.end - Date.now()) / 1000).toFixed(1)}초`;
+
+  $('#stat').innerHTML = s; if (typeof dmShow === 'function') dmShow();
+  $('#bLoop').classList.toggle('on', !!loop);
+  const rk = loop ? loop.kind : '';
+  $('#bLoop').innerHTML = `<span class="rw">${ICON('rep').replace('class="i"', 'class="i s"')}${rk ? `<span class="bd">${rk}</span>` : ''}</span><span class="tx">${rk ? LOOPNAME[rk].slice(rk.length + 1) : '반복'}</span>`;
+}
+
+/* ---------- media session (lock screen) ---------- */
+function setMediaMeta() {
+  if (!('mediaSession' in navigator) || !cur) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: label(cur.f).t1 + ' · ' + (label(cur.f).t2 || ''), artist: 'The Kuwait Diaries', album: cur.f.flabel || '' });
+    const ms = navigator.mediaSession;
+    ms.setActionHandler('play', play); ms.setActionHandler('pause', pause);
+    ms.setActionHandler('previoustrack', () => dayStep(-1)); ms.setActionHandler('nexttrack', () => dayStep(1));
+    try { ms.setActionHandler('seekto', d => { au.currentTime = d.seekTime; }); } catch (e) { }
+  } catch (e) { }
+}
+/* ---------- keep screen on ---------- */
+let wl = null;
+async function wake(on) {
+  if (!S.wake) on = false;
+  const v = $('#nosleep');
+  if (on) {
+    try { if ('wakeLock' in navigator) { wl = await navigator.wakeLock.request('screen'); return; } } catch (e) { }
+    try { const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+  } else {
+    try { if (wl) { wl.release(); wl = null; } } catch (e) { }
+    try { v.pause(); } catch (e) { }
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !au.paused) wake(true); });
+
+/* ---------- prev / next day ---------- */
+function folderFiles(f) { const fo = LIB && LIB.folders.find(x => x.key === f.folder); return fo ? fo.files.slice().sort(sortFiles).map(x => Object.assign({ folder: fo.key, flabel: fo.label }, x)) : []; }
+function dayStep(d) {
+  if (!cur) { openList(); return; }
+  const on = !au.paused || !!gw;
+  if (loop) stopLoop();
+  if (d < 0 && au.currentTime > 3) { cancelGap(); gapLine = -1; au.currentTime = 0; tick(true, true); if (on) play(); return; }
+  if (multi) {   // continuous view: move between the selected days, keep the view
+    const k = multi.ids.indexOf(cur.f.id), id = multi.ids[k + d];
+    if (k >= 0 && id) { if (queue) { queue.k = queue.ids.indexOf(id); queue.rep = 0; } openTrack(fileById(id), { play: on, keepQueue: !!queue, keepMulti: true }); return; }
+  }
+  const fs = folderFiles(cur.f); const k = fs.findIndex(x => x.id === cur.f.id); const nf = fs[k + d];
+  if (!nf) { if (d < 0) { cancelGap(); au.currentTime = 0; tick(true, true); if (on) play(); } toast(d < 0 ? '첫 번째 날입니다' : '마지막 날입니다'); return; }
+  openTrack(nf, { play: on });
+}
+/* ---------- step lines ---------- */
+function step(d) {
+  if (!cur) return;
+  const on = !au.paused || !!gw;
+  if (loop) {   // move inside the repeat: '1' follows to the next line, 'A' / '1A' move within their lines
+    const L = loop;
+    if (L.kind === '1') { const sc = L.scope, j = Math.max(0, Math.min(sc.length - 1, sc.indexOf(L.list[0]) + d)); L.list = [sc[j]]; L.k = 0; }
+    else L.k = Math.max(0, Math.min(L.list.length - 1, L.k + d));
+    L.rep = 0; seekTo(L.list[L.k], on); status(); return;
+  }
+  const i = Math.max(0, Math.min(cur.bubbles.length - 1, Math.max(0, curIdx(au.currentTime)) + d));
+  seekTo(i, on);
+  status();
+}
+/* rewind / fast-forward buttons: one bubble per tap, keeps going while held */
+function holdBtn(el, d) {
+  let t1 = null, t2 = null;
+  const stop = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); stop(); step(d); t1 = setTimeout(() => { t2 = setInterval(() => step(d), 320); }, 450); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+/* =========================================================
+   Selecting lines (long press) and tapping
+   ========================================================= */
+function markSel() {
+  document.querySelectorAll('#lyrIn .b').forEach(el => el.classList.toggle('sel', sel.has(+el.dataset.i)));
+  $('#selbar').classList.toggle('show', sel.size > 0);
+  $('#selN').textContent = sel.size + '개 선택';
+
+}
+function clearSel() { sel.clear(); selMode = false; markSel(); }
+(() => {
+  const li = $('#lyrIn'); let timer = null, sx = 0, sy = 0, longDone = false;
+  li.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.b'); if (!el || el.dataset.i == null) return;
+    sx = e.clientX; sy = e.clientY; longDone = false;
+    timer = setTimeout(() => { longDone = true; selMode = true; const i = +el.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); if (!sel.size) selMode = false; markSel(); if (navigator.vibrate) navigator.vibrate(15); }, 450);
+  });
+  const cancel = e => { if (timer && e && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) { clearTimeout(timer); timer = null; } };
+  li.addEventListener('pointermove', cancel);
+  li.addEventListener('pointerup', () => { clearTimeout(timer); timer = null; });
+  li.addEventListener('pointercancel', () => { clearTimeout(timer); timer = null; });
+  li.addEventListener('contextmenu', e => e.preventDefault());
+  li.addEventListener('click', e => {
+    const el = e.target.closest('.b'); if (!el) return;
+    if (longDone) { longDone = false; return; }
+    if (el.dataset.o != null) {   // a bubble of another selected day: jump there
+      const id = el.closest('.sec').dataset.f, b = multi && multi.sec[id] && multi.sec[id][+el.dataset.o]; if (!b) return;
+      if (queue) { queue.k = Math.max(0, queue.ids.indexOf(id)); queue.rep = 0; }
+      openTrack(fileById(id), { play: true, at: b.start + 0.01, keepQueue: !!queue, keepMulti: true }); return;
+    }
+    const i = +el.dataset.i;
+    if (selMode) { sel.has(i) ? sel.delete(i) : sel.add(i); if (!sel.size) selMode = false; markSel(); return; }
+    if (loop) stopLoop();
+    seekTo(i, true);
+  });
+  const box = $('#lyr');
+  ['touchmove', 'wheel'].forEach(ev => box.addEventListener(ev, () => userScrollT = Date.now(), { passive: true }));
+})();
+
+/* =========================================================
+   Drive sync: list folders, download new/changed files, remove deleted ones
+   ========================================================= */
+function b64ToU8(b) { const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+const CH = 2 * 1024 * 1024;
+function download(f) {
+  if (INFL[f.id]) return INFL[f.id];
+  return INFL[f.id] = (async () => {
+    try {
+      const size = f.size || 0; const parts = []; let got = 0;
+      PROG[f.id] = 0; renderRowState(f.id);
+      for (let off = 0; off < size; off += CH) {
+        let tries = 0, u;
+        for (; ;) { try { u = b64ToU8(await gs('getChunk', f.id, off, Math.min(CH, size - off))); break; } catch (e) { if (++tries >= 3) throw e; await new Promise(r => setTimeout(r, 1500 * tries)); } }
+        parts.push(u); got += u.length; PROG[f.id] = got / size; renderRowState(f.id); setChip();
+      }
+      const all = new Uint8Array(got); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; });
+      const buf = all.buffer; const meta = readMeta(buf);
+      await DB.put('files', f.id, { buf, mime: f.mime || 'audio/mpeg', name: f.name });
+      await DB.put('kv', 'lyr:' + f.id, meta);
+      HAVE[f.id] = { mod: f.mod, size: got, title: meta.title, nl: meta.lyr.length, name: f.name };
+      await DB.put('kv', 'have', HAVE);
+    } finally { delete INFL[f.id]; delete PROG[f.id]; renderRowState(f.id); setChip(); }
+  })();
+}
+async function removeLocal(id) { await DB.del('files', id); await DB.del('kv', 'lyr:' + id); delete HAVE[id]; }
+let syncMsg = '';
+function setChip() {
+  const n = Object.keys(INFL).length;
+  let s = '';
+  if (n) { const id = Object.keys(INFL)[0]; s = `⬇ ${Math.round((PROG[id] || 0) * 100)}%` + (syncLeft > 1 ? ` · ${syncLeft}개 남음` : ''); }
+  else s = syncMsg;
+  $('#syncChip').textContent = s; $('#syncChip').style.display = s ? '' : 'none';
+}
+let syncLeft = 0;
+async function sync(manual) {
+  if (syncing) return; syncing = true; syncMsg = '⟳'; setChip();
+  try {
+    const lib = await gs('listLibrary');
+    LIB = lib; await DB.put('kv', 'lib', lib);
+    // translations
+    for (const k of lib.ko || []) {
+      const r = dayRange(k.name); if (!r) continue;
+      if (KO[r[0]] && KO[r[0]]._mod === k.mod) continue;
+      try { const j = JSON.parse(await gs('getText', k.id)); j._mod = k.mod; KO[r[0]] = j; await DB.put('kv', 'ko:' + r[0], j); } catch (e) { console.warn('ko', k.name, e); }
+    }
+    // portraits
+    let fch = false; const fl = new Set();
+    for (const f of lib.faces || []) {
+      const k = faceName(f.name); if (!k) continue; fl.add(k);
+      if (FACE[k] && FACE[k].mod === f.mod) continue;
+      try { const b64 = await gs('getChunk', f.id, 0, f.size); FACE[k] = { mod: f.mod, url: 'data:' + (f.mime || 'image/jpeg') + ';base64,' + b64 }; await DB.put('kv', 'face:' + k, FACE[k]); fch = true; } catch (e) { console.warn('face', f.name, e); }
+    }
+    if (lib.faces) for (const k of Object.keys(FACE)) if (!fl.has(k)) { delete FACE[k]; await DB.del('kv', 'face:' + k); fch = true; }
+    if (fch) faceCSS();
+    // files removed (or replaced) on Drive
+    const live = new Map(allFiles(lib).map(f => [f.id, f]));
+    for (const id of Object.keys(HAVE)) { if (!live.has(id) && !(cur && cur.f.id === id)) await removeLocal(id); }
+    await DB.put('kv', 'have', HAVE);
+    renderTabs(); renderList();
+    if (cur) { attachKo(cur.bubbles); renderLyrics(); }
+    // new or changed files
+    const todo = allFiles(lib).filter(f => S.dl[f.folder] !== false && (!HAVE[f.id] || HAVE[f.id].mod !== f.mod)).sort((a, b) => a.size - b.size);
+    syncLeft = todo.length;
+    for (const f of todo) { try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); }
+    syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
+    if (manual || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');
+  } catch (e) { console.warn(e); syncMsg = '⚠ 오프라인'; if (manual) toast('동기화 실패: ' + (e.message || e)); }
+  finally { syncing = false; setChip(); syncInfo(); usage(); }
+}
+function syncInfo() {
+  const t = +localStorage.getItem('kdp.sync') || 0;
+  $('#syncInfo').textContent = t ? '마지막 동기화 ' + new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '동기화 전';
+}
+async function usage() {
+  let mb = 0; Object.values(HAVE).forEach(h => mb += (h.size || 0)); mb = mb / 1048576;
+  $('#useV').textContent = `${mb.toFixed(1)} MB · ${Object.keys(HAVE).length}개 파일`;
+  $('#store').textContent = `${Object.keys(HAVE).length}개 · ${mb.toFixed(0)}MB`;
+}
+
+/* =========================================================
+   Playlist UI
+   ========================================================= */
+function renderTabs() {
+  const fs = ((LIB && LIB.folders) || [{ key: 'continuous', label: '매일' }]).filter(f => !HIDDEN_FOLDERS[f.key]);
+  $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(f.label)}${f.files ? ' ' + f.files.length : ''}</button>`).join('') +
+    `<button data-k="pl" class="${S.tab === 'pl' ? 'on' : ''}">재생목록 ${S.pls.length}</button>`;
+}
+function renderList() {
+  const pl = $('#plist');
+  if (S.tab === 'pl') renderPls(pl); else renderFiles(pl);
+  $('#pickN').textContent = '날짜 선택 ' + pick.length;
+  $('#plist').classList.toggle('choosing', pick.length > 0 && S.tab !== 'pl');
+  renderOrder();
+  $('#bQueue').disabled = !pick.length; $('#bPlSave').disabled = !pick.length;
+  $('#bPlSave').textContent = editPl && S.pls.some(x => x.id === editPl) ? '저장(수정)' : '목록 저장';
+}
+function renderFiles(pl) {
+  const fo = LIB && LIB.folders.find(x => x.key === S.tab);
+  if (!fo) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px">아직 목록이 없습니다.<br>⟳ 동기화를 눌러 주세요.</div>'; return; }
+  const files = fo.files.slice().sort(sortFiles); if (S.desc) files.reverse();
+  pl.innerHTML = files.map(f0 => {
+    const f = Object.assign({ folder: fo.key, flabel: fo.label }, f0); const L = label(f);
+    const on = pick.includes(f.id);
+    return `<div class="row${cur && cur.f.id === f.id ? ' cur' : ''}" data-id="${f.id}"><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(f.id) + 1 : ''}</div><div class="tx"><div class="t1">${esc(L.t1)}</div><div class="t2">${esc(L.t2 || f.name)}</div></div><div class="st" id="st_${f.id}"></div></div>`;
+  }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
+  files.forEach(f => renderRowState(f.id));
+}
+/* ---- saved playlists (재생목록 tab) ---- */
+let editPl = null;   // id of the saved playlist loaded into the selection for editing
+function plDays(p) { return p.ids.map(id => fileById(id)).filter(Boolean); }
+function renderPls(pl) {
+  if (!S.pls.length) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px;line-height:1.7">저장한 재생목록이 없습니다.<br>[매일] 탭에서 날짜를 체크하고<br>아래 <b>목록 저장</b>을 누르면 여기에 모입니다.</div>'; return; }
+  pl.innerHTML = S.pls.map(p => {
+    const fs = plDays(p), names = fs.map(f => label(f).t1);
+    const playing = queue && queue.ids.join() === fs.map(f => f.id).join();
+    return `<div class="row plr${playing ? ' cur' : ''}" data-p="${p.id}"><div class="pli">${ICON('plist')}</div><div class="tx"><div class="t1">${esc(p.name)}</div><div class="t2">${fs.length}개 · ${esc(names.join(', '))}</div></div><button class="pe" title="불러와서 고치기">편집</button><button class="pd" title="삭제">✕</button></div>`;
+  }).join('');
+}
+function plAutoName(ids) {
+  const ns = ids.map(id => fileById(id)).filter(Boolean).map(f => label(f).t1);
+  if (!ns.length) return '재생목록';
+  const d = ns.map(n => (/^Day (\d+)$/.exec(n) || [])[1]).map(Number);
+  if (d.every(x => x) && d.length > 1) { const lo = Math.min(...d), hi = Math.max(...d); if (hi - lo + 1 === d.length) return `Day ${lo}–${hi}`; }
+  return ns.length > 1 ? `${ns[0]} 외 ${ns.length - 1}개` : ns[0];
+}
+function savePl() {
+  if (!pick.length) return;
+  const ed = editPl && S.pls.find(x => x.id === editPl);
+  const name = prompt('재생목록 이름', ed ? ed.name : plAutoName(pick));
+  if (name == null) return;
+  const nm = name.trim() || plAutoName(pick);
+  let p = ed && ed.name === nm ? ed : S.pls.find(x => x.name === nm);
+  if (p && p !== ed && !confirm(`'${nm}' 재생목록이 이미 있습니다. 덮어쓸까요?`)) return;
+  if (p) { p.ids = pick.slice(); p.at = Date.now(); if (ed && p !== ed && ed.name !== nm) { /* saved under another name: keep the old one */ } }
+  else if (ed && ed.name !== nm && confirm(`'${ed.name}'의 이름을 '${nm}'(으)로 바꿀까요?\n[취소]를 누르면 새 재생목록으로 따로 저장합니다.`)) { ed.name = nm; ed.ids = pick.slice(); ed.at = Date.now(); p = ed; }
+  else { p = { id: 'p' + Date.now().toString(36), name: nm, ids: pick.slice(), at: Date.now() }; S.pls.unshift(p); }
+  saveS(); editPl = null; toast(`'${p.name}' 저장됨 (${p.ids.length}개)`);
+  renderTabs(); renderList();
+}
+$('#plist').addEventListener('click', e => {
+  const r = e.target.closest('.plr'); if (!r) return; e.stopPropagation();
+  const p = S.pls.find(x => x.id === r.dataset.p); if (!p) return;
+  const ids = plDays(p).map(f => f.id);
+  if (e.target.closest('.pd')) { if (confirm(`'${p.name}' 재생목록을 지울까요?`)) { S.pls = S.pls.filter(x => x !== p); if (editPl === p.id) editPl = null; saveS(); renderTabs(); renderList(); } return; }
+  if (e.target.closest('.pe')) { pick = ids; editPl = p.id; S.tab = 'continuous'; saveS(); renderTabs(); renderList(); toast(`'${p.name}' 편집 중 · 체크/순서를 바꾸고 [저장(수정)]`); return; }
+  if (!ids.length) { toast('이 재생목록의 파일이 없습니다'); return; }
+  pick = ids; editPl = null; startQueue(ids);
+}, true);
+function renderRowState(id) {
+  const el = document.getElementById('st_' + id); if (!el) return;
+  const sm = n => ICON(n).replace('class="i"', 'class="i s"');
+  if (id in PROG) { el.textContent = Math.round(PROG[id] * 100) + '%'; el.className = 'st'; }
+  else if (HAVE[id]) { const f = fileById(id); const sz = (HAVE[id].size / 1048576).toFixed(1); el.innerHTML = sm(f && HAVE[id].mod !== f.mod ? 'sync' : 'check') + sz + 'MB'; el.className = 'st ok'; }
+  else { const f = fileById(id); el.innerHTML = sm('cloud') + (f ? (f.size / 1048576).toFixed(1) + 'MB' : ''); el.className = 'st'; }
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.k; saveS(); renderTabs(); renderList(); });
+$('#plist').addEventListener('click', e => {
+  const row = e.target.closest('.row'); if (!row) return; const id = row.dataset.id;
+  // tick = the box, the left part of the row, or anywhere on the row once a day is ticked (choosing mode)
+  const onBox = e.target.closest('.ck') || e.clientX - row.getBoundingClientRect().left < 64;
+  if (onBox || pick.length) {
+    const k = pick.indexOf(id); k >= 0 ? pick.splice(k, 1) : pick.push(id); renderList();
+    if (pick.length === 1 && k < 0) toast('선택 중에는 줄을 눌러도 체크돼요 · 재생은 ▶ 선택 날짜 재생');
+    return;
+  }
+  const f = fileById(id); if (!f) return;
+  if (S.tn !== 1) startQueue([id]); else openTrack(f, { play: true });
+});
+$('#bQueue').onclick = () => startQueue(pick);
+/* what EachDay / AllDay will do with the picked days */
+function tmHint() {
+  const el = $('#tmHint'); if (!el) return;
+  const N = S.tn ? S.tn + '번' : '계속';
+  let ds = (LIB ? pick.map(id => fileById(id)).filter(Boolean).map(f => label(f).t1) : []);
+  if (!ds.length) ds = ['Day 8', 'Day 9'];
+  const sh = ds.length > 3 ? ds.slice(0, 3).concat('…') : ds;
+  const t = S.tmode === 'each'
+    ? `한 날짜를 ${N} 듣고 다음 날짜로 · ${sh.map(d => d === '…' ? d : d + (S.tn ? ' ×' + S.tn : '')).join(' → ')}`
+    : `순서대로 한 바퀴를 ${N} · (${sh.join(' → ')}) ${S.tn ? '×' + S.tn : '∞'}`;
+  el.innerHTML = `<b>${S.tmode === 'each' ? 'EachDay' : 'AllDay'}</b>: ${t}<br>EachDay/AllDay는 재생 화면 반복 버튼 아래에서 바꿉니다`;
+  $('#dmTxt').textContent = t;
+  dmShow();
+}
+/* picked days: play order, changed by drag and drop (≡ handle) */
+function renderOrder() {
+  const po = $('#porder');
+  po.classList.toggle('show', pick.length > 0); tmHint();
+  po.innerHTML = (pick.length > 1 ? '<div class="cap">재생 순서 · ≡ 를 끌어서 바꾸세요</div>' : '<div class="cap">재생 순서</div>') +
+    pick.map((id, k) => { const f = fileById(id); const L = f ? label(f) : { t1: id }; return `<div class="po" data-id="${id}"><span class="n">${k + 1}</span><div class="tx"><b>${esc(L.t1)}</b><span>${esc(L.t2 || '')}</span></div><button class="rm" title="빼기">✕</button><span class="h">${ICON('grip')}</span></div>`; }).join('');
+}
+$('#porder').addEventListener('click', e => {
+  const rm = e.target.closest('.rm'); if (!rm) return;
+  const k = pick.indexOf(rm.closest('.po').dataset.id); if (k >= 0) pick.splice(k, 1); renderList(); if (S.tmode === 'group') syncMulti(false);
+});
+$('#porder').addEventListener('pointerdown', e => {
+  const h = e.target.closest('.h'); if (!h) return;
+  const it = h.closest('.po'), box = $('#porder'), sc = $('#sbody'); e.preventDefault();
+  it.classList.add('drag'); const off = e.clientY - it.getBoundingClientRect().top; let ty = 0, scr = 0;
+  const move = ev => {
+    const y = ev.clientY;
+    const rest = [...box.querySelectorAll('.po')].filter(x => x !== it);
+    let before = null;
+    for (const x of rest) { const r = x.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = x; break; } }
+    if (before) { if (it.nextElementSibling !== before) box.insertBefore(it, before); }
+    else if (box.lastElementChild !== it) box.appendChild(it);
+    const nat = it.getBoundingClientRect().top - ty;         // keep the item under the finger, wherever it now sits in the list
+    ty = y - off - nat; it.style.transform = `translateY(${ty}px)`;
+    const br = sc.getBoundingClientRect();                   // scroll the list near its edges
+    scr = y < br.top + 30 ? -8 : y > br.bottom - 30 ? 8 : 0;
+    if (scr) sc.scrollTop += scr;
+    [...box.querySelectorAll('.po .n')].forEach((n, k) => n.textContent = k + 1);
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    it.classList.remove('drag'); it.style.transform = '';
+    pick = [...box.querySelectorAll('.po')].map(x => x.dataset.id); renderList();
+    if (S.tmode === 'group') syncMulti(false);
+  };
+  // on window: moving the item in the list drops pointer capture
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+});
+$('#bSort').onclick = () => { S.desc = !S.desc; saveS(); applyStyle(); renderList(); };
+$('#bPickClr').onclick = () => { pick = []; editPl = null; renderList(); };
+$('#bPlSave').onclick = savePl;
+$('#tnM').onclick = () => { S.tn = S.tn === 0 ? 20 : Math.max(1, S.tn - 1); saveS(); applyStyle(); if (queue) queue.N = S.tn; status(); };
+$('#tnP').onclick = () => { S.tn = S.tn === 0 ? 0 : S.tn >= 20 ? 0 : S.tn + 1; saveS(); applyStyle(); if (queue) queue.N = S.tn; status(); };
+$('#dmode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; S.tmode = b.dataset.v; saveS(); applyStyle();
+  if (queue && queue.mode !== S.tmode) { queue.mode = S.tmode; queue.rep = 0; queue.pass = 0; }
+  if (S.tmode === 'group') syncMulti(true);
+  else if (cur && multi) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
+  status(); toast(S.tmode === 'each' ? 'EachDay: 이 날짜만 보기 · 날짜마다 반복' : 'AllDay: 선택한 날짜 전체 보기 · 전체를 반복');
+});
+/* EachDay / AllDay only matters when several days are picked or playing */
+function dmShow() { const r = $('#dmRow'); if (r) r.classList.toggle('show', !!(queue && queue.ids.length > 1) || pick.length > 1); }
+$('#bSyncNow').onclick = () => sync(true);
+
+/* ---------- sheets ---------- */
+function openList() { if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('.row.cur'); if (r) r.scrollIntoView({ block: 'center' }); }
+function openSet() { fillSpeakers(); loadSetUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
+function closeAll() { $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#veil').classList.remove('show'); }
+$('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').onclick = closeAll;
+/* ---------- ask AI about a line ---------- */
+let akI = -1;
+function bubText(b) { return b.parts.join(' ').replace(/\s*\([^)]*[ㄱ-ㆎ가-힣][^)]*\)/g, '').replace(/\s+/g, ' ').trim(); }
+function akWhoOf(b) { return b.kind === 'say' ? b.spk : ({ title: '제목', diary: '일기', narr: '장면', exhead: '오늘의 표현', expr: '오늘의 표현' })[b.kind] || ''; }
+function openAsk() {
+  if (!cur || !cur.bubbles.length) { toast('먼저 날짜를 고르세요'); return; }
+  if (!au.paused || gw) pause();
+  akI = Math.max(0, active >= 0 ? active : curIdx(au.currentTime)); akShow();
+  $('#akGo').style.display = LIB && LIB.ask ? '' : 'none';
+  $('#akClaude').classList.toggle('g', !!(LIB && LIB.ask));
+  $('#sheetAsk').classList.add('open'); $('#veil').classList.add('show');
+}
+function akShow() {
+  const b = cur.bubbles[akI];
+  $('#akWho').textContent = `${akWhoOf(b)} · ${akI + 1}/${cur.bubbles.length}`;
+  $('#akEn').textContent = bubText(b); $('#akKo').textContent = b.ko || '';
+}
+function akCtx() {
+  const B = cur.bubbles, b = B[akI], L = label(cur.f), line = x => `${akWhoOf(x)}: ${bubText(x)}`;
+  return [`${L.t1} · ${L.t2 || ''}`, akI > 0 ? '앞 문장 – ' + line(B[akI - 1]) : '', '이 문장 – ' + line(b), b.ko ? '  (한국어: ' + b.ko + ')' : '',
+    akI + 1 < B.length ? '뒤 문장 – ' + line(B[akI + 1]) : ''].filter(Boolean).join('\n');
+}
+$('#akPrev').onclick = () => { if (akI > 0) { akI--; akShow(); } };
+$('#akNext').onclick = () => { if (akI + 1 < cur.bubbles.length) { akI++; akShow(); } };
+$('#akGo').onclick = async () => {
+  const q = $('#akQ').value.trim().slice(0, 500); if (!q) { toast('질문을 입력하세요'); return; }
+  const en = bubText(cur.bubbles[akI]);
+  $('#akGo').disabled = true; $('#akWait').textContent = 'AI가 답을 쓰는 중… (5~15초)';
+  let html;
+  try { const t = await gs('ask', q, akCtx()); html = `<div class="qa"><div class="q"><b>${esc(en)}</b><br>Q. ${esc(q)}</div><div class="a">${esc(t.trim().replace(/\n{2,}/g, '\n'))}</div></div>`; $('#akQ').value = ''; }
+  catch (e) { html = `<div class="qa err"><div class="q">Q. ${esc(q)}</div><div class="a">답을 받지 못했습니다: ${esc(e.message || e)}\n[Claude 앱에서 묻기]로 물어보세요.</div></div>`; }
+  finally { $('#akGo').disabled = false; $('#akWait').textContent = ''; }
+  $('#akAns').insertAdjacentHTML('afterbegin', html);
+};
+$('#akClaude').onclick = () => {
+  const q = $('#akQ').value.trim(); if (!q) { toast('질문을 입력하세요'); return; }
+  const txt = `영어 공부 중 질문이에요 (Kuwait Diaries 오디오). 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 영어 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;
+  window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
+};
+$('#bAsk').onclick = openAsk;
+$('#bSet').onclick = openSet; $('#veil').onclick = closeAll;
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
+function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max'); $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
+$('#bFocus').onclick = () => setFocus(!document.body.classList.contains('focus'));
+$('#bFocusOut').onclick = () => setFocus(false);
+
+/* ---------- settings UI ---------- */
+function loadSetUI() {
+  $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
+  $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
+  $('#ko').checked = S.ko; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#wake').checked = S.wake;
+  $('#gx').value = S.gx; $('#gxV').textContent = '×' + S.gx; $('#rate').value = S.rate; $('#rateV').textContent = S.rate.toFixed(1) + '×';
+  document.querySelectorAll('[data-dl]').forEach(c => c.checked = !!S.dl[c.dataset.dl]);
+  usage();
+}
+$('#fe').oninput = e => { S.fe = +e.target.value; $('#feV').textContent = S.fe + 'px'; saveS(); applyStyle(); };
+$('#fk').oninput = e => { S.fk = +e.target.value; $('#fkV').textContent = S.fk + 'px'; saveS(); applyStyle(); };
+$('#ko').onchange = e => { S.ko = e.target.checked; saveS(); applyStyle(); };
+$('#gl').onchange = e => { S.gl = e.target.checked; saveS(); applyStyle(); };
+$('#sv').onchange = e => { S.sv = e.target.checked; saveS(); applyStyle(); };
+$('#ph').onchange = e => { S.ph = e.target.checked; saveS(); renderLyrics(); };
+$('#dimO').onchange = e => { S.dim = e.target.checked; saveS(); applyStyle(); };
+$('#wake').onchange = e => { S.wake = e.target.checked; saveS(); wake(!au.paused); };
+$('#me').onchange = e => { S.me = e.target.value; saveS(); renderLyrics(); };
+$('#gx').oninput = e => { S.gx = +e.target.value; $('#gxV').textContent = '×' + S.gx; saveS(); applyStyle(); };
+$('#gM').onclick = () => { S.gx = Math.max(0, S.gx - 0.5); saveS(); applyStyle(); if (!S.gx) cancelGapAndGo(); };
+$('#gP').onclick = () => { S.gx = Math.min(2, S.gx + 0.5); saveS(); applyStyle(); };
+function cancelGapAndGo() { if (gw && !loop) { cancelGap(); play(); } }
+$('#rate').oninput = e => { setRate(+e.target.value); $('#rateV').textContent = S.rate.toFixed(1) + '×'; };
+document.querySelectorAll('[data-dl]').forEach(c => c.onchange = () => { S.dl[c.dataset.dl] = c.checked; saveS(); if (c.checked) sync(); });
+$('#bWipe').onclick = async () => {
+  if (!confirm('기기에 받은 오디오를 모두 지울까요? (드라이브 파일은 그대로)')) return;
+  au.pause(); au.removeAttribute('src'); cur = null;
+  await DB.clear('files'); for (const id of Object.keys(HAVE)) await DB.del('kv', 'lyr:' + id); HAVE = {}; await DB.put('kv', 'have', HAVE);
+  $('#lyrIn').innerHTML = '<div class="empty">지웠습니다.</div>'; renderList(); usage(); toast('지웠습니다');
+};
+
+/* ---------- controls ---------- */
+$('#bPlay').onclick = () => { if (au.paused && !gw) play(); else pause(); };
+$('#bPrev').onclick = () => dayStep(-1);
+$('#bNext').onclick = () => dayStep(1);
+holdBtn($('#bRew'), -1); holdBtn($('#bFf'), 1);
+$('#bLoop').onclick = cycleLoop;
+const setRate = r => { S.rate = Math.round(Math.min(1.2, Math.max(0.8, r)) * 10) / 10; saveS(); applyStyle(); };
+$('#rM').onclick = () => setRate(S.rate - 0.1);
+$('#rP').onclick = () => setRate(S.rate + 0.1);
+$('#nM').onclick = () => { S.n = S.n === 0 ? 20 : Math.max(1, S.n - 1); saveS(); applyStyle(); if (loop) loop.N = S.n; markSel(); status(); };
+$('#nP').onclick = () => { S.n = S.n === 0 ? 0 : S.n >= 20 ? 0 : S.n + 1; saveS(); applyStyle(); if (loop) loop.N = S.n; markSel(); status(); };
+$('#bSelPlay1').onclick = () => { const l = [...sel]; clearSel(); startLoop('1A', l); };
+$('#bSelPlayA').onclick = () => { const l = [...sel]; clearSel(); startLoop('A', l); };
+$('#bSelClr').onclick = clearSel;
+let seeking = false;
+$('#seek').addEventListener('input', e => { seeking = true; if (au.duration) $('#tCur').textContent = fmt(e.target.value / 1000 * au.duration); });
+$('#seek').addEventListener('change', e => { seeking = false; if (au.duration) { if (loop) stopLoop(); au.currentTime = e.target.value / 1000 * au.duration; tick(true, true); } });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); $('#bPlay').click(); }
+  else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'r' || e.key === 'R') $('#bLoop').click();
+  else if (e.key === 'Escape') { closeAll(); clearSel(); setFocus(false); }
+});
+setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
+
+/* ---------- app updates (GitHub Pages) ---------- */
+const VER = '1.7.3';
+let newVer = false;
+async function checkUpdate() {
+  if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json();
+    if (j.v && j.v !== VER) { newVer = true; if (au.paused && !gw) location.reload(); else $('#upd').classList.add('show'); }
+  } catch (e) { }
+}
+$('#upd').onclick = () => location.reload();
+au.addEventListener('pause', () => { if (newVer && !gw) setTimeout(() => { if (au.paused && !gw) location.reload(); }, 400); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+if ('serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
+}
+/* ---------- start ---------- */
+(async function init() {
+  applyStyle(); renderTabs(); setChip();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+  try {
+    LIB = await DB.get('kv', 'lib') || null; HAVE = await DB.get('kv', 'have') || {};
+    for (const k of await DB.keys('kv')) {
+      if (/^ko:\d+$/.test(k)) KO[+k.slice(3)] = await DB.get('kv', k);
+      else if (k.startsWith('face:')) FACE[k.slice(5)] = await DB.get('kv', k);
+    }
+    faceCSS();
+  } catch (e) { console.warn('db', e); toast('이 브라우저는 기기 저장을 막고 있습니다'); }
+  renderTabs(); renderList(); syncInfo(); usage();
+  const pos = safeJSON(localStorage.getItem('kdp.pos')) || [];
+  const last = localStorage.getItem('kdp.last'); const lf = last && fileById(last);
+  if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0 });
+  sync(false); checkUpdate();
+  setInterval(() => { if (!document.hidden && !syncing) sync(false); }, 30 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
