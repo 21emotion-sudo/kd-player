@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuwait Diaries</title>
+<script>
+// a mistyped address: /kd-player/me... (any case) -> the owner's app, anything else -> the app
+(function () {
+  var p = location.pathname.toLowerCase();
+  var to = /\/kd-player\/m/.test(p) ? '/kd-player/me-d68b88c2/' : '/kd-player/';
+  location.replace(to);
+})();
+</script></head>
+<body style="font:17px -apple-system,sans-serif;text-align:center;padding:40px 20px">
+<a href="/kd-player/">Kuwait Diaries</a></body></html>
