@@ -172,6 +172,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .crow2 .stp span{min-width:40px;font-size:15px}
 #bPlay{width:60px;height:60px;border-radius:30px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
 #bPlay .i{width:30px;height:30px}
+#bPlay.arm{background:#e8590c;box-shadow:0 0 0 5px rgba(232,89,12,.3);animation:akp .8s infinite}
 #bLoop{flex:none;height:44px;min-width:48px;padding:0 10px;border-radius:12px;background:#e8ecf0;font-weight:700;font-size:14px;color:#334;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 #bLoop .tx{display:none}
 @media (min-width:430px){#bLoop .tx{display:inline}}
@@ -346,6 +347,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <label class="sw">인물 사진 보이기 <input type="checkbox" id="ph"></label>
       <label class="sw">지금 문장 말고는 흐리게 <input type="checkbox" id="dimO"></label>
       <label class="sw">재생 중 화면 켜 두기 <input type="checkbox" id="wake"></label>
+      <label class="sw">사무실 모드 (▶를 두 번 눌러야 소리가 남) <input type="checkbox" id="office"></label>
     </div>
     <div class="set"><div class="lb">나 (오른쪽 노란 말풍선)</div><select id="me"></select></div>
     <div class="set"><div class="lb">따라하기 간격 <span id="gxV"></span></div>
@@ -365,7 +367,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.7<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.8<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -379,7 +381,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    ========================================================= */
 const $ = s => document.querySelector(s);
 const au = $('#au');
-const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, gl: true, ph: true, dim: true, wake: true, me: 'Joe', gx: 1, mode: 'each',
+const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, gl: true, ph: true, dim: true, wake: true, office: true, me: 'Joe', gx: 1, mode: 'each',
   n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
@@ -741,6 +743,9 @@ async function toWav(buf) {
 const WAV_MAX = 7.5e6; // bytes of source audio (~15 min) – larger files play the mp3 directly
 
 async function openTrack(f, opt) {
+  opening++; try { return await openTrack1(f, opt); } finally { opening--; }
+}
+async function openTrack1(f, opt) {
   opt = opt || {};
   if (!opt.keepQueue) queue = null;
   if (!opt.keepQueue && !opt.keepMulti) multi = null;
@@ -777,8 +782,26 @@ async function openTrack(f, opt) {
 }
 
 /* ---------- playback ---------- */
-function play() { if (!cur) { openList(); return; } au.playbackRate = S.rate; const p = au.play(); if (p && p.catch) p.catch(e => console.warn(e)); }
-function pause() { cancelGap(); au.pause(); }
+/* office safety: sound starts only from the play button (or earphones / lock screen). While nothing is playing,
+   tapping a day, a bubble, repeat or "play the picked days" only gets things ready. want = the user asked for sound. */
+let want = false, opening = 0, armT = 0;
+function play(user) {
+  if (!cur) { openList(); return; }
+  if (!want && user !== true) return;
+  want = true; au.playbackRate = S.rate; const p = au.play(); if (p && p.catch) p.catch(e => console.warn(e));
+}
+function pause() { want = false; cancelGap(); au.pause(); }
+function readyHint() { if (!want) toast(S.office ? '준비됐어요 · ▶를 두 번 누르면 재생' : '준비됐어요 · ▶를 누르면 재생'); }
+function playBtn() {   // office mode: the first tap only arms the button, the second within 3 s plays
+  if (!au.paused || gw) { pause(); return; }
+  if (S.office && Date.now() - armT > 3000) {
+    armT = Date.now(); $('#bPlay').classList.add('arm'); toast('사무실 모드 · ▶를 한 번 더 누르면 소리가 나요');
+    setTimeout(() => { if (Date.now() - armT >= 2990) $('#bPlay').classList.remove('arm'); }, 3000); return;
+  }
+  armT = 0; $('#bPlay').classList.remove('arm'); play(true);
+}
+// a pause that is not ours (earphones pulled out, a call, the lock screen) also ends "want", so a later tap stays silent
+au.addEventListener('pause', () => setTimeout(() => { if (au.paused && !gw && !au.ended && !opening && !(loop && loop.moving)) want = false; }, 0));
 function setPlayIcon(on) { $('#bPlay').innerHTML = ICON(on ? 'pause' : 'play'); }
 /* pause for repeating aloud */
 function startGap(sec, after, bi) {   // bi = bubble that stays highlighted while repeating aloud
@@ -899,7 +922,7 @@ async function startQueue(ids) {
   queue = { ids: ids.slice(), k: 0, rep: 0, pass: 0, N: S.tn, mode: S.tmode };
   multi = null;
   if (ids.length > 1) { closeAll(); multi = await buildMulti(ids); }
-  openTrack(fileById(ids[0]), { play: true, keepQueue: true });
+  await openTrack(fileById(ids[0]), { play: true, keepQueue: true }); readyHint();
 }
 /* bubbles of several days, for the AllDay continuous view */
 async function buildMulti(ids) {
@@ -931,6 +954,7 @@ async function syncMulti(jump) {
 }
 /* the day has ended: back to its very beginning (paused) */
 function toStart(f) {
+  want = false;   // the end: next sound needs the play button again
   if (f && cur && f.id !== cur.f.id) { openTrack(f, { keepMulti: true }).then(() => $('#lyr').scrollTo({ top: 0, behavior: 'smooth' })); return; }
   cancelGap(); gapLine = -1; au.currentTime = 0; tick(true, true);
   $('#lyr').scrollTo({ top: 0, behavior: 'smooth' }); status();
@@ -1030,7 +1054,7 @@ function setMediaMeta() {
   try {
     navigator.mediaSession.metadata = new MediaMetadata({ title: label(cur.f).t1 + ' · ' + (label(cur.f).t2 || ''), artist: 'The Kuwait Diaries', album: cur.f.flabel || '' });
     const ms = navigator.mediaSession;
-    ms.setActionHandler('play', play); ms.setActionHandler('pause', pause);
+    ms.setActionHandler('play', () => play(true)); ms.setActionHandler('pause', pause);
     ms.setActionHandler('previoustrack', () => dayStep(-1)); ms.setActionHandler('nexttrack', () => dayStep(1));
     try { ms.setActionHandler('seekto', d => { au.currentTime = d.seekTime; }); } catch (e) { }
   } catch (e) { }
@@ -1295,7 +1319,8 @@ $('#plist').addEventListener('click', e => {
     return;
   }
   const f = fileById(id); if (!f) return;
-  if (S.tn !== 1) startQueue([id]); else openTrack(f, { play: true });
+  // picking a day never starts sound (office): it opens paused, ▶ plays
+  pause(); if (S.tn !== 1) startQueue([id]); else openTrack(f, {}).then(readyHint);
 });
 $('#bQueue').onclick = () => startQueue(pick);
 /* what EachDay / AllDay will do with the picked days */
@@ -1545,7 +1570,7 @@ function loadSetUI() {
   akKeyUI();
   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
-  $('#ko').checked = S.ko; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#wake').checked = S.wake;
+  $('#ko').checked = S.ko; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
   $('#gx').value = S.gx; $('#gxV').textContent = '×' + S.gx; $('#rate').value = S.rate; $('#rateV').textContent = S.rate.toFixed(1) + '×';
   document.querySelectorAll('[data-dl]').forEach(c => c.checked = !!S.dl[c.dataset.dl]);
   usage();
@@ -1558,6 +1583,7 @@ $('#sv').onchange = e => { S.sv = e.target.checked; saveS(); applyStyle(); };
 $('#ph').onchange = e => { S.ph = e.target.checked; saveS(); renderLyrics(); };
 $('#dimO').onchange = e => { S.dim = e.target.checked; saveS(); applyStyle(); };
 $('#wake').onchange = e => { S.wake = e.target.checked; saveS(); wake(!au.paused); };
+$('#office').onchange = e => { S.office = e.target.checked; saveS(); };
 $('#me').onchange = e => { S.me = e.target.value; saveS(); renderLyrics(); };
 $('#gx').oninput = e => { S.gx = +e.target.value; $('#gxV').textContent = '×' + S.gx; saveS(); applyStyle(); };
 $('#gM').onclick = () => { S.gx = Math.max(0, S.gx - 0.5); saveS(); applyStyle(); if (!S.gx) cancelGapAndGo(); };
@@ -1573,25 +1599,25 @@ $('#bWipe').onclick = async () => {
 };
 
 /* ---------- controls ---------- */
-$('#bPlay').onclick = () => { if (au.paused && !gw) play(); else pause(); };
+$('#bPlay').onclick = playBtn;
 $('#bPrev').onclick = () => dayStep(-1);
 $('#bNext').onclick = () => dayStep(1);
 holdBtn($('#bRew'), -1); holdBtn($('#bFf'), 1);
-$('#bLoop').onclick = cycleLoop;
+$('#bLoop').onclick = () => { const was = !!loop; cycleLoop(); if (!was && loop) readyHint(); };
 const setRate = r => { S.rate = Math.round(Math.min(1.2, Math.max(0.8, r)) * 10) / 10; saveS(); applyStyle(); };
 $('#rM').onclick = () => setRate(S.rate - 0.1);
 $('#rP').onclick = () => setRate(S.rate + 0.1);
 $('#nM').onclick = () => { S.n = S.n === 0 ? 20 : Math.max(1, S.n - 1); saveS(); applyStyle(); if (loop) loop.N = S.n; markSel(); status(); };
 $('#nP').onclick = () => { S.n = S.n === 0 ? 0 : S.n >= 20 ? 0 : S.n + 1; saveS(); applyStyle(); if (loop) loop.N = S.n; markSel(); status(); };
-$('#bSelPlay1').onclick = () => { const l = [...sel]; clearSel(); startLoop('1A', l); };
-$('#bSelPlayA').onclick = () => { const l = [...sel]; clearSel(); startLoop('A', l); };
+$('#bSelPlay1').onclick = () => { const l = [...sel]; clearSel(); startLoop('1A', l); readyHint(); };
+$('#bSelPlayA').onclick = () => { const l = [...sel]; clearSel(); startLoop('A', l); readyHint(); };
 $('#bSelClr').onclick = clearSel;
 let seeking = false;
 $('#seek').addEventListener('input', e => { seeking = true; if (au.duration) $('#tCur').textContent = fmt(e.target.value / 1000 * au.duration); });
 $('#seek').addEventListener('change', e => { seeking = false; if (au.duration) { if (loop) stopLoop(); au.currentTime = e.target.value / 1000 * au.duration; tick(true, true); } });
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  if (e.code === 'Space') { e.preventDefault(); $('#bPlay').click(); }
+  if (e.code === 'Space') { e.preventDefault(); if (au.paused && !gw) play(true); else pause(); }
   else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'r' || e.key === 'R') $('#bLoop').click();
   else if (e.key === 'Escape') { closeAll(); clearSel(); setFocus(false); }
@@ -1599,7 +1625,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.8.7';
+const VER = '1.8.8';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
