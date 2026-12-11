@@ -1,0 +1,303 @@
+// Builds the picture user guide (guide/index.html + guide/img/*.jpg) from the PUBLIC build (index.html).
+// It opens the app with sample data (tools/guide/fixtures), takes phone-size screenshots, puts red numbers on the
+// buttons and writes the numbered explanations next to them. Button names are read from the app itself, so when the
+// app's design or wording changes, running this again brings the guide up to date.
+// Run from the repo:  python3 tools/make_public.py . && node tools/guide/guide.cjs
+// (.github/workflows/guide.yml runs both on every push to main.)  Needs: playwright (chromium) + a Korean font.
+// It stops with an error, and writes nothing, when a button it explains is gone: then the texts below need a look.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '../..'), FX = path.join(__dirname, 'fixtures'), OUTD = path.join(ROOT, 'guide');
+const IMG = path.join(OUTD, 'img');
+const PORT = +process.env.GUIDE_PORT || 8795;
+const MP3 = fs.readFileSync(path.join(FX, 'day001.mp3'));
+const V = JSON.parse(fs.readFileSync(path.join(FX, 'sample-vocab.json'), 'utf8'));
+const KD = JSON.parse(fs.readFileSync(path.join(FX, 'sample-kd.json'), 'utf8'));
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
+const KO = { v: 1, day: 1, title_ko: '1일차. 중단된 인수인계', lines: [
+  { s: '', k: '7:30 a.m. The PMC', ko: '오전 7시 30분. PMC 현장 사무실 – 운영 중인 Terminal A와 반쯤 지어진 Terminal B 사이의 가설 사무실.' },
+  { s: '', k: 'Even in December', ko: '12월인데도 햇볕이 벌써 강하다.' },
+  { s: '', k: "Joe Lee, the PMC", ko: 'PMC의 새 시니어 공항 건축가 Joe Lee가 서울에서 막 도착했다.' },
+  { s: 'David', k: 'Joe, welcome on board', ko: 'Joe, 합류를 환영해요.' },
+  { s: 'David', k: 'I hope the flight', ko: '비행이 너무 힘들지 않았길 바라요. 가운데 좌석에서 밤을 새운 사람 얼굴이네요.' },
+  { s: 'Joe', k: 'Close enough', ko: '거의 맞아요. 그래도 빨리 시작하고 싶으니 봐주지 마세요.' },
+  { s: 'David', k: "Good, because I won't", ko: '좋아요, 안 봐줄 거니까. Priya가 서류 일로 데려가기 전에 현황부터 알려 줄게요.' },
+  { s: 'David', k: 'The structure of Terminal B', ko: 'Terminal B 골조는 사실상 끝났고, 제가 밤잠을 설치는 건 지붕과 외장이에요.' },
+  { s: 'Joe', k: "That's more or less", ko: '입찰 문서에서 대충 그렇게 읽었어요.' },
+  { s: 'Joe', k: 'Where do we stand', ko: '제출 서류는 어떤 상황이에요?' },
+  { s: 'David', k: "That's the awkward part", ko: '그게 곤란한 부분이에요. 전임자 Mark가 3주 전에 꽤 급하게 떠났어요.' },
+  { s: 'David', k: 'On paper we have', ko: '서류상 밀린 제출 서류가 140건쯤이고, 그중 상당수는 이미 14일 검토 기간을 넘겼어요.' }] };
+const F = (id, name) => ({ id, name, size: MP3.length, mod: 5, mime: 'audio/mpeg' });
+const ME = { email: 'minsoo.kim@example.com', paid: true, ai: 30, adv: false, plan: 'paid', maxDay: 0, exp: '2027-03-31', role: 'pmc', disc: ['arch'], nd: 1, ndisc: 1,
+  hero: null, lapsed: false, start: '', pace: false, next: '', top: 3, lock: '' };
+const DAY = '2026-12-16';   // the pictures always show this weekday (Wed), so they do not change with the date of the run
+
+/* ------------------------------------------------------------------ what the guide says
+   Each section: shots; each shot: the numbered items, in number order. An item: s = selector(s) that get the SAME
+   number, p = where the number sits (tl tr bl br tc bc l r), t = the explanation (HTML). {L:#id} = that button's
+   name as the app shows it now. Settings (scroll: true) is split into as many pictures as it needs. */
+const SECTIONS = [
+  { id: 'main', h: '기본 화면', how: '앱을 열면 보이는 화면입니다. 위에는 메뉴, 가운데는 대화 말풍선, 아래는 재생 단추가 있습니다.',
+    shots: [{ name: '01_main', prep: 'main', items: [
+      { s: '#bList', p: 'bl', t: '<b>{L:#bList}</b>: 날짜(Day)를 고르는 목록을 엽니다.' },
+      { s: '#tt', p: 'bc', t: '<b>제목</b>: 지금 듣는 날짜와 제목입니다. 눌러도 목록이 열립니다.' },
+      { s: '#bVoc', p: 'bl', t: '<b>{L:#bVoc}</b>: 오늘의 단어를 외우고 복습합니다. (아래 <a href="#voc">단어장</a>)' },
+      { s: '#bAsk', p: 'bl', t: '<b>{L:#bAsk}</b>: 지금 문장에 대해 AI에게 한국어로 물어봅니다. (아래 <a href="#ask">{L:#bAsk}</a>)' },
+      { s: '#bPrint', p: 'bl', t: '<b>{L:#bPrint}</b>: 그날 대본을 PDF 파일로 저장하거나 인쇄합니다.' },
+      { s: '#bSet', p: 'bl', t: '<b>{L:#bSet}</b>: 글자 크기, 한글 번역 보이기, 구독 트랙 등. (아래 <a href="#set">설정</a>)' },
+      { s: '#lyrIn .b.on', p: 'tr', pad: 4, t: '<b>말풍선</b>: 테두리가 진한 것 = 지금 나오는 문장. 아래 작은 글씨는 한글 번역입니다.<br>· <b>한 번 누르기</b> = 그 문장부터 재생<br>· <b>길게 누르기</b> = 문장 고르기 (여러 개 가능 → <a href="#sel">문장 고르기</a>)' }] }] },
+  { id: 'ctl', h: '아래 재생 단추', how: '화면 맨 아래에 있습니다.',
+    shots: [{ name: '02_controls', prep: 'main', clip: 'ctl', wide: true, items: [
+      { s: '#seek', p: 'tc', pad: 3, t: '<b>재생 위치</b>: 동그라미를 끌어서 원하는 곳으로 옮깁니다. 왼쪽은 지난 시간, 오른쪽은 전체 길이.' },
+      { s: '#bPrev', p: 'tc', t: '<b>처음으로</b>: 그날 처음으로. 한 번 더 누르면 <b>이전 날</b>.' },
+      { s: '#bRew', p: 'tc', t: '<b>이전 말풍선</b>: 앞 문장으로. 누르고 있으면 계속 넘어갑니다.' },
+      { s: '#bPlay', p: 'tc', pad: 0, t: '<b>재생 / 멈춤</b>' },
+      { s: '#bFf', p: 'tc', t: '<b>다음 말풍선</b>: 다음 문장으로. 누르고 있으면 계속.' },
+      { s: '#bNext', p: 'tc', t: '<b>다음 날</b>' },
+      { s: '#bLoop', p: 'tl', t: '<b>반복</b>: 누를 때마다 바뀝니다.<br>끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔<br>(N = "반복 횟수". 고른 문장이 있으면 그 문장들만)' },
+      { s: '#bFlip', p: 'tc', t: '<b>한⇄영 바꾸기</b>: 한글을 말풍선 안에, 영어를 밖에 보여 줍니다. 한글을 보고 영어로 말해 보는 연습용.' },
+      { s: '#bFocus', p: 'tr', t: '<b>가사 크게</b>: 메뉴와 단추를 줄이고 말풍선을 크게. (<a href="#focus">가사 크게</a>)' },
+      { s: '#ctl .cell:has(#nV)', p: 'l', t: '<b>반복 횟수</b>: 반복할 때 몇 번씩 들을지 (− / +).' },
+      { s: '#ctl .cell:has(#gV)', p: 'l', t: '<b>따라하기 간격</b>: 문장이 끝날 때마다 따라 말할 시간을 줍니다. ×1 = 문장 길이만큼 쉼, ×0 = 쉬지 않고 이어 듣기.' },
+      { s: '#ctl .cell:has(#rV)', p: 'l', t: '<b>재생 속도</b>: 0.8(느리게) ~ 1.2(빠르게).' }] }] },
+  { id: 'sel', h: '문장 고르기 (길게 누르기)', how: '말풍선을 <b>길게 누르면</b> ✓ 가 붙으며 골라집니다. 그다음부터는 짧게 눌러도 더 고를 수 있습니다.',
+    shots: [{ name: '03_select', prep: 'select', items: [
+      { s: ['#lyrIn .b.sel', '#lyrIn .b.sel ~ .b.sel'], p: 'l', pad: 4, t: '<b>고른 문장</b>: 테두리와 ✓ 표시. 다시 누르면 빠집니다.' },
+      { s: '#selN', p: 'br', t: '<b>고른 개수</b>' },
+      { s: '#bSelPlay1', p: 'tc', t: '<b>{L:#bSelPlay1}</b>: 고른 문장을 한 문장씩 N번씩 반복합니다.' },
+      { s: '#bSelPlayA', p: 'tc', t: '<b>{L:#bSelPlayA}</b>: 고른 문장을 처음부터 끝까지 차례로 N바퀴.' },
+      { s: '#bSelAsk', p: 'tc', t: '<b>{L:#bSelAsk}</b>: 고른 문장에 대해 AI에게 묻기.' },
+      { s: '#bSelClr', p: 'tc', t: '<b>{L:#bSelClr}</b>: 고른 것을 모두 풀기.' }] }] },
+  { id: 'focus', h: '가사 크게', how: '현장에서 휴대폰을 멀리 두고 볼 때 좋습니다. 위 메뉴와 아래 설정 줄이 사라지고 말풍선만 크게 보입니다.',
+    shots: [{ name: '04_focus', prep: 'focus', items: [
+      { s: '#bFocus', p: 'tc', t: '<b>원래대로</b>: 다시 누르면 보통 화면으로 돌아갑니다.' }] }] },
+  { id: 'list', h: '목록 (날짜 고르기)', how: '왼쪽 위 <span class="k">{L:#bList}</span>을 누르면 열립니다.',
+    shots: [{ name: '05_list', prep: 'list', items: [
+      { s: '#tabs button[data-k=continuous]', p: 'tl', t: '<b>매일</b>: 기본판 다이어리. 숫자 = 받은 날 수.' },
+      { s: '#tabs button[data-k=adv]', p: 'bc', t: '<b>상급</b>: 더 길고 어려운 상급판. 한글 번역은 기본으로 숨겨져 있습니다. 기본 구독도 상급판 Day 1–30은 들을 수 있습니다.' },
+      { s: '#tabs button[data-k=pl]', p: 'br', t: '<b>재생목록</b>: 내가 저장한 날짜 묶음 ("목록 저장"으로 만듦).' },
+      { s: '#plist .row[data-id=D3]', p: 'tl', t: '<b>날짜 줄</b>: 누르면 그날을 엽니다. 오른쪽 ✓ = 휴대폰에 받아 둠 (인터넷 없이도 재생). 🔒 = 아직 열리지 않은 날.' },
+      { s: '#plist .row[data-id=D1] .ck', p: 'bl', t: '<b>네모 칸</b>: 눌러서 여러 날을 체크합니다. 숫자 = 듣는 순서.' },
+      { s: '#pickN', p: 'tl', t: '<b>체크한 날 수</b>' },
+      { s: '#side .pfoot .stp', p: 'tr', t: '<b>여러 날 반복 횟수</b>: 체크한 날들을 몇 번 들을지.' },
+      { s: '#bQueue', p: 'tl', t: '<b>{L:#bQueue}</b>: 체크한 날들을 순서대로 재생.' },
+      { s: '#bPlSave', p: 'tc', t: '<b>{L:#bPlSave}</b>: 체크한 날들을 "재생목록"으로 저장.' },
+      { s: '#bPickPrint', p: 'tc', t: '<b>{L:#bPickPrint}</b>: 체크한 날들을 한 PDF로 저장·인쇄.' },
+      { s: '#bPickClr', p: 'tr', t: '<b>{L:#bPickClr}</b>: 체크를 모두 풀기.' },
+      { s: '#bSyncNow', p: 'tr', t: '<b>{L:#bSyncNow}</b>: 새 다이어리를 지금 바로 받아 오기. (앱을 열면 자동으로도 받습니다)' },
+      { s: '#bSort', p: 'bl', t: '<b>정렬</b>: 날짜순 ↑ / ↓ 바꾸기.' },
+      { s: '#bListClose', p: 'br', t: '<b>{L:#bListClose}</b>' },
+      { s: '#porder', p: 'tr', t: '<b>재생 순서</b>: 체크한 날의 순서. 오른쪽 ≡ 를 끌어서 바꾸고, ✕ 로 빼기.' }] }] },
+  { id: 'days', h: '여러 날 이어 듣기 방식', how: '목록에서 날짜를 2개 이상 체크하면 아래 재생 단추 밑에 나타납니다.',
+    shots: [{ name: '06_days', prep: 'days', clip: 'ctl', wide: true, items: [
+      { s: '#dmRow', p: 'tl', pad: 3, t: '<b>EachDay</b>: 한 날짜를 정한 횟수만큼 듣고 다음 날짜로. (Day 1 ×2 → Day 2 ×2)<br><b>AllDay</b>: 고른 날 전체를 처음부터 끝까지 한 바퀴씩 반복. (Day 1 → Day 2 → Day 1 → Day 2)' }] }] },
+  { id: 'set', h: '설정', how: '오른쪽 위 <span class="k">{L:#bSet}</span> 단추. 맨 위 노란 단추가 바로 이 설명서입니다. 아래로 밀면 더 있습니다.',
+    shots: [{ name: '07_set', prep: 'set', scroll: '#sheetSet .bd', items: [
+      { s: '#sheetSet .set:has(#fe)', t: '<b>영어 글자 크기</b>' },
+      { s: '#sheetSet .set:has(#fk)', t: '<b>한글 번역 글자 크기</b>' },
+      { s: 'label:has(#ko)', t: '<b>한글 번역 보이기</b>: 끄면 영어만 보입니다.' },
+      { s: 'label:has(#koA)', t: '<b>상급판에서도 한글 번역 보이기</b>: 상급판은 기본으로 번역을 숨깁니다. 막힐 때만 켜 보세요.' },
+      { s: 'label:has(#sv)', t: '<b>주어·동사 색</b>: 주어와 동사에 색을 넣어 문장 뼈대를 보여 줍니다.' },
+      { s: 'label:has(#gl)', t: '<b>단어 뜻 (괄호 안 한글)</b>: 끄면 단어 뜻을 번역 아래에 모아서 보여 줍니다.' },
+      { s: 'label:has(#ph)', t: '<b>인물 사진 보이기</b>' },
+      { s: 'label:has(#dimO)', t: '<b>지금 문장 말고는 흐리게</b>: 지금 나오는 문장만 또렷하게.' },
+      { s: 'label:has(#wake)', t: '<b>재생 중 화면 켜 두기</b>: 듣는 동안 화면이 꺼지지 않게.' },
+      { s: 'label:has(#office)', t: '<b>사무실 모드</b>: ▶를 두 번 눌러야 소리가 납니다. 사무실에서 실수로 소리가 나는 것을 막습니다.' },
+      { s: '#sheetSet .set:has(#me)', t: '<b>나 (오른쪽 노란 말풍선)</b>: 내가 맡을 인물. 그 사람의 말이 오른쪽 노란 말풍선으로 보입니다.' },
+      { s: '#sheetSet .set:has(#gx)', t: '<b>따라하기 간격</b>: 아래 재생 단추의 "따라하기 간격"과 같은 설정입니다. 화면이 꺼져 있으면 쉬지 않고 재생합니다.' },
+      { s: '#sheetSet .set:has(#rate)', t: '<b>재생 속도</b>: 아래 재생 단추의 "재생 속도"와 같은 설정입니다.' },
+      { s: '#sheetSet .set:has([data-dl])', t: '<b>자동 다운로드</b>: 켜 두면 새 다이어리를 저절로 휴대폰에 받아 둡니다. 끄면 누를 때 받습니다.' },
+      { s: '#akKeyBox', t: '<b>{L:#bAsk} · 내 Gemini 키 (선택)</b>: 구독자(체험 중 포함)는 <b>넣지 않아도 됩니다</b> (하루 30번). 더 많이 쓰고 싶을 때만 내 키를 넣습니다.' },
+      { s: '#trkSet', t: '<b>내 구독 트랙</b>: 내 <b>역할</b>(설계자·시공자·감리자·PMC·운영자)과 <b>분야</b>를 고르고 <span class="k">트랙 저장</span>. Day 31부터 고른 분야의 현장 이야기가 목록에 추가됩니다. 분야는 구독에 포함된 개수까지 고를 수 있고, 더 넣으려면 월 3,000원이며 결제·신청은 관리자에게 문의하세요.' },
+      { s: '#heroSet', t: '<b>주인공 이름</b>: 이야기 속 Joe Lee 대신 내 이름이 대화·번역·출력·단어장 예문에 나옵니다. 녹음된 목소리는 그대로입니다.' },
+      { s: '#acctSet', t: '<b>구독 계정 · 로그아웃</b>: 로그아웃하면 이 휴대폰에 받은 다이어리 파일도 지워집니다.' },
+      { s: '#sheetSet .set:has(#bWipe)', t: '<b>저장 공간</b>: 휴대폰에 받은 파일의 크기. "모두 지우기" 후에도 다시 받을 수 있습니다.' }] }] },
+  { id: 'ask', h: '{L:#bAsk}', how: '위 <span class="k">{L:#bAsk}</span> 단추, 또는 문장을 고른 뒤 <span class="k">{L:#bSelAsk}</span>. 한국어로 물어보면 한국어로 답합니다.',
+    shots: [{ name: '08_ask', prep: 'ask', items: [
+      { s: '#sheetAsk .akctx', p: 'tr', t: '<b>질문할 문장</b>: 영어 문장과 한글 번역.' },
+      { s: '#akPrev', p: 'bl', t: '<b>◀ ▶</b>: 앞 문장 / 뒤 문장으로 바꾸기.' },
+      { s: '#akQ', p: 'tr', t: '<b>질문 쓰는 칸</b>: 예) "이 문장을 ○○○ 이렇게 말하면 안 돼?"' },
+      { s: '#akMic', p: 'tr', t: '<b>🎤 말로 질문</b>: 누르고 있는 동안 말하고, 손을 떼면 바로 질문합니다.' },
+      { s: '#akGo', p: 'tl', t: '<b>{L:#akGo}</b>: 앱 안에서 바로 답을 받습니다.' },
+      { s: '#akClaude', p: 'tr', t: '<b>{L:#akClaude}</b>: 문장과 질문을 Claude 앱(웹)으로 보내서 묻습니다. 횟수를 다 썼을 때 써 보세요.' },
+      { s: '#akLeft', p: 'tr', t: '<b>오늘 남은 횟수</b>: 하루 30번 (무료 체험 중에도 같음). 매일 다시 채워집니다.' },
+      { s: '#akAns', p: 'tr', t: '<b>답</b>: 새 답이 맨 위에 나옵니다.' }] }] },
+  { id: 'prt', h: '출력 · PDF 저장', how: '위 <span class="k">{L:#bPrint}</span> 단추. 목록에서 여러 날을 체크했다면 그 날들을 한 번에 출력합니다.',
+    shots: [{ name: '09_print', prep: 'print', items: [
+      { s: '#prtWhat', p: 'tr', t: '<b>출력할 것</b>: 지금 연 날, 또는 목록에서 체크한 날들.' },
+      { s: '#prtPdf', p: 'tr', t: '<b>{L:#prtPdf}</b>: 영어·한글·단어가 담긴 A4 PDF를 만듭니다. 만든 뒤 나오는 단추로 휴대폰에 저장하거나 카카오톡·메일로 보낼 수 있습니다.' },
+      { s: '#prtPrint', p: 'tr', t: '<b>{L:#prtPrint}</b>: 프린터로 바로 인쇄.' }] }] },
+  { id: 'voc', h: '단어장', how: '위 <span class="k">{L:#bVoc}</span> 단추. 하루 정해진 개수의 단어와 다이어리에 나온 표현을 외웁니다.',
+    shots: [{ name: '10_vocab', prep: 'vocab', frame: true, items: [
+      { s: ['#d-prev', '#d-next'], p: ['bl', 'tr'], t: '<b>◀ 날짜 ▶</b>: 다른 날의 단어 보기. "오늘" 표시 = 오늘 분량.' },
+      { s: '#w-cal', p: 'bl', t: '<b>달력</b>: 날짜를 골라 이동.' },
+      { s: '#w-search', p: 'br', t: '<b>찾기</b>: 단어 검색.' },
+      { s: '#goalbox summary', p: 'bl', t: '<b>외움 0/목표</b>: 오늘 외운 수 / 목표. 옆 단추로 하루 목표 개수(5~50)·범위·품사를 바꿉니다.' },
+      { s: '#w-shuf', p: 'br', t: '<b>섞기</b>: 단어 순서를 섞습니다.' },
+      { s: '#hide .hseg', p: 'bl', t: '<b>가리기 (영어 / 뜻)</b>: 누른 쪽을 가려서 스스로 떠올려 봅니다. 다시 누르면 모두 보임.' },
+      { s: '#blind', p: 'br', t: '<b>힌트</b>: 가린 상태에서 첫 글자 힌트를 보이거나 감춥니다.' },
+      { s: 'li.row', p: 'l', t: '<b>단어 줄</b>: 누르면 자세히 열립니다 (예문, 🔊 발음 듣기, ☆ 별표). 가린 글자도 보입니다. 다시 누르면 접힘.' },
+      { s: 'button.chk', p: 'l', t: '<b>○ 외웠어요</b>: 외운 단어에 체크. 손가락으로 끌면 여러 줄을 한 번에 체크. 체크한 단어는 복습에 나옵니다.' },
+      { s: 'li.kdh', p: 'tr', t: '<b>에어포트 다이어리 Day</b>: 그날 다이어리에 나온 단어·표현 묶음.' },
+      { s: '#w-test', p: 'tl', t: '<b>체크한 단어 복습</b>: 카드로 복습을 시작합니다.' },
+      { s: '#w-hidedone', p: 'tr', t: '<b>외운 것 숨기기</b>: 체크한 단어를 목록에서 감춥니다.' },
+      { s: '.tabbar .to-player', p: 'tc', t: '<b>플레이어</b>: 다이어리 듣기 화면으로 돌아가기.' },
+      { s: '.tabbar button[data-view=today]', p: 'tc', t: '<b>복습</b>: 복습할 단어 카드. 빨간 숫자 = 오늘 복습할 단어 수.' },
+      { s: '.tabbar button[data-view=settings]', p: 'tc', t: '<b>설정</b>: 단어장 설정 (보기·발음·소리·내 기록).' }] }] }];
+
+/* ------------------------------------------------------------------ page helpers */
+function serve() {
+  return http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(ROOT, p); if (!f.startsWith(ROOT)) { r.writeHead(403); r.end(); return; }
+    fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+  }).listen(PORT);
+}
+async function mock(ctx) {
+  await ctx.addInitScript(() => { localStorage.setItem('kdp.tok', 'TOK'); localStorage.setItem('kdp.em', 'minsoo.kim@example.com'); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.aok', Date.now()); });
+  const kd = { days: KD.days.map(d => Object.assign({}, d, { date: d.date || DAY })) };
+  await ctx.route(/script\.google\.com/, rt => {
+    const rq = rt.request(); let p = Object.fromEntries(new URL(rq.url()).searchParams), out;
+    if (rq.method() === 'POST') { rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, r: { t: '…', left: 28, max: 30 } }) }); return; }
+    if (p.fn === 'cfg') out = { ok: true, r: { auth: true, gid: '', v: 5 } };
+    else if (p.fn === 'lib') out = { ok: true, r: { me: ME, at: 1, ask: true, faces: [], ko: [{ id: 'KO1', name: 'Airport_Diaries_Day001_ko.json', size: 1, mod: 7 }], folders: [
+      { key: 'continuous', label: '매일', files: [F('D1', 'Airport_Diaries_Day001_continuous.mp3'), F('D2', 'Airport_Diaries_Day002_continuous.mp3'), F('D3', 'Airport_Diaries_Day003_continuous.mp3')] },
+      { key: 'compc', label: '모음', files: [] }, { key: 'adv', label: '상급', files: [F('A1', 'Airport_Diaries_ADV_Day001_continuous.mp3')] }] } };
+    else if (p.fn === 'text' && p.id === 'KO1') out = { ok: true, r: JSON.stringify(KO) };
+    else if (p.fn === 'chunk') { const s = +p.s, n = +p.n; out = { ok: true, r: MP3.subarray(s, s + n).toString('base64') }; }
+    else if (p.fn === 'vocab') out = { ok: true, r: { v: 'guide', free: false, start: '', hero: null, freeWords: 0, freeWdays: 0, freeKd: 30, items: V.items, kd, counts: V.counts, source: V.source } };
+    else if (p.fn === 'ask') out = { ok: true, r: { t: '"bring you up to speed"는 "지금 상황을 빠르게 알려 주다"라는 뜻이에요. 회의에 늦게 온 동료에게 "Let me bring you up to speed."라고 하면 자연스러워요.', left: 29, max: 30 } };
+    else if (p.fn === 'ai') out = { ok: true, r: { max: 30, used: 1, left: 29, server: true } };
+    else out = { ok: false, e: 'n/a ' + p.fn };
+    rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(out) });
+  });
+}
+// numbers on the page: [{s: [sel..], n, p: [pos..], pad}] -> list of missing selectors
+async function badges(target, list) {
+  return target.evaluate(list => {
+    document.querySelectorAll('.gdL').forEach(e => e.remove());
+    const L = document.createElement('div'); L.className = 'gdL'; L.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:99999';
+    const W = innerWidth, H = innerHeight, R = 12, miss = [];
+    for (const it of list) it.s.forEach((s, k) => {
+      const el = document.querySelector(s);
+      const r = el && el.getBoundingClientRect();
+      if (!el || !r.width || !r.height || r.bottom < 0 || r.top > H) { miss.push(s); return; }
+      const p = it.pad === undefined ? 2 : it.pad, ps = it.p[k] || it.p[0] || 'tl';
+      const bx = document.createElement('div');
+      bx.style.cssText = `position:fixed;left:${r.left - p}px;top:${r.top - p}px;width:${r.width + 2 * p}px;height:${r.height + 2 * p}px;border:2px solid #e53935;border-radius:8px;box-sizing:border-box`;
+      L.appendChild(bx);
+      const X = { tl: r.left - p, bl: r.left - p, l: r.left - p, tr: r.right + p, br: r.right + p, r: r.right + p, tc: r.left + r.width / 2, bc: r.left + r.width / 2 }[ps];
+      const Y = { tl: r.top - p, tr: r.top - p, tc: r.top - p, bl: r.bottom + p, br: r.bottom + p, bc: r.bottom + p, l: r.top + r.height / 2, r: r.top + r.height / 2 }[ps];
+      const x = Math.max(R + 1, Math.min(W - R - 1, X)), y = Math.max(R + 1, Math.min(H - R - 1, Y));
+      const b = document.createElement('div'); b.textContent = it.n;
+      b.style.cssText = `position:fixed;left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;border-radius:50%;background:#e53935;color:#fff;font:700 14px/24px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.4)`;
+      L.appendChild(b);
+    });
+    document.body.appendChild(L);
+    return miss;
+  }, list);
+}
+const clear = t => t.evaluate(() => document.querySelectorAll('.gdL').forEach(e => e.remove()));
+const arr = x => Array.isArray(x) ? x : [x];
+
+const PREP = {
+  async main(pg) {
+    await pg.evaluate(() => { closeAll(); setFocus(false); sel = new Set(); markSel(); pick = []; renderList(); dmShow(); });
+    await pg.evaluate(() => { au.currentTime = 22; }); await pg.waitForTimeout(500);
+    await pg.evaluate(() => { const el = document.querySelectorAll('#lyrIn .b')[2]; $('#lyr').scrollTop = el.offsetTop - 260; });
+  },
+  async select(pg) { await PREP.main(pg); await pg.evaluate(() => { const el = document.querySelectorAll('#lyrIn .b')[2]; $('#lyr').scrollTop = el.offsetTop - 75; sel = new Set([2, 3]); markSel(); }); },
+  async focus(pg) { await PREP.main(pg); await pg.evaluate(() => setFocus(true)); },
+  async list(pg) {
+    await PREP.main(pg);
+    await pg.evaluate(() => {
+      openList(); pick = ['D1', 'D2']; renderList(); dmShow();
+      const T = { D2: 'First Site Walk', D3: 'The Missing Submittal' };
+      for (const k in T) { const e = document.querySelector(`#plist .row[data-id=${k}] .t2`); if (e) e.textContent = T[k]; }
+      const r2 = $('#porder').children, last = r2[r2.length - 1];
+      if (last) { const w = document.createTreeWalker(last, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/Handover, Interrupted/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace('Handover, Interrupted', T.D2); }
+    });
+  },
+  async days(pg) { await PREP.main(pg); await pg.evaluate(() => { pick = ['D1', 'D2']; renderList(); dmShow(); }); },
+  async set(pg) { await PREP.main(pg); await pg.evaluate(() => openSet()); },
+  async ask(pg) {
+    await PREP.main(pg); await pg.evaluate(() => openAsk(4)); await pg.waitForTimeout(300);
+    await pg.fill('#akQ', 'bring you up to speed 가 무슨 뜻이야?'); await pg.evaluate(() => $('#akGo').onclick()); await pg.waitForTimeout(700); await pg.fill('#akQ', '');
+  },
+  async print(pg) { await PREP.main(pg); await pg.evaluate(() => $('#bPrint').click()); },
+  async vocab(pg) { await PREP.main(pg); await pg.evaluate(() => $('#bVoc').click()); await pg.waitForTimeout(1800); }
+};
+
+(async () => {
+  const srv = serve();
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', timezoneId: 'Asia/Seoul', locale: 'ko-KR' });
+  await ctx.clock.setSystemTime(new Date(DAY + 'T10:00:00+09:00'));
+  await mock(ctx);
+  const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto(`http://localhost:${PORT}/`);
+  await pg.waitForFunction(() => typeof syncing !== 'undefined' && LIB && !syncing, null, { timeout: 60000 });
+  await pg.evaluate(() => openTrack(fileById('D1'), { play: false })); await pg.waitForTimeout(1500);
+  await pg.addStyleTag({ content: '*{transition:none!important;animation:none!important}' });
+  const VER = await pg.evaluate(() => VER);
+  // button names as the app shows them now
+  const ids = new Set(); for (const sct of SECTIONS) for (const x of [sct.h, sct.how, ...sct.shots.flatMap(s => s.items.map(i => i.t))]) for (const m of x.matchAll(/\{L:([^}]+)\}/g)) ids.add(m[1]);
+  const LBL = await pg.evaluate(ids => Object.fromEntries(ids.map(s => { const e = document.querySelector(s); if (!e) return [s, null];
+    const sp = e.querySelector(':scope > span'), t = ((sp && sp.textContent) || e.textContent || '').replace(/\s+/g, ' ').trim();
+    return [s, t.replace(/\s*[·(].*$/, '') || e.title || null]; })), [...ids]);
+  const bad = Object.keys(LBL).filter(k => !LBL[k]); if (bad.length) throw new Error('이름을 못 찾은 단추: ' + bad.join(', '));
+  const fill = s => s.replace(/\{L:([^}]+)\}/g, (_, k) => LBL[k].replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;'));
+  fs.mkdirSync(IMG, { recursive: true });
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'guide-')), made = [], problems = [];
+  const html = [];
+  let fr = null;
+  for (const sct of SECTIONS) {
+    const parts = [];
+    for (const sh of sct.shots) {
+      await PREP[sh.prep](pg); await pg.waitForTimeout(400);
+      if (sh.frame) { fr = pg.frames().find(x => x.url().includes('/vocab/')); if (!fr) throw new Error('단어장 화면이 열리지 않음');
+        await fr.addStyleTag({ content: '*{transition:none!important;animation:none!important}' }); }
+      const target = sh.frame ? fr : pg;
+      const items = sh.items.map((it, i) => ({ s: arr(it.s), p: arr(it.p || 'tr'), pad: it.pad, n: i + 1, t: it.t }));
+      const clip = sh.clip ? await pg.evaluate(() => { const r = $('#ctl').getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 14), width: innerWidth, height: innerHeight - Math.max(0, r.top - 14) }; }) : undefined;
+      if (!sh.scroll) {
+        const miss = await badges(target, items); if (miss.length) problems.push(sh.name + ': ' + miss.join(', '));
+        const f = sh.name + '.jpg'; await pg.screenshot({ path: path.join(tmp, f), type: 'jpeg', quality: 82, clip }); made.push(f);
+        await clear(target);
+        parts.push({ img: f, wide: sh.wide, items });
+      } else {
+        // a long sheet: as many pictures as needed, every item in exactly one
+        const done = new Set(); let k = 0;
+        for (let guard = 0; guard < 12 && done.size < items.length; guard++) {
+          const vis = await pg.evaluate(([items, sc]) => { const H = innerHeight, top = document.querySelector(sc).getBoundingClientRect().top;
+            return items.filter(it => { const e = document.querySelector(it.s[0]); if (!e) return false; const r = e.getBoundingClientRect(); return r.height && r.top >= top - 1 && r.bottom <= H - 2; }).map(it => it.n); }, [items, sh.scroll]);
+          const todo = items.filter(it => vis.includes(it.n) && !done.has(it.n));
+          if (todo.length) {
+            k++; const f = `${sh.name}${k}.jpg`;
+            await badges(pg, todo); await pg.screenshot({ path: path.join(tmp, f), type: 'jpeg', quality: 82 }); await clear(pg); made.push(f);
+            todo.forEach(it => done.add(it.n)); parts.push({ img: f, items: todo, cap: true });
+          }
+          const moved = await pg.evaluate(sc => { const bd = document.querySelector(sc), b0 = bd.scrollTop; bd.scrollTop += innerHeight - 300; return bd.scrollTop !== b0; }, sh.scroll);
+          if (!moved && !todo.length) break; await pg.waitForTimeout(250);
+        }
+        const left = items.filter(it => !done.has(it.n)); if (left.length) problems.push(sh.name + ': ' + left.map(it => it.s[0]).join(', '));
+        const nPics = parts.filter(p => p.cap).length; let c = 0; parts.forEach(p => { if (p.cap) p.capText = `${sct.h} ${++c}/${nPics}`; });
+      }
+    }
+    html.push(`<section id="${sct.id}">\n  <h2>${fill(sct.h)}</h2>\n  <p class="how">${fill(sct.how)}</p>\n` + parts.map((p, i) =>
+      `  <div class="pair"${i ? ' style="margin-top:16px"' : ''}>\n    <figure${p.wide ? ' class="wide"' : ''}><a href="img/${p.img}" target="_blank"><img src="img/${p.img}" alt="${fill(sct.h)}" loading="lazy"></a>${p.capText ? `<figcaption>${p.capText}</figcaption>` : ''}</figure>\n    <ol class="lg">\n` +
+      p.items.map(it => `      <li><span class="n">${it.n}</span><div>${fill(it.t)}</div></li>`).join('\n') + '\n    </ol>\n  </div>\n').join('') + '</section>');
+  }
+  await b.close(); srv.close();
+  if (errs.length) problems.push('page errors: ' + errs.join(' | '));
+  if (problems.length) { console.error('설명서를 만들지 않았습니다 – 앱에서 찾지 못한 단추:\n  ' + problems.join('\n  ') + '\n(찍은 그림: ' + tmp + ')' + '\n→ tools/guide/guide.cjs 의 SECTIONS 를 새 화면에 맞게 고쳐 주세요.'); process.exit(1); }
+  // write: template + sections; replace the old pictures
+  const tpl = fs.readFileSync(path.join(__dirname, 'template.html'), 'utf8');
+  const toc = SECTIONS.map(s => `<a href="#${s.id}">${fill(s.h).replace(/ \(.*\)$/, '')}</a>`).join('');
+  const page = tpl.replace('<!--TOC-->', toc).replace('<!--SECTIONS-->', html.join('\n\n')).replace(/<!--VER-->/g, VER).replace(/\{L:([^}]+)\}/g, (_, k) => LBL[k] || k);
+  if (/\{L:/.test(page)) throw new Error('template label not filled');
+  for (const f of fs.readdirSync(IMG)) if (!made.includes(f)) fs.unlinkSync(path.join(IMG, f));
+  for (const f of made) fs.copyFileSync(path.join(tmp, f), path.join(IMG, f));
+  fs.writeFileSync(path.join(OUTD, 'index.html'), page);
+  console.log(`사용 설명서 v${VER}: 그림 ${made.length}장 · ${Object.entries(LBL).map(([k, v]) => k + '=' + v).join(' · ')}`);
+})().catch(e => { console.error(e); process.exit(1); });

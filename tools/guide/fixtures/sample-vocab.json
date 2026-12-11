@@ -1,0 +1,226 @@
+{
+"source": {
+"note": "guide screenshots only (sample words)"
+},
+"counts": {
+"total": 24
+},
+"items": [
+{
+"r": 1,
+"en": "follow up",
+"ko": "후속 조치하다",
+"g": "aec",
+"p": "v",
+"ex": "I'll follow up with the contractor tomorrow.",
+"exKo": "내일 시공사에 다시 확인할게요."
+},
+{
+"r": 2,
+"en": "on site",
+"ko": "현장에서",
+"g": "daily",
+"p": "x",
+"ex": "She is on site every morning.",
+"exKo": "그녀는 매일 아침 현장에 있어요."
+},
+{
+"r": 3,
+"en": "deadline",
+"ko": "마감 기한",
+"g": "daily",
+"p": "n",
+"ex": "The deadline is next Friday.",
+"exKo": "마감은 다음 주 금요일이에요."
+},
+{
+"r": 4,
+"en": "check in",
+"ko": "들러서 확인하다",
+"g": "aec",
+"p": "v",
+"ex": "Let me check in with the team first.",
+"exKo": "먼저 팀에 확인해 볼게요."
+},
+{
+"r": 5,
+"en": "site visit",
+"ko": "현장 방문",
+"g": "daily",
+"p": "n",
+"ex": "We have a site visit at ten.",
+"exKo": "10시에 현장 방문이 있어요."
+},
+{
+"r": 6,
+"en": "figure out",
+"ko": "알아내다 · 해결하다",
+"g": "daily",
+"p": "v",
+"ex": "We need to figure out the delay.",
+"exKo": "지연 원인을 알아내야 해요."
+},
+{
+"r": 7,
+"en": "as soon as possible",
+"ko": "가능한 한 빨리",
+"g": "aec",
+"p": "x",
+"ex": "Please send it as soon as possible.",
+"exKo": "가능한 한 빨리 보내 주세요."
+},
+{
+"r": 8,
+"en": "drawing",
+"ko": "도면",
+"g": "daily",
+"p": "n",
+"ex": "Which drawing are you looking at?",
+"exKo": "어느 도면을 보고 있어요?"
+},
+{
+"r": 9,
+"en": "approve",
+"ko": "승인하다",
+"g": "daily",
+"p": "v",
+"ex": "The client approved the sample.",
+"exKo": "발주처가 샘플을 승인했어요."
+},
+{
+"r": 10,
+"en": "hand over",
+"ko": "넘겨주다 · 인계하다",
+"g": "aec",
+"p": "v",
+"ex": "He handed over the files before he left.",
+"exKo": "그는 떠나기 전에 서류를 넘겨줬어요."
+},
+{
+"r": 11,
+"en": "by the way",
+"ko": "그런데",
+"g": "daily",
+"p": "x",
+"ex": "By the way, the meeting moved to three.",
+"exKo": "그런데 회의가 3시로 옮겨졌어요."
+},
+{
+"r": 12,
+"en": "ceiling",
+"ko": "천장",
+"g": "daily",
+"p": "n",
+"ex": "The ceiling height is three meters.",
+"exKo": "천장 높이는 3미터예요."
+},
+{
+"r": 13,
+"en": "set up",
+"ko": "준비하다 · 설치하다",
+"g": "aec",
+"p": "v",
+"ex": "Can you set up the room for the meeting?",
+"exKo": "회의실 좀 준비해 줄래요?"
+},
+{
+"r": 14,
+"en": "Sounds good.",
+"ko": "좋아요.",
+"g": "daily",
+"p": "x",
+"ex": "Sounds good. See you at ten.",
+"exKo": "좋아요. 10시에 봐요."
+},
+{
+"r": 15,
+"en": "material",
+"ko": "자재",
+"g": "daily",
+"p": "n",
+"ex": "The material arrived this morning.",
+"exKo": "자재가 오늘 아침에 도착했어요."
+},
+{
+"r": 16,
+"en": "point out",
+"ko": "지적하다",
+"g": "aec",
+"p": "v",
+"ex": "Thanks for pointing that out.",
+"exKo": "짚어 줘서 고마워요."
+},
+{
+"r": 17,
+"en": "in advance",
+"ko": "미리",
+"g": "daily",
+"p": "x",
+"ex": "Let me know in advance.",
+"exKo": "미리 알려 주세요."
+},
+{
+"r": 18,
+"en": "schedule",
+"ko": "일정",
+"g": "daily",
+"p": "n",
+"ex": "The schedule is tight this month.",
+"exKo": "이번 달 일정이 빠듯해요."
+},
+{
+"r": 19,
+"en": "go through",
+"ko": "검토하다 · 살펴보다",
+"g": "aec",
+"p": "v",
+"ex": "Let's go through the list together.",
+"exKo": "목록을 같이 살펴봐요."
+},
+{
+"r": 20,
+"en": "No worries.",
+"ko": "괜찮아요.",
+"g": "daily",
+"p": "x",
+"ex": "No worries, I can wait.",
+"exKo": "괜찮아요, 기다릴 수 있어요."
+},
+{
+"r": 21,
+"en": "inspection",
+"ko": "검사",
+"g": "daily",
+"p": "n",
+"ex": "The inspection is on Monday.",
+"exKo": "검사는 월요일이에요."
+},
+{
+"r": 22,
+"en": "get back to",
+"ko": "나중에 다시 연락하다",
+"g": "aec",
+"p": "v",
+"ex": "I'll get back to you this afternoon.",
+"exKo": "오후에 다시 연락드릴게요."
+},
+{
+"r": 23,
+"en": "on time",
+"ko": "제시간에",
+"g": "daily",
+"p": "x",
+"ex": "The trucks arrived on time.",
+"exKo": "트럭이 제시간에 도착했어요."
+},
+{
+"r": 24,
+"en": "handrail",
+"ko": "난간",
+"g": "daily",
+"p": "n",
+"ex": "The handrail needs one more coat.",
+"exKo": "난간은 한 번 더 칠해야 해요."
+}
+]
+}
