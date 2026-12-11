@@ -54,7 +54,7 @@ const SECTIONS = [
       { s: '#bPlay', p: 'tc', pad: 0, t: '<b>재생 / 멈춤</b>' },
       { s: '#bFf', p: 'tc', t: '<b>다음 말풍선</b>: 다음 문장으로. 누르고 있으면 계속.' },
       { s: '#bNext', p: 'tc', t: '<b>다음 날</b>' },
-      { s: '#bLoop', p: 'tl', t: '<b>반복</b>: 누를 때마다 바뀝니다.<br>끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔<br>(N = "반복 횟수". 고른 문장이 있으면 그 문장들만)' },
+      { s: '#bLoop', p: 'tl', t: '<b>반복</b>: 누를 때마다 바뀝니다.<br>끔 → <b>이 문장</b> 이 문장만 N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 → 끔<br>(N = "반복 횟수". Aday는 날짜를 2개 이상 골랐을 때. 고른 문장이 있으면 그 문장들만: 이 문장 → 1A → A 전체)' },
       { s: '#bFlip', p: 'tc', t: '<b>한⇄영 바꾸기</b>: 한글을 말풍선 안에, 영어를 밖에 보여 줍니다. 한글을 보고 영어로 말해 보는 연습용.' },
       { s: '#bFocus', p: 'tr', t: '<b>가사 크게</b>: 메뉴와 단추를 줄이고 말풍선을 크게. (<a href="#focus">가사 크게</a>)' },
       { s: '#ctl .cell:has(#nV)', p: 'l', t: '<b>반복 횟수</b>: 반복할 때 몇 번씩 들을지 (− / +).' },
@@ -88,9 +88,9 @@ const SECTIONS = [
       { s: '#bSort', p: 'bl', t: '<b>정렬</b>: 날짜순 ↑ / ↓ 바꾸기.' },
       { s: '#bListClose', p: 'br', t: '<b>{L:#bListClose}</b>' },
       { s: '#porder', p: 'tr', t: '<b>재생 순서</b>: 체크한 날의 순서. 오른쪽 ≡ 를 끌어서 바꾸고, ✕ 로 빼기.' }] }] },
-  { id: 'days', h: '여러 날 이어 듣기 방식', how: '목록에서 날짜를 2개 이상 체크하면 아래 재생 단추 밑에 나타납니다.',
+  { id: 'days', h: '여러 날 이어 듣기 방식', how: '목록에서 날짜를 2개 이상 체크하고 <span class="k">▶ 선택 날짜 재생</span>. 날짜를 차례로 이어 듣고, 아래 <b>반복</b> 단추로 날짜 단위 반복을 고릅니다.',
     shots: [{ name: '06_days', prep: 'days', clip: 'ctl', wide: true, items: [
-      { s: '#dmRow', p: 'tl', pad: 3, t: '<b>EachDay</b>: 한 날짜를 정한 횟수만큼 듣고 다음 날짜로. (Day 1 ×2 → Day 2 ×2)<br><b>AllDay</b>: 고른 날 전체를 처음부터 끝까지 한 바퀴씩 반복. (Day 1 → Day 2 → Day 1 → Day 2)' }] }] },
+      { s: '#bLoop', p: 'tl', pad: 3, t: '<b>1day</b>: 한 날짜를 반복 횟수만큼 돌고 다음 날짜로. (Day 1 ×N → Day 2 ×N)<br><b>Aday</b>: 고른 날 전체를 처음부터 끝까지 반복 횟수만큼. (Day 1 → Day 2 → Day 1 → Day 2)' }] }] },
   { id: 'set', h: '설정', how: '오른쪽 위 <span class="k">{L:#bSet}</span> 단추. 맨 위 노란 단추가 바로 이 설명서입니다. 아래로 밀면 더 있습니다.',
     shots: [{ name: '07_set', prep: 'set', scroll: '#sheetSet .bd', items: [
       { s: '#sheetSet .set:has(#fe)', t: '<b>영어 글자 크기</b>' },
