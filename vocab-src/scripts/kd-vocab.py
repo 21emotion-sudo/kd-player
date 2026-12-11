@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""쿠웨이트 다이어리(Kuwait Diaries) 하루치 → 단어 10개 → data/kd.json (+ 발음기호·소리)
+"""에어포트 다이어리(The Airport Diaries) 하루치 → 단어 10개 → data/kd.json (+ 발음기호·소리)
 
 다이어리는 평일마다 따로 만들어져 Google Drive 에 올라옴 (이 저장소는 읽기만):
   - Kuwait_Diaries_days_VolN.md : 날마다 본문. 중요한 표현은 **표현** (뜻) 으로 굵게, 끝에 'Today's expressions'
@@ -11,7 +11,7 @@
   3. 예문 = 그 표현이 나온 대화 줄, 번역 = ko.json 의 같은 줄
   4. 발음기호·강세(pron-vocab.py 와 같은 규칙), 소리 MP3(audio-vocab.py 와 같은 목소리)
   5. data/kd.json 에 그날(날짜·Day 번호·제목)로 저장 (같은 Day 가 있으면 바꿈)
-앱은 단어장에서 그 날짜의 단어 아래에 '쿠웨이트 다이어리' 로 붙여 보여 줌 (날짜로 맞춤: 2026.12.10 = Day 14)
+앱은 단어장에서 그 날짜의 단어 아래에 '에어포트 다이어리' 로 붙여 보여 줌 (다이어리가 나온 그날. 시작일이 있는 구독자는 그 사람의 Day N 날)
 
 쓰는 법:  GEMINI_API_KEY=... python3 scripts/kd-vocab.py --md days.md --ko Day014_ko.json --day 14 [--n 10] [--dry]
           (--dry: kd.json·소리를 만들지 않고 고른 결과만 보여 줌)
@@ -126,7 +126,8 @@ def gemini(prompt):
 
 
 PICK = """You build a Korean learner's vocabulary list from one episode of an English diary about an architect
-(Joe) working for the client on an airport project in Kuwait. Below are CANDIDATE expressions in priority order,
+(Joe) working for the client on a new airport terminal project in the Gulf region (fictional; never name a real country, city,
+airport, authority or company in anything you write). Below are CANDIDATE expressions in priority order,
 then the numbered lines of the episode.
 
 Choose exactly {n} expressions to study today (fewer only if there are not enough good ones):

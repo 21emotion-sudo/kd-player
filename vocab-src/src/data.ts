@@ -96,7 +96,7 @@ export function workDays(a: number, b: number): number {
   for (let d = a; d < b; d++) if (!isWeekend(d)) k++
   return k
 }
-/** 다이어리 날마다. 다이어리는 그날 아침에 나오므로 다음 평일(dn)에 보여 줌 — 금요일 다이어리는 월요일. 단어는 다이어리 뜻·예문 그대로 (기록은 같은 영어끼리 함께) */
+/** 다이어리 날마다. 다이어리가 나온 그날(dn)에 보여 줌 (주말 날짜면 다음 월요일). 단어는 다이어리 뜻·예문 그대로 (기록은 같은 영어끼리 함께) */
 /** 시작일(YYYY-MM-DD)부터 n 번째 평일 (1 = 시작일, 주말이면 다음 월요일) — 플레이어의 Day 진행과 같음 */
 function nthWeekday(start: string, n: number): number {
   const [y, m, dd] = start.split('-').map(Number)
@@ -113,8 +113,9 @@ const paced = /^\d{4}-\d{2}-\d{2}$/.test(ACCESS.start)
 export const paceStart: number | null = paced ? nthWeekday(ACCESS.start, 1) : null
 export const kdDays: (KdDay & { dn: number; items: Indexed[] })[] = kdRaw.days.map((d) => {
   const [y, m, dd] = d.date.split('-').map(Number)
-  // 시작일이 있는 구독자: 다이어리 Day N 이 열리는 날(N번째 평일)에 / 나머지: 다이어리가 나온 다음 평일에
-  const dn = paced ? nthWeekday(ACCESS.start, d.day) : nextWeekday(Math.floor(Date.UTC(y, m - 1, dd) / 86400000))
+  // 시작일이 있는 구독자: 다이어리 Day N 이 열리는 날(N번째 평일)에 / 나머지(영구·관리자 등): 다이어리가 나온 그날 (주말이면 다음 월요일)
+  const dd0 = Math.floor(Date.UTC(y, m - 1, dd) / 86400000)
+  const dn = paced ? nthWeekday(ACCESS.start, d.day) : isWeekend(dd0) ? nextWeekday(dd0) : dd0
   return { ...d, dn, items: d.items.map((it) => indexed({ ...it, ex: heroize(it.ex), exKo: heroize(it.exKo), r: d.day, g: 'kd', kd: d.day })) }
 })
 /** 다이어리 단어 (영어) — 원래 단어장에 있던 표현도 포함 */

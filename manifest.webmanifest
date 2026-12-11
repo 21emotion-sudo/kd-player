@@ -1,6 +1,6 @@
 {
  "name": "Airport Diaries",
- "short_name": "Airport Diaries",
+ "short_name": "에어포트 다이어리",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

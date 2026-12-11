@@ -770,17 +770,17 @@ try {
     await c.close()
   }
 
-  // ================= 에어포트 다이어리 단어 (금요일 다이어리 → 월요일) · 카드에서 방향 바꾸기 =================
+  // ================= 에어포트 다이어리 단어 (월요일 다이어리 → 그날 월요일) · 카드에서 방향 바꾸기 =================
   {
     const fx = JSON.parse(readFileSync(join(root, 'e2e/kd-fixture.json'), 'utf8'))
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } })
     await c.addInitScript((fx) => {
-      // 앱의 '오늘'을 이번(또는 다음) 월요일로 옮기고, 다이어리는 그 앞 금요일 날짜로 → 월요일에 보여야 함
+      // 앱의 '오늘'을 이번(또는 다음) 월요일로 옮기고, 다이어리도 그 월요일 날짜로 → 그날 바로 보여야 함 (시작일 없는 구독자)
       const d = new Date()
       const n = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000 - 3 * 3600000) / 86400000)
       const shift = (1 - ((n + 4) % 7) + 7) % 7
       localStorage.setItem('vocab-coach:dayShift', String(shift))
-      fx.days[0].date = new Date((n + shift - 3) * 86400000).toISOString().slice(0, 10)
+      fx.days[0].date = new Date((n + shift) * 86400000).toISOString().slice(0, 10)
       localStorage.setItem('vocab-coach:kdTest', JSON.stringify(fx))
     }, fx)
     const p = await c.newPage()
@@ -793,7 +793,7 @@ try {
     const rows = () => p.evaluate(() => [...document.querySelectorAll('#list > li')].map((r) => (r.classList.contains('kdh') ? 'H' : r.dataset.en)))
     const r0 = await rows()
     const mainEn = new Set(VOCAB.items.map((i) => i.en))
-    check('다이어리: 금요일 다이어리가 월요일 20개 아래에 제목 줄 + 10개 (21~30번) · 외움 0/30',
+    check('다이어리: 월요일 다이어리가 그날 20개 아래에 제목 줄 + 10개 (21~30번) · 외움 0/30',
       r0.length === 31 && r0[20] === 'H' && r0.slice(21).join('|') === kd.map((i) => i.en).join('|') && (await tx('#goal-sum')).startsWith('외움 0/30') && (await tx('#list .kdh')).includes('Day 14') && (await tx('#list .row:nth-child(22) .n')) === '21',
       `${r0.length}줄 · ${await tx('#list .kdh')} · ${await tx('#goal-sum')}`)
     const only = kd.find((i) => !mainEn.has(i.en) && i.ex)
