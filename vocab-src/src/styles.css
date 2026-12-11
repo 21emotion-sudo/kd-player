@@ -2538,3 +2538,55 @@ p.gi {
 .kdv-gate p{margin:12px 0 16px;line-height:1.6}
 .kdv-gate ~ .view{display:none !important}
 .free-note{margin:8px 4px 2px;font-size:.88em;line-height:1.5}
+/* 무료 구독: 유료 기능은 잠가서 보여 줌 (🔒 유료) */
+.locked .chips,
+.locked select {
+  opacity: 0.45;
+}
+.locked button,
+.locked select {
+  pointer-events: none;
+}
+.locked {
+  cursor: not-allowed;
+}
+.lock-b {
+  flex: 0 0 auto;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--sub);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.list .lockrow {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.6em 0.9em;
+  border-top: 1px dashed var(--line);
+  background: var(--panel-2);
+  color: var(--faint);
+  font-size: calc(var(--fs) * 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: not-allowed;
+  user-select: none;
+}
+.list .lockrow .lk-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.list .lockrow b {
+  color: var(--sub);
+}
+.list .lockrow .lk-p {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+.list .lockrow:only-child {
+  border-top: none;
+}

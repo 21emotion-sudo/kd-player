@@ -4,7 +4,7 @@
 //   알아요 → 한 단계 위로 (처음 보는데 바로 알면 1주 뒤)
 //   같은 날 두 번째부터: 알아요는 간격을 바꾸지 않음('다시 테스트'로 몇 번을 해도 부풀지 않게),
 //   애매는 내일, 모름은 처음부터
-import { items, byEn, isWeekend, prevWeekday, workDays, type Item } from './data'
+import { items, byEn, isWeekend, prevWeekday, workDays, ACCESS, kdDays, type Item } from './data'
 import { state, save, today, type Card, type SessionKind, type Scope, type GroupSel, type PosSel, type PlanSeg } from './store'
 
 /** 단계별 간격(일) */
@@ -133,7 +133,7 @@ export function firstDay(): number {
 export function dayNum(d: number): number {
   return isWeekend(d) ? 0 : workDays(firstDay(), d) + 1
 }
-/** 단어가 있는 마지막 날 */
+/** 단어가 있는 마지막 날. 무료 구독(업무·일상 단어 없음)은 다이어리 단어가 있는 마지막 날·오늘까지 */
 export function lastDay(): number {
   const seg = state.plans[state.plans.length - 1]
   if (!seg) return today()
@@ -144,7 +144,7 @@ export function lastDay(): number {
     d++
     if (!isWeekend(d)) k--
   }
-  return d
+  return ACCESS.free ? Math.max(d, today(), ...kdDays.map((x) => x.dn)) : d
 }
 /** 오늘부터 목표·범위 바꾸기 (지난 날의 단어는 그대로). 같은 범위면 이어서, 다른 범위면 그 범위 1위부터 */
 export function changePlan(group: GroupSel, ps: PosSel, goal: number): void {

@@ -5,8 +5,8 @@ import { loadVocab, type Hero } from './remote'
 const R = await loadVocab()
 const VOCAB = { items: R.items, counts: R.counts as Record<string, number>, source: (R.source || {}) as unknown as { commit?: string } }
 const KD = R.kd
-/** 이 사람이 받은 범위: 무료면 단어 freeWdays 일차 + 다이어리 Day freeKd 까지 */
-export const ACCESS = { free: R.free, freeWdays: R.freeWdays, freeKd: R.freeKd, start: R.start, hero: R.hero, err: R.err, v: R.v }
+/** 이 사람이 받은 범위: 무료면 다이어리 Day freeKd 까지의 단어만 (locked = 유료에서 열리는 것의 수) */
+export const ACCESS = { free: R.free, freeWdays: R.freeWdays, freeKd: R.freeKd, start: R.start, hero: R.hero, err: R.err, v: R.v, locked: R.locked ?? null }
 /** 주인공 이름 (유료): 다이어리 예문의 Joe / Mr. Lee 를 바꿔 보여 줌 */
 export function heroize(s: string | undefined, h: Hero | null = ACCESS.hero): string | undefined {
   if (!s || !h || !h.first) return s

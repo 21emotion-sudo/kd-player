@@ -44,6 +44,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .row .t2{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .st{font-size:12px;color:var(--mute);flex:none;min-width:40px;text-align:right;display:inline-flex;align-items:center;gap:3px;justify-content:flex-end}
 .row .st.ok{color:#2e8b57}
+.row.locked{cursor:not-allowed;background:#f7f8fa}
+.row.locked .tx{opacity:.5}
+.row.locked .ck,.choosing .row.locked .ck{border:0;color:inherit;font-size:16px;opacity:.75}
+.row.locked .ck::after{content:none}
+.row.lsum .t1{font-weight:600;font-size:14px;color:var(--mute)}
 .plr .pli{width:26px;height:26px;flex:none;display:grid;place-items:center;color:var(--accent)}
 .plr .pe{flex:none;padding:6px 10px;border-radius:9px;background:#eef1f4;color:#334;font-size:13px;font-weight:600}
 .plr .pd{flex:none;width:34px;height:34px;color:#99a;font-size:17px}
@@ -88,7 +93,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #heroSet .hero{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
 #heroSet .hero input{flex:1 1 120px;min-width:0;padding:8px 10px;border:1.5px solid #c5cdd4;border-radius:10px;font-size:15px}
 #heroSet .hero select{padding:8px;border:1.5px solid #c5cdd4;border-radius:10px;font-size:15px;background:#fff}
-#heroSet.free .hero{opacity:.45;pointer-events:none}
+#heroSet.free .hero{opacity:.45;position:relative;cursor:not-allowed}
+#heroSet.free .hero::after,#trkSet.free .chips::after{content:'';position:absolute;inset:0}   /* taps land on the box (toast), not on the controls */
 .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .i.s{width:16px;height:16px}
 #tt{flex:1;min-width:0;text-align:center;cursor:pointer}
@@ -281,10 +287,27 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #printArea .sV{color:#1b5fd1}
 #printArea .gl{color:#777;font-size:.9em}
 #printArea .pfoot{color:#999;font-size:8.5pt;margin-top:12pt;background:none;border:0;padding:0;box-shadow:none}
+/* admin:start */
+#admTabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+#admTabs button{padding:6px 11px;border-radius:16px;border:1.5px solid #c5cdd4;font-size:13px;background:#fff;color:#334}
+#admTabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.adm{border:1px solid #e3e8ec;border-radius:12px;padding:9px 10px;margin:0 0 8px}
+.adm1{font-size:14px;word-break:break-all}.adm1 span{color:var(--mute);font-size:12px;margin-left:4px}
+.admc{font-style:normal;font-size:11px;background:#2e8b57;color:#fff;border-radius:8px;padding:1px 6px;margin-left:6px}
+.admw{font-style:normal;font-size:11px;background:#d9822b;color:#fff;border-radius:8px;padding:1px 6px;margin-left:6px}
+.adm2{font-size:12px;color:var(--mute);margin:3px 0 6px}
+.adm3{display:flex;gap:6px;align-items:center}.set .adm3 select{flex:1;width:auto;font-size:15px;padding:6px}
+.adm details{margin-top:6px;font-size:13px}.adm label{display:flex;align-items:center;gap:6px;margin:5px 0}
+.adm label input,#admNew input,#admNew select{flex:1;min-width:0;padding:6px 8px;border:1px solid #cfd6dc;border-radius:8px;font-size:15px;background:#fff}
+#admNew{display:grid;gap:6px;margin-top:6px}
+/* admin:end */
 #trkSet .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 #trkSet .chips button{padding:7px 11px;border-radius:16px;border:1.5px solid #c5cdd4;font-size:14px;background:#fff;color:#334}
 #trkSet .chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-#trkSet.free .chips button{opacity:.45;pointer-events:none}
+#trkSet.free .chips{position:relative;cursor:not-allowed}
+#trkSet.free .chips button{opacity:.45}
+.lockb{display:none;font-style:normal;font-size:12px;font-weight:700;color:#6b5200;background:#fff7e0;border:1px solid #f0dc9c;border-radius:10px;padding:1px 7px;margin-left:6px}
+.free .lockb{display:inline-block}
 #trkPlan{font-size:13px;color:var(--mute);margin-bottom:4px}
 .lockrow{padding:12px 14px;margin:8px 10px;border-radius:12px;background:#fff7e0;color:#6b5200;font-size:14px;line-height:1.5;border:1px solid #f0dc9c}
 #toast{position:fixed;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;display:none;max-width:90%;text-align:center}
@@ -426,18 +449,31 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div class="akkey"><input type="password" id="akKey" placeholder="AIza… 로 시작하는 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn g" id="akKeySave">저장</button></div>
       <div class="aknote">키는 이 휴대폰 안에만 저장되고, 질문할 때 Google Gemini로만 보냅니다. 키 만들기: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> → Create API key → 복사</div>
     </div>
-    <div class="set" id="trkSet" style="display:none"><div class="lb">내 구독 트랙</div>
+    <div class="set" id="trkSet" style="display:none"><div class="lb"><div>내 구독 트랙<em class="lockb">🔒 유료</em></div></div>
       <div id="trkPlan"></div>
       <div style="font-size:13px;font-weight:600">역할</div><div class="chips" id="trkRole"></div>
       <div style="font-size:13px;font-weight:600">분야 (여러 개 선택)</div><div class="chips" id="trkDisc"></div>
       <button class="btn" id="trkSave">트랙 저장</button>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
     </div>
-    <div class="set" id="heroSet" style="display:none"><div class="lb">주인공 이름 <span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
+    <div class="set" id="heroSet" style="display:none"><div class="lb"><div>주인공 이름<em class="lockb">🔒 유료</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
       <div class="hero"><select id="heroT"><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Dr.</option></select><input id="heroF" placeholder="이름 (영문, 예: Minsoo)" autocomplete="off" autocapitalize="words" spellcheck="false"><input id="heroL" placeholder="성 (영문, 예: Kim)" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
       <button class="btn" id="heroSave">이름 저장</button> <button class="btn g" id="heroClr">Joe Lee로 되돌리기</button>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="heroNote"></div>
     </div>
+    <!-- admin:start -->
+    <div class="set" id="admSet" style="display:none"><div class="lb"><div>구독자 관리 <span>관리자만 보임</span></div><button class="btn g" id="admLoad">명단 불러오기</button></div>
+      <div id="admTabs"></div><div id="admList"></div>
+      <details id="admAddBox"><summary style="font-size:14px;font-weight:600">사람 추가</summary>
+        <div id="admNew"><input id="admEm" type="email" placeholder="메일 주소" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="admNm" placeholder="이름 (선택)">
+          <select id="admPl"><option>무료</option><option>유료</option><option>영구</option></select>
+          <select id="admSd"><option value="">Day 1부터 (오늘 시작)</option><option value="전체">지금까지 나온 날 전부</option></select>
+          <button class="btn" id="admAdd">추가</button></div>
+        <div style="font-size:12px;color:var(--mute);margin-top:6px">추가하면 바로 '활성'입니다. 메일은 보내지 않습니다.</div>
+      </details>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px">등급: 무료 = Day 1–30 · 유료 = 전체 (만료일 지나면 무료로) · <b>영구</b> = 전체, 무료 제공, 만료 없음. 대기 → 활성으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</div>
+    </div>
+    <!-- admin:end -->
     <div class="set" id="acctSet" style="display:none"><div class="lb">구독 계정</div>
       <div style="display:flex;align-items:center;gap:10px"><span id="acctV" style="flex:1;font-size:14px;word-break:break-all"></span><button class="btn g" id="bLogout">로그아웃</button></div>
       <div style="font-size:12px;color:var(--mute);margin-top:6px">로그아웃하면 이 기기에 받은 다이어리 파일도 지워집니다.</div>
@@ -445,7 +481,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.10.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.11.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -492,7 +528,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], title: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }) };
+const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], title: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
 /* owner lock: when the server has APP_KEY set, every call carries the access code (asked once, kept on this device) */
 let codeAsk = null;
 async function gs(fn, ...args) {
@@ -1482,15 +1518,40 @@ function renderList() {
 function renderFiles(pl) {
   const fo = LIB && LIB.folders.find(x => x.key === S.tab);
   if (!fo) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px">아직 목록이 없습니다.<br>⟳ 동기화를 눌러 주세요.</div>'; return; }
-  const files = fo.files.slice().sort(sortFiles); if (S.desc) files.reverse();
-  pl.innerHTML = files.map(f0 => {
+  // days not open yet for this subscriber (Day 1 first, one per weekday; free up to Day 30): shown as greyed rows, never picked or downloaded
+  const lk = fo.key === 'continuous' ? lockedDays() : [];
+  const lkey = x => x.lock ? x.k : (dayRange(x.name) || [9999])[0];
+  const items = fo.files.concat(lk).sort((a, b) => a.lock || b.lock ? lkey(a) - lkey(b) || (a.lock ? 1 : 0) - (b.lock ? 1 : 0) : sortFiles(a, b));
+  if (S.desc) items.reverse();
+  pl.innerHTML = items.map(f0 => {
+    if (f0.lock) return `<div class="row locked${f0.sum ? ' lsum' : ''}" data-lock="${f0.k}" data-why="${esc(f0.why)}" title="${esc(f0.why)}"><div class="ck">🔒</div><div class="tx"><div class="t1">${esc(f0.t1)}</div><div class="t2">${esc(f0.t2)}</div></div></div>`;
     const f = Object.assign({ folder: fo.key, flabel: fo.label }, f0); const L = label(f);
     const on = pick.includes(f.id);
     return `<div class="row${cur && cur.f.id === f.id ? ' cur' : ''}" data-id="${f.id}"><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(f.id) + 1 : ''}</div><div class="tx"><div class="t1">${esc(L.t1)}</div><div class="t2">${esc(L.t2 || f.name)}</div></div><div class="st" id="st_${f.id}"></div></div>`;
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
-  files.forEach(f => renderRowState(f.id));
-  // days not open yet for this subscriber (Day 1 first, one per weekday; free up to Day 30)
+  fo.files.forEach(f => renderRowState(f.id));
   if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(LIB.me.lock)}</div>`);
+}
+/* the next few days this subscriber cannot have yet (server v4.5: me.maxDay, me.pace, me.next, me.top), each with its reason */
+const FREE_MAX = 30;
+function lockedDays() {
+  const me = LIB && LIB.me; if (!me) return [];
+  const max = +me.maxDay || 0, top = +me.top || 0;
+  if (!max || top <= max) return [];
+  const md = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); if (!m) return ''; const d = new Date(+m[1], m[2] - 1, +m[3]); return `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; };
+  const out = [], last = Math.min(top, max + 5);
+  for (let d = max + 1; d <= last; d++) {
+    let t2;
+    if (!me.paid && d > FREE_MAX) t2 = '🔒 유료 구독';
+    else if (me.pace) t2 = d === max + 1 && md(me.next) ? md(me.next) + ' 열림' : '평일마다 하루씩';
+    else t2 = '아직 열리지 않았어요';
+    out.push({ lock: true, k: d, t1: 'Day ' + d, t2, why: `Day ${d} · ${t2}` });
+  }
+  if (top > last) {
+    const paidPart = !me.paid && top > FREE_MAX ? ` · Day ${Math.max(FREE_MAX, max) + 1}부터는 유료 구독` : '';
+    out.push({ lock: true, sum: true, k: last + 0.5, t1: `… Day ${top}까지 🔒`, t2: '', why: (me.lock || `Day ${top}까지 차례로 열립니다`) + paidPart });
+  }
+  return out;
 }
 /* ---- saved playlists (재생목록 tab) ---- */
 let editPl = null;   // id of the saved playlist loaded into the selection for editing
@@ -1542,7 +1603,9 @@ function renderRowState(id) {
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.k; saveS(); renderTabs(); renderList(); });
 $('#plist').addEventListener('click', e => {
-  const row = e.target.closest('.row'); if (!row) return; const id = row.dataset.id;
+  const row = e.target.closest('.row'); if (!row) return;
+  if (row.classList.contains('locked')) { toast(row.dataset.why || '아직 열리지 않은 날입니다'); return; }   // not a file: never picked, opened or downloaded
+  const id = row.dataset.id; if (!id) return;
   // tick = the box, the left part of the row, or anywhere on the row once a day is ticked (choosing mode)
   const onBox = e.target.closest('.ck') || e.clientX - row.getBoundingClientRect().left < 64;
   if (onBox || pick.length) {
@@ -1849,8 +1912,8 @@ function trkUI() {
   const paid = !!me.paid;
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = paid ? '유료 구독' + (me.exp ? ' · ' + me.exp + '까지' : '') + ' · 다이어리 전체 · 단어장 전체'
-    : (me.lapsed ? '유료 기간이 끝나 무료로 이용 중 · ' : '무료 구독 · ') + '다이어리 Day 1–30 · 단어장 10일차까지 · 기본 트랙: 발주자대리인(PMC) · 건축';
+  $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : '유료 구독' + (me.exp ? ' · ' + me.exp + '까지' : '')) + ' · 다이어리 전체 · 단어장 전체'
+    : (me.lapsed ? '유료 기간이 끝나 무료로 이용 중 · ' : '무료 구독 · ') + '다이어리 Day 1–30 · 단어장: 다이어리 단어 Day 1–30 · 기본 트랙: 발주자대리인(PMC) · 건축';
   const chips = () => {
     $('#trkRole').innerHTML = TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('');
     $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
@@ -1860,6 +1923,7 @@ function trkUI() {
   $('#trkDisc').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const k = b.dataset.d;
     trk.disc = trk.disc.includes(k) ? trk.disc.filter(x => x !== k) : trk.disc.concat(k); if (!trk.disc.length) trk.disc = [k]; chips(); };
   $('#trkSave').style.display = paid ? '' : 'none';
+  $('#trkSet').querySelectorAll('.chips button').forEach(b => b.tabIndex = paid ? 0 : -1);
   $('#trkNote').textContent = paid ? '고른 역할의 입장에서, 고른 분야의 현장 이야기가 준비되는 대로 목록에 추가됩니다.'
     : '역할·분야 선택은 유료 구독자 전용입니다 (준비 중).';
 }
@@ -1879,6 +1943,7 @@ function heroUI() {
   $('#heroF').value = h.first || ''; $('#heroL').value = h.last || ''; $('#heroT').value = h.title || 'Mr.';
   $('#heroSt').textContent = paid ? (h.first ? '지금: ' + [h.first, h.last].filter(Boolean).join(' ') : '지금: Joe Lee') : '유료 구독 전용';
   $('#heroSave').style.display = $('#heroClr').style.display = paid ? '' : 'none';
+  $('#heroSet').querySelectorAll('.hero input, .hero select').forEach(x => x.tabIndex = paid ? 0 : -1);
   $('#heroNote').textContent = paid ? '이야기 속 Joe(Joe Lee, Mr. Lee) 대신 내 이름이 대화·번역·출력·단어장 예문에 나옵니다. 녹음된 음성은 그대로 Joe입니다.'
     : '유료 구독자는 주인공 Joe Lee 대신 본인 이름으로 이야기를 볼 수 있습니다.';
 }
@@ -1897,7 +1962,69 @@ async function heroSave(clear) {
   finally { $('#heroSave').disabled = $('#heroClr').disabled = false; }
 }
 $('#heroSave').onclick = () => heroSave(false);
+/* free users: the paid-only controls stay visible but locked; a tap says why */
+['#trkSet', '#heroSet'].forEach(sel => $(sel).addEventListener('click', e => {
+  const box = $(sel); if (!box.classList.contains('free') || !e.target.closest('.chips, .hero')) return;
+  e.preventDefault(); e.stopPropagation(); toast('유료 구독에서 쓸 수 있어요');
+}, true));
 $('#heroClr').onclick = () => heroSave(true);
+
+/* admin:start – 구독자 관리: owner only (the server refuses anyone else); make_public.py removes this block */
+let ADM = null, admF = '';
+const ADM_K = { comp: '영구', paid: '유료', free: '무료' };
+const admWait = r => /대기|신청/.test(r.st);
+function admUI() {
+  const me = LIB && LIB.me, on = !!(me && me.plan === 'owner' && AUTH.t);
+  $('#admSet').style.display = on ? '' : 'none';
+  if (on && !ADM) admLoad();
+}
+async function admLoad() {
+  $('#admLoad').disabled = true;
+  try { ADM = await gs('admin'); admRender(); }
+  catch (e) { $('#admList').innerHTML = '<div class="adm2">불러오기 실패: ' + esc(e.message || e) + ' (서버 v4.6 배포 필요)</div>'; }
+  finally { $('#admLoad').disabled = false; }
+}
+function admRender() {
+  if (!ADM) return;
+  const rows = ADM.rows.filter(r => r.kind !== 'owner');
+  const hit = (r, f) => !f || (f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st) : ADM_K[r.kind] === f && !admWait(r));
+  $('#admTabs').innerHTML = ['', '대기', '영구', '유료', '무료', '정지'].map(f => `<button data-f="${f}" class="${admF === f ? 'on' : ''}">${f || '전체'} ${rows.filter(r => hit(r, f)).length}</button>`).join('');
+  const show = rows.filter(r => hit(r, admF)).sort((a, b) => (admWait(b) - admWait(a)) || (b.reg || '').localeCompare(a.reg || '') || a.email.localeCompare(b.email));
+  const opt = (list, v) => list.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
+  $('#admList').innerHTML = show.map(r => `<div class="adm" data-e="${esc(r.email)}">
+    <div class="adm1"><b>${esc(r.name || r.email.split('@')[0])}</b><span>${esc(r.email)}</span>${r.kind === 'comp' ? '<em class="admc">영구</em>' : ''}${admWait(r) ? '<em class="admw">승인 대기</em>' : ''}</div>
+    <div class="adm2">${esc([r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · '))}</div>
+    <div class="adm3"><select data-k="plan" aria-label="등급">${opt(ADM.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(ADM.states, r.st)}</select><button class="btn" data-save>저장</button></div>
+    <details><summary>만료일 · 시작일 · 메모</summary>
+      <label>만료일 <input data-k="exp" type="date" value="${esc(r.exp)}"></label>
+      <label>시작일 <input data-k="start" value="${esc(r.start)}" placeholder="2026-12-14 또는 전체"></label>
+      <label>메모 <input data-k="memo" value="${esc(r.memo)}"></label>
+    </details></div>`).join('') || '<div class="adm2">해당하는 사람이 없습니다</div>';
+}
+$('#admLoad').onclick = admLoad;
+$('#admTabs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; admF = b.dataset.f; admRender(); };
+$('#admList').onclick = async e => {
+  const b = e.target.closest('[data-save]'); if (!b) return;
+  const card = b.closest('.adm'), em = card.dataset.e, r = ADM.rows.find(x => x.email === em); if (!r) return;
+  const p = { email: em };
+  card.querySelectorAll('[data-k]').forEach(x => { const k = x.dataset.k, v = x.value.trim(); if (v !== String(r[k] || '')) p[k] = v; });
+  if (Object.keys(p).length < 2) { toast('바뀐 내용이 없습니다'); return; }
+  if (p.st === '활성' && admWait(r) && !confirm(em + ' 님을 승인하고 승인 안내 메일을 보낼까요?')) return;
+  if (p.plan === '영구' && !confirm(em + ' 님을 영구 무료(전체 이용, 만료 없음)로 바꿀까요?')) return;
+  b.disabled = true;
+  try { const res = await gs('adminSet', p); ADM = res.list; admRender(); toast('저장했습니다' + (res.mailed ? ' · 승인 메일을 보냈습니다' : '')); }
+  catch (e2) { toast('저장 실패: ' + (e2.message || e2)); b.disabled = false; }
+};
+$('#admAdd').onclick = async () => {
+  const p = { add: 1, email: $('#admEm').value.trim().toLowerCase(), name: $('#admNm').value.trim(), plan: $('#admPl').value, start: $('#admSd').value };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { toast('메일 주소를 확인해 주세요'); return; }
+  if (ADM && ADM.rows.some(r => r.email === p.email)) { toast('이미 명단에 있습니다'); return; }
+  $('#admAdd').disabled = true;
+  try { const res = await gs('adminSet', p); ADM = res.list; admF = ''; admRender(); $('#admEm').value = $('#admNm').value = ''; toast(p.email + ' 추가했습니다'); }
+  catch (e) { toast('추가 실패: ' + (e.message || e)); }
+  finally { $('#admAdd').disabled = false; }
+};
+/* admin:end */
 
 /* ---------- 단어장: the vocabulary app (../vocab/) inside the player; same login, the server gives each tier its share ---------- */
 const VOC_URL = new URL(location.pathname.includes('/me-') ? '../vocab/' : 'vocab/', location.href).href;
@@ -1913,7 +2040,7 @@ $('#bVoc').onclick = openVoc;
 
 /* ---------- settings UI ---------- */
 function loadSetUI() {
-  akKeyUI(); trkUI(); heroUI();
+  akKeyUI(); trkUI(); heroUI(); /* admin:start */admUI(); /* admin:end */
   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
   $('#ko').checked = S.ko; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
@@ -1971,7 +2098,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.10.0';
+const VER = '1.11.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;

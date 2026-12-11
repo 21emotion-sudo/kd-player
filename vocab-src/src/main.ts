@@ -1,6 +1,6 @@
 import './styles.css'
 import { setOnNewData } from './remote'
-import { ACCESS, paceStart, items, itemsAlpha, byEn, counts as dataCounts, source, letters, search, stressHtml, exampleHtml, GROUP_LABEL, POS_LABEL, rankLabel, kdFor, kdSet, kdDays, isWeekend, prevWeekday, type Item } from './data'
+import { ACCESS, paceStart, items, itemsAlpha, byEn, counts as dataCounts, source, letters, search, stressHtml, exampleHtml, GROUP_LABEL, POS_LABEL, rankLabel, kdFor, kdSet, kdDays, isWeekend, prevWeekday, workDays, type Item } from './data'
 import { state, save, toggleStar, toggleCheck, clearRecords, today, type GroupSel, type PosSel, type Dir, type SessionKind, type Hide, type Scope } from './store'
 import { answer, current, dueList, hardList, nextLabel, startSession, status, streak, counts, dayItems, firstDay, lastDay, changePlan, checkedAll, checkedIn, scopeLimited, checkedTodayLeft, wrongToday, badgeParts, dayNum, type Grade } from './srs'
 import { play, preload, onSpeakFail, audioUrl } from './speech'
@@ -556,7 +556,7 @@ function renderWords(): void {
       ? '<b>주말 · 복습만</b><span class="nth"> · 새 단어 없음</span>'
       : `<b>${results.length ? `외움 ${fmt(done)}/${fmt(results.length)}` : '단어 없음'}</b><span class="nth"> · ${dayNum(selDay)}일차${range.length ? ' · ' + range.join(' · ') : ''}</span>`
     dayBar(done, results.length)
-    $('count').textContent = results.length || wkend ? '' : ACCESS.free ? `무료 단어장은 ${ACCESS.freeWdays}일차까지예요. 지금까지 외운 단어는 복습 탭에서 계속 볼 수 있고, 유료 구독이면 이어서 새 단어를 받아요.` : '이 범위의 단어를 모두 나눴어요. 범위를 바꿔 보세요.'
+    $('count').textContent = results.length || wkend ? '' : ACCESS.free ? freeEmpty(selDay) : '이 범위의 단어를 모두 나눴어요. 범위를 바꿔 보세요.'
   } else {
     const query = q.value
     $('q-clear').hidden = !query
@@ -585,6 +585,28 @@ function renderWords(): void {
   if (wk)
     list.innerHTML = `<li class="wkend"><b>주말에는 새 단어 없이 복습만 해요</b><span>이번 주(월~${WD[ymd(selDay).wd]})에 외운 단어를 다시 보며 굳혀요.</span><button class="primary go-rev" id="go-rev">이번 주 복습하기 →</button></li>`
 }
+
+/** 무료 구독: 다이어리 단어가 없는 평일의 안내 (Day 30 뒤의 날이면 유료 안내) */
+function freeEmpty(d: number): string {
+  const lastKd = kdDays.reduce((m, k) => Math.max(m, k.day), 0)
+  const lastDn = kdDays.reduce((m, k) => Math.max(m, k.dn), -Infinity)
+  const past = paceStart !== null ? workDays(paceStart, d) + 1 > ACCESS.freeKd : lastKd >= ACCESS.freeKd && d > lastDn
+  return past
+    ? `무료 단어장의 다이어리 단어는 Day ${ACCESS.freeKd}까지예요. Day ${ACCESS.freeKd + 1}부터의 다이어리 단어는 유료 구독에서 받아요. 외운 단어는 복습 탭에서 계속 볼 수 있어요.`
+    : '이날은 새 다이어리 단어가 없어요.'
+}
+/** 무료 구독: 목록 끝의 잠긴 줄 (유료에서 열리는 것). 체크·펼치기 없음 */
+function lockRowHtml(): string {
+  const L = ACCESS.locked
+  if (!ACCESS.free || !L) return ''
+  if (state.wmode === 'all') {
+    if (!L.words || sGroup === 'kd') return ''
+    return `<li class="lockrow" role="note"><span class="lk-i" aria-hidden="true">🔒</span> <span class="lk-t">업무·일상 단어 <b>${fmt(L.words)}개</b>는 유료 구독에서 찾을 수 있어요</span></li>`
+  }
+  if (state.wview === 'month' || isWeekend(selDay)) return ''
+  return `<li class="lockrow" role="note"><span class="lk-i" aria-hidden="true">🔒</span> <span class="lk-t">${selDay === today() ? '오늘' : '이날'}의 업무·일상 단어 <b>${fmt(state.plan.perDay)}개</b></span> <span class="lk-p">— 유료 구독</span></li>`
+}
+const paidToast = () => toast('🔒 유료 구독에서 쓸 수 있어요', 3000)
 
 /** '외운 것 숨기기': 외운(체크한) 줄은 안 보임. 날짜별에서는 번호를 그대로 두려고 줄을 그리되 숨김 */
 function paintHideDone(): void {
@@ -701,22 +723,28 @@ function detailHtml(it: Item): string {
 }
 
 function more(): void {
-  if (shown >= results.length) return
-  const todayMode = state.wmode !== 'all'
-  const query = todayMode ? '' : q.value
-  const next = results.slice(shown, shown + PAGE)
-  list.insertAdjacentHTML(
-    'beforeend',
-    next
-      .map((it, k) => {
-        // 날짜별: 다이어리 단어 묶음 앞에 제목 줄
-        const prev = shown + k > 0 ? results[shown + k - 1] : undefined
-        const head = todayMode && it.g === 'kd' && prev?.g !== 'kd' ? kdHead(selDay) : ''
-        return head + rowHtml(it, query, dayNo.get(it.en) ?? shown + k + 1, todayMode)
-      })
-      .join(''),
-  )
-  shown += next.length
+  if (shown < results.length) {
+    const todayMode = state.wmode !== 'all'
+    const query = todayMode ? '' : q.value
+    const next = results.slice(shown, shown + PAGE)
+    list.insertAdjacentHTML(
+      'beforeend',
+      next
+        .map((it, k) => {
+          // 날짜별: 다이어리 단어 묶음 앞에 제목 줄
+          const prev = shown + k > 0 ? results[shown + k - 1] : undefined
+          const head = todayMode && it.g === 'kd' && prev?.g !== 'kd' ? kdHead(selDay) : ''
+          return head + rowHtml(it, query, dayNo.get(it.en) ?? shown + k + 1, todayMode)
+        })
+        .join(''),
+    )
+    shown += next.length
+  }
+  // 무료 구독: 다 그린 뒤 맨 끝에 잠긴 줄 하나
+  if (shown >= results.length && !list.querySelector('.lockrow')) {
+    const h = lockRowHtml()
+    if (h) list.insertAdjacentHTML('beforeend', h)
+  }
 }
 // 아래로 내리면 더 붙임 (5천여 개를 한 번에 그리지 않음)
 new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && view === 'words' && more(), { rootMargin: '800px' }).observe($('more'))
@@ -929,6 +957,7 @@ window.addEventListener('pointercancel', endDrag)
 
 list.addEventListener('click', (e) => {
   const t = e.target as HTMLElement
+  if (t.closest('.lockrow')) return paidToast()
   const row = t.closest<HTMLElement>('.row')
   if (!row) return
   // 다이어리 단어는 다이어리 뜻·예문으로 (같은 영어가 원래 단어장에도 있으면 기록은 함께)
@@ -971,7 +1000,10 @@ function renderSettings(): void {
   $('info').textContent =
     `${fmt(dc.total)}개 — 일상 영어 ${fmt(dc.daily ?? 0)} (구동사·대화 표현·일상 단어, 자동 생성) · 회의 표현 ${fmt(dc.base)} · 건축·공사 ${fmt(dc.aec)} (Reply Coach ${source.commit || '?'} 용어집). ` +
     '순위·발음기호·품사·예문·소리는 자동으로 만든 것이라 틀린 곳이 있을 수 있어요.' +
-    (ACCESS.free ? ` 지금은 무료 구독이라 단어 ${ACCESS.freeWdays}일차까지(${fmt(items.length)}개)와 다이어리 Day ${ACCESS.freeKd}까지의 단어만 받아요.` : '')
+    (ACCESS.free
+      ? ` 지금은 무료 구독이라 쿠웨이트 다이어리 Day 1~${ACCESS.freeKd}의 단어(${fmt(items.length)}개)만 받아요.` +
+        (ACCESS.locked?.words ? ` 업무·일상 단어 ${fmt(ACCESS.locked.words)}개는 유료 구독에서 열려요.` : '')
+      : '')
   $('ver').textContent = `빌드 ${__BUILD__}`
   audioInfo()
 }
@@ -1101,7 +1133,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 /* =====================================================================
    Kuwait Diaries 플레이어 안의 단어장
    - 플레이어의 [단어장] 단추로 열림 (같은 주소라 로그인도 같이 씀). 아래 탭의 '플레이어'로 돌아감
-   - 무료 구독: 하루 20개 · 전체 범위로 고정, 10일차까지 / 유료: 목표·범위 마음대로
+   - 무료 구독: 다이어리 Day 1~30 단어만. 유료 기능(목표·범위·품사, 업무·일상 단어)은 숨기지 않고 🔒 로 잠가 보여 줌 / 유료: 목표·범위 마음대로
    ===================================================================== */
 {
   const embedded = window.parent !== window
@@ -1113,8 +1145,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   back.addEventListener('click', () => (embedded ? parent.postMessage({ kdv: 'close' }, location.origin) : (location.href = '../')))
   tabs.insertBefore(back, tabs.firstChild)
   // 새 구독자: 단어장 1일차 = 다이어리 Day 1 (구독 시작일). 아직 외운 기록이 없을 때만 (기록이 있으면 그대로)
-  if (paceStart !== null && !Object.keys(state.checked).length && state.plans[0] && state.plans[0].from !== paceStart) {
-    state.plans[0].from = paceStart
+  // 페이스가 없는 무료 구독: 가장 이른 다이어리 날 (Day 1~30 단어를 ‹ › 로 볼 수 있게)
+  const day1 = paceStart ?? (ACCESS.free && kdDays.length ? Math.min(...kdDays.map((d) => d.dn)) : null)
+  if (day1 !== null && !Object.keys(state.checked).length && state.plans[0] && state.plans[0].from !== day1) {
+    state.plans[0].from = day1
     save()
   }
   if (ACCESS.free) {
@@ -1126,9 +1160,23 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       state.plan.perDay = 20
       save()
     }
+    // 유료 기능은 숨기지 않고 잠가서 보여 줌 (누르면 안내)
     const box = $('goalbox')
-    for (const el of box.querySelectorAll<HTMLElement>('.field-row, .field')) el.hidden = true
-    box.insertAdjacentHTML('beforeend', `<p class="note free-note">무료 구독: 하루 20단어 · ${ACCESS.freeWdays}일차까지 + 다이어리 Day ${ACCESS.freeKd}까지의 단어. 목표·범위 바꾸기는 유료 구독에서 돼요.</p>`)
+    for (const el of box.querySelectorAll<HTMLElement>('.field-row, .field')) {
+      el.classList.add('locked')
+      for (const c of el.querySelectorAll<HTMLButtonElement | HTMLSelectElement>('button, select')) c.disabled = true
+      el.insertAdjacentHTML('beforeend', '<span class="lock-b">🔒 유료</span>')
+      el.addEventListener('click', (e) => {
+        e.preventDefault()
+        paidToast()
+      })
+    }
+    box.querySelector<HTMLElement>(':scope > p.note:not(.free-note)')!.hidden = true
+    const w = ACCESS.locked?.words ? ` ${fmt(ACCESS.locked.words)}개` : ''
+    box.insertAdjacentHTML(
+      'beforeend',
+      `<p class="note free-note">무료 구독은 쿠웨이트 다이어리 Day 1~${ACCESS.freeKd}의 단어를 그날그날 받아요. 날마다 더하는 업무·일상 단어${w}와 목표·범위·품사 고르기는 🔒 유료 구독에서 열려요.</p>`,
+    )
   }
   if (ACCESS.err) {
     const msg: Record<string, string> = {

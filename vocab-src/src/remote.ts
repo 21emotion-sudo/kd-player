@@ -1,6 +1,6 @@
 // 단어 자료는 앱에 들어 있지 않고, 플레이어(Kuwait Diaries)와 같은 서버에서 구독자에게만 받음
 //  - 로그인: 플레이어와 같은 주소(origin)라 플레이어의 로그인(localStorage 'kdp.tok')을 그대로 씀
-//  - 무료: 단어 1~10일차(200개) + 다이어리 Day 1~10 단어까지 / 유료: 전체. 서버가 등급에 맞는 것만 보냄
+//  - 무료: 쿠웨이트 다이어리 Day 1~30 단어만 (업무·일상 단어 items 는 비어 있음) / 유료: 전체. 서버가 등급에 맞는 것만 보냄 (서버 v4.5~)
 //  - 받은 자료는 이 기기(IndexedDB 'kdv')에 저장 → 인터넷 없이도 늘 열림. 서버에 새 자료가 있으면 다음에 열 때 바뀜
 import type { Item, KdDay } from './data'
 
@@ -23,6 +23,8 @@ export interface Remote {
   kd: { days: KdDay[] }
   counts: Record<string, number>
   source: unknown
+  /** 무료 구독에서 잠긴 것 (서버 v4.5~): 유료면 받는 업무·일상 단어 수 · 안 보낸 다이어리 날 수 · 서버에 있는 마지막 다이어리 Day */
+  locked?: { words: number; kdDays: number; kdTop: number }
 }
 export interface Loaded extends Remote {
   /** '' 정상 · 'login' 로그인 필요 · 'denied' 명단에 없음 · 'offline' 저장본 없음 + 인터넷 없음 · 기타 오류 글 */
@@ -31,7 +33,7 @@ export interface Loaded extends Remote {
   stale: boolean
 }
 
-const EMPTY: Remote = { v: '', free: true, start: '', hero: null, freeWords: 200, freeWdays: 10, freeKd: 10, items: [], kd: { days: [] }, counts: {}, source: '' }
+const EMPTY: Remote = { v: '', free: true, start: '', hero: null, freeWords: 0, freeWdays: 0, freeKd: 30, items: [], kd: { days: [] }, counts: {}, source: '' }
 
 function idb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
