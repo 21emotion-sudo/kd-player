@@ -1,6 +1,6 @@
 {
- "name": "Kuwait Diaries",
- "short_name": "Kuwait Diaries",
+ "name": "Airport Diaries",
+ "short_name": "Airport Diaries",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

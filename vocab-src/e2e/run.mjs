@@ -770,7 +770,7 @@ try {
     await c.close()
   }
 
-  // ================= 쿠웨이트 다이어리 단어 (금요일 다이어리 → 월요일) · 카드에서 방향 바꾸기 =================
+  // ================= 에어포트 다이어리 단어 (금요일 다이어리 → 월요일) · 카드에서 방향 바꾸기 =================
   {
     const fx = JSON.parse(readFileSync(join(root, 'e2e/kd-fixture.json'), 'utf8'))
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } })
@@ -800,7 +800,7 @@ try {
     const row = p.locator(`#list .row[data-en="${only.en}"]`)
     await row.locator('.line .en').click()
     const det = await row.locator('.detail').innerText()
-    check('다이어리 단어를 열면 다이어리 뜻·예문 · "다이어리 Day 14" 표시', det.includes(only.ko) && det.includes('다이어리 Day 14') && det.includes('쿠웨이트 다이어리') && (await row.locator('.detail .ex b').count()) > 0, det.replace(/\n+/g, ' | ').slice(0, 160))
+    check('다이어리 단어를 열면 다이어리 뜻·예문 · "다이어리 Day 14" 표시', det.includes(only.ko) && det.includes('다이어리 Day 14') && det.includes('에어포트 다이어리') && (await row.locator('.detail .ex b').count()) > 0, det.replace(/\n+/g, ' | ').slice(0, 160))
     await row.locator('.line .en').click()
     const dup = kd.find((i) => mainEn.has(i.en))
     if (dup) check('원래 단어장에도 있는 표현은 다이어리 뜻으로 보임', (await p.locator(`#list .row[data-en="${dup.en}"] .line .ko`).innerText()).includes(dup.ko.split(',')[0]), dup.en)
@@ -814,8 +814,8 @@ try {
     check('다이어리가 없는 날은 20개만', (await rows()).length === 20 && !(await rows()).includes('H'))
     await p.click('#d-today')
     await p.click('.tabs button[data-view="today"]')
-    const prog = await p.locator('#h-progress .prog', { hasText: '쿠웨이트 다이어리' }).innerText()
-    check('복습 탭 진행에 쿠웨이트 다이어리 줄 (전체 10)', /전체\s*10/.test(prog), prog.replace(/\n/g, ' '))
+    const prog = await p.locator('#h-progress .prog', { hasText: '에어포트 다이어리' }).innerText()
+    check('복습 탭 진행에 에어포트 다이어리 줄 (전체 10)', /전체\s*10/.test(prog), prog.replace(/\n/g, ' '))
     // 카드에서 방향 바꾸기
     await p.click('.tabs button[data-view="words"]')
     for (let i = 0; i < 3; i++) await p.locator('#list .row .chk').nth(i).click()

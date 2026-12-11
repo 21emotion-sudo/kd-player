@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Kuwait Diaries</title>
+<title>Airport Diaries</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kuwait Diaries">
+<meta name="apple-mobile-web-app-title" content="Airport Diaries">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#abc1d1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -370,7 +370,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <main id="main">
     <header id="top">
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle">Kuwait Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div>
+      <div id="tt"><div id="tTitle">Airport Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어장"><svg class="i"><use href="#i-voc"/></svg><span>단어장</span></button>
@@ -481,13 +481,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.11.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.11.1<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
   <div class="gbox">
     <img src="icon-192.png" alt="" class="glogo">
-    <h2>Kuwait Diaries</h2>
+    <h2>Airport Diaries</h2>
     <div class="gsub">구독자 전용 어학 다이어리</div>
     <div id="gMsg"></div>
     <div id="gStale" style="display:none"><button class="btn" id="gRetry">다시 확인</button> <button class="btn g" id="gOther" style="display:none">다른 메일로 로그인</button></div>
@@ -511,7 +511,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <script>
 'use strict';
 /* =========================================================
-   Kuwait Diaries Player – client
+   Airport Diaries Player – client
    ========================================================= */
 const $ = s => document.querySelector(s);
 const au = $('#au');
@@ -1314,7 +1314,7 @@ function status() {
 function setMediaMeta() {
   if (!('mediaSession' in navigator) || !cur) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: label(cur.f).t1 + ' · ' + (label(cur.f).t2 || ''), artist: 'The Kuwait Diaries', album: cur.f.flabel || '' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: label(cur.f).t1 + ' · ' + (label(cur.f).t2 || ''), artist: 'The Airport Diaries', album: cur.f.flabel || '' });
     const ms = navigator.mediaSession;
     ms.setActionHandler('play', () => play(true)); ms.setActionHandler('pause', pause);
     ms.setActionHandler('previoustrack', () => dayStep(-1)); ms.setActionHandler('nexttrack', () => dayStep(1));
@@ -1718,7 +1718,7 @@ $('#akPrev').onclick = () => { if (akI > 0) { akI--; akShow(); } };
 $('#akNext').onclick = () => { if (akI + 1 < cur.bubbles.length) { akI++; akShow(); } };
 /* the owner's own Gemini key, kept only on this phone; the app asks Gemini directly */
 const ASK_MODEL = 'gemini-flash-latest';
-const ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 영어 회화 선생님이다. 학습자는 'Kuwait Diaries'(쿠웨이트 공항 건설 현장의 PMC 건축가 이야기) 오디오로 영어를 공부한다. [문맥]에 나온 문장에 대한 학습자의 [질문]에 한국어로 답하라.\n- 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있거나 잘못 받아 적혀 있을 수 있다. [문맥]의 영어 문장과 비교해서 학습자가 말하려던 영어 문장을 추측하고, 맨 먼저 \"말씀하신 문장: <영어 문장>\"을 적어라 (영어 문장을 바꿔 묻는 질문이 아니면 이 줄은 생략).\n- 이어서 ① 그렇게 말해도 되는지 결론 한 줄 (⭕ 자연스러움 / 🔺 문법은 맞지만 어색함·뜻이 달라짐 / ❌ 틀림) ② 원래 문장과의 차이(문법·뉘앙스·상황)를 2~4줄 ③ 필요하면 더 자연스러운 영어 표현 1~2개와 한국어 뜻.\n- 다른 종류의 질문(단어 뜻, 발음, 문법 등)이면 그 질문에 맞게 바로 답한다.\n- 전체 12줄 이내. 제목·표·마크다운 기호(**, #) 없이 짧은 줄로. 영어 문장은 영어로 그대로 쓴다.";
+const ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 영어 회화 선생님이다. 학습자는 'Airport Diaries'(공항 건설 현장의 PMC 건축가 이야기) 오디오로 영어를 공부한다. [문맥]에 나온 문장에 대한 학습자의 [질문]에 한국어로 답하라.\n- 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있거나 잘못 받아 적혀 있을 수 있다. [문맥]의 영어 문장과 비교해서 학습자가 말하려던 영어 문장을 추측하고, 맨 먼저 \"말씀하신 문장: <영어 문장>\"을 적어라 (영어 문장을 바꿔 묻는 질문이 아니면 이 줄은 생략).\n- 이어서 ① 그렇게 말해도 되는지 결론 한 줄 (⭕ 자연스러움 / 🔺 문법은 맞지만 어색함·뜻이 달라짐 / ❌ 틀림) ② 원래 문장과의 차이(문법·뉘앙스·상황)를 2~4줄 ③ 필요하면 더 자연스러운 영어 표현 1~2개와 한국어 뜻.\n- 다른 종류의 질문(단어 뜻, 발음, 문법 등)이면 그 질문에 맞게 바로 답한다.\n- 전체 12줄 이내. 제목·표·마크다운 기호(**, #) 없이 짧은 줄로. 영어 문장은 영어로 그대로 쓴다.";
 function akKeyUI() {
   const k = localStorage.getItem('kdp.gk') || '';
   $('#akGo').style.display = k ? '' : 'none';
@@ -1843,7 +1843,7 @@ async function micDone(ch, type) {
 })();
 $('#akClaude').onclick = () => {
   const q = $('#akQ').value.trim(); if (!q) { toast('질문을 입력하세요'); return; }
-  const txt = `영어 공부 중 질문이에요 (Kuwait Diaries 오디오). 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 영어 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;
+  const txt = `영어 공부 중 질문이에요 (Airport Diaries 오디오). 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 영어 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;
   window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
 };
 /* ---------- 출력: the open day (or the days ticked in the list) as a clean page – English, Korean, words.
@@ -1856,7 +1856,7 @@ function printDay(f, bs) {
     const ko = b.ko ? `<div class="pko">${esc(heroize(b.ko))}</div>` : '';
     if (b.kind === 'title') {
       close(); const K = KO[b.day] || {};
-      out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}The Kuwait Diaries</div>`;
+      out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}The Airport Diaries</div>`;
       head = true; continue;
     }
     if (b.kind === 'exhead') { close(); out += `<h3>Today's expressions · 오늘의 표현</h3><table>`; tbl = true; continue; }
@@ -1870,8 +1870,8 @@ function printDay(f, bs) {
     else out += `<div class="pl pn">${enHTML(b.parts.join(' '))}${ko}</div>`;
   }
   close();
-  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — The Kuwait Diaries</div>` + out; }
-  return `<section class="pday">${out}<div class="pfoot">The Kuwait Diaries · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다.</div></section>`;
+  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — The Airport Diaries</div>` + out; }
+  return `<section class="pday">${out}<div class="pfoot">The Airport Diaries · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다.</div></section>`;
 }
 async function printDays(ids) {
   ids = (ids && ids.length ? ids : multi && multi.ids && multi.ids.length ? multi.ids : cur ? [cur.f.id] : []).slice();
@@ -2098,7 +2098,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.11.0';
+const VER = '1.11.1';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;

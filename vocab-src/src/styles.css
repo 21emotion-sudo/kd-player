@@ -2332,7 +2332,7 @@ p.gi {
   justify-content: center;
 }
 
-/* 쿠웨이트 다이어리 */
+/* 에어포트 다이어리 */
 :root {
   --kd-bg: #f6ead8;
   --kd-bg2: #fbf5ec;
@@ -2531,7 +2531,7 @@ p.gi {
   }
 }
 
-/* ---- Kuwait Diaries 플레이어 안 ---- */
+/* ---- Airport Diaries 플레이어 안 ---- */
 .tabs .to-player{color:var(--muted, #8a8f98)}
 .kdv-gate{margin:18vh 20px 20px;padding:22px 18px;border-radius:16px;background:var(--card, #fff);text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .kdv-gate b{font-size:1.2em}

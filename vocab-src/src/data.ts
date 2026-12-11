@@ -1,6 +1,6 @@
 // 단어 자료 (vocab.json — scripts/build-vocab.mjs 로 Reply Coach 에서 만듦) + 찾기
 // 단어 자료는 앱에 들어 있지 않음: 플레이어 서버에서 구독 등급에 맞는 만큼 받아 기기에 저장 (remote.ts)
-// 쿠웨이트 다이어리 단어 (kd.json — scripts/kd-vocab.py 가 평일마다 그날 다이어리에서 10개씩 더함)
+// 에어포트 다이어리 단어 (kd.json — scripts/kd-vocab.py 가 평일마다 그날 다이어리에서 10개씩 더함)
 import { loadVocab, type Hero } from './remote'
 const R = await loadVocab()
 const VOCAB = { items: R.items, counts: R.counts as Record<string, number>, source: (R.source || {}) as unknown as { commit?: string } }
@@ -40,7 +40,7 @@ export interface Item {
   exKo?: string
   /** 예문에서 굵게 할 말 (예문에 나온 그대로: keeping me in the loop) */
   exB?: string
-  /** 쿠웨이트 다이어리 Day 번호 */
+  /** 에어포트 다이어리 Day 번호 */
   kd?: number
 }
 export interface KdDay {
@@ -132,7 +132,7 @@ export const itemsAlpha: Indexed[] = [...items].sort((a, b) => a.en.localeCompar
 export const byEn = new Map(items.map((it) => [it.en, it]))
 export const letters = [...new Set(items.map((it) => it.letter))].sort()
 
-export const GROUP_LABEL: Record<Group, string> = { base: '회의 표현', aec: '건축·공사', daily: '일상 영어', kd: '쿠웨이트 다이어리' }
+export const GROUP_LABEL: Record<Group, string> = { base: '회의 표현', aec: '건축·공사', daily: '일상 영어', kd: '에어포트 다이어리' }
 export const POS_LABEL: Record<Pos, string> = { v: '동사', n: '명사', a: '형용사·부사', x: '표현' }
 /** 순위 표시: 업무(회의·건축)와 일상 영어는 순위가 따로 */
 export const rankLabel = (it: Item) => (it.g === 'kd' ? `다이어리 Day ${it.kd}` : `${it.g === 'daily' ? '일상 ' : ''}${it.r.toLocaleString('ko-KR')}위`)

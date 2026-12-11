@@ -172,7 +172,7 @@ const PROG_ROWS: [string, (it: Item) => boolean][] = [
   ['일상 영어', (it) => it.g === 'daily'],
   ['회의 표현', (it) => it.g === 'base'],
   ['건축·공사', (it) => it.g === 'aec'],
-  ['쿠웨이트 다이어리', (it) => kdSet.has(it.en)],
+  ['에어포트 다이어리', (it) => kdSet.has(it.en)],
   ['동사', (it) => it.p === 'v'],
 ]
 let sheetItems: Item[] = []
@@ -504,7 +504,7 @@ function shuffled(day: number, items: Item[]): Item[] {
   const pos = new Map(shuf.order.map((k, i) => [k, i]))
   return [...items].sort((x, y) => pos.get(x.en)! - pos.get(y.en)!)
 }
-/** 그날의 단어: 목표만큼(자주 쓰는 순) + 그 날짜의 쿠웨이트 다이어리 단어 */
+/** 그날의 단어: 목표만큼(자주 쓰는 순) + 그 날짜의 에어포트 다이어리 단어 */
 function wordsOf(d: number): Item[] {
   return [...dayItems(d), ...(kdFor(d)?.items ?? [])]
 }
@@ -695,7 +695,7 @@ function hintHtml(text: string): string {
 function kdHead(d: number): string {
   const k = kdFor(d)
   if (!k) return ''
-  return `<li class="kdh"><span class="kd-t">쿠웨이트 다이어리 <b>Day ${k.day}</b></span><span class="kd-s">${esc(k.title_ko || k.title)}</span></li>`
+  return `<li class="kdh"><span class="kd-t">에어포트 다이어리 <b>Day ${k.day}</b></span><span class="kd-s">${esc(k.title_ko || k.title)}</span></li>`
 }
 
 function chkHtml(it: Item): string {
@@ -1001,7 +1001,7 @@ function renderSettings(): void {
     `${fmt(dc.total)}개 — 일상 영어 ${fmt(dc.daily ?? 0)} (구동사·대화 표현·일상 단어, 자동 생성) · 회의 표현 ${fmt(dc.base)} · 건축·공사 ${fmt(dc.aec)} (Reply Coach ${source.commit || '?'} 용어집). ` +
     '순위·발음기호·품사·예문·소리는 자동으로 만든 것이라 틀린 곳이 있을 수 있어요.' +
     (ACCESS.free
-      ? ` 지금은 무료 구독이라 쿠웨이트 다이어리 Day 1~${ACCESS.freeKd}의 단어(${fmt(items.length)}개)만 받아요.` +
+      ? ` 지금은 무료 구독이라 에어포트 다이어리 Day 1~${ACCESS.freeKd}의 단어(${fmt(items.length)}개)만 받아요.` +
         (ACCESS.locked?.words ? ` 업무·일상 단어 ${fmt(ACCESS.locked.words)}개는 유료 구독에서 열려요.` : '')
       : '')
   $('ver').textContent = `빌드 ${__BUILD__}`
@@ -1131,7 +1131,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 
 /* =====================================================================
-   Kuwait Diaries 플레이어 안의 단어장
+   Airport Diaries 플레이어 안의 단어장
    - 플레이어의 [단어장] 단추로 열림 (같은 주소라 로그인도 같이 씀). 아래 탭의 '플레이어'로 돌아감
    - 무료 구독: 다이어리 Day 1~30 단어만. 유료 기능(목표·범위·품사, 업무·일상 단어)은 숨기지 않고 🔒 로 잠가 보여 줌 / 유료: 목표·범위 마음대로
    ===================================================================== */
@@ -1175,12 +1175,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const w = ACCESS.locked?.words ? ` ${fmt(ACCESS.locked.words)}개` : ''
     box.insertAdjacentHTML(
       'beforeend',
-      `<p class="note free-note">무료 구독은 쿠웨이트 다이어리 Day 1~${ACCESS.freeKd}의 단어를 그날그날 받아요. 날마다 더하는 업무·일상 단어${w}와 목표·범위·품사 고르기는 🔒 유료 구독에서 열려요.</p>`,
+      `<p class="note free-note">무료 구독은 에어포트 다이어리 Day 1~${ACCESS.freeKd}의 단어를 그날그날 받아요. 날마다 더하는 업무·일상 단어${w}와 목표·범위·품사 고르기는 🔒 유료 구독에서 열려요.</p>`,
     )
   }
   if (ACCESS.err) {
     const msg: Record<string, string> = {
-      login: '단어장은 Kuwait Diaries 구독자 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
+      login: '단어장은 Airport Diaries 구독자 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
       denied: '구독 명단에 없는 계정이에요.<br>플레이어에서 구독 상태를 확인해 주세요.',
       expired: '구독 기간이 끝났어요.<br>외운 기록은 이 기기에 그대로 남아 있어요.',
       pending: '이용 신청이 접수되었어요.<br>관리자가 승인하면 단어장도 함께 열려요.',
