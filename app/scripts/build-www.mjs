@@ -34,6 +34,12 @@ const PATCHES = [
   ['index.html', ' · 계속 들으려면 관리자에게 문의', ' · 계속 들으려면 설정 › 멤버십에서 구독', -1],
   ['index.html', '구독은 관리자에게 문의', '구독은 설정 › 멤버십에서', -1],
   ['index.html', ' (관리자에게 문의)', '', -1],
+  // 앱 이름: AD플레이어 (화면 제목·로그인 화면·버전 줄). 이야기 이름 "The Airport Diaries"(출력·잠금화면 재생 정보)는 그대로
+  ['index.html', '<title>Airport Diaries</title>', '<title>AD플레이어</title>', 1],
+  ['index.html', '<meta name="apple-mobile-web-app-title" content="Airport Diaries">', '<meta name="apple-mobile-web-app-title" content="AD플레이어">', 1],
+  ['index.html', '<div id="tTitle">Airport Diaries</div>', '<div id="tTitle">AD플레이어</div>', 1],
+  ['index.html', '<h2>Airport Diaries</h2>', '<h2>AD플레이어</h2>', 1],
+  ['index.html', 'Airport Diaries Player v', 'AD플레이어 v', 1],
   // 앱 가입은 승인 없이 바로 시작 (서버 Store.gs appEnter_)
   ['index.html', '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.',
     '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 바로 <b>무료 체험</b>이 시작됩니다.', -1],
