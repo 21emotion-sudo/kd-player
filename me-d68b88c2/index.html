@@ -374,6 +374,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .aihd .i{width:22px;height:22px;color:var(--ai1)}
 @media (min-width:900px){#top #bList{display:none}}
 @media (max-width:380px){#top{gap:4px;padding-left:5px;padding-right:5px}#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet{width:48px;font-size:11px}#top #tTitle{font-size:15px}.crow,.trow{gap:6px}#ctl .trow>button{font-size:14px}}
+/* ---------- 1.16.4 study area: 반복 + 반복 횟수 in one box ---------- */
+.study{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:560px;margin:6px auto 0}
+.sc{display:flex;flex-direction:column;gap:5px;min-width:0;padding:5px;border:1px solid transparent;border-radius:15px}
+.sc.grp{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.05)}
+#ctl .sc>button{width:100%;min-width:0;height:46px;padding:0 6px;border-radius:12px;background:var(--tile);border:1px solid var(--tileB);color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#ctl .sc>button:active{background:rgba(255,255,255,.26)}
+#ctl .sc .i{width:28px;height:28px}
+.sc .cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.sc .cap{font-size:12px;color:rgba(255,255,255,.78);line-height:1.2}
+.sc .stp{width:100%;justify-content:space-between;border:0}
+.sc .stp button{width:34px;height:36px;font-size:22px;flex:none}
+.sc .stp span{flex:1;min-width:0;font-size:16px}
+.focus .sc .cell{display:none}
+.focus .sc.grp{border-color:transparent;background:none}
+@media (max-width:380px){.study{gap:4px}.sc{padding:4px}#ctl .sc>button{font-size:14px}.sc .stp button{width:30px}}
 </style>
 </head>
 <body>
@@ -443,17 +458,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
         <button class="ic" id="bFf" title="다음 말풍선 (누르고 있으면 계속)"><svg class="i"><use href="#i-ff"/></svg></button>
         <button class="ic sm" id="bNext" title="다음 날"><svg class="i"><use href="#i-next"/></svg></button>
       </div>
-      <div class="trow">
-        <button id="bLoop" title="반복: 끔 → 1A → 1 → A → 끔"></button>
-        <button class="ic" id="bFlip" title="한영 반전: 한글을 말풍선 안에, 영어를 밖에"><span class="fl">한<i>⇄</i>영</span></button>
-        <button class="ic" id="bFocus" title="가사 크게"><svg class="i"><use href="#i-max"/></svg><span>크게</span></button>
+      <div class="study">
+        <div class="sc grp" title="반복 단추와 반복 횟수"><button id="bLoop" title="반복: 끔 → 1A → 1 → A → 끔"></button><div class="cell"><span class="cap">반복 횟수</span><span class="stp" title="문장 반복 횟수"><button id="nM">−</button><span id="nV">×3</span><button id="nP">+</button></span></div></div>
+        <div class="sc"><button class="ic" id="bFlip" title="한영 반전: 한글을 말풍선 안에, 영어를 밖에"><span class="fl">한<i>⇄</i>영</span></button><div class="cell"><span class="cap">따라하기 간격</span><span class="stp" title="문장 뒤 쉬는 시간 = 문장 길이 × 이 값"><button id="gM">−</button><span id="gV">×1</span><button id="gP">+</button></span></div></div>
+        <div class="sc"><button class="ic" id="bFocus" title="가사 크게"><svg class="i"><use href="#i-max"/></svg><span>크게</span></button><div class="cell"><span class="cap">재생 속도</span><span class="stp" title="재생 속도 0.8 ~ 1.2"><button id="rM">−</button><span id="rV">1.0</span><button id="rP">+</button></span></div></div>
       </div>
       <div id="dmRow"><span class="seg" id="dmode" title="여러 날짜 반복 방식"><button data-v="each">EachDay</button><button data-v="group">AllDay</button></span><span id="dmTxt"></span></div>
-      <div class="crow2">
-        <div class="cell"><span class="cap">반복 횟수</span><span class="stp" title="문장 반복 횟수"><button id="nM">−</button><span id="nV">×3</span><button id="nP">+</button></span></div>
-        <div class="cell"><span class="cap">따라하기 간격</span><span class="stp" title="문장 뒤 쉬는 시간 = 문장 길이 × 이 값"><button id="gM">−</button><span id="gV">×1</span><button id="gP">+</button></span></div>
-        <div class="cell"><span class="cap">재생 속도</span><span class="stp" title="재생 속도 0.8 ~ 1.2"><button id="rM">−</button><span id="rV">1.0</span><button id="rP">+</button></span></div>
-      </div>
       <div id="stat"></div>
     </footer>
   </main>
@@ -551,7 +561,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.16.2 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.16.3 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -585,10 +595,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    ========================================================= */
 const $ = s => document.querySelector(s);
 const au = $('#au');
-const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: true, ph: true, dim: true, wake: true, office: true, me: 'Joe', gx: 1, mode: 'each',
+const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: true, ph: true, dim: false, wake: true, office: true, me: 'Joe', gx: 1, mode: 'each',
   n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true, adv: true }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
+if (!S.dim0) { S.dim = false; S.dim0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.16.3: not dimming is the default, once for existing phones too
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
 if (S.tab !== 'continuous' && S.tab !== 'adv' && S.tab !== 'pl') S.tab = 'continuous';
 if (!Array.isArray(S.pls)) S.pls = [];   // saved playlists [{id, name, ids:[file ids], at}] (this device)
@@ -2262,7 +2273,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.16.2';
+const VER = '1.16.3';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
