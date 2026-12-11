@@ -1,8 +1,13 @@
 {
   "appId": "com.airportdiaries.app",
-  "appName": "Airport Diaries",
+  "appName": "AD Player",
   "webDir": "www",
   "backgroundColor": "#abc1d1",
-  "android": { "allowMixedContent": false },
-  "ios": { "contentInset": "always", "limitsNavigationsToAppBoundDomains": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "always",
+    "limitsNavigationsToAppBoundDomains": false
+  }
 }

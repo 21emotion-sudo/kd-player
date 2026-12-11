@@ -17,6 +17,7 @@ mkdirSync(OUT, { recursive: true });
 // 1. 파일 복사 (단어장 소리는 넣지 않고 웹에서 받음: 매일 새 소리가 늘기 때문)
 for (const f of ['index.html', 'manifest.webmanifest', 'version.json', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) cpSync(join(ROOT, f), join(OUT, f));
 cpSync(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
+if (existsSync(join(ROOT, 'guide'))) cpSync(join(ROOT, 'guide'), join(OUT, 'guide'), { recursive: true });   // 그림 사용 설명서
 cpSync(join(ROOT, 'vocab'), join(OUT, 'vocab'), { recursive: true, filter: s => !s.includes(join('vocab', 'audio')) });
 
 // 2. 고칠 곳: [파일, 기준 문장, 바꿀 문장, 나와야 하는 횟수]

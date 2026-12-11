@@ -1,12 +1,12 @@
-# 에어포트 다이어리 – 앱스토어·플레이스토어 출시 안내서
+# AD플레이어 (Airport Diaries) – 앱스토어·플레이스토어 출시 안내서
 
 이 문서는 **계정 만들기 → 상품 등록 → 결제 연결 → 서버 반영 → 심사 제출** 순서대로 따라 하는 안내서입니다.
 ☐ 를 하나씩 채우면 됩니다. "🧑 직접" = 본인이 해야 하는 일, "🤖 Claude" = 세션에 맡기면 되는 일.
 
 | 항목 | 정한 값 |
 |---|---|
-| 앱 이름 (스토어) | Airport Diaries – 에어포트 다이어리 |
-| 홈 화면 이름 | 에어포트 다이어리 |
+| 앱 이름 (스토어) | AD플레이어 – Airport Diaries 영어 (같은 이름이 이미 있으면 뒤 설명을 바꿔 등록) |
+| 홈 화면 이름 | AD플레이어 (영어 설정 기기: AD Player) |
 | 앱 ID (번들 ID · 패키지 이름) | `com.airportdiaries.app` — **첫 업로드 뒤에는 못 바꿉니다.** 바꾸려면 그 전에 말씀해 주세요 |
 | 기본 구독 | `ad_basic_monthly` · 월 9,900원 · 자동 갱신 |
 | 상급 구독 | `ad_adv_monthly` · 월 13,900원 · 자동 갱신 |
@@ -69,7 +69,7 @@ App Store·Google Play 결제를 한곳에서 확인해 주는 서비스입니�
 ## 3단계 – 스토어에 앱과 상품 만들기 (🧑 직접, 화면은 같이 보며)
 
 ### App Store Connect
-☐ 앱 → ＋ 신규 앱: 플랫폼 iOS, 이름 "Airport Diaries – 에어포트 다이어리", 기본 언어 한국어, 번들 ID `com.airportdiaries.app` (먼저 developer.apple.com → Identifiers 에서 등록, In-App Purchase 기능 켬)
+☐ 앱 → ＋ 신규 앱: 플랫폼 iOS, 이름 "AD플레이어 – Airport Diaries 영어", 기본 언어 한국어, 번들 ID `com.airportdiaries.app` (먼저 developer.apple.com → Identifiers 에서 등록, In-App Purchase 기능 켬)
 ☐ 수익화 → **구독**: 구독 그룹 "Airport Diaries 멤버십" 하나에 두 상품
   - `ad_adv_monthly` 상급 구독 (1개월, ₩13,900) – 그룹 안 순위 **1위**(높은 등급)
   - `ad_basic_monthly` 기본 구독 (1개월, ₩9,900) – 순위 2위
