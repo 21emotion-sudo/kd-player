@@ -239,6 +239,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sheet .hd b{flex:1;font-size:17px}
 .sheet .bd{overflow:auto;padding:6px 16px calc(20px + var(--safe-b))}
 .set{padding:12px 0;border-bottom:1px solid #f0f2f4}
+#guideLink{display:block;text-align:center;text-decoration:none;margin:10px 0 4px;background:#fff8e6;color:#7a5200;border:1px solid #f3dca2;font-weight:700}
 .set .lb{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:8px}
 .set .lb span{color:var(--mute);font-weight:400}
 .set input[type=range]{width:100%;accent-color:var(--accent)}
@@ -438,6 +439,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div class="sheet" id="sheetSet">
   <div class="hd"><b>설정</b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
+    <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
     <div class="set"><div class="lb">영어 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
     <div class="set">
@@ -499,7 +501,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.15.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.16.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -2210,7 +2212,8 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.15.0';
+const VER = '1.16.0';
+if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
