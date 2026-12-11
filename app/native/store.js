@@ -73,7 +73,7 @@ async function buySub(s) {
     const r = await Purchases.purchaseStoreProduct(opt);
     cust = r.customerInfo;
     toast(s.name + '을(를) 시작했습니다. 감사합니다!', 3500);
-    await refresh(me => s.plan === 'adv' ? me.adv : me.paid);
+    await refresh(me => subOf(me) === s.id || (s.plan === 'paid' && subOf(me) === 'ad_adv_monthly'));
   } catch (e) { if (!(e && e.userCancelled)) toast(msg(e), 4000); }
   finally { busy = false; render(); }
 }
@@ -127,14 +127,22 @@ function planLine(me) {
   if (!me) return '';
   if (me.plan === 'owner') return '관리자 · 모든 기능';
   if (me.plan === 'comp') return '영구 회원 · 모든 기능 (구독 필요 없음)';
-  if (me.paid) return (me.adv ? '상급 구독' : '기본 구독') + ' 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : '');
-  return (me.lapsed ? '구독이 끝나 무료로 이용 중' : '무료 이용 중') + ' · 다이어리 Day 1–30';
+  if (subOf(me)) return (subOf(me) === 'ad_adv_monthly' ? '상급 구독' : '기본 구독') + ' 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : '');
+  const md = d => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
+  if (me.trial && me.trial.on) return `무료 체험 중 · ${md(me.trial.end)}까지 (${me.trial.left}일 남음) · 모든 기능을 써 볼 수 있습니다`;
+  if (me.ended) return (me.lapsed ? '구독 기간이 끝났습니다' : '무료 체험이 끝났습니다') + ' · 구독하면 바로 이어서 들을 수 있습니다';
+  return (me.lapsed ? '구독이 끝나 무료로 이용 중' : '무료 이용 중');
+}
+/** 스토어(또는 관리자)가 준 유료 등급: 'ad_basic_monthly' | 'ad_adv_monthly' | '' (v5.1 무료 체험 중에는 paid 가 참이라 plan 으로 봄) */
+function subOf(me) {
+  if (!me || me.lapsed || me.ended) return '';
+  return me.plan === 'adv' ? 'ad_adv_monthly' : me.plan === 'paid' ? 'ad_basic_monthly' : '';
 }
 function render() {
   const box = document.getElementById('memSet'); if (!box) return;
   const me = LIB && LIB.me, n = cups();
   const comp = me && (me.plan === 'comp' || me.plan === 'owner');
-  const curId = me && me.paid && !comp ? (me.adv ? 'ad_adv_monthly' : 'ad_basic_monthly') : '';
+  const curId = comp ? '' : subOf(me);
   box.innerHTML = `<div class="lb">멤버십 · 후원</div>
     <div class="mplan">${esc(planLine(me))}</div>
     ${n ? `<div class="mcup">☕ 커피 ${n}잔 응원 <span>· 고맙습니다!</span></div>` : ''}
@@ -205,6 +213,23 @@ if (NATIVE && typeof openAsk0 === 'function') window.openAsk = function (...a) {
     localStorage.setItem(AI_OK, new Date().toISOString()); return openAsk0.apply(this, a);
   }
 };
+
+/* ------------------------------------------------------------ 체험·구독이 끝난 사람: 아래쪽에 구독 안내 줄 */
+function endBar() {
+  const me = LIB && LIB.me, on = !!(AUTH.t && me && me.ended);
+  let bar = document.getElementById('memEnd');
+  if (!on) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'memEnd';
+    bar.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff7e0;border:1px solid #f0dc9c;color:#6b5200;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.15)';
+    bar.innerHTML = '<span style="flex:1"></span><button class="btn">구독하기</button>';
+    bar.querySelector('button').onclick = () => { openSet(); setTimeout(() => { const m = document.getElementById('memSet'); if (m) m.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 300); };
+    document.body.appendChild(bar);
+  }
+  bar.querySelector('span').textContent = me.lapsed ? '구독 기간이 끝났습니다' : '무료 체험이 끝났습니다';
+  bar.style.display = document.getElementById('sheetSet').classList.contains('open') ? 'none' : 'flex';
+}
+setInterval(endBar, 1500);
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 if (NATIVE) init().catch(() => { });     // 가격을 미리 받아 둠

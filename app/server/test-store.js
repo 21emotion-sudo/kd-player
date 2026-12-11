@@ -56,3 +56,11 @@ RC['comp@x.com'] = { subscriptions: {}, non_subscriptions: { ad_tip_coffee: [{}]
 console.log('sync comp tips (has 4, rc says 4):', api_({ fn: 'storeSync', t: sign_('comp@x.com') }).tips);
 console.log('transfer:', hook({ id: 't1', type: 'TRANSFER', transferred_from: ['comp@x.com'], transferred_to: ['sync@x.com'] }).r);
 storeAppMode_(); console.log('app lock text:', PAY_HOW, '/', EXTRA_DISC_PRICE);
+// v5.1+: trial over → store calls still work, notice uses the app wording
+if (typeof TRIAL_DAYS !== 'undefined') {
+  rows.push(['old@x.com', '', '활성', '', '앱', '2026-11-01', '', '', '', '', '무료', '', '', '2026-11-01']); CacheService.getScriptCache().remove('roster');
+  const to = sign_('old@x.com');
+  const r = api_({ fn: 'store', t: to, app: 1 });
+  console.log('trial ended:', r.me.ended, '| store ok:', r.tips === 0, '| endText:', r.me.endText);
+  try { api_({ fn: 'chunk', t: to, id: 'x', app: 1 }); } catch (e) { console.log('chunk refused:', e.message.slice(0, 60)); }
+}

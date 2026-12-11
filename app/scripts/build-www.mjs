@@ -29,8 +29,16 @@ const PATCHES = [
   // 모든 서버 요청에 app=1 → 서버가 승인 없이 가입시키고, 잠금 안내를 앱용 문구로
   ['index.html', 'const q = new URLSearchParams(API_FN[fn](args));', "const q = new URLSearchParams(API_FN[fn](args)); if (window.KDP_NATIVE) q.set('app', '1');", 1],
   ['index.html', 'body: JSON.stringify(Object.assign({ fn, t: AUTH.t || \'\' }, body))', "body: JSON.stringify(Object.assign({ fn, t: AUTH.t || '', app: window.KDP_NATIVE ? 1 : 0 }, body))", 1],
-  // 앱 안에서 다른 결제 방법 안내 금지 (애플 3.1.1)
-  ['index.html', ' · 추가 분야 월 3,000원 · 관리자에게 문의', '', 2],
+  // 앱 안에서 다른 결제 방법 안내 금지 (애플 3.1.1). 횟수 -1 = 1번 이상. 마지막에 '관리자에게' 가 하나라도 남으면 멈춤
+  ['index.html', ' · 추가 분야 월 3,000원 · 관리자에게 문의', '', -1],
+  ['index.html', ' · 계속 들으려면 관리자에게 문의', ' · 계속 들으려면 설정 › 멤버십에서 구독', -1],
+  ['index.html', '구독은 관리자에게 문의', '구독은 설정 › 멤버십에서', -1],
+  ['index.html', ' (관리자에게 문의)', '', -1],
+  // 앱 가입은 승인 없이 바로 시작 (서버 Store.gs appEnter_)
+  ['index.html', '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.',
+    '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 바로 <b>무료 체험</b>이 시작됩니다.', -1],
+  ['index.html', '처음 오셨네요. 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.', '처음 오셨네요. 코드를 넣고 "시작"을 누르면 바로 무료 체험이 시작됩니다.', -1],
+  ["index.html", "$('#gOk').textContent = isNew ? '신청' : '확인';", "$('#gOk').textContent = isNew ? '시작' : '확인';", -1],
   // 서비스 워커는 앱에서 쓰지 않음 (파일이 앱 안에 있음)
   ['index.html', "if ('serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {", "if (!window.KDP_NATIVE && 'serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {", 1],
 ];
@@ -44,9 +52,12 @@ for (const [file, from, to, n] of PATCHES) {
   const p = join(OUT, file);
   const s = readFileSync(p, 'utf8');
   const got = s.split(from).length - 1;
-  if (got !== n) { console.error(`✗ ${file}: "${from.slice(0, 60)}" ${got}번 (기대 ${n}번)`); process.exit(1); }
+  if (n === -1 ? got < 1 : got !== n) { console.error(`✗ ${file}: "${from.slice(0, 60)}" ${got}번 (기대 ${n === -1 ? '1번 이상' : n + '번'})`); process.exit(1); }
   writeFileSync(p, s.split(from).join(to));
 }
+
+const left = readFileSync(join(OUT, 'index.html'), 'utf8').match(/.{0,50}관리자에게 문의.{0,30}/g);
+if (left) { console.error('✗ 앱 화면에 "관리자에게 문의" 안내가 남음 → PATCHES 에 추가:\n  ' + left.join('\n  ')); process.exit(1); }
 
 // 3. 스토어 결제 코드 묶기
 await build({ entryPoints: [join(APP, 'native', 'store.js')], bundle: true, format: 'iife', target: ['es2019', 'safari14'], minify: true, outfile: join(OUT, 'native', 'store.js'), logLevel: 'warning' });
