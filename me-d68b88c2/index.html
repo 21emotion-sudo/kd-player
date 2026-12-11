@@ -427,13 +427,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어장"><svg class="i"><use href="#i-voc"/></svg><span>단어장</span></button>
-      <button class="ic" id="bAsk" title="AI에게 질문"><svg class="i"><use href="#i-ai"/></svg><span>AI 질문</span></button>
+      <button class="ic" id="bAsk" title="AI 강사에게 질문"><svg class="i"><use href="#i-ai"/></svg><span>AI 강사</span></button>
       <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg><span>출력</span></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
     </header>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
     <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 [목록]에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
-    <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn" id="bSelAsk"><svg class="i"><use href="#i-ai"/></svg>AI 질문</button><button class="btn g" id="bSelClr">해제</button></div>
+    <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn" id="bSelAsk"><svg class="i"><use href="#i-ai"/></svg>AI 강사</button><button class="btn g" id="bSelClr">해제</button></div>
     <footer id="ctl">
       <div class="prog"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
       <div class="crow">
@@ -473,7 +473,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   </div>
 </div>
 <div class="sheet" id="sheetAsk">
-  <div class="hd"><b class="aihd"><svg class="i"><use href="#i-ai"/></svg> AI에게 질문</b><button class="btn g" data-close>닫기</button></div>
+  <div class="hd"><b class="aihd"><svg class="i"><use href="#i-ai"/></svg> AI 강사에게 질문</b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
     <div class="akctx">
       <div class="nav"><button id="akPrev" title="앞 문장">◀</button><span id="akWho"></span><button id="akNext" title="뒤 문장">▶</button></div>
@@ -481,7 +481,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     </div>
     <textarea id="akQ" rows="3" placeholder="예) 이 문장을 ○○○ 이렇게 말하면 안 돼?"></textarea>
     <button class="btn" id="akMic"><span id="akMicT">🎤 누르고 있는 동안 말하기 · 떼면 바로 질문</span></button>
-    <div class="akbtn"><button class="btn" id="akGo">AI에게 묻기</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
+    <div class="akbtn"><button class="btn" id="akGo">AI 강사에게 묻기</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
     <div id="akNoKey">앱 안에서 바로 답을 받으려면 Gemini 키가 필요해요. <button class="btn g" id="akToSet">설정에서 키 넣기</button></div>
     <div id="akLeft"></div><div id="akWait"></div><div id="akAns"></div>
   </div>
@@ -515,7 +515,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div style="font-size:12px;color:var(--mute)">끈 폴더도 목록에는 보이고, 누르면 그때 내려받습니다. 드라이브에서 지운 파일은 기기에서도 지워집니다.</div>
     </div>
     <div class="set" id="akKeyBox">
-      <div class="lb">AI 질문 · Gemini API 키 <span id="akKeySt"></span></div>
+      <div class="lb">AI 강사 · Gemini API 키 <span id="akKeySt"></span></div>
       <div class="akkey"><input type="password" id="akKey" placeholder="AIza… 로 시작하는 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn g" id="akKeySave">저장</button></div>
       <div class="aknote">키는 이 휴대폰 안에만 저장되고, 질문할 때 Google Gemini로만 보냅니다. 키 만들기: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> → Create API key → 복사</div>
     </div>
@@ -551,7 +551,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.16.1 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.16.2 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -1810,7 +1810,7 @@ function akKeyUI() {
   $('#akClaude').classList.toggle('g', on);
   $('#akNoKey').style.display = on ? 'none' : '';
   $('#akLeft').textContent = k ? '' : aiLeftText();
-  $('#akKeySt').textContent = k ? '· 저장됨 (…' + k.slice(-4) + ')' : srvAI() ? '· 없어도 됩니다 (' + aiLeftText().replace(/^오늘 남은 AI 질문 /, '오늘 남은 질문 ') + ')' : '· 넣으면 AI 질문 창에서 바로 답을 받아요';
+  $('#akKeySt').textContent = k ? '· 저장됨 (…' + k.slice(-4) + ')' : srvAI() ? '· 없어도 됩니다 (' + aiLeftText().replace(/^오늘 남은 AI 질문 /, '오늘 남은 질문 ') + ')' : '· 넣으면 AI 강사 창에서 바로 답을 받아요';
   $('#akKey').value = ''; $('#akKey').placeholder = k ? '바꿀 때만 새 키 붙여넣기' : 'AIza… 로 시작하는 키 붙여넣기';
   $('#akKeySave').textContent = '저장';
 }
@@ -2262,7 +2262,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.16.1';
+const VER = '1.16.2';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
