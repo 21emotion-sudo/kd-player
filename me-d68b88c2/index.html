@@ -469,7 +469,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set" id="trkSet" style="display:none"><div class="lb"><div>내 구독 트랙<em class="lockb">🔒 유료</em></div></div>
       <div id="trkPlan"></div>
       <div style="font-size:13px;font-weight:600">역할</div><div class="chips" id="trkRole"></div>
-      <div style="font-size:13px;font-weight:600">분야 (여러 개 선택)</div><div class="chips" id="trkDisc"></div>
+      <div style="font-size:13px;font-weight:600">분야 <span id="trkNd" style="font-weight:400;color:var(--mute)"></span></div><div class="chips" id="trkDisc"></div>
       <button class="btn" id="trkSave">트랙 저장</button>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
     </div>
@@ -498,7 +498,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.13.1<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.14.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -1981,17 +1981,17 @@ $('#bFocusOut').onclick = () => setFocus(false);
 
 /* ---------- 내 구독 트랙: paid subscribers choose their side of the project and their fields ---------- */
 const TRK_ROLES = [['design', '설계자'], ['contractor', '시공자'], ['supervision', '감리자'], ['pmc', '발주자대리인(PMC)'], ['operator', '운영자']];
-const TRK_DISCS = [['arch', '건축'], ['civil', '토목'], ['mep', 'MEP(기계·전기·소방)']];
+const TRK_DISCS = [['arch', '건축'], ['civil', '토목'], ['airfield', '비행장'], ['mep', 'MEP(기계·전기·소방)'], ['plant', '유틸리티 플랜트'], ['systems', '공항 시스템']];
 let trk = { role: 'pmc', disc: ['arch'] };
 function trkUI() {
   const me = LIB && LIB.me;
   $('#trkSet').style.display = me && AUTH.t ? '' : 'none';
   if (!me) return;
-  const paid = !!me.paid;
+  const paid = !!me.paid, nd = me.ndisc || (paid ? 1 : 0);
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
   $('#trkSet').classList.toggle('free', !paid);
   $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + ' · 다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : ' · 상급판 Day 1–30')
-    : (me.lapsed ? '유료 기간이 끝나 무료로 이용 중 · ' : '무료 구독 · ') + '다이어리 Day 1–30 (기본·상급) · 단어장: 다이어리 단어 Day 1–30' + (me.price ? ' · 요금: ' + me.price : '') + ' · 기본 트랙: 발주자대리인(PMC) · 건축';
+    : (me.lapsed ? '유료 기간이 끝나 무료로 이용 중 · ' : '무료 구독 · ') + '다이어리 Day 1–30 (기본·상급) · 단어장: 다이어리 단어 Day 1–30' + (me.price ? ' · 요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + ' · 기본 트랙: 발주자대리인(PMC) · 건축';
   const chips = () => {
     $('#trkRole').innerHTML = TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('');
     $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
@@ -1999,10 +1999,15 @@ function trkUI() {
   chips();
   $('#trkRole').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; trk.role = b.dataset.r; chips(); };
   $('#trkDisc').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const k = b.dataset.d;
-    trk.disc = trk.disc.includes(k) ? trk.disc.filter(x => x !== k) : trk.disc.concat(k); if (!trk.disc.length) trk.disc = [k]; chips(); };
+    if (trk.disc.includes(k)) trk.disc = trk.disc.filter(x => x !== k);
+    else if (nd <= 1) trk.disc = [k];                       // one field: tapping another one switches
+    else if (trk.disc.length >= nd) { toast(`분야는 ${nd}개까지 고를 수 있습니다 · 추가 분야 월 3,000원 · 관리자에게 문의`); return; }
+    else trk.disc = trk.disc.concat(k);
+    if (!trk.disc.length) trk.disc = [k]; chips(); };
+  $('#trkNd').textContent = !paid ? '' : nd >= 6 ? '(여러 개 선택)' : `(${nd}개까지 · 추가 분야 월 3,000원 · 관리자에게 문의)`;
   $('#trkSave').style.display = paid ? '' : 'none';
   $('#trkSet').querySelectorAll('.chips button').forEach(b => b.tabIndex = paid ? 0 : -1);
-  $('#trkNote').textContent = paid ? '고른 역할의 입장에서, 고른 분야의 현장 이야기가 준비되는 대로 목록에 추가됩니다.'
+  $('#trkNote').textContent = paid ? '고른 역할의 입장에서, 고른 분야의 현장 이야기가 Day 31(2027-01-25)부터 준비되는 대로 목록에 추가됩니다.'
     : '역할·분야 선택은 유료 구독자 전용입니다 (준비 중).';
 }
 $('#trkSave').onclick = async () => {
@@ -2071,11 +2076,12 @@ function admRender() {
   const opt = (list, v) => list.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
   $('#admList').innerHTML = show.map(r => `<div class="adm" data-e="${esc(r.email)}">
     <div class="adm1"><b>${esc(r.name || r.email.split('@')[0])}</b><span>${esc(r.email)}</span>${r.kind === 'comp' ? '<em class="admc">영구</em>' : ''}${admWait(r) ? '<em class="admw">승인 대기</em>' : ''}</div>
-    <div class="adm2">${esc([r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · '))}</div>
+    <div class="adm2">${esc([r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.disc ? '분야 ' + r.disc + (r.nd ? ' (' + r.nd + '개까지)' : '') : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · '))}</div>
     <div class="adm3"><select data-k="plan" aria-label="등급">${opt(ADM.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(ADM.states, r.st)}</select><button class="btn" data-save>저장</button></div>
-    <details><summary>만료일 · 시작일 · 메모</summary>
+    <details><summary>만료일 · 시작일 · 분야 수 · 메모</summary>
       <label>만료일 <input data-k="exp" type="date" value="${esc(r.exp)}"></label>
       <label>시작일 <input data-k="start" value="${esc(r.start)}" placeholder="2026-12-14 또는 전체"></label>
+      <label>분야 수 <input data-k="nd" type="number" min="1" max="6" inputmode="numeric" value="${esc(r.nd || '')}" placeholder="1 (추가 분야마다 +1)"></label>
       <label>메모 <input data-k="memo" value="${esc(r.memo)}"></label>
     </details></div>`).join('') || '<div class="adm2">해당하는 사람이 없습니다</div>';
 }
@@ -2177,7 +2183,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.13.1';
+const VER = '1.14.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
