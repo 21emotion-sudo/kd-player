@@ -86,7 +86,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #top #bList .i,#top #bAsk .i,#top #bVoc .i{width:22px;height:22px}
 #top #bAsk{padding:0 10px 0 8px;margin-right:2px}
 #top #bVoc{padding:0 10px 0 8px}
-@media (max-width:420px){#top #bVoc span,#top #bAsk span{display:none}#top #bVoc,#top #bAsk{padding:0 7px}}
+@media (max-width:420px){#top #bAsk span{display:none}#top #bAsk{padding:0 7px}#top #bVoc{padding:0 9px 0 6px;font-size:13px}}
 #vocWrap{position:fixed;inset:0;z-index:80;background:#F3F4F7;display:none}
 #vocWrap.show{display:block}
 #vocFrame{width:100%;height:100%;border:0;display:block}
@@ -264,29 +264,32 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #gate.busy .gbox{opacity:.6;pointer-events:none}
 /* print (출력): only #printArea goes to paper / PDF */
 #printArea{display:none}
+#pdfArea{width:182mm;background:#fff;padding:0}
+#prtMsg{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.5}
+#sheetPrt .bd .btn{display:block;width:100%;margin:8px 0;padding:12px}
 @media print{
   @page{margin:16mm 14mm}
   body>*:not(#printArea){display:none!important}
   html,body{background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important;position:static!important}
   #printArea{display:block!important}
 }
-#printArea{font:11.5pt/1.55 -apple-system,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#printArea .pday{break-after:page;page-break-after:always}
-#printArea .pday:last-child{break-after:auto;page-break-after:auto}
-#printArea h1{font-size:16pt;margin:0 0 2pt}
-#printArea .psub{color:#555;font-size:10pt;margin:0 0 10pt;padding-bottom:6pt;border-bottom:1px solid #999}
-#printArea .pl{margin:0 0 7pt;break-inside:avoid;page-break-inside:avoid}
-#printArea .ps{font-weight:700;margin-right:3pt}
-#printArea .pko{color:#555;font-size:10pt;margin-top:1pt}
-#printArea .pn{font-style:italic;color:#333}
-#printArea h3{font-size:12pt;margin:12pt 0 5pt}
-#printArea table{border-collapse:collapse;width:100%;font-size:10pt}
-#printArea td{border-bottom:1px solid #ddd;padding:3pt 4pt;vertical-align:top}
-#printArea td:first-child{font-weight:600;width:45%}
-#printArea .sS{color:#c0391b}
-#printArea .sV{color:#1b5fd1}
-#printArea .gl{color:#777;font-size:.9em}
-#printArea .pfoot{color:#999;font-size:8.5pt;margin-top:12pt;background:none;border:0;padding:0;box-shadow:none}
+#printArea,#pdfArea{font:11.5pt/1.55 -apple-system,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea .pday,#pdfArea .pday{break-after:page;page-break-after:always}
+#printArea .pday:last-child,#pdfArea .pday:last-child{break-after:auto;page-break-after:auto}
+#printArea h1,#pdfArea h1{font-size:16pt;margin:0 0 2pt}
+#printArea .psub,#pdfArea .psub{color:#555;font-size:10pt;margin:0 0 10pt;padding-bottom:6pt;border-bottom:1px solid #999}
+#printArea .pl,#pdfArea .pl{margin:0 0 7pt;break-inside:avoid;page-break-inside:avoid}
+#printArea .ps,#pdfArea .ps{font-weight:700;margin-right:3pt}
+#printArea .pko,#pdfArea .pko{color:#555;font-size:10pt;margin-top:1pt}
+#printArea .pn,#pdfArea .pn{font-style:italic;color:#333}
+#printArea h3,#pdfArea h3{font-size:12pt;margin:12pt 0 5pt}
+#printArea table,#pdfArea table{border-collapse:collapse;width:100%;font-size:10pt}
+#printArea td,#pdfArea td{border-bottom:1px solid #ddd;padding:3pt 4pt;vertical-align:top}
+#printArea td:first-child,#pdfArea td:first-child{font-weight:600;width:45%}
+#printArea .sS,#pdfArea .sS{color:#c0391b}
+#printArea .sV,#pdfArea .sV{color:#1b5fd1}
+#printArea .gl,#pdfArea .gl{color:#777;font-size:.9em}
+#printArea .pfoot,#pdfArea .pfoot{color:#999;font-size:8.5pt;margin-top:12pt;background:none;border:0;padding:0;box-shadow:none}
 /* admin:start */
 #admTabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 #admTabs button{padding:6px 11px;border-radius:16px;border:1.5px solid #c5cdd4;font-size:13px;background:#fff;color:#334}
@@ -375,7 +378,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       
       <button class="ic" id="bVoc" title="단어장"><svg class="i"><use href="#i-voc"/></svg><span>단어장</span></button>
       <button class="ic" id="bAsk" title="AI에게 질문"><svg class="i"><use href="#i-ask"/></svg><span>AI 질문</span></button>
-      <button class="ic" id="bPrint" title="출력 · 인쇄 / PDF 저장 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg></button>
+      <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg></button>
     </header>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
@@ -405,6 +408,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </div>
 
 <div id="veil"></div>
+<div class="sheet" id="sheetPrt">
+  <div class="hd"><b>출력</b><button class="btn g" data-close>닫기</button></div>
+  <div class="bd">
+    <div class="set">
+      <div id="prtWhat" style="font-size:14px"></div>
+      <button class="btn" id="prtPdf">📄 PDF 파일로 저장</button>
+      <button class="btn g" id="prtPrint">🖨 인쇄하기</button>
+      <button class="btn" id="prtSave" style="display:none;background:#2e8b57">📄 PDF 열기 · 저장 · 보내기</button>
+      <div id="prtMsg">PDF 파일은 휴대폰에 저장하거나 카카오톡·메일로 보낼 수 있습니다.</div>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="sheetAsk">
   <div class="hd"><b>AI에게 질문</b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
@@ -483,7 +498,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.12.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.13.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -1700,7 +1715,7 @@ $('#bSyncNow').onclick = () => sync(true);
 /* ---------- sheets ---------- */
 function openList() { if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('.row.cur'); if (r) r.scrollIntoView({ block: 'center' }); }
 function openSet() { fillSpeakers(); loadSetUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
-function closeAll() { micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#veil').classList.remove('show'); }
+function closeAll() { micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#veil').classList.remove('show'); }
 $('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').onclick = closeAll;
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
@@ -1858,7 +1873,7 @@ $('#akClaude').onclick = () => {
   window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
 };
 /* ---------- 출력: the open day (or the days ticked in the list) as a clean page – English, Korean, words.
-   The print dialog also offers "PDF로 저장". Replaces the docx files of the old mails. ---------- */
+   [출력] → PDF 파일로 저장 (v1.13) or 인쇄. Replaces the docx files of the old mails. ---------- */
 function printDay(f, bs) {
   if (!f || !bs || !bs.length) return '';
   let out = '', tbl = false, head = false;
@@ -1884,18 +1899,69 @@ function printDay(f, bs) {
   if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — The Airport Diaries</div>` + out; }
   return `<section class="pday">${out}<div class="pfoot">The Airport Diaries · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다.</div></section>`;
 }
-async function printDays(ids) {
-  ids = (ids && ids.length ? ids : multi && multi.ids && multi.ids.length ? multi.ids : cur ? [cur.f.id] : []).slice();
-  if (!ids.length) { toast('출력할 날짜를 여세요 (여러 날은 목록에서 체크)'); openList(); return; }
-  toast('출력 준비 중…', 6000);
-  let m;
-  try { m = await buildMulti(ids); } catch (e) { toast('출력 준비 실패: ' + (e.message || e)); return; }
+/* 출력 (v1.13): choose PDF file or print. PDF = the same page, made on the phone (html2pdf, lib/ in this site, loaded on first use) */
+let PRT = null;   // { ids, html, name, blob }
+function prtIds(ids) { return (ids && ids.length ? ids : multi && multi.ids && multi.ids.length ? multi.ids : cur ? [cur.f.id] : []).slice(); }
+async function prtBuild(ids) {
+  const m = await buildMulti(ids);
   const html = m.ids.map(id => printDay(fileById(id), m.sec[id])).join('');
-  if (!html) { toast('출력할 내용이 없습니다'); return; }
-  $('#printArea').innerHTML = html;
-  closeAll();
-  setTimeout(() => { try { window.print(); } catch (e) { toast('이 화면에서는 인쇄를 열 수 없어요. 브라우저(Safari/Chrome)에서 열어 주세요'); } }, 120);
+  const ds = m.ids.map(id => { const f = fileById(id), r = f && dayRange(f.name); return r ? r[0] : 0; }).filter(Boolean);
+  const adv = m.ids.some(id => { const f = fileById(id); return f && isAdv(f.name); });
+  const p3 = n => String(n).padStart(3, '0');
+  const name = 'Airport_Diaries' + (adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
+  return { ids, html, name, blob: null };
 }
+function printDays(ids) {
+  ids = prtIds(ids);
+  if (!ids.length) { toast('출력할 날짜를 여세요 (여러 날은 목록에서 체크)'); openList(); return; }
+  closeAll(); PRT = { ids, html: '', name: '', blob: null };
+  const L = ids.length === 1 && fileById(ids[0]) ? label(fileById(ids[0])).t1 : ids.length + '일';
+  $('#prtWhat').textContent = '출력할 것: ' + L;
+  $('#prtSave').style.display = 'none'; $('#prtPdf').disabled = false; $('#prtPrint').disabled = false;
+  $('#prtMsg').textContent = 'PDF 파일은 휴대폰에 저장하거나 카카오톡·메일로 보낼 수 있습니다.';
+  $('#sheetPrt').classList.add('open'); $('#veil').classList.add('show');
+}
+async function prtReady() {
+  if (PRT && PRT.html) return PRT;
+  const p = await prtBuild(PRT.ids);
+  if (!p.html) throw new Error('출력할 내용이 없습니다');
+  return (PRT = p);
+}
+function loadPdfLib() {
+  if (window.html2pdf) return Promise.resolve();
+  return new Promise((ok, no) => { const s = document.createElement('script');
+    s.src = (location.pathname.includes('/me-') ? '../' : '') + 'lib/html2pdf.bundle.min.js';
+    s.onload = () => ok(); s.onerror = () => no(new Error('PDF 도구를 불러오지 못했습니다 (인터넷 연결 확인)')); document.head.appendChild(s); });
+}
+$('#prtPrint').onclick = async () => {
+  try { toast('출력 준비 중…', 6000); const p = await prtReady(); $('#printArea').innerHTML = p.html; closeAll();
+    setTimeout(() => { try { window.print(); } catch (e) { toast('이 화면에서는 인쇄를 열 수 없어요. 브라우저(Safari/Chrome)에서 열어 주세요'); } }, 120); }
+  catch (e) { toast('출력 준비 실패: ' + (e.message || e)); }
+};
+$('#prtPdf').onclick = async () => {
+  const b = $('#prtPdf'); b.disabled = true; $('#prtMsg').textContent = 'PDF 만드는 중… (여러 날이면 시간이 좀 걸립니다)';
+  try {
+    const p = await prtReady(); await loadPdfLib();
+    const el = document.createElement('div'); el.id = 'pdfArea'; el.innerHTML = p.html;
+    p.blob = await html2pdf().set({ margin: [14, 14, 14, 14], filename: p.name, image: { type: 'jpeg', quality: 0.9 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: false, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css'], avoid: ['.pl', 'tr', 'h1', 'h3', '.psub'] } }).from(el).outputPdf('blob');
+    $('#prtMsg').textContent = '준비됐습니다: ' + p.name + ' (' + Math.max(1, Math.round(p.blob.size / 1024)) + ' KB). 아래 초록 단추를 누르세요.';
+    $('#prtSave').style.display = '';
+  } catch (e) { $('#prtMsg').textContent = 'PDF를 만들지 못했습니다: ' + (e.message || e) + ' · [인쇄하기]의 "PDF로 저장"을 써 주세요.'; }
+  finally { b.disabled = false; }
+};
+/* a fresh tap: share sheet on phones (저장·카카오톡·메일), otherwise a normal download */
+$('#prtSave').onclick = async () => {
+  if (!PRT || !PRT.blob) return;
+  const file = new File([PRT.blob], PRT.name, { type: 'application/pdf' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: PRT.name }); return; } }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = PRT.name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  toast('PDF를 내려받았습니다: ' + PRT.name);
+};
 $('#bPrint').onclick = () => printDays(pick.length ? pick : null);
 $('#bPickPrint').onclick = () => printDays(pick);
 $('#bAsk').onclick = () => openAsk();
@@ -2110,7 +2176,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.12.0';
+const VER = '1.13.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
