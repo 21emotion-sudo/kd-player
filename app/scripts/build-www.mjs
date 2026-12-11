@@ -1,0 +1,55 @@
+// 웹 플레이어(저장소 루트)를 앱용 www/ 로 복사하고, 앱에서만 필요한 몇 군데를 고칩니다.
+//   node scripts/build-www.mjs        (app/ 폴더에서)
+// 웹판 파일은 건드리지 않습니다. 기준 문장을 못 찾으면 멈춥니다 (웹판이 바뀐 경우 → 아래 PATCHES 를 맞춤).
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+
+const APP = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = join(APP, '..');
+const OUT = join(APP, 'www');
+const WEB = 'https://21emotion-sudo.github.io/kd-player/';
+
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+
+// 1. 파일 복사 (단어장 소리는 넣지 않고 웹에서 받음: 매일 새 소리가 늘기 때문)
+for (const f of ['index.html', 'manifest.webmanifest', 'version.json', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) cpSync(join(ROOT, f), join(OUT, f));
+cpSync(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
+cpSync(join(ROOT, 'vocab'), join(OUT, 'vocab'), { recursive: true, filter: s => !s.includes(join('vocab', 'audio')) });
+
+// 2. 고칠 곳: [파일, 기준 문장, 바꿀 문장, 나와야 하는 횟수]
+const PATCHES = [
+  ['index.html', '<head>', '<head>\n<script>window.KDP_NATIVE = 1;</script>', 1],
+  ['index.html', '</body>', '<script src="native/store.js"></script>\n</body>', 1],
+  // 앱 안에서는 Google 로그인 버튼을 쓰지 않음 (앱 내장 화면에서 Google 이 막고, 애플은 Google 로그인이 있으면 Apple 로그인도 요구)
+  ['index.html', "if (!AUTH.gid) { box.style.display = 'none'; return; }", "if (!AUTH.gid || window.KDP_NATIVE) { box.style.display = 'none'; return; }", 1],
+  // 모든 서버 요청에 app=1 → 서버가 승인 없이 가입시키고, 잠금 안내를 앱용 문구로
+  ['index.html', 'const q = new URLSearchParams(API_FN[fn](args));', "const q = new URLSearchParams(API_FN[fn](args)); if (window.KDP_NATIVE) q.set('app', '1');", 1],
+  ['index.html', 'body: JSON.stringify(Object.assign({ fn, t: AUTH.t || \'\' }, body))', "body: JSON.stringify(Object.assign({ fn, t: AUTH.t || '', app: window.KDP_NATIVE ? 1 : 0 }, body))", 1],
+  // 앱 안에서 다른 결제 방법 안내 금지 (애플 3.1.1)
+  ['index.html', ' · 추가 분야 월 3,000원 · 관리자에게 문의', '', 2],
+  // 서비스 워커는 앱에서 쓰지 않음 (파일이 앱 안에 있음)
+  ['index.html', "if ('serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {", "if (!window.KDP_NATIVE && 'serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {", 1],
+];
+const vocabJs = readdirSync(join(OUT, 'vocab', 'assets')).filter(f => f.endsWith('.js')).map(f => join('vocab', 'assets', f));
+for (const f of vocabJs) {
+  PATCHES.push([f, '`./audio/${', '`' + WEB + 'vocab/audio/${', 1]);
+  PATCHES.push([f, '"serviceWorker"in navigator', 'false', 1]);
+}
+
+for (const [file, from, to, n] of PATCHES) {
+  const p = join(OUT, file);
+  const s = readFileSync(p, 'utf8');
+  const got = s.split(from).length - 1;
+  if (got !== n) { console.error(`✗ ${file}: "${from.slice(0, 60)}" ${got}번 (기대 ${n}번)`); process.exit(1); }
+  writeFileSync(p, s.split(from).join(to));
+}
+
+// 3. 스토어 결제 코드 묶기
+await build({ entryPoints: [join(APP, 'native', 'store.js')], bundle: true, format: 'iife', target: ['es2019', 'safari14'], minify: true, outfile: join(OUT, 'native', 'store.js'), logLevel: 'warning' });
+
+const v = JSON.parse(readFileSync(join(ROOT, 'version.json'), 'utf8')).v;
+console.log(`www/ 준비 완료 (웹판 v${v} + 스토어 결제)`);
+if (!existsSync(join(OUT, 'native', 'store.js'))) process.exit(1);

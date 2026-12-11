@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Code.gs (v5.0 이후)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
+
+  python3 apply-store-hooks.py Code.gs > Code_store.gs
+
+이미 들어가 있으면 그대로 두고, 기준 문장을 못 찾으면 멈춥니다 (서버가 크게 바뀐 경우 → 손으로 넣기).
+"""
+import sys
+
+src = open(sys.argv[1], encoding='utf-8').read()
+if '// [store]' in src:
+    sys.stdout.write(src)
+    sys.exit(0)
+
+HOOKS = [
+    # 1. RevenueCat 웹훅은 POST ?fn=rc
+    ("function doPost(e) {\n",
+     "function doPost(e) {\n  if (e && e.parameter && e.parameter.fn === 'rc') return rcHook_(e);   // [store]\n"),
+    # 1b. 앱에서 온 요청은 잠금 안내 문구를 앱용으로
+    ("function api_(p) {\n",
+     "function api_(p) {\n  if (+p.app) storeAppMode_();   // [store]\n"),
+    # 2. 서버가 스토어 기능을 안다는 표시
+    ("if (p.fn === 'cfg') return { auth: true, gid: prop_('GOOGLE_CLIENT_ID') || '', v: 5.0 };",
+     "if (p.fn === 'cfg') return { auth: true, gid: prop_('GOOGLE_CLIENT_ID') || '', v: 5.0, store: 1 };   // [store] store: 1"),
+    # 3. 앱 표시(app=1) + 심사용 계정
+    ("    if (p.type === 'google') return loginGoogle_(String(p.cred || ''), extra);\n",
+     "    if (+p.app) extra.app = 1;   // [store]\n"
+     "    if (p.type === 'code') { var rv = reviewLogin_(p); if (rv) return rv; }   // [store]\n"
+     "    if (p.type === 'google') return loginGoogle_(String(p.cred || ''), extra);\n"),
+    # 4. 앱에서 온 사람은 승인 없이
+    ("function enter_(email, extra) {\n",
+     "function enter_(email, extra) {\n  if (extra && extra.app) return appEnter_(email, extra);   // [store]\n"),
+    # 5. 후원 잔 수 · 계정 삭제
+    ("  if (p.fn === 'ai') return aiLeft_(email, me);\n  throw new Error('unknown fn');",
+     "  if (p.fn === 'ai') return aiLeft_(email, me);\n"
+     "  if (p.fn === 'store') return store_(email);   // [store]\n"
+     "  if (p.fn === 'storeSync') return rcSync_(email);   // [store]\n"
+     "  if (p.fn === 'delAcct') return delAcct_(email);   // [store]\n"
+     "  throw new Error('unknown fn');"),
+    # 6. 명단 Q열(커피 응원)을 읽음
+    ("hero: String(v[i][14] || '').trim(), nd: parseInt(v[i][15], 10) || 0 };",
+     "hero: String(v[i][14] || '').trim(), nd: parseInt(v[i][15], 10) || 0, tips: parseInt(v[i][16], 10) || 0 };   // [store] tips"),
+    # 7. 앱에 잔 수를 알려 줌
+    ("free: { days: FREE_MAX_DAY, words: FREE_WORDS, kd: FREE_KD_DAYS } };",
+     "free: { days: FREE_MAX_DAY, words: FREE_WORDS, kd: FREE_KD_DAYS }, tips: r.tips || 0 };   // [store] tips"),
+]
+
+for old, new in HOOKS:
+    n = src.count(old)
+    if n != 1:
+        sys.exit('기준 문장을 %d번 찾음 (1번이어야 함): %r' % (n, old[:80]))
+    src = src.replace(old, new)
+
+sys.stdout.write(src)

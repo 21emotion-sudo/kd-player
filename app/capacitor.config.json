@@ -1,0 +1,8 @@
+{
+  "appId": "com.airportdiaries.app",
+  "appName": "Airport Diaries",
+  "webDir": "www",
+  "backgroundColor": "#abc1d1",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always", "limitsNavigationsToAppBoundDomains": false }
+}

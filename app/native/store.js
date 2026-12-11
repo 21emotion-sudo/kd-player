@@ -1,0 +1,210 @@
+// Airport Diaries 스토어 앱 전용: 멤버십(월간 구독) · 일시 후원 · ☕ 커피 N잔 응원 · 계정 삭제
+// 웹판(index.html)의 전역 함수·변수(AUTH, LIB, API_FN, gs, toast, sync, purgeAll, showGate, $)를 그대로 씁니다.
+// 이 파일은 스토어 앱 빌드(app/scripts/build-www.mjs)에만 들어가고 GitHub Pages 웹판에는 들어가지 않습니다.
+import { Capacitor } from '@capacitor/core';
+import { Purchases, PRODUCT_CATEGORY } from '@revenuecat/purchases-capacitor';
+import { Browser } from '@capacitor/browser';
+import { STORE } from './config.js';
+
+const NATIVE = Capacitor.isNativePlatform();
+const IOS = Capacitor.getPlatform() === 'ios';
+const P = {};            // 상품 id → 스토어 상품 (가격 문자열 등)
+let ready = null, rcUser = '', busy = false, cust = null;
+
+API_FN.store = () => ({ fn: 'store' });
+API_FN.storeSync = () => ({ fn: 'storeSync' });
+API_FN.delAcct = () => ({ fn: 'delAcct' });
+
+/* ------------------------------------------------------------ RevenueCat */
+function init() {
+  return ready || (ready = (async () => {
+    if (!NATIVE) throw new Error('스토어 결제는 앱에서만 됩니다');
+    const apiKey = IOS ? STORE.rcKeyIOS : STORE.rcKeyAndroid;
+    if (/REPLACE_ME/.test(apiKey)) throw new Error('결제 준비 중입니다 (스토어 키 미설정)');
+    await Purchases.configure({ apiKey });
+    const subIds = STORE.subs.map(s => s.id), tipIds = STORE.tips.map(t => t.id);
+    const a = await Purchases.getProducts({ productIdentifiers: subIds, type: PRODUCT_CATEGORY.SUBSCRIPTION });
+    const b = await Purchases.getProducts({ productIdentifiers: tipIds, type: PRODUCT_CATEGORY.NON_SUBSCRIPTION });
+    for (const p of [...a.products, ...b.products]) P[base(p.identifier)] = p;
+  })().catch(e => { ready = null; throw e; }));
+}
+const base = id => String(id || '').split(':')[0];     // Android 구독은 "상품:기본요금제"
+async function who() {
+  await init();
+  if (!AUTH.t || !AUTH.email) throw new Error('먼저 로그인해 주세요');
+  if (rcUser !== AUTH.email) { const r = await Purchases.logIn({ appUserID: AUTH.email }); rcUser = AUTH.email; cust = r.customerInfo; }
+}
+const price = (id, fb) => (P[id] && P[id].priceString) || fb;
+
+/* ------------------------------------------------------------ 서버와 맞추기 */
+async function refresh(want) {        // want(me, tips) 가 참이 될 때까지 서버를 몇 번 확인 (웹훅·RevenueCat 반영 시간)
+  for (let i = 0; i < 6; i++) {
+    let r = null;
+    try { r = await gs(i === 0 ? 'storeSync' : 'store'); } catch (e) { if (/unknown fn/.test(e.message)) break; }
+    if (r && r.me && LIB) LIB.me = Object.assign(LIB.me || {}, r.me);
+    if (r) tipsSrv = r.tips || 0;
+    render();
+    if (!want || (r && want(r.me || {}, r.tips || 0))) break;
+    await new Promise(res => setTimeout(res, 2500));
+  }
+  try { await sync(true); } catch (e) { }
+  render();
+}
+let tipsSrv = null;
+function cups() {
+  const me = LIB && LIB.me;
+  let n = Math.max(tipsSrv || 0, (me && me.tips) || 0);
+  if (cust && cust.nonSubscriptionTransactions) {        // 서버가 아직 모를 때를 위한 기기 쪽 계산
+    const loc = cust.nonSubscriptionTransactions.reduce((s, t) => s + ((STORE.tips.find(x => x.id === base(t.productIdentifier)) || {}).cups || 0), 0);
+    n = Math.max(n, loc);
+  }
+  return n;
+}
+
+/* ------------------------------------------------------------ 결제 */
+async function buySub(s) {
+  if (busy) return; busy = true; render();
+  try {
+    await who();
+    const prod = P[s.id]; if (!prod) throw new Error('상품을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요');
+    const opt = { product: prod };
+    const cur = cust && (cust.activeSubscriptions || []).map(base).find(x => STORE.subs.some(y => y.id === x) && x !== s.id);
+    if (!IOS && cur) opt.googleProductChangeInfo = { oldProductIdentifier: cur };   // Android: 기본 ↔ 상급 바꾸기 (두 개 결제 방지)
+    const r = await Purchases.purchaseStoreProduct(opt);
+    cust = r.customerInfo;
+    toast(s.name + '을(를) 시작했습니다. 감사합니다!', 3500);
+    await refresh(me => s.plan === 'adv' ? me.adv : me.paid);
+  } catch (e) { if (!(e && e.userCancelled)) toast(msg(e), 4000); }
+  finally { busy = false; render(); }
+}
+async function buyTip(t) {
+  if (busy) return; busy = true; render();
+  try {
+    await who();
+    const prod = P[t.id]; if (!prod) throw new Error('상품을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요');
+    const before = cups();
+    const r = await Purchases.purchaseStoreProduct({ product: prod });
+    cust = r.customerInfo;
+    tipsSrv = Math.max(tipsSrv || 0, before + t.cups);        // 바로 보이게
+    render(); celebrate(t.cups);
+    await refresh((me, tips) => tips >= before + t.cups);
+  } catch (e) { if (!(e && e.userCancelled)) toast(msg(e), 4000); }
+  finally { busy = false; render(); }
+}
+async function restore() {
+  if (busy) return; busy = true; render();
+  try { await who(); const r = await Purchases.restorePurchases(); cust = r.customerInfo; toast('구매 내역을 확인했습니다'); await refresh(); }
+  catch (e) { toast(msg(e), 4000); }
+  finally { busy = false; render(); }
+}
+async function manage() {
+  try {
+    await who();
+    const url = (cust && cust.managementURL) || (IOS ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions');
+    await Browser.open({ url });
+  } catch (e) { toast(msg(e), 4000); }
+}
+const msg = e => (e && (e.message || e.errorMessage)) || String(e);
+
+/* ------------------------------------------------------------ 계정 삭제 (애플 필수) */
+async function delAccount() {
+  if (!AUTH.t) return;
+  if (!confirm('계정을 삭제할까요?\n\n' + AUTH.email + ' 의 이용 기록(등급·주인공 이름·트랙·커피 응원)이 지워지고 이 기기에 받은 파일도 지워집니다.')) return;
+  if (!confirm('정말 삭제합니다. 되돌릴 수 없습니다.\n\n※ 스토어 구독은 계정 삭제와 별개로 계속 청구됩니다. 구독 중이면 먼저 [구독 관리]에서 해지해 주세요.')) return;
+  try {
+    await gs('delAcct');
+    try { if (NATIVE && ready) await Purchases.logOut(); } catch (e) { }
+    rcUser = ''; cust = null; tipsSrv = null;
+    AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.em'); AUTH.email = '';
+    await purgeAll(); showGate('계정을 삭제했습니다. 이용해 주셔서 감사합니다.');
+  } catch (e) { toast('삭제 실패: ' + msg(e), 4000); }
+}
+
+/* ------------------------------------------------------------ 화면 */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function planLine(me) {
+  if (!AUTH.t) return '로그인하면 구독·후원을 할 수 있습니다.';
+  if (!me) return '';
+  if (me.plan === 'owner') return '관리자 · 모든 기능';
+  if (me.plan === 'comp') return '영구 회원 · 모든 기능 (구독 필요 없음)';
+  if (me.paid) return (me.adv ? '상급 구독' : '기본 구독') + ' 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : '');
+  return (me.lapsed ? '구독이 끝나 무료로 이용 중' : '무료 이용 중') + ' · 다이어리 Day 1–30';
+}
+function render() {
+  const box = document.getElementById('memSet'); if (!box) return;
+  const me = LIB && LIB.me, n = cups();
+  const comp = me && (me.plan === 'comp' || me.plan === 'owner');
+  const curId = me && me.paid && !comp ? (me.adv ? 'ad_adv_monthly' : 'ad_basic_monthly') : '';
+  box.innerHTML = `<div class="lb">멤버십 · 후원</div>
+    <div class="mplan">${esc(planLine(me))}</div>
+    ${n ? `<div class="mcup">☕ 커피 ${n}잔 응원 <span>· 고맙습니다!</span></div>` : ''}
+    ${comp ? '' : `<div class="msub">${STORE.subs.map(s => `<button class="mbtn${curId === s.id ? ' on' : ''}" data-sub="${s.id}" ${busy || curId === s.id ? 'disabled' : ''}>
+        <b>${esc(s.name)} · ${esc(price(s.id, s.fallback))}</b><small>${curId === s.id ? '이용 중' : esc(s.desc)}</small></button>`).join('')}</div>
+      <div class="mnote">매월 자동 갱신되는 구독입니다. 결제는 ${IOS ? 'Apple ID' : 'Google Play'} 계정으로 청구되며, 다음 갱신일 24시간 전까지 해지하지 않으면 같은 요금으로 자동 갱신됩니다. 해지는 [구독 관리]에서 언제든 할 수 있고, 해지해도 남은 기간은 그대로 이용합니다.</div>`}
+    <div class="mrow"><button class="btn g" data-act="restore" ${busy ? 'disabled' : ''}>구매 복원</button>${comp ? '' : '<button class="btn g" data-act="manage">구독 관리</button>'}</div>
+    <div class="mlb">후원하기 <span>기능은 그대로, 만드는 사람에게 커피 한 잔 응원</span></div>
+    <div class="mtip">${STORE.tips.map(t => `<button class="mbtn t" data-tip="${t.id}" ${busy ? 'disabled' : ''}><b>${esc(t.name)}</b><small>${esc(price(t.id, t.fallback))}</small></button>`).join('')}</div>
+    <div class="mnote">후원은 한 번만 결제되는 응원이며 기능이 추가로 열리지 않습니다. 영구 회원도 후원할 수 있습니다.</div>
+    <div class="mlinks"><a href="#" data-url="${STORE.termsUrl}">이용약관</a> · <a href="#" data-url="${STORE.privacyUrl}">개인정보처리방침</a></div>`;
+}
+function celebrate(k) {
+  const d = document.createElement('div'); d.className = 'mcele'; d.textContent = '☕'.repeat(Math.min(k, 3)) + '  고맙습니다!';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2200);
+}
+function mount() {
+  const acct = document.getElementById('acctSet'); if (!acct || document.getElementById('memSet')) return;
+  const st = document.createElement('style');
+  st.textContent = `#memSet .mplan{font-size:14px;margin-bottom:6px}
+#memSet .mcup{font-size:17px;font-weight:700;color:#7a4a12;background:#fff4e6;border:1px solid #f1d3a8;border-radius:12px;padding:8px 12px;margin:6px 0 10px}
+#memSet .mcup span{font-weight:400;font-size:13px}
+#memSet .msub,#memSet .mtip{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+#memSet .mtip{flex-direction:row;flex-wrap:wrap}
+#memSet .mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 14px;border-radius:12px;border:1.5px solid var(--accent);background:#fff;color:#223}
+#memSet .mbtn b{font-size:15px}#memSet .mbtn small{font-size:12px;color:var(--mute)}
+#memSet .mbtn.on{background:var(--accent);color:#fff}#memSet .mbtn.on small{color:#eef}
+#memSet .mbtn.t{flex:1 1 30%;min-width:96px;padding:10px 6px;border-color:#e0b77a;align-items:center;text-align:center}
+#memSet .mbtn.t b{font-size:14px;white-space:nowrap}
+#memSet .mbtn:disabled{opacity:.55}
+#memSet .mrow{display:flex;gap:8px;margin:6px 0 12px}
+#memSet .mlb{font-size:15px;font-weight:600;margin-top:6px}#memSet .mlb span{font-weight:400;font-size:12px;color:var(--mute);margin-left:6px}
+#memSet .mnote{font-size:12px;color:var(--mute);line-height:1.5}
+#memSet .mlinks{font-size:13px;margin-top:10px}#memSet .mlinks a{color:var(--accent)}
+.mcele{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:28px;background:#fff;padding:18px 26px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:9999;animation:mcele 2.2s ease forwards}
+@keyframes mcele{0%{opacity:0;transform:translate(-50%,-40%)}15%{opacity:1;transform:translate(-50%,-50%)}80%{opacity:1}100%{opacity:0}}
+#acctDel{margin-top:10px}`;
+  document.head.appendChild(st);
+  const box = document.createElement('div'); box.className = 'set'; box.id = 'memSet';
+  acct.parentNode.insertBefore(box, acct);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button,a'); if (!b) return;
+    if (b.dataset.url) { e.preventDefault(); Browser.open({ url: b.dataset.url }); return; }
+    if (b.dataset.sub) buySub(STORE.subs.find(s => s.id === b.dataset.sub));
+    else if (b.dataset.tip) buyTip(STORE.tips.find(t => t.id === b.dataset.tip));
+    else if (b.dataset.act === 'restore') restore();
+    else if (b.dataset.act === 'manage') manage();
+  });
+  const del = document.createElement('button'); del.className = 'btn g'; del.id = 'acctDel'; del.textContent = '계정 삭제';
+  del.onclick = delAccount; acct.appendChild(del);
+  document.getElementById('bSet').addEventListener('click', () => { render(); if (AUTH.t) refreshQuiet(); });
+  render();
+}
+let lastQuiet = 0;
+async function refreshQuiet() {          // 설정을 열 때: 가격·잔 수를 조용히 새로 읽음 (1분에 한 번)
+  if (Date.now() - lastQuiet < 60000) return; lastQuiet = Date.now();
+  try { await who(); const r = await Purchases.getCustomerInfo(); cust = r.customerInfo; } catch (e) { }
+  try { const r = await gs('store'); tipsSrv = r.tips || 0; if (r.me && LIB) LIB.me = Object.assign(LIB.me || {}, r.me); } catch (e) { }
+  render();
+}
+
+/* ------------------------------------------------------------ AI 질문 첫 사용 동의 (애플 5.1.2: 다른 회사 AI로 보내는 개인 데이터) */
+const AI_OK = 'kdp.aiok';
+const openAsk0 = window.openAsk;
+if (NATIVE && typeof openAsk0 === 'function') window.openAsk = function (...a) {
+  if (localStorage.getItem(AI_OK)) return openAsk0.apply(this, a);
+  if (confirm('AI 질문 안내\n\n답을 만들기 위해 질문한 글·녹음한 목소리와 지금 보고 있는 문장이 Google(Gemini)로 전송됩니다. 운영자는 답을 만든 뒤 질문 내용을 저장하지 않습니다. (설정 › 개인정보처리방침)\n\n동의하고 AI 질문을 쓸까요?')) {
+    localStorage.setItem(AI_OK, new Date().toISOString()); return openAsk0.apply(this, a);
+  }
+};
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+if (NATIVE) init().catch(() => { });     // 가격을 미리 받아 둠

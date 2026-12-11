@@ -1,0 +1,225 @@
+/**
+ * Airport Diaries – 스토어 앱 추가 기능 (Store.gs)
+ *
+ * Code.gs 와 같은 Apps Script 프로젝트에 "새 파일"로 넣습니다 (파일 ＋ → 스크립트 → 이름 Store).
+ * Code.gs 쪽에는 app/server/apply-store-hooks.py 가 넣는 몇 줄(“// [store]” 표시)만 있으면 됩니다.
+ *
+ * 하는 일
+ *   1. RevenueCat 웹훅(fn=rc): App Store·Google Play 결제가 일어나면 명단의 등급·만료일을 자동으로 바꿈
+ *        ad_basic_monthly → 등급 "유료", ad_adv_monthly → 등급 "상급", 만료일 = 스토어가 알려 준 다음 갱신일
+ *        해지하면 그 만료일이 지나서 자동으로 무료로 돌아감 (기존 v4.8 규칙 그대로). 영구·관리자는 등급을 건드리지 않음.
+ *   2. 후원(일시 결제): ad_tip_coffee(3,300원)=커피 1잔, ad_tip_cake(5,500원)=2잔, ad_tip_big(11,000원)=3잔
+ *        → 명단 Q열 "커피 응원"에 잔 수를 더함. 앱 설정 화면에 "☕ 커피 N잔 응원" 으로 보임.
+ *   3. 스토어 앱에서 처음 가입한 사람은 관리자 승인 없이 바로 무료 등급으로 시작 (앱 심사 필수 조건).
+ *        웹(GitHub Pages)에서 신청한 사람은 지금처럼 승인 대기.
+ *   4. 심사용 계정: Script Properties 의 REVIEW_EMAIL + REVIEW_CODE 로 메일 없이 로그인 (애플·구글 심사관용).
+ *   5. 계정 삭제(fn=delAcct): 앱 안에서 본인 계정 삭제 (애플 필수). 명단에서 그 줄을 지움.
+ *   6. 바로 반영(fn=storeSync): 앱에서 결제·구매 복원 직후 서버가 RevenueCat 에 직접 물어서 등급·만료일·잔 수를 맞춤
+ *        (웹훅이 늦거나 빠져도 맞게 됨). RC_API_KEY 가 있어야 함.
+ *   7. 앱에서 온 요청(app=1)에는 잠금 안내에 "관리자에게 문의" 대신 "설정 › 멤버십 · 후원" 을 보여 줌
+ *        (앱 안에서 다른 결제 방법을 안내하면 스토어 심사에서 거절됨).
+ *
+ * Script Properties (프로젝트 설정 ⚙ → 스크립트 속성)
+ *   RC_HOOK_KEY   = 아무도 모르는 긴 문자열 (RevenueCat 웹훅 주소 끝에 &k= 로 붙임)
+ *   REVIEW_EMAIL  = 심사용 메일 주소 (예: review.airportdiaries@gmail.com) – 명단에 무료로 자동 추가됨
+ *   REVIEW_CODE   = 심사용 6자리 코드 (예: 246810)
+ *   RC_API_KEY    = RevenueCat → Project settings → API keys → Secret API key (sk_ 로 시작, v1) – 앱에 넣지 않음, 서버에만
+ *
+ * RevenueCat → Project settings → Integrations → Webhooks
+ *   URL: <WEBAPP_URL>?fn=rc&k=<RC_HOOK_KEY>      (Authorization 헤더는 비워 둠: Apps Script 는 헤더를 못 읽음)
+ */
+
+var STORE_SUBS = { ad_basic_monthly: '유료', ad_adv_monthly: '상급' };
+var STORE_TIPS = { ad_tip_coffee: 1, ad_tip_cake: 2, ad_tip_big: 3 };   // 상품 → 커피 잔 수
+var TIP_COL = 17, TIP_HEAD = '커피 응원';      // Q열
+var STORE_COL = 18, STORE_HEAD = '스토어';     // R열: 마지막 스토어 결제 상태 (관리자 참고용)
+
+/* ------------------------------------------------------------------ RevenueCat webhook */
+
+/** doPost 에서 ?fn=rc 일 때 부름 */
+function rcHook_(e) {
+  var out = { ok: true };
+  try {
+    var key = prop_('RC_HOOK_KEY');
+    if (!key || String((e.parameter && e.parameter.k) || '') !== key) throw new Error('bad key');
+    var body = JSON.parse((e.postData && e.postData.contents) || '{}');
+    out.r = rcEvent_(body.event || {});
+  } catch (err) {
+    out = { ok: false, e: String((err && err.message) || err) };
+    Logger.log('rc: ' + out.e);
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 같은 이벤트가 두 번 와도(재전송) 한 번만 처리 */
+function rcSeen_(id) {
+  if (!id) return false;
+  var sp = PropertiesService.getScriptProperties(), list;
+  try { list = JSON.parse(sp.getProperty('RC_SEEN') || '[]'); } catch (x) { list = []; }
+  if (list.indexOf(id) >= 0) return true;
+  list.push(id); if (list.length > 400) list = list.slice(-400);
+  sp.setProperty('RC_SEEN', JSON.stringify(list));
+  return false;
+}
+
+function rcEmail_(ev) {
+  var ids = [ev.app_user_id, ev.original_app_user_id].concat(ev.aliases || []);
+  for (var i = 0; i < ids.length; i++) { var em = norm_(ids[i]); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return em; }
+  return '';
+}
+
+/** Google 구독은 "상품ID:기본요금제ID" 로 올 수 있어 앞부분만 씀 */
+function rcProd_(p) { return String(p || '').split(':')[0]; }
+
+function rcEvent_(ev) {
+  var type = String(ev.type || '');
+  if (!type || type === 'TEST') return 'test';
+  if (type === 'TRANSFER') {                       // 구매 복원으로 구매가 다른 계정으로 옮겨 감 → 양쪽을 RevenueCat 기준으로 다시 맞춤
+    var ids = [].concat(ev.transferred_to || [], ev.transferred_from || []), done = [];
+    ids.forEach(function (id) { var em = norm_(id); if (/@/.test(em) && roster_()[em]) { try { rcSync_(em); done.push(em); } catch (x) { Logger.log('rc transfer ' + em + ': ' + x); } } });
+    return 'transfer ' + done.join(',');
+  }
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (rcSeen_(ev.id)) return 'dup';
+    var email = rcEmail_(ev);
+    if (!email) return 'no email (' + ev.app_user_id + ')';
+    var r = storeRow_(email, ev.store);
+    var sh = rosterSheet_(), row = r.row;
+    var prod = rcProd_(ev.product_id), store = /APP_STORE|MAC/.test(ev.store || '') ? 'iOS' : /PLAY/.test(ev.store || '') ? 'Android' : String(ev.store || '');
+
+    if (type === 'NON_RENEWING_PURCHASE' && STORE_TIPS[prod]) {
+      head_(sh, TIP_COL, TIP_HEAD);
+      var cups = (parseInt(sh.getRange(row, TIP_COL).getValue(), 10) || 0) + STORE_TIPS[prod];
+      sh.getRange(row, TIP_COL).setValue(cups);
+      note_(sh, row, store + ' 후원 +' + STORE_TIPS[prod] + '잔 ' + today_());
+      CacheService.getScriptCache().remove('roster');
+      return 'tip ' + cups;
+    }
+
+    var plan = STORE_SUBS[prod];
+    if (type === 'PRODUCT_CHANGE') {                // 올리기(기본→상급)는 바로, 내리기는 다음 갱신(RENEWAL)에서
+      var np = STORE_SUBS[rcProd_(ev.new_product_id)];
+      if (np !== '상급') return 'change later';
+      plan = np;
+    }
+    if (!plan) return 'skip ' + prod;
+    var comp = /^(comp)$/.test(plan_(r)) || email === OWNER;
+    var exp = ev.expiration_at_ms ? Utilities.formatDate(new Date(+ev.expiration_at_ms), 'Asia/Seoul', 'yyyy-MM-dd') : '';
+    var tag = { INITIAL_PURCHASE: '구독 시작', RENEWAL: '갱신', PRODUCT_CHANGE: '등급 변경', CANCELLATION: '해지 예약', UNCANCELLATION: '해지 취소',
+      EXPIRATION: '만료', BILLING_ISSUE: '결제 문제', SUBSCRIPTION_EXTENDED: '연장', SUBSCRIPTION_PAUSED: '일시 중지', TEMPORARY_ENTITLEMENT_GRANT: '임시 이용' }[type] || type;
+
+    if (!comp) {
+      if (type !== 'CANCELLATION' && type !== 'BILLING_ISSUE' && type !== 'SUBSCRIPTION_PAUSED') sh.getRange(row, 11).setValue(plan);
+      if (exp) sh.getRange(row, 4).setValue(exp);
+      if (/대기|신청/.test(r.st)) { sh.getRange(row, 3).setValue('활성'); sh.getRange(row, 14).setValue(today_()); }
+    }
+    note_(sh, row, store + ' ' + plan + ' ' + tag + (exp ? ' ~' + exp : '') + (comp ? ' (영구·관리자: 등급 그대로)' : ''));
+    CacheService.getScriptCache().remove('roster');
+    return tag;
+  } finally { lock.releaseLock(); }
+}
+
+/** RevenueCat REST(v1)에서 이 사람의 구독·후원을 읽어 명단을 맞춤 (fn=storeSync, TRANSFER) */
+function rcSync_(email) {
+  email = norm_(email);
+  var key = prop_('RC_API_KEY');
+  if (!key) return store_(email);                  // 키가 없으면 웹훅만으로 (조금 늦게) 반영
+  var res = UrlFetchApp.fetch('https://api.revenuecat.com/v1/subscribers/' + encodeURIComponent(email),
+    { headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('스토어 확인 실패 (' + res.getResponseCode() + ')');
+  var sub = (JSON.parse(res.getContentText()) || {}).subscriber || {}, now = Date.now();
+  var best = '', bestX = 0, lastX = 0;
+  var subs = sub.subscriptions || {};
+  for (var id in subs) {
+    var plan = STORE_SUBS[rcProd_(id)]; if (!plan) continue;
+    var x = Date.parse(subs[id].expires_date || '') || 0;
+    if (subs[id].refunded_at) x = Math.min(x, Date.parse(subs[id].refunded_at) || x);
+    if (x > lastX) lastX = x;
+    if (x > now && (!best || plan === '상급' || (best !== '상급' && x > bestX))) { best = plan; bestX = Math.max(bestX, x); }
+  }
+  var cups = 0, ns = sub.non_subscriptions || {};
+  for (var pid in ns) if (STORE_TIPS[rcProd_(pid)]) cups += STORE_TIPS[rcProd_(pid)] * (ns[pid] || []).length;
+  if (!best && !lastX && !cups) return store_(email);  // 스토어 결제 기록 없음 → 그대로
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var r = storeRow_(email, 'app'), sh = rosterSheet_(), comp = plan_(r) === 'comp' || email === OWNER;
+    if (!comp && (best || lastX)) {
+      if (best) sh.getRange(r.row, 11).setValue(best);
+      sh.getRange(r.row, 4).setValue(Utilities.formatDate(new Date(best ? bestX : lastX), 'Asia/Seoul', 'yyyy-MM-dd'));
+      if (/대기|신청/.test(r.st)) { sh.getRange(r.row, 3).setValue('활성'); sh.getRange(r.row, 14).setValue(today_()); }
+    }
+    if (cups > (r.tips || 0)) { head_(sh, TIP_COL, TIP_HEAD); sh.getRange(r.row, TIP_COL).setValue(cups); }
+    if (best || lastX) note_(sh, r.row, '스토어 확인 ' + today_() + ': ' + (best ? best + ' ~' + Utilities.formatDate(new Date(bestX), 'Asia/Seoul', 'yyyy-MM-dd') : '구독 없음(만료)'));
+    CacheService.getScriptCache().remove('roster');
+  } finally { lock.releaseLock(); }
+  return store_(email);
+}
+
+/** 앱에서 온 요청: 잠금 안내 문구를 앱용으로 (Code.gs 의 전역 문구를 이번 요청에서만 바꿈) */
+function storeAppMode_() {
+  PAY_HOW = '설정 › 멤버십 · 후원에서 구독';
+  EXTRA_DISC_PRICE = '추가 분야는 준비 중';
+}
+
+/** 명단 줄 (없으면 스토어 가입으로 만듦) */
+function storeRow_(email, store) {
+  var r = roster_(true)[email];
+  if (r) return r;
+  rosterSheet_().appendRow([email, '', '활성', '', '스토어 앱 가입 (' + (store || '') + ')', today_(), '', '', '', refCode_(email), '무료', '', '', today_()]);
+  CacheService.getScriptCache().remove('roster');
+  return roster_(true)[email];
+}
+function head_(sh, col, name) { if (String(sh.getRange(1, col).getValue()) !== name) sh.getRange(1, col).setValue(name).setFontWeight('bold').setBackground('#e8eef3'); }
+function note_(sh, row, s) { head_(sh, STORE_COL, STORE_HEAD); sh.getRange(row, STORE_COL).setValue(s); }
+
+/* ------------------------------------------------------------------ app sign-up · review login · delete */
+
+/** 스토어 앱(app=1)에서 처음 온 사람: 승인 없이 바로 무료. 웹에서 신청해 대기 중이던 사람도 앱으로 로그인하면 활성. */
+function appEnter_(email, extra) {
+  email = norm_(email);
+  var st = member_(email);
+  if (!st) return issue_(email);
+  var rs = roster_(true);
+  if (st === 'denied' && rs[email]) throw new Error(whyNot_(email, st));       // 정지·거절된 주소는 그대로 막음
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = rosterSheet_(), r = roster_(true)[email];
+    if (!r) {
+      sh.appendRow([email, (extra && extra.name) || '', '활성', '', '스토어 앱 가입', today_(), '', (extra && extra.via) ? '소개: ' + extra.via : '', '', refCode_(email), '무료', '', '', today_()]);
+      try { mail_({ to: OWNER, name: 'The Airport Diaries', subject: '[Airport Diaries] 스토어 앱 새 가입: ' + email, body: email + ' 님이 스토어 앱에서 가입했습니다 (무료로 바로 시작).' }); } catch (x) { }
+    } else if (/대기|신청/.test(r.st)) {
+      sh.getRange(r.row, 3).setValue('활성'); sh.getRange(r.row, 14).setValue(today_());
+      sh.getRange(r.row, 5).setValue(String(sh.getRange(r.row, 5).getValue()) + ' → 앱에서 시작 ' + today_());
+    }
+    CacheService.getScriptCache().remove('roster');
+  } finally { lock.releaseLock(); }
+  return issue_(email);
+}
+
+/** 심사용 계정: REVIEW_EMAIL + REVIEW_CODE 가 맞으면 메일 없이 통과 */
+function reviewLogin_(p) {
+  var em = norm_(prop_('REVIEW_EMAIL')), code = String(prop_('REVIEW_CODE') || '');
+  if (!em || code.length < 6 || norm_(p.email) !== em || String(p.code || '').replace(/\D/g, '') !== code) return null;
+  return appEnter_(em, { name: 'App Review' });
+}
+
+/** 앱 안에서 계정 삭제: 명단 줄을 지움 (스토어 구독은 스토어에서 따로 해지해야 함) */
+function delAcct_(email) {
+  email = norm_(email);
+  if (email === OWNER) throw new Error('관리자 계정은 지울 수 없습니다.');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var r = roster_(true)[email];
+    if (r) rosterSheet_().deleteRow(r.row);
+    CacheService.getScriptCache().remove('roster');
+    try { mail_({ to: OWNER, name: 'The Airport Diaries', subject: '[Airport Diaries] 계정 삭제: ' + email, body: email + ' 님이 앱에서 계정을 삭제했습니다. 명단에서 지웠습니다.' }); } catch (x) { }
+  } finally { lock.releaseLock(); }
+  return { deleted: true };
+}
+
+/** 앱이 묻는 스토어 정보 (fn=store) */
+function store_(email) {
+  var r = roster_()[norm_(email)] || {};
+  return { tips: r.tips || 0, me: me_(norm_(email)), subs: STORE_SUBS, tipCups: STORE_TIPS };
+}
