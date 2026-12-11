@@ -540,7 +540,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.16.4 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -1525,6 +1525,7 @@ async function sync(manual) {
     const live = new Map(allFiles(lib).map(f => [f.id, f]));
     for (const id of Object.keys(HAVE)) { if (!live.has(id) && !(cur && cur.f.id === id)) await removeLocal(id); }
     await DB.put('kv', 'have', HAVE);
+    if (lib.me && lib.me.ended) await endedNow(lib.me);
     renderTabs(); renderList();
     if (cur) { attachKo(cur.bubbles); renderLyrics(); }
     // new or changed files
@@ -1533,6 +1534,7 @@ async function sync(manual) {
     for (const f of todo) { try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); }
     syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
     if (manual || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');
+    trialToast(lib.me);
   } catch (e) {
     console.warn(e);
     if (/^auth:/.test(e.message || '')) syncMsg = '🔒';
@@ -1585,6 +1587,19 @@ function renderFiles(pl) {
   fo.files.forEach(f => renderRowState(f.id));
   if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(LIB.me.lock)}</div>`);
   if (LIB && LIB.me && LIB.me.advLock && fo.key === 'adv') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(LIB.me.advLock)}</div>`);
+}
+/* v1.17: 무료 = 승인일부터 5일 체험 (모든 기능), 끝나면 잠김 (server v5.1: me.trial {end,on,left,days}, me.ended, me.endText) */
+const mdK = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? `${+m[2]}/${+m[3]}` : (s || ''); };
+function trialText(me) { const t = me.trial; return `무료 체험 중 · ${mdK(t.end)}까지` + (t.left > 0 ? ` (오늘 포함 ${t.left}일 남음)` : ' (오늘이 마지막 날)'); }
+function trialToast(me) {
+  if (!me || !me.trial || !me.trial.on || me.plan !== 'free') return;
+  const k = new Date().toDateString(); if (localStorage.getItem('kdp.trialT') === k) return;
+  localStorage.setItem('kdp.trialT', k); toast(trialText(me) + ' · 계속 들으려면 관리자에게 문의', 6000);
+}
+async function endedNow(me) {
+  try { if (cur) { au.pause(); au.removeAttribute('src'); const id = cur.f.id; cur = null; if (HAVE[id]) await removeLocal(id); await DB.put('kv', 'have', HAVE); } } catch (e) { console.warn('ended', e); }
+  try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { }
+  $('#lyrIn').innerHTML = `<div class="empty">🔒 ${esc(me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의')}</div>`;
 }
 /* the next few days this subscriber cannot have yet (server v4.5: me.maxDay, me.pace, me.next, me.top), each with its reason */
 const FREE_MAX = 30;
@@ -1774,11 +1789,12 @@ $('#akNext').onclick = () => { if (akI + 1 < cur.bubbles.length) { akI++; akShow
 const ASK_MODEL = 'gemini-flash-latest';
 const ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 영어 회화 선생님이다. 학습자는 'Airport Diaries'(공항 건설 현장의 PMC 건축가 이야기) 오디오로 영어를 공부한다. [문맥]에 나온 문장에 대한 학습자의 [질문]에 한국어로 답하라.\n- 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있거나 잘못 받아 적혀 있을 수 있다. [문맥]의 영어 문장과 비교해서 학습자가 말하려던 영어 문장을 추측하고, 맨 먼저 \"말씀하신 문장: <영어 문장>\"을 적어라 (영어 문장을 바꿔 묻는 질문이 아니면 이 줄은 생략).\n- 이어서 ① 그렇게 말해도 되는지 결론 한 줄 (⭕ 자연스러움 / 🔺 문법은 맞지만 어색함·뜻이 달라짐 / ❌ 틀림) ② 원래 문장과의 차이(문법·뉘앙스·상황)를 2~4줄 ③ 필요하면 더 자연스러운 영어 표현 1~2개와 한국어 뜻.\n- 다른 종류의 질문(단어 뜻, 발음, 문법 등)이면 그 질문에 맞게 바로 답한다.\n- 전체 12줄 이내. 제목·표·마크다운 기호(**, #) 없이 짧은 줄로. 영어 문장은 영어로 그대로 쓴다.";
 /* v1.15: subscribers ask through the server (the owner's key stays on the server): 유료 30 / 무료 3 a day; an own key is used first */
-const srvAI = () => !!(LIB && LIB.ask && LIB.me && typeof LIB.me.ai === 'number');
+const srvAI = () => !!(LIB && LIB.ask && LIB.me && !LIB.me.ended && typeof LIB.me.ai === 'number');
 let aiLeft = null;   // from the last server answer: {left, max}
 function aiLeftText() { if (!srvAI()) return ''; const mx = LIB.me.ai; if (!mx) return '';
-  return aiLeft && aiLeft.max ? `오늘 남은 AI 질문 ${aiLeft.left}/${aiLeft.max}` : `AI 질문 하루 ${mx}번${LIB.me.paid ? '' : ' (무료 맛보기)'}`; }
+  return aiLeft && aiLeft.max ? `오늘 남은 AI 질문 ${aiLeft.left}/${aiLeft.max}` : `AI 질문 하루 ${mx}번`; }
 function akKeyUI() {
+  if (LIB && LIB.me && LIB.me.ended) { $('#akGo').style.display = 'none'; $('#akNoKey').style.display = ''; $('#akLeft').textContent = LIB.me.endText || ''; return; }
   const k = localStorage.getItem('kdp.gk') || '', on = !!k || srvAI();
   $('#akGo').style.display = on ? '' : 'none';
   $('#akClaude').classList.toggle('g', on);
@@ -1796,6 +1812,7 @@ $('#akKeySave').onclick = () => {
 };
 /* own key -> Gemini directly; no key -> the server (counts against today's share) */
 async function askAI(q, ctx) {
+  if (LIB && LIB.me && LIB.me.ended) return LIB.me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의';
   if (localStorage.getItem('kdp.gk') || !srvAI()) return askGemini(q, ctx);
   const r = await gs('ask', q, ctx);
   if (r && typeof r === 'object') { if (r.max) aiLeft = { left: r.left, max: r.max }; akKeyUI(); return r.t; }
@@ -2044,7 +2061,9 @@ function trkUI() {
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
   $('#trkSet').classList.toggle('free', !paid);
   $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + ' · 다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : ' · 상급판 Day 1–30')
-    : (me.lapsed ? '유료 기간이 끝나 무료로 이용 중 · ' : '무료 구독 · ') + '다이어리 Day 1–30 (기본·상급) · 단어장: 다이어리 단어 Day 1–30' + (me.price ? ' · 요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + ' · 기본 트랙: 발주자대리인(PMC) · 건축';
+    : me.ended ? (me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의')
+    : '무료 구독' + (me.price ? ' · 요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + ' · 기본 트랙: 발주자대리인(PMC) · 건축';
+  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + ' · 모든 기능 · 다이어리·상급판·단어장 전체' + (me.price ? ' · 이후 요금: ' + me.price : '') + ' (관리자에게 문의)';
   const chips = () => {
     $('#trkRole').innerHTML = TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('');
     $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
@@ -2110,6 +2129,7 @@ $('#heroClr').onclick = () => heroSave(true);
 const VOC_URL = new URL(location.pathname.includes('/me-') ? '../vocab/' : 'vocab/', location.href).href;
 function openVoc() {
   if (AUTH.req && !AUTH.t) { showGate(); return; }
+  if (LIB && LIB.me && LIB.me.ended) { toast(LIB.me.endText || '무료 체험이 끝났습니다', 6000); return; }
   closeAll();
   const f = $('#vocFrame'); if (!f.getAttribute('src')) f.src = VOC_URL;
   $('#vocWrap').classList.add('show');
@@ -2178,7 +2198,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.16.4';
+const VER = '1.17.0';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
