@@ -1,0 +1,33 @@
+{
+"days": [
+{
+"day": 1,
+"date": "",
+"title": "Handover, Interrupted",
+"title_ko": "중단된 인수인계",
+"items": [
+{
+"en": "bring someone up to speed",
+"ko": "현재 상황을 빠르게 알려 주다",
+"p": "v",
+"ex": "Let me bring you up to speed before the meeting.",
+"exKo": "회의 전에 지금 상황을 알려 줄게요."
+},
+{
+"en": "backlog",
+"ko": "밀린 일",
+"p": "n",
+"ex": "We have a backlog of submittals.",
+"exKo": "밀린 제출 서류가 있어요."
+},
+{
+"en": "read between the lines",
+"ko": "행간을 읽다",
+"p": "v",
+"ex": "You are already reading between the lines.",
+"exKo": "벌써 행간을 읽고 있군요."
+}
+]
+}
+]
+}

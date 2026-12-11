@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Airport Diaries 사용 설명서</title>
+<!-- 이 파일은 tools/guide/guide.cjs 가 tools/guide/template.html 로 만듭니다. 고칠 때는 template.html / guide.cjs 를 고치세요. -->
 <link rel="icon" href="../favicon.png">
 <style>
 :root{--blue:#3a6ea5;--red:#e53935;--ink:#1f2933;--mute:#5b6670;--bg:#f4f6f8;--line:#e3e7eb}
@@ -37,89 +38,87 @@ ol.lg b{color:var(--ink)}
 .tip{background:#fff8e6;border:1px solid #f3dca2;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:14px}
 .k{display:inline-block;border:1px solid #c9d1d9;border-radius:6px;padding:0 6px;font-size:13px;background:#f7f9fa}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
+@media print{nav.toc,.back{display:none}.pair figure{position:static}section{break-inside:avoid}#set{break-inside:auto}body{background:#fff}}
 </style>
 </head>
 <body>
 <header>
   <h1>📖 Airport Diaries 사용 설명서</h1>
   <p>그림의 <b>빨간 번호</b>와 아래 설명의 번호가 같습니다. 그림을 누르면 크게 보입니다.</p>
-  <a class="back" href="../">← 앱으로 돌아가기</a>
+  <a class="back" href="../">← 앱으로 돌아가기</a> <a class="back" href="#" onclick="print();return false">🖨 인쇄 · PDF로 저장</a>
 </header>
-<nav class="toc">
-  <a href="#main">기본 화면</a><a href="#ctl">아래 단추</a><a href="#sel">문장 고르기</a><a href="#focus">가사 크게</a><a href="#list">목록</a><a href="#days">여러 날 듣기</a><a href="#set">설정</a><a href="#ask">AI 질문</a><a href="#prt">출력·PDF</a><a href="#voc">단어장</a>
-</nav>
+<nav class="toc"><a href="#main">기본 화면</a><a href="#ctl">아래 재생 단추</a><a href="#sel">문장 고르기</a><a href="#focus">가사 크게</a><a href="#list">목록</a><a href="#days">여러 날 이어 듣기 방식</a><a href="#set">설정</a><a href="#ask">AI 강사</a><a href="#prt">출력 · PDF 저장</a><a href="#voc">단어장</a></nav>
 <main>
 
 <div class="quick">
   <h2>처음이라면 이 3가지만</h2>
   <ol>
     <li><b>오늘 것 듣기</b>: 왼쪽 위 <span class="k">목록</span> → 날짜(Day) 줄을 누르기 → 아래 ▶ 누르기</li>
-    <li><b>한 문장 반복</b>: 말풍선을 누르면 그 문장부터 나옵니다 → 왼쪽 아래 반복 단추 🔁 를 눌러 <b>1</b>이 보이게 하기</li>
-    <li><b>모르는 문장 묻기</b>: 오른쪽 위 💬 <span class="k">AI 질문</span> → 한국어로 쓰거나 🎤 누르고 말하기</li>
+    <li><b>한 문장 반복</b>: 말풍선을 누르면 그 문장부터 나옵니다 → 아래 반복 단추를 눌러 <b>1</b>이 보이게 하기</li>
+    <li><b>모르는 문장 묻기</b>: 위 <span class="k">AI 강사</span> → 한국어로 쓰거나 🎤 누르고 말하기</li>
   </ol>
 </div>
 
 <section id="main">
-  <h2>① 기본 화면</h2>
+  <h2>기본 화면</h2>
   <p class="how">앱을 열면 보이는 화면입니다. 위에는 메뉴, 가운데는 대화 말풍선, 아래는 재생 단추가 있습니다.</p>
   <div class="pair">
-    <figure><a href="img/01_main.webp" target="_blank"><img src="img/01_main.webp" alt="기본 화면" loading="lazy"></a></figure>
+    <figure><a href="img/01_main.jpg" target="_blank"><img src="img/01_main.jpg" alt="기본 화면" loading="lazy"></a></figure>
     <ol class="lg">
       <li><span class="n">1</span><div><b>목록</b>: 날짜(Day)를 고르는 목록을 엽니다.</div></li>
       <li><span class="n">2</span><div><b>제목</b>: 지금 듣는 날짜와 제목입니다. 눌러도 목록이 열립니다.</div></li>
-      <li><span class="n">3</span><div><b>단어장</b>: 오늘의 단어를 외우고 복습합니다. (아래 <a href="#voc">단어장</a> 참고)</div></li>
-      <li><span class="n">4</span><div><b>AI 질문</b>: 지금 문장에 대해 AI에게 한국어로 물어봅니다.</div></li>
+      <li><span class="n">3</span><div><b>단어장</b>: 오늘의 단어를 외우고 복습합니다. (아래 <a href="#voc">단어장</a>)</div></li>
+      <li><span class="n">4</span><div><b>AI 강사</b>: 지금 문장에 대해 AI에게 한국어로 물어봅니다. (아래 <a href="#ask">AI 강사</a>)</div></li>
       <li><span class="n">5</span><div><b>출력</b>: 그날 대본을 PDF 파일로 저장하거나 인쇄합니다.</div></li>
-      <li><span class="n">6</span><div><b>설정</b>: 글자 크기, 한글 번역 보이기, 구독 트랙 등. (아래 <a href="#set">설정</a> 참고)</div></li>
-      <li><span class="n">7</span><div><b>말풍선</b>: <b>파란 테두리</b> = 지금 나오는 문장. 아래 작은 글씨는 한글 번역입니다.<br>· <b>한 번 누르기</b> = 그 문장부터 재생<br>· <b>길게 누르기</b> = 문장 고르기 (여러 개 가능 → <a href="#sel">문장 고르기</a>)</div></li>
+      <li><span class="n">6</span><div><b>설정</b>: 글자 크기, 한글 번역 보이기, 구독 트랙 등. (아래 <a href="#set">설정</a>)</div></li>
+      <li><span class="n">7</span><div><b>말풍선</b>: 테두리가 진한 것 = 지금 나오는 문장. 아래 작은 글씨는 한글 번역입니다.<br>· <b>한 번 누르기</b> = 그 문장부터 재생<br>· <b>길게 누르기</b> = 문장 고르기 (여러 개 가능 → <a href="#sel">문장 고르기</a>)</div></li>
     </ol>
   </div>
 </section>
 
 <section id="ctl">
-  <h2>② 아래 재생 단추</h2>
+  <h2>아래 재생 단추</h2>
   <p class="how">화면 맨 아래에 있습니다.</p>
   <div class="pair">
-    <figure class="wide"><a href="img/02_controls.webp" target="_blank"><img src="img/02_controls.webp" alt="아래 재생 단추" loading="lazy"></a></figure>
+    <figure class="wide"><a href="img/02_controls.jpg" target="_blank"><img src="img/02_controls.jpg" alt="아래 재생 단추" loading="lazy"></a></figure>
     <ol class="lg">
       <li><span class="n">1</span><div><b>재생 위치</b>: 동그라미를 끌어서 원하는 곳으로 옮깁니다. 왼쪽은 지난 시간, 오른쪽은 전체 길이.</div></li>
-      <li><span class="n">2</span><div><b>반복</b>: 누를 때마다 바뀝니다.<br>끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔<br>(N = 10번 "반복 횟수". 고른 문장이 있으면 그 문장들만)</div></li>
-      <li><span class="n">3</span><div><b>처음으로</b>: 그날 처음으로. 한 번 더 누르면 <b>이전 날</b>.</div></li>
-      <li><span class="n">4</span><div><b>이전 말풍선</b>: 앞 문장으로. 누르고 있으면 계속 넘어갑니다.</div></li>
-      <li><span class="n">5</span><div><b>재생 / 멈춤</b></div></li>
-      <li><span class="n">6</span><div><b>다음 말풍선</b>: 다음 문장으로. 누르고 있으면 계속.</div></li>
-      <li><span class="n">7</span><div><b>다음 날</b></div></li>
+      <li><span class="n">2</span><div><b>처음으로</b>: 그날 처음으로. 한 번 더 누르면 <b>이전 날</b>.</div></li>
+      <li><span class="n">3</span><div><b>이전 말풍선</b>: 앞 문장으로. 누르고 있으면 계속 넘어갑니다.</div></li>
+      <li><span class="n">4</span><div><b>재생 / 멈춤</b></div></li>
+      <li><span class="n">5</span><div><b>다음 말풍선</b>: 다음 문장으로. 누르고 있으면 계속.</div></li>
+      <li><span class="n">6</span><div><b>다음 날</b></div></li>
+      <li><span class="n">7</span><div><b>반복</b>: 누를 때마다 바뀝니다.<br>끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔<br>(N = "반복 횟수". 고른 문장이 있으면 그 문장들만)</div></li>
       <li><span class="n">8</span><div><b>한⇄영 바꾸기</b>: 한글을 말풍선 안에, 영어를 밖에 보여 줍니다. 한글을 보고 영어로 말해 보는 연습용.</div></li>
-      <li><span class="n">9</span><div><b>가사 크게</b>: 아래 단추를 줄이고 말풍선을 크게. (<a href="#focus">가사 크게</a>)</div></li>
+      <li><span class="n">9</span><div><b>가사 크게</b>: 메뉴와 단추를 줄이고 말풍선을 크게. (<a href="#focus">가사 크게</a>)</div></li>
       <li><span class="n">10</span><div><b>반복 횟수</b>: 반복할 때 몇 번씩 들을지 (− / +).</div></li>
       <li><span class="n">11</span><div><b>따라하기 간격</b>: 문장이 끝날 때마다 따라 말할 시간을 줍니다. ×1 = 문장 길이만큼 쉼, ×0 = 쉬지 않고 이어 듣기.</div></li>
-      <li><span class="n">11</span><div><b>나 (오른쪽 노란 말풍선)</b>: 내가 맡을 인물. 그 사람의 말이 오른쪽 노란 말풍선으로 보입니다.</div></li>
       <li><span class="n">12</span><div><b>재생 속도</b>: 0.8(느리게) ~ 1.2(빠르게).</div></li>
     </ol>
   </div>
 </section>
 
 <section id="sel">
-  <h2>③ 문장 고르기 (길게 누르기)</h2>
-  <p class="how">말풍선을 <b>길게 누르면</b> 주황색 ✓ 가 붙으며 골라집니다. 그다음부터는 짧게 눌러도 더 고를 수 있습니다.</p>
+  <h2>문장 고르기 (길게 누르기)</h2>
+  <p class="how">말풍선을 <b>길게 누르면</b> ✓ 가 붙으며 골라집니다. 그다음부터는 짧게 눌러도 더 고를 수 있습니다.</p>
   <div class="pair">
-    <figure><a href="img/03_select.webp" target="_blank"><img src="img/03_select.webp" alt="문장 고르기" loading="lazy"></a></figure>
+    <figure><a href="img/03_select.jpg" target="_blank"><img src="img/03_select.jpg" alt="문장 고르기 (길게 누르기)" loading="lazy"></a></figure>
     <ol class="lg">
-      <li><span class="n">1</span><div><b>고른 문장</b>: 주황색 테두리와 ✓ 표시. 다시 누르면 빠집니다.</div></li>
+      <li><span class="n">1</span><div><b>고른 문장</b>: 테두리와 ✓ 표시. 다시 누르면 빠집니다.</div></li>
       <li><span class="n">2</span><div><b>고른 개수</b></div></li>
       <li><span class="n">3</span><div><b>1A 하나씩</b>: 고른 문장을 한 문장씩 N번씩 반복합니다.</div></li>
       <li><span class="n">4</span><div><b>A 전체</b>: 고른 문장을 처음부터 끝까지 차례로 N바퀴.</div></li>
-      <li><span class="n">5</span><div><b>AI 질문</b>: 고른 문장에 대해 AI에게 묻기.</div></li>
+      <li><span class="n">5</span><div><b>AI 강사</b>: 고른 문장에 대해 AI에게 묻기.</div></li>
       <li><span class="n">6</span><div><b>해제</b>: 고른 것을 모두 풀기.</div></li>
     </ol>
   </div>
 </section>
 
 <section id="focus">
-  <h2>④ 가사 크게</h2>
+  <h2>가사 크게</h2>
   <p class="how">현장에서 휴대폰을 멀리 두고 볼 때 좋습니다. 위 메뉴와 아래 설정 줄이 사라지고 말풍선만 크게 보입니다.</p>
   <div class="pair">
-    <figure><a href="img/04_focus.webp" target="_blank"><img src="img/04_focus.webp" alt="가사 크게" loading="lazy"></a></figure>
+    <figure><a href="img/04_focus.jpg" target="_blank"><img src="img/04_focus.jpg" alt="가사 크게" loading="lazy"></a></figure>
     <ol class="lg">
       <li><span class="n">1</span><div><b>원래대로</b>: 다시 누르면 보통 화면으로 돌아갑니다.</div></li>
     </ol>
@@ -127,20 +126,20 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
 </section>
 
 <section id="list">
-  <h2>⑤ 목록 (날짜 고르기)</h2>
+  <h2>목록 (날짜 고르기)</h2>
   <p class="how">왼쪽 위 <span class="k">목록</span>을 누르면 열립니다.</p>
   <div class="pair">
-    <figure><a href="img/05_list.webp" target="_blank"><img src="img/05_list.webp" alt="목록" loading="lazy"></a></figure>
+    <figure><a href="img/05_list.jpg" target="_blank"><img src="img/05_list.jpg" alt="목록 (날짜 고르기)" loading="lazy"></a></figure>
     <ol class="lg">
       <li><span class="n">1</span><div><b>매일</b>: 기본판 다이어리. 숫자 = 받은 날 수.</div></li>
-      <li><span class="n">2</span><div><b>상급</b>: 더 길고 어려운 상급판. 한글 번역은 기본으로 숨겨져 있습니다. Day 1~30은 누구나 무료.</div></li>
-      <li><span class="n">3</span><div><b>재생목록</b>: 내가 저장한 날짜 묶음 (9번 "목록 저장"으로 만듦).</div></li>
+      <li><span class="n">2</span><div><b>상급</b>: 더 길고 어려운 상급판. 한글 번역은 기본으로 숨겨져 있습니다. 기본 구독도 상급판 Day 1–30은 들을 수 있습니다.</div></li>
+      <li><span class="n">3</span><div><b>재생목록</b>: 내가 저장한 날짜 묶음 ("목록 저장"으로 만듦).</div></li>
       <li><span class="n">4</span><div><b>날짜 줄</b>: 누르면 그날을 엽니다. 오른쪽 ✓ = 휴대폰에 받아 둠 (인터넷 없이도 재생). 🔒 = 아직 열리지 않은 날.</div></li>
       <li><span class="n">5</span><div><b>네모 칸</b>: 눌러서 여러 날을 체크합니다. 숫자 = 듣는 순서.</div></li>
       <li><span class="n">6</span><div><b>체크한 날 수</b></div></li>
       <li><span class="n">7</span><div><b>여러 날 반복 횟수</b>: 체크한 날들을 몇 번 들을지.</div></li>
       <li><span class="n">8</span><div><b>▶ 선택 날짜 재생</b>: 체크한 날들을 순서대로 재생.</div></li>
-      <li><span class="n">9</span><div><b>목록 저장</b>: 체크한 날들을 "재생목록"으로 저장 (3번 탭에 생김).</div></li>
+      <li><span class="n">9</span><div><b>목록 저장</b>: 체크한 날들을 "재생목록"으로 저장.</div></li>
       <li><span class="n">10</span><div><b>출력</b>: 체크한 날들을 한 PDF로 저장·인쇄.</div></li>
       <li><span class="n">11</span><div><b>선택 해제</b>: 체크를 모두 풀기.</div></li>
       <li><span class="n">12</span><div><b>동기화</b>: 새 다이어리를 지금 바로 받아 오기. (앱을 열면 자동으로도 받습니다)</div></li>
@@ -152,10 +151,10 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
 </section>
 
 <section id="days">
-  <h2>⑥ 여러 날 이어 듣기 방식</h2>
+  <h2>여러 날 이어 듣기 방식</h2>
   <p class="how">목록에서 날짜를 2개 이상 체크하면 아래 재생 단추 밑에 나타납니다.</p>
   <div class="pair">
-    <figure class="wide"><a href="img/06_days.webp" target="_blank"><img src="img/06_days.webp" alt="EachDay AllDay" loading="lazy"></a></figure>
+    <figure class="wide"><a href="img/06_days.jpg" target="_blank"><img src="img/06_days.jpg" alt="여러 날 이어 듣기 방식" loading="lazy"></a></figure>
     <ol class="lg">
       <li><span class="n">1</span><div><b>EachDay</b>: 한 날짜를 정한 횟수만큼 듣고 다음 날짜로. (Day 1 ×2 → Day 2 ×2)<br><b>AllDay</b>: 고른 날 전체를 처음부터 끝까지 한 바퀴씩 반복. (Day 1 → Day 2 → Day 1 → Day 2)</div></li>
     </ol>
@@ -163,16 +162,16 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
 </section>
 
 <section id="set">
-  <h2>⑦ 설정</h2>
-  <p class="how">오른쪽 위 <span class="k">설정</span> 단추. 맨 위 노란 단추가 바로 이 설명서입니다. 아래로 밀면 더 있습니다 (그림 4장).</p>
+  <h2>설정</h2>
+  <p class="how">오른쪽 위 <span class="k">설정</span> 단추. 맨 위 노란 단추가 바로 이 설명서입니다. 아래로 밀면 더 있습니다.</p>
   <div class="pair">
-    <figure><a href="img/07_set1.webp" target="_blank"><img src="img/07_set1.webp" alt="설정 1" loading="lazy"></a><figcaption>설정 1/4</figcaption></figure>
+    <figure><a href="img/07_set1.jpg" target="_blank"><img src="img/07_set1.jpg" alt="설정" loading="lazy"></a><figcaption>설정 1/4</figcaption></figure>
     <ol class="lg">
       <li><span class="n">1</span><div><b>영어 글자 크기</b></div></li>
       <li><span class="n">2</span><div><b>한글 번역 글자 크기</b></div></li>
       <li><span class="n">3</span><div><b>한글 번역 보이기</b>: 끄면 영어만 보입니다.</div></li>
       <li><span class="n">4</span><div><b>상급판에서도 한글 번역 보이기</b>: 상급판은 기본으로 번역을 숨깁니다. 막힐 때만 켜 보세요.</div></li>
-      <li><span class="n">5</span><div><b>주어·동사 색</b>: 주어는 빨강, 동사는 파랑 밑줄로 문장 뼈대를 보여 줍니다.</div></li>
+      <li><span class="n">5</span><div><b>주어·동사 색</b>: 주어와 동사에 색을 넣어 문장 뼈대를 보여 줍니다.</div></li>
       <li><span class="n">6</span><div><b>단어 뜻 (괄호 안 한글)</b>: 끄면 단어 뜻을 번역 아래에 모아서 보여 줍니다.</div></li>
       <li><span class="n">7</span><div><b>인물 사진 보이기</b></div></li>
       <li><span class="n">8</span><div><b>지금 문장 말고는 흐리게</b>: 지금 나오는 문장만 또렷하게.</div></li>
@@ -181,24 +180,25 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
     </ol>
   </div>
   <div class="pair" style="margin-top:16px">
-    <figure><a href="img/07_set2.webp" target="_blank"><img src="img/07_set2.webp" alt="설정 2" loading="lazy"></a><figcaption>설정 2/4</figcaption></figure>
+    <figure><a href="img/07_set2.jpg" target="_blank"><img src="img/07_set2.jpg" alt="설정" loading="lazy"></a><figcaption>설정 2/4</figcaption></figure>
     <ol class="lg">
+      <li><span class="n">11</span><div><b>나 (오른쪽 노란 말풍선)</b>: 내가 맡을 인물. 그 사람의 말이 오른쪽 노란 말풍선으로 보입니다.</div></li>
       <li><span class="n">12</span><div><b>따라하기 간격</b>: 아래 재생 단추의 "따라하기 간격"과 같은 설정입니다. 화면이 꺼져 있으면 쉬지 않고 재생합니다.</div></li>
       <li><span class="n">13</span><div><b>재생 속도</b>: 아래 재생 단추의 "재생 속도"와 같은 설정입니다.</div></li>
       <li><span class="n">14</span><div><b>자동 다운로드</b>: 켜 두면 새 다이어리를 저절로 휴대폰에 받아 둡니다. 끄면 누를 때 받습니다.</div></li>
-      <li><span class="n">15</span><div><b>AI 질문 · 내 Gemini 키 (선택)</b>: 구독자는 <b>넣지 않아도 됩니다</b> (유료 하루 30번, 무료 하루 3번 맛보기). 더 많이 쓰고 싶을 때만 내 키를 넣습니다.</div></li>
+      <li><span class="n">15</span><div><b>AI 강사 · 내 Gemini 키 (선택)</b>: 구독자(체험 중 포함)는 <b>넣지 않아도 됩니다</b> (하루 30번). 더 많이 쓰고 싶을 때만 내 키를 넣습니다.</div></li>
     </ol>
   </div>
   <div class="pair" style="margin-top:16px">
-    <figure><a href="img/07_set3.webp" target="_blank"><img src="img/07_set3.webp" alt="설정 3" loading="lazy"></a><figcaption>설정 3/4</figcaption></figure>
+    <figure><a href="img/07_set3.jpg" target="_blank"><img src="img/07_set3.jpg" alt="설정" loading="lazy"></a><figcaption>설정 3/4</figcaption></figure>
     <ol class="lg">
-      <li><span class="n">16</span><div><b>내 구독 트랙 (유료)</b>: 내 <b>역할</b>(설계자·시공자·감리자·PMC·운영자)과 <b>분야</b>(건축·토목·비행장·MEP·플랜트·공항 시스템)를 고르고 <span class="k">트랙 저장</span>. Day 31부터 고른 분야의 현장 이야기가 목록에 추가됩니다.<br>분야는 구독에 포함된 개수까지 고를 수 있습니다. 분야를 더 넣으려면 월 3,000원이며, 결제·신청은 관리자에게 문의하세요.</div></li>
-      <li><span class="n">17</span><div><b>주인공 이름 (유료)</b>: 이야기 속 Joe Lee 대신 내 이름이 대화·번역·출력·단어장 예문에 나옵니다. 녹음된 목소리는 그대로입니다.</div></li>
+      <li><span class="n">16</span><div><b>내 구독 트랙</b>: 맨 위 줄은 <b>내 구독 상태</b>입니다. 무료 회원은 <b>승인된 날부터 5일 동안 모든 기능</b>(다이어리·상급판·단어장·AI 강사)을 쓸 수 있고, 6일째부터는 구독해야 들을 수 있습니다 (관리자에게 문의). 내 <b>역할</b>(설계자·시공자·감리자·PMC·운영자)과 <b>분야</b>를 고르고 <span class="k">트랙 저장</span>. Day 31부터 고른 분야의 현장 이야기가 목록에 추가됩니다. 분야는 구독에 포함된 개수까지 고를 수 있고, 더 넣으려면 월 3,000원이며 결제·신청은 관리자에게 문의하세요.</div></li>
     </ol>
   </div>
   <div class="pair" style="margin-top:16px">
-    <figure><a href="img/07_set4.webp" target="_blank"><img src="img/07_set4.webp" alt="설정 4" loading="lazy"></a><figcaption>설정 4/4</figcaption></figure>
+    <figure><a href="img/07_set4.jpg" target="_blank"><img src="img/07_set4.jpg" alt="설정" loading="lazy"></a><figcaption>설정 4/4</figcaption></figure>
     <ol class="lg">
+      <li><span class="n">17</span><div><b>주인공 이름</b>: 이야기 속 Joe Lee 대신 내 이름이 대화·번역·출력·단어장 예문에 나옵니다. 녹음된 목소리는 그대로입니다.</div></li>
       <li><span class="n">18</span><div><b>구독 계정 · 로그아웃</b>: 로그아웃하면 이 휴대폰에 받은 다이어리 파일도 지워집니다.</div></li>
       <li><span class="n">19</span><div><b>저장 공간</b>: 휴대폰에 받은 파일의 크기. "모두 지우기" 후에도 다시 받을 수 있습니다.</div></li>
     </ol>
@@ -206,46 +206,46 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
 </section>
 
 <section id="ask">
-  <h2>⑧ AI 질문</h2>
-  <p class="how">위 💬 <span class="k">AI 질문</span>, 또는 문장을 고른 뒤 <span class="k">AI 질문</span>. 한국어로 물어보면 한국어로 답합니다.</p>
+  <h2>AI 강사</h2>
+  <p class="how">위 <span class="k">AI 강사</span> 단추, 또는 문장을 고른 뒤 <span class="k">AI 강사</span>. 한국어로 물어보면 한국어로 답합니다.</p>
   <div class="pair">
-    <figure><a href="img/08_ask.webp" target="_blank"><img src="img/08_ask.webp" alt="AI 질문" loading="lazy"></a></figure>
+    <figure><a href="img/08_ask.jpg" target="_blank"><img src="img/08_ask.jpg" alt="AI 강사" loading="lazy"></a></figure>
     <ol class="lg">
       <li><span class="n">1</span><div><b>질문할 문장</b>: 영어 문장과 한글 번역.</div></li>
       <li><span class="n">2</span><div><b>◀ ▶</b>: 앞 문장 / 뒤 문장으로 바꾸기.</div></li>
       <li><span class="n">3</span><div><b>질문 쓰는 칸</b>: 예) "이 문장을 ○○○ 이렇게 말하면 안 돼?"</div></li>
       <li><span class="n">4</span><div><b>🎤 말로 질문</b>: 누르고 있는 동안 말하고, 손을 떼면 바로 질문합니다.</div></li>
-      <li><span class="n">5</span><div><b>AI에게 묻기</b>: 앱 안에서 바로 답을 받습니다.</div></li>
+      <li><span class="n">5</span><div><b>AI 강사에게 묻기</b>: 앱 안에서 바로 답을 받습니다.</div></li>
       <li><span class="n">6</span><div><b>Claude 앱에서 묻기</b>: 문장과 질문을 Claude 앱(웹)으로 보내서 묻습니다. 횟수를 다 썼을 때 써 보세요.</div></li>
-      <li><span class="n">7</span><div><b>오늘 남은 횟수</b>: 유료 하루 30번, 무료 하루 3번. 매일 다시 채워집니다.</div></li>
+      <li><span class="n">7</span><div><b>오늘 남은 횟수</b>: 하루 30번 (무료 체험 중에도 같음). 매일 다시 채워집니다.</div></li>
       <li><span class="n">8</span><div><b>답</b>: 새 답이 맨 위에 나옵니다.</div></li>
     </ol>
   </div>
 </section>
 
 <section id="prt">
-  <h2>⑨ 출력 · PDF 저장</h2>
-  <p class="how">위 🖨 단추. 목록에서 여러 날을 체크했다면 그 날들을 한 번에 출력합니다.</p>
+  <h2>출력 · PDF 저장</h2>
+  <p class="how">위 <span class="k">출력</span> 단추. 목록에서 여러 날을 체크했다면 그 날들을 한 번에 출력합니다.</p>
   <div class="pair">
-    <figure><a href="img/09_print.webp" target="_blank"><img src="img/09_print.webp" alt="출력" loading="lazy"></a></figure>
+    <figure><a href="img/09_print.jpg" target="_blank"><img src="img/09_print.jpg" alt="출력 · PDF 저장" loading="lazy"></a></figure>
     <ol class="lg">
       <li><span class="n">1</span><div><b>출력할 것</b>: 지금 연 날, 또는 목록에서 체크한 날들.</div></li>
-      <li><span class="n">2</span><div><b>PDF 파일로 저장</b>: 영어·한글·단어가 담긴 A4 PDF를 만듭니다. 만든 뒤 나오는 단추로 휴대폰에 저장하거나 카카오톡·메일로 보낼 수 있습니다.</div></li>
-      <li><span class="n">3</span><div><b>인쇄하기</b>: 프린터로 바로 인쇄.</div></li>
+      <li><span class="n">2</span><div><b>📄 PDF 파일로 저장</b>: 영어·한글·단어가 담긴 A4 PDF를 만듭니다. 만든 뒤 나오는 단추로 휴대폰에 저장하거나 카카오톡·메일로 보낼 수 있습니다.</div></li>
+      <li><span class="n">3</span><div><b>🖨 인쇄하기</b>: 프린터로 바로 인쇄.</div></li>
     </ol>
   </div>
 </section>
 
 <section id="voc">
-  <h2>⑩ 단어장</h2>
-  <p class="how">위 📖 <span class="k">단어장</span>. 하루 정해진 개수의 단어와 다이어리에 나온 표현을 외웁니다.</p>
+  <h2>단어장</h2>
+  <p class="how">위 <span class="k">단어장</span> 단추. 하루 정해진 개수의 단어와 다이어리에 나온 표현을 외웁니다.</p>
   <div class="pair">
-    <figure><a href="img/10_vocab.webp" target="_blank"><img src="img/10_vocab.webp" alt="단어장" loading="lazy"></a></figure>
+    <figure><a href="img/10_vocab.jpg" target="_blank"><img src="img/10_vocab.jpg" alt="단어장" loading="lazy"></a></figure>
     <ol class="lg">
       <li><span class="n">1</span><div><b>◀ 날짜 ▶</b>: 다른 날의 단어 보기. "오늘" 표시 = 오늘 분량.</div></li>
       <li><span class="n">2</span><div><b>달력</b>: 날짜를 골라 이동.</div></li>
       <li><span class="n">3</span><div><b>찾기</b>: 단어 검색.</div></li>
-      <li><span class="n">4</span><div><b>외움 0/30</b>: 오늘 외운 수 / 목표. 옆 단추로 하루 목표 개수(5~50)·범위·품사를 바꿉니다.</div></li>
+      <li><span class="n">4</span><div><b>외움 0/목표</b>: 오늘 외운 수 / 목표. 옆 단추로 하루 목표 개수(5~50)·범위·품사를 바꿉니다.</div></li>
       <li><span class="n">5</span><div><b>섞기</b>: 단어 순서를 섞습니다.</div></li>
       <li><span class="n">6</span><div><b>가리기 (영어 / 뜻)</b>: 누른 쪽을 가려서 스스로 떠올려 봅니다. 다시 누르면 모두 보임.</div></li>
       <li><span class="n">7</span><div><b>힌트</b>: 가린 상태에서 첫 글자 힌트를 보이거나 감춥니다.</div></li>
@@ -269,6 +269,6 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
 </div>
 
 </main>
-<footer>The Airport Diaries · 사용 설명서 (앱 v1.16.0 기준)<br><a href="../">앱으로 돌아가기</a></footer>
+<footer>The Airport Diaries · 사용 설명서 (앱 v1.17.0 화면 기준, 앱이 바뀌면 저절로 다시 만들어집니다)<br><a href="../">앱으로 돌아가기</a></footer>
 </body>
 </html>

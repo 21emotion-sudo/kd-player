@@ -1,6 +1,6 @@
 /* Airport Diaries – service worker: the app opens without internet; a refresh / relaunch picks up new versions. */
 const PFX = location.pathname.includes('/me-') ? 'kdme-' : 'kd-';   // owner build and public app share the origin
-const CACHE = PFX + '1.16.0';
+const CACHE = PFX + '1.17.1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

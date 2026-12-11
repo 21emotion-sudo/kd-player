@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airport Diaries 사용 설명서</title>
+<!-- 이 파일은 tools/guide/guide.cjs 가 tools/guide/template.html 로 만듭니다. 고칠 때는 template.html / guide.cjs 를 고치세요. -->
+<link rel="icon" href="../favicon.png">
+<style>
+:root{--blue:#3a6ea5;--red:#e53935;--ink:#1f2933;--mute:#5b6670;--bg:#f4f6f8;--line:#e3e7eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;word-break:keep-all}
+header{background:var(--blue);color:#fff;padding:22px 18px 18px}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;font-size:15px;opacity:.92}
+.back{display:inline-block;margin-top:12px;background:#fff;color:var(--blue);font-weight:700;text-decoration:none;padding:8px 14px;border-radius:10px;font-size:15px}
+nav.toc{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 10px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav.toc a{flex:none;font-size:14px;color:var(--blue);text-decoration:none;border:1px solid #c9d6e4;border-radius:999px;padding:5px 11px;background:#f5f8fb}
+main{max-width:1000px;margin:0 auto;padding:10px 12px 40px}
+.quick{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.quick h2{margin:0 0 8px;font-size:18px}
+.quick ol{margin:0;padding-left:20px}
+.quick li{margin:4px 0}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0;scroll-margin-top:52px}
+section h2{margin:0 0 4px;font-size:19px}
+section .how{margin:0 0 12px;color:var(--mute);font-size:14px}
+.pair{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:760px){.pair{grid-template-columns:360px 1fr;align-items:start}.pair figure{position:sticky;top:60px}}
+figure{margin:0;text-align:center}
+figure img{width:100%;max-width:360px;border-radius:12px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08);background:#fff}
+figure.wide img{max-width:520px}
+figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+ol.lg{list-style:none;margin:0;padding:0}
+ol.lg li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+ol.lg li:last-child{border-bottom:0}
+.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:14px;line-height:26px;text-align:center;margin-top:1px}
+ol.lg b{color:var(--ink)}
+.tip{background:#fff8e6;border:1px solid #f3dca2;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:14px}
+.k{display:inline-block;border:1px solid #c9d1d9;border-radius:6px;padding:0 6px;font-size:13px;background:#f7f9fa}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
+@media print{nav.toc,.back{display:none}.pair figure{position:static}section{break-inside:avoid}#set{break-inside:auto}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📖 Airport Diaries 사용 설명서</h1>
+  <p>그림의 <b>빨간 번호</b>와 아래 설명의 번호가 같습니다. 그림을 누르면 크게 보입니다.</p>
+  <a class="back" href="../">← 앱으로 돌아가기</a> <a class="back" href="#" onclick="print();return false">🖨 인쇄 · PDF로 저장</a>
+</header>
+<nav class="toc"><!--TOC--></nav>
+<main>
+
+<div class="quick">
+  <h2>처음이라면 이 3가지만</h2>
+  <ol>
+    <li><b>오늘 것 듣기</b>: 왼쪽 위 <span class="k">{L:#bList}</span> → 날짜(Day) 줄을 누르기 → 아래 ▶ 누르기</li>
+    <li><b>한 문장 반복</b>: 말풍선을 누르면 그 문장부터 나옵니다 → 아래 반복 단추를 눌러 <b>1</b>이 보이게 하기</li>
+    <li><b>모르는 문장 묻기</b>: 위 <span class="k">{L:#bAsk}</span> → 한국어로 쓰거나 🎤 누르고 말하기</li>
+  </ol>
+</div>
+
+<!--SECTIONS-->
+
+<div class="quick">
+  <h2>컴퓨터(PC)에서 쓸 때</h2>
+  <ol>
+    <li><span class="k">스페이스</span> 재생 / 멈춤 · <span class="k">←</span> <span class="k">→</span> 앞뒤 문장 · <span class="k">R</span> 반복 바꾸기</li>
+  </ol>
+</div>
+
+</main>
+<footer>The Airport Diaries · 사용 설명서 (앱 v<!--VER--> 화면 기준, 앱이 바뀌면 저절로 다시 만들어집니다)<br><a href="../">앱으로 돌아가기</a></footer>
+</body>
+</html>
