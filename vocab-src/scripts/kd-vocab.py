@@ -168,7 +168,8 @@ def main():
     kos = ko_for(lines, ko_json)
     out_path = Path(a.out)
     kd = json.loads(out_path.read_text()) if out_path.exists() else {'days': []}
-    already = [it['en'] for d in kd['days'] if d['day'] != a.day for it in d['items']]
+    # 앞선 날(Day 번호가 작은 날)에 넣은 단어만 뺌 — 무료 구독자가 보는 앞쪽 날이 늘 10개로 꽉 차게 (뒤 날과 겹치는 것은 괜찮음)
+    already = [it['en'] for d in kd['days'] if d['day'] < a.day for it in d['items']]
 
     # 후보: Today's expressions(복습 아님) → 본문 굵은 표현(나온 순) → (복습)
     cands, seen = [], set()
