@@ -231,6 +231,22 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sw input{width:22px;height:22px;accent-color:var(--accent)}
 #veil{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;z-index:40}
 #veil.show{display:block}
+/* subscriber gate */
+#gate{position:fixed;inset:0;z-index:90;background:linear-gradient(#abc1d1,#e4ecf2);display:none;align-items:center;justify-content:center;padding:20px 16px calc(20px + var(--safe-b));overflow:auto}
+#gate.show{display:flex}
+#gate .gbox{background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:24px 20px;width:100%;max-width:380px;text-align:center}
+#gate .glogo{width:64px;height:64px;border-radius:14px}
+#gate h2{margin:8px 0 2px;font-size:22px}
+#gate .gsub{color:var(--mute);font-size:14px;margin-bottom:14px}
+#gMsg{font-size:14px;margin:0 0 12px;color:#334;white-space:pre-line}
+#gMsg:empty{display:none}
+#gMsg.err{color:#c0392b}
+#gGBtn{display:flex;justify-content:center;min-height:44px}
+#gate .gor{color:var(--mute);font-size:13px;margin:12px 0 4px}
+#gate .gfield{display:flex;gap:8px;margin:8px 0}
+#gate .gfield input{flex:1;min-width:0;padding:10px 12px;border:1px solid #c5cdd4;border-radius:10px;font:inherit;font-size:16px}
+#gate .gnote{font-size:12px;color:var(--mute);margin-top:14px;line-height:1.5}
+#gate.busy .gbox{opacity:.6;pointer-events:none}
 #toast{position:fixed;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;display:none;max-width:90%;text-align:center}
 #nosleep{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
 @media (max-width:899px){
@@ -364,10 +380,29 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div class="akkey"><input type="password" id="akKey" placeholder="AIza… 로 시작하는 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn g" id="akKeySave">저장</button></div>
       <div class="aknote">키는 이 휴대폰 안에만 저장되고, 질문할 때 Google Gemini로만 보냅니다. 키 만들기: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> → Create API key → 복사</div>
     </div>
+    <div class="set" id="acctSet" style="display:none"><div class="lb">구독 계정</div>
+      <div style="display:flex;align-items:center;gap:10px"><span id="acctV" style="flex:1;font-size:14px;word-break:break-all"></span><button class="btn g" id="bLogout">로그아웃</button></div>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px">로그아웃하면 이 기기에 받은 다이어리 파일도 지워집니다.</div>
+    </div>
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.8.8<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.9.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+  </div>
+</div>
+<div id="gate" role="dialog" aria-modal="true">
+  <div class="gbox">
+    <img src="icon-192.png" alt="" class="glogo">
+    <h2>Kuwait Diaries</h2>
+    <div class="gsub">구독자 전용 어학 다이어리</div>
+    <div id="gMsg"></div>
+    <div id="gStale" style="display:none"><button class="btn" id="gRetry">다시 확인</button></div>
+    <div id="gLogin">
+      <div id="gGoogle" style="display:none"><div id="gGBtn"></div><div class="gor">또는 이메일 인증코드로</div></div>
+      <div class="gfield"><input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="구독 등록된 메일 주소"><button class="btn" id="gSend">코드 받기</button></div>
+      <div class="gfield" id="gCodeRow" style="display:none"><input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="메일로 온 6자리 코드"><button class="btn" id="gOk">확인</button></div>
+    </div>
+    <div class="gnote">플레이어는 누구나 쓸 수 있고, 다이어리(음성·대화·번역)는<br>구독 명단에 등록된 분만 받을 수 있습니다.<br>등록 문의는 다이어리를 보내 준 분께 해 주세요.</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -394,7 +429,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }) };
+const API_FN = { cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }) };
 /* owner lock: when the server has APP_KEY set, every call carries the access code (asked once, kept on this device) */
 let codeAsk = null;
 async function gs(fn, ...args) {
@@ -414,18 +449,128 @@ async function gs(fn, ...args) {
 async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
     const q = new URLSearchParams(API_FN[fn](args));
+    if (AUTH.t && !OPEN_FN[fn]) q.set('t', AUTH.t);
     const k = localStorage.getItem('kdp.k'); if (k) q.set('k', k);
     let r;
     try { r = await fetch(API + '?' + q, { cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결 없음'); }
     if (!r.ok) throw new Error('서버 ' + r.status);
     let j; try { j = await r.json(); } catch (e) { throw new Error('서버 응답 오류 (Apps Script 액세스를 "모든 사용자"로 배포했는지 확인)'); }
-    if (!j.ok) throw new Error(j.e || '서버 오류');
+    if (!j.ok) { if (/^auth:/.test(j.e || '')) authFail(j.e.slice(5)); throw new Error(j.e || '서버 오류'); }
+    if (AUTH.req && AUTH.t && !OPEN_FN[fn]) authOk();
     return j.r;
   }
   return new Promise((res, rej) => {
     if (!(window.google && google.script && google.script.run)) return rej(new Error('서버 연결 없음'));
     google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args);
   });
+}
+
+/* ---------- subscription: the player is free, the diary DB goes only to people on the owner's roster ---------- */
+const OPEN_FN = { cfg: 1, login: 1, sendCode: 1 };
+const AUTH = { t: localStorage.getItem('kdp.tok') || '', email: localStorage.getItem('kdp.em') || '', req: localStorage.getItem('kdp.areq') === '1', gid: localStorage.getItem('kdp.gid') || '' };
+const AUTH_OFFLINE_DAYS = 14;   // without a successful check for this long, the downloaded diary is locked until online again
+let gateMode = '', purging = null, gisP = null;
+function authOk() { localStorage.setItem('kdp.aok', Date.now()); if (gateMode === 'stale') hideGate(); }
+function authStale() { return AUTH.req && !!AUTH.t && Date.now() - (+localStorage.getItem('kdp.aok') || 0) > AUTH_OFFLINE_DAYS * 864e5; }
+function authLocked() { return AUTH.req && (!AUTH.t || authStale()); }
+function authFail(code) {
+  AUTH.req = true; localStorage.setItem('kdp.areq', '1');
+  AUTH.t = ''; localStorage.removeItem('kdp.tok');
+  const who = AUTH.email ? ' (' + AUTH.email + ')' : '';
+  if (code === 'denied' || code === 'expired') purgeAll();
+  showGate(code === 'expired' ? '구독 기간이 끝났습니다' + who + '.\n이 기기에 받은 다이어리는 지웠습니다.'
+    : code === 'denied' ? '구독 명단에 없는 계정입니다' + who + '.\n이 기기에 받은 다이어리는 지웠습니다.'
+    : '', code === 'denied' || code === 'expired');
+}
+function purgeAll() {
+  return purging || (purging = (async () => {
+    try { au.pause(); au.removeAttribute('src'); } catch (e) { }
+    cur = null; LIB = null; HAVE = {};
+    for (const k of Object.keys(KO)) delete KO[k];
+    for (const k of Object.keys(FACE)) delete FACE[k];
+    try { await DB.clear('files'); await DB.clear('kv'); } catch (e) { console.warn('purge', e); }
+    localStorage.removeItem('kdp.last'); localStorage.removeItem('kdp.sync');
+    try { $('#lyrIn').innerHTML = '<div class="empty">구독자 로그인이 필요합니다.</div>'; renderTabs(); renderList(); usage(); syncInfo(); } catch (e) { }
+    purging = null;
+  })());
+}
+function gateMsg(m, err) { const g = $('#gMsg'); g.textContent = m || ''; g.classList.toggle('err', !!err); }
+function gateBusy(b) { $('#gate').classList.toggle('busy', !!b); }
+function showGate(msg, err, stale) {
+  gateMode = stale ? 'stale' : 'login';
+  $('#gStale').style.display = stale ? '' : 'none';
+  $('#gLogin').style.display = stale ? 'none' : '';
+  if (AUTH.email && !$('#gEmail').value) $('#gEmail').value = AUTH.email;
+  gateMsg(msg || (stale ? '' : '구독 등록된 계정으로 로그인해 주세요.'), err);
+  $('#gate').classList.add('show');
+  try { pause(); } catch (e) { }
+  if (!stale) renderGoogle();
+  acctInfo();
+}
+function hideGate() { gateMode = ''; $('#gate').classList.remove('show'); $('#gCodeRow').style.display = 'none'; $('#gCode').value = ''; acctInfo(); }
+function loadGIS() {
+  return gisP || (gisP = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = res; s.onerror = () => { gisP = null; rej(new Error('gis')); }; document.head.appendChild(s);
+  }));
+}
+async function renderGoogle() {
+  const box = $('#gGoogle');
+  if (!AUTH.gid) { box.style.display = 'none'; return; }
+  try {
+    await loadGIS();
+    google.accounts.id.initialize({ client_id: AUTH.gid, callback: r => doLogin({ type: 'google', cred: r.credential }), auto_select: false, cancel_on_tap_outside: true });
+    $('#gGBtn').innerHTML = '';
+    google.accounts.id.renderButton($('#gGBtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', locale: 'ko', width: 260 });
+    box.style.display = '';
+  } catch (e) { box.style.display = 'none'; }
+}
+async function doLogin(p) {
+  gateBusy(true); gateMsg('확인 중…');
+  try {
+    const r = await gs('login', p);
+    AUTH.t = r.t; AUTH.email = r.email; AUTH.req = true;
+    localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', r.email); localStorage.setItem('kdp.areq', '1');
+    authOk(); hideGate(); toast((r.name || r.email) + ' 님, 환영합니다'); sync(true);
+  } catch (e) { gateMsg(e.message || String(e), true); }
+  finally { gateBusy(false); }
+}
+$('#gSend').onclick = async () => {
+  const em = $('#gEmail').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { gateMsg('메일 주소를 확인해 주세요.', true); return; }
+  gateBusy(true); gateMsg('인증코드를 보내는 중…');
+  try {
+    await gs('sendCode', em); AUTH.email = em.toLowerCase(); localStorage.setItem('kdp.em', AUTH.email);
+    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.'); $('#gCode').focus();
+  } catch (e) { gateMsg(e.message || String(e), true); }
+  finally { gateBusy(false); }
+};
+$('#gOk').onclick = () => { const c = $('#gCode').value.replace(/\D/g, ''); if (c.length !== 6) { gateMsg('6자리 코드를 입력해 주세요.', true); return; } doLogin({ type: 'code', email: $('#gEmail').value.trim(), code: c }); };
+$('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
+$('#gEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gSend').click(); });
+$('#gRetry').onclick = () => { gateMsg('확인 중…'); sync(true); };
+function acctInfo() {
+  const on = AUTH.req && !!AUTH.t;
+  $('#acctSet').style.display = on ? '' : 'none';
+  $('#acctV').textContent = on ? AUTH.email : '';
+}
+$('#bLogout').onclick = async () => {
+  if (!confirm('로그아웃할까요? 이 기기에 받은 다이어리 파일도 지워집니다.')) return;
+  AUTH.t = ''; localStorage.removeItem('kdp.tok');
+  await purgeAll(); showGate('로그아웃했습니다.');
+};
+/** asks the server whether a login is required (an older server answers "unknown fn" = open as before) */
+async function authBoot() {
+  try {
+    const c = await gs('cfg');
+    AUTH.req = !!c.auth; AUTH.gid = c.gid || '';
+    localStorage.setItem('kdp.areq', AUTH.req ? '1' : '0'); localStorage.setItem('kdp.gid', AUTH.gid);
+  } catch (e) {
+    if (/unknown fn/.test(e.message)) { AUTH.req = false; localStorage.setItem('kdp.areq', '0'); }
+  }
+  acctInfo();
+  if (AUTH.req && !AUTH.t) { showGate(); return false; }
+  return true;
 }
 
 /* ---------- IndexedDB ---------- */
@@ -1219,7 +1364,11 @@ async function sync(manual) {
     for (const f of todo) { try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); }
     syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
     if (manual || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');
-  } catch (e) { console.warn(e); syncMsg = '⚠ 오프라인'; if (manual) toast('동기화 실패: ' + (e.message || e)); }
+  } catch (e) {
+    console.warn(e);
+    if (/^auth:/.test(e.message || '')) syncMsg = '🔒';
+    else { syncMsg = '⚠ 오프라인'; if (manual) toast('동기화 실패: ' + (e.message || e)); if (gateMode === 'stale') gateMsg('아직 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.', true); }
+  }
   finally { syncing = false; setChip(); syncInfo(); usage(); }
 }
 function syncInfo() {
@@ -1625,7 +1774,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.8.8';
+const VER = '1.9.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
@@ -1655,8 +1804,12 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
   renderTabs(); renderList(); syncInfo(); usage();
   const pos = safeJSON(localStorage.getItem('kdp.pos')) || [];
   const last = localStorage.getItem('kdp.last'); const lf = last && fileById(last);
-  if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0 });
-  sync(false); checkUpdate();
+  acctInfo();
+  if (AUTH.req && !AUTH.t) showGate();
+  else if (authStale()) showGate('구독 확인을 ' + AUTH_OFFLINE_DAYS + '일 넘게 하지 못했습니다.\n인터넷에 연결한 뒤 "다시 확인"을 눌러 주세요.', false, true);
+  else if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0 });
+  checkUpdate();
+  authBoot().then(ok => { if (ok) sync(false); });
   setInterval(() => { if (!document.hidden && !syncing) sync(false); }, 30 * 60 * 1000);
 })();
 </script>
