@@ -1,0 +1,8 @@
+node_modules
+dist
+*.log
+e2e/out
+__pycache__/
+# 단어 자료는 공개 저장소에 두지 않음 (Drive english/data/vocab/ 에서 받아 씀)
+vocab.json
+data/

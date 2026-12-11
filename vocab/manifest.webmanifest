@@ -1,0 +1,17 @@
+{
+  "name": "단어장 — Reply Coach 용어",
+  "short_name": "단어장",
+  "description": "건축·공사·회의 영어 표현 단어장 (영어→한국어). 인터넷 없이도 동작",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F4F7",
+  "theme_color": "#F3F4F7",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

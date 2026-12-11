@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>단어장</title>
+    <meta name="description" content="일상 영어 + 건축·공사·회의 영어 단어장 — 간격 반복으로 외우기" />
+    <meta name="theme-color" content="#F3F4F7" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="단어장" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/favicon-64.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="update" class="update" hidden>새 버전이 있어요. <button id="update-reload">지금 바꾸기</button></div>
+    <div id="toast" class="toast" role="alert" hidden></div>
+    <div id="sheet" class="sheet" hidden>
+      <div id="sheet-bg" class="sheet-bg"></div>
+      <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+        <div class="sheet-h"><b id="sheet-t"></b><button id="sheet-x" class="soft">닫기</button></div>
+        <div id="sheet-body" class="sheet-body">
+          <div id="sheet-groups" class="sgroups" hidden></div>
+          <ul id="sheet-list" class="sheet-list"></ul>
+          <div id="sheet-more" class="more"></div>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <!-- 오늘: 홈 -->
+      <section id="view-today" class="view" hidden>
+        <div id="home">
+          <h1 class="ptitle">복습</h1>
+          <div class="stats">
+            <div><b id="h-streak">0</b><span>일 연속</span></div>
+            <div><b id="h-done">0</b><span>오늘 본 카드</span></div>
+            <div><b id="h-learned">0</b><span>외운 단어</span></div>
+          </div>
+
+          <div class="panel today">
+            <div class="opt"><span class="opt-l">대상 <small>외웠다고 체크한 날</small></span>
+              <div class="chips segctl scope" id="p-scope" role="radiogroup" aria-label="복습 대상">
+                <button data-v="today">오늘<b id="h-today-n">0</b></button>
+                <button data-v="yest"><span id="h-yest-l">어제</span><b id="h-yest-n">0</b></button>
+                <button data-v="week">금주<b id="h-week-n">0</b></button>
+                <button data-v="month">금월<b id="h-month-n">0</b></button>
+                <button data-v="all">전체<b id="h-all-n">0</b></button>
+              </div>
+            </div>
+            <div class="opt" id="revn-row"><span class="opt-l">몇 장 <small>무작위</small></span>
+              <div class="chips segctl" id="p-revn" role="radiogroup" aria-label="복습 장수">
+                <button data-v="20">20장</button><button data-v="50">50장</button><button data-v="0">모두</button>
+              </div>
+            </div>
+            <div class="opt"><span class="opt-l">방향</span>
+              <div class="chips segctl" id="p-dir" role="radiogroup" aria-label="복습 방향">
+                <button data-v="en">영어 → 한글</button>
+                <button data-v="ko">한글 → 영어</button>
+                <button data-v="mix">섞어서</button>
+              </div>
+            </div>
+            <button id="h-start" class="primary big">복습 시작</button>
+            <p class="note" id="h-note"></p>
+          </div>
+
+          <h2 class="sec">더 연습하기</h2>
+          <div class="menu">
+            <button id="h-wrong" class="wrongrow"><span>오늘 모름·애매 다시</span><b id="h-wrong-n">0</b></button>
+            <button id="h-due-b"><span>잊을 때쯤 복습</span><b id="h-due">0</b></button>
+            <button id="h-hard"><span>자주 틀린 것</span><b id="h-hard-n">0</b></button>
+            <button id="h-star"><span>★ 별표</span><b id="h-star-n">0</b></button>
+          </div>
+          <p class="note foot">‘잊을 때쯤 복습’ — 복습에서 고른 답(모름·애매·알아요)에 따라 1일 → 3일 → 1주 → 2주 … 뒤에 때가 된 단어</p>
+
+          <h2 class="sec">진행</h2>
+          <div class="panel">
+            <div id="h-progress"></div>
+            <p class="note legend"><i class="lg l"></i>익힘 — 복습에서 2주 넘게 기억 <i class="lg m"></i>외움 — 단어장에서 체크 · 숫자를 누르면 단어 목록</p>
+          </div>
+
+          <details class="panel help">
+            <summary>어떻게 외우나요?</summary>
+            <ol>
+              <li><b>단어장 → 오늘의 단어</b>에서 하루 목표만큼 외워요 (줄을 누르면 예문, 🔊 로 소리, ‘가리기 영어·뜻’으로 스스로 확인).</li>
+              <li>외웠다고 생각하면 줄 끝의 <b>○ 체크</b>. 여러 개는 동그라미를 누른 채 손가락으로 위아래로 쭉 끌면 지나간 줄이 모두 체크돼요 (체크된 줄에서 시작하면 풀기).</li>
+              <li><b>복습</b>에서 대상(오늘 · 어제 · 금주 · 금월 · 전체 — 외웠다고 체크한 날 기준, 무작위 순서)을 골라 영어→한글 / 한글→영어로 확인해요.</li>
+            </ol>
+            <p>카드를 보고 먼저 <b>속으로 답을 떠올린 뒤</b> 눌러서 확인하고 솔직하게 고르세요. <b>모름</b>은 몇 장 뒤에 다시 나와요.
+              고른 답은 기록되어 ‘잊을 때쯤 복습’과 ‘자주 틀린 것’에 쓰여요.</p>
+          </details>
+        </div>
+
+        <!-- 오늘: 카드 -->
+        <div id="study" hidden>
+          <div class="progress">
+            <button id="s-quit" class="icon" aria-label="그만하기">✕</button>
+            <div class="bar"><i id="s-bar"></i></div>
+            <button id="s-wrong" class="wrongchip" hidden aria-label="모름·애매 단어만 다시 복습">모름·애매 <b id="s-wrong-n">0</b></button>
+            <span id="s-at"></span>
+          </div>
+          <div class="cardrow">
+          <div id="card" class="card" tabindex="0" role="button" aria-label="카드 — 눌러서 답 보기">
+            <div class="c-top">
+              <div class="c-tags" id="c-tags"></div>
+              <button id="c-star" class="icon star" aria-label="별표">☆</button>
+            </div>
+            <div class="c-q" id="c-q"></div>
+            <div class="c-a" id="c-a"></div>
+            <div class="c-hint" id="c-hint">눌러서 답 보기</div>
+          </div>
+          <!-- 채점 단추: 카드 오른쪽 (답을 보기 전에도 누를 수 있음 — 카드를 누르면 답) -->
+          <div id="answer" class="grades side" role="group" aria-label="채점">
+            <button id="g-again" class="again"><b>모름</b><small id="g-again-t"></small></button>
+            <button id="g-hard" class="hard"><b>애매</b><small id="g-hard-t"></small></button>
+            <button id="g-good" class="known"><b>알아요</b><small id="g-good-t"></small></button>
+          </div>
+          </div>
+          <div class="cnav">
+            <button id="c-speak" class="soft" aria-label="소리 듣기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/></svg> 듣기</button>
+          </div>
+          <div class="sdir"><span class="opt-l">방향</span>
+            <div class="chips segctl" id="s-dir" role="radiogroup" aria-label="복습 방향 (카드에서 바꾸기)">
+              <button data-v="en">영어 → 한글</button>
+              <button data-v="ko">한글 → 영어</button>
+              <button data-v="mix">섞어서</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오늘: 끝 -->
+        <div id="done" class="panel done" hidden>
+          <p class="emoji">🎉</p><p class="big">다 했어요!</p>
+          <p id="done-stats"></p>
+          <div class="row-btns2">
+            <button id="d-wrong" class="primary wrongbtn" hidden>모름·애매만 다시 · <b id="d-wrong-n">0</b>장</button>
+            <button id="d-more" class="primary">단어장으로</button>
+            <button id="d-home">처음 화면으로</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 단어장 -->
+      <section id="view-words" class="view">
+        <div class="daybar" id="w-daybar">
+          <button id="d-prev" class="nav" aria-label="이전"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button id="d-label" class="dlabel" aria-label="오늘로"></button>
+          <button id="d-next" class="nav" aria-label="다음"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+          <button id="d-today" class="todaybtn" hidden>오늘</button>
+          <span class="sp"></span>
+          <button id="w-cal" class="nav tool" aria-pressed="false" aria-label="달력으로 보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>달력</span></button>
+          <button id="w-search" class="nav tool" aria-label="전체 단어에서 찾기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><span>찾기</span></button>
+        </div>
+        <div id="w-all-bar" hidden>
+          <div class="searchbar">
+            <button id="w-back" class="nav back" aria-label="날짜별 단어로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>날짜별</span></button>
+            <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="영어·한글 검색" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="찾기" />
+            <button id="q-clear" class="icon" aria-label="지우기" hidden>✕</button>
+            <button id="f-toggle" class="ftog" aria-expanded="false" aria-controls="filters">거르기</button>
+          </div>
+          <div id="filters" class="filters" hidden>
+            <div class="chips" id="s-group" role="radiogroup" aria-label="묶음">
+              <button data-v="all" aria-pressed="true">전체</button>
+              <button data-v="daily" aria-pressed="false">일상 영어</button>
+              <button data-v="base" aria-pressed="false">회의 표현</button>
+              <button data-v="aec" aria-pressed="false">건축·공사</button>
+              <button data-v="kd" aria-pressed="false" hidden>쿠웨이트 다이어리</button>
+            </div>
+            <div class="chips" id="s-pos" role="radiogroup" aria-label="품사">
+              <button data-v="all" aria-pressed="true">모든 품사</button>
+              <button data-v="v" aria-pressed="false">동사</button>
+              <button data-v="n" aria-pressed="false">명사</button>
+              <button data-v="a" aria-pressed="false">형용사·부사</button>
+              <button data-v="x" aria-pressed="false">표현</button>
+            </div>
+            <div class="chips" id="s-mark" role="radiogroup" aria-label="기록">
+              <button data-v="any" aria-pressed="true">모두</button>
+              <button data-v="star" aria-pressed="false">★ 별표</button>
+              <button data-v="new" aria-pressed="false">새 단어</button>
+              <button data-v="learning" aria-pressed="false">공부 중</button>
+              <button data-v="learned" aria-pressed="false">익힘</button>
+            </div>
+            <div class="chips" id="s-sort" role="radiogroup" aria-label="순서">
+              <button data-v="rank" aria-pressed="true">자주 쓰는 순</button>
+              <button data-v="alpha" aria-pressed="false">알파벳 순</button>
+            </div>
+            <div class="letters" id="letters" aria-label="첫 글자"></div>
+          </div>
+        </div>
+
+        <div class="listbar">
+          <details id="goalbox" class="mini">
+            <summary><span id="goal-sum"></span><span class="gset" aria-label="목표·범위 바꾸기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span></summary>
+            <div class="field-row"><span>오늘의 목표</span>
+              <div class="chips segctl" id="goal">
+                <button data-v="5">5</button><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="50">50</button>
+              </div>
+            </div>
+            <label class="field">범위
+              <select id="p-group">
+                <option value="all">전체 (일상·업무 섞어서)</option>
+                <option value="daily">일상 영어</option>
+                <option value="base">회의 표현</option>
+                <option value="aec">건축·공사</option>
+              </select>
+            </label>
+            <label class="field">품사
+              <select id="p-pos">
+                <option value="all">모든 품사</option>
+                <option value="v">동사 (구동사 포함)</option>
+                <option value="n">명사</option>
+                <option value="a">형용사·부사</option>
+                <option value="x">표현</option>
+              </select>
+            </label>
+            <p class="note">자주 쓰는 순으로 평일마다 목표만큼 끊어요 (1일차 1~20위, 2일차 21~40위 …). 토·일요일은 새 단어 없이 복습만. 바꾸면 오늘부터 바뀌고, 지난 날의 단어는 그대로예요.</p>
+          </details>
+          <button id="w-shuf" class="shuf" aria-pressed="false" aria-label="순서 섞기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>섞기</span></button>
+          <p class="count" id="count" aria-live="polite"></p>
+          <div id="hide" class="hidebox" role="group" aria-label="가리기"><span class="hlab" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.5 10.5 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.4 6.5C4.3 7.9 2.7 10 2 12c1 2.5 5 7 10 7 1.7 0 3.3-.5 4.6-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>가리기</span></span><span class="hseg"><button data-v="en" aria-pressed="false">영어</button><button data-v="ko" aria-pressed="false">뜻</button></span><button id="blind" class="blind" aria-pressed="false" aria-label="첫 글자 힌트 감추기">힌트</button></div>
+        </div>
+        <div class="dprog" id="d-prog" aria-hidden="true"><i id="d-bar"></i></div>
+        <div id="cal" class="cal" hidden></div>
+        <ul class="list" id="list"></ul>
+        <div id="more" class="more"></div>
+        <div id="w-foot" class="wfoot">
+          <button id="w-test" class="primary"><span class="wt-l">체크한 단어 </span>복습 →</button>
+          <button id="w-hidedone" class="hd" aria-pressed="false" aria-label="외운 단어 숨기기"><span class="hl">외운 것 </span><span class="hv">숨기기</span><i aria-hidden="true"></i></button>
+        </div>
+      </section>
+
+      <!-- 설정 -->
+      <section id="view-settings" class="view" hidden>
+        <h1 class="ptitle">설정</h1>
+        <h2 class="sec">보기</h2>
+        <div class="group">
+          <div class="gi"><span class="gl">글자 크기</span>
+            <div class="chips segctl" id="set-fs">
+              <button data-v="0">작게</button><button data-v="1">보통</button><button data-v="2">크게</button><button data-v="3">아주 크게</button>
+            </div>
+          </div>
+          <div class="gi"><span class="gl">화면</span>
+            <div class="chips segctl" id="set-theme">
+              <button data-v="auto">기기 따라</button><button data-v="light">밝게</button><button data-v="dark">어둡게</button>
+            </div>
+          </div>
+        </div>
+        <h2 class="sec">발음</h2>
+        <div class="group">
+          <label class="check gi"><span>발음기호 보이기 (미국식 IPA)</span><input id="set-ipa" type="checkbox" class="sw" /></label>
+        </div>
+        <p class="note foot">영어의 <b class="st">굵은</b> 부분(카드에서는 밑줄도)이 강세(세게 읽는 음절)예요. 발음기호의 ˈ 뒤가 강세, ˌ 뒤는 약한 강세.</p>
+        <h2 class="sec">소리</h2>
+        <div class="group">
+          <label class="check gi"><span>복습 카드에서 저절로 소리 내기 <small>한글→영어 카드는 답을 볼 때</small></span><input id="set-auto" type="checkbox" class="sw" /></label>
+          <div class="gi"><span class="gl">빠르기</span>
+            <div class="chips segctl" id="set-rate">
+              <button data-v="0.8">천천히</button><button data-v="1">보통</button><button data-v="1.15">빠르게</button>
+            </div>
+          </div>
+          <button id="set-test" class="gi link">소리 시험: “figure out”</button>
+          <button id="audio-dl" class="gi link">인터넷 없이 듣도록 소리 모두 받기</button>
+        </div>
+        <p class="note foot" id="audio-info"></p>
+        <h2 class="sec">내 기록 <small>이 기기에만 저장</small></h2>
+        <div class="group">
+          <p id="rec-stats" class="gi"></p>
+          <button id="rec-clear" class="gi link danger">기록 모두 지우기</button>
+        </div>
+        <h2 class="sec">앱</h2>
+        <div class="group">
+          <p id="ver" class="gi"></p>
+          <button id="ver-check" class="gi link">새 버전 확인</button>
+        </div>
+        <h2 class="sec">단어 자료</h2>
+        <div class="group"><p id="info" class="gi"></p></div>
+        <h2 class="sec">홈 화면에 추가</h2>
+        <p class="note foot">iPhone·iPad Safari: 공유 버튼(□↑) → ‘홈 화면에 추가’. 한 번 연 뒤에는 인터넷 없이도 열려요. 새 버전은 앱을 열 때 저절로 받아요.</p>
+      </section>
+    </main>
+    <nav class="tabbar">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-view="words" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></svg><span>단어장</span></button>
+        <button role="tab" data-view="today" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="15" rx="2.5"/><path d="M8 3.5h10.5A2.5 2.5 0 0 1 21 6v12.5"/></svg><span>복습</span><b class="badge" id="tab-n" role="button" aria-label="복습할 단어 내역 보기" hidden></b></button>
+        <button role="tab" data-view="settings" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>설정</span></button>
+      </div>
+    </nav>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

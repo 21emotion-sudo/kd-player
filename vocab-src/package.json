@@ -1,0 +1,19 @@
+{
+  "name": "vocab-coach",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vocab": "node scripts/build-vocab.mjs",
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "e2e": "node e2e/run.mjs",
+    "player": "npm run build && node scripts/to-player.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "vite": "6.4.6"
+  }
+}

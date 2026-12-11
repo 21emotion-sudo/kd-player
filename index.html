@@ -77,9 +77,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
 #top{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--safe-t)) 8px 6px;background:rgba(171,193,209,.96);border-bottom:1px solid rgba(0,0,0,.06);z-index:5}
 #top .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#22313d}
-#top #bList,#top #bAsk{width:auto;height:36px;padding:0 10px 0 7px;display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.55);border-radius:18px;font-size:14px;font-weight:700}
-#top #bList .i,#top #bAsk .i{width:22px;height:22px}
+#top #bList,#top #bAsk,#top #bVoc{width:auto;height:36px;padding:0 10px 0 7px;display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.55);border-radius:18px;font-size:14px;font-weight:700}
+#top #bList .i,#top #bAsk .i,#top #bVoc .i{width:22px;height:22px}
 #top #bAsk{padding:0 10px 0 8px;margin-right:2px}
+#top #bVoc{padding:0 10px 0 8px}
+@media (max-width:420px){#top #bVoc span,#top #bAsk span{display:none}#top #bVoc,#top #bAsk{padding:0 7px}}
+#vocWrap{position:fixed;inset:0;z-index:80;background:#F3F4F7;display:none}
+#vocWrap.show{display:block}
+#vocFrame{width:100%;height:100%;border:0;display:block}
+#heroSet .hero{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+#heroSet .hero input{flex:1 1 120px;min-width:0;padding:8px 10px;border:1.5px solid #c5cdd4;border-radius:10px;font-size:15px}
+#heroSet .hero select{padding:8px;border:1.5px solid #c5cdd4;border-radius:10px;font-size:15px;background:#fff}
+#heroSet.free .hero{opacity:.45;pointer-events:none}
 .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .i.s{width:16px;height:16px}
 #tt{flex:1;min-width:0;text-align:center;cursor:pointer}
@@ -301,6 +310,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  <symbol id="i-ff" viewBox="0 0 24 24"><path d="M13 6.5L20 12l-7 5.5zM4 6.5L11 12l-7 5.5z" fill="currentColor"/></symbol>
  <symbol id="i-min" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M10.2 9.6a2 2 0 1 1 2.9 1.8c-.7.3-1.1.8-1.1 1.5v.4"/><path d="M12 15.6v.1"/></symbol>
+ <symbol id="i-voc" viewBox="0 0 24 24"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></symbol>
  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 19.5L9 12l10-7.5z" fill="currentColor"/><path d="M5 19V5"/></symbol>
@@ -333,12 +343,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
     </div>
   </aside>
+  <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
   <main id="main">
     <header id="top">
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
       <div id="tt"><div id="tTitle">Kuwait Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
+      <button class="ic" id="bVoc" title="단어장"><svg class="i"><use href="#i-voc"/></svg><span>단어장</span></button>
       <button class="ic" id="bAsk" title="AI에게 질문"><svg class="i"><use href="#i-ask"/></svg><span>AI 질문</span></button>
       <button class="ic" id="bPrint" title="출력 · 인쇄 / PDF 저장 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg></button>
@@ -421,6 +433,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <button class="btn" id="trkSave">트랙 저장</button>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
     </div>
+    <div class="set" id="heroSet" style="display:none"><div class="lb">주인공 이름 <span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
+      <div class="hero"><select id="heroT"><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Dr.</option></select><input id="heroF" placeholder="이름 (영문, 예: Minsoo)" autocomplete="off" autocapitalize="words" spellcheck="false"><input id="heroL" placeholder="성 (영문, 예: Kim)" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
+      <button class="btn" id="heroSave">이름 저장</button> <button class="btn g" id="heroClr">Joe Lee로 되돌리기</button>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px" id="heroNote"></div>
+    </div>
     <div class="set" id="acctSet" style="display:none"><div class="lb">구독 계정</div>
       <div style="display:flex;align-items:center;gap:10px"><span id="acctV" style="flex:1;font-size:14px;word-break:break-all"></span><button class="btn g" id="bLogout">로그아웃</button></div>
       <div style="font-size:12px;color:var(--mute);margin-top:6px">로그아웃하면 이 기기에 받은 다이어리 파일도 지워집니다.</div>
@@ -428,7 +445,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.9.3<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Kuwait Diaries Player v1.10.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -475,7 +492,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }) };
+const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], title: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }) };
 async function gs(fn, ...args) { return gs1(fn, ...args); }
 async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
@@ -503,7 +520,8 @@ const AUTH_OFFLINE_DAYS = 14;
 const PEND_MSG = '이용 신청이 접수되었습니다.\n관리자가 확인하면 메일로 알려 드립니다. 승인 후 "다시 확인"을 누르면 바로 다이어리를 받습니다.';   // without a successful check for this long, the downloaded diary is locked until online again
 let gateMode = '', purging = null, gisP = null;
 function authOk() { localStorage.setItem('kdp.aok', Date.now()); if (gateMode === 'stale' || gateMode === 'pending') { const was = gateMode; hideGate(); if (was === 'pending') { toast('승인되었습니다. 다이어리를 받습니다'); } } }
-function authStale() { return AUTH.req && !!AUTH.t && Date.now() - (+localStorage.getItem('kdp.aok') || 0) > AUTH_OFFLINE_DAYS * 864e5; }
+/* v1.10: what a person was given stays usable offline (no time lock). Leaving the roster still wipes it at the next online check. */
+function authStale() { return false; }
 function authLocked() { return AUTH.req && (!AUTH.t || authStale()); }
 function authFail(code) {
   AUTH.req = true; localStorage.setItem('kdp.areq', '1');
@@ -522,6 +540,7 @@ function purgeAll() {
     for (const k of Object.keys(KO)) delete KO[k];
     for (const k of Object.keys(FACE)) delete FACE[k];
     try { await DB.clear('files'); await DB.clear('kv'); } catch (e) { console.warn('purge', e); }
+    try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { }
     localStorage.removeItem('kdp.last'); localStorage.removeItem('kdp.sync');
     try { $('#lyrIn').innerHTML = '<div class="empty">구독자 로그인이 필요합니다.</div>'; renderTabs(); renderList(); usage(); syncInfo(); } catch (e) { }
     purging = null;
@@ -846,8 +865,15 @@ function faceCSS() {
   st.textContent = Object.keys(FACE).map(k => `.av.f-${k}{background-image:url(${FACE[k].url})}`).join('\n');
 }
 function spkColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; }
+/* 주인공 이름 (유료): Joe / Joe Lee / Mr. Lee -> the subscriber's own name in the text (the recorded voice stays) */
+function hero() { const me = LIB && LIB.me; return me && me.paid && me.hero && me.hero.first ? me.hero : null; }
+function heroize(s) {
+  const h = hero(); if (!s || !h) return s;
+  const full = h.last ? h.first + ' ' + h.last : h.first;
+  return String(s).replace(/\bJoe Lee\b/g, full).replace(/\bMr\. Lee\b/g, h.last ? h.title + ' ' + h.last : h.first).replace(/\bJoe\b/g, h.first);
+}
 function enHTML(s) {
-  return esc(s).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? `<span class="gl"> (${g})</span>` : m);
+  return esc(heroize(s)).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? `<span class="gl"> (${g})</span>` : m);
 }
 /* English of a bubble with subject / verb spans (b.m = [['S'|'V', text], ...] in order, from the ko file) */
 function bubbleHTML(b) {
@@ -856,7 +882,7 @@ function bubbleHTML(b) {
   let out = '', pos = 0;
   for (const [r, tx] of b.m) {
     const k = full.indexOf(tx, pos); if (k < 0) continue;
-    out += enHTML(full.slice(pos, k)) + `<span class="s${r}">${esc(tx)}</span>`; pos = k + tx.length;
+    out += enHTML(full.slice(pos, k)) + `<span class="s${r}">${esc(heroize(tx))}</span>`; pos = k + tx.length;
   }
   return out + enHTML(full.slice(pos));
 }
@@ -878,14 +904,14 @@ function renderLyrics() {
   const one = bs => bs.map((b, i) => {
     const cnt = '<div class="cnt"></div>';
     // 한영 반전: Korean big inside the bubble, English small underneath
-    const fl = S.flip && b.ko, en = fl ? esc(b.ko) : bubbleHTML(b);
-    const ko = fl ? `<div class="ko sub">${bubbleHTML(b)}</div>` : b.ko ? `<div class="ko">${esc(b.ko)}</div>` : '';
+    const fl = S.flip && b.ko, en = fl ? esc(heroize(b.ko)) : bubbleHTML(b);
+    const ko = fl ? `<div class="ko sub">${bubbleHTML(b)}</div>` : b.ko ? `<div class="ko">${esc(heroize(b.ko))}</div>` : '';
     const voc = b.kind === 'expr' || b.kind === 'exhead' ? '' : vocHTML(b);
     if (b.kind === 'say') {
       const mine = sameSpk(b.spk, me) && me;
       if (mine) return `<div class="b say r" data-i="${i}"><div class="col"><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
       const fc = S.ph && faceKey(b.spk);
-      return `<div class="b say l" data-i="${i}"><div class="av${fc ? ' ph f-' + fc : ''}" style="background-color:${spkColor(b.spk)}">${esc(b.spk.replace(/^Eng\. /, '')[0])}</div><div class="col"><div class="nm">${esc(b.spk)}</div><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
+      return `<div class="b say l" data-i="${i}"><div class="av${fc ? ' ph f-' + fc : ''}" style="background-color:${spkColor(b.spk)}">${esc(heroize(b.spk).replace(/^Eng\. /, '')[0])}</div><div class="col"><div class="nm">${esc(heroize(b.spk))}</div><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
     }
     if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.day}${koDate(b.day) ? ' · ' + esc(koDate(b.day)) : ''}</div><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
     if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '), f = S.flip && k; return `<div class="b expr" data-i="${i}"><div class="en">${esc(f ? k : e)}</div><div class="ko">${esc(f ? e : (k || ''))}</div>${cnt}</div>`; }
@@ -904,7 +930,7 @@ function fillSpeakers() {
   const set = new Set(['Joe']);
   if (cur) cur.bubbles.forEach(b => b.kind === 'say' && set.add(b.spk));
   if (S.me) set.add(S.me);
-  $('#me').innerHTML = ['<option value="">(없음)</option>'].concat([...set].map(s => `<option ${s === S.me ? 'selected' : ''}>${esc(s)}</option>`)).join('');
+  $('#me').innerHTML = ['<option value="">(없음)</option>'].concat([...set].map(s => `<option value="${esc(s)}" ${s === S.me ? 'selected' : ''}>${esc(heroize(s))}</option>`)).join('');
 }
 
 /* =========================================================
@@ -1748,7 +1774,7 @@ function printDay(f, bs) {
   let out = '', tbl = false, head = false;
   const close = () => { if (tbl) { out += '</table>'; tbl = false; } };
   for (const b of bs) {
-    const ko = b.ko ? `<div class="pko">${esc(b.ko)}</div>` : '';
+    const ko = b.ko ? `<div class="pko">${esc(heroize(b.ko))}</div>` : '';
     if (b.kind === 'title') {
       close(); const K = KO[b.day] || {};
       out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}The Kuwait Diaries</div>`;
@@ -1761,7 +1787,7 @@ function printDay(f, bs) {
       out += `<tr><td>${esc(e)}</td><td>${esc(k || '')}</td></tr>`; continue;
     }
     close();
-    if (b.kind === 'say') out += `<div class="pl"><span class="ps">${esc(b.spk)}:</span>${bubbleHTML(b)}${ko}</div>`;
+    if (b.kind === 'say') out += `<div class="pl"><span class="ps">${esc(heroize(b.spk))}:</span>${bubbleHTML(b)}${ko}</div>`;
     else out += `<div class="pl pn">${enHTML(b.parts.join(' '))}${ko}</div>`;
   }
   close();
@@ -1807,7 +1833,8 @@ function trkUI() {
   const paid = !!me.paid;
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = paid ? '유료 구독' + (me.exp ? ' · ' + me.exp + '까지' : '') : '무료 구독 · 기본 트랙: 발주자대리인(PMC) · 건축';
+  $('#trkPlan').textContent = paid ? '유료 구독' + (me.exp ? ' · ' + me.exp + '까지' : '') + ' · 다이어리 전체 · 단어장 전체'
+    : (me.lapsed ? '유료 기간이 끝나 무료로 이용 중 · ' : '무료 구독 · ') + '다이어리 Day 1–30 · 단어장 10일차까지 · 기본 트랙: 발주자대리인(PMC) · 건축';
   const chips = () => {
     $('#trkRole').innerHTML = TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('');
     $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
@@ -1827,9 +1854,50 @@ $('#trkSave').onclick = async () => {
   finally { $('#trkSave').disabled = false; }
 };
 
+function heroUI() {
+  const me = LIB && LIB.me;
+  $('#heroSet').style.display = me && AUTH.t ? '' : 'none';
+  if (!me) return;
+  const paid = !!me.paid, h = me.hero || {};
+  $('#heroSet').classList.toggle('free', !paid);
+  $('#heroF').value = h.first || ''; $('#heroL').value = h.last || ''; $('#heroT').value = h.title || 'Mr.';
+  $('#heroSt').textContent = paid ? (h.first ? '지금: ' + [h.first, h.last].filter(Boolean).join(' ') : '지금: Joe Lee') : '유료 구독 전용';
+  $('#heroSave').style.display = $('#heroClr').style.display = paid ? '' : 'none';
+  $('#heroNote').textContent = paid ? '이야기 속 Joe(Joe Lee, Mr. Lee) 대신 내 이름이 대화·번역·출력·단어장 예문에 나옵니다. 녹음된 음성은 그대로 Joe입니다.'
+    : '유료 구독자는 주인공 Joe Lee 대신 본인 이름으로 이야기를 볼 수 있습니다.';
+}
+async function heroSave(clear) {
+  const f = clear ? '' : $('#heroF').value.trim(), l = clear ? '' : $('#heroL').value.trim(), t = $('#heroT').value;
+  if (!clear && !/^[A-Za-z][A-Za-z' -]*$/.test(f)) { toast('이름은 영문으로 적어 주세요 (예: Minsoo)'); return; }
+  if (!clear && l && !/^[A-Za-z][A-Za-z' -]*$/.test(l)) { toast('성은 영문으로 적어 주세요 (예: Kim)'); return; }
+  $('#heroSave').disabled = $('#heroClr').disabled = true;
+  try {
+    const me = await gs('setHero', f, l, t); if (LIB) { LIB.me = me; await DB.put('kv', 'lib', LIB); }
+    heroUI(); fillSpeakers();
+    if (cur) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
+    $('#vocFrame').removeAttribute('src');   // the 단어장 picks the name up when it opens next
+    toast(clear ? 'Joe Lee로 되돌렸습니다' : '주인공 이름을 저장했습니다');
+  } catch (e) { toast('저장 실패: ' + (e.message || e)); }
+  finally { $('#heroSave').disabled = $('#heroClr').disabled = false; }
+}
+$('#heroSave').onclick = () => heroSave(false);
+$('#heroClr').onclick = () => heroSave(true);
+
+/* ---------- 단어장: the vocabulary app (../vocab/) inside the player; same login, the server gives each tier its share ---------- */
+const VOC_URL = new URL(location.pathname.includes('/me-') ? '../vocab/' : 'vocab/', location.href).href;
+function openVoc() {
+  if (AUTH.req && !AUTH.t) { showGate(); return; }
+  closeAll();
+  const f = $('#vocFrame'); if (!f.getAttribute('src')) f.src = VOC_URL;
+  $('#vocWrap').classList.add('show');
+}
+function closeVoc() { $('#vocWrap').classList.remove('show'); }
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') closeVoc(); });
+$('#bVoc').onclick = openVoc;
+
 /* ---------- settings UI ---------- */
 function loadSetUI() {
-  akKeyUI(); trkUI();
+  akKeyUI(); trkUI(); heroUI();
   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
   $('#ko').checked = S.ko; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
@@ -1887,7 +1955,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.9.3';
+const VER = '1.10.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
