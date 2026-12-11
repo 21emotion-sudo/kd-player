@@ -412,6 +412,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
     <div class="set">
       <label class="sw">한글 번역 보이기 <input type="checkbox" id="ko"></label>
+      <label class="sw">상급판에서도 한글 번역 보이기 <input type="checkbox" id="koA"></label>
+      <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">상급판은 한글 번역을 기본으로 숨깁니다. 막힐 때만 켜 보세요.</div>
       <label class="sw">주어·동사 색 표시 (<span class="lgS">주어</span> · <span class="lgV">동사</span>) <input type="checkbox" id="sv"></label>
       <label class="sw">단어 뜻 (괄호 안 한글) 보이기 <input type="checkbox" id="gl"></label>
       <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 단어·숙어와 뜻을 한글 번역 아래에 모아서 보여 줍니다.</div>
@@ -454,7 +456,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.11.2<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.12.0<br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → <b>1A</b> 한 문장씩 N번씩 끝까지 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -488,12 +490,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    ========================================================= */
 const $ = s => document.querySelector(s);
 const au = $('#au');
-const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, gl: true, ph: true, dim: true, wake: true, office: false, me: 'Joe', gx: 1, mode: 'each',
-  n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true }, tab: 'continuous' };
+const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: true, ph: true, dim: true, wake: true, office: false, me: 'Joe', gx: 1, mode: 'each',
+  n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true, adv: true }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
-if (S.tab !== 'continuous' && S.tab !== 'pl') S.tab = 'continuous';
+if (S.tab !== 'continuous' && S.tab !== 'adv' && S.tab !== 'pl') S.tab = 'continuous';
 if (!Array.isArray(S.pls)) S.pls = [];   // saved playlists [{id, name, ids:[file ids], at}] (this device)
 S.rate = Math.round(Math.min(1.2, Math.max(0.8, +S.rate || 1)) * 10) / 10;
 function safeJSON(s) { try { return JSON.parse(s); } catch (e) { return null; } }
@@ -693,19 +695,22 @@ function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.style.displa
 const HIDDEN_FOLDERS = { compc: 1 };   // 모음 tab removed (2026-12-07): saved playlists replace it
 function allFiles(lib) { const out = []; (lib && lib.folders || []).filter(fo => !HIDDEN_FOLDERS[fo.key]).forEach(fo => fo.files.forEach(f => out.push(Object.assign({ folder: fo.key, flabel: fo.label }, f)))); return out; }
 function fileById(id) { return allFiles(LIB).find(f => f.id === id); }
+/* 상급판 (v1.12): file names with "_ADV_"; their translations are KO['a' + day] */
+const isAdv = name => /_ADV_/i.test(name || '');
+const koKey = (day, adv) => adv ? 'a' + day : day;
 function dayRange(name) {
   const m = /Day(\d+)(?:-(\d+))?/i.exec(name); if (!m) return null;
   return [+m[1], m[2] ? +m[2] : +m[1]];
 }
 const WD = { Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토', Sun: '일' };
-function koDate(d) { const k = KO[d]; if (!k || !k.date) return ''; const m = /\d{4}\.(\d\d)\.(\d\d) \((\w+)\)/.exec(k.date); return m ? `${+m[1]}.${+m[2]} (${WD[m[3]] || m[3]})` : k.date; }
+function koDate(d, adv) { const k = KO[koKey(d, adv)] || KO[d]; if (!k || !k.date) return ''; const m = /\d{4}\.(\d\d)\.(\d\d) \((\w+)\)/.exec(k.date); return m ? `${+m[1]}.${+m[2]} (${WD[m[3]] || m[3]})` : k.date; }
 function label(f) {
   const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
   if (!r) return { t1: n, t2: '' };
   if (r[0] === r[1] && !/Weekly|Weeks|Monthly/i.test(n)) {
-    const k = KO[r[0]]; const h = HAVE[f.id];
+    const A = isAdv(f.name), k = KO[koKey(r[0], A)] || (A ? KO[r[0]] : null); const h = HAVE[f.id];
     const ttl = (k && k.title) || (h && h.title ? h.title.replace(/^Day \d+ · /, '').replace(/ \((repeat|continuous)\)$/, '') : '');
-    return { t1: 'Day ' + r[0], t2: [koDate(r[0]), ttl].filter(Boolean).join(' · ') };
+    return { t1: 'Day ' + r[0] + (A ? ' · 상급' : ''), t2: [koDate(r[0], A), ttl].filter(Boolean).join(' · ') };
   }
   const kind = /Monthly/i.test(n) ? '월간' : /2Weeks/i.test(n) ? '2주' : /Weekly/i.test(n) ? '주간' : '모음';
   return { t1: `${kind} · Day ${r[0]}–${r[1]}`, t2: [koDate(r[0]), koDate(r[1])].filter(Boolean).join(' ~ ') };
@@ -721,7 +726,7 @@ function applyStyle() {
   document.documentElement.style.setProperty('--fk', S.fk + 'px');
   document.documentElement.style.setProperty('--av', Math.round(Math.min(64, Math.max(40, S.fe * 1.7))) + 'px');
   const li = $('#lyrIn');
-  li.classList.toggle('noko', !S.ko); li.classList.toggle('nogl', !S.gl); li.classList.toggle('sv', S.sv);
+  li.classList.toggle('noko', cur && isAdv(cur.f.name) ? !S.koA : !S.ko); li.classList.toggle('nogl', !S.gl); li.classList.toggle('sv', S.sv);
   li.classList.toggle('dim', S.dim && !!cur && active >= 0);
   au.playbackRate = S.rate; try { au.preservesPitch = true; au.webkitPreservesPitch = true; } catch (e) { }
   $('#nV').textContent = S.n ? '×' + S.n : '∞';
@@ -814,23 +819,23 @@ function readMeta(buf) {
    ========================================================= */
 const SPK = /^([A-Z][\w.]*(?: [A-Z][\w.]*){0,2}):\s+(.+)$/;
 /* "Weekend: the log…" or "Membrane: status C…" inside a diary note is not a speaker: when the day's ko file is here, only its speakers count */
-function isSpeaker(day, name) {
-  const L = KO[day] && KO[day].lines; if (!L || !L.length) return true;
+function isSpeaker(day, name, adv) {
+  const K = KO[koKey(day, adv)], L = K && K.lines; if (!L || !L.length) return true;
   return L.some(l => l.s && sameSpk(l.s, name));
 }
 function buildBubbles(lyr, f) {
-  const out = []; const lines = []; const r = dayRange(f.name); let day = r ? r[0] : 0; let inEx = false;
+  const out = []; const lines = []; const r = dayRange(f.name); let day = r ? r[0] : 0; let inEx = false; const A = isAdv(f.name);
   lyr.forEach(([t, raw]) => {
     const text = raw.trim(); if (!text) return;
     let kind, spk = '', body = text, m;
     if ((m = /^Day (\d+)\.?\s*(.*)$/.exec(text))) { kind = 'title'; day = +m[1]; inEx = false; body = m[2]; }
     else if (/^Today's expressions/i.test(text)) { kind = 'exhead'; inEx = true; }
     else if (inEx && text.includes(' = ')) kind = 'expr';
-    else if ((m = SPK.exec(text)) && !/^(Diary note|Note)$/i.test(m[1]) && isSpeaker(day, m[1])) { kind = 'say'; spk = m[1]; body = m[2]; }
+    else if ((m = SPK.exec(text)) && !/^(Diary note|Note)$/i.test(m[1]) && isSpeaker(day, m[1], A)) { kind = 'say'; spk = m[1]; body = m[2]; }
     else kind = /^Diary note/i.test(text) ? 'diary' : 'narr';
     const pv = out[out.length - 1];
     if (pv && pv.day === day && ((kind === 'say' && pv.kind === 'say' && pv.spk === spk) || (kind === 'narr' && (pv.kind === 'narr' || pv.kind === 'diary')))) { pv.parts.push(body); lines.push({ start: Math.max(0, t), bi: out.length - 1 }); return; }
-    out.push({ kind, spk, day, start: Math.max(0, t), parts: [body] });
+    out.push({ kind, spk, day, adv: A, start: Math.max(0, t), parts: [body] });
     lines.push({ start: Math.max(0, t), bi: out.length - 1 });
   });
   out.forEach((b, i) => b.end = i + 1 < out.length ? out[i + 1].start : Infinity);
@@ -842,7 +847,7 @@ function sameSpk(a, b) { a = (a || '').toLowerCase(); b = (b || '').toLowerCase(
 function attachKo(bs) {
   const ptr = {};
   bs.forEach(b => {
-    const K = KO[b.day]; if (!K) return;
+    const K = KO[koKey(b.day, b.adv)]; if (!K) return;
     if (b.kind === 'title') { b.ko = K.title_ko || ''; return; }
     if (b.kind === 'exhead') { b.ko = '오늘의 표현'; return; }
     if (b.kind === 'expr') return;
@@ -1417,6 +1422,11 @@ async function sync(manual) {
       if (KO[r[0]] && KO[r[0]]._mod === k.mod) continue;
       try { const j = JSON.parse(await gs('getText', k.id)); j._mod = k.mod; KO[r[0]] = j; await DB.put('kv', 'ko:' + r[0], j); } catch (e) { console.warn('ko', k.name, e); }
     }
+    for (const k of lib.koa || []) {   // 상급판 번역 (상급 / 영구 / 관리자에게만 옴)
+      const r = dayRange(k.name); if (!r) continue; const kk = 'a' + r[0];
+      if (KO[kk] && KO[kk]._mod === k.mod) continue;
+      try { const j = JSON.parse(await gs('getText', k.id)); j._mod = k.mod; KO[kk] = j; await DB.put('kv', 'koa:' + r[0], j); } catch (e) { console.warn('koa', k.name, e); }
+    }
     // portraits
     let fch = false; const fl = new Set();
     for (const f of lib.faces || []) {
@@ -1460,6 +1470,7 @@ async function usage() {
    ========================================================= */
 function renderTabs() {
   const fs = ((LIB && LIB.folders) || [{ key: 'continuous', label: '매일' }]).filter(f => !HIDDEN_FOLDERS[f.key]);
+  if (LIB && S.tab !== 'pl' && !fs.some(f => f.key === S.tab)) S.tab = 'continuous';
   $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(f.label)}${f.files ? ' ' + f.files.length : ''}</button>`).join('') +
     `<button data-k="pl" class="${S.tab === 'pl' ? 'on' : ''}">재생목록 ${S.pls.length}</button>`;
 }
@@ -1812,7 +1823,7 @@ function printDay(f, bs) {
   for (const b of bs) {
     const ko = b.ko ? `<div class="pko">${esc(heroize(b.ko))}</div>` : '';
     if (b.kind === 'title') {
-      close(); const K = KO[b.day] || {};
+      close(); const K = KO[koKey(b.day, b.adv)] || KO[b.day] || {};
       out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}The Airport Diaries</div>`;
       head = true; continue;
     }
@@ -1869,7 +1880,7 @@ function trkUI() {
   const paid = !!me.paid;
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : '유료 구독' + (me.exp ? ' · ' + me.exp + '까지' : '')) + ' · 다이어리 전체 · 단어장 전체'
+  $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + ' · 다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : '')
     : (me.lapsed ? '유료 기간이 끝나 무료로 이용 중 · ' : '무료 구독 · ') + '다이어리 Day 1–30 · 단어장: 다이어리 단어 Day 1–30 · 기본 트랙: 발주자대리인(PMC) · 건축';
   const chips = () => {
     $('#trkRole').innerHTML = TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('');
@@ -1943,7 +1954,7 @@ $('#bVoc').onclick = openVoc;
 function loadSetUI() {
   akKeyUI(); trkUI(); heroUI();   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
-  $('#ko').checked = S.ko; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
+  $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
   $('#gx').value = S.gx; $('#gxV').textContent = '×' + S.gx; $('#rate').value = S.rate; $('#rateV').textContent = S.rate.toFixed(1) + '×';
   document.querySelectorAll('[data-dl]').forEach(c => c.checked = !!S.dl[c.dataset.dl]);
   usage();
@@ -1951,6 +1962,7 @@ function loadSetUI() {
 $('#fe').oninput = e => { S.fe = +e.target.value; $('#feV').textContent = S.fe + 'px'; saveS(); applyStyle(); };
 $('#fk').oninput = e => { S.fk = +e.target.value; $('#fkV').textContent = S.fk + 'px'; saveS(); applyStyle(); };
 $('#ko').onchange = e => { S.ko = e.target.checked; saveS(); applyStyle(); };
+$('#koA').onchange = e => { S.koA = e.target.checked; saveS(); applyStyle(); };
 $('#gl').onchange = e => { S.gl = e.target.checked; saveS(); applyStyle(); };
 $('#sv').onchange = e => { S.sv = e.target.checked; saveS(); applyStyle(); };
 $('#ph').onchange = e => { S.ph = e.target.checked; saveS(); renderLyrics(); };
@@ -1998,7 +2010,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.11.2';
+const VER = '1.12.0';
 let newVer = false;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
@@ -2021,6 +2033,7 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
     LIB = await DB.get('kv', 'lib') || null; HAVE = await DB.get('kv', 'have') || {};
     for (const k of await DB.keys('kv')) {
       if (/^ko:\d+$/.test(k)) KO[+k.slice(3)] = await DB.get('kv', k);
+      else if (/^koa:\d+$/.test(k)) KO['a' + k.slice(4)] = await DB.get('kv', k);
       else if (k.startsWith('face:')) FACE[k.slice(5)] = await DB.get('kv', k);
     }
     faceCSS();
