@@ -590,7 +590,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.18.1 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.18.2 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -903,21 +903,21 @@ const TRK_LAUNCH = ['pmc_arch', 'contractor_arch', 'supervision_arch', 'contract
 const HERO_DEF = { pmc_arch: ['Joe', 'Joe Lee', 'Mr. Lee'] };
 function trkName(k) { const p = String(k || 'pmc_arch').split('_'); return (TRK_NAME_R[p[0]] || p[0]) + ' · ' + (TRK_NAME_D[p[1]] || p[1] || ''); }
 function trkNow() { return (LIB && LIB.track && LIB.track.served) || 'pmc_arch'; }
-function trkOfDay(d) {
+function trkOfDay(d, adv) {   // adv: 상급판 may come from another track (server v5.5 ranges[].adv – 상급은 당분간 pmc_arch만)
   const rs = LIB && LIB.ranges; if (!rs || !d) return trkNow();
-  for (const x of rs) if (d >= x.from && (!x.to || d <= x.to)) return x.served || x.key;
+  for (const x of rs) if (d >= x.from && (!x.to || d <= x.to)) return (adv && x.adv) || x.served || x.key;
   return trkNow();
 }
-function heroForms(d) { const k = trkOfDay(d); return (LIB && LIB.heroes && LIB.heroes[k]) || HERO_DEF[k] || HERO_DEF.pmc_arch; }
+function heroForms(d, adv) { const k = trkOfDay(d, adv === undefined ? HADV : adv); return (LIB && LIB.heroes && LIB.heroes[k]) || HERO_DEF[k] || HERO_DEF.pmc_arch; }
 function heroFirsts() { const s = new Set(['Joe']); Object.values((LIB && LIB.heroes) || {}).forEach(h => h && h[0] && s.add(h[0])); return s; }
-let HDAY = 0;   // the Day whose protagonist heroize() replaces (set while drawing a day)
+let HDAY = 0, HADV = false;   // the Day (and 상급 or not) whose protagonist heroize() replaces (set while drawing a day)
 function label(f) {
   const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
   if (!r) return { t1: n, t2: '' };
   if (r[0] === r[1] && !/Weekly|Weeks|Monthly/i.test(n)) {
     const A = isAdv(f.name), k = KO[koKey(r[0], A)] || (A ? KO[r[0]] : null); const h = HAVE[f.id];
     const ttl = (k && k.title) || (h && h.title ? h.title.replace(/^Day \d+ · /, '').replace(/ \((repeat|continuous)\)$/, '') : '');
-    const tk = f.trk && LIB && LIB.track && f.trk !== LIB.track.served ? trkName(f.trk) : '';   // 1.18: a Day from the track you had before
+    const tk = f.trk && LIB && LIB.track && f.trk !== (A ? (LIB.ranges && LIB.ranges[LIB.ranges.length - 1].adv) || LIB.track.served : LIB.track.served) ? trkName(f.trk) : '';   // 1.18: a Day from the track you had before
     return { t1: 'Day ' + r[0] + (A ? ' · 상급' : ''), t2: [koDate(r[0], A), ttl, tk].filter(Boolean).join(' · ') };
   }
   const kind = /Monthly/i.test(n) ? '월간' : /2Weeks/i.test(n) ? '2주' : /Weekly/i.test(n) ? '주간' : '모음';
@@ -1096,7 +1096,7 @@ function heroize(s) {
   return String(s).replace(rx(f[1]), full).replace(rx(f[2]), h.last ? h.title + ' ' + h.last : h.first).replace(rx(f[0]), h.first);
 }
 /* "나" = the protagonist: when you picked a protagonist's name, each Day uses its own track's protagonist */
-function meOf(d) { const m = S.me; return m && heroFirsts().has(m) ? heroForms(d)[0] : m; }
+function meOf(d, adv) { const m = S.me; return m && heroFirsts().has(m) ? heroForms(d, adv)[0] : m; }
 function enHTML(s) {
   return esc(heroize(s)).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? `<span class="gl"> (${g})</span>` : m);
 }
@@ -1126,7 +1126,7 @@ function renderLyrics() {
   if (!cur) return;
   if (!cur.bubbles.length) { li.innerHTML = '<div class="empty">이 파일에는 가사가 없습니다.</div>'; return; }
   const one = bs => bs.map((b, i) => {
-    const cnt = '<div class="cnt"></div>'; HDAY = b.day || HDAY; const me = meOf(b.day);
+    const cnt = '<div class="cnt"></div>'; HDAY = b.day || HDAY; HADV = !!b.adv; const me = meOf(b.day, !!b.adv);
     // 한영 반전: Korean big inside the bubble, English small underneath
     const fl = S.flip && b.ko, en = fl ? esc(heroize(b.ko)) : bubbleHTML(b);
     const ko = fl ? `<div class="ko sub">${bubbleHTML(b)}</div>` : b.ko ? `<div class="ko">${esc(heroize(b.ko))}</div>` : '';
@@ -1151,7 +1151,7 @@ function renderLyrics() {
   active = -1; markSel(); applyStyle(); tick(true);
 }
 function fillSpeakers() {
-  HDAY = cur && cur.bubbles.length ? (cur.bubbles[0].day || 0) : 0;
+  HDAY = cur && cur.bubbles.length ? (cur.bubbles[0].day || 0) : 0; HADV = !!(cur && cur.bubbles.length && cur.bubbles[0].adv);
   const set = new Set([heroForms(HDAY)[0]]);
   if (cur) cur.bubbles.forEach(b => b.kind === 'say' && set.add(b.spk));
   if (S.me) set.add(S.me);
@@ -1745,6 +1745,7 @@ function renderFiles(pl) {
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
   fo.files.forEach(f => renderRowState(f.id));
   if (LIB && LIB.trackNote && (fo.key === 'continuous' || fo.key === 'adv')) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.trackNote)}</div>`);
+  else if (LIB && LIB.advNote && fo.key === 'adv') pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.advNote)}</div>`);
   else if (LIB && LIB.me && LIB.me.picked === false && LIB.me.paid && !S.trkHint && fo.key === 'continuous')
     pl.insertAdjacentHTML('afterbegin', `<div class="trkrow" id="trkHint">지금은 <b>발주자대리인 · 건축</b>(Joe) 이야기입니다. 내 역할·분야를 고르면 그 입장의 주인공 이야기로 바뀝니다.<button data-hint="go">고르기</button><button data-hint="no">닫기</button></div>`);
   if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.lock))}</div>`);
@@ -2127,7 +2128,7 @@ function printDay(f, bs) {
   let out = '', tbl = false, head = false;
   const close = () => { if (tbl) { out += '</table>'; tbl = false; } };
   for (const b of bs) {
-    HDAY = b.day || HDAY;
+    HDAY = b.day || HDAY; HADV = !!b.adv;
     const ko = b.ko ? `<div class="pko">${esc(heroize(b.ko))}</div>` : '';
     if (b.kind === 'title') {
       close(); const K = KO[koKey(b.day, b.adv)] || KO[b.day] || {};
@@ -2411,7 +2412,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.18.1';
+const VER = '1.18.2';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
