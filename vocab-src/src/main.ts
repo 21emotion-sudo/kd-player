@@ -1141,7 +1141,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const tabs = document.querySelector('.tabs')!
   const back = document.createElement('button')
   back.className = 'to-player'
-  back.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>플레이어</span>'
+  back.innerHTML = '<i class="tp-tile"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="tp-pl" d="M6 3.2v13.6L17 10z"/></svg></i><span>AD player</span>'
+  back.title = '플레이어로 돌아가기'
   back.addEventListener('click', () => (embedded ? parent.postMessage({ kdv: 'close' }, location.origin) : (location.href = '../')))
   tabs.insertBefore(back, tabs.firstChild)
   // 새 구독자: 단어장 1일차 = 다이어리 Day 1 (구독 시작일). 아직 외운 기록이 없을 때만 (기록이 있으면 그대로)

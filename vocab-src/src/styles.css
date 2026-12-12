@@ -2532,7 +2532,12 @@ p.gi {
 }
 
 /* ---- Airport Diaries 플레이어 안 ---- */
-.tabs .to-player{color:var(--muted, #8a8f98)}
+/* 플레이어로 돌아가기: 플레이어의 파란 재생 단추와 같은 색 타일 (오너 12-12: "굉장히 강한 아이콘이어야 플레이어로 넘어가는 아이콘인줄 알지") */
+.tabs .to-player{color:#2f6fd6;font-weight:800}
+.tabs .to-player .tp-tile{display:grid;place-items:center;width:46px;height:28px;border-radius:9px;background:linear-gradient(135deg,#5aa0f0,#2f6fd6);box-shadow:0 2px 7px rgba(47,111,214,.45)}
+.tabs .to-player svg{width:20px;height:20px}
+.tabs .to-player .tp-pl{fill:#fff}
+.tabs .to-player:active .tp-tile{filter:brightness(1.12)}
 .kdv-gate{margin:18vh 20px 20px;padding:22px 18px;border-radius:16px;background:var(--card, #fff);text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .kdv-gate b{font-size:1.2em}
 .kdv-gate p{margin:12px 0 16px;line-height:1.6}
