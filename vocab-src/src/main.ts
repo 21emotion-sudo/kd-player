@@ -1141,7 +1141,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const tabs = document.querySelector('.tabs')!
   const back = document.createElement('button')
   back.className = 'to-player'
-  back.innerHTML = '<i class="tp-tile"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="tp-pl" d="M6 3.2v13.6L17 10z"/></svg></i><span>AD player</span>'
+  back.innerHTML = '<i class="tp-tile"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="tp-pl" d="M6 3.2v13.6L17 10z"/></svg></i><span>AD플레이어</span>'
   back.title = '플레이어로 돌아가기'
   back.addEventListener('click', () => (embedded ? parent.postMessage({ kdv: 'close' }, location.origin) : (location.href = '../')))
   tabs.insertBefore(back, tabs.firstChild)
