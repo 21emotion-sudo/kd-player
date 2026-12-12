@@ -86,3 +86,13 @@ console.log('store review flag:', store_('review@x.com').review, '| normal:', st
   storeAppMode_(); const t = (me_(rr[0]).endText || ''); console.log('app endText pre-launch?', /출시 전/.test(t), t.slice(-40)); }
 // v5.5: review account track (should be pmc_arch by default)
 try { const m = me_('review@x.com'); console.log('review track:', m.track || m.trackKey || JSON.stringify(m).match(/"track[^,]*/)); } catch (e) { console.log('review track err', e.message); }
+
+// review code guessing is limited (address is public as the contact mail)
+{
+  delete cache.rvfail;
+  for (let i = 0; i < 10; i++) { try { api_({ fn: 'login', type: 'code', email: 'review@x.com', code: String(100000 + i) }); } catch (e) {} }
+  let blocked; try { blocked = api_({ fn: 'login', type: 'code', email: 'review@x.com', code: '246810' }); } catch (e) { blocked = e.message; }
+  console.log('review after 10 wrong:', typeof blocked === 'string' ? 'refused: ' + blocked : 'LOGGED IN (bad)', '| fails', cache.rvfail);
+  delete cache.rvfail;
+  console.log('review after reset:', !!api_({ fn: 'login', type: 'code', email: 'review@x.com', code: '246810' }).t);
+}

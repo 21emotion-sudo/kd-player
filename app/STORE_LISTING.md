@@ -1,4 +1,4 @@
-# AD플레이어 – 스토어 등록 문안 v1 (2026-12-12)
+# AD플레이어 – 스토어 등록 문안 v4 (2026-12-13)
 
 > 기준: 웹툰식 홍보 문안 v1 (Drive player_app/20261212_02_웹툰홍보) · 통합기준 v2.9 §3.4 · R19 (드라마 중심)
 > 쓰지 않는 말: "신청 시 제작", "공통 30일", "내 이름으로 / 주인공 이름", "관리자에게 문의", 실제 나라·공항·기관·회사 이름 ("중동"은 지역 이름으로만).
@@ -16,6 +16,9 @@
 | 간단한 설명 (Google Play) | 중동 공항 건설 현장 드라마를 매일 한 화씩. 듣고 따라 하며 현장 영어까지. | 43 / 80 |
 | 카테고리 | 교육 (보조: 도서 또는 엔터테인먼트) | |
 | 연령 등급 | 4+ / 전체이용가 (폭력·선정성 없음, 사용자 간 채팅 없음) | |
+| 연락처 메일 · 지원 (두 스토어) | review.airportdiaries@gmail.com (문의·심사 겸용) | |
+| 지원 URL · 마케팅 URL | https://21emotion-sudo.github.io/kd-player/ | |
+| 개인정보처리방침 URL | https://21emotion-sudo.github.io/kd-player/legal/privacy.html | |
 
 ## 프로모션 텍스트 (App Store, 언제든 바꿀 수 있음)
 
@@ -73,7 +76,7 @@ AD플레이어는 사막 도시의 새 공항 Terminal B를 짓는 사람들의 
 6. 설정 › 멤버십 · 후원 (구독·커피 응원)
 
 ## 심사 메모 (App Review Information, 영어)
-- Sign-in: email code. Review account: (REVIEW_EMAIL) / code (REVIEW_CODE) – tap "코드 받기" (Get code), then type the code above and tap "시작" (Start) or "확인" (OK); no email needed. If the app asks for a name (new sign-ups need one), type any name, e.g. App Review. The account always has full access but still shows the subscription buttons in Settings › Membership.
+- Sign-in: email code. Review account: review.airportdiaries@gmail.com / code: (the 6-digit REVIEW_CODE – typed only into the store's review form) – tap "코드 받기" (Get code), then type the code above and tap "시작" (Start) or "확인" (OK); no email needed. If the app asks for a name (new sign-ups need one), type any name, e.g. App Review. The account always has full access but still shows the subscription buttons in Settings › Membership.
 - On first launch a two-minute guided tour walks through the player (AI tutor, Korean/English switch, vocabulary list); it can be replayed from Settings; long-press any dialogue line for options (ask the AI tutor, repeat this sentence, select several sentences).
 - Story content is fictional: a construction drama set at a fictional new airport ("Terminal B") in an unnamed desert city; no real countries, airports, agencies or companies are named.
 - Audio keeps playing in the background (UIBackgroundModes: audio) for listening practice; the microphone is used only for the shadowing (repeat-after) feature.

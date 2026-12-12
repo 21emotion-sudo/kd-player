@@ -215,7 +215,11 @@ function appEnter_(email, extra) {
 /** 심사용 계정: REVIEW_EMAIL + REVIEW_CODE 가 맞으면 메일 없이 통과 */
 function reviewLogin_(p) {
   var em = norm_(prop_('REVIEW_EMAIL')), code = String(prop_('REVIEW_CODE') || '');
-  if (!em || code.length < 6 || norm_(p.email) !== em || String(p.code || '').replace(/\D/g, '') !== code) return null;
+  if (!em || code.length < 6 || norm_(p.email) !== em) return null;
+  // 심사 주소는 문의 메일로 공개되므로 코드 맞히기를 막음: 1시간에 10번 틀리면 그동안 심사 코드를 받지 않음 (메일 코드는 그대로 됨)
+  var cache = CacheService.getScriptCache(), fk = 'rvfail', fails = +(cache.get(fk) || 0);
+  if (fails >= 10) return null;
+  if (String(p.code || '').replace(/\D/g, '') !== code) { cache.put(fk, String(fails + 1), 3600); return null; }
   var out = appEnter_(em, { name: 'App Review' });
   var r = roster_(true)[em];
   if (r && plan_(r) === 'free' && r.start !== today_()) {          // 체험이 끝나지 않게 시작일을 오늘로
