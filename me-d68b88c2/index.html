@@ -567,7 +567,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.2 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.3 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -1651,6 +1651,9 @@ function trialToast(me) {
   localStorage.setItem('kdp.trialT', k); toast(trialText(me) + ' · 계속 들으려면 관리자에게 문의', 6000);
 }
 async function endedNow(me) {
+  try { if (loop) stopLoop(); if (cur) pause(); } catch (e) { }
+  localStorage.removeItem('kdp.last');
+  $('#tTitle').textContent = 'Airport Diaries'; $('#tSub').textContent = '구독이 필요합니다'; $('#tCur').textContent = $('#tDur').textContent = '0:00'; $('#seek').value = 0;
   try { if (cur) { au.pause(); au.removeAttribute('src'); const id = cur.f.id; cur = null; if (HAVE[id]) await removeLocal(id); await DB.put('kv', 'have', HAVE); } } catch (e) { console.warn('ended', e); }
   try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { }
   $('#lyrIn').innerHTML = `<div class="empty">🔒 ${esc(me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의')}</div>`;
@@ -2312,7 +2315,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.17.2';
+const VER = '1.17.3';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
@@ -2347,6 +2350,7 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
   acctInfo();
   if (AUTH.req && !AUTH.t) showGate();
   else if (authStale()) showGate('구독 확인을 ' + AUTH_OFFLINE_DAYS + '일 넘게 하지 못했습니다.\n인터넷에 연결한 뒤 "다시 확인"을 눌러 주세요.', false, true);
+  else if (LIB && LIB.me && LIB.me.ended) $('#lyrIn').innerHTML = `<div class="empty">🔒 ${esc(LIB.me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의')}</div>`;
   else if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0 });
   checkUpdate();
   authBoot().then(ok => { if (ok) sync(false); });
