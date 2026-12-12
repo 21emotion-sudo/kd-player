@@ -90,11 +90,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #vocWrap{position:fixed;inset:0;z-index:80;background:#F3F4F7;display:none}
 #vocWrap.show{display:block}
 #vocFrame{width:100%;height:100%;border:0;display:block}
-#heroSet .hero{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
-#heroSet .hero input{flex:1 1 120px;min-width:0;padding:8px 10px;border:1.5px solid #c5cdd4;border-radius:10px;font-size:15px}
-#heroSet .hero select{padding:8px;border:1.5px solid #c5cdd4;border-radius:10px;font-size:15px;background:#fff}
-#heroSet.free .hero{opacity:.45;position:relative;cursor:not-allowed}
-#heroSet.free .hero::after,#trkSet.free .chips::after{content:'';position:absolute;inset:0}   /* taps land on the box (toast), not on the controls */
+#trkSet.free .chips::after{content:'';position:absolute;inset:0}   /* taps land on the box (toast), not on the controls */
 .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .i.s{width:16px;height:16px}
 #tt{flex:1;min-width:0;text-align:center;cursor:pointer}
@@ -575,11 +571,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
       <div id="trkViewBox" style="display:none;margin-top:10px"><div style="font-size:13px;font-weight:600">목록에 보일 분야</div><div class="chips" id="trkView"></div></div>
     </div>
-    <div class="set" id="heroSet" style="display:none"><div class="lb"><div>주인공 이름<em class="lockb">🔒 유료</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
-      <div class="hero"><select id="heroT"><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Dr.</option></select><input id="heroF" placeholder="이름 (영문, 예: Minsoo)" autocomplete="off" autocapitalize="words" spellcheck="false"><input id="heroL" placeholder="성 (영문, 예: Kim)" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
-      <button class="btn" id="heroSave">이름 저장</button> <button class="btn g" id="heroClr">Joe Lee로 되돌리기</button>
-      <div style="font-size:12px;color:var(--mute);margin-top:6px" id="heroNote"></div>
-    </div>
     <div class="set" id="acctSet" style="display:none"><div class="lb">구독 계정</div>
       <div style="display:flex;align-items:center;gap:10px"><span id="acctV" style="flex:1;font-size:14px;word-break:break-all"></span><button class="btn g" id="bLogout">로그아웃</button></div>
       <div style="font-size:12px;color:var(--mute);margin-top:6px">로그아웃하면 이 기기에 받은 다이어리 파일도 지워집니다.</div>
@@ -590,7 +581,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.18.2 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.19.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -640,7 +631,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], title: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
+const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
 async function gs(fn, ...args) { return gs1(fn, ...args); }
 async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
@@ -1087,14 +1078,8 @@ function faceCSS() {
   st.textContent = Object.keys(FACE).map(k => `.av.f-${k}{background-image:url(${FACE[k].url})}`).join('\n');
 }
 function spkColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; }
-/* 주인공 이름 (유료): Joe / Joe Lee / Mr. Lee -> the subscriber's own name in the text (the recorded voice stays) */
-function hero() { const me = LIB && LIB.me; return me && me.paid && me.hero && me.hero.first ? me.hero : null; }
-function heroize(s) {
-  const h = hero(); if (!s || !h) return s;
-  const full = h.last ? h.first + ' ' + h.last : h.first, f = heroForms(HDAY);   // 1.18: the protagonist of that Day's track (Joe, Jun, Jiwon …)
-  const rx = x => new RegExp('\\b' + String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g');
-  return String(s).replace(rx(f[1]), full).replace(rx(f[2]), h.last ? h.title + ' ' + h.last : h.first).replace(rx(f[0]), h.first);
-}
+/* 1.19.0: 주인공 이름 바꾸기 기능을 뺐다 (오너 12-12: 주인공 30명이 얼굴·목소리·사연이 있는 정해진 인물, 녹음은 원래 이름). heroize는 그대로 돌려준다 */
+function heroize(s) { return s; }
 /* "나" = the protagonist: when you picked a protagonist's name, each Day uses its own track's protagonist */
 function meOf(d, adv) { const m = S.me; return m && heroFirsts().has(m) ? heroForms(d, adv)[0] : m; }
 function enHTML(s) {
@@ -2303,40 +2288,11 @@ $('#bMailTo').onclick = async () => {
   } catch (e) { toast('보내지 못했습니다: ' + (e.message || e)); }
   finally { $('#bMailTo').disabled = false; }
 };
-function heroUI() {
-  const me = LIB && LIB.me;
-  $('#heroSet').style.display = me && AUTH.t ? '' : 'none';
-  if (!me) return;
-  const paid = !!me.paid, h = me.hero || {};
-  $('#heroSet').classList.toggle('free', !paid);
-  $('#heroF').value = h.first || ''; $('#heroL').value = h.last || ''; $('#heroT').value = h.title || 'Mr.';
-  $('#heroSt').textContent = paid ? (h.first ? '지금: ' + [h.first, h.last].filter(Boolean).join(' ') : '지금: Joe Lee') : '유료 구독 전용';
-  $('#heroSave').style.display = $('#heroClr').style.display = paid ? '' : 'none';
-  $('#heroSet').querySelectorAll('.hero input, .hero select').forEach(x => x.tabIndex = paid ? 0 : -1);
-  $('#heroNote').textContent = paid ? '이야기 속 주인공(발주자대리인 · 건축은 Joe Lee, 다른 트랙은 그 트랙의 주인공) 대신 내 이름이 대화·번역·출력·단어장 예문에 나옵니다. 녹음된 음성은 그대로 Joe입니다.'
-    : '유료 구독자는 주인공 Joe Lee 대신 본인 이름으로 이야기를 볼 수 있습니다.';
-}
-async function heroSave(clear) {
-  const f = clear ? '' : $('#heroF').value.trim(), l = clear ? '' : $('#heroL').value.trim(), t = $('#heroT').value;
-  if (!clear && !/^[A-Za-z][A-Za-z' -]*$/.test(f)) { toast('이름은 영문으로 적어 주세요 (예: Minsoo)'); return; }
-  if (!clear && l && !/^[A-Za-z][A-Za-z' -]*$/.test(l)) { toast('성은 영문으로 적어 주세요 (예: Kim)'); return; }
-  $('#heroSave').disabled = $('#heroClr').disabled = true;
-  try {
-    const me = await gs('setHero', f, l, t); if (LIB) { LIB.me = me; await DB.put('kv', 'lib', LIB); }
-    heroUI(); fillSpeakers();
-    if (cur) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
-    $('#vocFrame').removeAttribute('src');   // the 단어장 picks the name up when it opens next
-    toast(clear ? 'Joe Lee로 되돌렸습니다' : '주인공 이름을 저장했습니다');
-  } catch (e) { toast('저장 실패: ' + (e.message || e)); }
-  finally { $('#heroSave').disabled = $('#heroClr').disabled = false; }
-}
-$('#heroSave').onclick = () => heroSave(false);
 /* free users: the paid-only controls stay visible but locked; a tap says why */
-['#trkSet', '#heroSet'].forEach(sel => $(sel).addEventListener('click', e => {
-  const box = $(sel); if (!box.classList.contains('free') || !e.target.closest('.chips, .hero')) return;
+['#trkSet'].forEach(sel => $(sel).addEventListener('click', e => {
+  const box = $(sel); if (!box.classList.contains('free') || !e.target.closest('.chips')) return;
   e.preventDefault(); e.stopPropagation(); toast('유료 구독에서 쓸 수 있어요');
 }, true));
-$('#heroClr').onclick = () => heroSave(true);
 
 
 /* ---------- 단어장: the vocabulary app (../vocab/) inside the player; same login, the server gives each tier its share ---------- */
@@ -2354,7 +2310,7 @@ $('#bVoc').onclick = openVoc;
 
 /* ---------- settings UI ---------- */
 function loadSetUI() {
-  akKeyUI(); trkUI(); heroUI(); mailUI();   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
+  akKeyUI(); trkUI(); mailUI();   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
   $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
   $('#gx').value = S.gx; $('#gxV').textContent = '×' + S.gx; $('#rate').value = S.rate; $('#rateV').textContent = S.rate.toFixed(1) + '×';
@@ -2412,7 +2368,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.18.2';
+const VER = '1.19.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
