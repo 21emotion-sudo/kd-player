@@ -592,7 +592,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <div class="bd">
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
     <button class="btn g" id="a2Link" style="display:none">📱 홈 화면에 추가하는 방법</button>
-    <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (1분)</button>
+    <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button>
     <div class="set" id="paceBox" style="display:none"><div class="lb">내 진도</div>
       <div class="pl" id="paceL"></div>
       <div class="pr"><button class="btn" id="bCatch">⏩ 따라잡기 · 한 편 더 열기</button><select id="paceFrom" style="display:none"><option value="first">처음부터 (Day 1)</option><option value="season">이번 시즌 1화부터</option></select></div>
@@ -645,7 +645,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div class="setfoot"><div>Airport Diaries Player v1.22.2 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
+    <div class="setfoot"><div>Airport Diaries Player v1.23.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
@@ -2103,7 +2103,7 @@ $('#bSyncNow').onclick = () => sync(true);
 /* ---------- sheets ---------- */
 function openList() { tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('.row.cur'); if (r) r.scrollIntoView({ block: 'center' }); }
 function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
-function closeAll() { micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show'); }
+function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').onclick = closeAll;
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
@@ -2117,13 +2117,18 @@ function openAsk(at) {
   $('#sheetAsk').classList.add('open'); $('#veil').classList.add('show');
   micWarm();   // ask for the mic as the sheet opens, so the first press of the mic button records at once
 }
-/* 1.22.0 first-run coach: 3 steps on the real screen (▶ · tap a bubble · long-press → AI). Skippable, replay in 설정. */
+/* 1.22.0 first-run coach: steps on the real screen (▶ · tap a bubble · long-press → AI; 1.23.0: + 닫기 · 한영 · 영작 · 단어장). Skippable, replay in 설정. */
 const TUT = { k: -1, iv: 0, i: 0 };
 const TUT_STEPS = [
   { s: () => $('#bPlay'), t: () => S.office ? '<b>① ▶ 를 두 번</b> 눌러 오늘 이야기를 들어 보세요.<br><small>(사무실 모드: 실수로 소리가 나지 않게 두 번 – 설정에서 끌 수 있어요)</small>' : '<b>① ▶ 를 눌러</b> 오늘 이야기를 들어 보세요.', on: 'play' },
   { s: () => tutBub(), t: '<b>② 말풍선을 톡</b> 누르면 그 문장부터 다시 나옵니다.', on: 'tap' },
   { s: () => tutBub(), t: '<b>③ 이번엔 말풍선을 길게 꾹</b> (1초) 눌러 보세요.', on: 'menu', hold: true },
-  { s: () => $('#lpAI'), t: '<b>✨ AI 강사에게 묻기</b>를 누르세요.<br>모르는 문장은 언제든 이렇게 물어보면 됩니다.', on: 'ai' }];
+  { s: () => $('#lpAI'), t: '<b>✨ AI 강사에게 묻기</b>를 누르세요.<br>모르는 문장은 언제든 이렇게 물어보면 됩니다.', on: 'ai' },
+  /* 1.23.0 (owner 12-13: "한영버튼 눌러서 한글을 띄우고 영어 문장을 만들어보세요 추가 · 단어장도 안내") */
+  { s: () => $('#sheetAsk [data-close]'), t: '이렇게 물어보면 AI 강사가 한국어로 바로 답해 줍니다.<br>다 봤으면 <b>닫기</b>를 누르세요.', on: 'close' },
+  { s: () => $('#bFlip'), t: '<b>④ 한영 버튼</b>을 눌러 보세요.<br>말풍선에 <b>한글</b>이 크게 나옵니다.', on: 'flip' },
+  { s: () => tutBub(), t: '<b>⑤ 한글을 보고 영어 문장을 먼저 만들어 말해 보세요.</b><br>그다음 말풍선을 톡 누르면 진짜 영어가 나와요 – 맞혔는지 비교!<br><small>한영 버튼을 다시 누르면 원래대로 영어가 말풍선에</small>', on: 'tap' },
+  { s: () => $('#bVoc'), t: '<b>⑥ 단어장</b>: 오늘 이야기에 나온 단어·표현을 카드로 외우고 복습해요.<br>눌러서 열어 보세요.', on: 'voc' }];
 function tutBub() {
   const box = $('#lyr').getBoundingClientRect();
   const all = [...document.querySelectorAll('#lyrIn .b[data-i]')].filter(el => el.dataset.o == null), say = el => (cur.bubbles[+el.dataset.i] || {}).kind === 'say';
@@ -2163,14 +2168,14 @@ function tutOn(ev) {
   if (ev === 'ai') {   // canned answer – no AI call, no cost
     const en = bubText(cur.bubbles[akI] || cur.bubbles[0]);
     $('#akAns').insertAdjacentHTML('afterbegin', `<div class="qa demo"><div class="q"><b>${esc(en)}</b><br>Q. 이 말 회의에서 써도 돼요?</div><div class="a">이렇게 물어보면 AI 강사가 한국어로 바로 답해 줍니다.\n아래 칸에 한국어로 쓰거나 🎤 를 누른 채 말로 물어보세요.\n(이 답은 사용법 예시입니다)</div></div>`);
-    return tutEnd(true);
+    TUT.k++; setTimeout(tutShow, 700); return;   // 1.23.0: go on to 닫기 → 한영 → 영작 → 단어장
   }
   TUT.k++; if (ev === 'play') setTimeout(tutShow, 1200); else tutShow();
   if (ev === 'play') $('#coach').classList.remove('on');
 }
 function tutEnd(done) {
   clearInterval(TUT.iv); TUT.k = -1; $('#coach').classList.remove('on'); localStorage.setItem('kdp.tut', '1');
-  if (done) toast('준비 끝! 모르는 문장은 말풍선을 길게 꾹 → ✨ AI 강사', 4000);
+  if (done) toast('준비 끝! 모르는 문장은 길게 꾹 → ✨ AI 강사\n한영 버튼으로 영작 연습 · 단어장으로 복습', 4500);
 }
 $('#coachSkip').onclick = () => { lpClose(); tutEnd(false); toast('설정 → "처음 사용법 다시 보기"에서 언제든 다시 볼 수 있어요', 3500); };
 $('#bTut').onclick = () => { localStorage.removeItem('kdp.tut'); tutStart(true); };
@@ -2456,6 +2461,7 @@ function flipUI() {
 $('#bFlip').onclick = () => {
   S.flip = !S.flip; saveS(); flipUI();
   const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; if (cur) tick(true, true);
+  if (S.flip) tutOn('flip');   // 1.23.0
   toast(S.flip ? '한영 반전: 한글이 말풍선 안에' : '원래대로: 영어가 말풍선 안에');
 };
 flipUI();
@@ -2572,7 +2578,7 @@ function openVoc() {
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
   closeAll();
   const f = $('#vocFrame'); if (!f.getAttribute('src')) f.src = VOC_URL;
-  $('#vocWrap').classList.add('show');
+  $('#vocWrap').classList.add('show'); tutOn('voc');   // 1.23.0
 }
 function closeVoc() { $('#vocWrap').classList.remove('show'); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') closeVoc(); });
@@ -2639,7 +2645,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.22.2';
+const VER = '1.23.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
