@@ -322,6 +322,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .lockb{display:none;font-style:normal;font-size:12px;font-weight:700;color:#6b5200;background:#fff7e0;border:1px solid #f0dc9c;border-radius:10px;padding:1px 7px;margin-left:6px}
 .free .lockb{display:inline-block}
 #trkPlan{font-size:13px;color:var(--mute);margin-bottom:4px}
+#trkNote{white-space:pre-line;word-break:keep-all;line-height:1.5}
+#trkSet .chips button.soon{border-style:dashed}
+#trkSet .chips button.soon.on{border-style:solid}
+.trkrow{margin:8px 10px;padding:9px 12px;border-radius:10px;background:#eef5ff;border:1px solid #cfe0f7;font-size:13px;line-height:1.5;color:#234;white-space:pre-line;word-break:keep-all}
+.trkrow button{margin-left:6px;padding:3px 9px;border-radius:12px;border:1px solid #9bb8de;background:#fff;font-size:12px;color:#1f4f8f}
+#mailTo{flex:1;min-width:0;padding:8px 10px;border:1.5px solid #c5cdd4;border-radius:10px;font-size:15px}
 .lockrow{padding:12px 14px;margin:8px 10px;border-radius:12px;background:#fff7e0;color:#6b5200;font-size:14px;line-height:1.5;border:1px solid #f0dc9c}
 #toast{position:fixed;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;display:none;max-width:90%;text-align:center}
 #nosleep{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
@@ -581,6 +587,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div style="font-size:13px;font-weight:600">분야 <span id="trkNd" style="font-weight:400;color:var(--mute)"></span></div><div class="chips" id="trkDisc"></div>
       <button class="btn" id="trkSave">트랙 저장</button>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
+      <div id="trkViewBox" style="display:none;margin-top:10px"><div style="font-size:13px;font-weight:600">목록에 보일 분야</div><div class="chips" id="trkView"></div></div>
     </div>
     <div class="set" id="heroSet" style="display:none"><div class="lb"><div>주인공 이름<em class="lockb">🔒 유료</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
       <div class="hero"><select id="heroT"><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Dr.</option></select><input id="heroF" placeholder="이름 (영문, 예: Minsoo)" autocomplete="off" autocapitalize="words" spellcheck="false"><input id="heroL" placeholder="성 (영문, 예: Kim)" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
@@ -603,11 +610,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set" id="acctSet" style="display:none"><div class="lb">구독 계정</div>
       <div style="display:flex;align-items:center;gap:10px"><span id="acctV" style="flex:1;font-size:14px;word-break:break-all"></span><button class="btn g" id="bLogout">로그아웃</button></div>
       <div style="font-size:12px;color:var(--mute);margin-top:6px">로그아웃하면 이 기기에 받은 다이어리 파일도 지워집니다.</div>
+      <div id="mailBox" style="display:none;margin-top:12px"><div style="font-size:13px;font-weight:600;margin-bottom:4px">메일 받을 주소</div>
+        <div style="display:flex;gap:6px;align-items:center"><input id="mailTo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"><button class="btn" id="bMailTo">확인 메일 보내기</button></div>
+        <div id="mailNote" style="font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line;word-break:keep-all"></div></div>
     </div>
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.12 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.18.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -657,7 +667,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], title: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib' }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
+const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], title: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
 /* owner lock: when the server has APP_KEY set, every call carries the access code (asked once, kept on this device) */
 let codeAsk = null;
 async function gs(fn, ...args) {
@@ -929,13 +939,29 @@ function dayRange(name) {
 }
 const WD = { Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토', Sun: '일' };
 function koDate(d, adv) { const k = KO[koKey(d, adv)] || KO[d]; if (!k || !k.date) return ''; const m = /\d{4}\.(\d\d)\.(\d\d) \((\w+)\)/.exec(k.date); return m ? `${+m[1]}.${+m[2]} (${WD[m[3]] || m[3]})` : k.date; }
+/* 1.18: tracks (server v5.5: lib.track {key,label,served}, lib.trackNote, lib.ranges [{from,to,key,served}], lib.heroes {track:[first,full,title]}, file.trk) */
+const TRK_NAME_R = { design: '설계자', contractor: '시공자', supervision: '감리자', pmc: '발주자대리인', operator: '운영자' };
+const TRK_NAME_D = { arch: '건축', civil: '토목', airfield: '비행장', mep: 'MEP', plant: '플랜트', systems: '공항시스템' };
+const TRK_LAUNCH = ['pmc_arch', 'contractor_arch', 'supervision_arch', 'contractor_mep', 'contractor_airfield', 'operator_systems'];
+const HERO_DEF = { pmc_arch: ['Joe', 'Joe Lee', 'Mr. Lee'] };
+function trkName(k) { const p = String(k || 'pmc_arch').split('_'); return (TRK_NAME_R[p[0]] || p[0]) + ' · ' + (TRK_NAME_D[p[1]] || p[1] || ''); }
+function trkNow() { return (LIB && LIB.track && LIB.track.served) || 'pmc_arch'; }
+function trkOfDay(d) {
+  const rs = LIB && LIB.ranges; if (!rs || !d) return trkNow();
+  for (const x of rs) if (d >= x.from && (!x.to || d <= x.to)) return x.served || x.key;
+  return trkNow();
+}
+function heroForms(d) { const k = trkOfDay(d); return (LIB && LIB.heroes && LIB.heroes[k]) || HERO_DEF[k] || HERO_DEF.pmc_arch; }
+function heroFirsts() { const s = new Set(['Joe']); Object.values((LIB && LIB.heroes) || {}).forEach(h => h && h[0] && s.add(h[0])); return s; }
+let HDAY = 0;   // the Day whose protagonist heroize() replaces (set while drawing a day)
 function label(f) {
   const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
   if (!r) return { t1: n, t2: '' };
   if (r[0] === r[1] && !/Weekly|Weeks|Monthly/i.test(n)) {
     const A = isAdv(f.name), k = KO[koKey(r[0], A)] || (A ? KO[r[0]] : null); const h = HAVE[f.id];
     const ttl = (k && k.title) || (h && h.title ? h.title.replace(/^Day \d+ · /, '').replace(/ \((repeat|continuous)\)$/, '') : '');
-    return { t1: 'Day ' + r[0] + (A ? ' · 상급' : ''), t2: [koDate(r[0], A), ttl].filter(Boolean).join(' · ') };
+    const tk = f.trk && LIB && LIB.track && f.trk !== LIB.track.served ? trkName(f.trk) : '';   // 1.18: a Day from the track you had before
+    return { t1: 'Day ' + r[0] + (A ? ' · 상급' : ''), t2: [koDate(r[0], A), ttl, tk].filter(Boolean).join(' · ') };
   }
   const kind = /Monthly/i.test(n) ? '월간' : /2Weeks/i.test(n) ? '2주' : /Weekly/i.test(n) ? '주간' : '모음';
   return { t1: `${kind} · Day ${r[0]}–${r[1]}`, t2: [koDate(r[0]), koDate(r[1])].filter(Boolean).join(' ~ ') };
@@ -1108,9 +1134,12 @@ function spkColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(
 function hero() { const me = LIB && LIB.me; return me && me.paid && me.hero && me.hero.first ? me.hero : null; }
 function heroize(s) {
   const h = hero(); if (!s || !h) return s;
-  const full = h.last ? h.first + ' ' + h.last : h.first;
-  return String(s).replace(/\bJoe Lee\b/g, full).replace(/\bMr\. Lee\b/g, h.last ? h.title + ' ' + h.last : h.first).replace(/\bJoe\b/g, h.first);
+  const full = h.last ? h.first + ' ' + h.last : h.first, f = heroForms(HDAY);   // 1.18: the protagonist of that Day's track (Joe, Jun, Jiwon …)
+  const rx = x => new RegExp('\\b' + String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g');
+  return String(s).replace(rx(f[1]), full).replace(rx(f[2]), h.last ? h.title + ' ' + h.last : h.first).replace(rx(f[0]), h.first);
 }
+/* "나" = the protagonist: when you picked a protagonist's name, each Day uses its own track's protagonist */
+function meOf(d) { const m = S.me; return m && heroFirsts().has(m) ? heroForms(d)[0] : m; }
 function enHTML(s) {
   return esc(heroize(s)).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? `<span class="gl"> (${g})</span>` : m);
 }
@@ -1139,9 +1168,8 @@ function renderLyrics() {
   const li = $('#lyrIn');
   if (!cur) return;
   if (!cur.bubbles.length) { li.innerHTML = '<div class="empty">이 파일에는 가사가 없습니다.</div>'; return; }
-  const me = S.me;
   const one = bs => bs.map((b, i) => {
-    const cnt = '<div class="cnt"></div>';
+    const cnt = '<div class="cnt"></div>'; HDAY = b.day || HDAY; const me = meOf(b.day);
     // 한영 반전: Korean big inside the bubble, English small underneath
     const fl = S.flip && b.ko, en = fl ? esc(heroize(b.ko)) : bubbleHTML(b);
     const ko = fl ? `<div class="ko sub">${bubbleHTML(b)}</div>` : b.ko ? `<div class="ko">${esc(heroize(b.ko))}</div>` : '';
@@ -1166,7 +1194,8 @@ function renderLyrics() {
   active = -1; markSel(); applyStyle(); tick(true);
 }
 function fillSpeakers() {
-  const set = new Set(['Joe']);
+  HDAY = cur && cur.bubbles.length ? (cur.bubbles[0].day || 0) : 0;
+  const set = new Set([heroForms(HDAY)[0]]);
   if (cur) cur.bubbles.forEach(b => b.kind === 'say' && set.add(b.spk));
   if (S.me) set.add(S.me);
   $('#me').innerHTML = ['<option value="">(없음)</option>'].concat([...set].map(s => `<option value="${esc(s)}" ${s === S.me ? 'selected' : ''}>${esc(heroize(s))}</option>`)).join('');
@@ -1673,13 +1702,17 @@ async function sync(manual) {
     // translations
     for (const k of lib.ko || []) {
       const r = dayRange(k.name); if (!r) continue;
-      if (KO[r[0]] && KO[r[0]]._mod === k.mod) continue;
-      try { const j = JSON.parse(await gs('getText', k.id)); j._mod = k.mod; KO[r[0]] = j; await DB.put('kv', 'ko:' + r[0], j); } catch (e) { console.warn('ko', k.name, e); }
+      if (KO[r[0]] && KO[r[0]]._mod === k.mod && (!KO[r[0]]._id || KO[r[0]]._id === k.id)) continue;
+      try { const j = JSON.parse(await gs('getText', k.id)); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[r[0]] = j; await DB.put('kv', 'ko:' + r[0], j); } catch (e) { console.warn('ko', k.name, e); }
     }
     for (const k of lib.koa || []) {   // 상급판 번역 (상급 / 영구 / 관리자에게만 옴)
       const r = dayRange(k.name); if (!r) continue; const kk = 'a' + r[0];
-      if (KO[kk] && KO[kk]._mod === k.mod) continue;
-      try { const j = JSON.parse(await gs('getText', k.id)); j._mod = k.mod; KO[kk] = j; await DB.put('kv', 'koa:' + r[0], j); } catch (e) { console.warn('koa', k.name, e); }
+      if (KO[kk] && KO[kk]._mod === k.mod && (!KO[kk]._id || KO[kk]._id === k.id)) continue;
+      try { const j = JSON.parse(await gs('getText', k.id)); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[kk] = j; await DB.put('kv', 'koa:' + r[0], j); } catch (e) { console.warn('koa', k.name, e); }
+    }
+    if (lib.track && !(lib.me && lib.me.ended)) {   // 1.18: a translation of another track that is no longer listed (track switched) goes
+      const ids = new Set((lib.ko || []).concat(lib.koa || []).map(k => k.id));
+      for (const k of Object.keys(KO)) if (KO[k] && KO[k]._id && !ids.has(KO[k]._id)) { delete KO[k]; await DB.del('kv', /^a/.test(k) ? 'koa:' + k.slice(1) : 'ko:' + k); }
     }
     // portraits
     let fch = false; const fl = new Set();
@@ -1754,6 +1787,9 @@ function renderFiles(pl) {
     return `<div class="row${cur && cur.f.id === f.id ? ' cur' : ''}" data-id="${f.id}"><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(f.id) + 1 : ''}</div><div class="tx"><div class="t1">${esc(L.t1)}</div><div class="t2">${esc(L.t2 || f.name)}</div></div><div class="st" id="st_${f.id}"></div></div>`;
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
   fo.files.forEach(f => renderRowState(f.id));
+  if (LIB && LIB.trackNote && (fo.key === 'continuous' || fo.key === 'adv')) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.trackNote)}</div>`);
+  else if (LIB && LIB.me && LIB.me.picked === false && LIB.me.paid && !S.trkHint && fo.key === 'continuous')
+    pl.insertAdjacentHTML('afterbegin', `<div class="trkrow" id="trkHint">지금은 <b>발주자대리인 · 건축</b>(Joe) 이야기입니다. 내 역할·분야를 고르면 그 입장의 주인공 이야기로 바뀝니다.<button data-hint="go">고르기</button><button data-hint="no">닫기</button></div>`);
   if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.lock))}</div>`);
   if (LIB && LIB.me && LIB.me.advLock && fo.key === 'adv') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.advLock))}</div>`);
 }
@@ -1835,6 +1871,8 @@ function savePl() {
   renderTabs(); renderList();
 }
 $('#plist').addEventListener('click', e => {
+  const hb = e.target.closest('[data-hint]');
+  if (hb) { S.trkHint = 1; saveS(); renderList(); if (hb.dataset.hint === 'go') { openSet(); setTimeout(() => $('#trkSet').scrollIntoView({ block: 'start', behavior: 'smooth' }), 350); } return; }
   const r = e.target.closest('.plr'); if (!r) return; e.stopPropagation();
   const p = S.pls.find(x => x.id === r.dataset.p); if (!p) return;
   const ids = plDays(p).map(f => f.id);
@@ -2132,6 +2170,7 @@ function printDay(f, bs) {
   let out = '', tbl = false, head = false;
   const close = () => { if (tbl) { out += '</table>'; tbl = false; } };
   for (const b of bs) {
+    HDAY = b.day || HDAY;
     const ko = b.ko ? `<div class="pko">${esc(heroize(b.ko))}</div>` : '';
     if (b.kind === 'title') {
       close(); const K = KO[koKey(b.day, b.adv)] || KO[b.day] || {};
@@ -2257,26 +2296,55 @@ function trkUI() {
     $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
   };
   chips();
-  $('#trkRole').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; trk.role = b.dataset.r; chips(); };
+  $('#trkRole').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; trk.role = b.dataset.r; chips(); $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
+  if ($('#trkDisc').firstChild) $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d)));
+  const view = () => {   // 1.18: more than one field → which one the list shows
+    const ds = (me.disc || []).length > 1 ? me.disc : [];
+    $('#trkViewBox').style.display = ds.length && paid ? '' : 'none';
+    $('#trkView').innerHTML = ds.map(k => `<button data-v="${k}" class="${(S.vdisc && ds.includes(S.vdisc) ? S.vdisc : ds[0]) === k ? 'on' : ''}">${esc(TRK_NAME_D[k] || k)}</button>`).join('');
+  };
+  view();
+  $('#trkView').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; S.vdisc = b.dataset.v; saveS(); view(); sync(true); };
   $('#trkDisc').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const k = b.dataset.d;
     if (trk.disc.includes(k)) trk.disc = trk.disc.filter(x => x !== k);
     else if (nd <= 1) trk.disc = [k];                       // one field: tapping another one switches
     else if (trk.disc.length >= nd) { toast(`분야는 ${nd}개까지 고를 수 있습니다 · 추가 분야 월 3,000원 · 관리자에게 문의`); return; }
     else trk.disc = trk.disc.concat(k);
-    if (!trk.disc.length) trk.disc = [k]; chips(); };
+    if (!trk.disc.length) trk.disc = [k]; chips(); $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
   $('#trkNd').textContent = !paid ? '' : nd >= 6 ? '(여러 개 선택)' : `(${nd}개까지 · 추가 분야 월 3,000원 · 관리자에게 문의)`;
   $('#trkSave').style.display = paid ? '' : 'none';
   $('#trkSet').querySelectorAll('.chips button').forEach(b => b.tabIndex = paid ? 0 : -1);
-  $('#trkNote').textContent = paid ? '고른 역할의 입장에서, 고른 분야의 현장 이야기가 Day 31(2027-01-25)부터 준비되는 대로 목록에 추가됩니다.'
-    : '역할·분야 선택은 유료 구독자 전용입니다 (준비 중).';
+  const tn = (me.tries || []).length, tm = me.triesMax || 0, now = (LIB && LIB.track) || null;
+  $('#trkNote').textContent = paid ? (now ? '지금 트랙: ' + now.label + (LIB.trackNote ? ' (준비 중 · 지금은 ' + trkName(now.served) + ' 이야기)' : '') + '\n' : '') +
+      '트랙을 바꾸면 오늘 Day부터 그 입장의 주인공 이야기가 나옵니다. 지난 Day는 그대로 남고 진도도 그대로입니다. 매일 메일은 다음 날부터 바뀝니다.\n' +
+      '바로 시작: 발주자대리인·건축, 시공자·건축, 감리자·건축, 시공자·MEP, 시공자·비행장, 운영자·공항시스템 (점선 = 고르면 만들어 드림, 그동안은 발주자대리인·건축)' +
+      (tm ? `\n하루에 ${tm}가지까지 바꿔 볼 수 있습니다 (아침 트랙 포함) · 오늘 ${Math.max(1, tn)}/${tm}` : '')
+    : '역할·분야는 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
 }
 $('#trkSave').onclick = async () => {
   $('#trkSave').disabled = true;
-  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; trkUI(); toast('트랙을 저장했습니다'); sync(true); }
+  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 Day부터 새 이야기, 메일은 내일부터'); await sync(true); trkUI(); }
   catch (e) { toast('저장 실패: ' + (e.message || e)); }
   finally { $('#trkSave').disabled = false; }
 };
 
+/* 1.18 메일 받을 주소 (server v5.5 fn mailto: a confirm link goes to that address; the sheet changes on the click) */
+let MAIL_PEND = '';
+function mailUI() {
+  const me = LIB && LIB.me; $('#mailBox').style.display = me && AUTH.t && me.mail !== undefined ? '' : 'none';
+  if (!me) return;
+  $('#mailTo').placeholder = AUTH.email || '메일 주소'; if (document.activeElement !== $('#mailTo')) $('#mailTo').value = me.mail || '';
+  $('#mailNote').textContent = (MAIL_PEND && MAIL_PEND !== me.mail ? `확인 메일을 ${MAIL_PEND} 로 보냈습니다. 그 메일의 링크를 누르면 바뀝니다.\n` : '') + (me.mail ? `매일 다이어리 메일은 ${me.mail} 로 갑니다 (로그인은 그대로 ${AUTH.email}). 지우고 보내면 로그인 주소로 돌아갑니다.`
+    : `매일 다이어리 메일은 로그인 주소(${AUTH.email})로 갑니다. 자주 보는 다른 주소로 받으려면 적고 "확인 메일 보내기" → 그 메일의 링크를 누르면 바뀝니다.`);
+}
+$('#bMailTo').onclick = async () => {
+  const v = $('#mailTo').value.trim(); $('#bMailTo').disabled = true;
+  try {
+    const r = await gs('mailTo', v); if (LIB && r.me) LIB.me = r.me; MAIL_PEND = r.sent || ''; mailUI(); if (r.sent) $('#mailTo').value = r.sent;
+    toast(r.sent ? `${r.sent} 로 확인 메일을 보냈습니다. 메일의 링크를 누르면 바뀝니다` : r.cleared ? '로그인 주소로 받도록 했습니다' : '이미 그 주소로 받고 있습니다');
+  } catch (e) { toast('보내지 못했습니다: ' + (e.message || e)); }
+  finally { $('#bMailTo').disabled = false; }
+};
 function heroUI() {
   const me = LIB && LIB.me;
   $('#heroSet').style.display = me && AUTH.t ? '' : 'none';
@@ -2287,7 +2355,7 @@ function heroUI() {
   $('#heroSt').textContent = paid ? (h.first ? '지금: ' + [h.first, h.last].filter(Boolean).join(' ') : '지금: Joe Lee') : '유료 구독 전용';
   $('#heroSave').style.display = $('#heroClr').style.display = paid ? '' : 'none';
   $('#heroSet').querySelectorAll('.hero input, .hero select').forEach(x => x.tabIndex = paid ? 0 : -1);
-  $('#heroNote').textContent = paid ? '이야기 속 Joe(Joe Lee, Mr. Lee) 대신 내 이름이 대화·번역·출력·단어장 예문에 나옵니다. 녹음된 음성은 그대로 Joe입니다.'
+  $('#heroNote').textContent = paid ? '이야기 속 주인공(발주자대리인 · 건축은 Joe Lee, 다른 트랙은 그 트랙의 주인공) 대신 내 이름이 대화·번역·출력·단어장 예문에 나옵니다. 녹음된 음성은 그대로 Joe입니다.'
     : '유료 구독자는 주인공 Joe Lee 대신 본인 이름으로 이야기를 볼 수 있습니다.';
 }
 async function heroSave(clear) {
@@ -2385,7 +2453,7 @@ $('#bVoc').onclick = openVoc;
 
 /* ---------- settings UI ---------- */
 function loadSetUI() {
-  akKeyUI(); trkUI(); heroUI(); /* admin:start */admUI(); /* admin:end */
+  akKeyUI(); trkUI(); heroUI(); mailUI(); /* admin:start */admUI(); /* admin:end */
   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
   $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
@@ -2444,7 +2512,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.17.12';
+const VER = '1.18.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
