@@ -109,7 +109,7 @@ const msg = e => (e && (e.message || e.errorMessage)) || String(e);
 /* ------------------------------------------------------------ 계정 삭제 (애플 필수) */
 async function delAccount() {
   if (!AUTH.t) return;
-  if (!confirm('계정을 삭제할까요?\n\n' + AUTH.email + ' 의 이용 기록(등급·주인공 이름·트랙·커피 응원)이 지워지고 이 기기에 받은 파일도 지워집니다.')) return;
+  if (!confirm('계정을 삭제할까요?\n\n' + AUTH.email + ' 의 이용 기록(등급·트랙·커피 응원)이 지워지고 이 기기에 받은 파일도 지워집니다.')) return;
   if (!confirm('정말 삭제합니다. 되돌릴 수 없습니다.\n\n※ 스토어 구독은 계정 삭제와 별개로 계속 청구됩니다. 구독 중이면 먼저 [구독 관리]에서 해지해 주세요.')) return;
   try {
     await gs('delAcct');

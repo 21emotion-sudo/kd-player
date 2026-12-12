@@ -7,7 +7,7 @@ export const STORE = {
   // 스토어에 등록할 상품 ID (App Store Connect · Play Console 에서 똑같이 만듦)
   subs: [
     { id: 'ad_basic_monthly', plan: 'paid', name: '기본 구독', fallback: '월 9,900원',
-      desc: '다이어리 전체 · 단어장 전체 · 주인공 이름 · AI 질문 하루 30번' },
+      desc: '다이어리 전체 · 단어장 전체 · AI 질문 하루 30번' },
     { id: 'ad_adv_monthly', plan: 'adv', name: '상급 구독', fallback: '월 13,900원',
       desc: '기본 구독 전부 + 상급판(같은 이야기, 높은 수준 영어) 전체' },
   ],
