@@ -255,6 +255,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #gate .glogo{width:64px;height:64px;border-radius:14px}
 #gate h2{margin:8px 0 2px;font-size:22px}
 #gate .gsub{color:var(--mute);font-size:14px;margin-bottom:14px}
+.a2{text-align:left;background:#eef5ff;border:1px solid #cfe0f7;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.55;color:#223;word-break:keep-all;overflow-wrap:anywhere}
+.a2 .t{display:block;font-size:15px;margin-bottom:4px}
+.a2 ol{margin:8px 0 6px;padding-left:22px}
+.a2 li{margin:3px 0}
+.a2 .w{color:#a33;font-size:13px;margin-top:6px}
+.a2 .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#sheetA2 .a2{margin-top:12px}
+#a2Link{display:block;width:100%;margin:8px 0 4px}
 #gMsg{font-size:14px;margin:0 0 12px;color:#334;white-space:pre-line}
 #gMsg:empty{display:none}
 #gMsg.err{color:#c0392b}
@@ -503,6 +511,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </div>
 
 <div id="veil"></div>
+<div class="sheet" id="sheetA2">
+  <div class="hd"><b>📱 홈 화면에 추가</b><button class="btn g" data-close>닫기</button></div>
+  <div class="bd"><div id="a2Body" class="a2"></div></div>
+</div>
 <div class="sheet" id="sheetPrt">
   <div class="hd"><b>출력</b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
@@ -533,6 +545,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <div class="hd"><b>설정</b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
+    <button class="btn g" id="a2Link" style="display:none">📱 홈 화면에 추가하는 방법</button>
     <div class="set"><div class="lb">영어 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
     <div class="set">
@@ -594,7 +607,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.10 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.11 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -602,6 +615,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <img src="icon-192.png" alt="" class="glogo">
     <h2>Airport Diaries</h2>
     <div class="gsub">구독자 전용 어학 다이어리</div>
+    <div id="gA2" class="a2" style="display:none"></div>
     <div id="gMsg"></div>
     <div id="gStale" style="display:none"><button class="btn" id="gRetry">다시 확인</button> <button class="btn g" id="gOther" style="display:none">다른 메일로 로그인</button></div>
     <div id="gLogin">
@@ -683,6 +697,61 @@ async function gs1(fn, ...args) {
 const OPEN_FN = { cfg: 1, login: 1, sendCode: 1 };
 const AUTH = { t: localStorage.getItem('kdp.tok') || '', email: localStorage.getItem('kdp.em') || '', req: localStorage.getItem('kdp.areq') === '1', gid: localStorage.getItem('kdp.gid') || '' };
 const AUTH_OFFLINE_DAYS = 14;
+/* 1.17.11 홈 화면에 추가 안내: 브라우저 탭에서는 로그인(과 아이폰은 받은 파일도)이 오래 남지 않을 수 있음.
+   아이폰은 자동 추가 방법이 없고(애플이 막음) Safari(iOS 16.4부터는 Chrome도)의 공유 → 홈 화면에 추가만 됨.
+   안드로이드 Chrome 은 설치 창(beforeinstallprompt)을 버튼 한 번으로 띄움. */
+const A2 = (() => {
+  const ua = navigator.userAgent, ios = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const m = /OS (\d+)_(\d+)/.exec(ua), inapp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|GSA\/|; wv\)/i.test(ua);
+  return { ios, and: /Android/i.test(ua), iv: m ? +m[1] * 100 + +m[2] : 9999, inapp, other: /CriOS|FxiOS|EdgiOS|OPiOS|Whale/.test(ua), samsung: /SamsungBrowser/.test(ua) };
+})();
+let a2Evt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); a2Evt = e; a2Fill(); });
+addEventListener('appinstalled', () => { a2Evt = null; a2Fill(); });
+function a2Need() {
+  return !window.KDP_NATIVE && !navigator.webdriver && !(window.google && google.script) && (A2.ios || A2.and)
+    && !(matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true);
+}
+function a2HTML(gate) {
+  let st, bt = '';
+  const copy = '<button class="btn g" data-a2="copy">🔗 주소 복사</button>';
+  if (A2.ios && !A2.inapp && (!A2.other || A2.iv >= 1604)) st = [
+    A2.other ? '주소창 오른쪽의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다' : '화면 아래(또는 주소창 옆)의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다',
+    '목록을 아래로 내려 <b>홈 화면에 추가</b>를 누릅니다<br>(안 보이면 맨 아래 <b>작업 편집</b>에서 켭니다)',
+    '오른쪽 위 <b>추가</b> → 홈 화면에 생긴 <b>아이콘으로</b> 엽니다'];
+  else if (A2.ios) { st = [
+    A2.inapp ? '이 화면(카카오톡·메일 앱 등)에서는 홈 화면에 추가할 수 없습니다' : '이 아이폰의 이 브라우저에서는 홈 화면에 추가할 수 없습니다 (iOS 16.4 이상만 가능)',
+    '아래 <b>주소 복사</b>를 누르고 <b>Safari</b>를 열어 주소창에 붙여 넣습니다',
+    'Safari 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b> → <b>추가</b>']; bt = copy; }
+  else if (a2Evt) { st = ['아래 <b>홈 화면에 추가</b> 버튼을 누르고 <b>설치</b>(또는 추가)를 누릅니다', '홈 화면에 생긴 <b>아이콘으로</b> 엽니다']; bt = '<button class="btn" data-a2="inst">📲 홈 화면에 추가</button>'; }
+  else if (A2.inapp) { st = ['이 화면(카카오톡·메일 앱 등)에서는 홈 화면에 추가할 수 없습니다', '아래 <b>Chrome으로 열기</b>를 누릅니다', 'Chrome 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)']; bt = '<button class="btn" data-a2="chrome">Chrome으로 열기</button>' + copy; }
+  else if (A2.samsung) st = ['아래 <b>≡ 메뉴</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>을 누릅니다', '홈 화면에 생긴 <b>아이콘으로</b> 엽니다'];
+  else st = ['오른쪽 위 <b>⋮</b> 메뉴 → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 누릅니다', '홈 화면에 생긴 <b>아이콘으로</b> 엽니다'];
+  const why = '추가하지 않으면 <b>열 때마다 인증코드를 다시 받아야</b> 할 수 있습니다.' + (A2.ios ? ' 아이폰은 일주일 넘게 안 열면 <b>받아 둔 파일도 지워집니다</b>.' : '');
+  const w = !A2.ios ? '' : gate ? '<div class="w">아이폰은 브라우저에서 로그인한 정보가 아이콘으로 옮겨지지 않습니다. <b>먼저 추가한 뒤 아이콘에서 로그인</b>하세요.</div>'
+    : '<div class="w">아이폰은 아이콘에서 <b>한 번 더 로그인</b>해야 합니다 (처음 한 번만).</div>';
+  return (gate ? '<b class="t">📱 로그인 전에 홈 화면에 추가하세요</b>' : '') + why + '<ol>' + st.map(x => '<li>' + x + '</li>').join('') + '</ol>' + w + (bt ? '<div class="bt">' + bt + '</div>' : '');
+}
+function a2Fill() {
+  const on = a2Need(), g = $('#gA2');
+  g.style.display = on ? '' : 'none'; g.innerHTML = on ? a2HTML(true) : '';
+  $('#a2Link').style.display = on ? '' : 'none';
+  if ($('#sheetA2').classList.contains('open')) { if (on) $('#a2Body').innerHTML = a2HTML(false); else closeAll(); }
+}
+function openA2() { $('#a2Body').innerHTML = a2HTML(false); $('#sheetSet').classList.remove('open'); $('#sheetA2').classList.add('open'); $('#veil').classList.add('show'); }
+$('#a2Link').onclick = openA2;
+function a2Daily() {
+  if (!a2Need() || document.querySelector('.sheet.open') || $('#gate').classList.contains('show')) return;
+  const k = new Date().toDateString(); if (localStorage.getItem('kdp.a2T') === k) return;
+  localStorage.setItem('kdp.a2T', k); setTimeout(() => { if (!document.querySelector('.sheet.open')) openA2(); }, 1500);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a2]'); if (!b) return;
+  const u = location.origin + location.pathname, k = b.dataset.a2;
+  if (k === 'inst' && a2Evt) { const ev = a2Evt; a2Evt = null; try { await ev.prompt(); await ev.userChoice; } catch (x) { } a2Fill(); }
+  else if (k === 'chrome') location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
+  else if (k === 'copy') { try { await navigator.clipboard.writeText(u); toast('주소를 복사했습니다\nSafari(안드로이드는 Chrome) 주소창에 붙여 넣으세요', 4000); } catch (x) { prompt('이 주소를 복사해 Safari(안드로이드는 Chrome)에서 여세요', u); } }
+});
 (() => { const u = new URL(location.href), r = u.searchParams.get('ref'); if (r && /^[\w-]{4,20}$/.test(r)) { if (!localStorage.getItem('kdp.ref')) localStorage.setItem('kdp.ref', r); u.searchParams.delete('ref'); history.replaceState(null, '', u.pathname + u.search + u.hash); } })();
 const PEND_MSG = '이용 신청이 접수되었습니다.\n관리자가 확인하면 메일로 알려 드립니다. 승인 후 "다시 확인"을 누르면 바로 다이어리를 받습니다.';   // without a successful check for this long, the downloaded diary is locked until online again
 let gateMode = '', purging = null, gisP = null;
@@ -725,7 +794,7 @@ function showGate(msg, err, stale) {
   $('#gate').classList.add('show');
   try { pause(); } catch (e) { }
   if (!stale) renderGoogle();
-  acctInfo();
+  acctInfo(); a2Fill();
 }
 function hideGate() { gateMode = ''; $('#gate').classList.remove('show'); $('#gCodeRow').style.display = 'none'; $('#gSign').style.display = 'none'; $('#gOk').textContent = '확인'; $('#gCode').value = ''; acctInfo(); }
 function loadGIS() {
@@ -1634,7 +1703,7 @@ async function sync(manual) {
     for (const f of todo) { try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); }
     syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
     if (manual || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');
-    trialToast(lib.me);
+    trialToast(lib.me); a2Daily();
   } catch (e) {
     console.warn(e);
     if (/^auth:/.test(e.message || '')) syncMsg = '🔒';
@@ -1868,8 +1937,8 @@ $('#bSyncNow').onclick = () => sync(true);
 
 /* ---------- sheets ---------- */
 function openList() { if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('.row.cur'); if (r) r.scrollIntoView({ block: 'center' }); }
-function openSet() { fillSpeakers(); loadSetUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
-function closeAll() { micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#veil').classList.remove('show'); }
+function openSet() { fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
+function closeAll() { micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show'); }
 $('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').onclick = closeAll;
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
@@ -2375,7 +2444,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.17.10';
+const VER = '1.17.11';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
