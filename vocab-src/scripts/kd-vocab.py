@@ -13,7 +13,9 @@
   5. data/kd.json 에 그날(날짜·Day 번호·제목)로 저장 (같은 Day 가 있으면 바꿈)
 앱은 단어장에서 그 날짜의 단어 아래에 '에어포트 다이어리' 로 붙여 보여 줌 (다이어리가 나온 그날. 시작일이 있는 구독자는 그 사람의 Day N 날)
 
-쓰는 법:  GEMINI_API_KEY=... python3 scripts/kd-vocab.py --md days.md --ko Day014_ko.json --day 14 [--n 10] [--dry]
+쓰는 법:  GEMINI_API_KEY=... python3 scripts/kd-vocab.py --md days.md --ko Day014_ko.json --day 14 [--trk pmc_arch] [--n 10] [--dry]
+          --trk: 트랙(역할_분야). 2026-12-14 v2부터 트랙마다 다이어리가 따로 있어 트랙마다 한 번씩 돌림 (english/tracks/<트랙>/days.md + ko/).
+                 kd.json 의 날마다 trk 가 붙고(없으면 pmc_arch), 서버 v5.5.3 이 구독자의 그날 트랙 것만 보냄. 중복 제외도 같은 트랙 안에서만.
           (--dry: kd.json·소리를 만들지 않고 고른 결과만 보여 줌)
 """
 import argparse, importlib.util, json, os, re, sys, time, urllib.request
@@ -125,8 +127,8 @@ def gemini(prompt):
     return None
 
 
-PICK = """You build a Korean learner's vocabulary list from one episode of an English diary about an architect
-(Joe) working for the client on a new airport terminal project in the Gulf region (fictional; never name a real country, city,
+PICK = """You build a Korean learner's vocabulary list from one episode of an English diary about a construction
+professional (the episode's protagonist) on a new airport terminal project in the Gulf region (fictional; never name a real country, city,
 airport, authority or company in anything you write). Below are CANDIDATE expressions in priority order,
 then the numbered lines of the episode.
 
@@ -159,6 +161,7 @@ def main():
     ap.add_argument('--ko', required=True)
     ap.add_argument('--day', type=int, required=True)
     ap.add_argument('--n', type=int, default=10)
+    ap.add_argument('--trk', default='pmc_arch', help='track <role>_<field> (default pmc_arch)')
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--out', default=str(OUT))
     a = ap.parse_args()
@@ -170,7 +173,12 @@ def main():
     out_path = Path(a.out)
     kd = json.loads(out_path.read_text()) if out_path.exists() else {'days': []}
     # 앞선 날(Day 번호가 작은 날)에 넣은 단어만 뺌 — 무료 구독자가 보는 앞쪽 날이 늘 10개로 꽉 차게 (뒤 날과 겹치는 것은 괜찮음)
-    already = [it['en'] for d in kd['days'] if d['day'] < a.day for it in d['items']]
+    trk = a.trk.strip().lower()
+    if not re.fullmatch(r'[a-z]+_[a-z]+', trk):
+        sys.exit(f'--trk 형식이 틀림: {a.trk} (예: pmc_arch)')
+    same = lambda d: (d.get('trk') or 'pmc_arch') == trk
+    # 트랙마다 따로: 같은 트랙의 앞선 날 단어만 뺌
+    already = [it['en'] for d in kd['days'] if same(d) and d['day'] < a.day for it in d['items']]
 
     # 후보: Today's expressions(복습 아님) → 본문 굵은 표현(나온 순) → (복습)
     cands, seen = [], set()
@@ -242,7 +250,7 @@ def main():
             if len(picked) >= a.n:
                 break
 
-    print(f'Day {a.day} · {sec["date"]} · {sec["title"]} — 후보 {len(cands)}개 중 {len(picked)}개')
+    print(f'[{trk}] Day {a.day} · {sec["date"]} · {sec["title"]} — 후보 {len(cands)}개 중 {len(picked)}개')
     for it in picked:
         print(f'  {it["en"]} [{it.get("p", "?")}] = {it["ko"]}\n      {it.get("ex", "")}\n      {it.get("exKo", "")}')
     if a.dry:
@@ -271,10 +279,11 @@ def main():
             it['au'] = audio.aid(it['en'])
         print(f'  소리 {it["en"]}: {r}')
 
-    day = {'day': a.day, 'date': sec['date'], 'title': sec['title'], 'title_ko': ko_json.get('title_ko', ''), 'items': picked}
-    kd['days'] = sorted([d for d in kd['days'] if d['day'] != a.day] + [day], key=lambda d: d['day'])
+    day = {'day': a.day, 'trk': trk, 'date': sec['date'], 'title': sec['title'], 'title_ko': ko_json.get('title_ko', ''), 'items': picked}
+    # 같은 Day·같은 트랙만 바꿈. 정렬: Day 순, 같은 Day 안에서는 pmc_arch 가 맨 앞 (트랙을 모르는 옛 서버 v5.5.2 이하는 그날 첫 것 = pmc_arch 를 씀)
+    kd['days'] = sorted([d for d in kd['days'] if not (d['day'] == a.day and same(d))] + [day], key=lambda d: (d['day'], (d.get('trk') or 'pmc_arch') != 'pmc_arch', d.get('trk') or ''))
     out_path.write_text(json.dumps(kd, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(f'{out_path.relative_to(ROOT) if out_path.is_relative_to(ROOT) else out_path}: {len(kd["days"])}일치')
+    print(f'{out_path.relative_to(ROOT) if out_path.is_relative_to(ROOT) else out_path}: {len(kd["days"])}개 (Day×트랙)')
 
 
 if __name__ == '__main__':
