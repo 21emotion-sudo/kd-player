@@ -400,6 +400,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #toast{line-height:1.5;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}
 .empty.notice{margin:22vh 24px 0;line-height:1.7}
 #trkPlan{line-height:1.55}
+/* 1.17.5 sync state: pill + bar under the header (was a tiny ⟳ chip) */
+#syncChip{display:none!important}
+#top{position:relative}
+#tStat{display:none;position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);z-index:6;align-items:center;gap:8px;padding:8px 16px 8px 13px;border-radius:20px;background:#1d3144;border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:15px;font-weight:800;color:#bfe1ff;white-space:nowrap;line-height:1.2;pointer-events:none}
+#tStat.on{display:flex}
+#tStat.warn{color:#ffc37a}
+#tStat .sIc{flex:none;display:inline-grid;place-items:center;font-size:17px;line-height:1}
+#tStat .sIc .i{width:20px;height:20px;stroke-width:2.6;animation:kdspin 1s linear infinite}
+@keyframes kdspin{to{transform:rotate(360deg)}}
+#syncBar{position:absolute;left:0;bottom:0;height:4px;width:0;border-radius:0 2px 2px 0;background:#6aa8f0;pointer-events:none}
+#syncBar.run{width:40%;animation:kdbar 1.2s ease-in-out infinite}
+#syncBar.dl{left:0;transition:width .3s}
+@keyframes kdbar{0%{left:-40%}100%{left:100%}}
 </style>
 </head>
 <body>
@@ -449,7 +462,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <main id="main">
     <header id="top">
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle">Airport Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div>
+      <div id="tt"><div id="tTitle">Airport Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어장"><svg class="i"><use href="#i-voc"/></svg><span>단어장</span></button>
@@ -572,7 +585,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.4 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.5 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -1552,7 +1565,16 @@ function setChip() {
   let s = '';
   if (n) { const id = Object.keys(INFL)[0]; s = `⬇ ${Math.round((PROG[id] || 0) * 100)}%` + (syncLeft > 1 ? ` · ${syncLeft}개 남음` : ''); }
   else s = syncMsg;
-  $('#syncChip').textContent = s; $('#syncChip').style.display = s ? '' : 'none';
+  $('#syncChip').textContent = s; $('#syncChip').style.display = 'none';
+  // 1.17.5: shown in the title's second line + a bar under the header
+  let t = '', ic = '', pct = -1;
+  if (n) { const id = Object.keys(INFL)[0]; pct = Math.round((PROG[id] || 0) * 100); ic = '⬇'; t = `${pct}%` + (syncLeft > 1 ? ` · ${syncLeft}개` : ''); }
+  else if (syncMsg === '⟳') { ic = ICON('sync'); t = '동기화 중'; }
+  else if (syncMsg === '🔒') { ic = '🔒'; t = '로그인 필요'; }
+  else if (syncMsg) { ic = '⚠'; t = syncMsg.replace(/^⚠\s*/, ''); }
+  $('#tStat').innerHTML = t ? `<span class="sIc">${ic}</span><span class="sTx">${esc(t)}</span>` : '';
+  $('#tStat').classList.toggle('on', !!t); $('#tStat').classList.toggle('warn', !!t && !n && syncMsg !== '⟳');
+  const bar = $('#syncBar'); bar.className = n ? 'dl' : syncMsg === '⟳' ? 'run' : ''; bar.style.width = n ? Math.max(4, pct) + '%' : '';
 }
 let syncLeft = 0;
 async function sync(manual) {
@@ -2321,7 +2343,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.17.4';
+const VER = '1.17.5';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
