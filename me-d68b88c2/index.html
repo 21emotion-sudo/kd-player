@@ -593,7 +593,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.8 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.9 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -1580,16 +1580,19 @@ function setChip() {
   else if (syncMsg === '⟳') { ic = ICON('sync'); t = '학습할 파일을 불러오는 중'; }
   else if (syncMsg === '🔒') { ic = '🔒'; t = '로그인 필요'; }
   else if (syncMsg) { ic = '⚠'; t = syncMsg.replace(/^⚠\s*/, ''); }
-  const note = t && (n || syncMsg === '⟳') ? `학습 진행 정도에 따라 데이터 소모량이 많을 수 있습니다 (1Day당 약 ${dayMB()}MB)` : '';
+  const mb = t && (n || syncMsg === '⟳') ? totalMB() : '', note = t && (n || syncMsg === '⟳') ? '학습 진행 정도에 따라 데이터 소모량이 많을 수 있습니다' + (mb ? ` (총 약 ${mb})` : '') : '';
   $('#tStat').innerHTML = t ? `<span class="sMain"><span class="sIc">${ic}</span><span class="sTx">${esc(t)}</span></span>` + (note ? `<span class="sNote">${esc(note).replace('소모량이 ', '소모량이<br>')}</span>` : '') : '';
   $('#tStat').classList.toggle('note', !!note); $('#tStat').classList.toggle('on', !!t); $('#tStat').classList.toggle('warn', !!t && !n && syncMsg !== '⟳');
   const bar = $('#syncBar'); bar.className = n ? 'dl' : syncMsg === '⟳' ? 'run' : ''; bar.style.width = n ? Math.max(4, pct) + '%' : '';
 }
-/* 1.17.8: MB a day costs to download = the average day of each folder this subscriber gets (매일 + 상급) */
-function dayMB() {
-  let b = 0;
-  for (const fo of (LIB && LIB.folders) || []) { if (fo.key !== 'continuous' && fo.key !== 'adv') continue; const fs = (fo.files || []).filter(f => f.size > 0); if (fs.length) b += fs.reduce((a, f) => a + f.size, 0) / fs.length; }
-  return b ? Math.max(1, Math.round(b / 1048576)) : 3;
+/* 1.17.9: total size of what is being fetched: this sync's new files, else the files downloading now, else (before the list arrives) what the last list still has to send */
+let syncBytes = 0;
+function totalMB() {
+  let b = syncBytes;
+  if (!b) b = Object.keys(INFL).reduce((a, id) => a + ((fileById(id) || {}).size || 0), 0);
+  if (!b && LIB) b = allFiles(LIB).filter(f => S.dl[f.folder] !== false && (!HAVE[f.id] || HAVE[f.id].mod !== f.mod)).reduce((a, f) => a + (f.size || 0), 0);
+  if (!b) return '';
+  const m = b / 1048576; return (m < 10 ? Math.max(.1, Math.round(m * 10) / 10) : Math.round(m)) + 'MB';
 }
 let syncLeft = 0;
 async function sync(manual) {
@@ -1626,7 +1629,7 @@ async function sync(manual) {
     if (cur) { attachKo(cur.bubbles); renderLyrics(); }
     // new or changed files
     const todo = allFiles(lib).filter(f => S.dl[f.folder] !== false && (!HAVE[f.id] || HAVE[f.id].mod !== f.mod)).sort((a, b) => a.size - b.size);
-    syncLeft = todo.length;
+    syncLeft = todo.length; syncBytes = todo.reduce((a, f) => a + (f.size || 0), 0);
     for (const f of todo) { try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); }
     syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
     if (manual || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');
@@ -1636,7 +1639,7 @@ async function sync(manual) {
     if (/^auth:/.test(e.message || '')) syncMsg = '🔒';
     else { syncMsg = '⚠ 오프라인'; if (manual) toast('동기화 실패: ' + (e.message || e)); if (gateMode === 'stale') gateMsg('아직 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.', true); }
   }
-  finally { syncing = false; setChip(); syncInfo(); usage(); }
+  finally { syncing = false; syncBytes = 0; setChip(); syncInfo(); usage(); }
 }
 function syncInfo() {
   const t = +localStorage.getItem('kdp.sync') || 0;
@@ -2364,7 +2367,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.17.8';
+const VER = '1.17.9';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
