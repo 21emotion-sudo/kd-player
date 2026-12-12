@@ -395,6 +395,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #dmRow .seg{flex:none;border-color:rgba(255,255,255,.5)}
 #dmRow .seg button{color:#334;background:#fff}
 #dmRow .seg button.on{color:#fff;background:var(--play)}
+/* 1.17.3 notices: break at the parts, never in the middle of a Korean word */
+#toast,.empty,#trkPlan,#akLeft,.lockrow,#gMsg,.gnote{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+#toast{line-height:1.5;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}
+.empty.notice{margin:22vh 24px 0;line-height:1.7}
+#trkPlan{line-height:1.55}
 </style>
 </head>
 <body>
@@ -567,7 +572,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.3 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.4 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -1639,16 +1644,17 @@ function renderFiles(pl) {
     return `<div class="row${cur && cur.f.id === f.id ? ' cur' : ''}" data-id="${f.id}"><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(f.id) + 1 : ''}</div><div class="tx"><div class="t1">${esc(L.t1)}</div><div class="t2">${esc(L.t2 || f.name)}</div></div><div class="st" id="st_${f.id}"></div></div>`;
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
   fo.files.forEach(f => renderRowState(f.id));
-  if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(LIB.me.lock)}</div>`);
-  if (LIB && LIB.me && LIB.me.advLock && fo.key === 'adv') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(LIB.me.advLock)}</div>`);
+  if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.lock))}</div>`);
+  if (LIB && LIB.me && LIB.me.advLock && fo.key === 'adv') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.advLock))}</div>`);
 }
 /* v1.17: 무료 = 승인일부터 5일 체험 (모든 기능), 끝나면 잠김 (server v5.1: me.trial {end,on,left,days}, me.ended, me.endText) */
+const nl = s => String(s || '').replace(/\s+·\s+/g, '\n');   // 1.17.3: notice parts on their own lines
 const mdK = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? `${+m[2]}/${+m[3]}` : (s || ''); };
 function trialText(me) { const t = me.trial; return `무료 체험 중 · ${mdK(t.end)}까지` + (t.left > 0 ? ` (오늘 포함 ${t.left}일 남음)` : ' (오늘이 마지막 날)'); }
 function trialToast(me) {
   if (!me || !me.trial || !me.trial.on || me.plan !== 'free') return;
   const k = new Date().toDateString(); if (localStorage.getItem('kdp.trialT') === k) return;
-  localStorage.setItem('kdp.trialT', k); toast(trialText(me) + ' · 계속 들으려면 관리자에게 문의', 6000);
+  localStorage.setItem('kdp.trialT', k); toast(trialText(me) + '\n계속 들으려면 관리자에게 문의', 6000);
 }
 async function endedNow(me) {
   try { if (loop) stopLoop(); if (cur) pause(); } catch (e) { }
@@ -1656,7 +1662,7 @@ async function endedNow(me) {
   $('#tTitle').textContent = 'Airport Diaries'; $('#tSub').textContent = '구독이 필요합니다'; $('#tCur').textContent = $('#tDur').textContent = '0:00'; $('#seek').value = 0;
   try { if (cur) { au.pause(); au.removeAttribute('src'); const id = cur.f.id; cur = null; if (HAVE[id]) await removeLocal(id); await DB.put('kv', 'have', HAVE); } } catch (e) { console.warn('ended', e); }
   try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { }
-  $('#lyrIn').innerHTML = `<div class="empty">🔒 ${esc(me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의')}</div>`;
+  $('#lyrIn').innerHTML = `<div class="empty notice">🔒 ${esc(nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의'))}</div>`;
 }
 /* the next few days this subscriber cannot have yet (server v4.5: me.maxDay, me.pace, me.next, me.top), each with its reason */
 const FREE_MAX = 30;
@@ -1851,7 +1857,7 @@ let aiLeft = null;   // from the last server answer: {left, max}
 function aiLeftText() { if (!srvAI()) return ''; const mx = LIB.me.ai; if (!mx) return '';
   return aiLeft && aiLeft.max ? `오늘 남은 AI 질문 ${aiLeft.left}/${aiLeft.max}` : `AI 질문 하루 ${mx}번`; }
 function akKeyUI() {
-  if (LIB && LIB.me && LIB.me.ended) { $('#akGo').style.display = 'none'; $('#akNoKey').style.display = ''; $('#akLeft').textContent = LIB.me.endText || ''; return; }
+  if (LIB && LIB.me && LIB.me.ended) { $('#akGo').style.display = 'none'; $('#akNoKey').style.display = ''; $('#akLeft').textContent = nl(LIB.me.endText || ''); return; }
   const k = localStorage.getItem('kdp.gk') || '', on = !!k || srvAI();
   $('#akGo').style.display = on ? '' : 'none';
   $('#akClaude').classList.toggle('g', on);
@@ -1871,7 +1877,7 @@ $('#akKeySave').onclick = () => {
 };
 /* own key -> Gemini directly; no key -> the server (counts against today's share) */
 async function askAI(q, ctx) {
-  if (LIB && LIB.me && LIB.me.ended) return LIB.me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의';
+  if (LIB && LIB.me && LIB.me.ended) return nl(LIB.me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의');
   if (localStorage.getItem('kdp.gk') || !srvAI()) return askGemini(q, ctx);
   const r = await gs('ask', q, ctx);
   if (r && typeof r === 'object') { if (r.max) aiLeft = { left: r.left, max: r.max }; akKeyUI(); return r.t; }
@@ -2119,10 +2125,10 @@ function trkUI() {
   const paid = !!me.paid, nd = me.ndisc || (paid ? 1 : 0);
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + ' · 다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : ' · 상급판 Day 1–30')
-    : me.ended ? (me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의')
-    : '무료 구독' + (me.price ? ' · 요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + ' · 기본 트랙: 발주자대리인(PMC) · 건축';
-  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + ' · 모든 기능 · 다이어리·상급판·단어장 전체' + (me.price ? ' · 이후 요금: ' + me.price : '') + ' (관리자에게 문의)';
+  $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : ' · 상급판 Day 1–30')
+    : me.ended ? nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의')
+    : '무료 구독' + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
+  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리·상급판·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
   const chips = () => {
     $('#trkRole').innerHTML = TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('');
     $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
@@ -2245,7 +2251,7 @@ $('#admAdd').onclick = async () => {
 const VOC_URL = new URL(location.pathname.includes('/me-') ? '../vocab/' : 'vocab/', location.href).href;
 function openVoc() {
   if (AUTH.req && !AUTH.t) { showGate(); return; }
-  if (LIB && LIB.me && LIB.me.ended) { toast(LIB.me.endText || '무료 체험이 끝났습니다', 6000); return; }
+  if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
   closeAll();
   const f = $('#vocFrame'); if (!f.getAttribute('src')) f.src = VOC_URL;
   $('#vocWrap').classList.add('show');
@@ -2315,7 +2321,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.17.3';
+const VER = '1.17.4';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
@@ -2350,7 +2356,7 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
   acctInfo();
   if (AUTH.req && !AUTH.t) showGate();
   else if (authStale()) showGate('구독 확인을 ' + AUTH_OFFLINE_DAYS + '일 넘게 하지 못했습니다.\n인터넷에 연결한 뒤 "다시 확인"을 눌러 주세요.', false, true);
-  else if (LIB && LIB.me && LIB.me.ended) $('#lyrIn').innerHTML = `<div class="empty">🔒 ${esc(LIB.me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의')}</div>`;
+  else if (LIB && LIB.me && LIB.me.ended) $('#lyrIn').innerHTML = `<div class="empty notice">🔒 ${esc(nl(LIB.me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의'))}</div>`;
   else if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0 });
   checkUpdate();
   authBoot().then(ok => { if (ok) sync(false); });
