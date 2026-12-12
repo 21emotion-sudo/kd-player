@@ -52,8 +52,6 @@ const vocabJs = readdirSync(join(OUT, 'vocab', 'assets')).filter(f => f.endsWith
 for (const f of vocabJs) {
   PATCHES.push([f, '`./audio/${', '`' + WEB + 'vocab/audio/${', 1]);
   PATCHES.push([f, '"serviceWorker"in navigator', 'false', 1]);
-  // 단어장 아래 탭의 "플레이어로 돌아가기" 단추 이름도 앱 이름으로 (있는 파일만)
-  if (readFileSync(join(OUT, f), 'utf8').includes('<span>AD player</span>')) PATCHES.push([f, '<span>AD player</span>', '<span>AD플레이어</span>', 1]);
 }
 
 for (const [file, from, to, n] of PATCHES) {
