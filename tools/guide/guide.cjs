@@ -37,6 +37,12 @@ const DAY = '2026-12-16';   // the pictures always show this weekday (Wed), so t
    number, p = where the number sits (tl tr bl br tc bc l r), t = the explanation (HTML). {L:#id} = that button's
    name as the app shows it now. Settings (scroll: true) is split into as many pictures as it needs. */
 const SECTIONS = [
+  { id: 'start', h: '처음 시작 · 홈 화면에 추가', how: '휴대폰 브라우저로 앱을 처음 열면 로그인 화면이 나옵니다. <b>로그인하기 전에 먼저 홈 화면에 추가</b>하고, 홈 화면에 생긴 아이콘으로 열어서 로그인하세요. 이 안내는 로그인 뒤에도 하루 한 번, 그리고 <a href="#set">설정</a>의 <span class="k">📱 홈 화면에 추가하는 방법</span>에서 다시 볼 수 있습니다. (홈 화면 아이콘으로 열면 나오지 않습니다)',
+    shots: [{ name: '00_start', prep: 'start', items: [
+      { s: '#gA2', p: 'tr', t: '<b>홈 화면에 추가</b>: 휴대폰과 브라우저에 맞는 방법이 나옵니다.<br>· <b>아이폰</b>: Safari 공유 버튼(네모에 위쪽 화살표) → <b>홈 화면에 추가</b>. iOS 16.3 이하는 <b>Safari에서만</b> 됩니다 (Chrome·카카오톡에서는 <b>주소 복사</b> 단추 → Safari에 붙여 넣기).<br>· <b>안드로이드</b>: <b>홈 화면에 추가</b> 단추 → 설치 (카카오톡 안이면 <b>Chrome으로 열기</b>).<br>추가하지 않고 메일 링크나 카카오톡에서 열면 <b>열 때마다 인증코드를 다시 받아야</b> 할 수 있고, 아이폰은 일주일 넘게 안 열면 <b>받아 둔 파일도 지워집니다</b>.' },
+      { s: '#gEmail', p: 'bl', t: '<b>메일 주소</b>: 승인받은(또는 새로 신청할) 메일 주소.' },
+      { s: '#gSend', p: 'tr', t: '<b>{L:#gSend}</b>: 이 주소로 6자리 인증코드를 보냅니다. 메일(스팸함 포함)의 코드를 넣으면 로그인됩니다. 한 번 로그인하면 그 아이콘(브라우저)에서 <b>180일</b> 동안 유지됩니다.' },
+      { s: '#gate .gnote', p: 'bl', t: '<b>처음이신가요?</b> 코드를 넣으면 이용 신청이 됩니다. 승인되면 메일로 알려 드립니다.' }] }] },
   { id: 'main', h: '기본 화면', how: '앱을 열면 보이는 화면입니다. 위에는 메뉴, 가운데는 대화 말풍선, 아래는 재생 단추가 있습니다.',
     shots: [{ name: '01_main', prep: 'main', items: [
       { s: '#bList', p: 'bl', t: '<b>{L:#bList}</b>: 날짜(Day)를 고르는 목록을 엽니다.' },
@@ -46,6 +52,9 @@ const SECTIONS = [
       { s: '#bPrint', p: 'bl', t: '<b>{L:#bPrint}</b>: 그날 대본을 PDF 파일로 저장하거나 인쇄합니다.' },
       { s: '#bSet', p: 'bl', t: '<b>{L:#bSet}</b>: 글자 크기, 한글 번역 보이기, 구독 트랙 등. (아래 <a href="#set">설정</a>)' },
       { s: '#lyrIn .b.on', p: 'tr', pad: 4, t: '<b>말풍선</b>: 테두리가 진한 것 = 지금 나오는 문장. 아래 작은 글씨는 한글 번역입니다.<br>· <b>한 번 누르기</b> = 그 문장부터 재생<br>· <b>길게 누르기</b> = 문장 고르기 (여러 개 가능 → <a href="#sel">문장 고르기</a>)' }] }] },
+  { id: 'sync', h: '새 다이어리 받기', how: '앱을 열면 새 다이어리(음성·대본)를 저절로 받습니다. 받는 동안 위 제목 자리에 진행 상황이 보이고, 다 받으면 사라집니다.',
+    shots: [{ name: '01b_sync', prep: 'sync', clip: 'top', wide: true, items: [
+      { s: '#tStat', p: 'tr', pad: 3, t: '<b>학습할 파일을 불러오는 중</b>: 받을 파일을 확인하는 중입니다. 받기 시작하면 <b>⬇ 45% · 3개</b>처럼 진행률이 보입니다.<br>아래 작은 글씨 = 이번에 받을 <b>총 용량</b>. 데이터가 걱정되면 와이파이에서 여세요.<br><b>⚠ 오프라인</b> = 인터넷 없음 (받아 둔 날은 그대로 들을 수 있음) · <b>🔒 로그인 필요</b> = 다시 로그인.' }] }] },
   { id: 'ctl', h: '아래 재생 단추', how: '화면 맨 아래에 있습니다.',
     shots: [{ name: '02_controls', prep: 'main', clip: 'ctl', wide: true, items: [
       { s: '#seek', p: 'tc', pad: 3, t: '<b>재생 위치</b>: 동그라미를 끌어서 원하는 곳으로 옮깁니다. 왼쪽은 지난 시간, 오른쪽은 전체 길이.' },
@@ -108,7 +117,7 @@ const SECTIONS = [
       { s: '#sheetSet .set:has(#rate)', t: '<b>재생 속도</b>: 아래 재생 단추의 "재생 속도"와 같은 설정입니다.' },
       { s: '#sheetSet .set:has([data-dl])', t: '<b>자동 다운로드</b>: 켜 두면 새 다이어리를 저절로 휴대폰에 받아 둡니다. 끄면 누를 때 받습니다.' },
       { s: '#akKeyBox', t: '<b>{L:#bAsk} · 내 Gemini 키 (선택)</b>: 구독자(체험 중 포함)는 <b>넣지 않아도 됩니다</b> (하루 30번). 더 많이 쓰고 싶을 때만 내 키를 넣습니다.' },
-      { s: '#trkSet', t: '<b>내 구독 트랙</b>: 맨 위 줄은 <b>내 구독 상태</b>입니다. 무료 회원은 <b>승인된 날부터 5일 동안 모든 기능</b>(다이어리·상급판·단어장·AI 강사)을 쓸 수 있고, 6일째부터는 구독해야 들을 수 있습니다 (관리자에게 문의). 내 <b>역할</b>(설계자·시공자·감리자·PMC·운영자)과 <b>분야</b>를 고르고 <span class="k">트랙 저장</span>. Day 31부터 고른 분야의 현장 이야기가 목록에 추가됩니다. 분야는 구독에 포함된 개수까지 고를 수 있고, 더 넣으려면 월 3,000원이며 결제·신청은 관리자에게 문의하세요.' },
+      { s: '#trkSet', t: '<b>내 구독 트랙</b>: 맨 위 줄은 <b>내 구독 상태</b>입니다. 무료 회원은 <b>승인된 날부터 5일 동안 모든 기능</b>(다이어리·상급판·단어장·AI 강사)을 쓸 수 있고, 6일째부터는 구독해야 들을 수 있습니다. 내 <b>역할</b>(설계자·시공자·감리자·PMC·운영자)과 <b>분야</b>를 고르고 <span class="k">트랙 저장</span>. 처음에는 모두 발주자대리인 · 건축(Joe) 이야기이고, 고른 트랙의 주인공 이야기가 <b>그날의 Day부터</b> 나옵니다 (지난 Day·진도는 그대로, 매일 메일은 다음 날부터). 하루에 3가지까지 바꿔 볼 수 있습니다. 점선 분야는 고르면 만들어 드리고, 그동안은 발주자대리인 · 건축 이야기가 나옵니다.' },
       { s: '#heroSet', t: '<b>주인공 이름</b>: 이야기 속 Joe Lee 대신 내 이름이 대화·번역·출력·단어장 예문에 나옵니다. 녹음된 목소리는 그대로입니다.' },
       { s: '#acctSet', t: '<b>구독 계정 · 로그아웃</b>: 로그아웃하면 이 휴대폰에 받은 다이어리 파일도 지워집니다.' },
       { s: '#sheetSet .set:has(#bWipe)', t: '<b>저장 공간</b>: 휴대폰에 받은 파일의 크기. "모두 지우기" 후에도 다시 받을 수 있습니다.' }] }] },
@@ -142,7 +151,11 @@ const SECTIONS = [
       { s: '#w-hidedone', p: 'tr', t: '<b>외운 것 숨기기</b>: 체크한 단어를 목록에서 감춥니다.' },
       { s: '.tabbar .to-player', p: 'tc', t: '<b>플레이어</b>: 다이어리 듣기 화면으로 돌아가기.' },
       { s: '.tabbar button[data-view=today]', p: 'tc', t: '<b>복습</b>: 복습할 단어 카드. 빨간 숫자 = 오늘 복습할 단어 수.' },
-      { s: '.tabbar button[data-view=settings]', p: 'tc', t: '<b>설정</b>: 단어장 설정 (보기·발음·소리·내 기록).' }] }] }];
+      { s: '.tabbar button[data-view=settings]', p: 'tc', t: '<b>설정</b>: 단어장 설정 (보기·발음·소리·내 기록).' }] }] },
+  { id: 'end', h: '무료 체험이 끝나면', how: '무료 회원은 <b>승인된 날부터 5일 동안 모든 기능</b>(다이어리·상급판·단어장·AI 강사)을 쓸 수 있습니다. 체험 중에는 하루 한 번 남은 날짜를 알려 주고, <a href="#set">설정</a>의 내 구독 트랙 맨 위에도 나옵니다.',
+    shots: [{ name: '11_ended', prep: 'ended', items: [
+      { s: '#lyrIn .empty.notice', p: 'tr', pad: 6, t: '<b>잠금 안내</b>: 6일째부터 목록과 가사 자리에 🔒 안내와 요금이 나오고, 재생이 멈춥니다. 구독하면 바로 다시 들을 수 있습니다. <b>진도(Day)는 그대로 이어지고</b>, 파일은 다시 받습니다.' },
+      { s: '#tt', p: 'bc', t: '<b>제목</b>: "구독이 필요합니다"로 바뀝니다.' }] }] }];
 
 /* ------------------------------------------------------------------ page helpers */
 function serve() {
@@ -200,7 +213,18 @@ const clear = t => t.evaluate(() => document.querySelectorAll('.gdL').forEach(e 
 const arr = x => Array.isArray(x) ? x : [x];
 
 const PREP = {
+  async start(pg) {
+    await pg.evaluate(() => { closeAll(); Object.defineProperty(navigator, 'webdriver', { get: () => false, configurable: true });
+      Object.assign(A2, { ios: true, and: false, inapp: false, other: false }); showGate(); clearTimeout(toastT); $('#toast').style.display = 'none'; });
+  },
+  async sync(pg) { await PREP.main(pg); await pg.evaluate(() => { syncMsg = '⟳'; syncBytes = 14.2 * 1048576; setChip(); }); },
+  async ended(pg) {
+    await pg.evaluate(async () => { closeAll(); LIB.me = Object.assign({}, LIB.me, { plan: 'free', paid: false, adv: false, ended: true,
+      endText: '무료 체험 5일이 끝났습니다 (12/20까지) · 계속 들으려면 구독해 주세요: 기본 월 9,900원 · 상급 월 13,900원' }); await endedNow(LIB.me); });
+  },
   async main(pg) {
+    await pg.evaluate(() => { hideGate(); Object.defineProperty(navigator, 'webdriver', { get: () => true, configurable: true }); A2.ios = false;
+      syncMsg = ''; syncBytes = 0; setChip(); });
     await pg.evaluate(() => { closeAll(); setFocus(false); sel = new Set(); markSel(); pick = []; renderList(); dmShow(); });
     await pg.evaluate(() => { au.currentTime = 22; }); await pg.waitForTimeout(500);
     await pg.evaluate(() => { const el = document.querySelectorAll('#lyrIn .b')[2]; $('#lyr').scrollTop = el.offsetTop - 260; });
@@ -258,7 +282,7 @@ const PREP = {
         await fr.addStyleTag({ content: '*{transition:none!important;animation:none!important}' }); }
       const target = sh.frame ? fr : pg;
       const items = sh.items.map((it, i) => ({ s: arr(it.s), p: arr(it.p || 'tr'), pad: it.pad, n: i + 1, t: it.t }));
-      const clip = sh.clip ? await pg.evaluate(() => { const r = $('#ctl').getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 14), width: innerWidth, height: innerHeight - Math.max(0, r.top - 14) }; }) : undefined;
+      const clip = sh.clip === 'top' ? await pg.evaluate(() => ({ x: 0, y: 0, width: innerWidth, height: Math.ceil(Math.max($('#top').getBoundingClientRect().bottom, $('#tStat').getBoundingClientRect().bottom) + 90) })) : sh.clip ? await pg.evaluate(() => { const r = $('#ctl').getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 14), width: innerWidth, height: innerHeight - Math.max(0, r.top - 14) }; }) : undefined;
       if (!sh.scroll) {
         const miss = await badges(target, items); if (miss.length) problems.push(sh.name + ': ' + miss.join(', '));
         const f = sh.name + '.jpg'; await pg.screenshot({ path: path.join(tmp, f), type: 'jpeg', quality: 82, clip }); made.push(f);
@@ -284,7 +308,7 @@ const PREP = {
       }
     }
     html.push(`<section id="${sct.id}">\n  <h2>${fill(sct.h)}</h2>\n  <p class="how">${fill(sct.how)}</p>\n` + parts.map((p, i) =>
-      `  <div class="pair"${i ? ' style="margin-top:16px"' : ''}>\n    <figure${p.wide ? ' class="wide"' : ''}><a href="img/${p.img}" target="_blank"><img src="img/${p.img}" alt="${fill(sct.h)}" loading="lazy"></a>${p.capText ? `<figcaption>${p.capText}</figcaption>` : ''}</figure>\n    <ol class="lg">\n` +
+      `  <div class="pair"${i ? ' style="margin-top:16px"' : ''}>\n    <figure${p.wide ? ' class="wide"' : ''}><a href="img/${p.img}?v=${VER}" target="_blank"><img src="img/${p.img}?v=${VER}" alt="${fill(sct.h)}" loading="lazy"></a>${p.capText ? `<figcaption>${p.capText}</figcaption>` : ''}</figure>\n    <ol class="lg">\n` +
       p.items.map(it => `      <li><span class="n">${it.n}</span><div>${fill(it.t)}</div></li>`).join('\n') + '\n    </ol>\n  </div>\n').join('') + '</section>');
   }
   await b.close(); srv.close();
