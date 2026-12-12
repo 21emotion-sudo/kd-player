@@ -276,6 +276,34 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #gate .gor{color:var(--mute);font-size:13px;margin:12px 0 4px}
 #gate .gfield{display:flex;gap:8px;margin:8px 0}
 #gate .gfield input{flex:1;min-width:0;padding:10px 12px;border:1px solid #c5cdd4;border-radius:10px;font:inherit;font-size:16px}
+#gate .gsignh{font-size:13px;color:#2e6b3f;background:#eef8f0;border-radius:10px;padding:8px 10px;margin:8px 0 2px;text-align:left;line-height:1.5}
+#gApply{width:100%;margin-top:4px}
+/* 1.22.0 long-press menu + first-run coach */
+#lpMenu{position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.28)}
+#lpMenu.open{display:block}
+#lpMenu .card{position:absolute;left:12px;right:12px;bottom:calc(16px + var(--safe-b));max-width:460px;margin:0 auto;background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:12px;display:flex;flex-direction:column;gap:8px}
+#lpQ{font-size:14px;color:#334;padding:2px 4px 4px;max-height:3.2em;overflow:hidden;line-height:1.6}
+#lpMenu button{font:inherit;font-size:16px;border:0;border-radius:12px;padding:12px 14px;text-align:left;background:#f1f4f7;color:#223;display:flex;align-items:center;gap:10px}
+#lpMenu button small{display:block;font-size:12px;color:#5b6b78;font-weight:400}
+#lpMenu #lpAI{background:linear-gradient(135deg,#6d4bd8,#8b5cf6);color:#fff;font-weight:700;font-size:18px;padding:16px 14px}
+#lpMenu #lpAI small{color:#ece6ff}
+#lpMenu #lpX{background:none;justify-content:center;color:#5b6b78;font-size:14px;padding:6px}
+#coach{position:fixed;inset:0;z-index:95;pointer-events:none;display:none}
+#coach.on{display:block}
+#coach .ring{position:fixed;border-radius:14px;box-shadow:0 0 0 3px #ffd54a,0 0 0 9999px rgba(0,0,0,.5);transition:all .25s}
+#coach .hand{position:fixed;font-size:34px;animation:chand 1s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#coach .hand.hold{animation:chold 1.6s ease-in-out infinite}
+@keyframes chand{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes chold{0%,15%{transform:scale(1)}30%,80%{transform:scale(.82)}100%{transform:scale(1)}}
+#coach .tip{position:fixed;left:14px;right:14px;max-width:420px;margin:0 auto;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.3);pointer-events:auto;font-size:15px;line-height:1.55}
+#coach .tip b{color:#6d4bd8}
+#coach .tip .row2{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:#5b6b78}
+#coach .tip button{font:inherit;font-size:13px;border:0;background:#eef1f4;border-radius:10px;padding:6px 12px;color:#334}
+.qa.demo{border:1px dashed #b9a6f5}
+.qa.demo .q::before{content:"예시 · ";color:#6d4bd8;font-weight:700}
+#paceBox .pl{font-size:14px;margin-bottom:6px}
+#paceBox .pr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#paceBox .pn{font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line;word-break:keep-all}
 #gate .gnote{font-size:12px;color:var(--mute);margin-top:14px;line-height:1.5}
 #gate.busy .gbox{opacity:.6;pointer-events:none}
 /* print (출력): only #printArea goes to paper / PDF */
@@ -557,6 +585,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <div class="bd">
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
     <button class="btn g" id="a2Link" style="display:none">📱 홈 화면에 추가하는 방법</button>
+    <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (1분)</button>
+    <div class="set" id="paceBox" style="display:none"><div class="lb">내 진도</div>
+      <div class="pl" id="paceL"></div>
+      <div class="pr"><button class="btn" id="bCatch">⏩ 따라잡기 · 한 편 더 열기</button><select id="paceFrom" style="display:none"><option value="first">처음부터 (Day 1)</option><option value="season">이번 시즌 1화부터</option></select></div>
+      <div class="pn" id="paceN"></div></div>
     <div class="set"><div class="lb">영어 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
     <div class="set">
@@ -573,15 +606,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <label class="sw">재생 중 화면 켜 두기 <input type="checkbox" id="wake"></label>
       <label class="sw">사무실 모드 (▶를 두 번 눌러야 소리가 남) <input type="checkbox" id="office"></label>
     </div>
-    <div class="set"><div class="lb">나 (오른쪽 노란 말풍선)</div><select id="me"></select></div>
     <div class="set"><div class="lb">따라말하기 텀 <span id="gxV"></span></div>
       <input type="range" id="gx" min="0" max="2" step="0.5">
       <div style="font-size:12px;color:var(--mute);margin-top:6px">문장(음성 한 덩어리)이 끝날 때마다 문장 길이 × 이 값만큼 쉬어서 따라 말할 시간을 줍니다. ×0 = 쉬지 않고 이어 듣기. 아래 화면의 "따라말하기 텀"과 같은 설정입니다. 화면이 꺼진 상태에서는 쉬지 않고 재생합니다.</div>
     </div>
     <div class="set"><div class="lb">재생 속도 <span id="rateV"></span></div><input type="range" id="rate" min="0.8" max="1.2" step="0.1"></div>
-    <div class="set"><div class="lb">자동 다운로드 폴더</div>
-      <label class="sw">매일 (continuous) <input type="checkbox" data-dl="continuous"></label>
-      <div style="font-size:12px;color:var(--mute)">끈 폴더도 목록에는 보이고, 누르면 그때 내려받습니다. 드라이브에서 지운 파일은 기기에서도 지워집니다.</div>
+    <div class="set"><div class="lb">미리 받아 두기 (인터넷 없는 곳에서 듣기)</div>
+      <label class="sw">새 다이어리를 저절로 받기 <input type="checkbox" data-dl="continuous"></label>
+      <div style="font-size:12px;color:var(--mute)">꺼 두면(기본) 목록만 먼저 보이고, 날짜를 눌러 재생할 때 그날 음성을 받습니다. 한 번 받은 날은 인터넷 없이도 들을 수 있습니다. 드라이브에서 지운 파일은 기기에서도 지워집니다.</div>
     </div>
     <div class="set" id="akKeyBox">
       <div class="lb">AI 강사 · 내 Gemini API 키 (선택) <span id="akKeySt"></span></div>
@@ -606,7 +638,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.20.3 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.22.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 메뉴 (✨ AI 강사 · 이 문장 반복 · 여러 문장 고르기)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="cutView" title="닫기"><img alt="그날의 한 컷"></div>
@@ -622,14 +654,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div id="gGoogle" style="display:none"><div id="gGBtn"></div><div class="gor">또는 이메일 인증코드로</div></div>
       <div class="gfield"><input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="구독 등록된 메일 주소"><button class="btn" id="gSend">코드 받기</button></div>
       <div id="gSign" style="display:none">
-        <div class="gfield"><input id="gName" autocomplete="name" maxlength="40" placeholder="이름 (선택)"></div>
-        <div class="gfield"><input id="gVia" maxlength="80" placeholder="누구에게 소개받으셨나요? (선택)"></div>
+        <div class="gsignh">처음 오셨네요. 관리자가 누구신지 알아볼 수 있게 <b>실명</b>을 적어 주세요.</div>
+        <div class="gfield"><input id="gName" autocomplete="name" maxlength="40" placeholder="실명 (필수)"></div>
+        <div class="gfield"><input id="gVia" maxlength="80" placeholder="소개해 준 분 (선택)"></div>
+        <button class="btn" id="gApply" style="display:none">이용 신청</button>
       </div>
       <div class="gfield" id="gCodeRow" style="display:none"><input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="메일로 온 6자리 코드"><button class="btn" id="gOk">확인</button></div>
     </div>
-    <div class="gnote">처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.</div>
+    <div class="gnote">다이어리 메일을 받고 계시면 <b>그 메일 주소</b>로 로그인하세요.<br>처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.</div>
   </div>
 </div>
+<div id="lpMenu" role="dialog" aria-label="문장 메뉴"><div class="card">
+  <div id="lpQ"></div>
+  <button id="lpAI"><svg class="i"><use href="#i-ai"/></svg><span>AI 강사에게 묻기<small>뜻 · 쓰임 · "이렇게 말해도 돼요?"</small></span></button>
+  <button id="lpRep">🔁 <span>이 문장 반복<small>이 문장만 반복 횟수만큼</small></span></button>
+  <button id="lpSel">✓ <span>여러 문장 고르기<small>골라서 함께 반복하거나 묻기</small></span></button>
+  <button id="lpX">닫기</button>
+</div></div>
+<div id="coach"><div class="ring"></div><div class="hand">👆</div><div class="tip"><div id="coachT"></div><div class="row2"><span id="coachN"></span><button id="coachSkip">건너뛰기</button></div></div></div>
 <div id="printArea"></div>
 <div id="toast"></div>
 <audio id="au" preload="auto" playsinline></audio>
@@ -643,9 +685,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 const $ = s => document.querySelector(s);
 const au = $('#au');
 const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: false, me: 'Joe', gx: 1, mode: 'each',
-  n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true, adv: true }, tab: 'continuous' };
+  n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: false, compc: false, adv: false }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
+if (!S.dl1) { S.dl = Object.assign({}, DEF.dl); S.dl1 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.21.0 (오너): 목록 먼저, 소리는 재생할 때 받기 – once for phones that had 자동 다운로드 on
 S.tmode = 'each';   // 1.17.2: several days play one after another; 1day/Aday on the repeat button do the rest
 if (!S.dim0) { S.dim = false; S.dim0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.16.3: not dimming is the default, once for existing phones too
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
@@ -657,7 +700,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
+const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
 async function gs(fn, ...args) { return gs1(fn, ...args); }
 async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
@@ -780,7 +823,20 @@ function showGate(msg, err, stale) {
   if (!stale) renderGoogle();
   acctInfo(); a2Fill();
 }
-function hideGate() { gateMode = ''; $('#gate').classList.remove('show'); $('#gCodeRow').style.display = 'none'; $('#gSign').style.display = 'none'; $('#gOk').textContent = '확인'; $('#gCode').value = ''; acctInfo(); }
+function hideGate() { gateMode = ''; NEED = null; $('#gate').classList.remove('show'); $('#gCodeRow').style.display = 'none'; $('#gSign').style.display = 'none'; $('#gApply').style.display = 'none'; $('#gOk').textContent = '확인'; $('#gCode').value = ''; acctInfo(); }
+/* 1.22.0 (server 5.5.4): a NEW sign-up needs the real name – the server answers "need:name" and the same login is sent again with it */
+let NEED = null;
+function realName() {
+  const n = $('#gName').value.replace(/\s+/g, ' ').trim();
+  if (n.length < 2 || n.includes('@')) { gateMsg('실명을 적어 주세요 (2글자 이상).\n관리자가 누구신지 확인한 뒤 승인합니다.', true); $('#gName').focus(); return ''; }
+  return n;
+}
+function askName(p) {
+  NEED = p; $('#gSign').style.display = ''; $('#gVia').style.display = '';
+  $('#gApply').style.display = p.type === 'code' ? 'none' : ''; if (p.type === 'code') $('#gOk').textContent = '신청';
+  gateMsg('처음 오셨네요. 실명을 적고 "' + (p.type === 'code' ? '신청' : '이용 신청') + '"을 눌러 주세요.\n관리자가 확인하면 메일로 알려 드립니다.'); $('#gName').focus();
+}
+$('#gApply').onclick = () => { if (!NEED) return; const n = realName(); if (!n) return; doLogin(Object.assign({}, NEED, { name: n, via: $('#gVia').value.trim() })); };
 function loadGIS() {
   return gisP || (gisP = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
@@ -806,7 +862,7 @@ async function doLogin(p) {
     localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', r.email); localStorage.setItem('kdp.areq', '1');
     if (r.pending) { localStorage.removeItem('kdp.aok'); hideGate(); showGate(PEND_MSG, false, 'pending'); return; }
     authOk(); hideGate(); toast((r.name || r.email) + ' 님, 환영합니다'); sync(true);
-  } catch (e) { gateMsg(e.message || String(e), true); }
+  } catch (e) { if (/^need:name/.test(e.message || '')) askName(p); else gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 }
 $('#gSend').onclick = async () => {
@@ -816,13 +872,13 @@ $('#gSend').onclick = async () => {
   try {
     const r = await gs('sendCode', em); AUTH.email = em.toLowerCase(); localStorage.setItem('kdp.em', AUTH.email);
     const isNew = r && r.member === false;
-    $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew && !localStorage.getItem('kdp.ref') ? '' : 'none';
+    $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew ? '' : 'none'; $('#gApply').style.display = 'none';
     $('#gOk').textContent = isNew ? '신청' : '확인';
-    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.' + (isNew ? '\n처음 오셨네요. 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.' : '')); $('#gCode').focus();
+    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.' + (isNew ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.' : '')); $('#gCode').focus();
   } catch (e) { gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 };
-$('#gOk').onclick = () => { const c = $('#gCode').value.replace(/\D/g, ''); if (c.length !== 6) { gateMsg('6자리 코드를 입력해 주세요.', true); return; } doLogin({ type: 'code', email: $('#gEmail').value.trim(), code: c, name: $('#gName').value.trim(), via: $('#gVia').value.trim(), ref: localStorage.getItem('kdp.ref') || '' }); };
+$('#gOk').onclick = () => { const c = $('#gCode').value.replace(/\D/g, ''); if (c.length !== 6) { gateMsg('6자리 코드를 입력해 주세요.', true); return; } const sign = $('#gSign').style.display !== 'none', n = sign ? realName() : ''; if (sign && !n) return; doLogin({ type: 'code', email: $('#gEmail').value.trim(), code: c, name: n, via: sign ? $('#gVia').value.trim() : '', ref: localStorage.getItem('kdp.ref') || '' }); };
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
 $('#gEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gSend').click(); });
 $('#gRetry').onclick = () => { gateMsg('확인 중…'); sync(true); };
@@ -1141,8 +1197,8 @@ function faceCSS() {
 function spkColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; }
 /* 1.19.0: 주인공 이름 바꾸기 기능을 뺐다 (오너 12-12: 주인공 30명이 얼굴·목소리·사연이 있는 정해진 인물, 녹음은 원래 이름). heroize는 그대로 돌려준다 */
 function heroize(s) { return s; }
-/* "나" = the protagonist: when you picked a protagonist's name, each Day uses its own track's protagonist */
-function meOf(d, adv) { const m = S.me; return m && heroFirsts().has(m) ? heroForms(d, adv)[0] : m; }
+/* "나" (right, yellow) = always that Day's protagonist (1.21.1, 오너: 설정 "나 (오른쪽 노란 말풍선)" 삭제 – 트랙마다 주인공이 정해져 있음) */
+function meOf(d, adv) { return heroForms(d, adv)[0]; }
 function enHTML(s) {
   return esc(heroize(s)).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? `<span class="gl"> (${g})</span>` : m);
 }
@@ -1204,10 +1260,6 @@ function renderLyrics() {
 }
 function fillSpeakers() {
   HDAY = cur && cur.bubbles.length ? (cur.bubbles[0].day || 0) : 0; HADV = !!(cur && cur.bubbles.length && cur.bubbles[0].adv);
-  const set = new Set([heroForms(HDAY)[0]]);
-  if (cur) cur.bubbles.forEach(b => b.kind === 'say' && set.add(b.spk));
-  if (S.me) set.add(S.me);
-  $('#me').innerHTML = ['<option value="">(없음)</option>'].concat([...set].map(s => `<option value="${esc(s)}" ${s === S.me ? 'selected' : ''}>${esc(heroize(s))}</option>`)).join('');
 }
 
 /* =========================================================
@@ -1241,7 +1293,8 @@ async function openTrack1(f, opt) {
   closeAll();
   $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…';
   try {
-    if (!HAVE[f.id]) { toast('내려받는 중…'); await download(f, true); }
+    if (!HAVE[f.id]) toast('내려받는 중…');
+    await Promise.all([HAVE[f.id] ? null : download(f, true), koFor(f)]);   // 1.21.0: the sound is fetched now (not by sync), its translation first in line
     const rec = await DB.get('files', f.id);
     if (!rec) throw new Error('파일 없음');
     const meta = await DB.get('kv', 'lyr:' + f.id) || { lyr: [] };
@@ -1255,7 +1308,7 @@ async function openTrack1(f, opt) {
     applyStyle();
     const L = label(f);
     $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · ');
-    renderLyrics(); fillSpeakers(); renderList();
+    renderLyrics(); fillSpeakers(); renderList(); setTimeout(() => tutStart(false), 900);   // 1.22.0
     if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
     localStorage.setItem('kdp.last', f.id);
     setMediaMeta();
@@ -1620,12 +1673,29 @@ function markSel() {
 }
 let selLast = -1;
 function clearSel() { sel.clear(); selMode = false; markSel(); }
+/* 1.22.0 long-press menu (owner 12-13: "말풍선을 길게 누른후 궁금한걸 AI에게 물어보라고 강조") */
+let lpI = -1;
+function lpOpen(i) {
+  if (!cur || !cur.bubbles[i]) return;
+  lpI = i; $('#lpQ').textContent = bubText(cur.bubbles[i]);
+  $('#lpMenu').classList.add('open'); tutOn('menu');
+}
+function lpClose() { $('#lpMenu').classList.remove('open'); }
+$('#lpMenu').addEventListener('click', e => { if (e.target.id === 'lpMenu') lpClose(); });
+$('#lpX').onclick = lpClose;
+$('#lpAI').onclick = () => { const i = lpI; lpClose(); openAsk(i); tutOn('ai'); };
+$('#lpRep').onclick = () => { const i = lpI; lpClose(); clearSel(); if (loop) stopLoop(); startLoop('1A', [i]); readyHint(); };
+$('#lpSel').onclick = () => { const i = lpI; lpClose(); selMode = true; sel.add(i); selLast = i; markSel(); toast('다른 문장도 짧게 눌러 더 고르세요'); };
 (() => {
   const li = $('#lyrIn'); let timer = null, sx = 0, sy = 0, longDone = false;
   li.addEventListener('pointerdown', e => {
     const el = e.target.closest('.b'); if (!el || el.dataset.i == null) return;
     sx = e.clientX; sy = e.clientY; longDone = false;
-    timer = setTimeout(() => { longDone = true; selMode = true; const i = +el.dataset.i; sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); if (navigator.vibrate) navigator.vibrate(15); }, 450);
+    timer = setTimeout(() => {
+      longDone = true; const i = +el.dataset.i; if (navigator.vibrate) navigator.vibrate(15);
+      if (selMode || el.dataset.o != null) { selMode = true; sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); return; }
+      lpOpen(i);   // 1.22.0: menu – AI first
+    }, 450);
   });
   const cancel = e => { if (timer && e && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) { clearTimeout(timer); timer = null; } };
   li.addEventListener('pointermove', cancel);
@@ -1644,7 +1714,7 @@ function clearSel() { sel.clear(); selMode = false; markSel(); }
     const i = +el.dataset.i;
     if (selMode) { sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); return; }
     if (loop) stopLoop();
-    seekTo(i, true);
+    seekTo(i, true); tutOn('tap');
   });
   const box = $('#lyr');
   ['touchmove', 'wheel'].forEach(ev => box.addEventListener(ev, () => userScrollT = Date.now(), { passive: true }));
@@ -1722,23 +1792,37 @@ function totalMB() {
   if (!b) return '';
   const m = b / 1048576; return (m < 10 ? Math.max(.1, Math.round(m * 10) / 10) : Math.round(m)) + 'MB';
 }
+/* 1.21.0: one translation file (ko JSON) – shared by sync (newest Day first) and openTrack (hi = jumps the queue) */
+const KOQ = {};
+function koFetch(k, adv, hi) {
+  const r = dayRange(k.name); if (!r) return Promise.resolve(); const kk = adv ? 'a' + r[0] : r[0];
+  if (KO[kk] && KO[kk]._mod === k.mod && (!KO[kk]._id || KO[kk]._id === k.id)) return Promise.resolve();
+  if (KOQ[k.id]) return KOQ[k.id];
+  return KOQ[k.id] = (async () => {
+    try { const j = JSON.parse(await net(() => gs('getText', k.id), hi)); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[kk] = j; await DB.put('kv', (adv ? 'koa:' : 'ko:') + r[0], j); }
+    catch (e) { console.warn(adv ? 'koa' : 'ko', k.name, e); } finally { delete KOQ[k.id]; }
+  })();
+}
+/* the translation of the Day a file belongs to (fetched now if the list has it and the phone does not) */
+function koFor(f) {
+  const r = dayRange(f.name); if (!r || r[0] !== r[1] || !LIB) return Promise.resolve(); const A = isAdv(f.name);
+  const k = ((A ? LIB.koa : LIB.ko) || []).find(x => { const q = dayRange(x.name); return q && q[0] === r[0]; });
+  return k ? koFetch(k, A, true) : Promise.resolve();
+}
+const dayDesc = (a, b) => ((dayRange(b.name) || [0])[0]) - ((dayRange(a.name) || [0])[0]);
 let syncLeft = 0;
 async function sync(manual) {
   if (syncing) return; syncing = true; syncMsg = '⟳'; setChip();
   try {
     const lib = await gs('listLibrary');
     LIB = lib; await DB.put('kv', 'lib', lib);
+    // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
+    // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
+    if (lib.me && lib.me.ended) await endedNow(lib.me);
+    renderTabs(); renderList(); syncMsg = ''; setChip();
     // translations
-    await pool(lib.ko || [], NET_MAX, async k => {   // 1.20.1: several at once
-      const r = dayRange(k.name); if (!r) return;
-      if (KO[r[0]] && KO[r[0]]._mod === k.mod && (!KO[r[0]]._id || KO[r[0]]._id === k.id)) return;
-      try { const j = JSON.parse(await net(() => gs('getText', k.id))); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[r[0]] = j; await DB.put('kv', 'ko:' + r[0], j); } catch (e) { console.warn('ko', k.name, e); }
-    });
-    await pool(lib.koa || [], NET_MAX, async k => {   // 상급판 번역 (상급 / 영구 / 관리자에게만 옴)
-      const r = dayRange(k.name); if (!r) return; const kk = 'a' + r[0];
-      if (KO[kk] && KO[kk]._mod === k.mod && (!KO[kk]._id || KO[kk]._id === k.id)) return;
-      try { const j = JSON.parse(await net(() => gs('getText', k.id))); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[kk] = j; await DB.put('kv', 'koa:' + r[0], j); } catch (e) { console.warn('koa', k.name, e); }
-    });
+    await pool((lib.ko || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, false));   // 1.20.1: several at once
+    await pool((lib.koa || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, true));   // 상급판 번역 (상급 / 영구 / 관리자에게만 옴)
     if (lib.track && !(lib.me && lib.me.ended)) {   // 1.18: a translation of another track that is no longer listed (track switched) goes
       const ids = new Set((lib.ko || []).concat(lib.koa || []).map(k => k.id));
       for (const k of Object.keys(KO)) if (KO[k] && KO[k]._id && !ids.has(KO[k]._id)) { delete KO[k]; await DB.del('kv', /^a/.test(k) ? 'koa:' + k.slice(1) : 'ko:' + k); }
@@ -1756,7 +1840,6 @@ async function sync(manual) {
     const live = new Map(allFiles(lib).map(f => [f.id, f]));
     for (const id of Object.keys(HAVE)) { if (!live.has(id) && !(cur && cur.f.id === id)) await removeLocal(id); }
     await DB.put('kv', 'have', HAVE);
-    if (lib.me && lib.me.ended) await endedNow(lib.me);
     renderTabs(); renderList();
     if (cur) { attachKo(cur.bubbles); renderLyrics(); }
     // new or changed files
@@ -2005,8 +2088,8 @@ function dmShow() { const r = $('#dmRow'); if (r) r.classList.remove('show'); } 
 $('#bSyncNow').onclick = () => sync(true);
 
 /* ---------- sheets ---------- */
-function openList() { if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('.row.cur'); if (r) r.scrollIntoView({ block: 'center' }); }
-function openSet() { fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
+function openList() { tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('.row.cur'); if (r) r.scrollIntoView({ block: 'center' }); }
+function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show'); }
 $('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').onclick = closeAll;
 /* ---------- ask AI about a line ---------- */
@@ -2021,6 +2104,66 @@ function openAsk(at) {
   $('#sheetAsk').classList.add('open'); $('#veil').classList.add('show');
   micWarm();   // ask for the mic as the sheet opens, so the first press of the mic button records at once
 }
+/* 1.22.0 first-run coach: 3 steps on the real screen (▶ · tap a bubble · long-press → AI). Skippable, replay in 설정. */
+const TUT = { k: -1, iv: 0, i: 0 };
+const TUT_STEPS = [
+  { s: () => $('#bPlay'), t: () => S.office ? '<b>① ▶ 를 두 번</b> 눌러 오늘 이야기를 들어 보세요.<br><small>(사무실 모드: 실수로 소리가 나지 않게 두 번 – 설정에서 끌 수 있어요)</small>' : '<b>① ▶ 를 눌러</b> 오늘 이야기를 들어 보세요.', on: 'play' },
+  { s: () => tutBub(), t: '<b>② 말풍선을 톡</b> 누르면 그 문장부터 다시 나옵니다.', on: 'tap' },
+  { s: () => tutBub(), t: '<b>③ 이번엔 말풍선을 길게 꾹</b> (1초) 눌러 보세요.', on: 'menu', hold: true },
+  { s: () => $('#lpAI'), t: '<b>✨ AI 강사에게 묻기</b>를 누르세요.<br>모르는 문장은 언제든 이렇게 물어보면 됩니다.', on: 'ai' }];
+function tutBub() {
+  const box = $('#lyr').getBoundingClientRect();
+  const all = [...document.querySelectorAll('#lyrIn .b[data-i]')].filter(el => el.dataset.o == null), say = el => (cur.bubbles[+el.dataset.i] || {}).kind === 'say';
+  const vis = el => { const r = el.getBoundingClientRect(); return r.top >= box.top + 4 && r.bottom <= box.bottom - 4; };
+  return all.find(el => say(el) && vis(el)) || all.find(vis) || null;
+}
+function tutPlace() {
+  const st = TUT_STEPS[TUT.k]; if (!st) return;
+  const el = st.s(), C = $('#coach'), ring = C.querySelector('.ring'), hand = C.querySelector('.hand'), tip = C.querySelector('.tip');
+  const r = el && el.getBoundingClientRect(), ok = r && r.width && r.height;
+  ring.style.display = hand.style.display = ok ? '' : 'none';
+  if (ok) {
+    if (st.on === 'tap' || st.on === 'menu') TUT.i = +el.dataset.i;
+    const p = 6; Object.assign(ring.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
+    hand.classList.toggle('hold', !!st.hold);
+    Object.assign(hand.style, { left: Math.min(innerWidth - 44, r.left + r.width / 2 - 10) + 'px', top: Math.min(innerHeight - 50, r.top + r.height / 2) + 'px' });
+  }
+  const below = !ok || r.top < innerHeight * 0.5;
+  tip.style.top = below ? Math.min(innerHeight - 140, (ok ? r.bottom : innerHeight * 0.3) + 50) + 'px' : '';
+  tip.style.bottom = below ? '' : Math.max(16, innerHeight - r.top + 14) + 'px';
+}
+function tutShow() {
+  const st = TUT_STEPS[TUT.k]; if (!st) return tutEnd(true);
+  if (st.on === 'tap' || st.on === 'menu') {   // a spoken line in view (not the title)
+    const b = tutBub(); if (!b || (cur.bubbles[+b.dataset.i] || {}).kind !== 'say') { const el = [...document.querySelectorAll('#lyrIn .b[data-i]')].find(e => e.dataset.o == null && (cur.bubbles[+e.dataset.i] || {}).kind === 'say'); if (el) { userScrollT = Date.now(); el.scrollIntoView({ block: 'center' }); } }
+  }
+  $('#coachT').innerHTML = typeof st.t === 'function' ? st.t() : st.t; $('#coachN').textContent = (TUT.k + 1) + ' / ' + TUT_STEPS.length;
+  $('#coach').classList.add('on'); tutPlace();
+}
+function tutStart(force) {
+  if (!force && (localStorage.getItem('kdp.tut') || TUT.k >= 0)) return;
+  if (!cur || !cur.bubbles.length || $('#gate').classList.contains('show')) { if (force) toast('먼저 목록에서 Day를 하나 여세요'); return; }
+  closeAll(); TUT.k = au.paused ? 0 : 1; tutShow(); clearInterval(TUT.iv); TUT.iv = setInterval(tutPlace, 250);
+}
+function tutOn(ev) {
+  if (TUT.k < 0) return; const st = TUT_STEPS[TUT.k]; if (!st || st.on !== ev) return;
+  if (ev === 'ai') {   // canned answer – no AI call, no cost
+    const en = bubText(cur.bubbles[akI] || cur.bubbles[0]);
+    $('#akAns').insertAdjacentHTML('afterbegin', `<div class="qa demo"><div class="q"><b>${esc(en)}</b><br>Q. 이 말 회의에서 써도 돼요?</div><div class="a">이렇게 물어보면 AI 강사가 한국어로 바로 답해 줍니다.\n아래 칸에 한국어로 쓰거나 🎤 를 누른 채 말로 물어보세요.\n(이 답은 사용법 예시입니다)</div></div>`);
+    return tutEnd(true);
+  }
+  TUT.k++; if (ev === 'play') setTimeout(tutShow, 1200); else tutShow();
+  if (ev === 'play') $('#coach').classList.remove('on');
+}
+function tutEnd(done) {
+  clearInterval(TUT.iv); TUT.k = -1; $('#coach').classList.remove('on'); localStorage.setItem('kdp.tut', '1');
+  if (done) toast('준비 끝! 모르는 문장은 말풍선을 길게 꾹 → ✨ AI 강사', 4000);
+}
+$('#coachSkip').onclick = () => { lpClose(); tutEnd(false); toast('설정 → "처음 사용법 다시 보기"에서 언제든 다시 볼 수 있어요', 3500); };
+$('#bTut').onclick = () => { localStorage.removeItem('kdp.tut'); tutStart(true); };
+au.addEventListener('play', () => tutOn('play'));
+/* one-line tips the first time a screen opens */
+function tipOnce(k, t) { if (localStorage.getItem('kdp.tip.' + k) || TUT.k >= 0) return; localStorage.setItem('kdp.tip.' + k, '1'); setTimeout(() => toast(t, 4500), 400); }
 $('#bSelAsk').onclick = () => { const i = sel.has(selLast) ? selLast : Math.max(...sel); if (sel.size === 1) clearSel(); openAsk(i); };
 function akShow() {
   const b = cur.bubbles[akI];
@@ -2364,7 +2507,30 @@ $('#trkSave').onclick = async () => {
 
 /* 1.18 메일 받을 주소 (server v5.5 fn mailto: a confirm link goes to that address; the sheet changes on the click) */
 let MAIL_PEND = '';
-function mailUI() {
+/* 1.22.0 (server 5.5.4) 내 진도: personal Day vs story Day, catch-up (2 a day), start point */
+function paceUI() {
+  const me = LIB && LIB.me, show = !!(me && AUTH.t && me.story && me.maxDay && me.plan !== 'owner');
+  $('#paceBox').style.display = show ? '' : 'none'; if (!show) return;
+  const behind = me.maxDay < me.story;
+  $('#paceL').textContent = '지금 Day ' + me.maxDay + (me.from > 1 ? ' (Day ' + me.from + '부터 시작)' : '') + ' · 연재는 Day ' + me.story + (behind ? '' : ' – 다 따라왔어요');
+  $('#bCatch').style.display = behind ? '' : 'none'; $('#bCatch').disabled = !me.catchLeft;
+  $('#bCatch').textContent = '⏩ 따라잡기 · 한 편 더 열기' + (behind ? ' (오늘 ' + (me.catchLeft || 0) + '번 남음)' : '');
+  const ss = me.season > 1; $('#paceFrom').style.display = ss ? '' : 'none';
+  if (ss) { $('#paceFrom').options[1].textContent = '이번 시즌 1화부터 (Day ' + me.season + ')'; $('#paceFrom').value = me.from > 1 ? 'season' : 'first'; }
+  $('#paceN').textContent = behind ? '평일마다 한 편씩 열립니다. 빨리 따라가고 싶으면 따라잡기로 하루 2편까지 더 열 수 있어요.' : '';
+}
+$('#bCatch').onclick = async () => {
+  $('#bCatch').disabled = true;
+  try { const r = await gs('catchup'); if (LIB && r.me) LIB.me = r.me; paceUI(); toast('Day ' + r.me.maxDay + '이(가) 열렸습니다'); await sync(true); paceUI(); }
+  catch (e) { toast(e.message || String(e), 4000); paceUI(); }
+};
+$('#paceFrom').onchange = async e => {
+  const v = e.target.value;
+  if (!confirm(v === 'season' ? '이번 시즌 1화부터 시작할까요? 목록에는 그 회차부터 보입니다.' : '처음(Day 1)부터 볼까요?')) { paceUI(); return; }
+  try { const r = await gs('startAt', v); if (LIB && r.me) LIB.me = r.me; paceUI(); await sync(true); paceUI(); }
+  catch (x) { toast(x.message || String(x), 4000); paceUI(); }
+};
+function mailUI() { paceUI();
   const me = LIB && LIB.me; $('#mailBox').style.display = me && AUTH.t && me.mail !== undefined ? '' : 'none';
   if (!me) return;
   $('#mailTo').placeholder = AUTH.email || '메일 주소'; if (document.activeElement !== $('#mailTo')) $('#mailTo').value = me.mail || '';
@@ -2420,7 +2586,6 @@ $('#cutBgO').onchange = e => { S.cutBg = e.target.checked; saveS(); cutFill(); }
 $('#dimO').onchange = e => { S.dim = e.target.checked; saveS(); applyStyle(); };
 $('#wake').onchange = e => { S.wake = e.target.checked; saveS(); wake(!au.paused); };
 $('#office').onchange = e => { S.office = e.target.checked; saveS(); };
-$('#me').onchange = e => { S.me = e.target.value; saveS(); renderLyrics(); };
 $('#gx').oninput = e => { S.gx = +e.target.value; $('#gxV').textContent = '×' + S.gx; saveS(); applyStyle(); };
 $('#gM').onclick = () => { S.gx = Math.max(0, S.gx - 0.5); saveS(); applyStyle(); if (!S.gx) cancelGapAndGo(); };
 $('#gP').onclick = () => { S.gx = Math.min(2, S.gx + 0.5); saveS(); applyStyle(); };
@@ -2461,7 +2626,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.20.3';
+const VER = '1.22.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
