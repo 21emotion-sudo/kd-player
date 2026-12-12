@@ -138,6 +138,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .say.r .col{align-items:flex-end}
 .say.r .bub{background:var(--me);border-radius:20px 4px 20px 20px}
 .say.r .ko{text-align:right}
+.say.r .nm{margin:0 4px 4px 0}
+.say.r .av{margin-left:8px}
 .narr,.title,.expr,.exhead{text-align:center;margin-left:auto;margin-right:auto;max-width:92%}
 .narr .en{display:inline-block;background:rgba(255,255,255,.38);border-radius:14px;padding:8px 14px;font-size:calc(var(--fe)*.78);line-height:1.4;color:#24323d}
 .diary .en{background:rgba(255,255,255,.62);font-style:italic}
@@ -342,6 +344,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #top #bList .i,#top #bVoc .i,#top #bAsk .i,#top #bPrint .i,#top #bSet .i{width:27px;height:27px}
 #top #bAsk span,#top #bVoc span{display:inline}
 #top #bAsk{background:linear-gradient(135deg,var(--ai1),var(--ai2));border-color:rgba(255,255,255,.4);box-shadow:0 2px 8px rgba(110,80,240,.5)}
+/* 1.20.3 (오너): 단어장 = 눈에 띄는 주황 낱말카드 타일 */
+#top #bVoc{background:linear-gradient(135deg,#ffb703,#f76707);border-color:rgba(255,255,255,.5);box-shadow:0 2px 9px rgba(247,103,7,.55);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+#top #bVoc .i{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3))}
+#top #bVoc:active{filter:brightness(1.12)}
 #top .ic:active{filter:brightness(1.3)}
 #syncChip{background:rgba(255,255,255,.16);color:#fff}
 #ctl{background:var(--menu);border-top:0;box-shadow:0 -3px 12px rgba(0,0,0,.28);padding:8px 10px calc(8px + var(--safe-b))}
@@ -379,6 +385,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .aihd .i{width:22px;height:22px;color:var(--ai1)}
 @media (min-width:900px){#top #bList{display:none}}
 @media (max-width:380px){#top{gap:4px;padding-left:5px;padding-right:5px}#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet{width:48px;font-size:11px}#top #tTitle{font-size:15px}.crow,.trow{gap:6px}#ctl .trow>button{font-size:14px}}
+/* 1.20.3 (오너): 목록 단추 + 제목 = 한 칸 (아이콘 | Day · 날짜). 누르면 어디든 목록. 글자 "목록"은 숨김 (설명서 이름표용으로만 남김) */
+#top #bList{width:38px;padding:0 0 0 6px;border-right:0;border-radius:12px 0 0 12px;margin-right:-6px;align-items:flex-end}
+#top #bList span{display:none}
+#top #tt{align-self:center;height:52px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;text-align:left;padding:0 8px 0 7px;background:var(--tile);border:1px solid var(--tileB);border-left:0;border-radius:0 12px 12px 0}
+#top:has(#bList:active) #tt,#top:has(#tt:active) #bList,#top #tt:active,#top #bList:active{background:rgba(255,255,255,.26)}
+@media (max-width:380px){#top #bList{width:34px;padding-left:4px;margin-right:-4px}#top #tt{padding:0 6px 0 5px}}
+@media (min-width:900px){#top #tt{border-left:1px solid var(--tileB);border-radius:12px;padding-left:12px}}
 /* ---------- 1.16.4 study area: 반복 + 반복 횟수 in one box ---------- */
 .study{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:560px;margin:6px auto 0}
 .sc{display:flex;flex-direction:column;gap:5px;min-width:0;padding:5px;border:1px solid transparent;border-radius:15px}
@@ -440,7 +453,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  <symbol id="i-ai" viewBox="0 0 24 24"><path d="M10 2.5l2.1 5.6 5.6 2.1-5.6 2.1L10 17.9l-2.1-5.6-5.6-2.1 5.6-2.1z" fill="currentColor" stroke="none"/><path d="M18.5 13.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="currentColor" stroke="none"/><path d="M18.5 2.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none"/></symbol>
  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M10.2 9.6a2 2 0 1 1 2.9 1.8c-.7.3-1.1.8-1.1 1.5v.4"/><path d="M12 15.6v.1"/></symbol>
  <symbol id="i-voc" viewBox="0 0 24 24"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></symbol>
- <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+ <symbol id="i-voc2" viewBox="0 0 24 24"><rect x="8" y="1.8" width="13" height="16.5" rx="2.4" transform="rotate(12 14.5 10)" fill="#fff" fill-opacity=".5" stroke="none"/><rect x="3" y="3.6" width="13.6" height="18" rx="2.6" fill="#fff" stroke="none"/><text x="9.8" y="13.2" text-anchor="middle" font-size="10" font-weight="900" font-family="Arial,Helvetica,sans-serif" fill="#e8590c" stroke="none">A</text><text x="9.8" y="19.6" text-anchor="middle" font-size="5.6" font-weight="800" font-family="sans-serif" fill="#1d3144" stroke="none">가</text></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 19.5L9 12l10-7.5z" fill="currentColor"/><path d="M5 19V5"/></symbol>
  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4.5L15 12 5 19.5z" fill="currentColor"/><path d="M19 5v14"/></symbol>
@@ -479,7 +493,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div id="tt"><div id="tTitle">Airport Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
-      <button class="ic" id="bVoc" title="단어장"><svg class="i"><use href="#i-voc"/></svg><span>단어장</span></button>
+      <button class="ic" id="bVoc" title="단어장"><svg class="i"><use href="#i-voc2"/></svg><span>단어장</span></button>
       <button class="ic" id="bAsk" title="AI 강사에게 질문"><svg class="i"><use href="#i-ai"/></svg><span>AI 강사</span></button>
       <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg><span>출력</span></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
@@ -592,7 +606,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.20.1 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.20.3 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="cutView" title="닫기"><img alt="그날의 한 컷"></div>
@@ -1039,7 +1053,7 @@ function buildBubbles(lyr, f) {
   lyr.forEach(([t, raw]) => {
     const text = raw.trim(); if (!text) return;
     let kind, spk = '', body = text, m;
-    if ((m = /^Day (\d+)\.?\s*(.*)$/.exec(text))) { kind = 'title'; day = +m[1]; inEx = false; body = m[2]; }
+    if ((m = /^Day (\d+)\.?\s*(.*)$/.exec(text))) { kind = 'title'; day = r && r[0] === r[1] ? r[0] : +m[1]; inEx = false; body = m[2]; }   // 1.20.2: a one-day file keeps the Day of its name (test Day 901 said "Day 1" inside → no translation)
     else if (/^Today's expressions/i.test(text)) { kind = 'exhead'; inEx = true; }
     else if (inEx && text.includes(' = ')) kind = 'expr';
     else if ((m = SPK.exec(text)) && !/^(Diary note|Note)$/i.test(m[1]) && isSpeaker(day, m[1], A)) { kind = 'say'; spk = m[1]; body = m[2]; }
@@ -1133,12 +1147,17 @@ function enHTML(s) {
   return esc(heroize(s)).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? `<span class="gl"> (${g})</span>` : m);
 }
 /* English of a bubble with subject / verb spans (b.m = [['S'|'V', text], ...] in order, from the ko file) */
+/* 1.20.2: S/V words match whole words only ("you" must not colour the "you" of "your") */
+function wordAt(full, tx, pos) {
+  const re = new RegExp((/^\w/.test(tx) ? '\\b' : '') + tx.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(tx) ? '\\b' : ''), 'g');
+  re.lastIndex = pos; const m = re.exec(full); return m ? m.index : -1;
+}
 function bubbleHTML(b) {
   const full = b.parts.join(' ');
   if (!b.m || !b.m.length) return enHTML(full);
   let out = '', pos = 0;
   for (const [r, tx] of b.m) {
-    const k = full.indexOf(tx, pos); if (k < 0) continue;
+    const k = wordAt(full, tx, pos); if (k < 0) continue;
     out += enHTML(full.slice(pos, k)) + `<span class="s${r}">${esc(heroize(tx))}</span>`; pos = k + tx.length;
   }
   return out + enHTML(full.slice(pos));
@@ -1165,7 +1184,8 @@ function renderLyrics() {
     const voc = b.kind === 'expr' || b.kind === 'exhead' ? '' : vocHTML(b);
     if (b.kind === 'say') {
       const mine = sameSpk(b.spk, me) && me;
-      if (mine) return `<div class="b say r" data-i="${i}"><div class="col"><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
+      if (mine) { const fm = S.ph && faceKey(b.spk);   // 1.20.2: the hero is a fixed person → name on the yellow bubble too (photo when english/data/faces has one)
+        return `<div class="b say r" data-i="${i}"><div class="col"><div class="nm">${esc(heroize(b.spk))}</div><div class="bub">${en}</div>${ko}${voc}</div>${fm ? `<div class="av ph f-${fm}"></div>` : ''}${cnt}</div>`; }
       const fc = S.ph && faceKey(b.spk);
       return `<div class="b say l" data-i="${i}"><div class="av${fc ? ' ph f-' + fc : ''}" style="background-color:${spkColor(b.spk)}">${esc(heroize(b.spk).replace(/^Eng\. /, '')[0])}</div><div class="col"><div class="nm">${esc(heroize(b.spk))}</div><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
     }
@@ -2441,7 +2461,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.20.1';
+const VER = '1.20.3';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
