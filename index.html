@@ -475,7 +475,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       </div>
       <div class="study">
         <div class="sc grp" title="반복 단추와 반복 횟수"><button id="bLoop" title="반복: 끔 → 이 문장 → 1A → 1day → Aday → 끔"></button><div class="cell"><span class="cap">반복 횟수</span><span class="stp" title="문장 반복 횟수"><button id="nM">−</button><span id="nV">×3</span><button id="nP">+</button></span></div></div>
-        <div class="sc"><button class="ic" id="bFlip" title="한영 바꾸기"></button><div class="cell"><span class="cap">따라하기 간격</span><span class="stp" title="문장 뒤 쉬는 시간 = 문장 길이 × 이 값"><button id="gM">−</button><span id="gV">×1</span><button id="gP">+</button></span></div></div>
+        <div class="sc"><button class="ic" id="bFlip" title="한영 바꾸기"></button><div class="cell"><span class="cap">따라말하기 텀</span><span class="stp" title="문장 뒤 쉬는 시간 = 문장 길이 × 이 값"><button id="gM">−</button><span id="gV">×1</span><button id="gP">+</button></span></div></div>
         <div class="sc"><button class="ic" id="bFocus" title="가사 크게"><svg class="i"><use href="#i-max"/></svg><span>크게</span></button><div class="cell"><span class="cap">재생 속도</span><span class="stp" title="재생 속도 0.8 ~ 1.2"><button id="rM">−</button><span id="rV">1.0</span><button id="rP">+</button></span></div></div>
       </div>
       <div id="dmRow"><span class="dmL">여러 날짜</span><span class="seg" id="dmode" title="여러 날짜 반복 방식"><button data-v="each">EachDay</button><button data-v="group">AllDay</button></span><span id="dmTxt"></span></div>
@@ -530,9 +530,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <label class="sw">사무실 모드 (▶를 두 번 눌러야 소리가 남) <input type="checkbox" id="office"></label>
     </div>
     <div class="set"><div class="lb">나 (오른쪽 노란 말풍선)</div><select id="me"></select></div>
-    <div class="set"><div class="lb">따라하기 간격 <span id="gxV"></span></div>
+    <div class="set"><div class="lb">따라말하기 텀 <span id="gxV"></span></div>
       <input type="range" id="gx" min="0" max="2" step="0.5">
-      <div style="font-size:12px;color:var(--mute);margin-top:6px">문장(음성 한 덩어리)이 끝날 때마다 문장 길이 × 이 값만큼 쉬어서 따라 말할 시간을 줍니다. ×0 = 쉬지 않고 이어 듣기. 아래 화면의 "따라하기 간격"과 같은 설정입니다. 화면이 꺼진 상태에서는 쉬지 않고 재생합니다.</div>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px">문장(음성 한 덩어리)이 끝날 때마다 문장 길이 × 이 값만큼 쉬어서 따라 말할 시간을 줍니다. ×0 = 쉬지 않고 이어 듣기. 아래 화면의 "따라말하기 텀"과 같은 설정입니다. 화면이 꺼진 상태에서는 쉬지 않고 재생합니다.</div>
     </div>
     <div class="set"><div class="lb">재생 속도 <span id="rateV"></span></div><input type="range" id="rate" min="0.8" max="1.2" step="0.1"></div>
     <div class="set"><div class="lb">자동 다운로드 폴더</div>
@@ -563,7 +563,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.6 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.7 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -2253,7 +2253,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.17.6';
+const VER = '1.17.7';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
