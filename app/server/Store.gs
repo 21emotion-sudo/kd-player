@@ -7,12 +7,14 @@
  * 하는 일
  *   1. RevenueCat 웹훅(fn=rc): App Store·Google Play 결제가 일어나면 명단의 등급·만료일을 자동으로 바꿈
  *        ad_basic_monthly → 등급 "유료", ad_adv_monthly → 등급 "상급", 만료일 = 스토어가 알려 준 다음 갱신일
- *        해지하면 그 만료일이 지나서 자동으로 무료로 돌아감 (기존 v4.8 규칙 그대로). 영구·관리자는 등급을 건드리지 않음.
+ *        해지하면 그 만료일이 지난 뒤 잠김 (v5.1: 만료 = 잠김, 다시 구독하면 이어서). 영구·관리자는 등급을 건드리지 않음.
  *   2. 후원(일시 결제): ad_tip_coffee(3,300원)=커피 1잔, ad_tip_cake(5,500원)=2잔, ad_tip_big(11,000원)=3잔
  *        → 명단 Q열 "커피 응원"에 잔 수를 더함. 앱 설정 화면에 "☕ 커피 N잔 응원" 으로 보임.
- *   3. 스토어 앱에서 처음 가입한 사람은 관리자 승인 없이 바로 무료 등급으로 시작 (앱 심사 필수 조건).
+ *   3. 스토어 앱에서 처음 가입한 사람은 관리자 승인 없이 바로 시작 (v5.1: 그날부터 5일 무료 체험) – 앱 심사 필수 조건.
  *        웹(GitHub Pages)에서 신청한 사람은 지금처럼 승인 대기.
  *   4. 심사용 계정: Script Properties 의 REVIEW_EMAIL + REVIEW_CODE 로 메일 없이 로그인 (애플·구글 심사관용).
+ *        로그인할 때마다 시작일을 오늘로 다시 맞춰 5일 체험이 끝나지 않음 (재심사가 며칠 뒤여도 들어감).
+ *        등급은 무료로 둬서 심사관이 구독·후원 화면과 샌드박스 결제를 볼 수 있게 함 ('영구'로 바꾸면 구독 버튼이 숨겨짐).
  *   5. 계정 삭제(fn=delAcct): 앱 안에서 본인 계정 삭제 (애플 필수). 명단에서 그 줄을 지움.
  *   6. 바로 반영(fn=storeSync): 앱에서 결제·구매 복원 직후 서버가 RevenueCat 에 직접 물어서 등급·만료일·잔 수를 맞춤
  *        (웹훅이 늦거나 빠져도 맞게 됨). RC_API_KEY 가 있어야 함.
@@ -201,7 +203,12 @@ function appEnter_(email, extra) {
 function reviewLogin_(p) {
   var em = norm_(prop_('REVIEW_EMAIL')), code = String(prop_('REVIEW_CODE') || '');
   if (!em || code.length < 6 || norm_(p.email) !== em || String(p.code || '').replace(/\D/g, '') !== code) return null;
-  return appEnter_(em, { name: 'App Review' });
+  var out = appEnter_(em, { name: 'App Review' });
+  var r = roster_(true)[em];
+  if (r && plan_(r) === 'free' && r.start !== today_()) {          // 체험이 끝나지 않게 시작일을 오늘로
+    rosterSheet_().getRange(r.row, 14).setValue(today_()); CacheService.getScriptCache().remove('roster');
+  }
+  return out;
 }
 
 /** 앱 안에서 계정 삭제: 명단 줄을 지움 (스토어 구독은 스토어에서 따로 해지해야 함) */

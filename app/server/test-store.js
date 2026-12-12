@@ -64,3 +64,10 @@ if (typeof TRIAL_DAYS !== 'undefined') {
   console.log('trial ended:', r.me.ended, '| store ok:', r.tips === 0, '| endText:', r.me.endText);
   try { api_({ fn: 'chunk', t: to, id: 'x', app: 1 }); } catch (e) { console.log('chunk refused:', e.message.slice(0, 60)); }
 }
+// review account: trial restarts on every review login (v5.1+)
+if (typeof TRIAL_DAYS !== 'undefined') {
+  const rr = rows.find(x => x[0] === 'review@x.com'); rr[13] = '2026-11-01'; CacheService.getScriptCache().remove('roster');
+  console.log('review before:', me_('review@x.com').ended);
+  api_({ fn: 'login', type: 'code', email: 'review@x.com', code: '246810', app: 1 });
+  console.log('review after login:', me_('review@x.com').ended, me_('review@x.com').trial && me_('review@x.com').trial.on, '| plan:', me_('review@x.com').plan);
+}
