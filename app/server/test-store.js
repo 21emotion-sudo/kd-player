@@ -73,3 +73,9 @@ if (typeof TRIAL_DAYS !== 'undefined') {
 }
 // review account flag (v5.2 forces 영구 — app must still show subscription buttons)
 console.log('store review flag:', store_('review@x.com').review, '| normal:', store_('comp@x.com').review);
+// app-mode login refusal wording (no '관리자에게' in the app)
+{ const rr = rows.find(x => x[0] === 'comp@x.com'); const old = rr[2]; rr[2] = '정지'; CacheService.getScriptCache().remove('roster');
+  STORE_APP_ = false; console.log('web refusal:', whyNot_('comp@x.com', 'denied'));
+  storeAppMode_(); console.log('app refusal:', whyNot_('comp@x.com', 'denied'), '|', whyNot_('a@x.com', 'expired'));
+  console.log('app lock has admin?', /관리자에게/.test(me_('review@x.com').endText || '') , PAY_HOW);
+  rr[2] = old; STORE_APP_ = false; }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code.gs (v5.0, v5.1 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
+"""Code.gs (v5.0, v5.1, v5.2 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
 
   python3 apply-store-hooks.py Code.gs > Code_store.gs
 
@@ -48,6 +48,11 @@ CFG = re.compile(r"(if \(p\.fn === 'cfg'\) return \{ auth: true, gid: prop_\('GO
 if len(CFG.findall(src)) != 1:
     sys.exit('cfg 줄을 찾지 못함')
 src = CFG.sub(lambda m: m.group(1) + ", store: 1 };   // [store] store: 1", src)
+
+# 8. 앱에서는 로그인 거절 문구에도 '관리자에게 문의' 대신 앱용 문구 (whyNot_ 이 있는 서버만)
+WHY = "function whyNot_(email, st) {\n"
+if src.count(WHY) == 1:
+    src = src.replace(WHY, WHY + "  if (STORE_APP_) return storeWhyNot_(email, st);   // [store]\n")
 
 for old, new in HOOKS:
     n = src.count(old)

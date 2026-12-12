@@ -31,9 +31,9 @@ const PATCHES = [
   ['index.html', 'body: JSON.stringify(Object.assign({ fn, t: AUTH.t || \'\' }, body))', "body: JSON.stringify(Object.assign({ fn, t: AUTH.t || '', app: window.KDP_NATIVE ? 1 : 0 }, body))", 1],
   // 앱 안에서 다른 결제 방법 안내 금지 (애플 3.1.1). 횟수 -1 = 1번 이상. 마지막에 '관리자에게' 가 하나라도 남으면 멈춤
   ['index.html', ' · 추가 분야 월 3,000원 · 관리자에게 문의', '', -1],
-  ['index.html', ' · 계속 들으려면 관리자에게 문의', ' · 계속 들으려면 설정 › 멤버십에서 구독', -1],
-  ['index.html', '구독은 관리자에게 문의', '구독은 설정 › 멤버십에서', -1],
-  ['index.html', ' (관리자에게 문의)', '', -1],
+  ['index.html', '계속 들으려면 관리자에게 문의', '계속 들으려면 설정 › 멤버십 · 후원에서 구독', -1],
+  ['index.html', '구독은 관리자에게 문의', '구독은 설정 › 멤버십 · 후원에서', -1],
+  ['index.html', "'(관리자에게 문의)'", "''", -1],
   // 앱 이름: AD플레이어 (화면 제목·로그인 화면·버전 줄). 이야기 이름 "The Airport Diaries"(출력·잠금화면 재생 정보)는 그대로
   ['index.html', '<title>Airport Diaries</title>', '<title>AD플레이어</title>', 1],
   ['index.html', '<meta name="apple-mobile-web-app-title" content="Airport Diaries">', '<meta name="apple-mobile-web-app-title" content="AD플레이어">', 1],

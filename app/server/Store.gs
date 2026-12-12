@@ -159,9 +159,17 @@ function rcSync_(email) {
 }
 
 /** 앱에서 온 요청: 잠금 안내 문구를 앱용으로 (Code.gs 의 전역 문구를 이번 요청에서만 바꿈) */
+var STORE_APP_ = false;   // 이번 요청이 스토어 앱에서 왔는지
 function storeAppMode_() {
+  STORE_APP_ = true;
   PAY_HOW = '설정 › 멤버십 · 후원에서 구독';
   EXTRA_DISC_PRICE = '추가 분야는 준비 중';
+}
+
+/** 앱용 로그인 거절 문구 (애플 3.1.1: 앱 밖 결제·신청 안내 금지) */
+function storeWhyNot_(email, st) {
+  if (st === 'expired') return email + ' 의 구독 기간이 끝났습니다. 로그인 후 설정 › 멤버십 · 후원에서 구독해 주세요.';
+  return email + ' 은(는) 이용이 중지된 주소입니다. 앱 정보에 있는 문의 메일로 연락해 주세요.';
 }
 
 /** 명단 줄 (없으면 스토어 가입으로 만듦) */
