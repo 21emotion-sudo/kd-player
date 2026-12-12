@@ -593,9 +593,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <div style="font-size:12px;color:var(--mute);margin-top:6px">문장(음성 한 덩어리)이 끝날 때마다 문장 길이 × 이 값만큼 쉬어서 따라 말할 시간을 줍니다. ×0 = 쉬지 않고 이어 듣기. 아래 화면의 "따라말하기 텀"과 같은 설정입니다. 화면이 꺼진 상태에서는 쉬지 않고 재생합니다.</div>
     </div>
     <div class="set"><div class="lb">재생 속도 <span id="rateV"></span></div><input type="range" id="rate" min="0.8" max="1.2" step="0.1"></div>
-    <div class="set"><div class="lb">자동 다운로드 폴더</div>
-      <label class="sw">매일 (continuous) <input type="checkbox" data-dl="continuous"></label>
-      <div style="font-size:12px;color:var(--mute)">끈 폴더도 목록에는 보이고, 누르면 그때 내려받습니다. 드라이브에서 지운 파일은 기기에서도 지워집니다.</div>
+    <div class="set"><div class="lb">미리 받아 두기 (인터넷 없는 곳에서 듣기)</div>
+      <label class="sw">새 다이어리를 저절로 받기 <input type="checkbox" data-dl="continuous"></label>
+      <div style="font-size:12px;color:var(--mute)">꺼 두면(기본) 목록만 먼저 보이고, 날짜를 눌러 재생할 때 그날 음성을 받습니다. 한 번 받은 날은 인터넷 없이도 들을 수 있습니다. 드라이브에서 지운 파일은 기기에서도 지워집니다.</div>
     </div>
     <div class="set" id="akKeyBox">
       <div class="lb">AI 강사 · Gemini API 키 <span id="akKeySt"></span></div>
@@ -633,7 +633,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.20.3 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.21.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="cutView" title="닫기"><img alt="그날의 한 컷"></div>
@@ -670,9 +670,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 const $ = s => document.querySelector(s);
 const au = $('#au');
 const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: true, me: 'Joe', gx: 1, mode: 'each',
-  n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true, adv: true }, tab: 'continuous' };
+  n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: false, compc: false, adv: false }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
+if (!S.dl1) { S.dl = Object.assign({}, DEF.dl); S.dl1 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.21.0 (오너): 목록 먼저, 소리는 재생할 때 받기 – once for phones that had 자동 다운로드 on
 S.tmode = 'each';   // 1.17.2: several days play one after another; 1day/Aday on the repeat button do the rest
 if (!S.dim0) { S.dim = false; S.dim0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.16.3: not dimming is the default, once for existing phones too
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
@@ -1284,7 +1285,8 @@ async function openTrack1(f, opt) {
   closeAll();
   $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…';
   try {
-    if (!HAVE[f.id]) { toast('내려받는 중…'); await download(f, true); }
+    if (!HAVE[f.id]) toast('내려받는 중…');
+    await Promise.all([HAVE[f.id] ? null : download(f, true), koFor(f)]);   // 1.21.0: the sound is fetched now (not by sync), its translation first in line
     const rec = await DB.get('files', f.id);
     if (!rec) throw new Error('파일 없음');
     const meta = await DB.get('kv', 'lyr:' + f.id) || { lyr: [] };
@@ -1765,23 +1767,37 @@ function totalMB() {
   if (!b) return '';
   const m = b / 1048576; return (m < 10 ? Math.max(.1, Math.round(m * 10) / 10) : Math.round(m)) + 'MB';
 }
+/* 1.21.0: one translation file (ko JSON) – shared by sync (newest Day first) and openTrack (hi = jumps the queue) */
+const KOQ = {};
+function koFetch(k, adv, hi) {
+  const r = dayRange(k.name); if (!r) return Promise.resolve(); const kk = adv ? 'a' + r[0] : r[0];
+  if (KO[kk] && KO[kk]._mod === k.mod && (!KO[kk]._id || KO[kk]._id === k.id)) return Promise.resolve();
+  if (KOQ[k.id]) return KOQ[k.id];
+  return KOQ[k.id] = (async () => {
+    try { const j = JSON.parse(await net(() => gs('getText', k.id), hi)); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[kk] = j; await DB.put('kv', (adv ? 'koa:' : 'ko:') + r[0], j); }
+    catch (e) { console.warn(adv ? 'koa' : 'ko', k.name, e); } finally { delete KOQ[k.id]; }
+  })();
+}
+/* the translation of the Day a file belongs to (fetched now if the list has it and the phone does not) */
+function koFor(f) {
+  const r = dayRange(f.name); if (!r || r[0] !== r[1] || !LIB) return Promise.resolve(); const A = isAdv(f.name);
+  const k = ((A ? LIB.koa : LIB.ko) || []).find(x => { const q = dayRange(x.name); return q && q[0] === r[0]; });
+  return k ? koFetch(k, A, true) : Promise.resolve();
+}
+const dayDesc = (a, b) => ((dayRange(b.name) || [0])[0]) - ((dayRange(a.name) || [0])[0]);
 let syncLeft = 0;
 async function sync(manual) {
   if (syncing) return; syncing = true; syncMsg = '⟳'; setChip();
   try {
     const lib = await gs('listLibrary');
     LIB = lib; await DB.put('kv', 'lib', lib);
+    // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
+    // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
+    if (lib.me && lib.me.ended) await endedNow(lib.me);
+    renderTabs(); renderList(); syncMsg = ''; setChip();
     // translations
-    await pool(lib.ko || [], NET_MAX, async k => {   // 1.20.1: several at once
-      const r = dayRange(k.name); if (!r) return;
-      if (KO[r[0]] && KO[r[0]]._mod === k.mod && (!KO[r[0]]._id || KO[r[0]]._id === k.id)) return;
-      try { const j = JSON.parse(await net(() => gs('getText', k.id))); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[r[0]] = j; await DB.put('kv', 'ko:' + r[0], j); } catch (e) { console.warn('ko', k.name, e); }
-    });
-    await pool(lib.koa || [], NET_MAX, async k => {   // 상급판 번역 (상급 / 영구 / 관리자에게만 옴)
-      const r = dayRange(k.name); if (!r) return; const kk = 'a' + r[0];
-      if (KO[kk] && KO[kk]._mod === k.mod && (!KO[kk]._id || KO[kk]._id === k.id)) return;
-      try { const j = JSON.parse(await net(() => gs('getText', k.id))); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[kk] = j; await DB.put('kv', 'koa:' + r[0], j); } catch (e) { console.warn('koa', k.name, e); }
-    });
+    await pool((lib.ko || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, false));   // 1.20.1: several at once
+    await pool((lib.koa || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, true));   // 상급판 번역 (상급 / 영구 / 관리자에게만 옴)
     if (lib.track && !(lib.me && lib.me.ended)) {   // 1.18: a translation of another track that is no longer listed (track switched) goes
       const ids = new Set((lib.ko || []).concat(lib.koa || []).map(k => k.id));
       for (const k of Object.keys(KO)) if (KO[k] && KO[k]._id && !ids.has(KO[k]._id)) { delete KO[k]; await DB.del('kv', /^a/.test(k) ? 'koa:' + k.slice(1) : 'ko:' + k); }
@@ -1799,7 +1815,6 @@ async function sync(manual) {
     const live = new Map(allFiles(lib).map(f => [f.id, f]));
     for (const id of Object.keys(HAVE)) { if (!live.has(id) && !(cur && cur.f.id === id)) await removeLocal(id); }
     await DB.put('kv', 'have', HAVE);
-    if (lib.me && lib.me.ended) await endedNow(lib.me);
     renderTabs(); renderList();
     if (cur) { attachKo(cur.bubbles); renderLyrics(); }
     // new or changed files
@@ -2562,7 +2577,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.20.3';
+const VER = '1.21.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {

@@ -52,7 +52,7 @@ const SECTIONS = [
       { s: '#bPrint', p: 'bl', t: '<b>{L:#bPrint}</b>: 그날 대본을 PDF 파일로 저장하거나 인쇄합니다.' },
       { s: '#bSet', p: 'bl', t: '<b>{L:#bSet}</b>: 글자 크기, 한글 번역 보이기, 구독 트랙 등. (아래 <a href="#set">설정</a>)' },
       { s: '#lyrIn .b.on', p: 'tr', pad: 4, t: '<b>말풍선</b>: 테두리가 진한 것 = 지금 나오는 문장. 아래 작은 글씨는 한글 번역입니다.<br>· <b>한 번 누르기</b> = 그 문장부터 재생<br>· <b>길게 누르기</b> = 문장 고르기 (여러 개 가능 → <a href="#sel">문장 고르기</a>)' }] }] },
-  { id: 'sync', h: '새 다이어리 받기', how: '앱을 열면 새 다이어리(음성·대본)를 저절로 받습니다. 받는 동안 위 제목 자리에 진행 상황이 보이고, 다 받으면 사라집니다.',
+  { id: 'sync', h: '새 다이어리 받기', how: '앱을 열면 <b>목록을 먼저</b> 보여 줍니다. 음성은 <b>날짜를 눌러 재생할 때</b> 그날 것만 받습니다 (한 번 받은 날은 인터넷 없이도 들을 수 있음). 받는 동안 위 제목 자리에 진행 상황이 보이고, 다 받으면 사라집니다. 미리 다 받아 두려면 설정 › 미리 받아 두기.',
     shots: [{ name: '01b_sync', prep: 'sync', clip: 'top', wide: true, items: [
       { s: '#tStat', p: 'tr', pad: 3, t: '<b>학습할 파일을 불러오는 중</b>: 받을 파일을 확인하는 중입니다. 받기 시작하면 <b>⬇ 45% · 3개</b>처럼 진행률이 보입니다.<br>아래 작은 글씨 = 이번에 받을 <b>총 용량</b>. 데이터가 걱정되면 와이파이에서 여세요.<br><b>⚠ 오프라인</b> = 인터넷 없음 (받아 둔 날은 그대로 들을 수 있음) · <b>🔒 로그인 필요</b> = 다시 로그인.' }] }] },
   { id: 'ctl', h: '아래 재생 단추', how: '화면 맨 아래에 있습니다.',
@@ -117,7 +117,7 @@ const SECTIONS = [
       { s: '#sheetSet .set:has(#me)', t: '<b>나 (오른쪽 노란 말풍선)</b>: 내가 맡을 인물. 그 사람의 말이 오른쪽 노란 말풍선으로 보입니다.' },
       { s: '#sheetSet .set:has(#gx)', t: '<b>따라말하기 텀</b>: 아래 재생 단추의 "따라말하기 텀"과 같은 설정입니다. 화면이 꺼져 있으면 쉬지 않고 재생합니다.' },
       { s: '#sheetSet .set:has(#rate)', t: '<b>재생 속도</b>: 아래 재생 단추의 "재생 속도"와 같은 설정입니다.' },
-      { s: '#sheetSet .set:has([data-dl])', t: '<b>자동 다운로드</b>: 켜 두면 새 다이어리를 저절로 휴대폰에 받아 둡니다. 끄면 누를 때 받습니다.' },
+      { s: '#sheetSet .set:has([data-dl])', t: '<b>미리 받아 두기</b>: 꺼 두면(기본) 목록만 먼저 보이고 날짜를 눌러 재생할 때 받습니다. 켜 두면 새 다이어리를 저절로 휴대폰에 받아 둡니다 (인터넷 없는 현장용, 데이터 많이 씀).' },
       { s: '#akKeyBox', t: '<b>{L:#bAsk} · 내 Gemini 키 (선택)</b>: 구독자(체험 중 포함)는 <b>넣지 않아도 됩니다</b> (하루 30번). 더 많이 쓰고 싶을 때만 내 키를 넣습니다.' },
       { s: '#trkSet', t: '<b>내 구독 트랙</b>: 맨 위 줄은 <b>내 구독 상태</b>입니다. 무료 회원은 <b>승인된 날부터 5일 동안 모든 기능</b>(다이어리·상급판·단어장·AI 강사)을 쓸 수 있고, 6일째부터는 구독해야 들을 수 있습니다. 내 <b>역할</b>(설계자·시공자·감리자·PMC·운영자)과 <b>분야</b>를 고르고 <span class="k">트랙 저장</span>. 처음에는 모두 발주자대리인 · 건축(Joe) 이야기이고, 고른 트랙의 주인공 이야기가 <b>그날의 Day부터</b> 나옵니다 (지난 Day·진도는 그대로, 매일 메일은 다음 날부터). 하루에 3가지까지 바꿔 볼 수 있습니다. 점선 분야는 준비 중이며 차례로 열립니다. 그동안은 발주자대리인 · 건축 이야기가 나옵니다.' },
       { s: '#acctSet', t: '<b>구독 계정 · 로그아웃</b>: 로그아웃하면 이 휴대폰에 받은 다이어리 파일도 지워집니다.' },
@@ -301,7 +301,11 @@ const PREP = {
             await badges(pg, todo); await pg.screenshot({ path: path.join(tmp, f), type: 'jpeg', quality: 82 }); await clear(pg); made.push(f);
             todo.forEach(it => done.add(it.n)); parts.push({ img: f, items: todo, cap: true });
           }
-          const moved = await pg.evaluate(sc => { const bd = document.querySelector(sc), b0 = bd.scrollTop; bd.scrollTop += innerHeight - 300; return bd.scrollTop !== b0; }, sh.scroll);
+          // 1.21.0: scroll so the next item not yet pictured starts at the top of the sheet (a tall box never falls between two pictures)
+          const moved = await pg.evaluate(([sc, sels]) => { const bd = document.querySelector(sc), b0 = bd.scrollTop, top = bd.getBoundingClientRect().top;
+            const e = sels.map(x => document.querySelector(x)).find(x => x && x.getBoundingClientRect().height && x.getBoundingClientRect().top > top + 4);
+            bd.scrollTop += e ? Math.min(e.getBoundingClientRect().top - top - 4, innerHeight - 120) : innerHeight - 300; return bd.scrollTop !== b0; },
+            [sh.scroll, items.filter(it => !done.has(it.n)).map(it => it.s[0])]);
           if (!moved && !todo.length) break; await pg.waitForTimeout(250);
         }
         const left = items.filter(it => !done.has(it.n)); if (left.length) problems.push(sh.name + ': ' + left.map(it => it.s[0]).join(', '));
