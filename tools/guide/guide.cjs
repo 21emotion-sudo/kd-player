@@ -51,7 +51,7 @@ const SECTIONS = [
       { s: '#bAsk', p: 'bl', t: '<b>{L:#bAsk}</b>: 지금 문장에 대해 AI에게 한국어로 물어봅니다. (아래 <a href="#ask">{L:#bAsk}</a>)' },
       { s: '#bPrint', p: 'bl', t: '<b>{L:#bPrint}</b>: 그날 대본을 PDF 파일로 저장하거나 인쇄합니다.' },
       { s: '#bSet', p: 'bl', t: '<b>{L:#bSet}</b>: 글자 크기, 한글 번역 보이기, 구독 트랙 등. (아래 <a href="#set">설정</a>)' },
-      { s: '#lyrIn .b.on', p: 'tr', pad: 4, t: '<b>말풍선</b>: 테두리가 진한 것 = 지금 나오는 문장. 아래 작은 글씨는 한글 번역입니다.<br>· <b>한 번 누르기</b> = 그 문장부터 재생<br>· <b>길게 누르기</b> = 문장 고르기 (여러 개 가능 → <a href="#sel">문장 고르기</a>)' }] }] },
+      { s: '#lyrIn .b.on', p: 'tr', pad: 4, t: '<b>말풍선</b>: 테두리가 진한 것 = 지금 나오는 문장. 아래 작은 글씨는 한글 번역입니다.<br>· <b>한 번 누르기</b> = 그 문장부터 재생<br>· <b>길게 꾹 누르기</b> = 메뉴: ✨ AI 강사 · 이 문장 반복 · 여러 문장 고르기 (→ <a href="#lp">길게 누르기 메뉴</a>)' }] }] },
   { id: 'sync', h: '새 다이어리 받기', how: '앱을 열면 <b>목록을 먼저</b> 보여 줍니다. 음성은 <b>날짜를 눌러 재생할 때</b> 그날 것만 받습니다 (한 번 받은 날은 인터넷 없이도 들을 수 있음). 받는 동안 위 제목 자리에 진행 상황이 보이고, 다 받으면 사라집니다. 미리 다 받아 두려면 설정 › 미리 받아 두기.',
     shots: [{ name: '01b_sync', prep: 'sync', clip: 'top', wide: true, items: [
       { s: '#tStat', p: 'tr', pad: 3, t: '<b>학습할 파일을 불러오는 중</b>: 받을 파일을 확인하는 중입니다. 받기 시작하면 <b>⬇ 45% · 3개</b>처럼 진행률이 보입니다.<br>아래 작은 글씨 = 이번에 받을 <b>총 용량</b>. 데이터가 걱정되면 와이파이에서 여세요.<br><b>⚠ 오프라인</b> = 인터넷 없음 (받아 둔 날은 그대로 들을 수 있음) · <b>🔒 로그인 필요</b> = 다시 로그인.' }] }] },
@@ -69,7 +69,13 @@ const SECTIONS = [
       { s: '#ctl .cell:has(#nV)', p: 'l', t: '<b>반복 횟수</b>: 반복할 때 몇 번씩 들을지 (− / +).' },
       { s: '#ctl .cell:has(#gV)', p: 'l', t: '<b>따라말하기 텀</b>: 문장이 끝날 때마다 따라 말할 시간을 줍니다. ×1 = 문장 길이만큼 쉼, ×0 = 쉬지 않고 이어 듣기.' },
       { s: '#ctl .cell:has(#rV)', p: 'l', t: '<b>재생 속도</b>: 0.8(느리게) ~ 1.2(빠르게).' }] }] },
-  { id: 'sel', h: '문장 고르기 (길게 누르기)', how: '말풍선을 <b>길게 누르면</b> ✓ 가 붙으며 골라집니다. 그다음부터는 짧게 눌러도 더 고를 수 있습니다.',
+  { id: 'lp', h: '길게 누르기 메뉴 (✨ AI 강사)', how: '모르는 문장이 나오면 그 말풍선을 <b>길게 꾹</b> 누르세요. 메뉴 맨 위 <b>✨ AI 강사에게 묻기</b>를 누르면 그 문장을 두고 한국어로 (또는 🎤 말로) 물어볼 수 있습니다. 앱을 처음 열면 이 순서를 1분 동안 직접 따라 해 봅니다 (설정 → "처음 사용법 다시 보기").',
+    shots: [{ name: '02b_menu', prep: 'lpmenu', items: [
+      { s: '#lpQ', p: 'tl', t: '<b>길게 누른 문장</b>' },
+      { s: '#lpAI', p: 'tl', t: '<b>✨ AI 강사에게 묻기</b>: 이 문장의 뜻·쓰임, "이렇게 말해도 돼요?"를 한국어로 묻습니다. (아래 <a href="#ask">AI 강사</a>)' },
+      { s: '#lpRep', p: 'tl', t: '<b>이 문장 반복</b>: 이 문장만 반복 횟수만큼 듣습니다.' },
+      { s: '#lpSel', p: 'tl', t: '<b>여러 문장 고르기</b>: 이 문장부터 골라 두고, 다른 말풍선을 짧게 눌러 더 고릅니다. (<a href="#sel">문장 고르기</a>)' }] }] },
+  { id: 'sel', h: '문장 고르기', how: '말풍선을 길게 꾹 → 메뉴에서 <b>✓ 여러 문장 고르기</b>를 누르면 ✓ 가 붙으며 골라집니다. 그다음부터는 짧게 눌러도 더 고를 수 있습니다.',
     shots: [{ name: '03_select', prep: 'select', items: [
       { s: ['#lyrIn .b.sel', '#lyrIn .b.sel ~ .b.sel'], p: 'l', pad: 4, t: '<b>고른 문장</b>: 테두리와 ✓ 표시. 다시 누르면 빠집니다.' },
       { s: '#selN', p: 'br', t: '<b>고른 개수</b>' },
@@ -166,7 +172,7 @@ function serve() {
   }).listen(PORT);
 }
 async function mock(ctx) {
-  await ctx.addInitScript(() => { localStorage.setItem('kdp.tok', 'TOK'); localStorage.setItem('kdp.em', 'minsoo.kim@example.com'); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.aok', Date.now()); });
+  await ctx.addInitScript(() => { localStorage.setItem('kdp.tok', 'TOK'); localStorage.setItem('kdp.em', 'minsoo.kim@example.com'); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.aok', Date.now()); localStorage.setItem('kdp.tut', '1'); localStorage.setItem('kdp.tip.set', '1'); localStorage.setItem('kdp.tip.list', '1'); });
   const kd = { days: KD.days.map(d => Object.assign({}, d, { date: d.date || DAY })) };
   await ctx.route(/script\.google\.com/, rt => {
     const rq = rt.request(); let p = Object.fromEntries(new URL(rq.url()).searchParams), out;
@@ -225,10 +231,11 @@ const PREP = {
   async main(pg) {
     await pg.evaluate(() => { hideGate(); Object.defineProperty(navigator, 'webdriver', { get: () => true, configurable: true }); A2.ios = false;
       syncMsg = ''; syncBytes = 0; setChip(); });
-    await pg.evaluate(() => { closeAll(); setFocus(false); sel = new Set(); markSel(); pick = []; renderList(); dmShow(); });
+    await pg.evaluate(() => { closeAll(); lpClose(); setFocus(false); sel = new Set(); markSel(); pick = []; renderList(); dmShow(); });
     await pg.evaluate(() => { au.currentTime = 22; }); await pg.waitForTimeout(500);
     await pg.evaluate(() => { const el = document.querySelectorAll('#lyrIn .b')[2]; $('#lyr').scrollTop = el.offsetTop - 260; });
   },
+  async lpmenu(pg) { await PREP.main(pg); await pg.evaluate(() => { const el = document.querySelectorAll('#lyrIn .b')[2]; $('#lyr').scrollTop = el.offsetTop - 75; lpOpen(2); }); },
   async select(pg) { await PREP.main(pg); await pg.evaluate(() => { const el = document.querySelectorAll('#lyrIn .b')[2]; $('#lyr').scrollTop = el.offsetTop - 75; sel = new Set([2, 3]); markSel(); }); },
   async focus(pg) { await PREP.main(pg); await pg.evaluate(() => setFocus(true)); },
   async list(pg) {
