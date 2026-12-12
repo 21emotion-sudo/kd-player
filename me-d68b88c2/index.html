@@ -280,6 +280,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #gApply{width:100%;margin-top:4px}
 /* 1.22.0 long-press menu + first-run coach */
 #lpMenu{position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.28)}
+/* 1.22.1 iPhone: a long press must not select text or show the 복사하기/찾아보기 bar (the menu and the coach tip appear under the finger) */
+#lyrIn,#lpMenu,#coach,#coach .tip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lpMenu.open{display:block}
 #lpMenu .card{position:absolute;left:12px;right:12px;bottom:calc(16px + var(--safe-b));max-width:460px;margin:0 auto;background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:12px;display:flex;flex-direction:column;gap:8px}
 #lpQ{font-size:14px;color:#334;padding:2px 4px 4px;max-height:3.2em;overflow:hidden;line-height:1.6}
@@ -665,7 +667,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.22.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 메뉴 (✨ AI 강사 · 이 문장 반복 · 여러 문장 고르기)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.22.1 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 메뉴 (✨ AI 강사 · 이 문장 반복 · 여러 문장 고르기)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="cutView" title="닫기"><img alt="그날의 한 컷"></div>
@@ -1721,10 +1723,12 @@ let lpI = -1;
 function lpOpen(i) {
   if (!cur || !cur.bubbles[i]) return;
   lpI = i; $('#lpQ').textContent = bubText(cur.bubbles[i]);
+  try { const g = getSelection(); if (g && g.rangeCount) g.removeAllRanges(); } catch (e) { }   // 1.22.1
   $('#lpMenu').classList.add('open'); tutOn('menu');
 }
 function lpClose() { $('#lpMenu').classList.remove('open'); }
 $('#lpMenu').addEventListener('click', e => { if (e.target.id === 'lpMenu') lpClose(); });
+['lpMenu', 'coach'].forEach(id => { const el = $('#' + id); el.addEventListener('contextmenu', e => e.preventDefault()); el.addEventListener('selectstart', e => e.preventDefault()); });   // 1.22.1
 $('#lpX').onclick = lpClose;
 $('#lpAI').onclick = () => { const i = lpI; lpClose(); openAsk(i); tutOn('ai'); };
 $('#lpRep').onclick = () => { const i = lpI; lpClose(); clearSel(); if (loop) stopLoop(); startLoop('1A', [i]); readyHint(); };
@@ -1745,6 +1749,7 @@ $('#lpSel').onclick = () => { const i = lpI; lpClose(); selMode = true; sel.add(
   li.addEventListener('pointerup', () => { clearTimeout(timer); timer = null; });
   li.addEventListener('pointercancel', () => { clearTimeout(timer); timer = null; });
   li.addEventListener('contextmenu', e => e.preventDefault());
+  li.addEventListener('selectstart', e => e.preventDefault());   // 1.22.1
   li.addEventListener('click', e => {
     const ct = e.target.closest('.cut.ok'); if (ct) { $('#cutView img').src = ct.querySelector('img').src; $('#cutView').classList.add('open'); return; }
     const el = e.target.closest('.b'); if (!el) return;
@@ -2727,7 +2732,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.22.0';
+const VER = '1.22.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
