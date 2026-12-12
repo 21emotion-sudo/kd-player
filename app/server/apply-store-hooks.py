@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code.gs (v5.0 ~ v5.5.1 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
+"""Code.gs (v5.0 ~ v5.5.2 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
 
   python3 apply-store-hooks.py Code.gs > Code_store.gs
 
