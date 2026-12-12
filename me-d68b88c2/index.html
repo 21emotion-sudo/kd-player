@@ -561,7 +561,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       </div>
       <div class="study">
         <div class="sc grp" title="반복 단추와 반복 횟수"><button id="bLoop" title="반복: 끔 → 이 문장 → 1A → 1day → Aday → 끔"></button><div class="cell"><span class="cap">반복 횟수</span><span class="stp" title="문장 반복 횟수"><button id="nM">−</button><span id="nV">×3</span><button id="nP">+</button></span></div></div>
-        <div class="sc"><button class="ic" id="bFlip" title="한영 바꾸기"></button><div class="cell"><span class="cap">따라말하기 텀</span><span class="stp" title="문장 뒤 쉬는 시간 = 문장 길이 × 이 값"><button id="gM">−</button><span id="gV">×1</span><button id="gP">+</button></span></div></div>
+        <div class="sc"><button class="ic" id="bFlip" title="English/한글 바꾸기"></button><div class="cell"><span class="cap">따라말하기 텀</span><span class="stp" title="문장 뒤 쉬는 시간 = 문장 길이 × 이 값"><button id="gM">−</button><span id="gV">×1</span><button id="gP">+</button></span></div></div>
         <div class="sc"><button class="ic" id="bFocus" title="가사 크게"><svg class="i"><use href="#i-max"/></svg><span>크게</span></button><div class="cell"><span class="cap">재생 속도</span><span class="stp" title="재생 속도 0.8 ~ 1.2"><button id="rM">−</button><span id="rV">1.0</span><button id="rP">+</button></span></div></div>
       </div>
       <div id="dmRow"><span class="dmL">여러 날짜</span><span class="seg" id="dmode" title="여러 날짜 반복 방식"><button data-v="each">EachDay</button><button data-v="group">AllDay</button></span><span id="dmTxt"></span></div>
@@ -672,7 +672,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div class="setfoot"><div>Airport Diaries Player v1.23.1 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
+    <div class="setfoot"><div>Airport Diaries Player v1.23.2 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
@@ -2505,7 +2505,7 @@ $('#bFlip').onclick = () => {
   S.flip = !S.flip; saveS(); flipUI();
   const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; if (cur) tick(true, true);
   if (S.flip) tutOn('flip');   // 1.23.0
-  toast(S.flip ? '한영 반전: 한글이 말풍선 안에' : '원래대로: 영어가 말풍선 안에');
+  toast(S.flip ? '한글이 말풍선 안에 (English는 아래 작게)' : '원래대로: English가 말풍선 안에');
 };
 flipUI();
 if (!$('#bLoop').innerHTML) try { status(); } catch (e) {}
@@ -2746,7 +2746,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.23.1';
+const VER = '1.23.2';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
