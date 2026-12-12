@@ -592,7 +592,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.20.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.20.1 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="cutView" title="닫기"><img alt="그날의 한 컷"></div>
@@ -1094,7 +1094,7 @@ function imgFile(d, adv) {
 async function imgGet(f) {
   const k = 'img:' + f.id; if (IMG[k] && IMG[k].mod === f.mod) return IMG[k].url;
   let v = await DB.get('kv', k);
-  if (!v || v.mod !== f.mod) { const b64 = await gs('getChunk', f.id, 0, f.size); v = { mod: f.mod, url: 'data:' + (f.mime || 'image/jpeg') + ';base64,' + b64 }; await DB.put('kv', k, v); IMG[k] = v; imgTrim(k); }
+  if (!v || v.mod !== f.mod) { const b64 = await net(() => gs('getChunk', f.id, 0, f.size), true); v = { mod: f.mod, url: 'data:' + (f.mime || 'image/jpeg') + ';base64,' + b64 }; await DB.put('kv', k, v); IMG[k] = v; imgTrim(k); }
   IMG[k] = v; return v.url;
 }
 async function imgTrim(keep) {
@@ -1221,7 +1221,7 @@ async function openTrack1(f, opt) {
   closeAll();
   $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…';
   try {
-    if (!HAVE[f.id]) { toast('내려받는 중…'); await download(f); }
+    if (!HAVE[f.id]) { toast('내려받는 중…'); await download(f, true); }
     const rec = await DB.get('files', f.id);
     if (!rec) throw new Error('파일 없음');
     const meta = await DB.get('kv', 'lyr:' + f.id) || { lyr: [] };
@@ -1405,7 +1405,7 @@ async function buildMulti(ids) {
   for (const id of ids) {
     const f = fileById(id); if (!f) continue;
     try {
-      if (!HAVE[id]) { toast('내려받는 중… ' + label(f).t1); await download(f); }
+      if (!HAVE[id]) { toast('내려받는 중… ' + label(f).t1); await download(f, true); }
       const meta = await DB.get('kv', 'lyr:' + id) || { lyr: [] };
       sec[id] = buildBubbles(meta.lyr || [], f).bubbles;
     } catch (e) { console.warn('sec', id, e); }
@@ -1635,17 +1635,36 @@ function clearSel() { sel.clear(); selMode = false; markSel(); }
    ========================================================= */
 function b64ToU8(b) { const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
 const CH = 2 * 1024 * 1024;
-function download(f) {
+/* 1.20.1: several server calls at once. The server (Apps Script) takes ~1 s per call before any data, and the player used to
+   make one call at a time (translations, portraits, then every 2 MB piece of every file) – a first sync of ~20 MB took minutes.
+   NET_MAX calls run together (all members share the owner's 30 simultaneous runs, so keep it small); a file the person opened
+   jumps the queue (hi). pool() = run fn over items with n workers, stop at the first error. */
+const NET_MAX = 3; let netN = 0; const netQ = [];
+async function net(fn, hi) {
+  if (netN >= NET_MAX) await new Promise(r => hi ? netQ.unshift(r) : netQ.push(r));
+  else netN++;
+  try { return await fn(); } finally { const n = netQ.shift(); if (n) n(); else netN--; }
+}
+async function pool(items, n, fn) {
+  let i = 0, bad = null;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (!bad && i < items.length) { const k = i++; try { await fn(items[k], k); } catch (e) { bad = bad || e; } }
+  }));
+  if (bad) throw bad;
+}
+function download(f, hi) {
   if (INFL[f.id]) return INFL[f.id];
   return INFL[f.id] = (async () => {
     try {
-      const size = f.size || 0; const parts = []; let got = 0;
+      const size = f.size || 0; const offs = []; let got = 0;
+      for (let off = 0; off < size; off += CH) offs.push(off);
+      const parts = new Array(offs.length);
       PROG[f.id] = 0; renderRowState(f.id);
-      for (let off = 0; off < size; off += CH) {
+      await pool(offs, NET_MAX, async (off, k) => {
         let tries = 0, u;
-        for (; ;) { try { u = b64ToU8(await gs('getChunk', f.id, off, Math.min(CH, size - off))); break; } catch (e) { if (++tries >= 3) throw e; await new Promise(r => setTimeout(r, 1500 * tries)); } }
-        parts.push(u); got += u.length; PROG[f.id] = got / size; renderRowState(f.id); setChip();
-      }
+        for (; ;) { try { u = b64ToU8(await net(() => gs('getChunk', f.id, off, Math.min(CH, size - off)), hi)); break; } catch (e) { if (++tries >= 3) throw e; await new Promise(r => setTimeout(r, 1500 * tries)); } }
+        parts[k] = u; got += u.length; PROG[f.id] = got / size; renderRowState(f.id); setChip();
+      });
       const all = new Uint8Array(got); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; });
       const buf = all.buffer; const meta = readMeta(buf);
       await DB.put('files', f.id, { buf, mime: f.mime || 'audio/mpeg', name: f.name });
@@ -1690,27 +1709,27 @@ async function sync(manual) {
     const lib = await gs('listLibrary');
     LIB = lib; await DB.put('kv', 'lib', lib);
     // translations
-    for (const k of lib.ko || []) {
-      const r = dayRange(k.name); if (!r) continue;
-      if (KO[r[0]] && KO[r[0]]._mod === k.mod && (!KO[r[0]]._id || KO[r[0]]._id === k.id)) continue;
-      try { const j = JSON.parse(await gs('getText', k.id)); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[r[0]] = j; await DB.put('kv', 'ko:' + r[0], j); } catch (e) { console.warn('ko', k.name, e); }
-    }
-    for (const k of lib.koa || []) {   // 상급판 번역 (상급 / 영구 / 관리자에게만 옴)
-      const r = dayRange(k.name); if (!r) continue; const kk = 'a' + r[0];
-      if (KO[kk] && KO[kk]._mod === k.mod && (!KO[kk]._id || KO[kk]._id === k.id)) continue;
-      try { const j = JSON.parse(await gs('getText', k.id)); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[kk] = j; await DB.put('kv', 'koa:' + r[0], j); } catch (e) { console.warn('koa', k.name, e); }
-    }
+    await pool(lib.ko || [], NET_MAX, async k => {   // 1.20.1: several at once
+      const r = dayRange(k.name); if (!r) return;
+      if (KO[r[0]] && KO[r[0]]._mod === k.mod && (!KO[r[0]]._id || KO[r[0]]._id === k.id)) return;
+      try { const j = JSON.parse(await net(() => gs('getText', k.id))); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[r[0]] = j; await DB.put('kv', 'ko:' + r[0], j); } catch (e) { console.warn('ko', k.name, e); }
+    });
+    await pool(lib.koa || [], NET_MAX, async k => {   // 상급판 번역 (상급 / 영구 / 관리자에게만 옴)
+      const r = dayRange(k.name); if (!r) return; const kk = 'a' + r[0];
+      if (KO[kk] && KO[kk]._mod === k.mod && (!KO[kk]._id || KO[kk]._id === k.id)) return;
+      try { const j = JSON.parse(await net(() => gs('getText', k.id))); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[kk] = j; await DB.put('kv', 'koa:' + r[0], j); } catch (e) { console.warn('koa', k.name, e); }
+    });
     if (lib.track && !(lib.me && lib.me.ended)) {   // 1.18: a translation of another track that is no longer listed (track switched) goes
       const ids = new Set((lib.ko || []).concat(lib.koa || []).map(k => k.id));
       for (const k of Object.keys(KO)) if (KO[k] && KO[k]._id && !ids.has(KO[k]._id)) { delete KO[k]; await DB.del('kv', /^a/.test(k) ? 'koa:' + k.slice(1) : 'ko:' + k); }
     }
     // portraits
     let fch = false; const fl = new Set();
-    for (const f of lib.faces || []) {
-      const k = faceName(f.name); if (!k) continue; fl.add(k);
-      if (FACE[k] && FACE[k].mod === f.mod) continue;
-      try { const b64 = await gs('getChunk', f.id, 0, f.size); FACE[k] = { mod: f.mod, url: 'data:' + (f.mime || 'image/jpeg') + ';base64,' + b64 }; await DB.put('kv', 'face:' + k, FACE[k]); fch = true; } catch (e) { console.warn('face', f.name, e); }
-    }
+    await pool(lib.faces || [], NET_MAX, async f => {
+      const k = faceName(f.name); if (!k) return; fl.add(k);
+      if (FACE[k] && FACE[k].mod === f.mod) return;
+      try { const b64 = await net(() => gs('getChunk', f.id, 0, f.size)); FACE[k] = { mod: f.mod, url: 'data:' + (f.mime || 'image/jpeg') + ';base64,' + b64 }; await DB.put('kv', 'face:' + k, FACE[k]); fch = true; } catch (e) { console.warn('face', f.name, e); }
+    });
     if (lib.faces) for (const k of Object.keys(FACE)) if (!fl.has(k)) { delete FACE[k]; await DB.del('kv', 'face:' + k); fch = true; }
     if (fch) faceCSS();
     // files removed (or replaced) on Drive
@@ -1721,9 +1740,10 @@ async function sync(manual) {
     renderTabs(); renderList();
     if (cur) { attachKo(cur.bubbles); renderLyrics(); }
     // new or changed files
-    const todo = allFiles(lib).filter(f => S.dl[f.folder] !== false && (!HAVE[f.id] || HAVE[f.id].mod !== f.mod)).sort((a, b) => a.size - b.size);
+    const dd = f => { const r = dayRange(f.name); return r ? r[0] : 0; };   // 1.20.1: today's Day first (basic, then 상급), then older Days
+    const todo = allFiles(lib).filter(f => S.dl[f.folder] !== false && (!HAVE[f.id] || HAVE[f.id].mod !== f.mod)).sort((a, b) => dd(b) - dd(a) || (isAdv(a.name) - isAdv(b.name)) || a.size - b.size);
     syncLeft = todo.length; syncBytes = todo.reduce((a, f) => a + (f.size || 0), 0);
-    for (const f of todo) { try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); }
+    await pool(todo, NET_MAX, async f => { try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); });
     syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
     if (manual || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');
     trialToast(lib.me); a2Daily();
@@ -2421,7 +2441,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.20.0';
+const VER = '1.20.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
