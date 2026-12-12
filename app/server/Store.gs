@@ -164,6 +164,7 @@ function storeAppMode_() {
   STORE_APP_ = true;
   PAY_HOW = '설정 › 멤버십 · 후원에서 구독';
   EXTRA_DISC_PRICE = '추가 분야는 준비 중';
+  if (typeof PRE_LAUNCH !== 'undefined') PRE_LAUNCH = '';   // v5.3 '(앱 출시 전까지 무료 배포/테스트 예정)' 은 앱에서 빼기
 }
 
 /** 앱용 로그인 거절 문구 (애플 3.1.1: 앱 밖 결제·신청 안내 금지) */

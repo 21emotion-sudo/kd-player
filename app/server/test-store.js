@@ -79,3 +79,6 @@ console.log('store review flag:', store_('review@x.com').review, '| normal:', st
   storeAppMode_(); console.log('app refusal:', whyNot_('comp@x.com', 'denied'), '|', whyNot_('a@x.com', 'expired'));
   console.log('app lock has admin?', /관리자에게/.test(me_('review@x.com').endText || '') , PAY_HOW);
   rr[2] = old; STORE_APP_ = false; }
+// v5.3 PRE_LAUNCH note must not show in the app
+{ const rr = rows.find(x => x[0] === 'a@x.com') || rows[rows.length-1]; CacheService.getScriptCache().remove('roster');
+  storeAppMode_(); const t = (me_(rr[0]).endText || ''); console.log('app endText pre-launch?', /출시 전/.test(t), t.slice(-40)); }
