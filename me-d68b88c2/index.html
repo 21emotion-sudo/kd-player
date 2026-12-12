@@ -587,7 +587,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <label class="sw">재생 중 화면 켜 두기 <input type="checkbox" id="wake"></label>
       <label class="sw">사무실 모드 (▶를 두 번 눌러야 소리가 남) <input type="checkbox" id="office"></label>
     </div>
-    <div class="set"><div class="lb">나 (오른쪽 노란 말풍선)</div><select id="me"></select></div>
     <div class="set"><div class="lb">따라말하기 텀 <span id="gxV"></span></div>
       <input type="range" id="gx" min="0" max="2" step="0.5">
       <div style="font-size:12px;color:var(--mute);margin-top:6px">문장(음성 한 덩어리)이 끝날 때마다 문장 길이 × 이 값만큼 쉬어서 따라 말할 시간을 줍니다. ×0 = 쉬지 않고 이어 듣기. 아래 화면의 "따라말하기 텀"과 같은 설정입니다. 화면이 꺼진 상태에서는 쉬지 않고 재생합니다.</div>
@@ -633,7 +632,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.21.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.21.1 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="cutView" title="닫기"><img alt="그날의 한 컷"></div>
@@ -1185,8 +1184,8 @@ function faceCSS() {
 function spkColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; }
 /* 1.19.0: 주인공 이름 바꾸기 기능을 뺐다 (오너 12-12: 주인공 30명이 얼굴·목소리·사연이 있는 정해진 인물, 녹음은 원래 이름). heroize는 그대로 돌려준다 */
 function heroize(s) { return s; }
-/* "나" = the protagonist: when you picked a protagonist's name, each Day uses its own track's protagonist */
-function meOf(d, adv) { const m = S.me; return m && heroFirsts().has(m) ? heroForms(d, adv)[0] : m; }
+/* "나" (right, yellow) = always that Day's protagonist (1.21.1, 오너: 설정 "나 (오른쪽 노란 말풍선)" 삭제 – 트랙마다 주인공이 정해져 있음) */
+function meOf(d, adv) { return heroForms(d, adv)[0]; }
 function enHTML(s) {
   return esc(heroize(s)).replace(/\s*\(([^)]*)\)/g, (m, g) => HANGUL.test(g) ? `<span class="gl"> (${g})</span>` : m);
 }
@@ -1248,10 +1247,6 @@ function renderLyrics() {
 }
 function fillSpeakers() {
   HDAY = cur && cur.bubbles.length ? (cur.bubbles[0].day || 0) : 0; HADV = !!(cur && cur.bubbles.length && cur.bubbles[0].adv);
-  const set = new Set([heroForms(HDAY)[0]]);
-  if (cur) cur.bubbles.forEach(b => b.kind === 'say' && set.add(b.spk));
-  if (S.me) set.add(S.me);
-  $('#me').innerHTML = ['<option value="">(없음)</option>'].concat([...set].map(s => `<option value="${esc(s)}" ${s === S.me ? 'selected' : ''}>${esc(heroize(s))}</option>`)).join('');
 }
 
 /* =========================================================
@@ -2536,7 +2531,6 @@ $('#cutBgO').onchange = e => { S.cutBg = e.target.checked; saveS(); cutFill(); }
 $('#dimO').onchange = e => { S.dim = e.target.checked; saveS(); applyStyle(); };
 $('#wake').onchange = e => { S.wake = e.target.checked; saveS(); wake(!au.paused); };
 $('#office').onchange = e => { S.office = e.target.checked; saveS(); };
-$('#me').onchange = e => { S.me = e.target.value; saveS(); renderLyrics(); };
 $('#gx').oninput = e => { S.gx = +e.target.value; $('#gxV').textContent = '×' + S.gx; saveS(); applyStyle(); };
 $('#gM').onclick = () => { S.gx = Math.max(0, S.gx - 0.5); saveS(); applyStyle(); if (!S.gx) cancelGapAndGo(); };
 $('#gP').onclick = () => { S.gx = Math.min(2, S.gx + 0.5); saveS(); applyStyle(); };
@@ -2577,7 +2571,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.21.0';
+const VER = '1.21.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
