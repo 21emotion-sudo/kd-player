@@ -228,5 +228,6 @@ function delAcct_(email) {
 /** 앱이 묻는 스토어 정보 (fn=store) */
 function store_(email) {
   var r = roster_()[norm_(email)] || {};
-  return { tips: r.tips || 0, me: me_(norm_(email)), subs: STORE_SUBS, tipCups: STORE_TIPS };
+  var review = !!prop_('REVIEW_EMAIL') && norm_(prop_('REVIEW_EMAIL')) === norm_(email);   // 심사 계정: 영구(v5.2)여도 앱이 구독 버튼을 보여 줌
+  return { tips: r.tips || 0, me: me_(norm_(email)), review: review, subs: STORE_SUBS, tipCups: STORE_TIPS };
 }

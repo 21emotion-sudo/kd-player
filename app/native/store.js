@@ -42,7 +42,7 @@ async function refresh(want) {        // want(me, tips) 가 참이 될 때까지
     let r = null;
     try { r = await gs(i === 0 ? 'storeSync' : 'store'); } catch (e) { if (/unknown fn/.test(e.message)) break; }
     if (r && r.me && LIB) LIB.me = Object.assign(LIB.me || {}, r.me);
-    if (r) tipsSrv = r.tips || 0;
+    if (r) { tipsSrv = r.tips || 0; review = !!r.review; }
     render();
     if (!want || (r && want(r.me || {}, r.tips || 0))) break;
     await new Promise(res => setTimeout(res, 2500));
@@ -50,7 +50,7 @@ async function refresh(want) {        // want(me, tips) 가 참이 될 때까지
   try { await sync(true); } catch (e) { }
   render();
 }
-let tipsSrv = null;
+let tipsSrv = null, review = false;   // review = 스토어 심사 계정 (서버가 영구로 다뤄도 구독 버튼을 보여 줌)
 function cups() {
   const me = LIB && LIB.me;
   let n = Math.max(tipsSrv || 0, (me && me.tips) || 0);
@@ -141,7 +141,7 @@ function subOf(me) {
 function render() {
   const box = document.getElementById('memSet'); if (!box) return;
   const me = LIB && LIB.me, n = cups();
-  const comp = me && (me.plan === 'comp' || me.plan === 'owner');
+  const comp = me && (me.plan === 'comp' || me.plan === 'owner') && !review;
   const curId = comp ? '' : subOf(me);
   box.innerHTML = `<div class="lb">멤버십 · 후원</div>
     <div class="mplan">${esc(planLine(me))}</div>
@@ -200,7 +200,7 @@ let lastQuiet = 0;
 async function refreshQuiet() {          // 설정을 열 때: 가격·잔 수를 조용히 새로 읽음 (1분에 한 번)
   if (Date.now() - lastQuiet < 60000) return; lastQuiet = Date.now();
   try { await who(); const r = await Purchases.getCustomerInfo(); cust = r.customerInfo; } catch (e) { }
-  try { const r = await gs('store'); tipsSrv = r.tips || 0; if (r.me && LIB) LIB.me = Object.assign(LIB.me || {}, r.me); } catch (e) { }
+  try { const r = await gs('store'); tipsSrv = r.tips || 0; review = !!r.review; if (r.me && LIB) LIB.me = Object.assign(LIB.me || {}, r.me); } catch (e) { }
   render();
 }
 

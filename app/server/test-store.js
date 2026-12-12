@@ -71,3 +71,5 @@ if (typeof TRIAL_DAYS !== 'undefined') {
   api_({ fn: 'login', type: 'code', email: 'review@x.com', code: '246810', app: 1 });
   console.log('review after login:', me_('review@x.com').ended, me_('review@x.com').trial && me_('review@x.com').trial.on, '| plan:', me_('review@x.com').plan);
 }
+// review account flag (v5.2 forces 영구 — app must still show subscription buttons)
+console.log('store review flag:', store_('review@x.com').review, '| normal:', store_('comp@x.com').review);
