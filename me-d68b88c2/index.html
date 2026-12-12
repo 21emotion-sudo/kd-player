@@ -395,6 +395,32 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #dmRow .seg{flex:none;border-color:rgba(255,255,255,.5)}
 #dmRow .seg button{color:#334;background:#fff}
 #dmRow .seg button.on{color:#fff;background:var(--play)}
+/* 1.17.3 notices: break at the parts, never in the middle of a Korean word */
+#toast,.empty,#trkPlan,#akLeft,.lockrow,#gMsg,.gnote{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+#toast{line-height:1.5;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}
+.empty.notice{margin:22vh 24px 0;line-height:1.7}
+#trkPlan{line-height:1.55}
+/* 1.17.5 sync state: pill + bar under the header (was a tiny ⟳ chip) */
+#syncChip{display:none!important}
+#top{position:relative}
+#tStat{display:none;position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);z-index:6;align-items:center;gap:8px;padding:8px 16px 8px 13px;border-radius:20px;background:#1d3144;border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:15px;font-weight:800;color:#bfe1ff;white-space:nowrap;line-height:1.2;pointer-events:none}
+#tStat.on{display:flex}
+#tStat.warn{color:#ffc37a}
+#tStat .sIc{flex:none;display:inline-grid;place-items:center;font-size:17px;line-height:1}
+#tStat .sIc .i{width:20px;height:20px;stroke-width:2.6;animation:kdspin 1s linear infinite}
+@keyframes kdspin{to{transform:rotate(360deg)}}
+#tStat.note{flex-direction:column;gap:4px;border-radius:16px;padding:8px 14px;white-space:normal;width:max-content;max-width:calc(100vw - 24px);text-align:center}
+#tStat .sMain{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#tStat .sNote{font-size:11px;font-weight:500;color:#9fb6cc;line-height:1.35;word-break:keep-all}
+#syncBar{position:absolute;left:0;bottom:0;height:4px;width:0;border-radius:0 2px 2px 0;background:#6aa8f0;pointer-events:none}
+#syncBar.run{width:40%;animation:kdbar 1.2s ease-in-out infinite}
+#syncBar.dl{left:0;transition:width .3s}
+@keyframes kdbar{0%{left:-40%}100%{left:100%}}
+/* 1.17.6 flip button = picture of the current state: card (bubble) + small line */
+#ctl #bFlip,#ctl #bFlip.on{background:var(--tile);border-color:var(--tileB);padding:0 4px}
+#bFlip .fc{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1}
+#bFlip .fc b{display:block;min-width:46px;padding:4px 9px;border-radius:8px 8px 8px 2px;background:#fff;color:#1d3144;font-size:15px;font-weight:800;letter-spacing:0;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+#bFlip .fc small{display:block;font-size:10.5px;font-weight:600;color:#c3d3e2;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -444,7 +470,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <main id="main">
     <header id="top">
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle">Airport Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div>
+      <div id="tt"><div id="tTitle">Airport Diaries</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어장"><svg class="i"><use href="#i-voc"/></svg><span>단어장</span></button>
@@ -465,8 +491,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
         <button class="ic sm" id="bNext" title="다음 날"><svg class="i"><use href="#i-next"/></svg></button>
       </div>
       <div class="study">
-        <div class="sc grp" title="반복 단추와 반복 횟수"><button id="bLoop" title="반복: 끔 → 1A → 1 → A → 끔"></button><div class="cell"><span class="cap">반복 횟수</span><span class="stp" title="문장 반복 횟수"><button id="nM">−</button><span id="nV">×3</span><button id="nP">+</button></span></div></div>
-        <div class="sc"><button class="ic" id="bFlip" title="한영 반전: 한글을 말풍선 안에, 영어를 밖에"><span class="fl">한<i>⇄</i>영</span></button><div class="cell"><span class="cap">따라하기 간격</span><span class="stp" title="문장 뒤 쉬는 시간 = 문장 길이 × 이 값"><button id="gM">−</button><span id="gV">×1</span><button id="gP">+</button></span></div></div>
+        <div class="sc grp" title="반복 단추와 반복 횟수"><button id="bLoop" title="반복: 끔 → 이 문장 → 1A → 1day → Aday → 끔"></button><div class="cell"><span class="cap">반복 횟수</span><span class="stp" title="문장 반복 횟수"><button id="nM">−</button><span id="nV">×3</span><button id="nP">+</button></span></div></div>
+        <div class="sc"><button class="ic" id="bFlip" title="한영 바꾸기"></button><div class="cell"><span class="cap">따라말하기 텀</span><span class="stp" title="문장 뒤 쉬는 시간 = 문장 길이 × 이 값"><button id="gM">−</button><span id="gV">×1</span><button id="gP">+</button></span></div></div>
         <div class="sc"><button class="ic" id="bFocus" title="가사 크게"><svg class="i"><use href="#i-max"/></svg><span>크게</span></button><div class="cell"><span class="cap">재생 속도</span><span class="stp" title="재생 속도 0.8 ~ 1.2"><button id="rM">−</button><span id="rV">1.0</span><button id="rP">+</button></span></div></div>
       </div>
       <div id="dmRow"><span class="dmL">여러 날짜</span><span class="seg" id="dmode" title="여러 날짜 반복 방식"><button data-v="each">EachDay</button><button data-v="group">AllDay</button></span><span id="dmTxt"></span></div>
@@ -521,9 +547,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <label class="sw">사무실 모드 (▶를 두 번 눌러야 소리가 남) <input type="checkbox" id="office"></label>
     </div>
     <div class="set"><div class="lb">나 (오른쪽 노란 말풍선)</div><select id="me"></select></div>
-    <div class="set"><div class="lb">따라하기 간격 <span id="gxV"></span></div>
+    <div class="set"><div class="lb">따라말하기 텀 <span id="gxV"></span></div>
       <input type="range" id="gx" min="0" max="2" step="0.5">
-      <div style="font-size:12px;color:var(--mute);margin-top:6px">문장(음성 한 덩어리)이 끝날 때마다 문장 길이 × 이 값만큼 쉬어서 따라 말할 시간을 줍니다. ×0 = 쉬지 않고 이어 듣기. 아래 화면의 "따라하기 간격"과 같은 설정입니다. 화면이 꺼진 상태에서는 쉬지 않고 재생합니다.</div>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px">문장(음성 한 덩어리)이 끝날 때마다 문장 길이 × 이 값만큼 쉬어서 따라 말할 시간을 줍니다. ×0 = 쉬지 않고 이어 듣기. 아래 화면의 "따라말하기 텀"과 같은 설정입니다. 화면이 꺼진 상태에서는 쉬지 않고 재생합니다.</div>
     </div>
     <div class="set"><div class="lb">재생 속도 <span id="rateV"></span></div><input type="range" id="rate" min="0.8" max="1.2" step="0.1"></div>
     <div class="set"><div class="lb">자동 다운로드 폴더</div>
@@ -567,7 +593,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.1 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1</b> 이 문장만 N번 → <b>A</b> 전체를 차례로 N바퀴 → 끔 (전체 = 고른 문장, 없으면 그날 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.17.9 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -605,6 +631,7 @@ const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: t
   n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true, adv: true }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
+S.tmode = 'each';   // 1.17.2: several days play one after another; 1day/Aday on the repeat button do the rest
 if (!S.dim0) { S.dim = false; S.dim0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.16.3: not dimming is the default, once for existing phones too
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
 if (S.tab !== 'continuous' && S.tab !== 'adv' && S.tab !== 'pl') S.tab = 'continuous';
@@ -1201,22 +1228,24 @@ function startLoop(kind, scope, at, whole) {
   scope = scope.slice().sort((a, b) => a - b);
   if (at == null || scope.indexOf(at) < 0) at = scope[0];
   const list = kind === '1' ? [at] : scope;
-  loop = { kind, scope, list, k: list.indexOf(at), rep: 0, pass: 0, N: S.n, mode: kind === 'A' ? 'group' : 'each', whole: !!whole };
+  loop = { kind, scope, list, k: list.indexOf(at), rep: 0, pass: 0, N: S.n, mode: (kind === 'A' || kind === 'D') ? 'group' : 'each', whole: !!whole };
   seekTo(loop.list[loop.k], true); status();
 }
-/* repeat button: off -> 1A (every line N times, one after another) -> 1 (this line N times) -> A (all lines in turn, N rounds) -> off */
+/* repeat button: off -> 1 이 문장 (this line N times) -> 1A (every line N times, one after another) -> 1day (the day N rounds, then the next picked day)
+   -> Aday (all picked days in turn, N rounds; only with 2+ days) -> off.  On picked lines: 1 -> 1A -> A (those lines N rounds) -> off */
+const multiDays = () => !!(multi && multi.ids.length > 1 && cur && multi.ids.includes(cur.f.id));
 function cycleLoop() {
   if (!cur) return;
   if (!loop) {
     let scope, at = Math.max(0, curIdx(au.currentTime)), whole = false;
     if (sel.size) { scope = [...sel]; clearSel(); at = scope.includes(at) ? at : Math.min(...scope); }
     else { scope = cur.bubbles.map((b, j) => j); whole = true; }
-    startLoop('1A', scope, at, whole); return;
+    startLoop('1', scope, at, whole); return;
   }
-  const at = loop.list[loop.k], next = { '1A': '1', '1': 'A' }[loop.kind];
+  const at = loop.list[loop.k], next = (loop.whole ? { '1': '1A', '1A': 'D', 'D': multiDays() ? 'A' : null } : { '1': '1A', '1A': 'A' })[loop.kind];
   if (!next) { stopLoop(); return; }
   const was = !au.paused || !!gw;
-  loop = Object.assign(loop, { kind: next, list: next === '1' ? [at] : loop.scope, k: next === '1' ? 0 : loop.scope.indexOf(at), rep: 0, pass: 0, mode: next === 'A' ? 'group' : 'each' });
+  loop = Object.assign(loop, { kind: next, list: next === '1' ? [at] : loop.scope, k: next === '1' ? 0 : Math.max(0, loop.scope.indexOf(at)), rep: 0, pass: 0, mode: (next === 'A' || next === 'D') ? 'group' : 'each' });
   if (!was) play();
   status();
 }
@@ -1235,7 +1264,7 @@ function stopLoop(done) {
 }
 /* AllDay with several days on screen: 1A and A repeat run through all of those days as one */
 function loopDays(L) {
-  if (!L || !L.whole || L.kind === '1' || S.tmode !== 'group' || !multi || multi.ids.length < 2 || !cur || !multi.ids.includes(cur.f.id)) return null;
+  if (!L || !L.whole || L.kind === '1' || !multi || multi.ids.length < 2 || !cur || !multi.ids.includes(cur.f.id)) return null;
   return multi.ids;
 }
 function segEnd() {
@@ -1247,6 +1276,12 @@ function segEnd() {
     if (!inf && L.rep >= L.N) {
       L.rep = 0; L.k++;
       if (L.k >= L.list.length) { if (days && di + 1 < days.length) day = days[di + 1]; else { stopLoop(true); return; } }
+    }
+  } else if (L.kind === 'D') {   // 1day: this day N rounds, then the next picked day
+    L.k++;
+    if (L.k >= L.list.length) {
+      L.k = 0; L.pass++;
+      if (!inf && L.pass >= L.N) { if (days && di + 1 < days.length) { L.pass = 0; day = days[di + 1]; } else { stopLoop(true); return; } }
     }
   } else {
     L.k++;
@@ -1375,7 +1410,9 @@ function scrollToEl(el) {
   const target = box.scrollTop + (r.top - br.top) - box.clientHeight * 0.32;
   box.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
 }
-const LOOPNAME = { '1': '1 이 문장', 'A': 'A 전체', '1A': '1A 하나씩' };
+const LOOPNAME = { '1': '이 문장', '1A': '1A 하나씩', 'D': '1day', 'A': 'Aday' };
+const loopName = L => L.kind === 'A' && !L.whole ? 'A 전체' : LOOPNAME[L.kind];
+const LOOPBTN = { '1': '이 문장', '1A': '1A', 'D': '1day', 'A': 'Aday' };
 function status() {
   let s = '';
   const cntEls = document.querySelectorAll('.cnt.show'); cntEls.forEach(e => e.classList.remove('show'));
@@ -1383,7 +1420,7 @@ function status() {
     const L = loop; const N = L.N || '∞';
     const r = L.mode === 'each' ? `${L.rep + 1}/${N}` : `${L.pass + 1}/${N}바퀴`;
     const D = loopDays(L);
-    s = `<b>${LOOPNAME[L.kind]} 반복</b> ${D ? (D.indexOf(cur.f.id) + 1) + '/' + D.length + '일 · ' : ''}${L.list.length > 1 ? (L.k + 1) + '/' + L.list.length + '문장 · ' : ''}${r}`;
+    s = `<b>${loopName(L)} 반복</b> ${D ? (D.indexOf(cur.f.id) + 1) + '/' + D.length + '일 · ' : ''}${L.list.length > 1 ? (L.k + 1) + '/' + L.list.length + '문장 · ' : ''}${r}`;
     const el = document.querySelector(`.b[data-i="${L.list[L.k]}"] .cnt`); if (el) { el.textContent = r; el.classList.add('show'); }
   }
   if (queue) {
@@ -1397,7 +1434,7 @@ function status() {
   $('#stat').innerHTML = s; if (typeof dmShow === 'function') dmShow();
   $('#bLoop').classList.toggle('on', !!loop);
   const rk = loop ? loop.kind : '';
-  $('#bLoop').innerHTML = `<span class="rw">${ICON('rep').replace('class="i"', 'class="i s"')}${rk ? `<span class="bd">${rk}</span>` : ''}</span><span class="tx">${rk ? LOOPNAME[rk].slice(rk.length + 1) : '반복'}</span>`;
+  $('#bLoop').innerHTML = `<span class="rw">${ICON('rep').replace('class="i"', 'class="i s"')}</span><span class="tx">${rk ? (rk === 'A' && !loop.whole ? 'A 전체' : LOOPBTN[rk]) : '반복'}</span>`;
 }
 
 /* ---------- media session (lock screen) ---------- */
@@ -1536,7 +1573,26 @@ function setChip() {
   let s = '';
   if (n) { const id = Object.keys(INFL)[0]; s = `⬇ ${Math.round((PROG[id] || 0) * 100)}%` + (syncLeft > 1 ? ` · ${syncLeft}개 남음` : ''); }
   else s = syncMsg;
-  $('#syncChip').textContent = s; $('#syncChip').style.display = s ? '' : 'none';
+  $('#syncChip').textContent = s; $('#syncChip').style.display = 'none';
+  // 1.17.5: shown in the title's second line + a bar under the header
+  let t = '', ic = '', pct = -1;
+  if (n) { const id = Object.keys(INFL)[0]; pct = Math.round((PROG[id] || 0) * 100); ic = '⬇'; t = `${pct}%` + (syncLeft > 1 ? ` · ${syncLeft}개` : ''); }
+  else if (syncMsg === '⟳') { ic = ICON('sync'); t = '학습할 파일을 불러오는 중'; }
+  else if (syncMsg === '🔒') { ic = '🔒'; t = '로그인 필요'; }
+  else if (syncMsg) { ic = '⚠'; t = syncMsg.replace(/^⚠\s*/, ''); }
+  const mb = t && (n || syncMsg === '⟳') ? totalMB() : '', note = t && (n || syncMsg === '⟳') ? '학습 진행 정도에 따라 데이터 소모량이 많을 수 있습니다' + (mb ? ` (총 약 ${mb})` : '') : '';
+  $('#tStat').innerHTML = t ? `<span class="sMain"><span class="sIc">${ic}</span><span class="sTx">${esc(t)}</span></span>` + (note ? `<span class="sNote">${esc(note).replace('소모량이 ', '소모량이<br>')}</span>` : '') : '';
+  $('#tStat').classList.toggle('note', !!note); $('#tStat').classList.toggle('on', !!t); $('#tStat').classList.toggle('warn', !!t && !n && syncMsg !== '⟳');
+  const bar = $('#syncBar'); bar.className = n ? 'dl' : syncMsg === '⟳' ? 'run' : ''; bar.style.width = n ? Math.max(4, pct) + '%' : '';
+}
+/* 1.17.9: total size of what is being fetched: this sync's new files, else the files downloading now, else (before the list arrives) what the last list still has to send */
+let syncBytes = 0;
+function totalMB() {
+  let b = syncBytes;
+  if (!b) b = Object.keys(INFL).reduce((a, id) => a + ((fileById(id) || {}).size || 0), 0);
+  if (!b && LIB) b = allFiles(LIB).filter(f => S.dl[f.folder] !== false && (!HAVE[f.id] || HAVE[f.id].mod !== f.mod)).reduce((a, f) => a + (f.size || 0), 0);
+  if (!b) return '';
+  const m = b / 1048576; return (m < 10 ? Math.max(.1, Math.round(m * 10) / 10) : Math.round(m)) + 'MB';
 }
 let syncLeft = 0;
 async function sync(manual) {
@@ -1573,7 +1629,7 @@ async function sync(manual) {
     if (cur) { attachKo(cur.bubbles); renderLyrics(); }
     // new or changed files
     const todo = allFiles(lib).filter(f => S.dl[f.folder] !== false && (!HAVE[f.id] || HAVE[f.id].mod !== f.mod)).sort((a, b) => a.size - b.size);
-    syncLeft = todo.length;
+    syncLeft = todo.length; syncBytes = todo.reduce((a, f) => a + (f.size || 0), 0);
     for (const f of todo) { try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); }
     syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
     if (manual || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');
@@ -1583,7 +1639,7 @@ async function sync(manual) {
     if (/^auth:/.test(e.message || '')) syncMsg = '🔒';
     else { syncMsg = '⚠ 오프라인'; if (manual) toast('동기화 실패: ' + (e.message || e)); if (gateMode === 'stale') gateMsg('아직 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.', true); }
   }
-  finally { syncing = false; setChip(); syncInfo(); usage(); }
+  finally { syncing = false; syncBytes = 0; setChip(); syncInfo(); usage(); }
 }
 function syncInfo() {
   const t = +localStorage.getItem('kdp.sync') || 0;
@@ -1628,21 +1684,25 @@ function renderFiles(pl) {
     return `<div class="row${cur && cur.f.id === f.id ? ' cur' : ''}" data-id="${f.id}"><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(f.id) + 1 : ''}</div><div class="tx"><div class="t1">${esc(L.t1)}</div><div class="t2">${esc(L.t2 || f.name)}</div></div><div class="st" id="st_${f.id}"></div></div>`;
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
   fo.files.forEach(f => renderRowState(f.id));
-  if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(LIB.me.lock)}</div>`);
-  if (LIB && LIB.me && LIB.me.advLock && fo.key === 'adv') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(LIB.me.advLock)}</div>`);
+  if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.lock))}</div>`);
+  if (LIB && LIB.me && LIB.me.advLock && fo.key === 'adv') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.advLock))}</div>`);
 }
 /* v1.17: 무료 = 승인일부터 5일 체험 (모든 기능), 끝나면 잠김 (server v5.1: me.trial {end,on,left,days}, me.ended, me.endText) */
+const nl = s => String(s || '').replace(/\s+·\s+/g, '\n');   // 1.17.3: notice parts on their own lines
 const mdK = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? `${+m[2]}/${+m[3]}` : (s || ''); };
 function trialText(me) { const t = me.trial; return `무료 체험 중 · ${mdK(t.end)}까지` + (t.left > 0 ? ` (오늘 포함 ${t.left}일 남음)` : ' (오늘이 마지막 날)'); }
 function trialToast(me) {
   if (!me || !me.trial || !me.trial.on || me.plan !== 'free') return;
   const k = new Date().toDateString(); if (localStorage.getItem('kdp.trialT') === k) return;
-  localStorage.setItem('kdp.trialT', k); toast(trialText(me) + ' · 계속 들으려면 관리자에게 문의', 6000);
+  localStorage.setItem('kdp.trialT', k); toast(trialText(me) + '\n계속 들으려면 관리자에게 문의', 6000);
 }
 async function endedNow(me) {
+  try { if (loop) stopLoop(); if (cur) pause(); } catch (e) { }
+  localStorage.removeItem('kdp.last');
+  $('#tTitle').textContent = 'Airport Diaries'; $('#tSub').textContent = '구독이 필요합니다'; $('#tCur').textContent = $('#tDur').textContent = '0:00'; $('#seek').value = 0;
   try { if (cur) { au.pause(); au.removeAttribute('src'); const id = cur.f.id; cur = null; if (HAVE[id]) await removeLocal(id); await DB.put('kv', 'have', HAVE); } } catch (e) { console.warn('ended', e); }
   try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { }
-  $('#lyrIn').innerHTML = `<div class="empty">🔒 ${esc(me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의')}</div>`;
+  $('#lyrIn').innerHTML = `<div class="empty notice">🔒 ${esc(nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의'))}</div>`;
 }
 /* the next few days this subscriber cannot have yet (server v4.5: me.maxDay, me.pace, me.next, me.top), each with its reason */
 const FREE_MAX = 30;
@@ -1740,7 +1800,7 @@ function tmHint() {
   const t = S.tmode === 'each'
     ? `한 날짜를 ${N} 듣고 다음 날짜로 · ${sh.map(d => d === '…' ? d : d + (S.tn ? ' ×' + S.tn : '')).join(' → ')}`
     : `순서대로 한 바퀴를 ${N} · (${sh.join(' → ')}) ${S.tn ? '×' + S.tn : '∞'}`;
-  el.innerHTML = `<b>${S.tmode === 'each' ? 'EachDay' : 'AllDay'}</b>: ${t}<br>EachDay/AllDay는 재생 화면 반복 버튼 아래에서 바꿉니다`;
+  el.innerHTML = `<b>이어 듣기</b>: ${t}<br>반복 단추: <b>1day</b> 하루씩 반복 횟수만큼 → 다음 날 · <b>Aday</b> 고른 날 전체를 반복 횟수만큼`;
   $('#dmTxt').textContent = t;
   dmShow();
 }
@@ -1795,7 +1855,7 @@ $('#dmode').addEventListener('click', e => {
   status(); toast(S.tmode === 'each' ? 'EachDay: 이 날짜만 보기 · 날짜마다 반복' : 'AllDay: 선택한 날짜 전체 보기 · 전체를 반복');
 });
 /* EachDay / AllDay only matters when several days are picked or playing */
-function dmShow() { const r = $('#dmRow'); if (r) r.classList.toggle('show', !!(queue && queue.ids.length > 1) || pick.length > 1); }
+function dmShow() { const r = $('#dmRow'); if (r) r.classList.remove('show'); }   // 1.17.2: EachDay/AllDay -> repeat button 1day/Aday
 $('#bSyncNow').onclick = () => sync(true);
 
 /* ---------- sheets ---------- */
@@ -1837,7 +1897,7 @@ let aiLeft = null;   // from the last server answer: {left, max}
 function aiLeftText() { if (!srvAI()) return ''; const mx = LIB.me.ai; if (!mx) return '';
   return aiLeft && aiLeft.max ? `오늘 남은 AI 질문 ${aiLeft.left}/${aiLeft.max}` : `AI 질문 하루 ${mx}번`; }
 function akKeyUI() {
-  if (LIB && LIB.me && LIB.me.ended) { $('#akGo').style.display = 'none'; $('#akNoKey').style.display = ''; $('#akLeft').textContent = LIB.me.endText || ''; return; }
+  if (LIB && LIB.me && LIB.me.ended) { $('#akGo').style.display = 'none'; $('#akNoKey').style.display = ''; $('#akLeft').textContent = nl(LIB.me.endText || ''); return; }
   const k = localStorage.getItem('kdp.gk') || '', on = !!k || srvAI();
   $('#akGo').style.display = on ? '' : 'none';
   $('#akClaude').classList.toggle('g', on);
@@ -1857,7 +1917,7 @@ $('#akKeySave').onclick = () => {
 };
 /* own key -> Gemini directly; no key -> the server (counts against today's share) */
 async function askAI(q, ctx) {
-  if (LIB && LIB.me && LIB.me.ended) return LIB.me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의';
+  if (LIB && LIB.me && LIB.me.ended) return nl(LIB.me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의');
   if (localStorage.getItem('kdp.gk') || !srvAI()) return askGemini(q, ctx);
   const r = await gs('ask', q, ctx);
   if (r && typeof r === 'object') { if (r.max) aiLeft = { left: r.left, max: r.max }; akKeyUI(); return r.t; }
@@ -2081,13 +2141,19 @@ $('#prtSave').onclick = async () => {
 $('#bPrint').onclick = () => printDays(pick.length ? pick : null);
 $('#bPickPrint').onclick = () => printDays(pick);
 $('#bAsk').onclick = () => openAsk();
-function flipUI() { $('#bFlip').classList.toggle('on', !!S.flip); }
+function flipUI() {
+  const b = $('#bFlip'), ko = !!S.flip; b.classList.toggle('on', ko);
+  b.innerHTML = ko ? '<span class="fc"><b>한글</b><small>English</small></span>' : '<span class="fc"><b>English</b><small>한글</small></span>';
+  b.title = ko ? '지금: 한글이 말풍선 안, 영어는 아래 작게 · 누르면 반대로' : '지금: 영어가 말풍선 안, 한글은 아래 작게 · 누르면 반대로';
+  b.setAttribute('aria-label', b.title);
+}
 $('#bFlip').onclick = () => {
   S.flip = !S.flip; saveS(); flipUI();
   const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; if (cur) tick(true, true);
   toast(S.flip ? '한영 반전: 한글이 말풍선 안에' : '원래대로: 영어가 말풍선 안에');
 };
 flipUI();
+if (!$('#bLoop').innerHTML) try { status(); } catch (e) {}
 $('#bSet').onclick = openSet; $('#veil').onclick = closeAll;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max') + `<span>${on ? '원래대로' : '크게'}</span>`; $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
@@ -2105,10 +2171,10 @@ function trkUI() {
   const paid = !!me.paid, nd = me.ndisc || (paid ? 1 : 0);
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + ' · 다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : ' · 상급판 Day 1–30')
-    : me.ended ? (me.endText || '무료 체험이 끝났습니다 · 구독은 관리자에게 문의')
-    : '무료 구독' + (me.price ? ' · 요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + ' · 기본 트랙: 발주자대리인(PMC) · 건축';
-  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + ' · 모든 기능 · 다이어리·상급판·단어장 전체' + (me.price ? ' · 이후 요금: ' + me.price : '') + ' (관리자에게 문의)';
+  $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : ' · 상급판 Day 1–30')
+    : me.ended ? nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의')
+    : '무료 구독' + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
+  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리·상급판·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
   const chips = () => {
     $('#trkRole').innerHTML = TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('');
     $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
@@ -2231,7 +2297,7 @@ $('#admAdd').onclick = async () => {
 const VOC_URL = new URL(location.pathname.includes('/me-') ? '../vocab/' : 'vocab/', location.href).href;
 function openVoc() {
   if (AUTH.req && !AUTH.t) { showGate(); return; }
-  if (LIB && LIB.me && LIB.me.ended) { toast(LIB.me.endText || '무료 체험이 끝났습니다', 6000); return; }
+  if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
   closeAll();
   const f = $('#vocFrame'); if (!f.getAttribute('src')) f.src = VOC_URL;
   $('#vocWrap').classList.add('show');
@@ -2301,7 +2367,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.17.1';
+const VER = '1.17.9';
 if (location.pathname.includes('/me-')) document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = '../guide/');
 let newVer = false;
 async function checkUpdate() {
@@ -2336,6 +2402,7 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
   acctInfo();
   if (AUTH.req && !AUTH.t) showGate();
   else if (authStale()) showGate('구독 확인을 ' + AUTH_OFFLINE_DAYS + '일 넘게 하지 못했습니다.\n인터넷에 연결한 뒤 "다시 확인"을 눌러 주세요.', false, true);
+  else if (LIB && LIB.me && LIB.me.ended) $('#lyrIn').innerHTML = `<div class="empty notice">🔒 ${esc(nl(LIB.me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의'))}</div>`;
   else if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0 });
   checkUpdate();
   authBoot().then(ok => { if (ok) sync(false); });
