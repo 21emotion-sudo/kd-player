@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code.gs (v5.0 ~ v5.4 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
+"""Code.gs (v5.0 ~ v5.5 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
 
   python3 apply-store-hooks.py Code.gs > Code_store.gs
 
@@ -44,7 +44,7 @@ HOOKS = [
 ]
 
 # 2. 서버가 스토어 기능을 안다는 표시 (버전 숫자는 무엇이든)
-CFG = re.compile(r"(if \(p\.fn === 'cfg'\) return \{ auth: true, gid: prop_\('GOOGLE_CLIENT_ID'\) \|\| '', v: [\d.]+) \};")
+CFG = re.compile(r"(if \(p\.fn === 'cfg'\) return \{ auth: true, gid: prop_\('GOOGLE_CLIENT_ID'\) \|\| '', v: '?[\d.]+'?) \};")
 if len(CFG.findall(src)) != 1:
     sys.exit('cfg 줄을 찾지 못함')
 src = CFG.sub(lambda m: m.group(1) + ", store: 1 };   // [store] store: 1", src)

@@ -82,3 +82,5 @@ console.log('store review flag:', store_('review@x.com').review, '| normal:', st
 // v5.3 PRE_LAUNCH note must not show in the app
 { const rr = rows.find(x => x[0] === 'a@x.com') || rows[rows.length-1]; CacheService.getScriptCache().remove('roster');
   storeAppMode_(); const t = (me_(rr[0]).endText || ''); console.log('app endText pre-launch?', /출시 전/.test(t), t.slice(-40)); }
+// v5.5: review account track (should be pmc_arch by default)
+try { const m = me_('review@x.com'); console.log('review track:', m.track || m.trackKey || JSON.stringify(m).match(/"track[^,]*/)); } catch (e) { console.log('review track err', e.message); }
