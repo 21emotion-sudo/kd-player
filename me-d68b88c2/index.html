@@ -99,6 +99,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #syncChip{font-size:12px;padding:4px 8px;border-radius:12px;background:rgba(255,255,255,.6);white-space:nowrap}
 #lyr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 10px 40vh}
 #lyrIn{max-width:980px;margin:0 auto}
+/* 1.20 그날의 한 컷 */
+.cut{margin:2px auto 14px;max-width:640px;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.22);cursor:zoom-in;background:#fff}
+.cut img{display:block;width:100%;height:auto}
+.cut:not(.ok){display:none}
+#lyr.bgimg{background-size:cover;background-position:center;background-repeat:no-repeat}
+#cutView{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;z-index:9999;padding:10px;cursor:zoom-out}
+#cutView.open{display:flex}
+#cutView img{max-width:100%;max-height:100%;border-radius:8px}
 .empty{color:#2d3b47;text-align:center;margin-top:24vh;font-size:17px;line-height:1.7}
 /* bubbles */
 .b{margin:0 0 14px;transition:opacity .25s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative}
@@ -283,6 +291,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #printArea .pday,#pdfArea .pday{break-after:page;page-break-after:always}
 #printArea .pday:last-child,#pdfArea .pday:last-child{break-after:auto;page-break-after:auto}
 #printArea h1,#pdfArea h1{font-size:16pt;margin:0 0 2pt}
+#printArea .pcut,#pdfArea .pcut{display:block;width:100%;max-width:15cm;margin:0 auto 10pt;border:1px solid #bbb}
 #printArea .psub,#pdfArea .psub{color:#555;font-size:10pt;margin:0 0 10pt;padding-bottom:6pt;border-bottom:1px solid #999}
 #printArea .pl,#pdfArea .pl{margin:0 0 7pt;break-inside:avoid;page-break-inside:avoid}
 #printArea .ps,#pdfArea .ps{font-weight:700;margin-right:3pt}
@@ -558,6 +567,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <label class="sw">단어 뜻 (괄호 안 한글) 보이기 <input type="checkbox" id="gl"></label>
       <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 단어·숙어와 뜻을 한글 번역 아래에 모아서 보여 줍니다.</div>
       <label class="sw">인물 사진 보이기 <input type="checkbox" id="ph"></label>
+      <label class="sw">그날의 한 컷(삽화) 보이기 <input type="checkbox" id="cutO"></label>
+      <label class="sw">삽화를 바탕에 연하게 <input type="checkbox" id="cutBgO"></label>
       <label class="sw">지금 문장 말고는 흐리게 <input type="checkbox" id="dimO"></label>
       <label class="sw">재생 중 화면 켜 두기 <input type="checkbox" id="wake"></label>
       <label class="sw">사무실 모드 (▶를 두 번 눌러야 소리가 남) <input type="checkbox" id="office"></label>
@@ -608,9 +619,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.19.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
+    <div style="font-size:12px;color:var(--mute);padding:12px 0">Airport Diaries Player v1.20.0 · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a><br>조작: 말풍선 탭 = 그 문장부터 재생 · 길게 누르기 = 문장 선택(여러 개)<br>반복 버튼: 누를 때마다 끔 → <b>이 문장</b> N번 → <b>1A</b> 한 문장씩 N번씩 끝까지 → <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로) → <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔 (문장을 골랐으면 이 문장 → 1A → A 전체)<br>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속) · ⏮ 그날 처음으로, 한 번 더 = 이전 날 · ⏭ 다음 날<br>PC: 스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</div>
   </div>
 </div>
+<div id="cutView" title="닫기"><img alt="그날의 한 컷"></div>
 <div id="gate" role="dialog" aria-modal="true">
   <div class="gbox">
     <img src="icon-192.png" alt="" class="glogo">
@@ -643,7 +655,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    ========================================================= */
 const $ = s => document.querySelector(s);
 const au = $('#au');
-const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: true, ph: true, dim: false, wake: true, office: true, me: 'Joe', gx: 1, mode: 'each',
+const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: true, me: 'Joe', gx: 1, mode: 'each',
   n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: true, compc: true, adv: true }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
@@ -1116,6 +1128,41 @@ function faceKey(spk) {
   for (const k of [faceName(a), faceName(a.split(' ')[0])]) if (k && FACE[k]) return k;
   return '';
 }
+/* 1.20: 그날의 한 컷 – english/tracks/<track>/img/…DayNNN.jpg (server v5.5.2 lib.imgs). Cached in kv 'img:<id>', newest 40 kept */
+const IMG = {}, IMG_KEEP = 40;
+function imgFile(d, adv) {
+  if (!d) return null; const t = trkOfDay(d, adv), l = (LIB && LIB.imgs) || [];
+  return l.find(f => { const r = dayRange(f.name); return r && r[0] === d && (f.trk || 'pmc_arch') === t; }) || null;
+}
+async function imgGet(f) {
+  const k = 'img:' + f.id; if (IMG[k] && IMG[k].mod === f.mod) return IMG[k].url;
+  let v = await DB.get('kv', k);
+  if (!v || v.mod !== f.mod) { const b64 = await gs('getChunk', f.id, 0, f.size); v = { mod: f.mod, url: 'data:' + (f.mime || 'image/jpeg') + ';base64,' + b64 }; await DB.put('kv', k, v); IMG[k] = v; imgTrim(k); }
+  IMG[k] = v; return v.url;
+}
+async function imgTrim(keep) {
+  try {
+    const ks = (await DB.keys('kv')).filter(k => /^img:/.test(k)), live = new Set(((LIB && LIB.imgs) || []).map(f => 'img:' + f.id));
+    const at = safeJSON(localStorage.getItem('kdp.imgAt')) || {}; if (keep) at[keep] = Date.now();
+    const gone = ks.filter(k => LIB && LIB.imgs && !live.has(k)).concat(ks.filter(k => !LIB || !LIB.imgs || live.has(k)).sort((a, b) => (at[b] || 0) - (at[a] || 0)).slice(IMG_KEEP));
+    for (const k of gone) { await DB.del('kv', k); delete IMG[k]; delete at[k]; }
+    localStorage.setItem('kdp.imgAt', JSON.stringify(at));
+  } catch (e) { }
+}
+let cutSeq = 0;
+async function cutFill() {
+  const my = ++cutSeq, lyr = $('#lyr');
+  for (const el of [...document.querySelectorAll('#lyrIn .cut:not(.ok)')]) {
+    const f = imgFile(+el.dataset.d, el.dataset.a === '1'); if (!f) continue;
+    try { const u = await imgGet(f); if (my !== cutSeq) return; el.querySelector('img').src = u; el.classList.add('ok'); } catch (e) { console.warn('img', f.name, e); }
+  }
+  const b0 = cur && cur.bubbles[0], f0 = b0 && S.cutBg ? imgFile(b0.day, !!b0.adv) : null;   // background = the Day that is open
+  let u0 = ''; if (f0) try { u0 = await imgGet(f0); } catch (e) { }
+  if (my !== cutSeq) return;
+  lyr.classList.toggle('bgimg', !!u0);
+  lyr.style.backgroundImage = u0 ? `linear-gradient(rgba(171,193,209,.86),rgba(171,193,209,.86)),url("${u0}")` : '';
+}
+$('#cutView').onclick = () => $('#cutView').classList.remove('open');
 function faceCSS() {
   let st = $('#faceCss'); if (!st) { st = document.createElement('style'); st.id = 'faceCss'; document.head.appendChild(st); }
   st.textContent = Object.keys(FACE).map(k => `.av.f-${k}{background-image:url(${FACE[k].url})}`).join('\n');
@@ -1165,7 +1212,7 @@ function renderLyrics() {
       const fc = S.ph && faceKey(b.spk);
       return `<div class="b say l" data-i="${i}"><div class="av${fc ? ' ph f-' + fc : ''}" style="background-color:${spkColor(b.spk)}">${esc(heroize(b.spk).replace(/^Eng\. /, '')[0])}</div><div class="col"><div class="nm">${esc(heroize(b.spk))}</div><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
     }
-    if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.day}${koDate(b.day) ? ' · ' + esc(koDate(b.day)) : ''}</div><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
+    if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.day}${koDate(b.day) ? ' · ' + esc(koDate(b.day)) : ''}</div><div class="en">${en}</div>${ko}${voc}${cnt}</div>` + (S.cut && imgFile(b.day, !!b.adv) ? `<div class="cut" data-d="${b.day}" data-a="${b.adv ? 1 : 0}"><img alt="그날의 한 컷"></div>` : '');
     if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '), f = S.flip && k; return `<div class="b expr" data-i="${i}"><div class="en">${esc(f ? k : e)}</div><div class="ko">${esc(f ? e : (k || ''))}</div>${cnt}</div>`; }
     return `<div class="b ${b.kind === 'exhead' ? 'exhead' : 'narr'}${b.kind === 'diary' ? ' diary' : ''}" data-i="${i}"><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
   }).join('');
@@ -1176,7 +1223,7 @@ function renderLyrics() {
       : `<div class="sec" data-t="${T(id)}" data-f="${id}">${one(multi.sec[id] || []).replace(/ data-i="/g, ' data-o="')}</div>`).join('');
     $('#lyr').scrollTop = st;
   } else li.innerHTML = one(cur.bubbles);
-  active = -1; markSel(); applyStyle(); tick(true);
+  active = -1; markSel(); applyStyle(); tick(true); cutFill();
 }
 function fillSpeakers() {
   HDAY = cur && cur.bubbles.length ? (cur.bubbles[0].day || 0) : 0; HADV = !!(cur && cur.bubbles.length && cur.bubbles[0].adv);
@@ -1609,6 +1656,7 @@ function clearSel() { sel.clear(); selMode = false; markSel(); }
   li.addEventListener('pointercancel', () => { clearTimeout(timer); timer = null; });
   li.addEventListener('contextmenu', e => e.preventDefault());
   li.addEventListener('click', e => {
+    const ct = e.target.closest('.cut.ok'); if (ct) { $('#cutView img').src = ct.querySelector('img').src; $('#cutView').classList.add('open'); return; }
     const el = e.target.closest('.b'); if (!el) return;
     if (longDone) { longDone = false; return; }
     if (el.dataset.o != null) {   // a bubble of another selected day: jump there
@@ -2161,6 +2209,8 @@ function printDay(f, bs) {
     if (b.kind === 'title') {
       close(); const K = KO[koKey(b.day, b.adv)] || KO[b.day] || {};
       out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}The Airport Diaries</div>`;
+      const fi = S.cut !== false && imgFile(b.day, !!b.adv), iu = fi && IMG['img:' + fi.id] && IMG['img:' + fi.id].url;
+      if (iu) out += `<img class="pcut" src="${iu}" alt="">`;
       head = true; continue;
     }
     if (b.kind === 'exhead') { close(); out += `<h3>Today's expressions · 오늘의 표현</h3><table>`; tbl = true; continue; }
@@ -2182,6 +2232,7 @@ let PRT = null;   // { ids, html, name, blob }
 function prtIds(ids) { return (ids && ids.length ? ids : multi && multi.ids && multi.ids.length ? multi.ids : cur ? [cur.f.id] : []).slice(); }
 async function prtBuild(ids) {
   const m = await buildMulti(ids);
+  if (S.cut !== false) for (const id of m.ids) { const b0 = (m.sec[id] || [])[0], fi = b0 && imgFile(b0.day, !!b0.adv); if (fi) try { await imgGet(fi); } catch (e) { } }
   const html = m.ids.map(id => printDay(fileById(id), m.sec[id])).join('');
   const ds = m.ids.map(id => { const f = fileById(id), r = f && dayRange(f.name); return r ? r[0] : 0; }).filter(Boolean);
   const adv = m.ids.some(id => { const f = fileById(id); return f && isAdv(f.name); });
@@ -2413,7 +2464,7 @@ function loadSetUI() {
   akKeyUI(); trkUI(); mailUI(); /* admin:start */admUI(); /* admin:end */
   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
-  $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
+  $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#cutO').checked = S.cut !== false; $('#cutBgO').checked = S.cutBg !== false; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
   $('#gx').value = S.gx; $('#gxV').textContent = '×' + S.gx; $('#rate').value = S.rate; $('#rateV').textContent = S.rate.toFixed(1) + '×';
   document.querySelectorAll('[data-dl]').forEach(c => c.checked = !!S.dl[c.dataset.dl]);
   usage();
@@ -2425,6 +2476,8 @@ $('#koA').onchange = e => { S.koA = e.target.checked; saveS(); applyStyle(); };
 $('#gl').onchange = e => { S.gl = e.target.checked; saveS(); applyStyle(); };
 $('#sv').onchange = e => { S.sv = e.target.checked; saveS(); applyStyle(); };
 $('#ph').onchange = e => { S.ph = e.target.checked; saveS(); renderLyrics(); };
+$('#cutO').onchange = e => { S.cut = e.target.checked; saveS(); renderLyrics(); };
+$('#cutBgO').onchange = e => { S.cutBg = e.target.checked; saveS(); cutFill(); };
 $('#dimO').onchange = e => { S.dim = e.target.checked; saveS(); applyStyle(); };
 $('#wake').onchange = e => { S.wake = e.target.checked; saveS(); wake(!au.paused); };
 $('#office').onchange = e => { S.office = e.target.checked; saveS(); };
@@ -2469,7 +2522,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.19.0';
+const VER = '1.20.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
