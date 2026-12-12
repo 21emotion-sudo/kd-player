@@ -73,6 +73,7 @@ AD플레이어는 사막 도시의 새 공항 Terminal B를 짓는 사람들의 
 6. 설정 › 멤버십 · 후원 (구독·커피 응원)
 
 ## 심사 메모 (App Review Information, 영어)
-- Sign-in: email code. Review account: (REVIEW_EMAIL) / code (REVIEW_CODE) – no email needed; the account always has full access but still shows the subscription buttons in Settings › Membership.
+- Sign-in: email code. Review account: (REVIEW_EMAIL) / code (REVIEW_CODE) – tap "코드 받기" (Get code), then type the code above and tap "시작" (Start) or "확인" (OK); no email needed. If the app asks for a name (new sign-ups need one), type any name, e.g. App Review. The account always has full access but still shows the subscription buttons in Settings › Membership.
+- On first launch a one-minute guided tour shows the player; long-press any dialogue line for options (ask the AI tutor, repeat this sentence, select several sentences).
 - Story content is fictional: a construction drama set at a fictional new airport ("Terminal B") in an unnamed desert city; no real countries, airports, agencies or companies are named.
 - Audio keeps playing in the background (UIBackgroundModes: audio) for listening practice; the microphone is used only for the shadowing (repeat-after) feature.

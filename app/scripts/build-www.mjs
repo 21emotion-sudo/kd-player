@@ -43,7 +43,13 @@ const PATCHES = [
   // 앱 가입은 승인 없이 바로 시작 (서버 Store.gs appEnter_)
   ['index.html', '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.',
     '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 바로 <b>무료 체험</b>이 시작됩니다.', -1],
-  ['index.html', '처음 오셨네요. 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.', '처음 오셨네요. 코드를 넣고 "시작"을 누르면 바로 무료 체험이 시작됩니다.', -1],
+  // 1.22+: 가입 실명 (앱에서는 승인 없이 바로 시작이므로 '관리자 확인' 문구를 뺌)
+  ['index.html', '처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.', '처음 오셨네요. 실명과 코드를 넣고 "시작"을 누르면 바로 무료 체험이 시작됩니다.', -1],
+  ['index.html', '처음 오셨네요. 관리자가 누구신지 알아볼 수 있게 <b>실명</b>을 적어 주세요.', '처음 오셨네요. <b>실명</b>을 적어 주세요.', -1],
+  ['index.html', "실명을 적어 주세요 (2글자 이상).\\n관리자가 누구신지 확인한 뒤 승인합니다.", '실명을 적어 주세요 (2글자 이상).', -1],
+  ['index.html', "처음 오셨네요. 실명을 적고 \"' + (p.type === 'code' ? '신청' : '이용 신청') + '\"을 눌러 주세요.\\n관리자가 확인하면 메일로 알려 드립니다.", "처음 오셨네요. 실명을 적고 \"' + (p.type === 'code' ? '시작' : '시작하기') + '\"을 눌러 주세요.", -1],
+  ["index.html", "if (p.type === 'code') $('#gOk').textContent = '신청';", "if (p.type === 'code') $('#gOk').textContent = '시작';", -1],
+  ['index.html', '<button class="btn" id="gApply" style="display:none">이용 신청</button>', '<button class="btn" id="gApply" style="display:none">시작하기</button>', -1],
   ["index.html", "$('#gOk').textContent = isNew ? '신청' : '확인';", "$('#gOk').textContent = isNew ? '시작' : '확인';", -1],
   // 서비스 워커는 앱에서 쓰지 않음 (파일이 앱 안에 있음)
   ['index.html', "if ('serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {", "if (!window.KDP_NATIVE && 'serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {", 1],
