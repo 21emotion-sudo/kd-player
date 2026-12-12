@@ -36,8 +36,10 @@ console.log('pending buys:', hook({ id: 'e8', type: 'INITIAL_PURCHASE', app_user
 console.log('anon:', hook({ id: 'e9', type: 'INITIAL_PURCHASE', app_user_id: '$RCAnonymousID:abc', product_id: 'ad_basic_monthly' }).r);
 // login paths
 const tok = r => r && { email: r.email, pending: r.pending };
-console.log('enter app new:', tok(enter_('fresh@x.com', { app: 1 })), show('fresh@x.com'));
-console.log('enter web new:', tok(enter_('web@x.com', {})), show('web@x.com'));
+const err = f => { try { f(); return 'no error'; } catch (e) { return e.message; } };
+console.log('enter app new, no name:', err(() => enter_('noname@x.com', { app: 1 })), 'row:', show('noname@x.com'));
+console.log('enter app new:', tok(enter_('fresh@x.com', { app: 1, name: '홍길동', via: '김소개' })), show('fresh@x.com'));
+console.log('enter web new:', tok(enter_('web@x.com', { name: '웹가입' })), show('web@x.com'));
 console.log('review login:', tok(api_({ fn: 'login', type: 'code', email: 'Review@x.com', code: '246810' })), show('review@x.com'));
 console.log('review wrong code -> normal path:', (() => { try { api_({ fn: 'login', type: 'code', email: 'review@x.com', code: '111111' }); } catch (e) { return e.message; } })());
 const t = sign_('comp@x.com');
@@ -47,7 +49,7 @@ console.log('delAcct:', JSON.stringify(api_({ fn: 'delAcct', t: sign_('fresh@x.c
 console.log('mails:', mails);
 
 // storeSync from RevenueCat REST
-enter_('sync@x.com', { app: 1 });
+enter_('sync@x.com', { app: 1, name: '싱크' });
 RC['sync@x.com'] = { subscriptions: { 'ad_basic_monthly:monthly': { expires_date: '2027-02-01T00:00:00Z' }, ad_adv_monthly: { expires_date: '2026-12-01T00:00:00Z' } }, non_subscriptions: { ad_tip_cake: [{}, {}] } };
 console.log('sync:', JSON.stringify(api_({ fn: 'storeSync', t: sign_('sync@x.com'), app: 1 }).tips), show('sync@x.com'));
 RC['sync@x.com'].subscriptions['ad_basic_monthly:monthly'].expires_date = '2026-12-05T00:00:00Z';

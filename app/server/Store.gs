@@ -197,8 +197,12 @@ function appEnter_(email, extra) {
   try {
     var sh = rosterSheet_(), r = roster_(true)[email];
     if (!r) {
-      sh.appendRow([email, (extra && extra.name) || '', '활성', '', '스토어 앱 가입', today_(), '', (extra && extra.via) ? '소개: ' + extra.via : '', '', refCode_(email), '무료', '', '', today_()]);
-      try { mail_({ to: OWNER, name: 'The Airport Diaries', subject: '[Airport Diaries] 스토어 앱 새 가입: ' + email, body: email + ' 님이 스토어 앱에서 가입했습니다 (무료로 바로 시작).' }); } catch (x) { }
+      var nm = typeof realName_ === 'function' ? realName_(extra) : String((extra && extra.name) || '').trim();   // v5.5.4: real name
+      if (!nm) throw new Error('need:name');
+      var via = (extra && extra.via) || '';
+      sh.appendRow([email, nm, '활성', '', '스토어 앱 가입', today_(), '', via ? '소개: ' + via : '', '', refCode_(email), '무료', '', '', today_()]);
+      try { mail_({ to: OWNER, name: 'The Airport Diaries', subject: '[Airport Diaries] 스토어 앱 새 가입: ' + nm + (via ? ' · 소개 ' + via : '') + ' (' + email + ')',
+        body: '실명: ' + nm + '\n소개해 준 분: ' + (via || '(안 적음)') + '\n로그인 주소: ' + email + '\n\n스토어 앱에서 가입했습니다 (무료로 바로 시작).' }); } catch (x) { }
     } else if (/대기|신청/.test(r.st)) {
       sh.getRange(r.row, 3).setValue('활성'); sh.getRange(r.row, 14).setValue(today_());
       sh.getRange(r.row, 5).setValue(String(sh.getRange(r.row, 5).getValue()) + ' → 앱에서 시작 ' + today_());
