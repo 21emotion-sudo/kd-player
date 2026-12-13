@@ -88,7 +88,7 @@ const SECTIONS = [
       { s: '#bFocus', p: 'tc', t: '<b>원래대로</b>: 다시 누르면 보통 화면으로 돌아갑니다.' }] }] },
   { id: 'list', h: '목록 (날짜 고르기)', how: '왼쪽 위 <span class="k">{L:#bList}</span>을 누르면 열립니다.',
     shots: [{ name: '05_list', prep: 'list', items: [
-      { s: '#tabs button[data-k=continuous]', p: 'tl', t: '<b>매일</b>: 기본판 다이어리. 숫자 = 받은 날 수.' },
+      { s: '#tabs button[data-k=continuous]', p: 'tl', t: '<b>중급</b>: 기본판 다이어리. 숫자 = 받은 날 수.' },
       { s: '#tabs button[data-k=adv]', p: 'bc', t: '<b>상급</b>: 더 길고 어려운 상급판. 한글 번역은 기본으로 숨겨져 있습니다. 기본 구독도 상급판 Day 1–30은 들을 수 있습니다.' },
       { s: '#tabs button[data-k=pl]', p: 'br', t: '<b>재생목록</b>: 내가 저장한 날짜 묶음 ("목록 저장"으로 만듦).' },
       { s: '#plist .row[data-id=D3]', p: 'tl', t: '<b>날짜 줄</b>: 누르면 그날을 엽니다. 오른쪽 ✓ = 휴대폰에 받아 둠 (인터넷 없이도 재생). 🔒 = 아직 열리지 않은 날.' },
@@ -179,7 +179,7 @@ async function mock(ctx) {
     if (rq.method() === 'POST') { rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, r: { t: '…', left: 28, max: 30 } }) }); return; }
     if (p.fn === 'cfg') out = { ok: true, r: { auth: true, gid: '', v: 5 } };
     else if (p.fn === 'lib') out = { ok: true, r: { me: ME, at: 1, ask: true, faces: [], ko: [{ id: 'KO1', name: 'Airport_Diaries_Day001_ko.json', size: 1, mod: 7 }], folders: [
-      { key: 'continuous', label: '매일', files: [F('D1', 'Airport_Diaries_Day001_continuous.mp3'), F('D2', 'Airport_Diaries_Day002_continuous.mp3'), F('D3', 'Airport_Diaries_Day003_continuous.mp3')] },
+      { key: 'continuous', label: '중급', files: [F('D1', 'Airport_Diaries_Day001_continuous.mp3'), F('D2', 'Airport_Diaries_Day002_continuous.mp3'), F('D3', 'Airport_Diaries_Day003_continuous.mp3')] },
       { key: 'compc', label: '모음', files: [] }, { key: 'adv', label: '상급', files: [F('A1', 'Airport_Diaries_ADV_Day001_continuous.mp3')] }] } };
     else if (p.fn === 'text' && p.id === 'KO1') out = { ok: true, r: JSON.stringify(KO) };
     else if (p.fn === 'chunk') { const s = +p.s, n = +p.n; out = { ok: true, r: MP3.subarray(s, s + n).toString('base64') }; }
