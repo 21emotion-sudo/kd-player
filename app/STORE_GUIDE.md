@@ -68,7 +68,7 @@ App Store·Google Play 결제를 한곳에서 확인해 주는 서비스입니�
 ☐ **Entitlements**: `basic` (ad_basic_monthly, ad_adv_monthly), `adv` (ad_adv_monthly) – 참고용
 ☐ **API keys** 에서 두 가지를 복사해 Claude 세션에 알려 주기
   - Public app-specific key: iOS(`appl_…`), Android(`goog_…`) → 앱(`app/native/config.js`)에 들어감 (공개돼도 되는 키)
-  - **Secret API key**(`sk_…`) → **채팅에 붙여 넣지 말고** Apps Script 의 스크립트 속성 `RC_API_KEY` 에 직접 넣기
+  - **Secret API key**(`sk_…`) → **채팅에 붙여 넣지 말고** Apps Script **AD player** 의 스크립트 속성 `RC_API_KEY` 에 직접 넣기
 ☐ **Integrations → Webhooks**: URL = `https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec?fn=rc&k=<RC_HOOK_KEY>`
   (`RC_HOOK_KEY` 는 본인이 정한 긴 문자열. Authorization 칸은 비움) → "Send test event" 로 확인
 
@@ -99,9 +99,11 @@ App Store·Google Play 결제를 한곳에서 확인해 주는 서비스입니�
 
 ## 4단계 – 서버(Apps Script) 반영 (🧑 붙여 넣기 · 🤖 Claude 준비)
 
-Claude 가 준비한 것: `app/server/Store.gs`(새 파일), `app/server/apply-store-hooks.py`(Code.gs 에 `// [store]` 줄 9개 추가)
+> ⚠️ 붙여 넣는 곳은 서버 프로젝트 **"AD player"** (옛 이름 sound player)입니다. 메일 보내기 프로젝트 **"AD Mail Sender"** 에는 절대 붙여 넣지 마세요. 이름만 바뀌었고 웹앱 주소는 그대로입니다.
 
-☐ Apps Script 편집기 → 파일 ＋ → 스크립트 → 이름 `Store` → `Store.gs` 내용 붙여 넣기
+Claude 가 준비한 것: `app/server/Store.gs`(새 파일), `app/server/apply-store-hooks.py`(Code.gs 에 `// [store]` 줄 12개 추가)
+
+☐ Apps Script **AD player** 편집기 → 파일 ＋ → 스크립트 → 이름 `Store` → `Store.gs` 내용 붙여 넣기
 ☐ Code.gs 를 Claude 가 만든 "Code_vX_store.gs" 로 바꾸기 (그때의 최신 서버 버전에 맞춰 만들어 드림)
 ☐ 프로젝트 설정 ⚙ → 스크립트 속성 추가: `RC_HOOK_KEY`, `RC_API_KEY`, `REVIEW_EMAIL`, `REVIEW_CODE`
 ☐ 배포 → 배포 관리 → ✏ → 새 버전 → 배포 (주소는 그대로)
