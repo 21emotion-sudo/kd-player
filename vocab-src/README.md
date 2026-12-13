@@ -106,8 +106,8 @@ id = 영어 표현의 sha1 앞 10글자 — `build-vocab.mjs` 가 파일이 있�
 소리 파일은 앱을 열 때 미리 받지 않음(들을 때 또는 '소리 모두 받기').
 
 ## 에어포트 다이어리 (`data/kd.json`)
-`scripts/kd-vocab.py` — 다이어리 본문(`Kuwait_Diaries_days_VolN.md`, 굵은 **표현** (뜻) + Today's expressions)과
-번역(`Kuwait_Diaries_DayNNN_ko.json`)을 내려받아 넘기면 10개를 골라(Gemini, Today's expressions 먼저, 앞선 날에 넣은 것·이름·기호는 뺌)
+`scripts/kd-vocab.py` — 다이어리 본문(트랙별 `days.md`, 굵은 **표현** (뜻) + Today's expressions)과
+번역(`…_DayNNN_ko.json` / `dayNNNN_<트랙>_ko.json`)을 내려받아 넘기면 10개를 골라(Gemini, Today's expressions 먼저, 앞선 날에 넣은 것·이름·기호는 뺌)
 사전형·뜻·품사·예문·번역·발음기호·소리를 붙여 `data/kd.json` 에 그날로 저장. 평일 아침 예약 작업이 Drive 에서 두 파일을 받아 돌리고 배포함.
 ```
 GEMINI_API_KEY=... python3 scripts/kd-vocab.py --md days.md --ko Day014_ko.json --day 14 [--dry]

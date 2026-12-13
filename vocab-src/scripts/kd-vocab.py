@@ -2,8 +2,8 @@
 """에어포트 다이어리(The Airport Diaries) 하루치 → 단어 10개 → data/kd.json (+ 발음기호·소리)
 
 다이어리는 평일마다 따로 만들어져 Google Drive 에 올라옴 (이 저장소는 읽기만):
-  - Kuwait_Diaries_days_VolN.md : 날마다 본문. 중요한 표현은 **표현** (뜻) 으로 굵게, 끝에 'Today's expressions'
-  - Kuwait_Diaries_DayNNN_ko.json : 줄마다 한국어 번역 (s 말한 사람, k 첫 몇 낱말, ko 번역)
+  - <트랙>/days.md : 날마다 본문. 중요한 표현은 **표현** (뜻) 으로 굵게, 끝에 'Today's expressions'
+  - dayNNNN_<트랙>_ko.json : 줄마다 한국어 번역 (s 말한 사람, k 첫 몇 낱말, ko 번역)
 두 파일을 내려받아 넘기면:
   1. 그날 표현 후보를 모음 (Today's expressions 먼저, 그다음 본문의 굵은 표현, (복습) 표시는 뒤로)
   2. Gemini 가 10개를 고르고 사전형으로 정리 (keeping me in the loop → keep someone in the loop), 품사
