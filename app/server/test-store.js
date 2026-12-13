@@ -96,3 +96,11 @@ try { const m = me_('review@x.com'); console.log('review track:', m.track || m.t
   delete cache.rvfail;
   console.log('review after reset:', !!api_({ fn: 'login', type: 'code', email: 'review@x.com', code: '246810' }).t);
 }
+
+// v5.5.7: a tester-group row with no name asks the real name on the first app login too
+if (typeof GROUP_ROUTE !== 'undefined') {
+  rows.push(['grp@x.com', '', '활성', '', GROUP_ROUTE + ' 2026-12-13', '2026-12-13', '', '', '', '', '영구', '', '', '2026-12-13']); CacheService.getScriptCache().remove('roster');
+  let a; try { a = enter_('grp@x.com', { app: 1 }); a = 'no error (bad)'; } catch (e) { a = e.message; }
+  const b = enter_('grp@x.com', { app: 1, name: '그룹테스터', via: '오너' });
+  console.log('group row app login no name:', a, '| with name:', !!b, rows.find(x => x[0] === 'grp@x.com')[1]);
+}

@@ -190,7 +190,10 @@ function note_(sh, row, s) { head_(sh, STORE_COL, STORE_HEAD); sh.getRange(row, 
 function appEnter_(email, extra) {
   email = norm_(email);
   var st = member_(email);
-  if (!st) return issue_(email);
+  if (!st) {
+    if (typeof nameFromGroup_ === 'function') nameFromGroup_(email, extra);   // v5.5.7: 테스터 그룹 자동 등록된 분은 첫 로그인 때 실명
+    return issue_(email);
+  }
   var rs = roster_(true);
   if (st === 'denied' && rs[email]) throw new Error(whyNot_(email, st));       // 정지·거절된 주소는 그대로 막음
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
