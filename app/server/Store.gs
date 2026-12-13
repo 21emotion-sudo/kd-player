@@ -110,6 +110,9 @@ function rcEvent_(ev) {
     var exp = ev.expiration_at_ms ? Utilities.formatDate(new Date(+ev.expiration_at_ms), 'Asia/Seoul', 'yyyy-MM-dd') : '';
     var tag = { INITIAL_PURCHASE: '구독 시작', RENEWAL: '갱신', PRODUCT_CHANGE: '등급 변경', CANCELLATION: '해지 예약', UNCANCELLATION: '해지 취소',
       EXPIRATION: '만료', BILLING_ISSUE: '결제 문제', SUBSCRIPTION_EXTENDED: '연장', SUBSCRIPTION_PAUSED: '일시 중지', TEMPORARY_ENTITLEMENT_GRANT: '임시 이용' }[type] || type;
+    // 스토어 1개월 무료 체험: 체험 중에도 등급·만료일(=체험 끝·첫 결제일)을 그대로 적고, 메모에만 표시
+    if (ev.period_type === 'TRIAL') tag += ' (무료 체험)';
+    if (type === 'RENEWAL' && ev.is_trial_conversion) tag = '체험 끝 첫 결제';
 
     if (!comp) {
       if (type !== 'CANCELLATION' && type !== 'BILLING_ISSUE' && type !== 'SUBSCRIPTION_PAUSED') sh.getRange(row, 11).setValue(plan);

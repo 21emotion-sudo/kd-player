@@ -63,7 +63,7 @@ if (typeof TRIAL_DAYS !== 'undefined') {
   rows.push(['old@x.com', '', '활성', '', '앱', '2026-11-01', '', '', '', '', '무료', '', '', '2026-11-01']); CacheService.getScriptCache().remove('roster');
   const to = sign_('old@x.com');
   const r = api_({ fn: 'store', t: to, app: 1 });
-  console.log('trial ended:', r.me.ended, '| store ok:', r.tips === 0, '| endText:', r.me.endText);
+  console.log('trial ended:', r.me.ended, '| lite:', r.me.lite, '| store ok:', r.tips === 0, '| endText:', r.me.endText, '| liteText:', r.me.liteText);
   try { api_({ fn: 'chunk', t: to, id: 'x', app: 1 }); } catch (e) { console.log('chunk refused:', e.message.slice(0, 60)); }
 }
 // review account: trial restarts on every review login (v5.1+)
@@ -103,4 +103,13 @@ if (typeof GROUP_ROUTE !== 'undefined') {
   let a; try { a = enter_('grp@x.com', { app: 1 }); a = 'no error (bad)'; } catch (e) { a = e.message; }
   const b = enter_('grp@x.com', { app: 1, name: '그룹테스터', via: '오너' });
   console.log('group row app login no name:', a, '| with name:', !!b, rows.find(x => x[0] === 'grp@x.com')[1]);
+}
+
+// store free trial (1 month) is written as a paid tier with the trial end as 만료일
+{
+  const exp2 = Date.parse('2027-01-13T00:00:00Z');
+  console.log('trial buy:', hook({ id: 't1', type: 'INITIAL_PURCHASE', period_type: 'TRIAL', app_user_id: 'trial@x.com', product_id: 'ad_basic_monthly', expiration_at_ms: exp2, store: 'PLAY_STORE' }).r, show('trial@x.com'));
+  console.log('trial converts:', hook({ id: 't2', type: 'RENEWAL', period_type: 'NORMAL', is_trial_conversion: true, app_user_id: 'trial@x.com', product_id: 'ad_basic_monthly', expiration_at_ms: Date.parse('2027-02-13T00:00:00Z'), store: 'PLAY_STORE' }).r, show('trial@x.com'));
+  const tt = sign_('trial@x.com'), m = api_({ fn: 'store', t: tt, app: 1 }).me;
+  console.log('trial member: paid', m.paid, 'lite', m.lite);
 }
