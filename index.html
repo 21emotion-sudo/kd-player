@@ -1834,6 +1834,8 @@ async function sync(manual) {
     // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
     // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
     if (lib.me && lib.me.ended) await endedNow(lib.me);
+    if (lib.me && lib.me.lite && !localStorage.getItem('kdp.liteV')) { localStorage.setItem('kdp.liteV', '1'); try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { } }   // 1.24.0: 단어장 locked
+    if (lib.me && !lib.me.lite) localStorage.removeItem('kdp.liteV');
     renderTabs(); renderList(); syncMsg = ''; setChip();
     // translations
     await pool((lib.ko || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, false));   // 1.20.1: several at once
@@ -1934,6 +1936,7 @@ const noticeHTML = s => { const L = String(s).split('\n'); return `<b class="nt"
 const mdK = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? `${+m[2]}/${+m[3]}` : (s || ''); };
 function trialText(me) { const t = me.trial; return `무료 체험 중 · ${mdK(t.end)}까지` + (t.left > 0 ? ` (오늘 포함 ${t.left}일 남음)` : ' (오늘이 마지막 날)'); }
 function trialToast(me) {
+  if (me && me.lite) { const k2 = new Date().toDateString(); if (localStorage.getItem('kdp.liteT') !== k2) { localStorage.setItem('kdp.liteT', k2); toast(nl(me.liteText || ''), 6000); } return; }   // 1.24.0
   if (!me || !me.trial || !me.trial.on || me.plan !== 'free') return;
   const k = new Date().toDateString(); if (localStorage.getItem('kdp.trialT') === k) return;
   localStorage.setItem('kdp.trialT', k); toast(trialText(me) + '\n계속 들으려면 관리자에게 문의', 6000);
@@ -1949,7 +1952,7 @@ async function endedNow(me) {
 /* the next few days this subscriber cannot have yet (server v4.5: me.maxDay, me.pace, me.next, me.top), each with its reason */
 const FREE_MAX = 30;
 function lockedDays() {
-  const me = LIB && LIB.me; if (!me) return [];
+  const me = LIB && LIB.me; if (!me || me.lite) return [];   // 1.24.0: 무료 회원 – the server's lock line covers the older Days
   const max = +me.maxDay || 0, top = +me.top || 0;
   if (!max || top <= max) return [];
   const md = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); if (!m) return ''; const d = new Date(+m[1], m[2] - 1, +m[3]); return `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; };
@@ -2204,6 +2207,7 @@ const ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 영어 �
 const srvAI = () => !!(LIB && LIB.ask && LIB.me && !LIB.me.ended && typeof LIB.me.ai === 'number');
 let aiLeft = null;   // from the last server answer: {left, max}
 function aiLeftText() { if (!srvAI()) return ''; const mx = LIB.me.ai; if (!mx) return '';
+  if (LIB.me.aiWeek) return aiLeft && aiLeft.max ? `이번 주 남은 AI 맛보기 ${aiLeft.left}/${aiLeft.max}` : `AI 맛보기 주 ${mx}번 (구독하면 하루 30번)`;   // 1.24.0 무료 회원
   return aiLeft && aiLeft.max ? `오늘 남은 AI 질문 ${aiLeft.left}/${aiLeft.max}` : `AI 질문 하루 ${mx}번`; }
 function akKeyUI() {
   if (LIB && LIB.me && LIB.me.ended) { $('#akGo').style.display = 'none'; $('#akNoKey').style.display = ''; $('#akLeft').textContent = nl(LIB.me.endText || ''); return; }
@@ -2214,7 +2218,7 @@ function akKeyUI() {
   $('#akClaude').style.display = on && !used ? 'none' : '';
   $('#akNoKey').style.display = on ? 'none' : '';
   $('#akLeft').textContent = k ? '' : aiLeftText();
-  $('#akKeySt').textContent = k ? '· 저장됨 (…' + k.slice(-4) + ')' : srvAI() ? '· 없어도 됩니다 (' + aiLeftText().replace(/^오늘 남은 AI 질문 /, '오늘 남은 질문 ') + ')' : '· 넣으면 AI 강사 창에서 바로 답을 받아요';
+  $('#akKeySt').textContent = k ? '· 저장됨 (…' + k.slice(-4) + ')' : srvAI() ? '· 없어도 됩니다 (' + aiLeftText().replace(/^오늘 남은 AI 질문 /, '오늘 남은 질문 ').replace(/^이번 주 남은 AI 맛보기 /, '이번 주 남은 맛보기 ') + ')' : '· 넣으면 AI 강사 창에서 바로 답을 받아요';
   $('#akKey').value = ''; $('#akKey').placeholder = k ? '바꿀 때만 새 키 붙여넣기' : 'AIza… 로 시작하는 키 붙여넣기';
   $('#akKeySave').textContent = '저장';
 }
@@ -2482,11 +2486,12 @@ function trkUI() {
   const me = LIB && LIB.me;
   $('#trkSet').style.display = me && AUTH.t ? '' : 'none';
   if (!me) return;
-  const paid = !!me.paid, nd = me.ndisc || (paid ? 1 : 0);
+  const paid = !!me.paid || (!!me.lite && !me.picked), nd = me.ndisc || (paid ? 1 : 0);   // 1.24.0: a 무료 회원 may pick a track once
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : ' · 상급판 Day 1–30')
+  $('#trkPlan').textContent = me.paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : ' · 상급판 Day 1–30')
     : me.ended ? nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의')
+    : me.lite ? nl(me.endText || '') + '\n\n' + nl(me.liteText || '')
     : '무료 구독' + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
   if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리·상급판·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
   const chips = () => {
@@ -2517,7 +2522,7 @@ function trkUI() {
       '트랙을 바꾸면 오늘 Day부터 그 입장의 주인공 이야기가 나옵니다. 지난 Day는 그대로 남고 진도도 그대로입니다. 매일 메일은 다음 날부터 바뀝니다.\n' +
       '바로 시작: 발주자대리인·건축, 시공자·건축, 감리자·건축, 시공자·MEP, 시공자·비행장, 운영자·공항시스템 (점선 = 준비 중, 차례로 열림 · 그동안은 발주자대리인·건축 이야기)' +
       (tm ? `\n하루에 ${tm}가지까지 바꿔 볼 수 있습니다 (아침 트랙 포함) · 오늘 ${Math.max(1, tn)}/${tm}` : '')
-    : '역할·분야는 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
+    : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독자 전용' : '역할·분야는 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
 }
 $('#trkSave').onclick = async () => {
   $('#trkSave').disabled = true;
@@ -2530,7 +2535,7 @@ $('#trkSave').onclick = async () => {
 let MAIL_PEND = '';
 /* 1.22.0 (server 5.5.4) 내 진도: personal Day vs story Day, catch-up (2 a day), start point */
 function paceUI() {
-  const me = LIB && LIB.me, show = !!(me && AUTH.t && me.story && me.maxDay && me.plan !== 'owner');
+  const me = LIB && LIB.me, show = !!(me && AUTH.t && me.story && me.maxDay && me.plan !== 'owner' && !me.lite);   // 1.24.0
   $('#paceBox').style.display = show ? '' : 'none'; if (!show) return;
   const behind = me.maxDay < me.story;
   $('#paceL').textContent = '지금 Day ' + me.maxDay + (me.from > 1 ? ' (Day ' + me.from + '부터 시작)' : '') + ' · 연재는 Day ' + me.story + (behind ? '' : ' – 다 따라왔어요');
@@ -2578,6 +2583,7 @@ const VOC_URL = new URL(location.pathname.includes('/me-') ? '../vocab/' : 'voca
 function openVoc() {
   if (AUTH.req && !AUTH.t) { showGate(); return; }
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
+  if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독자 전용입니다\n매일 단어 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
   closeAll();
   const f = $('#vocFrame'); if (!f.getAttribute('src')) f.src = VOC_URL;
   $('#vocWrap').classList.add('show'); tutOn('voc');   // 1.23.0
@@ -2647,7 +2653,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.23.4';
+const VER = '1.24.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
