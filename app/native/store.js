@@ -148,7 +148,7 @@ function planLine(me) {
     return te ? `${nm} 구독 · 무료 체험 중 (${md(te)}까지) · 그날부터 ${price(subOf(me), '')} 자동 결제, 그 전에 해지하면 청구되지 않습니다`
       : nm + ' 구독 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : ''); }
   if (me.trial && me.trial.on) return `무료 체험 중 · ${md(me.trial.end)}까지 (${me.trial.left}일 남음) · 모든 기능을 써 볼 수 있습니다`;
-  if (me.lite) return (me.lapsed ? '구독이 끝나 지금은 무료 회원' : '무료 회원') + ' · 중급은 오늘 Day, 상급은 이번 주 한 편 · 구독하면 지난 Day·단어장·상급판 전체·AI 질문이 모두 열립니다';
+  if (me.lite) return (me.lapsed ? '구독이 끝나 지금은 무료 회원' : '무료 회원') + ' · 중급은 오늘 Day, 상급은 이번 주 한 편 · 구독하면 지난 Day·단어장·상급 전체·AI 질문이 모두 열립니다';
   if (me.ended) return (me.lapsed ? '구독 기간이 끝났습니다' : '무료 체험이 끝났습니다') + ' · 구독하면 바로 이어서 들을 수 있습니다';
   return (me.lapsed ? '구독이 끝나 무료로 이용 중' : '무료 이용 중');
 }

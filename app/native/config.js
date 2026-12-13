@@ -9,7 +9,7 @@ export const STORE = {
     { id: 'ad_basic_monthly', plan: 'paid', name: '기본 구독', fallback: '월 9,900원',
       desc: '다이어리 전체 · 단어장 전체 · AI 질문 하루 30번' },
     { id: 'ad_adv_monthly', plan: 'adv', name: '상급 구독', fallback: '월 13,900원',
-      desc: '기본 구독 전부 + 상급판(같은 이야기, 높은 수준 영어) 전체' },
+      desc: '기본 구독 전부 + 상급(같은 이야기, 높은 수준 영어) 전체' },
   ],
   tips: [
     { id: 'ad_tip_coffee', cups: 1, name: '☕ 커피 한 잔', fallback: '3,300원' },
