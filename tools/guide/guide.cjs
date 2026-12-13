@@ -88,8 +88,8 @@ const SECTIONS = [
       { s: '#bFocus', p: 'tc', t: '<b>원래대로</b>: 다시 누르면 보통 화면으로 돌아갑니다.' }] }] },
   { id: 'list', h: '목록 (날짜 고르기)', how: '왼쪽 위 <span class="k">{L:#bList}</span>을 누르면 열립니다.',
     shots: [{ name: '05_list', prep: 'list', items: [
-      { s: '#tabs button[data-k=continuous]', p: 'tl', t: '<b>중급</b>: 기본판 다이어리. 숫자 = 받은 날 수.' },
-      { s: '#tabs button[data-k=adv]', p: 'bc', t: '<b>상급</b>: 더 길고 어려운 상급판. 한글 번역은 기본으로 숨겨져 있습니다. 기본 구독도 상급판 Day 1–30은 들을 수 있습니다.' },
+      { s: '#tabs button[data-k=continuous]', p: 'tl', t: '<b>중급</b>: 기본 다이어리. 숫자 = 받은 날 수.' },
+      { s: '#tabs button[data-k=adv]', p: 'bc', t: '<b>상급</b>: 더 길고 어려운 이야기. 한글 번역은 기본으로 숨겨져 있습니다. 기본 구독도 상급 Day 1–30은 들을 수 있습니다.' },
       { s: '#tabs button[data-k=pl]', p: 'br', t: '<b>재생목록</b>: 내가 저장한 날짜 묶음 ("목록 저장"으로 만듦).' },
       { s: '#plist .row[data-id=D3]', p: 'tl', t: '<b>날짜 줄</b>: 누르면 그날을 엽니다. 오른쪽 ✓ = 휴대폰에 받아 둠 (인터넷 없이도 재생). 🔒 = 아직 열리지 않은 날.' },
       { s: '#plist .row[data-id=D1] .ck', p: 'bl', t: '<b>네모 칸</b>: 눌러서 여러 날을 체크합니다. 숫자 = 듣는 순서.' },
@@ -111,7 +111,7 @@ const SECTIONS = [
       { s: '#sheetSet .set:has(#fe)', t: '<b>영어 글자 크기</b>' },
       { s: '#sheetSet .set:has(#fk)', t: '<b>한글 번역 글자 크기</b>' },
       { s: 'label:has(#ko)', t: '<b>한글 번역 보이기</b>: 끄면 영어만 보입니다.' },
-      { s: 'label:has(#koA)', t: '<b>상급판에서도 한글 번역 보이기</b>: 상급판은 기본으로 번역을 숨깁니다. 막힐 때만 켜 보세요.' },
+      { s: 'label:has(#koA)', t: '<b>상급에서도 한글 번역 보이기</b>: 상급은 기본으로 번역을 숨깁니다. 막힐 때만 켜 보세요.' },
       { s: 'label:has(#sv)', t: '<b>주어·동사 색</b>: 주어와 동사에 색을 넣어 문장 뼈대를 보여 줍니다.' },
       { s: 'label:has(#gl)', t: '<b>단어 뜻 (괄호 안 한글)</b>: 끄면 단어 뜻을 번역 아래에 모아서 보여 줍니다.' },
       { s: 'label:has(#ph)', t: '<b>인물 사진 보이기</b>' },
@@ -124,7 +124,7 @@ const SECTIONS = [
       { s: '#sheetSet .set:has(#rate)', t: '<b>재생 속도</b>: 아래 재생 단추의 "재생 속도"와 같은 설정입니다.' },
       { s: '#sheetSet .set:has([data-dl])', t: '<b>미리 받아 두기</b>: 꺼 두면(기본) 목록만 먼저 보이고 날짜를 눌러 재생할 때 받습니다. 켜 두면 새 다이어리를 저절로 휴대폰에 받아 둡니다 (인터넷 없는 현장용, 데이터 많이 씀).' },
       { s: '#akKeyBox', t: '<b>{L:#bAsk} · 내 Gemini 키 (선택)</b>: 구독자(체험 중 포함)는 <b>넣지 않아도 됩니다</b> (하루 30번). 더 많이 쓰고 싶을 때만 내 키를 넣습니다.' },
-      { s: '#trkSet', t: '<b>내 구독 트랙</b>: 맨 위 줄은 <b>내 구독 상태</b>입니다. 무료 회원은 <b>승인된 날부터 5일 동안 모든 기능</b>(다이어리·상급판·단어장·AI 강사)을 쓸 수 있고, 6일째부터는 구독해야 들을 수 있습니다. 내 <b>역할</b>(설계자·시공자·감리자·PMC·운영자)과 <b>분야</b>를 고르고 <span class="k">트랙 저장</span>. 처음에는 모두 발주자대리인 · 건축(Joe) 이야기이고, 고른 트랙의 주인공 이야기가 <b>그날의 Day부터</b> 나옵니다 (지난 Day·진도는 그대로, 매일 메일은 다음 날부터). 하루에 3가지까지 바꿔 볼 수 있습니다. 점선 분야는 준비 중이며 차례로 열립니다. 그동안은 발주자대리인 · 건축 이야기가 나옵니다.' },
+      { s: '#trkSet', t: '<b>내 구독 트랙</b>: 맨 위 줄은 <b>내 구독 상태</b>입니다. 무료 회원은 <b>승인된 날부터 30일 동안 모든 기능</b>(다이어리·상급·단어장·AI 강사)을 쓸 수 있고, 그 뒤에는 <b>무료 회원</b>으로 계속 들을 수 있습니다 (트랙은 처음 한 번만 고름). 내 <b>역할</b>(설계자·시공자·감리자·PMC·운영자)과 <b>분야</b>를 고르고 <span class="k">트랙 저장</span>. 처음에는 모두 발주자대리인 · 건축(Joe) 이야기이고, 고른 트랙의 주인공 이야기가 <b>그날의 Day부터</b> 나옵니다 (지난 Day·진도는 그대로, 매일 메일은 다음 날부터). 하루에 3가지까지 바꿔 볼 수 있습니다. 점선 분야는 준비 중이며 차례로 열립니다. 그동안은 발주자대리인 · 건축 이야기가 나옵니다.' },
       { s: '#acctSet', t: '<b>구독 계정 · 로그아웃</b>: 로그아웃하면 이 휴대폰에 받은 다이어리 파일도 지워집니다.' },
       { s: '#sheetSet .set:has(#bWipe)', t: '<b>저장 공간</b>: 휴대폰에 받은 파일의 크기. "모두 지우기" 후에도 다시 받을 수 있습니다.' }] }] },
   { id: 'ask', h: '{L:#bAsk}', how: '위 <span class="k">{L:#bAsk}</span> 단추, 또는 문장을 고른 뒤 <span class="k">{L:#bSelAsk}</span>. 한국어로 물어보면 한국어로 답합니다.',
@@ -158,10 +158,10 @@ const SECTIONS = [
       { s: '.tabbar .to-player', p: 'tc', t: '<b>플레이어</b>: 다이어리 듣기 화면으로 돌아가기.' },
       { s: '.tabbar button[data-view=today]', p: 'tc', t: '<b>복습</b>: 복습할 단어 카드. 빨간 숫자 = 오늘 복습할 단어 수.' },
       { s: '.tabbar button[data-view=settings]', p: 'tc', t: '<b>설정</b>: 단어장 설정 (보기·발음·소리·내 기록).' }] }] },
-  { id: 'end', h: '무료 체험이 끝나면', how: '무료 회원은 <b>승인된 날부터 5일 동안 모든 기능</b>(다이어리·상급판·단어장·AI 강사)을 쓸 수 있습니다. 체험 중에는 하루 한 번 남은 날짜를 알려 주고, <a href="#set">설정</a>의 내 구독 트랙 맨 위에도 나옵니다.',
-    shots: [{ name: '11_ended', prep: 'ended', items: [
-      { s: '#lyrIn .empty.notice', p: 'tr', pad: 6, t: '<b>잠금 안내</b>: 6일째부터 목록과 가사 자리에 🔒 안내와 요금이 나오고, 재생이 멈춥니다. 구독하면 바로 다시 들을 수 있습니다. <b>진도(Day)는 그대로 이어지고</b>, 파일은 다시 받습니다.' },
-      { s: '#tt', p: 'bc', t: '<b>제목</b>: "구독이 필요합니다"로 바뀝니다.' }] }] }];
+  { id: 'end', h: '무료 체험이 끝나면', how: '가입하면 <b>승인된 날부터 30일 동안 모든 기능</b>(다이어리·상급·단어장·AI 강사)을 쓸 수 있습니다. 체험 중에는 하루 한 번 남은 날짜를 알려 주고, <a href="#set">설정</a>의 내 구독 트랙 맨 위에도 나옵니다. 체험이 끝나도 잠기지 않고 <b>무료 회원</b>으로 계속 들을 수 있습니다: <b>중급은 오늘 Day만</b>, <b>상급은 이번 주 월요일 편(발주자대리인·건축) 하나</b>를 일주일 동안, AI 강사 질문은 <b>주 3번</b>. 지난 Day·단어장·트랙 변경은 구독하면 열립니다.',
+    shots: [{ name: '11_ended', prep: 'lite', items: [
+      { s: '#plist .row:not(.locked)', p: 'tr', t: '<b>오늘 Day</b>: 무료 회원은 중급의 오늘 Day 하나가 목록에 나옵니다. <b>진도(Day)는 그대로 이어집니다</b> (평일마다 다음 Day).' },
+      { s: '#plist .lockrow', p: 'bc', pad: 6, t: '<b>잠금 안내</b>: 지난 Day는 구독자 전용이라 🔒 안내와 요금이 나옵니다. 구독하면 바로 모두 열립니다.' }] }] }];
 
 /* ------------------------------------------------------------------ page helpers */
 function serve() {
@@ -224,9 +224,14 @@ const PREP = {
       Object.assign(A2, { ios: true, and: false, inapp: false, other: false }); showGate(); clearTimeout(toastT); $('#toast').style.display = 'none'; });
   },
   async sync(pg) { await PREP.main(pg); await pg.evaluate(() => { syncMsg = '⟳'; syncBytes = 14.2 * 1048576; setChip(); }); },
-  async ended(pg) {
-    await pg.evaluate(async () => { closeAll(); LIB.me = Object.assign({}, LIB.me, { plan: 'free', paid: false, adv: false, ended: true,
-      endText: '무료 체험 5일이 끝났습니다 (12/20까지) · 계속 들으려면 구독해 주세요: 기본 월 9,900원 · 상급 월 13,900원' }); await endedNow(LIB.me); });
+  async lite(pg) {   // 1.24.2: the trial no longer locks – a 무료 회원 keeps today's Day (server 5.5.9+)
+    await pg.evaluate(() => { try { closeVoc(); } catch (e) { } });
+    await PREP.main(pg);
+    await pg.evaluate(() => { closeAll(); const fo = LIB.folders.find(x => x.key === 'continuous'); fo.files = fo.files.slice(-1);
+      LIB.me = Object.assign({}, LIB.me, { plan: 'free', paid: false, adv: false, lite: true, picked: true, advLock: '',
+        lock: '지난 Day는 구독자 전용입니다 · 구독하면 바로 열립니다 · 기본 월 9,900원 · 상급 월 13,900원' });
+      S.tab = 'continuous'; renderTabs(); renderList(); openList(); });
+    await pg.waitForTimeout(300);
   },
   async main(pg) {
     await pg.evaluate(() => { hideGate(); Object.defineProperty(navigator, 'webdriver', { get: () => true, configurable: true }); A2.ios = false;
