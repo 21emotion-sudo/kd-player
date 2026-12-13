@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AD플레이어 테스터 가입</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;font:17px/1.6 -apple-system,"Noto Sans KR",sans-serif;background:#fff;color:#15191d;text-align:center;word-break:keep-all}
+main{max-width:460px;margin:0 auto;padding:48px 22px}
+h1{font-size:24px;margin:0 0 10px}
+p{margin:0 0 14px;color:#4a545e}
+a.b{display:block;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700;font-size:19px;padding:16px;border-radius:14px;margin:22px 0 10px}
+.n{background:#fff8e1;border:1px solid #f3d27a;border-radius:12px;padding:12px 14px;text-align:left;font-size:15px;color:#3b3b3b}
+</style></head>
+<body><main>
+<h1>AD플레이어 테스터 가입</h1>
+<p id="msg">구글 로그인 화면으로 이동합니다…</p>
+<a class="b" id="go" href="#">구글 계정으로 로그인하고 가입하기</a>
+<div class="n">① <b>플레이스토어에 로그인된 구글 계정</b>을 고르세요<br>② 그룹 화면에서 <b>【그룹 가입】</b>을 누르면 끝!<br>가입한 그 메일로 플레이어 주소를 바로 보내 드려요.</div>
+</main>
+<script>
+(function () {
+  var GROUP = 'https://groups.google.com/g/ad-player-testers';
+  var LOGIN = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(GROUP);
+  var ua = navigator.userAgent || '', go = document.getElementById('go'), msg = document.getElementById('msg');
+  go.href = LOGIN;
+  if (/KAKAOTALK/i.test(ua)) {   // KakaoTalk's in-app browser: Google blocks sign-in there -> open the phone's own browser
+    location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+    msg.textContent = '카카오톡 밖의 브라우저로 여는 중입니다. 안 열리면 오른쪽 위 ⋮ → "다른 브라우저로 열기"를 눌러 주세요.';
+    return;
+  }
+  if (/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua)) {
+    msg.textContent = '이 앱 안에서는 구글 로그인이 막힐 수 있어요. 메뉴(⋮)에서 "다른 브라우저로 열기"(크롬)를 눌러 주세요.';
+    return;
+  }
+  setTimeout(function () { location.replace(LOGIN); }, 600);
+})();
+</script></body></html>
