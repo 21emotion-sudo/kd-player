@@ -10,6 +10,7 @@ const NATIVE = Capacitor.isNativePlatform();
 const IOS = Capacitor.getPlatform() === 'ios';
 const P = {};            // 상품 id → 스토어 상품 (가격 문자열 등)
 let ready = null, rcUser = '', busy = false, cust = null;
+const ELIG = {};          // iOS: 상품 id → 무료 체험을 받을 수 있는지 (2 = 가능). Android 는 받을 수 있을 때만 introPrice 가 옴
 
 API_FN.store = () => ({ fn: 'store' });
 API_FN.storeSync = () => ({ fn: 'storeSync' });
@@ -26,6 +27,7 @@ function init() {
     const a = await Purchases.getProducts({ productIdentifiers: subIds, type: PRODUCT_CATEGORY.SUBSCRIPTION });
     const b = await Purchases.getProducts({ productIdentifiers: tipIds, type: PRODUCT_CATEGORY.NON_SUBSCRIPTION });
     for (const p of [...a.products, ...b.products]) P[base(p.identifier)] = p;
+    if (IOS) try { const e = await Purchases.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: subIds }); for (const k in e) ELIG[base(k)] = e[k] && e[k].status; } catch (x) { }
   })().catch(e => { ready = null; throw e; }));
 }
 const base = id => String(id || '').split(':')[0];     // Android 구독은 "상품:기본요금제"
@@ -35,6 +37,20 @@ async function who() {
   if (rcUser !== AUTH.email) { const r = await Purchases.logIn({ appUserID: AUTH.email }); rcUser = AUTH.email; cust = r.customerInfo; }
 }
 const price = (id, fb) => (P[id] && P[id].priceString) || fb;
+/** 스토어 무료 체험(첫 구독 혜택): '1개월' 같은 길이, 없으면 '' – 애플 규칙상 체험 길이·체험 뒤 가격·자동 갱신을 버튼 가까이에 보여 줌 */
+function trialOf(id) {
+  const ip = P[id] && P[id].introPrice;
+  if (!ip || ip.price !== 0) return '';
+  if (IOS && ELIG[id] !== 2) return '';
+  const n = ip.periodNumberOfUnits || 1, u = { DAY: '일', WEEK: '주', MONTH: '개월', YEAR: '년' }[ip.periodUnit] || '';
+  return u === '일' && n % 7 === 0 ? n / 7 + '주' : n + u;
+}
+/** 지금 스토어 무료 체험 중이면 그 끝 날짜 (yyyy-mm-dd), 아니면 '' */
+function trialEnd() {
+  const act = cust && cust.entitlements && cust.entitlements.active;
+  for (const k in act || {}) if (act[k].periodType === 'TRIAL' && act[k].expirationDate) return String(act[k].expirationDate).slice(0, 10);
+  return '';
+}
 
 /* ------------------------------------------------------------ 서버와 맞추기 */
 async function refresh(want) {        // want(me, tips) 가 참이 될 때까지 서버를 몇 번 확인 (웹훅·RevenueCat 반영 시간)
@@ -127,9 +143,12 @@ function planLine(me) {
   if (!me) return '';
   if (me.plan === 'owner') return '관리자 · 모든 기능';
   if (me.plan === 'comp') return '영구 회원 · 모든 기능 (구독 필요 없음)';
-  if (subOf(me)) return (subOf(me) === 'ad_adv_monthly' ? '상급 구독' : '기본 구독') + ' 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : '');
   const md = d => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
+  if (subOf(me)) { const te = trialEnd(), nm = subOf(me) === 'ad_adv_monthly' ? '상급' : '기본';
+    return te ? `${nm} 구독 · 무료 체험 중 (${md(te)}까지) · 그날부터 ${price(subOf(me), '')} 자동 결제, 그 전에 해지하면 청구되지 않습니다`
+      : nm + ' 구독 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : ''); }
   if (me.trial && me.trial.on) return `무료 체험 중 · ${md(me.trial.end)}까지 (${me.trial.left}일 남음) · 모든 기능을 써 볼 수 있습니다`;
+  if (me.lite) return (me.lapsed ? '구독이 끝나 지금은 무료 회원' : '무료 회원') + ' · 오늘 Day만 · 구독하면 지난 Day·단어장·상급판·AI 질문이 모두 열립니다';
   if (me.ended) return (me.lapsed ? '구독 기간이 끝났습니다' : '무료 체험이 끝났습니다') + ' · 구독하면 바로 이어서 들을 수 있습니다';
   return (me.lapsed ? '구독이 끝나 무료로 이용 중' : '무료 이용 중');
 }
@@ -147,8 +166,8 @@ function render() {
     <div class="mplan">${esc(planLine(me))}</div>
     ${n ? `<div class="mcup">☕ 커피 ${n}잔 응원 <span>· 고맙습니다!</span></div>` : ''}
     ${comp ? '' : `<div class="msub">${STORE.subs.map(s => `<button class="mbtn${curId === s.id ? ' on' : ''}" data-sub="${s.id}" ${busy || curId === s.id ? 'disabled' : ''}>
-        <b>${esc(s.name)} · ${esc(price(s.id, s.fallback))}</b><small>${curId === s.id ? '이용 중' : esc(s.desc)}</small></button>`).join('')}</div>
-      <div class="mnote">매월 자동 갱신되는 구독입니다. 결제는 ${IOS ? 'Apple ID' : 'Google Play'} 계정으로 청구되며, 다음 갱신일 24시간 전까지 해지하지 않으면 같은 요금으로 자동 갱신됩니다. 해지는 [구독 관리]에서 언제든 할 수 있고, 해지해도 남은 기간은 그대로 이용합니다.</div>`}
+        <b>${esc(s.name)} · ${esc(trialOf(s.id) && curId !== s.id ? trialOf(s.id) + ' 무료 체험' : price(s.id, s.fallback))}</b><small>${curId === s.id ? '이용 중' : (trialOf(s.id) ? '체험 뒤 ' + esc(price(s.id, s.fallback)) + ' 자동 갱신 · ' : '') + esc(s.desc)}</small></button>`).join('')}</div>
+      <div class="mnote">매월 자동 갱신되는 구독입니다. 결제는 ${IOS ? 'Apple ID' : 'Google Play'} 계정으로 청구되며, 다음 갱신일 24시간 전까지 해지하지 않으면 같은 요금으로 자동 갱신됩니다. 해지는 [구독 관리]에서 언제든 할 수 있고, 해지해도 남은 기간은 그대로 이용합니다.${STORE.subs.some(s => trialOf(s.id)) ? ' 무료 체험은 처음 구독하는 분께 한 번 드리며, 체험이 끝나는 날 첫 결제가 됩니다. 체험이 끝나기 24시간 전까지 해지하면 요금이 청구되지 않습니다.' : ''}</div>`}
     <div class="mrow"><button class="btn g" data-act="restore" ${busy ? 'disabled' : ''}>구매 복원</button>${comp ? '' : '<button class="btn g" data-act="manage">구독 관리</button>'}</div>
     <div class="mlb">후원하기 <span>기능은 그대로, 만드는 사람에게 커피 한 잔 응원</span></div>
     <div class="mtip">${STORE.tips.map(t => `<button class="mbtn t" data-tip="${t.id}" ${busy ? 'disabled' : ''}><b>${esc(t.name)}</b><small>${esc(price(t.id, t.fallback))}</small></button>`).join('')}</div>
