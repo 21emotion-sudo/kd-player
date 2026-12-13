@@ -994,6 +994,8 @@ function trkOfDay(d, adv) {   // adv: 상급판 may come from another track (ser
 function heroForms(d, adv) { const k = trkOfDay(d, adv === undefined ? HADV : adv); return (LIB && LIB.heroes && LIB.heroes[k]) || HERO_DEF[k] || HERO_DEF.pmc_arch; }
 function heroFirsts() { const s = new Set(['Joe']); Object.values((LIB && LIB.heroes) || {}).forEach(h => h && h[0] && s.add(h[0])); return s; }
 let HDAY = 0, HADV = false;   // the Day (and 상급 or not) whose protagonist heroize() replaces (set while drawing a day)
+const SEASON_DAYS = 60;   // 1.23.4: weekdays a season (season 2 starts Day 61) – same as the server
+const ssn = d => d > 0 ? ' [S' + Math.ceil(d / SEASON_DAYS) + ']' : '';   // owner 12-13: "Day 1 [S1]"
 function label(f) {
   const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
   if (!r) return { t1: n, t2: '' };
@@ -1001,7 +1003,7 @@ function label(f) {
     const A = isAdv(f.name), k = KO[koKey(r[0], A)] || (A ? KO[r[0]] : null); const h = HAVE[f.id];
     const ttl = (k && k.title) || (h && h.title ? h.title.replace(/^Day \d+ · /, '').replace(/ \((repeat|continuous)\)$/, '') : '');
     const tk = f.trk && LIB && LIB.track && f.trk !== (A ? (LIB.ranges && LIB.ranges[LIB.ranges.length - 1].adv) || LIB.track.served : LIB.track.served) ? trkName(f.trk) : '';   // 1.18: a Day from the track you had before
-    return { t1: 'Day ' + r[0] + (r[0] === 0 ? ' · 프롤로그' : '') + (A ? ' · 상급' : ''), t2: [koDate(r[0], A), ttl, tk].filter(Boolean).join(' · ') };
+    return { t1: 'Day ' + r[0] + ssn(r[0]) + (r[0] === 0 ? ' · 프롤로그' : '') + (A ? ' · 상급' : ''), t2: [koDate(r[0], A), ttl, tk].filter(Boolean).join(' · ') };
   }
   const kind = /Monthly/i.test(n) ? '월간' : /2Weeks/i.test(n) ? '2주' : /Weekly/i.test(n) ? '주간' : '모음';
   return { t1: `${kind} · Day ${r[0]}–${r[1]}`, t2: [koDate(r[0]), koDate(r[1])].filter(Boolean).join(' ~ ') };
@@ -1957,7 +1959,7 @@ function lockedDays() {
     if (!me.paid && d > FREE_MAX) t2 = '🔒 유료 구독';
     else if (me.pace) t2 = d === max + 1 && md(me.next) ? md(me.next) + ' 열림' : '평일마다 하루씩';
     else t2 = '아직 열리지 않았어요';
-    out.push({ lock: true, k: d, t1: 'Day ' + d, t2, why: `Day ${d} · ${t2}` });
+    out.push({ lock: true, k: d, t1: 'Day ' + d + ssn(d), t2, why: `Day ${d} · ${t2}` });
   }
   if (top > last) {
     const paidPart = !me.paid && top > FREE_MAX ? ` · Day ${Math.max(FREE_MAX, max) + 1}부터는 유료 구독` : '';
@@ -1979,7 +1981,7 @@ function renderPls(pl) {
 function plAutoName(ids) {
   const ns = ids.map(id => fileById(id)).filter(Boolean).map(f => label(f).t1);
   if (!ns.length) return '재생목록';
-  const d = ns.map(n => (/^Day (\d+)$/.exec(n) || [])[1]).map(Number);
+  const d = ns.map(n => (/^Day (\d+)(?: \[S\d+\])?$/.exec(n) || [])[1]).map(Number);
   if (d.every(x => x) && d.length > 1) { const lo = Math.min(...d), hi = Math.max(...d); if (hi - lo + 1 === d.length) return `Day ${lo}–${hi}`; }
   return ns.length > 1 ? `${ns[0]} 외 ${ns.length - 1}개` : ns[0];
 }
@@ -2645,7 +2647,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.23.3';
+const VER = '1.23.4';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
