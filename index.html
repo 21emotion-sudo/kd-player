@@ -1888,7 +1888,7 @@ async function usage() {
    Playlist UI
    ========================================================= */
 function renderTabs() {
-  const fs = ((LIB && LIB.folders) || [{ key: 'continuous', label: '매일' }]).filter(f => !HIDDEN_FOLDERS[f.key]);
+  const fs = ((LIB && LIB.folders) || [{ key: 'continuous', label: '중급' }]).filter(f => !HIDDEN_FOLDERS[f.key]);
   if (LIB && S.tab !== 'pl' && !fs.some(f => f.key === S.tab)) S.tab = 'continuous';
   $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(f.label)}${f.files ? ' ' + f.files.length : ''}</button>`).join('') +
     `<button data-k="pl" class="${S.tab === 'pl' ? 'on' : ''}">재생목록 ${S.pls.length}</button>`;
@@ -1974,7 +1974,7 @@ function lockedDays() {
 let editPl = null;   // id of the saved playlist loaded into the selection for editing
 function plDays(p) { return p.ids.map(id => fileById(id)).filter(Boolean); }
 function renderPls(pl) {
-  if (!S.pls.length) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px;line-height:1.7">저장한 재생목록이 없습니다.<br>[매일] 탭에서 날짜를 체크하고<br>아래 <b>목록 저장</b>을 누르면 여기에 모입니다.</div>'; return; }
+  if (!S.pls.length) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px;line-height:1.7">저장한 재생목록이 없습니다.<br>[중급] 탭에서 날짜를 체크하고<br>아래 <b>목록 저장</b>을 누르면 여기에 모입니다.</div>'; return; }
   pl.innerHTML = S.pls.map(p => {
     const fs = plDays(p), names = fs.map(f => label(f).t1);
     const playing = queue && queue.ids.join() === fs.map(f => f.id).join();
@@ -2653,7 +2653,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.24.0';
+const VER = '1.24.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
