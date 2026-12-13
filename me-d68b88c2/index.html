@@ -615,8 +615,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
     <div class="set">
       <label class="sw">한글 번역 보이기 <input type="checkbox" id="ko"></label>
-      <label class="sw">상급판에서도 한글 번역 보이기 <input type="checkbox" id="koA"></label>
-      <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">상급판은 한글 번역을 기본으로 숨깁니다. 막힐 때만 켜 보세요.</div>
+      <label class="sw">상급에서도 한글 번역 보이기 <input type="checkbox" id="koA"></label>
+      <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">상급은 한글 번역을 기본으로 숨깁니다. 막힐 때만 켜 보세요.</div>
       <label class="sw">주어·동사 색 표시 (<span class="lgS">주어</span> · <span class="lgV">동사</span>) <input type="checkbox" id="sv"></label>
       <label class="sw">단어 뜻 (괄호 안 한글) 보이기 <input type="checkbox" id="gl"></label>
       <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 단어·숙어와 뜻을 한글 번역 아래에 모아서 보여 줍니다.</div>
@@ -1013,7 +1013,7 @@ function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.style.displa
 const HIDDEN_FOLDERS = { compc: 1 };   // 모음 tab removed (2026-12-07): saved playlists replace it
 function allFiles(lib) { const out = []; (lib && lib.folders || []).filter(fo => !HIDDEN_FOLDERS[fo.key]).forEach(fo => fo.files.forEach(f => out.push(Object.assign({ folder: fo.key, flabel: fo.label }, f)))); return out; }
 function fileById(id) { return allFiles(LIB).find(f => f.id === id); }
-/* 상급판 (v1.12): file names with "_ADV_"; their translations are KO['a' + day] */
+/* 상급 (v1.12): file names with "_ADV_"; their translations are KO['a' + day] */
 const isAdv = name => /_ADV_/i.test(name || '');
 const koKey = (day, adv) => adv ? 'a' + day : day;
 function dayRange(name) {
@@ -1029,7 +1029,7 @@ const TRK_LAUNCH = ['pmc_arch', 'contractor_arch', 'supervision_arch', 'contract
 const HERO_DEF = { pmc_arch: ['Joe', 'Joe Lee', 'Mr. Lee'] };
 function trkName(k) { const p = String(k || 'pmc_arch').split('_'); return (TRK_NAME_R[p[0]] || p[0]) + ' · ' + (TRK_NAME_D[p[1]] || p[1] || ''); }
 function trkNow() { return (LIB && LIB.track && LIB.track.served) || 'pmc_arch'; }
-function trkOfDay(d, adv) {   // adv: 상급판 may come from another track (server v5.5 ranges[].adv – 상급은 당분간 pmc_arch만)
+function trkOfDay(d, adv) {   // adv: 상급 may come from another track (server v5.5 ranges[].adv – 상급은 당분간 pmc_arch만)
   const rs = LIB && LIB.ranges; if (!rs || !d) return trkNow();
   for (const x of rs) if (d >= x.from && (!x.to || d <= x.to)) return (adv && x.adv) || x.served || x.key;
   return trkNow();
@@ -1882,7 +1882,7 @@ async function sync(manual) {
     renderTabs(); renderList(); syncMsg = ''; setChip();
     // translations
     await pool((lib.ko || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, false));   // 1.20.1: several at once
-    await pool((lib.koa || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, true));   // 상급판 번역 (상급 / 영구 / 관리자에게만 옴)
+    await pool((lib.koa || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, true));   // 상급 번역 (상급 / 영구 / 관리자에게만 옴)
     if (lib.track && !(lib.me && lib.me.ended)) {   // 1.18: a translation of another track that is no longer listed (track switched) goes
       const ids = new Set((lib.ko || []).concat(lib.koa || []).map(k => k.id));
       for (const k of Object.keys(KO)) if (KO[k] && KO[k]._id && !ids.has(KO[k]._id)) { delete KO[k]; await DB.del('kv', /^a/.test(k) ? 'koa:' + k.slice(1) : 'ko:' + k); }
@@ -2532,11 +2532,11 @@ function trkUI() {
   const paid = !!me.paid || (!!me.lite && !me.picked), nd = me.ndisc || (paid ? 1 : 0);   // 1.24.0: a 무료 회원 may pick a track once
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = me.paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급판' : ' · 상급판 Day 1–30')
+  $('#trkPlan').textContent = me.paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급' : ' · 상급 Day 1–30')
     : me.ended ? nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의')
     : me.lite ? nl(me.endText || '') + '\n\n' + nl(me.liteText || '')
     : '무료 구독' + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
-  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리·상급판·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
+  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리·상급·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
   const chips = () => {
     $('#trkRole').innerHTML = TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('');
     $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
@@ -2754,7 +2754,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.24.1';
+const VER = '1.24.2';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
