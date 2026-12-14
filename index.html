@@ -2106,7 +2106,21 @@ function dmShow() { const r = $('#dmRow'); if (r) r.classList.remove('show'); } 
 $('#bSyncNow').onclick = () => sync(true);
 
 /* ---------- sheets ---------- */
-function openList() { tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('.row.cur'); if (r) r.scrollIntoView({ block: 'center' }); }
+function openList() { tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('#plist .row.cur'), pl = $('#plist');
+  if (r && pl) pl.scrollTop += r.getBoundingClientRect().top - pl.getBoundingClientRect().top - (pl.clientHeight - r.offsetHeight) / 2;   // 1.24.3: not scrollIntoView – on iPhone it also scrolled the whole page
+  pageFix(); }
+/* 1.24.3 (owner 12-14: "왜 때때로 화면이 이렇게 되지?"): iPhone Safari sometimes leaves the WHOLE page scrolled (after the keyboard closes,
+   a scrollIntoView, or the toolbar collapsing) – the top bar slides under the status bar (blurred) and an empty band shows under the
+   player buttons. The page itself never scrolls (only #lyr, #plist, sheets do), so put it back to 0 unless someone is typing. */
+function pageFix() {
+  const a = document.activeElement, de = document.documentElement, bd = document.body;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  if (scrollX || scrollY || de.scrollTop || bd.scrollTop) { scrollTo(0, 0); de.scrollTop = 0; bd.scrollTop = 0; }
+}
+addEventListener('scroll', pageFix, { passive: true }); document.body.addEventListener('scroll', pageFix, { passive: true });
+document.addEventListener('focusout', () => setTimeout(pageFix, 80));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(pageFix, 80));
+addEventListener('orientationchange', () => setTimeout(pageFix, 300)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(pageFix, 50); });
 function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').onclick = closeAll;
@@ -2653,7 +2667,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.24.2';
+const VER = '1.24.3';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
