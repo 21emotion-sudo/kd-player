@@ -822,6 +822,12 @@ html,body{background:var(--paper);color:var(--ink)}
 #tkMicE,#tkMicK,#tkEnd{padding-left:10px;padding-right:10px}
 .tkin:has(.tkLvB){gap:5px}
 @media (max-width:374px){#tkMicE,#tkMicK,#tkEnd{padding-left:7px;padding-right:7px;font-size:14px}}
+.obCh{display:flex;flex-direction:column;gap:12px}
+.obCh button{display:flex;align-items:center;gap:14px;width:100%;padding:18px 16px;border:1.5px solid var(--line);border-radius:20px;background:#fff;text-align:left;color:var(--ink)}
+.obCh .e{flex:none;width:52px;height:52px;border-radius:15px;background:var(--coral) center/30px no-repeat}
+.obCh .d .e{background-color:var(--dusk)}
+.obCh b{display:block;font-size:19px;font-weight:800;letter-spacing:-.5px}.obCh small{display:block;margin-top:3px;font-size:13.5px;line-height:1.45;color:var(--mute);word-break:keep-all}
+.obCh i{margin-left:auto;font-style:normal;font-size:24px;color:#b9b2aa}
 .obGo.g2{margin-top:8px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
@@ -835,8 +841,8 @@ body{letter-spacing:-.2px}
 .hmTop{display:flex;gap:14px;align-items:flex-start}
 .hmTop .e{flex:none;width:48px;height:48px;border-radius:14px;background:var(--dusk) center/30px no-repeat}
 .hmCard.t .hmTop .e{background-color:var(--coral)}
-.hmCard.d .hmTop .e{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 13c-4-3-10-4-17-3v26c7-1 13 0 17 3 4-3 10-4 17-3V10c-7-1-13 0-17 3z'/%3E%3Cpath d='M24 13v26'/%3E%3C/svg%3E")}
-.hmCard.t .hmTop .e{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 12.5A4.5 4.5 0 0 1 12.5 8h17A4.5 4.5 0 0 1 34 12.5v10a4.5 4.5 0 0 1-4.5 4.5H18l-6 5v-5h.5A4.5 4.5 0 0 1 8 22.5z'/%3E%3Cpath d='M38 19.5a3.5 3.5 0 0 1 3 3.5v8a3.5 3.5 0 0 1-3.5 3.5H37v4l-5-4h-8a3.5 3.5 0 0 1-3.5-3.5V31'/%3E%3C/svg%3E")}
+.hmCard.d .hmTop .e,.obCh .d .e{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 13c-4-3-10-4-17-3v26c7-1 13 0 17 3 4-3 10-4 17-3V10c-7-1-13 0-17 3z'/%3E%3Cpath d='M24 13v26'/%3E%3C/svg%3E")}
+.hmCard.t .hmTop .e,.obCh .t .e{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 12.5A4.5 4.5 0 0 1 12.5 8h17A4.5 4.5 0 0 1 34 12.5v10a4.5 4.5 0 0 1-4.5 4.5H18l-6 5v-5h.5A4.5 4.5 0 0 1 8 22.5z'/%3E%3Cpath d='M38 19.5a3.5 3.5 0 0 1 3 3.5v8a3.5 3.5 0 0 1-3.5 3.5H37v4l-5-4h-8a3.5 3.5 0 0 1-3.5-3.5V31'/%3E%3C/svg%3E")}
 .hmTop b{display:block;font-size:21px;font-weight:800;letter-spacing:-.6px;color:var(--ink);margin-top:2px}
 .hmTop small{display:block;font-size:14px;line-height:1.5;color:var(--mute);margin-top:4px;word-break:keep-all}
 .hmBig{display:flex;align-items:center;gap:10px;width:100%;margin:16px 0 6px;padding:15px 18px;border-radius:14px;border:0;box-shadow:none;color:#fff;text-align:left;font:inherit;cursor:pointer}
@@ -2987,16 +2993,22 @@ function obMaybe() {
   obOpen(1, 'first');
 }
 function obFace(k, cls) { return `<span class="obF${cls ? ' ' + cls : ''}" style="${faceBg(k)}" aria-hidden="true"></span>`; }
+function obK(n) { return OB.from === 'first' ? ({ 1: 1, 1.5: 2, 2: 3, 3: 4 })[n] : n; }   // 1.38.0
+function obT() { return OB.from === 'first' ? 4 : 3; }
 function obRender() {
   const n = OB.st, from1 = OB.from === 'first', p = TK_PRE[OB.i], rk = TK_K[OB.i] || 'colleague';
-  const top = `<div class="obTop">${n > 1 || !from1 ? `<button class="bk" id="obBk" aria-label="이전">‹</button>` : '<span style="width:34px"></span>'}<div class="obBar"><i style="width:${n * 100 / 3}%"></i></div><span class="obN">${n} / 3</span>${from1 ? '<button id="obSk">건너뛰기</button>' : '<button id="obX">닫기</button>'}</div>`;
+  const top = `<div class="obTop">${n > 1 || !from1 ? `<button class="bk" id="obBk" aria-label="이전">‹</button>` : '<span style="width:34px"></span>'}<div class="obBar"><i style="width:${obK(n) * 100 / obT()}%"></i></div><span class="obN">${obK(n)} / ${obT()}</span>${from1 ? '<button id="obSk">건너뛰기</button>' : '<button id="obX">닫기</button>'}</div>`;
   let h = '';
   if (n === 1) {
     h = `<div class="obH"><h1>반가워요!<br>어떻게 불러 드릴까요?</h1><p>AI 대화 상대가 이 이름으로 불러요.</p></div>
     <div class="obBd"><div class="obL">이름 (영문)</div><input id="obName" maxlength="20" autocomplete="given-name" placeholder="예: Minsu · 비워도 돼요" value="${esc(OB.name)}">
       <div class="obL">성별</div><div class="obG"><button data-g="M" class="${OB.mg === 'M' ? 'on' : ''}">남자<small>내 역할 목소리: 남성</small></button><button data-g="F" class="${OB.mg === 'F' ? 'on' : ''}">여자<small>내 역할 목소리: 여성</small></button></div>
-      <div class="obNote"><b>세 가지만 물어볼게요</b>① 이름 · 성별<br>② 연습할 상황 · 영어 수준<br>③ 대화 상대 고르기 → AI 대화나 드라마 다이어리로 시작</div></div>
+      <div class="obNote"><b>짧게 물어볼게요</b>① 이름 · 성별<br>② AI와 대화 / 드라마 다이어리 고르기<br>③ AI와 대화를 고르면: 연습할 상황 → 대화 상대</div></div>
     <div class="obFt"><button class="obGo" id="obNx"${OB.mg ? '' : ' disabled'}>다음</button></div>`;
+  } else if (n === 1.5) {
+    h = `<div class="obH"><h1>${OB.name ? esc(OB.name) + '님, ' : ''}무엇부터 해 볼까요?</h1><p>나중에 홈에서 언제든 다른 것도 할 수 있어요.</p></div>
+    <div class="obBd"><div class="obCh"><button class="t" data-k="t"><span class="e hmE t"></span><span><b>AI와 대화</b><small>상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></span><i>›</i></button>
+      <button class="d" data-k="d"><span class="e hmE d"></span><span><b>드라마 다이어리</b><small>매일 새 에피소드를 드라마로 듣고, 문장마다 따라 말해요.</small></span><i>›</i></button></div></div>`;
   } else if (n === 2) {
     const g = TK_G[OB.grp], own = LIB && LIB.me && LIB.me.plan === 'owner';
     h = `<div class="obH"><h1>어떤 상황을 연습할까요?</h1><p>상황을 고르면 다음에서 대화 상대를 골라요.</p>
@@ -3013,17 +3025,22 @@ function obRender() {
       <div class="obT"><b>다른 사람으로 바꾸기</b><span>80명 · 옆으로 넘겨 보세요</span></div>
     <div class="obAll">${FACES.flatMap(r => [r + '_m', r + '_f']).map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}" aria-label="${esc(FACE_KO[k.replace(/_[mf]$/, '')] + (/_m$/.test(k) ? ' 남자' : ' 여자'))}">${obFace(k)}</button>`).join('')}</div>
     <p class="obNt">${pair.includes(OB.face) ? '상황에 맞는 두 사람을 먼저 보여 드려요.' : '고른 얼굴: ' + esc(FACE_KO[OB.face.replace(/_[mf]$/, '')]) + '.'} 얼굴과 목소리 성별만 바뀌고, 역할은 ${esc(p[2])} 그대로예요.</p></div>
-    <div class="obFt"><button class="obGo" id="obNx">이 상대와 AI 대화 시작</button>${OB.from === 'first' ? '<button class="obGo g2" id="obDy">드라마 다이어리 먼저 듣기</button>' : ''}</div>`;
+    <div class="obFt"><button class="obGo" id="obNx">이 상대와 AI 대화 시작</button></div>`;
   }
   $('#obIn').innerHTML = top + h;
   const q = s => $('#obIn').querySelectorAll(s);
-  if ($('#obBk')) $('#obBk').onclick = () => { if (OB.st > 1 && (from1 || OB.st > 2)) { OB.st--; obRender(); } else obClose(false); };
+  if ($('#obBk')) $('#obBk').onclick = () => { const pv = { 3: 2, 2: from1 ? 1.5 : 0, 1.5: 1 }[OB.st]; if (pv) { OB.st = pv; obRender(); } else obClose(false); };
   if ($('#obSk')) $('#obSk').onclick = () => obClose(false);
   if ($('#obX')) $('#obX').onclick = () => obClose(false);
   if (n === 1) {
     q('.obG button').forEach(b => b.onclick = () => { OB.mg = b.dataset.g; OB.name = $('#obName').value; obRender(); });
     $('#obName').oninput = () => { OB.name = $('#obName').value; };
-    $('#obNx').onclick = () => { const v = $('#obName').value.trim(); if (v && !/^[A-Za-z][A-Za-z' -]{0,19}$/.test(v)) { toast('이름은 영문으로 적어 주세요 (예: Minsu)'); return; } OB.name = v; OB.st = 2; obRender(); };
+    $('#obNx').onclick = () => { const v = $('#obName').value.trim(); if (v && !/^[A-Za-z][A-Za-z' -]{0,19}$/.test(v)) { toast('이름은 영문으로 적어 주세요 (예: Minsu)'); return; } OB.name = v; OB.st = 1.5; obRender(); };
+  } else if (n === 1.5) {
+    q('.obCh button').forEach(b => b.onclick = () => {
+      if (b.dataset.k === 't') { OB.st = 2; obRender(); return; }
+      obSave(); obClose(true); homeDiary(); setTimeout(() => toast('AI와 대화는 홈이나 위의 [AI와 대화]에서 언제든 시작해요', 3500), 2700);
+    });
   } else if (n === 2) {
     q('.obSeg button').forEach(b => b.onclick = () => { OB.lv = b.dataset.v; obRender(); });
     q('.obC button').forEach(b => b.onclick = () => { OB.grp = +b.dataset.c; obRender(); $('#obList').scrollTop = 0; });
@@ -3033,7 +3050,6 @@ function obRender() {
   } else {
     q('[data-f]').forEach(b => b.onclick = () => { const sc = $('.obAll').scrollLeft; OB.face = b.dataset.f; obRender(); $('.obAll').scrollLeft = sc; });
     $('#obNx').onclick = obGo;
-    if ($('#obDy')) $('#obDy').onclick = () => { obSave(); obClose(true); homeDiary(); setTimeout(() => toast('고른 상황과 상대는 [AI와 대화]에 저장해 뒀어요', 3500), 2700); };   // 1.36.0
   }
 }
 function obSave() {
@@ -3931,7 +3947,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.37.0';
+const VER = '1.38.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
