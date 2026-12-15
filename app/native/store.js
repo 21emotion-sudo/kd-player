@@ -165,7 +165,7 @@ async function watchAd(kind) {
     if (!(await showReward())) { toast('광고를 끝까지 보면 열립니다', 3000); return; }
     const r = await gs('adReward', kind, kind === 'day' ? adDay : '');
     ads = r.ads || ads;
-    if (kind === 'ai') toast('AI 질문·회화 1번이 늘었습니다' + (r.ai && r.ai.left >= 0 ? ' (이번 주 ' + r.ai.left + '번 남음)' : ''), 3500);
+    if (kind === 'ai') toast('AI 맛보기 1번이 늘었습니다' + (r.ai && r.ai.left >= 0 ? ' (이번 주 ' + r.ai.left + '번 남음)' : ''), 3500);
     else { toast('Day ' + adDay + ' 에피소드를 24시간 동안 열었습니다. 재생목록에서 골라 들으세요', 4000); try { await sync(true); } catch (e) { } }
   } catch (e) { toast(msg(e), 4000); }
   finally { busy = false; render(); }
@@ -177,7 +177,7 @@ function adBox(me) {
   const off = busy || !ads.left;
   return `<div class="mlb">광고 보고 더 듣기 <span>오늘 ${ads.left}/${ads.max}번 남음</span></div>
     ${ads.day ? `<div class="mad">🔓 Day ${ads.day} 에피소드 열림 · ${esc(md(ads.until))}까지</div>` : ''}
-    <div class="madr"><button class="mbtn a" data-ad="ai" ${off ? 'disabled' : ''}><b>🎬 AI 질문·회화 1번 더</b><small>이번 주 맛보기에 1번 추가</small></button>
+    <div class="madr"><button class="mbtn a" data-ad="ai" ${off ? 'disabled' : ''}><b>🎬 AI 맛보기 1번 더</b><small>이번 주 AI 맛보기(질문·대화)에 1번 추가</small></button>
     ${top > 0 ? `<div class="mbtn a"><b>🎬 이전 에피소드 하나 24시간 듣기</b><small><select id="madDay" ${off ? 'disabled' : ''}>${Array.from({ length: top }, (_, i) => top - i).map(d => `<option value="${d}" ${d === adDay ? 'selected' : ''}>Day ${d}</option>`).join('')}</select>
       <button class="btn" data-ad="day" ${off ? 'disabled' : ''}>광고 보고 열기</button></small></div>` : ''}</div>
     <div class="mnote">광고는 무료 회원이 원할 때만 나옵니다 (하루 ${ads.max}번). 구독하면 광고 없이 모두 열립니다.</div>`;
@@ -195,7 +195,7 @@ function planLine(me) {
     return te ? `${nm} 구독 · 무료 체험 중 (${md(te)}까지) · 그날부터 ${price(subOf(me), '')} 자동 결제, 그 전에 해지하면 청구되지 않습니다`
       : nm + ' 구독 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : ''); }
   if (me.trial && me.trial.on) return `무료 체험 중 · ${md(me.trial.end)}까지 (${me.trial.left}일 남음) · 모든 기능을 써 볼 수 있습니다`;
-  if (me.lite) return (me.lapsed ? '구독이 끝나 지금은 무료 회원' : '무료 회원') + ' · 매일 새 에피소드(중급)와 매주 상급 한 편을 들을 수 있습니다 · 구독하면 이전 에피소드·단어장·상급 전체·AI 질문이 모두 열립니다';
+  if (me.lite) return (me.lapsed ? '구독이 끝나 지금은 무료 회원' : '무료 회원') + ' · 매일 새 에피소드(중급)와 매주 상급 한 편을 들을 수 있습니다 · 구독하면 이전 에피소드·단어장·상급 전체·AI와 대화가 모두 열립니다';
   if (me.ended) return (me.lapsed ? '구독 기간이 끝났습니다' : '무료 체험이 끝났습니다') + ' · 구독하면 바로 이어서 들을 수 있습니다';
   return (me.lapsed ? '구독이 끝나 무료로 이용 중' : '무료 이용 중');
 }
