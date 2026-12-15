@@ -89,7 +89,7 @@ async function buySub(s) {
     const r = await Purchases.purchaseStoreProduct(opt);
     cust = r.customerInfo;
     toast(s.name + '을(를) 시작했습니다. 감사합니다!', 3500);
-    await refresh(me => subOf(me) === s.id || (s.plan === 'paid' && subOf(me) === 'ad_adv_monthly'));
+    await refresh(me => tierOf(me) === s.plan || (s.plan === 'paid' && tierOf(me) === 'adv'));
   } catch (e) { if (!(e && e.userCancelled)) toast(msg(e), 4000); }
   finally { busy = false; render(); }
 }
@@ -144,7 +144,7 @@ function planLine(me) {
   if (me.plan === 'owner') return '관리자 · 모든 기능';
   if (me.plan === 'comp') return '영구 회원 · 모든 기능 (구독 필요 없음)';
   const md = d => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
-  if (subOf(me)) { const te = trialEnd(), nm = subOf(me) === 'ad_adv_monthly' ? '상급' : '기본';
+  if (subOf(me)) { const te = trialEnd(), s0 = STORE.subs.find(x => x.id === subOf(me)) || {}, nm = (s0.plan === 'adv' ? '상급' : '기본') + (s0.per === 'year' ? ' 연간' : '');
     return te ? `${nm} 구독 · 무료 체험 중 (${md(te)}까지) · 그날부터 ${price(subOf(me), '')} 자동 결제, 그 전에 해지하면 청구되지 않습니다`
       : nm + ' 구독 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : ''); }
   if (me.trial && me.trial.on) return `무료 체험 중 · ${md(me.trial.end)}까지 (${me.trial.left}일 남음) · 모든 기능을 써 볼 수 있습니다`;
@@ -152,22 +152,32 @@ function planLine(me) {
   if (me.ended) return (me.lapsed ? '구독 기간이 끝났습니다' : '무료 체험이 끝났습니다') + ' · 구독하면 바로 이어서 들을 수 있습니다';
   return (me.lapsed ? '구독이 끝나 무료로 이용 중' : '무료 이용 중');
 }
-/** 스토어(또는 관리자)가 준 유료 등급: 'ad_basic_monthly' | 'ad_adv_monthly' | '' (v5.1 무료 체험 중에는 paid 가 참이라 plan 으로 봄) */
-function subOf(me) {
+/** 서버 명단의 유료 등급: 'paid' | 'adv' | '' (v5.1 무료 체험 중에는 paid 가 참이라 plan 으로 봄) */
+function tierOf(me) {
   if (!me || me.lapsed || me.ended) return '';
-  return me.plan === 'adv' ? 'ad_adv_monthly' : me.plan === 'paid' ? 'ad_basic_monthly' : '';
+  return me.plan === 'adv' || me.plan === 'paid' ? me.plan : '';
 }
+/** 지금 쓰는 구독 상품 ID: 스토어가 알려 준 활성 구독 중 같은 등급(월간/연간), 없으면(관리자가 준 등급 등) 그 등급의 월간 */
+function subOf(me) {
+  const t = tierOf(me); if (!t) return '';
+  const act = cust && (cust.activeSubscriptions || []).map(base);
+  const s = act && STORE.subs.find(x => x.plan === t && act.indexOf(x.id) >= 0);
+  return s ? s.id : (STORE.subs.find(x => x.plan === t && x.per === 'month') || {}).id || '';
+}
+let per = '';                          // 결제 화면에서 고른 주기 'month' | 'year' (처음엔 지금 구독의 주기, 없으면 월간)
 function render() {
   const box = document.getElementById('memSet'); if (!box) return;
   const me = LIB && LIB.me, n = cups();
   const comp = me && (me.plan === 'comp' || me.plan === 'owner') && !review;
-  const curId = comp ? '' : subOf(me);
+  const curId = comp ? '' : subOf(me), cur0 = STORE.subs.find(s => s.id === curId);
+  const pr = per || (cur0 && cur0.per) || 'month', list = STORE.subs.filter(s => (s.per || 'month') === pr);
   box.innerHTML = `<div class="lb">멤버십 · 후원</div>
     <div class="mplan">${esc(planLine(me))}</div>
     ${n ? `<div class="mcup">☕ 커피 ${n}잔 응원 <span>· 고맙습니다!</span></div>` : ''}
-    ${comp ? '' : `<div class="msub">${STORE.subs.map(s => `<button class="mbtn${curId === s.id ? ' on' : ''}" data-sub="${s.id}" ${busy || curId === s.id ? 'disabled' : ''}>
-        <b>${esc(s.name)} · ${esc(trialOf(s.id) && curId !== s.id ? trialOf(s.id) + ' 무료 체험' : price(s.id, s.fallback))}</b><small>${curId === s.id ? '이용 중' : (trialOf(s.id) ? '체험 뒤 ' + esc(price(s.id, s.fallback)) + ' 자동 갱신 · ' : '') + esc(s.desc)}</small></button>`).join('')}</div>
-      <div class="mnote">매월 자동 갱신되는 구독입니다. 결제는 ${IOS ? 'Apple ID' : 'Google Play'} 계정으로 청구되며, 다음 갱신일 24시간 전까지 해지하지 않으면 같은 요금으로 자동 갱신됩니다. 해지는 [구독 관리]에서 언제든 할 수 있고, 해지해도 남은 기간은 그대로 이용합니다.${STORE.subs.some(s => trialOf(s.id)) ? ' 무료 체험은 처음 구독하는 분께 한 번 드리며, 체험이 끝나는 날 첫 결제가 됩니다. 체험이 끝나기 24시간 전까지 해지하면 요금이 청구되지 않습니다.' : ''}</div>`}
+    ${comp ? '' : `<div class="mper"><button data-per="month" class="${pr === 'month' ? 'on' : ''}">월간</button><button data-per="year" class="${pr === 'year' ? 'on' : ''}">연간 <span>2달 무료 효과</span></button></div>
+      <div class="msub">${list.map(s => `<button class="mbtn${curId === s.id ? ' on' : ''}" data-sub="${s.id}" ${busy || curId === s.id ? 'disabled' : ''}>
+        <b>${esc(s.name)} · ${esc(trialOf(s.id) && curId !== s.id ? trialOf(s.id) + ' 무료 체험' : price(s.id, s.fallback))}</b><small>${curId === s.id ? '이용 중' : (trialOf(s.id) ? '체험 뒤 ' + esc(price(s.id, s.fallback)) + ' 자동 갱신 · ' : '') + (s.save ? esc(s.save) + ' · ' : '') + esc(s.desc)}</small></button>`).join('')}</div>
+      <div class="mnote">${pr === 'year' ? '연간 구독은 1년 요금을 한 번에 결제하고 매년' : '월간 구독은 매월'} 자동 갱신됩니다. 결제는 ${IOS ? 'Apple ID' : 'Google Play'} 계정으로 청구되며, 다음 갱신일 24시간 전까지 해지하지 않으면 같은 요금으로 자동 갱신됩니다. 해지는 [구독 관리]에서 언제든 할 수 있고, 해지해도 남은 기간은 그대로 이용합니다.${STORE.subs.some(s => trialOf(s.id)) ? ' 무료 체험은 처음 구독하는 분께 한 번 드리며, 체험이 끝나는 날 첫 결제가 됩니다. 체험이 끝나기 24시간 전까지 해지하면 요금이 청구되지 않습니다.' : ''}</div>`}
     <div class="mrow"><button class="btn g" data-act="restore" ${busy ? 'disabled' : ''}>구매 복원</button>${comp ? '' : '<button class="btn g" data-act="manage">구독 관리</button>'}</div>
     <div class="mlb">후원하기 <span>기능은 그대로, 만드는 사람에게 커피 한 잔 응원</span></div>
     <div class="mtip">${STORE.tips.map(t => `<button class="mbtn t" data-tip="${t.id}" ${busy ? 'disabled' : ''}><b>${esc(t.name)}</b><small>${esc(price(t.id, t.fallback))}</small></button>`).join('')}</div>
@@ -184,6 +194,9 @@ function mount() {
   st.textContent = `#memSet .mplan{font-size:14px;margin-bottom:6px}
 #memSet .mcup{font-size:17px;font-weight:700;color:#7a4a12;background:#fff4e6;border:1px solid #f1d3a8;border-radius:12px;padding:8px 12px;margin:6px 0 10px}
 #memSet .mcup span{font-weight:400;font-size:13px}
+#memSet .mper{display:flex;gap:0;margin:8px 0 2px;border:1.5px solid var(--accent);border-radius:12px;overflow:hidden}
+#memSet .mper button{flex:1;padding:8px 6px;border:0;background:#fff;color:var(--accent);font-size:14px;font-weight:600}
+#memSet .mper button.on{background:var(--accent);color:#fff}#memSet .mper span{font-size:11px;font-weight:400}
 #memSet .msub,#memSet .mtip{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 #memSet .mtip{flex-direction:row;flex-wrap:wrap}
 #memSet .mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 14px;border-radius:12px;border:1.5px solid var(--accent);background:#fff;color:#223}
@@ -205,7 +218,8 @@ function mount() {
   box.addEventListener('click', e => {
     const b = e.target.closest('button,a'); if (!b) return;
     if (b.dataset.url) { e.preventDefault(); Browser.open({ url: b.dataset.url }); return; }
-    if (b.dataset.sub) buySub(STORE.subs.find(s => s.id === b.dataset.sub));
+    if (b.dataset.per) { per = b.dataset.per; render(); }
+    else if (b.dataset.sub) buySub(STORE.subs.find(s => s.id === b.dataset.sub));
     else if (b.dataset.tip) buyTip(STORE.tips.find(t => t.id === b.dataset.tip));
     else if (b.dataset.act === 'restore') restore();
     else if (b.dataset.act === 'manage') manage();

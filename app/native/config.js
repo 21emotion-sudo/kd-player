@@ -5,10 +5,16 @@ export const STORE = {
   rcKeyAndroid: 'goog_REPLACE_ME',
 
   // 스토어에 등록할 상품 ID (App Store Connect · Play Console 에서 똑같이 만듦)
+  // per: 'month' | 'year' (결제 화면의 월간/연간 선택). 연간 구독은 오너 결정 2026-12-15 (기본 연 99,000 / 상급 연 139,000)
+  // 연간에만 붙는 혜택(맞춤 다이어리 요청 등)은 미결정 – 정해지면 desc 에 넣음
   subs: [
-    { id: 'ad_basic_monthly', plan: 'paid', name: '기본 구독', fallback: '월 9,900원',
+    { id: 'ad_basic_monthly', plan: 'paid', per: 'month', name: '기본 구독', fallback: '월 9,900원',
       desc: '다이어리 전체 · 단어장 전체 · AI 질문 하루 30번' },
-    { id: 'ad_adv_monthly', plan: 'adv', name: '상급 구독', fallback: '월 13,900원',
+    { id: 'ad_adv_monthly', plan: 'adv', per: 'month', name: '상급 구독', fallback: '월 13,900원',
+      desc: '기본 구독 전부 + 상급(같은 이야기, 높은 수준 영어) 전체' },
+    { id: 'ad_basic_yearly', plan: 'paid', per: 'year', name: '기본 구독 (연간)', fallback: '연 99,000원', save: '2달 무료 효과',
+      desc: '다이어리 전체 · 단어장 전체 · AI 질문 하루 30번' },
+    { id: 'ad_adv_yearly', plan: 'adv', per: 'year', name: '상급 구독 (연간)', fallback: '연 139,000원', save: '2달 무료 효과',
       desc: '기본 구독 전부 + 상급(같은 이야기, 높은 수준 영어) 전체' },
   ],
   tips: [

@@ -6,7 +6,7 @@
  *
  * 하는 일
  *   1. RevenueCat 웹훅(fn=rc): App Store·Google Play 결제가 일어나면 명단의 등급·만료일을 자동으로 바꿈
- *        ad_basic_monthly → 등급 "유료", ad_adv_monthly → 등급 "상급", 만료일 = 스토어가 알려 준 다음 갱신일
+ *        ad_basic_monthly·ad_basic_yearly → 등급 "유료", ad_adv_monthly·ad_adv_yearly → 등급 "상급", 만료일 = 스토어가 알려 준 다음 갱신일
  *        해지하면 그 만료일이 지난 뒤 잠김 (v5.1: 만료 = 잠김, 다시 구독하면 이어서). 영구·관리자는 등급을 건드리지 않음.
  *   2. 후원(일시 결제): ad_tip_coffee(3,300원)=커피 1잔, ad_tip_cake(5,500원)=2잔, ad_tip_big(11,000원)=3잔
  *        → 명단 Q열 "커피 응원"에 잔 수를 더함. 앱 설정 화면에 "☕ 커피 N잔 응원" 으로 보임.
@@ -31,7 +31,7 @@
  *   URL: <WEBAPP_URL>?fn=rc&k=<RC_HOOK_KEY>      (Authorization 헤더는 비워 둠: Apps Script 는 헤더를 못 읽음)
  */
 
-var STORE_SUBS = { ad_basic_monthly: '유료', ad_adv_monthly: '상급' };
+var STORE_SUBS = { ad_basic_monthly: '유료', ad_adv_monthly: '상급', ad_basic_yearly: '유료', ad_adv_yearly: '상급' };   // 연간: 오너 결정 2026-12-15
 var STORE_TIPS = { ad_tip_coffee: 1, ad_tip_cake: 2, ad_tip_big: 3 };   // 상품 → 커피 잔 수
 var TIP_COL = 17, TIP_HEAD = '커피 응원';      // Q열
 var STORE_COL = 18, STORE_HEAD = '스토어';     // R열: 마지막 스토어 결제 상태 (관리자 참고용)

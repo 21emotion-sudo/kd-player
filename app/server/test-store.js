@@ -120,5 +120,7 @@ if (typeof GROUP_ROUTE !== 'undefined') {
   rcSync_('sync2@x.com'); const t1 = props['RCT_sync2@x.com'];
   RC['sync2@x.com'].subscriptions['ad_basic_monthly:monthly'] = { expires_date: '2027-02-20T00:00:00Z', period_type: 'normal' };
   rcSync_('sync2@x.com');
+  console.log('yearly buy:', hook({ id: 'y1', type: 'INITIAL_PURCHASE', period_type: 'NORMAL', app_user_id: 'year@x.com', product_id: 'ad_adv_yearly', expiration_at_ms: Date.parse('2027-12-15T00:00:00Z'), store: 'APP_STORE' }).r, show('year@x.com'));
+  console.log('yearly basic (play id with base plan):', hook({ id: 'y2', type: 'INITIAL_PURCHASE', period_type: 'NORMAL', app_user_id: 'year2@x.com', product_id: 'ad_basic_yearly:yearly', expiration_at_ms: Date.parse('2027-12-15T00:00:00Z'), store: 'PLAY_STORE' }).r, show('year2@x.com'));
   console.log('sync trial mark:', t1, '-> after normal:', props['RCT_sync2@x.com'] ?? 'gone');
 }
