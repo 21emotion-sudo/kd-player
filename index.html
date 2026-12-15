@@ -815,6 +815,21 @@ html,body{background:var(--paper);color:var(--ink)}
 .obCh b{display:block;font-size:19px;font-weight:800;letter-spacing:-.5px}.obCh small{display:block;margin-top:3px;font-size:13.5px;line-height:1.45;color:var(--mute);word-break:keep-all}
 .obCh i{margin-left:auto;font-style:normal;font-size:24px;color:#b9b2aa}
 .obGo.g2{margin-top:8px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+/* 1.39.0 처음 화면을 폰 크기에 맞춰 꽉 채우기 (오너: "버튼을 화면에 꽉 채워줬으면 좋겠고 … 기종마다 화면 사이즈가 다를 텐데") */
+.obBd.fill{display:flex;flex-direction:column}
+.obBd.fill .obCh{flex:1;min-height:0}
+.obCh button{flex:1;position:relative;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(10px,2vh,18px);min-height:150px;padding:clamp(16px,3vh,30px) 48px clamp(16px,3vh,30px) 22px;border-radius:24px}
+.obCh .e{width:clamp(56px,10vh,92px);height:clamp(56px,10vh,92px);border-radius:clamp(16px,2.6vh,26px);background-size:56%}
+.obCh b{font-size:clamp(21px,3.3vh,30px)}.obCh small{margin-top:6px;font-size:clamp(14px,2vh,17px)}
+.obCh i{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:28px}
+.obBd.fill .obG{flex:1;min-height:110px;max-height:320px;grid-auto-rows:1fr}
+.obBd.fill .obG button{align-items:center;justify-content:center;text-align:center;gap:4px}
+.obG .obF.g{width:clamp(48px,11vh,110px);height:clamp(48px,11vh,110px);margin:0 auto 6px;pointer-events:none}
+.obBd.fill .obAll{flex:1;min-height:132px;display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));justify-items:center;align-content:start;gap:12px 6px;overflow-x:hidden;overflow-y:auto;margin:0;padding:4px 2px 10px}
+.obBd.fill .obNt{margin:12px 0 0}
+.hmSt .n{flex:none;white-space:nowrap}
+.obBd.fill>*{flex-shrink:0}.obBd.fill .obG{flex:1 0 auto}
+@media (max-height:700px){.obBd.fill .obNote,.obBd.fill .obNt{display:none}}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -2958,13 +2973,13 @@ function obRender() {
   let h = '';
   if (n === 1) {
     h = `<div class="obH"><h1>반가워요!<br>어떻게 불러 드릴까요?</h1><p>AI 대화 상대가 이 이름으로 불러요.</p></div>
-    <div class="obBd"><div class="obL">이름 (영문)</div><input id="obName" maxlength="20" autocomplete="given-name" placeholder="예: Minsu · 비워도 돼요" value="${esc(OB.name)}">
-      <div class="obL">성별</div><div class="obG"><button data-g="M" class="${OB.mg === 'M' ? 'on' : ''}">남자<small>내 역할 목소리: 남성</small></button><button data-g="F" class="${OB.mg === 'F' ? 'on' : ''}">여자<small>내 역할 목소리: 여성</small></button></div>
+    <div class="obBd fill"><div class="obL">이름 (영문)</div><input id="obName" maxlength="20" autocomplete="given-name" placeholder="예: Minsu · 비워도 돼요" value="${esc(OB.name)}">
+      <div class="obL">성별</div><div class="obG"><button data-g="M" class="${OB.mg === 'M' ? 'on' : ''}">${obFace('colleague_m', 'g')}남자<small>내 역할 목소리: 남성</small></button><button data-g="F" class="${OB.mg === 'F' ? 'on' : ''}">${obFace('colleague_f', 'g')}여자<small>내 역할 목소리: 여성</small></button></div>
       <div class="obNote"><b>짧게 물어볼게요</b>① 이름 · 성별<br>② AI와 대화 / 드라마 다이어리 고르기<br>③ AI와 대화를 고르면: 연습할 상황 → 대화 상대</div></div>
     <div class="obFt"><button class="obGo" id="obNx"${OB.mg ? '' : ' disabled'}>다음</button></div>`;
   } else if (n === 1.5) {
     h = `<div class="obH"><h1>${OB.name ? esc(OB.name) + '님, ' : ''}무엇부터 해 볼까요?</h1><p>나중에 홈에서 언제든 다른 것도 할 수 있어요.</p></div>
-    <div class="obBd"><div class="obCh"><button class="t" data-k="t"><span class="e hmE t"></span><span><b>AI와 대화</b><small>상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></span><i>›</i></button>
+    <div class="obBd fill"><div class="obCh"><button class="t" data-k="t"><span class="e hmE t"></span><span><b>AI와 대화</b><small>상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></span><i>›</i></button>
       <button class="d" data-k="d"><span class="e hmE d"></span><span><b>드라마 다이어리</b><small>매일 새 에피소드를 드라마로 듣고, 문장마다 따라 말해요.</small></span><i>›</i></button></div></div>`;
   } else if (n === 2) {
     const g = TK_G[OB.grp], own = LIB && LIB.me && LIB.me.plan === 'owner';
@@ -2978,10 +2993,10 @@ function obRender() {
     const pair = [rk + '_m', rk + '_f'];
     if (!OB.face) OB.face = (S.tkFace || {})[OB.i] || pair[OB.mg === 'F' ? 0 : 1];   // 처음엔 나와 다른 성별
     h = `<div class="obH"><h1>누구와 대화할까요?</h1><p>${esc(p[0])} · AI는 <b style="color:var(--ink)">${esc(p[2])}</b> 역할이에요.</p></div>
-    <div class="obBd"><div class="obP">${pair.map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}">${obFace(k)}<b>${/_m$/.test(k) ? '남자' : '여자'} 상대</b><small>${esc(p[2])}</small></button>`).join('')}</div>
-      <div class="obT"><b>다른 사람으로 바꾸기</b><span>80명 · 옆으로 넘겨 보세요</span></div>
-    <div class="obAll">${FACES.flatMap(r => [r + '_m', r + '_f']).map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}" aria-label="${esc(FACE_KO[k.replace(/_[mf]$/, '')] + (/_m$/.test(k) ? ' 남자' : ' 여자'))}">${obFace(k)}</button>`).join('')}</div>
-    <p class="obNt">${pair.includes(OB.face) ? '상황에 맞는 두 사람을 먼저 보여 드려요.' : '고른 얼굴: ' + esc(FACE_KO[OB.face.replace(/_[mf]$/, '')]) + '.'} 얼굴과 목소리 성별만 바뀌고, 역할은 ${esc(p[2])} 그대로예요.</p></div>
+    <div class="obBd fill"><div class="obP">${pair.map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}">${obFace(k)}<b>${/_m$/.test(k) ? '남자' : '여자'} 상대</b><small>${esc(p[2])}</small></button>`).join('')}</div>
+    <p class="obNt">${pair.includes(OB.face) ? '상황에 맞는 두 사람을 먼저 보여 드려요.' : '고른 얼굴: ' + esc(FACE_KO[OB.face.replace(/_[mf]$/, '')]) + '.'} 얼굴과 목소리 성별만 바뀌고, 역할은 ${esc(p[2])} 그대로예요.</p>
+      <div class="obT"><b>다른 사람으로 바꾸기</b><span>80명 · 위아래로 넘겨 보세요</span></div>
+    <div class="obAll">${FACES.flatMap(r => [r + '_m', r + '_f']).map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}" aria-label="${esc(FACE_KO[k.replace(/_[mf]$/, '')] + (/_m$/.test(k) ? ' 남자' : ' 여자'))}">${obFace(k)}</button>`).join('')}</div></div>
     <div class="obFt"><button class="obGo" id="obNx">이 상대와 AI 대화 시작</button></div>`;
   }
   $('#obIn').innerHTML = top + h;
@@ -3005,7 +3020,7 @@ function obRender() {
     $('#obOwn').onclick = () => { obSave(); obClose(true); openTalk(); if (MODE === 'talk') { $('#tkOwn').open = true; setTimeout(() => $('#tkSit').focus(), 200); } };
     $('#obNx').onclick = () => { OB.st = 3; OB.face = ''; obRender(); };
   } else {
-    q('[data-f]').forEach(b => b.onclick = () => { const sc = $('.obAll').scrollLeft; OB.face = b.dataset.f; obRender(); $('.obAll').scrollLeft = sc; });
+    q('[data-f]').forEach(b => b.onclick = () => { const a = $('.obAll'), sl = a.scrollLeft, sv = a.scrollTop, bs = $('#obIn .obBd').scrollTop; OB.face = b.dataset.f; obRender(); const z = $('.obAll'); z.scrollLeft = sl; z.scrollTop = sv; $('#obIn .obBd').scrollTop = bs; });
     $('#obNx').onclick = obGo;
   }
 }
@@ -3846,7 +3861,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.38.0';
+const VER = '1.39.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
