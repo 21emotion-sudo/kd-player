@@ -440,6 +440,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sc .stp{width:100%;justify-content:space-between;border:0}
 .sc .stp button{width:34px;height:36px;font-size:22px;flex:none}
 .sc .stp span{flex:1;min-width:0;font-size:16px}
+#nV.down{color:#e8590c;transition:color .2s}   /* 1.24.7: counting down while a repeat runs */
 .focus .sc .cell{display:none}
 .focus .sc.grp{border-color:transparent;background:none}
 @media (max-width:380px){.study{gap:4px}.sc{padding:4px}#ctl .sc>button{font-size:14px}.sc .stp button{width:30px}}
@@ -696,12 +697,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    ========================================================= */
 const $ = s => document.querySelector(s);
 const au = $('#au');
-const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: false, me: 'Joe', gx: 1, mode: 'each',
+const DEF = { sv: true, desc: false, fe: 26, fk: 15, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: false, me: 'Joe', gx: 1, mode: 'each', flip: true,
   n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: false, compc: false, adv: false }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
 if (!S.dl1) { S.dl = Object.assign({}, DEF.dl); S.dl1 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.21.0 (오너): 목록 먼저, 소리는 재생할 때 받기 – once for phones that had 자동 다운로드 on
 S.tmode = 'each';   // 1.17.2: several days play one after another; 1day/Aday on the repeat button do the rest
+if (!S.flip0) { S.flip = true; S.flip0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.24.7 (오너 12-15: "대화는 한글/english 창을 기본으로"): 한글 in the bubble, English small – once for existing phones too
 if (!S.dim0) { S.dim = false; S.dim0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.16.3: not dimming is the default, once for existing phones too
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
 if (S.tab !== 'continuous' && S.tab !== 'adv' && S.tab !== 'pl') S.tab = 'continuous';
@@ -1024,7 +1026,7 @@ function applyStyle() {
   li.classList.toggle('noko', cur && isAdv(cur.f.name) ? !S.koA : !S.ko); li.classList.toggle('nogl', !S.gl); li.classList.toggle('sv', S.sv);
   li.classList.toggle('dim', S.dim && !!cur && active >= 0);
   au.playbackRate = S.rate; try { au.preservesPitch = true; au.webkitPreservesPitch = true; } catch (e) { }
-  $('#nV').textContent = S.n ? '×' + S.n : '∞';
+  nShow();
   $('#gV').textContent = '×' + S.gx;
   $('#rV').textContent = S.rate.toFixed(1); au.playbackRate = S.rate;
   $('#bSort').textContent = S.desc ? '최신순 ↓' : '날짜순 ↑';
@@ -1588,6 +1590,15 @@ function scrollToEl(el) {
 const LOOPNAME = { '1': '이 문장', '1A': '1A 하나씩', 'D': '1day', 'A': 'Aday' };
 const loopName = L => L.kind === 'A' && !L.whole ? 'A 전체' : LOOPNAME[L.kind];
 const LOOPBTN = { '1': '이 문장', '1A': '1A', 'D': '1day', 'A': 'Aday' };
+/* 1.24.7 (오너 12-15: "1회 반복이 완료되면 X3 -> X2 이렇게 하나씩 줄면 좋겠어"): while a repeat runs, 반복 횟수 shows the plays LEFT
+   (this one included): ×3 → ×2 → ×1, then back to the setting for the next sentence / when the repeat ends. */
+function nShow() {
+  const el = $('#nV'); if (!el) return;
+  const L = loop, run = !!(L && L.N);
+  const left = run ? Math.max(1, L.N - (L.mode === 'each' ? L.rep : L.pass)) : 0;
+  el.textContent = run ? '×' + left : S.n ? '×' + S.n : '∞';
+  el.classList.toggle('down', run && left < L.N); el.title = run ? '남은 반복 ' + left + '번 (설정 ×' + L.N + ')' : '';
+}
 function status() {
   let s = '';
   const cntEls = document.querySelectorAll('.cnt.show'); cntEls.forEach(e => e.classList.remove('show'));
@@ -1606,7 +1617,7 @@ function status() {
   }
   if (gw) s += (s ? ' · ' : '') + `따라 말하기 ${Math.max(0, (gw.end - Date.now()) / 1000).toFixed(1)}초`;
 
-  $('#stat').innerHTML = s; if (typeof dmShow === 'function') dmShow();
+  $('#stat').innerHTML = s; nShow(); if (typeof dmShow === 'function') dmShow();
   $('#bLoop').classList.toggle('on', !!loop);
   const rk = loop ? loop.kind : '';
   $('#bLoop').innerHTML = `<span class="rw">${ICON('rep').replace('class="i"', 'class="i s"')}</span><span class="tx">${rk ? (rk === 'A' && !loop.whole ? 'A 전체' : LOOPBTN[rk]) : '반복'}</span>`;
@@ -2147,8 +2158,8 @@ const TUT_STEPS = [
   { s: () => $('#lpAI'), t: '<b>✨ AI 강사에게 묻기</b>를 누르세요.<br>모르는 문장은 언제든 이렇게 물어보면 됩니다.', on: 'ai' },
   /* 1.23.0 (owner 12-13: "한영버튼 눌러서 한글을 띄우고 영어 문장을 만들어보세요 추가 · 단어장도 안내") */
   { s: () => $('#sheetAsk [data-close]'), t: '이렇게 물어보면 AI 강사가 한국어로 바로 답해 줍니다.<br>다 봤으면 <b>닫기</b>를 누르세요.', on: 'close' },
-  { s: () => $('#bFlip'), t: '<b>④ English/한글 버튼</b>을 눌러 보세요.<br>말풍선에 <b>한글</b>이 크게 나옵니다.', on: 'flip' },
-  { s: () => tutBub(), t: '<b>⑤ 한글을 보고 영어로 말해 본 뒤, 말풍선을 톡 눌러 비교해 보세요.</b>', on: 'tap' },
+  { s: () => $('#bFlip'), t: '<b>④ 한글/English 버튼</b>을 눌러 보세요.<br>말풍선 안의 글이 <b>한글 ↔ 영어</b>로 바뀝니다. (처음에는 한글이 크게)', on: 'flip' },
+  { s: () => tutBub(), t: '<b>⑤ 말풍선의 한글을 보고 영어로 말해 본 뒤, 말풍선을 톡 눌러 비교해 보세요.</b><br><small>영어가 크게 보이면 ④ 버튼을 한 번 더 누르세요</small>', on: 'tap' },
   { s: () => $('#bVoc'), t: '<b>⑥ 단어장</b>: 오늘 이야기에 나온 단어·표현을 카드로 외우고 복습해요.<br>눌러서 열어 보세요.', on: 'voc' }];
 function tutBub() {
   const box = $('#lyr').getBoundingClientRect();
@@ -2483,7 +2494,7 @@ function flipUI() {
 $('#bFlip').onclick = () => {
   S.flip = !S.flip; saveS(); flipUI();
   const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; if (cur) tick(true, true);
-  if (S.flip) tutOn('flip');   // 1.23.0
+  tutOn('flip');   // 1.23.0 · 1.24.7: 한글 is the default now, so any press counts
   toast(S.flip ? '한글이 말풍선 안에 (English는 아래 작게)' : '원래대로: English가 말풍선 안에');
 };
 flipUI();
@@ -2669,7 +2680,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.24.6';
+const VER = '1.24.7';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
