@@ -253,6 +253,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .focus #modeBar{display:none}
 #talkMain{flex:1;display:none;flex-direction:column;min-height:0;background:#fff}
 .mtalk #talkMain{display:flex}
+/* 1.28.0 첫 화면 */
+#modeBar button[data-m=home]{flex:.7}
+#homeMain{flex:1;overflow:auto;display:none;padding:14px 14px calc(30px + var(--safe-b));background:var(--bg)}
+.mhome #homeMain{display:block}
+.mhome #lyr,.mhome #selbar,.mhome #ctl,.mhome #bPrint,.mhome #talkMain{display:none!important}
+.hmHi{font-size:15px;font-weight:700;color:#1d2b38;margin:2px 4px 12px}
+.hmBig{position:relative;z-index:1;width:100%;display:flex;gap:14px;align-items:center;text-align:left;border:0;border-radius:18px;padding:18px 16px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;font:inherit}
+.hmBig.d{background:linear-gradient(135deg,#3a6ea5,#244a73)}
+.hmBig.t{background:linear-gradient(135deg,#8b6cf6,#5b3fd6)}
+.hmBig .e{font-size:40px;line-height:1;flex:none}
+.hmBig b{font-size:21px;display:block}
+.hmBig small{font-size:14px;opacity:.95;line-height:1.45;display:block;margin-top:5px;word-break:keep-all}
+.hmBig .go{margin-left:auto;font-size:26px;opacity:.85;flex:none}
+.hmSub{background:#fff;border-radius:0 0 16px 16px;margin:-12px 8px 20px;padding:20px 12px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.hmRow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.hmRow .btn{font-size:14px;padding:8px 12px}
+.hmT{font-size:12px;font-weight:700;color:var(--mute);margin:2px 2px 6px}
+.hmN{font-size:13px;color:var(--mute);margin:4px 2px 0;line-height:1.5}
+.hmN a{color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline}
 .mtalk #lyr,.mtalk #selbar,.mtalk #ctl,.mtalk #bPrint{display:none!important}
 #talkMain .tkbar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
 #talkMain .tkbar b{font-size:16px}#talkMain .tkbar span{flex:1;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -582,8 +601,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg><span>출력</span></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
     </header>
-    <div id="modeBar" role="tablist"><button data-m="diary" class="on">📖 드라마 다이어리</button><button data-m="talk">💬 AI 대화</button></div>
+    <div id="modeBar" role="tablist"><button data-m="home">🏠 처음</button><button data-m="diary" class="on">📖 다이어리</button><button data-m="talk">💬 AI와 대화</button></div>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
+<div id="homeMain"></div>
 <div id="talkMain">
   <div class="tkbar"><b>💬 AI 대화</b><span id="tkBarS"></span><button class="btn g" id="tkMine">내 대화</button></div>
   <div class="bd" id="tkBd">
@@ -1422,6 +1442,7 @@ async function toWav(buf) {
 const WAV_MAX = 7.5e6; // bytes of source audio (~15 min) – larger files play the mp3 directly
 
 async function openTrack(f, opt) {
+  if (!(opt && opt.stay) && typeof MODE !== 'undefined' && MODE !== 'diary') setMode('diary');   // 1.28.0
   opening++; try { return await openTrack1(f, opt); } finally { opening--; }
 }
 async function openTrack1(f, opt) {
@@ -1431,7 +1452,7 @@ async function openTrack1(f, opt) {
   if (!opt.keepLoop) stopLoop();
   cancelGap(); clearSel();
   closeAll();
-  $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…';
+  if (MODE === 'diary') { $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…'; }
   try {
     if (!HAVE[f.id]) toast('내려받는 중…');
     await Promise.all([HAVE[f.id] ? null : download(f, true), koFor(f)]);   // 1.21.0: the sound is fetched now (not by sync), its translation first in line
@@ -1447,7 +1468,7 @@ async function openTrack1(f, opt) {
     au.src = cur.url; au.load();
     applyStyle();
     const L = label(f);
-    $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · ');
+    if (MODE === 'diary') { $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · '); }
     renderLyrics(); fillSpeakers(); renderList(); setTimeout(() => tutStart(false), 900);   // 1.22.0
     if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
     localStorage.setItem('kdp.last', f.id);
@@ -2031,6 +2052,7 @@ function renderTabs() {
     `<button data-k="pl" class="${S.tab === 'pl' ? 'on' : ''}">재생목록 ${S.pls.length}</button>`;
 }
 function renderList() {
+  if (typeof MODE !== 'undefined' && MODE === 'home') try { homeRender(); } catch (e) { }   // 1.28.0: new days / sign-in → refresh the first screen
   const pl = $('#plist');
   if (S.tab === 'pl') renderPls(pl); else renderFiles(pl);
   $('#pickN').textContent = '날짜 선택 ' + pick.length;
@@ -2598,18 +2620,54 @@ async function tkViewOpen(id) {
 }
 /* 1.27.2 (오너: "AI 대화가 메뉴에 드러나고, AI대화를 할건지 다이어리를 할건지 선택창이 있어야 될듯. 목록이 달라지잖아"):
    위쪽 [📖 드라마 다이어리 | 💬 AI 대화] 선택 – AI 대화면 가운데 = 대화 화면, 목록 = 내 대화 */
-let MODE = 'diary', ttKeep = null;
+var MODE = 'diary';
+function diaryTitle() { if (cur && cur.f) { const L = label(cur.f); $('#tTitle').textContent = L.t1; $('#tSub').textContent = [cur.f.flabel, L.t2].filter(Boolean).join(' · '); } else { $('#tTitle').textContent = 'Airport Diaries'; $('#tSub').textContent = '재생목록에서 날짜를 고르세요'; } }
 function setMode(m) {
-  if (m === MODE) { if (m === 'talk') tkSideLoad(); return; }
-  MODE = m; const t = m === 'talk';
-  document.body.classList.toggle('mtalk', t);
+  if (m === MODE) { if (m === 'talk') tkSideLoad(); if (m === 'home') homeRender(); return; }
+  const was = MODE; MODE = m; const t = m === 'talk', h = m === 'home';
+  document.body.classList.toggle('mtalk', t); document.body.classList.toggle('mhome', h);
   document.querySelectorAll('#modeBar button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   ['#tabs', '#sbody', '#side .pfoot', '#bSort', '#store'].forEach(q => { const e = $(q); if (e) e.style.display = t ? 'none' : ''; });
   $('#tkSide').style.display = t ? '' : 'none'; $('#sideT').textContent = t ? '내 대화' : '재생목록';
-  if (t) { if (!au.paused || gw) pause(); ttKeep = [$('#tTitle').textContent, $('#tSub').textContent]; $('#tTitle').textContent = 'AI 대화'; $('#tSub').textContent = '상황을 골라 영어로 대화해요'; tkSideLoad(); }
-  else { tkStop(); try { if (tkRec) tkRec.abort(); } catch (e) { } if (ttKeep) { $('#tTitle').textContent = ttKeep[0]; $('#tSub').textContent = ttKeep[1]; } }
+  if (was === 'talk') { tkStop(); try { if (tkRec) tkRec.abort(); } catch (e) { } }
+  if ((t || h) && (!au.paused || gw)) pause();
+  if (t) { $('#tTitle').textContent = 'AI와 대화'; $('#tSub').textContent = '상황을 골라 영어로 대화해요'; tkSideLoad(); }
+  else if (h) { $('#tTitle').textContent = 'AD player'; $('#tSub').textContent = '오늘은 무엇을 할까요?'; homeRender(); }
+  else diaryTitle();
 }
-document.querySelectorAll('#modeBar button').forEach(b => b.onclick = () => { if (b.dataset.m === 'talk') { if (MODE !== 'talk') openTalk(); } else setMode('diary'); });
+document.querySelectorAll('#modeBar button').forEach(b => b.onclick = () => { const m = b.dataset.m; if (m === 'talk') { if (MODE !== 'talk') openTalk(); } else if (m === 'diary') homeDiary(); else setMode(m); });
+/* 1.28.0 (오너: "아예첫화면에 AI와 대화, 다이어리를 크게 버튼으로 두고 밑에 세부적으로 설정할수 있게" · "간단하게 버튼에 대한 설명 넣어주고") */
+function newestDay(key) { const fo = LIB && (LIB.folders || []).find(x => x.key === key); if (!fo || !fo.files.length) return null; const fs = fo.files.slice().sort((a, b) => ((dayRange(b.name) || [0])[0]) - ((dayRange(a.name) || [0])[0])); return fileById(fs[0].id); }
+function homeOpen(f) { if (!f) { toast('아직 받을 에피소드가 없어요 · 잠시 뒤 다시'); return; } pause(); setMode('diary'); if (S.tn !== 1) startQueue([f.id]); else openTrack(f, {}).then(readyHint); }
+function homeDiary() { if (cur) { setMode('diary'); return; } const last = localStorage.getItem('kdp.last'), lf = last && fileById(last); if (lf) { homeOpen(lf); return; } const nf = newestDay('continuous'); if (nf) homeOpen(nf); else { setMode('diary'); openList(); } }
+function homeList(key) { setMode('diary'); if (key) { S.tab = key; saveS(); } renderTabs(); renderList(); openList(); }
+function homeTalk(i) { openTalk(); if (MODE !== 'talk') return; const b = $('#tkPre').querySelectorAll('button')[i]; if (b) b.click(); }
+function homeRender() {
+  if (MODE !== 'home') return;
+  const me = (LIB && LIB.me) || null, last = localStorage.getItem('kdp.last'), lf = last && fileById(last);
+  const adv = LIB && (LIB.folders || []).some(x => x.key === 'adv' && x.files.length), nf = newestDay('continuous');
+  const nm = me && me.hero && me.hero.first ? me.hero.first + '님, ' : '';
+  const trk = me && me.track ? trkName(me.track) : '';
+  $('#homeMain').innerHTML = `<div class="hmHi">${esc(nm)}오늘은 무엇을 할까요?</div>
+  <button class="hmBig d" id="hmD"><span class="e">📖</span><span><b>드라마 다이어리</b><small>매일 새 에피소드를 드라마로 듣고, 문장마다 반복해서 따라 말해요.</small></span><span class="go">›</span></button>
+  <div class="hmSub"><div class="hmRow">
+    ${lf ? `<button class="btn" id="hmLast">▶ 이어 듣기 · ${esc(label(lf).t1)}</button>` : ''}
+    ${nf && (!lf || nf.id !== lf.id) ? `<button class="btn${lf ? ' g' : ''}" id="hmNew">🆕 최신 에피소드 · ${esc(label(nf).t1)}</button>` : ''}
+    </div><div class="hmRow"><button class="btn g" id="hmL1">📋 중급 목록</button>${adv ? '<button class="btn g" id="hmL2">📋 상급 목록</button>' : ''}<button class="btn g" id="hmVoc">🔤 단어장</button></div>
+    ${trk ? `<div class="hmN">내 트랙: <b>${esc(trk)}</b> · <a id="hmTrk">바꾸기</a></div>` : ''}</div>
+  <button class="hmBig t" id="hmT"><span class="e">💬</span><span><b>AI와 대화</b><small>상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 영어로 바꿔 주고, 틀린 곳은 고쳐 줘요.</small></span><span class="go">›</span></button>
+  <div class="hmSub"><div class="hmT">바로 시작</div><div class="hmRow">${TK_PRE.slice(2, 6).map((p, i) => `<button class="btn g" data-i="${i + 2}">${esc(p[0])}</button>`).join('')}<button class="btn g" data-i="-1">다른 상황 …</button></div>
+    <div class="hmRow"><button class="btn g" id="hmMine">📂 내 대화 다시 보기</button></div>
+    <div class="hmN" id="hmLeft">${esc(tkOn() ? tkLeftText() : '로그인한 회원이 쓸 수 있어요')}</div></div>`;
+  $('#hmD').onclick = homeDiary; $('#hmT').onclick = () => openTalk();
+  if ($('#hmLast')) $('#hmLast').onclick = () => homeOpen(lf);
+  if ($('#hmNew')) $('#hmNew').onclick = () => homeOpen(nf);
+  $('#hmL1').onclick = () => homeList('continuous'); if ($('#hmL2')) $('#hmL2').onclick = () => homeList('adv');
+  $('#hmVoc').onclick = () => $('#bVoc').click();
+  if ($('#hmTrk')) $('#hmTrk').onclick = () => { openSet(); setTimeout(() => { const e = $('#trkField'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); };
+  $('#homeMain').querySelectorAll('.hmSub [data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i < 0) openTalk(); else homeTalk(i); });
+  $('#hmMine').onclick = () => { openTalk(); if (MODE === 'talk') tkListOpen(); };
+}
 $('#tkNew').onclick = () => { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); };
 let tkSideN = 0;
 async function tkSideLoad() {
@@ -3050,7 +3108,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.27.2';
+const VER = '1.28.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
@@ -3086,7 +3144,8 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
   if (AUTH.req && !AUTH.t) showGate();
   else if (authStale()) showGate('구독 확인을 ' + AUTH_OFFLINE_DAYS + '일 넘게 하지 못했습니다.\n인터넷에 연결한 뒤 "다시 확인"을 눌러 주세요.', false, true);
   else if (LIB && LIB.me && LIB.me.ended) $('#lyrIn').innerHTML = `<div class="empty notice">🔒 ${noticeHTML(nl(LIB.me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의'))}</div>`;
-  else if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0 });
+  else if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0, stay: true });
+  if (!(LIB && LIB.me && LIB.me.ended)) setMode('home');   // 1.28.0: 첫 화면 = 다이어리 / AI와 대화
   checkUpdate();
   authBoot().then(ok => { if (ok) sync(false); });
   setInterval(() => { if (!document.hidden && !syncing) sync(false); }, 30 * 60 * 1000);
