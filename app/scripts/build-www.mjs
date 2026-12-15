@@ -17,6 +17,7 @@ mkdirSync(OUT, { recursive: true });
 // 1. 파일 복사 (단어장 소리는 넣지 않고 웹에서 받음: 매일 새 소리가 늘기 때문)
 for (const f of ['index.html', 'manifest.webmanifest', 'version.json', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) cpSync(join(ROOT, f), join(OUT, f));
 cpSync(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
+if (existsSync(join(ROOT, 'img'))) cpSync(join(ROOT, 'img'), join(OUT, 'img'), { recursive: true });   // 1.32.0 로그인·첫 안내 그림
 if (existsSync(join(ROOT, 'guide'))) cpSync(join(ROOT, 'guide'), join(OUT, 'guide'), { recursive: true });   // 그림 사용 설명서
 cpSync(join(ROOT, 'vocab'), join(OUT, 'vocab'), { recursive: true, filter: s => !s.includes(join('vocab', 'audio')) });
 
@@ -38,7 +39,8 @@ const PATCHES = [
   ['index.html', '<title>Airport Diaries</title>', '<title>AD플레이어</title>', 1],
   ['index.html', '<meta name="apple-mobile-web-app-title" content="Airport Diaries">', '<meta name="apple-mobile-web-app-title" content="AD플레이어">', 1],
   ['index.html', '<div id="tTitle">Airport Diaries</div>', '<div id="tTitle">AD플레이어</div>', 1],
-  ['index.html', '<h2>Airport Diaries</h2>', '<h2>AD플레이어</h2>', 1],
+  ['index.html', '<h2>AD player에 오신 걸 환영해요</h2>', '<h2>AD플레이어에 오신 걸 환영해요</h2>', 1],   // 1.32.0 로그인 화면
+  ['index.html', "$('#tTitle').textContent = 'AD player';", "$('#tTitle').textContent = 'AD플레이어';", -1],   // 1.30+ 첫 화면 제목
   ['index.html', 'Airport Diaries Player v', 'AD플레이어 v', 1],
   // 앱 가입은 승인 없이 바로 시작 (서버 Store.gs appEnter_)
   ['index.html', '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.',

@@ -304,6 +304,19 @@ if (NATIVE && typeof openAsk0 === 'function') window.openAsk = aiAgree(openAsk0)
 const openTalk0 = window.openTalk;   // 1.27.0 AI 회화 연습 (말한 내용이 Gemini 로 감)
 if (NATIVE && typeof openTalk0 === 'function') { window.openTalk = aiAgree(openTalk0); const b = document.getElementById('akTalk'); if (b) b.onclick = () => window.openTalk(); }
 
+/* ------------------------------------------------------------ 1.32.0 처음 3단계 안내(AI와 대화): 스토어 무료 체험 중에는 대화가 막혀 있으므로 띄우지 않음 */
+let trialSeen = null, trialAt = 0;
+async function storeTrialNow() {
+  if (cust && Date.now() - trialAt < 60000 && trialSeen !== null) return trialSeen;
+  try { await who(); const r = await Purchases.getCustomerInfo(); cust = r.customerInfo; } catch (e) { }
+  trialAt = Date.now(); trialSeen = !!trialEnd(); return trialSeen;
+}
+const obMaybe0 = window.obMaybe;
+if (NATIVE && typeof obMaybe0 === 'function') window.obMaybe = function (...a) {
+  if (!AUTH.t) return obMaybe0.apply(this, a);
+  storeTrialNow().then(t => { if (!t) obMaybe0.apply(this, a); }, () => obMaybe0.apply(this, a));
+};
+
 /* ------------------------------------------------------------ 체험·구독이 끝난 사람: 아래쪽에 구독 안내 줄 */
 function endBar() {
   const me = LIB && LIB.me, on = !!(AUTH.t && me && me.ended);
