@@ -799,6 +799,16 @@ html,body{background:var(--paper);color:var(--ink)}
 .xrCard .sp{align-self:center;height:40px;padding:0 16px;border:0;border-radius:12px;background:#f3f1ee;font-size:15px;font-weight:700;color:var(--dusk)}
 .xrL{font-size:14px;color:var(--mute);margin:2px 2px 10px}
 .xrAll .dnX button.del{background:none;color:#b9b2aa;font-size:20px;width:36px;padding:0}
+/* 1.36.0 대화 중 수준 바꾸기 · 처음 3단계 끝 고르기 */
+.tkLvB{flex:none;margin-left:auto;display:flex;align-items:stretch;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
+.tkLvB button{flex:none;width:24px;border:0;background:none;font-size:18px;font-weight:700;color:var(--dusk);padding:0}
+.tkLvB button:disabled{opacity:.25}
+.tkLvB b{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;font-size:12px;font-weight:800;line-height:1.15;letter-spacing:-.4px;white-space:nowrap}
+.tkLvB b small{font-size:10.5px;font-weight:600;color:var(--mute)}
+#tkMicE,#tkMicK,#tkEnd{padding-left:10px;padding-right:10px}
+.tkin:has(.tkLvB){gap:5px}
+@media (max-width:374px){#tkMicE,#tkMicK,#tkEnd{padding-left:7px;padding-right:7px;font-size:14px}}
+.obGo.g2{margin-top:8px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -952,7 +962,7 @@ body{letter-spacing:-.2px}
   </div>
   <div id="tkFoot" style="display:none">
     <div class="tkin"><textarea id="tkIn" rows="2" placeholder="영어 또는 한국어로 말해 보세요"></textarea><button class="btn" id="tkSend">보내기</button></div>
-    <div class="tkin"><button class="btn g" id="tkMicE">🎤 영어로 말하기</button><button class="btn g" id="tkMicK">🎤 한국어로</button><button class="btn g" id="tkEnd">끝내기</button></div>
+    <div class="tkin"><button class="btn g" id="tkMicE">🎤 영어로</button><button class="btn g" id="tkMicK">🎤 한국어로</button><button class="btn g" id="tkEnd">끝내기</button><span class="tkLvB"><button id="tkDn" aria-label="수준 더 낮게">－</button><b id="tkLvN"></b><button id="tkUp" aria-label="수준 더 높게">＋</button></span></div>
     <div id="tkLeft" class="tkh"></div>
   </div>
 </div>
@@ -2885,6 +2895,33 @@ function openTalk() {
 }
 $('#akTalk').onclick = openTalk;
 /* 1.31.0: 상황 타일 → 칸 채우고 바로 시작 (성별을 아직 안 골랐으면 1번부터) */
+/* 1.36.0 (오너: "수준이 너무높아 수준 더 낮게 더 높게를 아래버튼빈자리쪽에 만들어줘") 대화 중 수준 5단계.
+   서버는 mid·adv·top 세 가지만 알아서, 아주 쉽게·쉽게는 mid + 상황 앞에 붙이는 지시로 보냄 (서버 변경 없음, 300자 안에 들도록 앞에 붙임) */
+const TK_LV = [
+  ['아주 쉽게', 'mid', '[말하기 수준: 아주 쉽게] 상대는 한 번에 한 문장만, 8단어 이하로 말한다. 가장 흔한 기초 단어만 쓰고 관용어·전문 용어·긴 숫자는 쓰지 않는다.'],
+  ['쉽게', 'mid', '[말하기 수준: 쉽게] 상대는 1~2문장, 문장마다 12단어 이하로 말한다. 흔한 단어만 쓰고 관용어는 쓰지 않는다. 전문 용어는 꼭 필요할 때만.'],
+  ['보통', 'mid', ''], ['실무', 'adv', ''], ['원어민', 'top', '']];
+function tkLvMax() { return LIB && LIB.me && LIB.me.plan === 'owner' ? 4 : 3; }
+function tkLvFrom(lv) { return lv === 'adv' ? 3 : lv === 'top' ? tkLvMax() : 1; }   // 처음 고른 '중급 · 쉬운 말' = 쉽게
+function tkSetOut() {
+  const L = TK_LV[TK.lvl >= 0 ? TK.lvl : 2] || TK_LV[2];
+  return Object.assign({}, TK.set, { level: L[1], sit: L[2] ? L[2] + ' / 상황: ' + TK.set.sit : TK.set.sit });
+}
+function tkLvShow() {
+  const i = TK.lvl >= 0 ? TK.lvl : 2; $('#tkLvN').innerHTML = '<small>수준</small>' + TK_LV[i][0];
+  $('#tkDn').disabled = i <= 0; $('#tkUp').disabled = i >= tkLvMax();
+}
+function tkLvGo(d) {
+  const i = Math.max(0, Math.min(tkLvMax(), (TK.lvl >= 0 ? TK.lvl : 2) + d)); if (i === TK.lvl) return;
+  TK.lvl = i; S.tkLv = i; S.tkLvB = (S.tkP && S.tkP.lv) || 'mid'; saveS(); tkLvShow();
+  if (TK.set) TK.set.level = TK_LV[i][1];
+  const last = TK.turns[TK.turns.length - 1];
+  if (d < 0 && last && last.who === 'ai' && !$('#tkIn').value.trim()) {   // 방금 말이 어려웠으면: 영어로 "더 쉽게 말해 주세요"를 넣어 둠
+    $('#tkIn').value = 'Sorry, could you say that more simply?';
+    toast(`다음 말부터 '${TK_LV[i][0]}' · 방금 말을 쉽게 다시 들으려면 [보내기]`, 4000);
+  } else toast(`다음 말부터 '${TK_LV[i][0]}'로 말해요`, 2500);
+}
+$('#tkDn').onclick = () => tkLvGo(-1); $('#tkUp').onclick = () => tkLvGo(1);
 function tkPick(i, go) {
   const p = TK_PRE[i]; if (!p) return; TK.pi = i;
   $('#tkSit').value = p[1]; $('#tkAiR').value = p[2]; $('#tkMeR').value = p[3];
@@ -2915,7 +2952,7 @@ function obRender() {
     h = `<div class="obH"><h1>반가워요!<br>어떻게 불러 드릴까요?</h1><p>AI 대화 상대가 이 이름으로 불러요.</p></div>
     <div class="obBd"><div class="obL">이름 (영문)</div><input id="obName" maxlength="20" autocomplete="given-name" placeholder="예: Minsu · 비워도 돼요" value="${esc(OB.name)}">
       <div class="obL">성별</div><div class="obG"><button data-g="M" class="${OB.mg === 'M' ? 'on' : ''}">남자<small>내 역할 목소리: 남성</small></button><button data-g="F" class="${OB.mg === 'F' ? 'on' : ''}">여자<small>내 역할 목소리: 여성</small></button></div>
-      <div class="obNote"><b>세 가지만 물어볼게요</b>① 이름 · 성별<br>② 연습할 상황 · 영어 수준<br>③ 대화 상대 고르기 → 바로 대화 시작</div></div>
+      <div class="obNote"><b>세 가지만 물어볼게요</b>① 이름 · 성별<br>② 연습할 상황 · 영어 수준<br>③ 대화 상대 고르기 → AI 대화나 드라마 다이어리로 시작</div></div>
     <div class="obFt"><button class="obGo" id="obNx"${OB.mg ? '' : ' disabled'}>다음</button></div>`;
   } else if (n === 2) {
     const g = TK_G[OB.grp], own = LIB && LIB.me && LIB.me.plan === 'owner';
@@ -2933,7 +2970,7 @@ function obRender() {
       <div class="obT"><b>다른 사람으로 바꾸기</b><span>80명 · 옆으로 넘겨 보세요</span></div>
     <div class="obAll">${FACES.flatMap(r => [r + '_m', r + '_f']).map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}" aria-label="${esc(FACE_KO[k.replace(/_[mf]$/, '')] + (/_m$/.test(k) ? ' 남자' : ' 여자'))}">${obFace(k)}</button>`).join('')}</div>
     <p class="obNt">${pair.includes(OB.face) ? '상황에 맞는 두 사람을 먼저 보여 드려요.' : '고른 얼굴: ' + esc(FACE_KO[OB.face.replace(/_[mf]$/, '')]) + '.'} 얼굴과 목소리 성별만 바뀌고, 역할은 ${esc(p[2])} 그대로예요.</p></div>
-    <div class="obFt"><button class="obGo" id="obNx">이 상대와 대화 시작</button></div>`;
+    <div class="obFt"><button class="obGo" id="obNx">이 상대와 AI 대화 시작</button>${OB.from === 'first' ? '<button class="obGo g2" id="obDy">드라마 다이어리 먼저 듣기</button>' : ''}</div>`;
   }
   $('#obIn').innerHTML = top + h;
   const q = s => $('#obIn').querySelectorAll(s);
@@ -2953,6 +2990,7 @@ function obRender() {
   } else {
     q('[data-f]').forEach(b => b.onclick = () => { const sc = $('.obAll').scrollLeft; OB.face = b.dataset.f; obRender(); $('.obAll').scrollLeft = sc; });
     $('#obNx').onclick = obGo;
+    if ($('#obDy')) $('#obDy').onclick = () => { obSave(); obClose(true); homeDiary(); setTimeout(() => toast('고른 상황과 상대는 [AI와 대화]에 저장해 뒀어요', 3500), 2700); };   // 1.36.0
   }
 }
 function obSave() {
@@ -2990,7 +3028,7 @@ function tkRender(box, turns, set, sum) {
 }
 function tkShow() { $('#tkBarS').textContent = TK.set ? TK.set.sit : ''; tkRender($('#tkLog'), TK.turns, TK.set, TK.sum); $('#tkLeft').textContent = tkLeftText(); const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30); }
 async function tkCall(said, end) {
-  const r = await gsPost('talk', { set: TK.set, hist: tkHist(), said: said || '', end: !!end });
+  const r = await gsPost('talk', { set: tkSetOut(), hist: tkHist(), said: said || '', end: !!end });
   if (r && r.max) { aiLeft = { left: r.left, max: r.max }; try { akKeyUI(); } catch (e) { } }
   if (r && r.trialWeek != null) TK.tw = r.trialWeek;
   return r;
@@ -3004,6 +3042,7 @@ $('#tkStart').onclick = async () => {
   const hero = LIB.me.hero || null;
   TK.set = { me: { name: hero ? hero.first : (S.myName || ''), role: $('#tkMeR').value.trim(), g: mg }, ai: { name: '', role: $('#tkAiR').value.trim() || '상대', g: ag }, sit, level: lv };
   TK.set.face = tkFaceFor(TK.pi >= 0 && TK_PRE[TK.pi] && TK_PRE[TK.pi][1] === sit ? TK.pi : -1, TK.set.ai.role, ag); tkStageSet();   // 1.33.0
+  TK.lvl = S.tkLvB === lv && S.tkLv >= 0 ? Math.min(S.tkLv, tkLvMax()) : tkLvFrom(lv); tkLvShow();   // 1.36.0
   TK.turns = []; TK.sum = null; TK.saved = '';
   tkPane('tkChat'); $('#tkTop').textContent = sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = '상대가 말을 거는 중…';
   $('#tkStart').disabled = true;
@@ -3776,7 +3815,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.35.0';
+const VER = '1.36.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
