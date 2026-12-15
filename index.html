@@ -247,8 +247,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .qa .a{font-size:16px;line-height:1.55;white-space:pre-wrap;color:#1b1b1b}
 .qa.err .a{color:#b0412e;font-size:14px}
 /* 1.27.0 AI 회화 연습 */
-#sheetTalk{height:92%;max-height:92%}
-#sheetTalk .bd{flex:1}
+#modeBar{display:flex;gap:6px;padding:6px 8px;background:var(--menu,#2d3e50);border-top:1px solid rgba(255,255,255,.12)}
+#modeBar button{flex:1;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:7px 4px;font-size:14px;font-weight:700}
+#modeBar button.on{background:#fff;color:#1d2b38;border-color:#fff}
+.focus #modeBar{display:none}
+#talkMain{flex:1;display:none;flex-direction:column;min-height:0;background:#fff}
+.mtalk #talkMain{display:flex}
+.mtalk #lyr,.mtalk #selbar,.mtalk #ctl,.mtalk #bPrint{display:none!important}
+#talkMain .tkbar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
+#talkMain .tkbar b{font-size:16px}#talkMain .tkbar span{flex:1;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#talkMain .bd{flex:1;overflow:auto;padding:6px 14px calc(20px + var(--safe-b))}
+#tkSide{padding:10px 12px;overflow:auto;flex:1}#tkNew{width:100%;margin-bottom:8px;min-height:44px}
 #akTalk{width:100%;margin:6px 0 10px;font-weight:700}
 .tkh{font-size:13px;color:var(--mute);margin:6px 0;line-height:1.5}
 .tkl{font-size:13px;font-weight:700;margin:10px 0 4px}
@@ -257,9 +266,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tkchips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #tkSet textarea,#tkSet input,#tkIn{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0 0}
 .tkrow{display:flex;gap:10px;align-items:flex-end}.tkrow>div:first-child{flex:1}
-#sheetTalk .seg{display:inline-flex;flex-wrap:wrap;gap:4px}
-#sheetTalk .seg button{border:1px solid var(--line);background:#f4f6f8;border-radius:10px;padding:7px 10px;font-size:14px}
-#sheetTalk .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#talkMain .seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+#talkMain .seg button{border:1px solid var(--line);background:#f4f6f8;border-radius:10px;padding:7px 10px;font-size:14px}
+#talkMain .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #tkStart{width:100%;margin:12px 0 4px;min-height:48px;font-size:17px}
 #tkFoot{border-top:1px solid var(--line);padding:8px 12px calc(10px + var(--safe-b));background:#fff}
 .tkin{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}.tkin textarea{flex:1;margin:0;resize:none}
@@ -541,7 +550,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </svg>
 <div id="app">
   <aside id="side">
-    <div class="hd"><b>재생목록</b><span id="store" class="sync"></span><button id="bSort" title="정렬 순서"></button><button class="x btn g" id="bListClose">닫기</button></div>
+    <div class="hd"><b id="sideT">재생목록</b><span id="store" class="sync"></span><button id="bSort" title="정렬 순서"></button><button class="x btn g" id="bListClose">닫기</button></div>
+    <div id="tkSide" style="display:none"><button class="btn" id="tkNew">＋ 새 대화 시작</button><div id="tkSideL"></div></div>
     <div class="tabs" id="tabs"></div>
     <div id="sbody"><div id="plist"></div><div id="porder"></div></div>
     <div class="pfoot">
@@ -572,7 +582,35 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg><span>출력</span></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
     </header>
+    <div id="modeBar" role="tablist"><button data-m="diary" class="on">📖 드라마 다이어리</button><button data-m="talk">💬 AI 대화</button></div>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
+<div id="talkMain">
+  <div class="tkbar"><b>💬 AI 대화</b><span id="tkBarS"></span><button class="btn g" id="tkMine">내 대화</button></div>
+  <div class="bd" id="tkBd">
+    <div id="tkSet">
+      <div class="tkh">상황을 고르면 AI가 상대역이 되어 영어로 말을 겁니다. <b>한국어로 말해도</b> 영어로 바꿔 주고, 영어로 말하면 고칠 곳을 알려 줘요.</div>
+      <div class="tkl">상황</div><div id="tkPre" class="tkchips"></div>
+      <textarea id="tkSit" rows="2" placeholder="직접 쓰기) 예: 늦은 밤 호텔에 도착해서 예약한 방이 없다고 한다"></textarea>
+      <div class="tkrow"><div><div class="tkl">상대</div><input id="tkAiR" placeholder="예: 호텔 프런트 직원"></div>
+        <div><div class="tkl">상대 성별</div><span class="seg" id="tkAiG"><button data-v="F">여</button><button data-v="M">남</button></span></div></div>
+      <div class="tkrow"><div><div class="tkl">나</div><input id="tkMeR" placeholder="예: 출장 온 손님"></div>
+        <div><div class="tkl">내 성별</div><span class="seg" id="tkMeG"><button data-v="M">남</button><button data-v="F">여</button></span></div></div>
+      <div class="tkl">난이도</div><span class="seg" id="tkLv"><button data-v="mid">중급 · 쉬운 말</button><button data-v="adv">상급 · 실무 표현</button><button data-v="top">최상급</button></span>
+      <label class="sw">상대 말 자동으로 듣기 <input type="checkbox" id="tkAuto"></label>
+      <div id="tkVoiceN" class="tkh"></div>
+      <button class="btn" id="tkStart">대화 시작</button>
+      <div id="tkLeftS" class="tkh"></div>
+    </div>
+    <div id="tkChat" style="display:none"><div id="tkTop" class="tkh"></div><div id="tkLog"></div><div id="tkWait"></div></div>
+    <div id="tkList" style="display:none"></div>
+    <div id="tkView" style="display:none"></div>
+  </div>
+  <div id="tkFoot" style="display:none">
+    <div class="tkin"><textarea id="tkIn" rows="2" placeholder="영어 또는 한국어로 말해 보세요"></textarea><button class="btn" id="tkSend">보내기</button></div>
+    <div class="tkin"><button class="btn g" id="tkMicE">🎤 영어로 말하기</button><button class="btn g" id="tkMicK">🎤 한국어로</button><button class="btn g" id="tkEnd">끝내기</button></div>
+    <div id="tkLeft" class="tkh"></div>
+  </div>
+</div>
     <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 [목록]에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
     <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn" id="bSelAsk"><svg class="i"><use href="#i-ai"/></svg>AI 강사</button><button class="btn g" id="bSelClr">해제</button></div>
     <footer id="ctl">
@@ -625,33 +663,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="akbtn"><button class="btn" id="akGo">AI 강사에게 묻기</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
     <div id="akNoKey">앱 안에서 바로 답을 받으려면 <b>본인</b> Gemini 키가 필요해요 (무료로 만들 수 있어요). 키가 없어도 "Claude 앱에서 묻기"는 됩니다. <button class="btn g" id="akToSet">설정에서 키 넣기</button></div>
     <div id="akLeft"></div><div id="akWait"></div><div id="akAns"></div>
-  </div>
-</div>
-<div class="sheet" id="sheetTalk">
-  <div class="hd"><b>💬 AI 회화 연습</b><button class="btn g" id="tkMine">내 대화</button><button class="btn g" data-close>닫기</button></div>
-  <div class="bd" id="tkBd">
-    <div id="tkSet">
-      <div class="tkh">상황을 고르면 AI가 상대역이 되어 영어로 말을 겁니다. <b>한국어로 말해도</b> 영어로 바꿔 주고, 영어로 말하면 고칠 곳을 알려 줘요.</div>
-      <div class="tkl">상황</div><div id="tkPre" class="tkchips"></div>
-      <textarea id="tkSit" rows="2" placeholder="직접 쓰기) 예: 늦은 밤 호텔에 도착해서 예약한 방이 없다고 한다"></textarea>
-      <div class="tkrow"><div><div class="tkl">상대</div><input id="tkAiR" placeholder="예: 호텔 프런트 직원"></div>
-        <div><div class="tkl">상대 성별</div><span class="seg" id="tkAiG"><button data-v="F">여</button><button data-v="M">남</button></span></div></div>
-      <div class="tkrow"><div><div class="tkl">나</div><input id="tkMeR" placeholder="예: 출장 온 손님"></div>
-        <div><div class="tkl">내 성별</div><span class="seg" id="tkMeG"><button data-v="M">남</button><button data-v="F">여</button></span></div></div>
-      <div class="tkl">난이도</div><span class="seg" id="tkLv"><button data-v="mid">중급 · 쉬운 말</button><button data-v="adv">상급 · 실무 표현</button><button data-v="top">최상급</button></span>
-      <label class="sw">상대 말 자동으로 듣기 <input type="checkbox" id="tkAuto"></label>
-      <div id="tkVoiceN" class="tkh"></div>
-      <button class="btn" id="tkStart">대화 시작</button>
-      <div id="tkLeftS" class="tkh"></div>
-    </div>
-    <div id="tkChat" style="display:none"><div id="tkTop" class="tkh"></div><div id="tkLog"></div><div id="tkWait"></div></div>
-    <div id="tkList" style="display:none"></div>
-    <div id="tkView" style="display:none"></div>
-  </div>
-  <div id="tkFoot" style="display:none">
-    <div class="tkin"><textarea id="tkIn" rows="2" placeholder="영어 또는 한국어로 말해 보세요"></textarea><button class="btn" id="tkSend">보내기</button></div>
-    <div class="tkin"><button class="btn g" id="tkMicE">🎤 영어로 말하기</button><button class="btn g" id="tkMicK">🎤 한국어로</button><button class="btn g" id="tkEnd">끝내기</button></div>
-    <div id="tkLeft" class="tkh"></div>
   </div>
 </div>
 <div class="sheet" id="sheetSet">
@@ -2232,7 +2243,7 @@ function dmShow() { const r = $('#dmRow'); if (r) r.classList.remove('show'); } 
 $('#bSyncNow').onclick = () => sync(true);
 
 /* ---------- sheets ---------- */
-function openList() { tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('#plist .row.cur'), pl = $('#plist');
+function openList() { if (MODE !== 'talk') tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('#plist .row.cur'), pl = $('#plist');
   if (r && pl) pl.scrollTop += r.getBoundingClientRect().top - pl.getBoundingClientRect().top - (pl.clientHeight - r.offsetHeight) / 2;   // 1.24.3: not scrollIntoView – on iPhone it also scrolled the whole page
   pageFix(); }
 /* 1.24.3 (owner 12-14: "왜 때때로 화면이 이렇게 되지?"): iPhone Safari sometimes leaves the WHOLE page scrolled (after the keyboard closes,
@@ -2248,7 +2259,7 @@ document.addEventListener('focusout', () => setTimeout(pageFix, 80));
 if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(pageFix, 80));
 addEventListener('orientationchange', () => setTimeout(pageFix, 300)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(pageFix, 50); });
 function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
-function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); if ($('#sheetTalk').classList.contains('open')) { $('#sheetTalk').classList.remove('open'); try { tkStop(); if (tkRec) tkRec.abort(); } catch (e) { } } $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
+function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = openList; $('#tt').onclick = openList; $('#bListClose').onclick = closeAll;
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
@@ -2436,8 +2447,8 @@ function tkPane(p) { ['tkSet', 'tkChat', 'tkList', 'tkView'].forEach(x => $('#' 
 function openTalk() {
   if (!au.paused || gw) pause();
   closeAll(); TK.view = null;
-  if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || ''), 6000); return; }
-  if (!tkOn()) { toast('AI 회화는 로그인한 구독자용입니다 · 앱을 새로 고친 뒤 다시 눌러 주세요', 4000); return; }
+  if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || ''), 6000); setMode('diary'); return; }
+  if (!tkOn()) { toast('AI 대화는 로그인한 회원용입니다 · 앱을 새로 고친 뒤 다시 눌러 주세요', 4000); setMode('diary'); return; }
   const P = TK.p || {};
   $('#tkPre').innerHTML = TK_PRE.map((p, i) => `<button data-i="${i}">${esc(p[0])}</button>`).join('');
   $('#tkPre').querySelectorAll('button').forEach(b => b.onclick = () => { const p = TK_PRE[+b.dataset.i]; $('#tkSit').value = p[1]; $('#tkAiR').value = p[2]; $('#tkMeR').value = p[3]; $('#tkPre').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -2448,7 +2459,7 @@ function openTalk() {
   $('#tkVoiceN').textContent = LIB.me.voice ? '🔊 상대 목소리: 드라마 성우 목소리' : '🔊 상대 목소리: 휴대폰 음성 (상급은 드라마 성우 목소리)';
   $('#tkLeftS').textContent = tkLeftText() + (LIB.me.trial && LIB.me.trial.on ? ' · 무료 체험 중 회화는 맛보기: 이번 주 ' + (TK.tw != null ? TK.tw + '번 남음' : '3번') + ' · 한 대화에 10번 주고받기' : '');   // 1.27.1 (서버 v5.8.1)
   tkPane(TK.turns.length && !TK.sum ? 'tkChat' : 'tkSet');
-  $('#sheetTalk').classList.add('open'); $('#veil').classList.add('show');
+  setMode('talk');
 }
 $('#akTalk').onclick = openTalk;
 $('#tkMine').onclick = () => { if ($('#tkSet').style.display === 'none') { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); } else tkListOpen(); };
@@ -2463,7 +2474,7 @@ function tkRender(box, turns, set, sum) {
   box.innerHTML = h;
   box.querySelectorAll('.sp').forEach(b => b.onclick = e => { e.stopPropagation(); const t = turns[+b.dataset.i]; tkSay(t.en, t.who, t.who === 'ai' ? set.ai.g : set.me.g); });
 }
-function tkShow() { tkRender($('#tkLog'), TK.turns, TK.set, TK.sum); $('#tkLeft').textContent = tkLeftText(); const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30); }
+function tkShow() { $('#tkBarS').textContent = TK.set ? TK.set.sit : ''; tkRender($('#tkLog'), TK.turns, TK.set, TK.sum); $('#tkLeft').textContent = tkLeftText(); const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30); }
 async function tkCall(said, end) {
   const r = await gsPost('talk', { set: TK.set, hist: tkHist(), said: said || '', end: !!end });
   if (r && r.max) { aiLeft = { left: r.left, max: r.max }; try { akKeyUI(); } catch (e) { } }
@@ -2504,7 +2515,7 @@ $('#tkEnd').onclick = async () => {
   TK.sum = sum || { title: '', fixes: [], phrases: [] }; tkPane('tkChat'); tkShow();
   try {
     const sv = await gsPost('conv', { op: 'save', c: { title: TK.sum.title || TK.set.sit.slice(0, 20), set: TK.set, turns: TK.turns, fixes: TK.sum.fixes, phrases: TK.sum.phrases } });
-    TK.saved = sv.id; $('#tkWait').innerHTML = `✓ <b>내 대화</b>에 저장했어요${sv.gone ? ' · 오래된 대화 ' + sv.gone + '개는 정리됨 (보관한 것은 그대로)' : ''} · 위의 [내 대화]에서 다시 볼 수 있어요`;
+    TK.saved = sv.id; tkSideLoad(); $('#tkWait').innerHTML = `✓ <b>내 대화</b>에 저장했어요${sv.gone ? ' · 오래된 대화 ' + sv.gone + '개는 정리됨 (보관한 것은 그대로)' : ''} · 위의 [내 대화]에서 다시 볼 수 있어요`;
   } catch (e) { $('#tkWait').textContent = '저장하지 못했습니다: ' + (e.message || e); }
   finally { TK.busy = false; $('#tkEnd').disabled = false; }
 };
@@ -2575,15 +2586,42 @@ async function tkViewOpen(id) {
   const kb = () => $('#tvKeep').textContent = TK.view.keep ? '📌 보관 중' : '📌 보관하기'; kb();
   tkRender($('#tvLog'), c.turns, c.set, { title: c.title, fixes: c.fixes, phrases: c.phrases });
   $('#tvBack').onclick = tkListOpen;
-  $('#tvKeep').onclick = async () => { try { const r = await gsPost('conv', { op: 'keep', id, on: !TK.view.keep }); TK.view.keep = !!r.keep; kb(); toast(TK.view.keep ? '보관했어요 · 자동으로 지워지지 않아요' : '보관을 풀었어요'); } catch (e) { toast(e.message || String(e)); } };
-  $('#tvDel').onclick = async () => { if (!confirm('이 대화를 지울까요?')) return; try { await gsPost('conv', { op: 'del', id }); toast('지웠어요'); tkListOpen(); } catch (e) { toast(e.message || String(e)); } };
+  $('#tvKeep').onclick = async () => { try { const r = await gsPost('conv', { op: 'keep', id, on: !TK.view.keep }); TK.view.keep = !!r.keep; kb(); tkSideLoad(); toast(TK.view.keep ? '보관했어요 · 자동으로 지워지지 않아요' : '보관을 풀었어요'); } catch (e) { toast(e.message || String(e)); } };
+  $('#tvDel').onclick = async () => { if (!confirm('이 대화를 지울까요?')) return; try { await gsPost('conv', { op: 'del', id }); toast('지웠어요'); tkListOpen(); tkSideLoad(); } catch (e) { toast(e.message || String(e)); } };
   let playing = false;
   $('#tvPlay').onclick = async () => {
     if (playing) { playing = false; tkStop(); $('#tvPlay').textContent = '▶ 전체 듣기'; return; }
     playing = true; $('#tvPlay').textContent = '■ 멈추기';
-    for (const t of c.turns) { if (!playing || !$('#sheetTalk').classList.contains('open') || !TK.view || TK.view.id !== id) break; await tkSay(t.en, t.who, t.who === 'ai' ? c.set.ai.g : c.set.me.g); await new Promise(r => setTimeout(r, 500)); }
+    for (const t of c.turns) { if (!playing || !document.body.classList.contains('mtalk') || !TK.view || TK.view.id !== id) break; await tkSay(t.en, t.who, t.who === 'ai' ? c.set.ai.g : c.set.me.g); await new Promise(r => setTimeout(r, 500)); }
     playing = false; if ($('#tvPlay')) $('#tvPlay').textContent = '▶ 전체 듣기';
   };
+}
+/* 1.27.2 (오너: "AI 대화가 메뉴에 드러나고, AI대화를 할건지 다이어리를 할건지 선택창이 있어야 될듯. 목록이 달라지잖아"):
+   위쪽 [📖 드라마 다이어리 | 💬 AI 대화] 선택 – AI 대화면 가운데 = 대화 화면, 목록 = 내 대화 */
+let MODE = 'diary', ttKeep = null;
+function setMode(m) {
+  if (m === MODE) { if (m === 'talk') tkSideLoad(); return; }
+  MODE = m; const t = m === 'talk';
+  document.body.classList.toggle('mtalk', t);
+  document.querySelectorAll('#modeBar button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  ['#tabs', '#sbody', '#side .pfoot', '#bSort', '#store'].forEach(q => { const e = $(q); if (e) e.style.display = t ? 'none' : ''; });
+  $('#tkSide').style.display = t ? '' : 'none'; $('#sideT').textContent = t ? '내 대화' : '재생목록';
+  if (t) { if (!au.paused || gw) pause(); ttKeep = [$('#tTitle').textContent, $('#tSub').textContent]; $('#tTitle').textContent = 'AI 대화'; $('#tSub').textContent = '상황을 골라 영어로 대화해요'; tkSideLoad(); }
+  else { tkStop(); try { if (tkRec) tkRec.abort(); } catch (e) { } if (ttKeep) { $('#tTitle').textContent = ttKeep[0]; $('#tSub').textContent = ttKeep[1]; } }
+}
+document.querySelectorAll('#modeBar button').forEach(b => b.onclick = () => { if (b.dataset.m === 'talk') { if (MODE !== 'talk') openTalk(); } else setMode('diary'); });
+$('#tkNew').onclick = () => { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); };
+let tkSideN = 0;
+async function tkSideLoad() {
+  const box = $('#tkSideL'), n = ++tkSideN;
+  if (!tkOn()) { box.innerHTML = '<div class="tkh">로그인한 회원은 AI와 한 대화가 여기에 쌓여요.</div>'; return; }
+  if (!box.innerHTML) box.innerHTML = '<div class="tkh">불러오는 중…</div>';
+  let r; try { r = await gsPost('conv', { op: 'list' }); } catch (e) { if (n === tkSideN) box.innerHTML = `<div class="tkh">불러오지 못했습니다: ${esc(e.message || e)}</div>`; return; }
+  if (n !== tkSideN) return;
+  const L = r.list || [];
+  box.innerHTML = (L.length ? L.map(c => `<div class="tli" data-id="${esc(c.id)}"><span>${c.keep ? '📌' : '💬'}</span><span class="t">${esc(c.title || '내 대화')}</span><span class="d">${esc((c.at || '').slice(5, 10).replace('-', '/'))}</span></div>`).join('') : '<div class="tkh">아직 저장한 대화가 없어요. [새 대화 시작]을 눌러 보세요.</div>') +
+    (r.max ? `<div class="tkh">최근 ${r.max}개까지 남고, 📌 보관한 것은 지워지지 않아요.</div>` : '');
+  box.querySelectorAll('.tli').forEach(x => x.onclick = () => { if (innerWidth < 900) closeAll(); tkStop(); tkViewOpen(x.dataset.id); });
 }
 /* dictation: record the question, Gemini writes it down (English words in English) */
 const DICT_SYS = "너는 받아쓰기 도우미다. 음성은 한국인 영어 학습자가 영어 문장에 대해 묻는 말로, 한국어와 영어가 섞여 있다. 들리는 그대로 받아 적어라. 영어로 말한 부분은 영어 알파벳으로, 한국어로 말한 부분은 한글로 적는다. 발음이 서툴러도 [참고 문장]을 참고해서 학습자가 실제로 말한 영어 단어를 알아내라. 단, 학습자가 참고 문장과 다르게 말한 단어는 참고 문장으로 고치지 말고 말한 그대로 적어라 (그 차이가 질문의 핵심이다). 답하거나 설명하지 말고 받아쓴 글만 출력하라. 말소리가 없으면 빈 줄만 출력하라.";
@@ -3012,7 +3050,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.27.1';
+const VER = '1.27.2';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
