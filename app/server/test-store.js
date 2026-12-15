@@ -112,6 +112,7 @@ if (typeof GROUP_ROUTE !== 'undefined') {
   const nm = () => api_({ fn: 'store', t: sign_('trial@x.com'), app: 1 }).me;
   console.log('trial named (v5.7.0+ must be false):', nm().named, '| trial end kept:', props['RCT_trial@x.com'], '| storeTrial_:', storeTrial_('trial@x.com'));
   if (typeof setHero_ === 'function' && nm().named !== undefined) { let h; try { h = api_({ fn: 'hero', t: sign_('trial@x.com'), app: 1, first: 'Minjun', last: 'Kim', g: 'M' }); h = 'no error (bad)'; } catch (e) { h = e.message; } console.log('trial hero:', h); }
+  if (typeof talk_ === 'function') { const tk = sign_('trial@x.com'); const r = {}; for (const fn of ['talk', 'say', 'conv']) { try { api_({ fn, t: tk, app: 1, a: 'list' }); r[fn] = 'no error (bad)'; } catch (e) { r[fn] = e.message.slice(0, 22); } } console.log('trial talk/say/conv:', JSON.stringify(r)); }
   console.log('trial converts:', hook({ id: 't2', type: 'RENEWAL', period_type: 'NORMAL', is_trial_conversion: true, app_user_id: 'trial@x.com', product_id: 'ad_basic_monthly', expiration_at_ms: Date.parse('2027-02-13T00:00:00Z'), store: 'PLAY_STORE' }).r, show('trial@x.com'));
   console.log('after conversion named:', nm().named, '| trial mark:', props['RCT_trial@x.com'] ?? 'gone');
   const tt = sign_('trial@x.com'), m = api_({ fn: 'store', t: tt, app: 1 }).me;

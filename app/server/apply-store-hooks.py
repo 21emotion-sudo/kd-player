@@ -58,6 +58,11 @@ NAMED = re.compile(r"^(  var named = [^\n]*;[^\n]*\n)", re.M)
 if len(NAMED.findall(src)) == 1:
     src = NAMED.sub(lambda m: m.group(1) + "  if (named && pl !== 'comp' && email !== OWNER && storeTrial_(email)) named = false;   // [store] 스토어 무료 체험 중 제외\n", src)
 
+# 10. v5.8.0+: 스토어 무료 체험 중에는 AI 회화·드라마 목소리·내 대화를 막음 (오너 결정 2026-12-15 "체험중에는 막아줘") – talk 이 있는 서버만
+ENDED = re.compile(r"^(  if \(me\.ended && /\^\([^)]*\btalk\b[^)]*\)\$/\.test\(p\.fn\)\) throw new Error\(me\.endText\);[^\n]*\n)", re.M)
+if len(ENDED.findall(src)) == 1:
+    src = ENDED.sub(lambda m: m.group(1) + "  if (/^(talk|say|conv)$/.test(p.fn) && me.plan !== 'comp' && email !== OWNER && storeTrial_(email)) throw new Error(STORE_TRIAL_NO);   // [store] 스토어 무료 체험 중 제외\n", src)
+
 for old, new in HOOKS:
     n = src.count(old)
     if n != 1:

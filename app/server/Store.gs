@@ -76,6 +76,8 @@ function storeTrialSet_(email, end) {
   var sp = PropertiesService.getScriptProperties(), k = 'RCT_' + norm_(email);
   if (end) sp.setProperty(k, end); else sp.deleteProperty(k);
 }
+/** 스토어 무료 체험 중에 막는 기능의 안내 (오너 결정 2026-12-15: AI 회화·드라마 목소리·내 대화는 체험 중 제외) */
+var STORE_TRIAL_NO = '무료 체험 중에는 AI 회화·드라마 목소리·내 대화를 쓸 수 없습니다. 체험이 끝나 첫 결제가 되면 바로 열립니다.';
 /** 지금 스토어 무료 체험 중이면 체험 끝나는 날, 아니면 '' */
 function storeTrial_(email) {
   var end = PropertiesService.getScriptProperties().getProperty('RCT_' + norm_(email)) || '';
