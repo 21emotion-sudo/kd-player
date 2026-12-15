@@ -27,6 +27,16 @@ export const STORE = {
     { id: 'ad_tip_big', cups: 3, name: '🎁 크게 응원', fallback: '11,000원' },
   ],
 
+  // 보상형 광고 (오너 결정 2026-12-15): 무료 회원만, 원할 때만 (광고 보고 AI 1번 더 · 지난 Day 하나 24시간). 구독자·체험 중에는 광고 없음
+  // AdMob 계정을 만든 뒤 '보상형' 광고 단위 ID 로 바꾸고 test 를 false 로 (STORE_GUIDE.md 3-4). 지금 값은 Google 공식 테스트 ID
+  // 앱 ID(~ 들어간 것)는 android/app/src/main/res/values/strings.xml 의 admob_app_id 와 ios/App/App/Info.plist 의 GADApplicationIdentifier 에 넣음
+  ads: {
+    on: true,
+    test: true,
+    rewardIOS: 'ca-app-pub-3940256099942544/1712485313',
+    rewardAndroid: 'ca-app-pub-3940256099942544/5224354917',
+  },
+
   // 스토어 등록 정보에도 같은 주소를 넣어야 함 (애플 3.1.2: 앱 안 + 스토어 설명 양쪽)
   termsUrl: 'https://21emotion-sudo.github.io/kd-player/legal/terms.html',
   privacyUrl: 'https://21emotion-sudo.github.io/kd-player/legal/privacy.html',

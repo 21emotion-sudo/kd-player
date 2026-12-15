@@ -270,5 +270,51 @@ function delAcct_(email) {
 function store_(email) {
   var r = roster_()[norm_(email)] || {};
   var review = !!prop_('REVIEW_EMAIL') && norm_(prop_('REVIEW_EMAIL')) === norm_(email);   // 심사 계정: 영구(v5.2)여도 앱이 구독 버튼을 보여 줌
-  return { tips: r.tips || 0, me: me_(norm_(email)), review: review, subs: STORE_SUBS, tipCups: STORE_TIPS };
+  var me = me_(norm_(email));
+  return { tips: r.tips || 0, me: me, review: review, subs: STORE_SUBS, tipCups: STORE_TIPS, ads: storeAds_(norm_(email), me) };
+}
+
+/* ------------------------------------------------------------ 보상형 광고 (오너 결정 2026-12-15 "광고는 보상형 광고로")
+ * 무료 회원(lite)만, 스토어 앱에서만. 광고를 끝까지 본 뒤 앱이 fn=adReward 를 부름.
+ *   kind 'ai'  : 이번 주 AI 맛보기 +1번 (질문·회화 합쳐서)
+ *   kind 'day' : 지난 Day 하나를 24시간 동안 열기 (한 번에 하나, 새로 열면 바뀜)
+ * 한 사람 하루 STORE_AD_MAX 번까지 (KST). 구독자·체험 중인 사람에게는 광고가 없음 (앱이 버튼을 안 보이고, 여기서도 거절).
+ * 보상은 앱이 "다 봤다"고 알려 주는 것을 믿음 – 하루 상한으로 남용을 막음. 나중에 AdMob 서버 확인(SSV)으로 바꿀 수 있음. */
+var STORE_AD_MAX = 3;
+var STORE_AD_HOURS = 24;
+function storeAdKey_() { return 'ADR_' + today_().replace(/-/g, ''); }
+function storeAdUsed_(sp, email) { try { return JSON.parse(sp.getProperty(storeAdKey_()) || '{}')[email] || 0; } catch (e) { return 0; } }
+/** 광고로 연 지난 Day (없으면 0) */
+function storeAdDay_(email) {
+  try { var o = JSON.parse(PropertiesService.getScriptProperties().getProperty('ADD_' + email) || 'null'); return o && o.x > Date.now() ? +o.d || 0 : 0; } catch (e) { return 0; }
+}
+/** 앱에 보여 줄 광고 상태 */
+function storeAds_(email, me) {
+  if (!me || !me.lite || email === OWNER) return null;
+  var sp = PropertiesService.getScriptProperties(), o = null;
+  try { o = JSON.parse(sp.getProperty('ADD_' + email) || 'null'); } catch (e) { }
+  return { max: STORE_AD_MAX, left: Math.max(0, STORE_AD_MAX - storeAdUsed_(sp, email)), day: o && o.x > Date.now() ? +o.d : 0, until: o && o.x > Date.now() ? o.x : 0 };
+}
+function adReward_(email, me, p) {
+  if (!STORE_APP_) throw new Error('광고 보상은 앱에서만 받을 수 있습니다');
+  if (!me || !me.lite || email === OWNER) throw new Error('무료 회원만 광고로 더 들을 수 있습니다 (구독 중에는 광고가 없습니다)');
+  var kind = String(p.kind || ''), day = parseInt(p.day, 10) || 0;
+  if (kind !== 'ai' && kind !== 'day') throw new Error('알 수 없는 보상');
+  if (kind === 'day' && !(day >= 1 && day < liteDay_(me))) throw new Error('지난 Day 번호를 골라 주세요 (Day 1–' + Math.max(1, liteDay_(me) - 1) + ')');
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sp = PropertiesService.getScriptProperties(), k = storeAdKey_(), R = {};
+    try { R = JSON.parse(sp.getProperty(k) || '{}'); } catch (e) { R = {}; }
+    if (!sp.getProperty(k)) sp.getKeys().forEach(function (x) { if (/^ADR_\d{8}$/.test(x) && x !== k) sp.deleteProperty(x); });   // 새 날
+    var n = R[email] || 0;
+    if (n >= STORE_AD_MAX) throw new Error('오늘 광고 보상 ' + STORE_AD_MAX + '번을 다 받았습니다 · 내일 다시 · 구독하면 광고 없이 모두 열립니다');
+    if (kind === 'ai') {   // 이번 주 쓴 횟수를 하나 줄임 (Code.gs v5.5.9 weekKey_/weekRead_)
+      var wk = weekKey_(), W = weekRead_(sp);
+      W[email] = (W[email] || 0) - 1; sp.setProperty(wk, JSON.stringify(W));
+    } else {
+      sp.setProperty('ADD_' + email, JSON.stringify({ d: day, x: Date.now() + STORE_AD_HOURS * 3600000 }));
+    }
+    R[email] = n + 1; sp.setProperty(k, JSON.stringify(R));
+  } finally { lock.releaseLock(); }
+  return { ok: kind, ads: storeAds_(email, me), ai: aiLeft_(email, me) };
 }

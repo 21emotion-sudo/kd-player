@@ -10,6 +10,7 @@
     "android:release": "npm run sync && cd android && ./gradlew bundleRelease"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
     "@capacitor/android": "8.7.1",
     "@capacitor/browser": "8.0.5",
     "@capacitor/core": "8.7.1",

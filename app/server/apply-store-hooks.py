@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code.gs (v5.0 ~ v5.8.0 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
+"""Code.gs (v5.0 ~ v5.8.0 확인, v5.8.0 = 17줄)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
 
   python3 apply-store-hooks.py Code.gs > Code_store.gs
 
@@ -33,6 +33,7 @@ HOOKS = [
      "\n  if (p.fn === 'store') return store_(email);   // [store]\n"
      "  if (p.fn === 'storeSync') return rcSync_(email);   // [store]\n"
      "  if (p.fn === 'delAcct') return delAcct_(email);   // [store]\n"
+     "  if (p.fn === 'adReward') return adReward_(email, me, p);   // [store] 보상형 광고\n"
      "  throw new Error('unknown fn');"),
     # 6. 명단 Q열(커피 응원)을 읽음
     ("hero: String(v[i][14] || '').trim(), nd: parseInt(v[i][15], 10) || 0 };",
@@ -62,6 +63,13 @@ if len(NAMED.findall(src)) == 1:
 ENDED = re.compile(r"^(  if \(me\.ended && /\^\([^)]*\btalk\b[^)]*\)\$/\.test\(p\.fn\)\) throw new Error\(me\.endText\);[^\n]*\n)", re.M)
 if len(ENDED.findall(src)) == 1:
     src = ENDED.sub(lambda m: m.group(1) + "  if (/^(talk|say|conv)$/.test(p.fn) && me.plan !== 'comp' && email !== OWNER && storeTrial_(email)) throw new Error(STORE_TRIAL_NO);   // [store] 스토어 무료 체험 중 제외\n", src)
+
+# 11. v5.5.9+: 보상형 광고로 연 지난 Day 하나 (무료 회원, 24시간) – 무료 회원(liteLib_)이 있는 서버만
+LITEOK = "  var ok = function (f) { var d = fileDay_(f.name); return !d || d === best; };\n"
+LITETHROW = "    if (dl && dl !== liteDay_(me)) throw new Error("
+if src.count(LITEOK) == 1 and src.count(LITETHROW) == 1:
+    src = src.replace(LITEOK, LITEOK + "  var adD = storeAdDay_(me.email); me.adDay = adD && adD < best ? adD : 0; if (me.adDay) ok = (function (o) { return function (f) { return o(f) || fileDay_(f.name) === adD; }; })(ok);   // [store] 보상형 광고\n")
+    src = src.replace(LITETHROW, "    if (dl && dl === storeAdDay_(me.email)) return;   // [store] 보상형 광고로 연 Day\n" + LITETHROW)
 
 for old, new in HOOKS:
     n = src.count(old)

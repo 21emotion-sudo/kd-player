@@ -1,9 +1,10 @@
-// Airport Diaries 스토어 앱 전용: 멤버십(월간 구독) · 일시 후원 · ☕ 커피 N잔 응원 · 계정 삭제
+// Airport Diaries 스토어 앱 전용: 멤버십(월간·연간 구독) · 일시 후원 · ☕ 커피 N잔 응원 · 보상형 광고(무료 회원) · 계정 삭제
 // 웹판(index.html)의 전역 함수·변수(AUTH, LIB, API_FN, gs, toast, sync, purgeAll, showGate, $)를 그대로 씁니다.
 // 이 파일은 스토어 앱 빌드(app/scripts/build-www.mjs)에만 들어가고 GitHub Pages 웹판에는 들어가지 않습니다.
 import { Capacitor } from '@capacitor/core';
 import { Purchases, PRODUCT_CATEGORY } from '@revenuecat/purchases-capacitor';
 import { Browser } from '@capacitor/browser';
+import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { STORE } from './config.js';
 
 const NATIVE = Capacitor.isNativePlatform();
@@ -15,6 +16,7 @@ const ELIG = {};          // iOS: 상품 id → 무료 체험을 받을 수 있�
 API_FN.store = () => ({ fn: 'store' });
 API_FN.storeSync = () => ({ fn: 'storeSync' });
 API_FN.delAcct = () => ({ fn: 'delAcct' });
+API_FN.adReward = a => ({ fn: 'adReward', kind: a[0], day: a[1] || '' });
 
 /* ------------------------------------------------------------ RevenueCat */
 function init() {
@@ -58,7 +60,7 @@ async function refresh(want) {        // want(me, tips) 가 참이 될 때까지
     let r = null;
     try { r = await gs(i === 0 ? 'storeSync' : 'store'); } catch (e) { if (/unknown fn/.test(e.message)) break; }
     if (r && r.me && LIB) LIB.me = Object.assign(LIB.me || {}, r.me);
-    if (r) { tipsSrv = r.tips || 0; review = !!r.review; }
+    if (r) { tipsSrv = r.tips || 0; review = !!r.review; ads = r.ads || null; }
     render();
     if (!want || (r && want(r.me || {}, r.tips || 0))) break;
     await new Promise(res => setTimeout(res, 2500));
@@ -66,7 +68,8 @@ async function refresh(want) {        // want(me, tips) 가 참이 될 때까지
   try { await sync(true); } catch (e) { }
   render();
 }
-let tipsSrv = null, review = false;   // review = 스토어 심사 계정 (서버가 영구로 다뤄도 구독 버튼을 보여 줌)
+let tipsSrv = null, review = false, ads = null;   // ads = 서버가 알려 준 보상형 광고 상태 {max, left, day, until} (무료 회원만)
+// review = 스토어 심사 계정 (서버가 영구로 다뤄도 구독 버튼을 보여 줌)
 function cups() {
   const me = LIB && LIB.me;
   let n = Math.max(tipsSrv || 0, (me && me.tips) || 0);
@@ -136,6 +139,50 @@ async function delAccount() {
   } catch (e) { toast('삭제 실패: ' + msg(e), 4000); }
 }
 
+/* ------------------------------------------------------------ 보상형 광고 (무료 회원만, 원할 때만) */
+let adReady = null, adDay = 0;
+function adInit() {
+  return adReady || (adReady = (async () => {
+    if (!NATIVE) throw new Error('광고는 앱에서만 나옵니다');
+    await AdMob.initialize({});   // iOS: 추적 허용(ATT)을 묻지 않음 → 맞춤이 아닌 광고(npa)만
+  })().catch(e => { adReady = null; throw e; }));
+}
+/** 광고를 끝까지 보면 true. 중간에 닫으면 false */
+async function showReward() {
+  await adInit();
+  await AdMob.prepareRewardVideoAd({ adId: IOS ? STORE.ads.rewardIOS : STORE.ads.rewardAndroid, isTesting: !!STORE.ads.test, npa: IOS });
+  let got = false; const hs = [];
+  hs.push(await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => { got = true; }));
+  const closed = new Promise(res => { AdMob.addListener(RewardAdPluginEvents.Dismissed, res).then(h => hs.push(h)); AdMob.addListener(RewardAdPluginEvents.FailedToShow, res).then(h => hs.push(h)); });
+  try { await Promise.race([AdMob.showRewardVideoAd().then(() => { got = true; }), closed]); await new Promise(r => setTimeout(r, 300)); }
+  finally { hs.forEach(h => { try { h.remove(); } catch (e) { } }); }
+  return got;
+}
+async function watchAd(kind) {
+  if (busy) return; busy = true; render();
+  try {
+    if (kind === 'day' && !adDay) throw new Error('열 Day 를 골라 주세요');
+    if (!(await showReward())) { toast('광고를 끝까지 보면 열립니다', 3000); return; }
+    const r = await gs('adReward', kind, kind === 'day' ? adDay : '');
+    ads = r.ads || ads;
+    if (kind === 'ai') toast('AI 질문·회화 1번이 늘었습니다' + (r.ai && r.ai.left >= 0 ? ' (이번 주 ' + r.ai.left + '번 남음)' : ''), 3500);
+    else { toast('Day ' + adDay + ' 이(가) 24시간 동안 열렸습니다. 재생목록에서 고르세요', 4000); try { await sync(true); } catch (e) { } }
+  } catch (e) { toast(msg(e), 4000); }
+  finally { busy = false; render(); }
+}
+function adBox(me) {
+  if (!STORE.ads || !STORE.ads.on || !NATIVE && !window.KDP_ADTEST || !me || !me.lite || !ads) return '';
+  const top = (me.liteDay || me.maxDay || 0) - 1, md = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  if (!adDay || adDay > top) adDay = top > 0 ? top : 0;
+  const off = busy || !ads.left;
+  return `<div class="mlb">광고 보고 더 듣기 <span>오늘 ${ads.left}/${ads.max}번 남음</span></div>
+    ${ads.day ? `<div class="mad">🔓 Day ${ads.day} 열림 · ${esc(md(ads.until))}까지</div>` : ''}
+    <div class="madr"><button class="mbtn a" data-ad="ai" ${off ? 'disabled' : ''}><b>🎬 AI 질문·회화 1번 더</b><small>이번 주 맛보기에 1번 추가</small></button>
+    ${top > 0 ? `<div class="mbtn a"><b>🎬 지난 Day 하나 24시간</b><small><select id="madDay" ${off ? 'disabled' : ''}>${Array.from({ length: top }, (_, i) => top - i).map(d => `<option value="${d}" ${d === adDay ? 'selected' : ''}>Day ${d}</option>`).join('')}</select>
+      <button class="btn" data-ad="day" ${off ? 'disabled' : ''}>광고 보고 열기</button></small></div>` : ''}</div>
+    <div class="mnote">광고는 무료 회원이 원할 때만 나옵니다 (하루 ${ads.max}번). 구독하면 광고 없이 모두 열립니다.</div>`;
+}
+
 /* ------------------------------------------------------------ 화면 */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function planLine(me) {
@@ -178,6 +225,7 @@ function render() {
       <div class="msub">${list.map(s => `<button class="mbtn${curId === s.id ? ' on' : ''}" data-sub="${s.id}" ${busy || curId === s.id ? 'disabled' : ''}>
         <b>${esc(s.name)} · ${esc(trialOf(s.id) && curId !== s.id ? trialOf(s.id) + ' 무료 체험' : price(s.id, s.fallback))}</b><small>${curId === s.id ? '이용 중' : (trialOf(s.id) ? '체험 뒤 ' + esc(price(s.id, s.fallback)) + ' 자동 갱신 · ' : '') + (s.save ? esc(s.save) + ' · ' : '') + esc(s.desc)}</small></button>`).join('')}</div>
       <div class="mnote">${pr === 'year' ? '연간 구독은 1년 요금을 한 번에 결제하고 매년' : '월간 구독은 매월'} 자동 갱신됩니다. 결제는 ${IOS ? 'Apple ID' : 'Google Play'} 계정으로 청구되며, 다음 갱신일 24시간 전까지 해지하지 않으면 같은 요금으로 자동 갱신됩니다. 해지는 [구독 관리]에서 언제든 할 수 있고, 해지해도 남은 기간은 그대로 이용합니다.${STORE.subs.some(s => trialOf(s.id)) ? ' 무료 체험은 처음 구독하는 분께 한 번 드리며, 체험이 끝나는 날 첫 결제가 됩니다. 체험이 끝나기 24시간 전까지 해지하면 요금이 청구되지 않습니다.' : ''}</div>`}
+    ${adBox(me)}
     <div class="mrow"><button class="btn g" data-act="restore" ${busy ? 'disabled' : ''}>구매 복원</button>${comp ? '' : '<button class="btn g" data-act="manage">구독 관리</button>'}</div>
     <div class="mlb">후원하기 <span>기능은 그대로, 만드는 사람에게 커피 한 잔 응원</span></div>
     <div class="mtip">${STORE.tips.map(t => `<button class="mbtn t" data-tip="${t.id}" ${busy ? 'disabled' : ''}><b>${esc(t.name)}</b><small>${esc(price(t.id, t.fallback))}</small></button>`).join('')}</div>
@@ -208,6 +256,10 @@ function mount() {
 #memSet .mrow{display:flex;gap:8px;margin:6px 0 12px}
 #memSet .mlb{font-size:15px;font-weight:600;margin-top:6px}#memSet .mlb span{font-weight:400;font-size:12px;color:var(--mute);margin-left:6px}
 #memSet .mnote{font-size:12px;color:var(--mute);line-height:1.5}
+#memSet .madr{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+#memSet .mbtn.a{border-color:#7bb38a}#memSet .mbtn.a small{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#memSet .mbtn.a select{font-size:14px;padding:4px 6px;border-radius:8px}#memSet .mbtn.a .btn{padding:6px 12px;font-size:13px}
+#memSet .mad{font-size:13px;color:#2d6a3e;background:#eaf6ee;border-radius:10px;padding:6px 10px;margin:6px 0}
 #memSet .mlinks{font-size:13px;margin-top:10px}#memSet .mlinks a{color:var(--accent)}
 .mcele{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:28px;background:#fff;padding:18px 26px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:9999;animation:mcele 2.2s ease forwards}
 @keyframes mcele{0%{opacity:0;transform:translate(-50%,-40%)}15%{opacity:1;transform:translate(-50%,-50%)}80%{opacity:1}100%{opacity:0}}
@@ -215,10 +267,12 @@ function mount() {
   document.head.appendChild(st);
   const box = document.createElement('div'); box.className = 'set'; box.id = 'memSet';
   acct.parentNode.insertBefore(box, acct);
+  box.addEventListener('change', e => { if (e.target.id === 'madDay') adDay = +e.target.value; });
   box.addEventListener('click', e => {
-    const b = e.target.closest('button,a'); if (!b) return;
+    const b = e.target.closest('button,a'); if (!b || b.disabled) return;
     if (b.dataset.url) { e.preventDefault(); Browser.open({ url: b.dataset.url }); return; }
     if (b.dataset.per) { per = b.dataset.per; render(); }
+    else if (b.dataset.ad) { const sel = document.getElementById('madDay'); if (sel) adDay = +sel.value; watchAd(b.dataset.ad); }
     else if (b.dataset.sub) buySub(STORE.subs.find(s => s.id === b.dataset.sub));
     else if (b.dataset.tip) buyTip(STORE.tips.find(t => t.id === b.dataset.tip));
     else if (b.dataset.act === 'restore') restore();
@@ -233,7 +287,7 @@ let lastQuiet = 0;
 async function refreshQuiet() {          // 설정을 열 때: 가격·잔 수를 조용히 새로 읽음 (1분에 한 번)
   if (Date.now() - lastQuiet < 60000) return; lastQuiet = Date.now();
   try { await who(); const r = await Purchases.getCustomerInfo(); cust = r.customerInfo; } catch (e) { }
-  try { const r = await gs('store'); tipsSrv = r.tips || 0; review = !!r.review; if (r.me && LIB) LIB.me = Object.assign(LIB.me || {}, r.me); } catch (e) { }
+  try { const r = await gs('store'); tipsSrv = r.tips || 0; review = !!r.review; ads = r.ads || null; if (r.me && LIB) LIB.me = Object.assign(LIB.me || {}, r.me); } catch (e) { }
   render();
 }
 

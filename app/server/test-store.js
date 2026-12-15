@@ -10,7 +10,7 @@ const rows = [
 const cell = (r, c) => ({ getValue: () => (rows[r-1]||[])[c-1] ?? '', setValue(v) { while (rows.length < r) rows.push([]); rows[r-1][c-1] = v; return this; }, setFontWeight() { return this; }, setBackground() { return this; } });
 const sheet = { getDataRange: () => ({ getValues: () => rows.map(r => r.slice()) }), getRange: cell, appendRow: r => rows.push(r.slice()), deleteRow: r => rows.splice(r-1, 1), getParent: () => ({ getUrl: () => 'url' }) };
 global.SpreadsheetApp = { openById: () => ({ getSheets: () => [sheet] }) };
-global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = v, deleteProperty: k => { delete props[k]; } }) };
+global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = v, deleteProperty: k => { delete props[k]; }, getKeys: () => Object.keys(props) }) };
 const cache = {}; global.CacheService = { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => cache[k] = v, remove: k => delete cache[k] }) };
 global.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
 global.Utilities = { formatDate: (d, tz, f) => { const s = new Date(d.getTime() + 9*3600e3).toISOString(); return f === 'u' ? String(new Date(d.getTime()+9*3600e3).getUTCDay() || 7) : f.includes('HH') ? s.slice(0,16).replace('T',' ') : s.slice(0,10); },
@@ -125,4 +125,27 @@ if (typeof GROUP_ROUTE !== 'undefined') {
   console.log('yearly basic (play id with base plan):', hook({ id: 'y2', type: 'INITIAL_PURCHASE', period_type: 'NORMAL', app_user_id: 'year2@x.com', product_id: 'ad_basic_yearly:yearly', expiration_at_ms: Date.parse('2027-12-15T00:00:00Z'), store: 'PLAY_STORE' }).r, show('year2@x.com'));
   console.log('series yearly:', hook({ id: 'y3', type: 'INITIAL_PURCHASE', period_type: 'NORMAL', app_user_id: 'series@x.com', product_id: 'ad_custom_yearly:yearly', expiration_at_ms: Date.parse('2027-12-15T00:00:00Z'), store: 'PLAY_STORE' }).r, show('series@x.com'));
   console.log('sync trial mark:', t1, '-> after normal:', props['RCT_sync2@x.com'] ?? 'gone');
+}
+
+// 보상형 광고 (무료 회원만, 앱에서만, 하루 3번): AI +1 · 지난 Day 하나 24시간
+if (typeof liteLib_ === 'function') {
+  const to = sign_('old@x.com'), ad = a => { try { return api_(Object.assign({ fn: 'adReward', t: to, app: 1 }, a)); } catch (e) { return e.message; } };
+  cache['lite:old@x.com'] = '10';
+  const ai0 = api_({ fn: 'ai', t: to, app: 1 }).left;
+  const r1 = ad({ kind: 'ai' });
+  console.log('ad ai:', ai0, '->', r1.ai && r1.ai.left, '| ads left', r1.ads && r1.ads.left);
+  console.log('ad day bad (10 = today):', ad({ kind: 'day', day: 10 }).slice(0, 20));
+  const r2 = ad({ kind: 'day', day: 5 });
+  console.log('ad day 5:', r2.ads && r2.ads.day, '| storeAdDay_', storeAdDay_('old@x.com'), '| store fn ads:', JSON.stringify(api_({ fn: 'store', t: to, app: 1 }).ads && api_({ fn: 'store', t: to, app: 1 }).ads.left));
+  const me = { lite: true, email: 'old@x.com', maxDay: 10 };
+  const lib = { folders: [{ key: 'mid', files: [3, 5, 10].map(d => ({ name: 'TAD_Day ' + String(d).padStart(2, '0') + '_x.mp3' })) }], ko: [], koa: [], imgs: [] };
+  liteLib_(lib, me);
+  console.log('lib with ad day:', lib.folders[0].files.map(f => f.name.slice(4, 10)).join(','), '| me.adDay', me.adDay);
+  cache['nm:f5'] = 'TAD_Day 05_x.mp3'; cache['nm:f3'] = 'TAD_Day 03_x.mp3';
+  console.log('dayOk day5:', err(() => dayOk_('f5', 0, false, false, 'old@x.com', me)), '| day3:', err(() => dayOk_('f3', 0, false, false, 'old@x.com', me)).slice(0, 12));
+  console.log('3rd ad:', !!ad({ kind: 'ai' }).ads, '| 4th:', String(ad({ kind: 'ai' })).slice(0, 18));
+  const sv = STORE_APP_; STORE_APP_ = false; console.log('web refused:', err(() => adReward_('old@x.com', me, { kind: 'ai' })).slice(0, 16)); STORE_APP_ = sv;
+  console.log('subscriber refused:', (() => { try { return api_({ fn: 'adReward', t: sign_('year@x.com'), app: 1, kind: 'ai' }); } catch (e) { return e.message.slice(0, 20); } })());
+  props['ADD_old@x.com'] = JSON.stringify({ d: 5, x: Date.now() - 1 });
+  console.log('expired:', storeAdDay_('old@x.com'));
 }
