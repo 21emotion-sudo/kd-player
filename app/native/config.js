@@ -16,6 +16,10 @@ export const STORE = {
       desc: '다이어리 전체 · 단어장 전체 · AI 질문 하루 30번' },
     { id: 'ad_adv_yearly', plan: 'adv', per: 'year', name: '상급 구독 (연간)', fallback: '연 139,000원', save: '2달 무료 효과',
       desc: '기본 구독 전부 + 상급(같은 이야기, 높은 수준 영어) 전체' },
+    // 상급 연간 + 매일 시리즈 (오너 결정 2026-12-15, 연 299,000). '내 시리즈' 기능이 나오기 전까지 hidden: 결제 화면에 안 보임
+    // (이미 가진 사람에게만 '이용 중'으로 보임). 혜택 문구(내 시리즈 횟수)는 기능이 나오면 desc 에 넣음
+    { id: 'ad_series_yearly', plan: 'adv', per: 'year', hidden: true, name: '상급 + 매일 시리즈 (연간)', fallback: '연 299,000원',
+      desc: '상급 구독 전부' },
   ],
   tips: [
     { id: 'ad_tip_coffee', cups: 1, name: '☕ 커피 한 잔', fallback: '3,300원' },

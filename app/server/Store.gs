@@ -31,7 +31,7 @@
  *   URL: <WEBAPP_URL>?fn=rc&k=<RC_HOOK_KEY>      (Authorization 헤더는 비워 둠: Apps Script 는 헤더를 못 읽음)
  */
 
-var STORE_SUBS = { ad_basic_monthly: '유료', ad_adv_monthly: '상급', ad_basic_yearly: '유료', ad_adv_yearly: '상급' };   // 연간: 오너 결정 2026-12-15
+var STORE_SUBS = { ad_basic_monthly: '유료', ad_adv_monthly: '상급', ad_basic_yearly: '유료', ad_adv_yearly: '상급', ad_series_yearly: '상급' };   // 연간: 오너 결정 2026-12-15 · ad_series_yearly = 상급 연간 + 매일 시리즈(내 시리즈 기능 전까지 등급은 상급과 같음)
 var STORE_TIPS = { ad_tip_coffee: 1, ad_tip_cake: 2, ad_tip_big: 3 };   // 상품 → 커피 잔 수
 var TIP_COL = 17, TIP_HEAD = '커피 응원';      // Q열
 var STORE_COL = 18, STORE_HEAD = '스토어';     // R열: 마지막 스토어 결제 상태 (관리자 참고용)

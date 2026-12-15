@@ -144,7 +144,7 @@ function planLine(me) {
   if (me.plan === 'owner') return '관리자 · 모든 기능';
   if (me.plan === 'comp') return '영구 회원 · 모든 기능 (구독 필요 없음)';
   const md = d => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
-  if (subOf(me)) { const te = trialEnd(), s0 = STORE.subs.find(x => x.id === subOf(me)) || {}, nm = (s0.plan === 'adv' ? '상급' : '기본') + (s0.per === 'year' ? ' 연간' : '');
+  if (subOf(me)) { const te = trialEnd(), s0 = STORE.subs.find(x => x.id === subOf(me)) || {}, nm = s0.hidden ? s0.name.replace(/ \(연간\)$/, ' 연간') : (s0.plan === 'adv' ? '상급' : '기본') + (s0.per === 'year' ? ' 연간' : '');
     return te ? `${nm} 구독 · 무료 체험 중 (${md(te)}까지) · 그날부터 ${price(subOf(me), '')} 자동 결제, 그 전에 해지하면 청구되지 않습니다`
       : nm + ' 구독 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : ''); }
   if (me.trial && me.trial.on) return `무료 체험 중 · ${md(me.trial.end)}까지 (${me.trial.left}일 남음) · 모든 기능을 써 볼 수 있습니다`;
@@ -161,7 +161,7 @@ function tierOf(me) {
 function subOf(me) {
   const t = tierOf(me); if (!t) return '';
   const act = cust && (cust.activeSubscriptions || []).map(base);
-  const s = act && STORE.subs.find(x => x.plan === t && act.indexOf(x.id) >= 0);
+  const s = act && (STORE.subs.find(x => x.plan === t && x.hidden && act.indexOf(x.id) >= 0) || STORE.subs.find(x => x.plan === t && act.indexOf(x.id) >= 0));
   return s ? s.id : (STORE.subs.find(x => x.plan === t && x.per === 'month') || {}).id || '';
 }
 let per = '';                          // 결제 화면에서 고른 주기 'month' | 'year' (처음엔 지금 구독의 주기, 없으면 월간)
@@ -170,7 +170,7 @@ function render() {
   const me = LIB && LIB.me, n = cups();
   const comp = me && (me.plan === 'comp' || me.plan === 'owner') && !review;
   const curId = comp ? '' : subOf(me), cur0 = STORE.subs.find(s => s.id === curId);
-  const pr = per || (cur0 && cur0.per) || 'month', list = STORE.subs.filter(s => (s.per || 'month') === pr);
+  const pr = per || (cur0 && cur0.per) || 'month', list = STORE.subs.filter(s => (s.per || 'month') === pr && (!s.hidden || s.id === curId));
   box.innerHTML = `<div class="lb">멤버십 · 후원</div>
     <div class="mplan">${esc(planLine(me))}</div>
     ${n ? `<div class="mcup">☕ 커피 ${n}잔 응원 <span>· 고맙습니다!</span></div>` : ''}
