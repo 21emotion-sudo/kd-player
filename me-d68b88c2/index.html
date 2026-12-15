@@ -650,8 +650,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     </div>
     <div class="set" id="trkSet" style="display:none"><div class="lb"><div>내 구독 트랙<em class="lockb">🔒 유료</em></div></div>
       <div id="trkPlan"></div>
-      <div style="font-size:13px;font-weight:600">역할</div><div class="chips" id="trkRole"></div>
-      <div style="font-size:13px;font-weight:600">분야 <span id="trkNd" style="font-weight:400;color:var(--mute)"></span></div><div class="chips" id="trkDisc"></div>
+      <div style="font-size:13px;font-weight:600">분야</div><div class="chips" id="trkField"></div>
+      <div style="font-size:13px;font-weight:600">자리</div><div class="chips" id="trkRole"></div>
+      <div id="trkDiscBox"><div style="font-size:13px;font-weight:600">세부 <span id="trkNd" style="font-weight:400;color:var(--mute)"></span></div><div class="chips" id="trkDisc"></div></div>
+      <div id="trkSub" style="display:none;font-size:12px;color:var(--mute);margin:-4px 0 10px"></div>
       <button class="btn" id="trkSave">트랙 저장</button>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
       <div id="trkViewBox" style="display:none;margin-top:10px"><div style="font-size:13px;font-weight:600">목록에 보일 분야</div><div class="chips" id="trkView"></div></div>
@@ -1039,8 +1041,23 @@ function koDate(d, adv) { const k = KO[koKey(d, adv)] || KO[d]; if (!k || !k.dat
 const TRK_NAME_R = { design: '설계자', contractor: '시공자', supervision: '감리자', pmc: '발주자대리인', operator: '운영자' };
 const TRK_NAME_D = { arch: '건축', civil: '토목', airfield: '비행장', mep: 'MEP', plant: '플랜트', systems: '공항시스템' };
 const TRK_LAUNCH = ['pmc_arch', 'contractor_arch', 'supervision_arch', 'contractor_mep', 'contractor_airfield', 'operator_systems'];
+/* 1.26.0 분야 9개 › 자리 › 세부 (owner 12-15 "분야는 제안한대로"). 건설·엔지니어링 = the 30 tracks (자리 = role, 세부 = disc).
+   Other fields: a track is <field>_<자리> (role = field key, disc = 자리 key); 세부 is shown for 내 시리즈 only.
+   FLD_LAUNCH = the new-field tracks that have stories (production from 12/28) – empty until then = all '준비 중'. */
+const FLD = [
+  ['con', '건설·엔지니어링', null],
+  ['biz', '비즈니스 일반', [['meeting', '회의·보고'], ['nego', '협상·영업'], ['mail', '이메일·전화'], ['pt', '프레젠테이션']]],
+  ['it', 'IT·테크', [['dev', '소프트웨어 개발', '웹·앱 / 데이터·AI / 인프라'], ['semi', '반도체·전자', '설계 / 공정 / 장비 영업'], ['product', '스타트업·프로덕트', 'PM / 디자인 / 마케팅']]],
+  ['fin', '금융·법률', [['bank', '은행', '기업금융 / 외환'], ['invest', '투자·증권', '펀드 / IR'], ['acct', '회계·감사'], ['legal', '법무·계약', '계약 협상 / 분쟁']]],
+  ['travel', '여행·관광·호텔', [['air', '공항·항공사', '승무원 / 지상직'], ['hotel', '호텔', '프런트 / 컨시어지'], ['agency', '여행사·가이드'], ['food', '식당·카페']]],
+  ['trade', '무역·물류', [['export', '수출입 영업'], ['ship', '해운·항공 물류'], ['buy', '구매·조달']]],
+  ['med', '의료·제약', [['hospital', '병원', '의사 / 간호 / 국제진료'], ['pharma', '제약·임상'], ['device', '의료기기']]],
+  ['sports', '스포츠·엔터', [['club', '구단 운영', '축구 / 야구 / 골프 / e스포츠'], ['player', '선수·코치', '축구 / 야구 / 골프 / e스포츠'], ['mkt', '스포츠 마케팅·에이전트'], ['show', '공연·방송']]],
+  ['life', '일상·유학·이민', [['study', '유학 생활'], ['settle', '해외 정착'], ['trip', '여행자']]]];
+const FLD_LAUNCH = [];
+const fldOf = role => FLD.some(f => f[0] === role && f[2]) ? role : 'con';
 const HERO_DEF = { pmc_arch: ['Joe', 'Joe Lee', 'Mr. Lee'] };
-function trkName(k) { const p = String(k || 'pmc_arch').split('_'); return (TRK_NAME_R[p[0]] || p[0]) + ' · ' + (TRK_NAME_D[p[1]] || p[1] || ''); }
+function trkName(k) { const p = String(k || 'pmc_arch').split('_'), f = FLD.find(x => x[0] === p[0] && x[2]); if (f) { const j = f[2].find(x => x[0] === p[1]); return f[1] + ' · ' + (j ? j[1] : p[1] || ''); } return (TRK_NAME_R[p[0]] || p[0]) + ' · ' + (TRK_NAME_D[p[1]] || p[1] || ''); }
 function trkNow() { return (LIB && LIB.track && LIB.track.served) || 'pmc_arch'; }
 function trkOfDay(d, adv) {   // adv: 상급 may come from another track (server v5.5 ranges[].adv – 상급은 당분간 pmc_arch만)
   const rs = LIB && LIB.ranges; if (!rs || !d) return trkNow();
@@ -2593,20 +2610,37 @@ function trkUI() {
   $('#trkSet').style.display = me && AUTH.t ? '' : 'none';
   if (!me) return;
   const paid = !!me.paid || (!!me.lite && !me.picked), nd = me.ndisc || (paid ? 1 : 0);   // 1.24.0: a 무료 회원 may pick a track once
-  trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() };
+  trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() }; trk.fld = fldOf(trk.role);
   $('#trkSet').classList.toggle('free', !paid);
   $('#trkPlan').textContent = me.paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급' : ' · 상급 Day 1–30')
     : me.ended ? nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의')
     : me.lite ? nl(me.endText || '') + '\n\n' + nl(me.liteText || '')
     : '무료 구독' + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
   if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리·상급·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
-  const chips = () => {
-    $('#trkRole').innerHTML = TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('');
-    $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
+  const fl = () => FLD.find(f => f[0] === trk.fld) || FLD[0];
+  const soon = () => { if (trk.fld === 'con') $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
+  const chips = () => {   // 1.26.0: 분야 › 자리 › 세부
+    $('#trkField').innerHTML = FLD.map(([k, n]) => `<button data-f="${k}" class="${trk.fld === k ? 'on' : ''}${k === 'con' || FLD_LAUNCH.some(x => x.indexOf(k + '_') === 0) ? '' : ' soon'}">${n}</button>`).join('');
+    const f = fl(), con = trk.fld === 'con';
+    $('#trkRole').innerHTML = con ? TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('')
+      : f[2].map(([k, n]) => `<button data-r="${k}" class="${trk.role === trk.fld && trk.disc[0] === k ? 'on' : ''}${FLD_LAUNCH.includes(trk.fld + '_' + k) ? '' : ' soon'}">${n}</button>`).join('');
+    $('#trkDiscBox').style.display = con ? '' : 'none';
+    if (con) $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
+    const j = !con && f[2].find(x => trk.role === trk.fld && x[0] === trk.disc[0]);
+    $('#trkSub').style.display = con ? 'none' : '';
+    $('#trkSub').textContent = con ? '' : (j && j[2] ? '세부: ' + j[2] + ' – ' : '') + (FLD_LAUNCH.some(x => x.indexOf(trk.fld + '_') === 0) ? '점선 = 준비 중' : '이 분야 매일 드라마는 12월 28일부터 차례로 열립니다 (점선 = 준비 중)');
+    soon();
   };
   chips();
-  $('#trkRole').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; trk.role = b.dataset.r; chips(); $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
-  if ($('#trkDisc').firstChild) $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d)));
+  $('#trkField').onclick = e => { const b = e.target.closest('[data-f]'); if (!b || b.dataset.f === trk.fld) return; trk.fld = b.dataset.f;
+    const me0 = LIB && LIB.me, f = fl();
+    if (trk.fld === 'con') { trk.role = me0 && fldOf(me0.role) === 'con' && me0.role ? me0.role : 'pmc'; trk.disc = me0 && fldOf(me0.role) === 'con' && me0.disc && me0.disc.length ? me0.disc.slice() : ['arch']; }
+    else if (me0 && me0.role === trk.fld) { trk.role = me0.role; trk.disc = (me0.disc || []).slice(0, 1); }
+    else { trk.role = trk.fld; trk.disc = [f[2][0][0]]; }
+    chips(); };
+  $('#trkRole').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return;
+    if (trk.fld === 'con') trk.role = b.dataset.r; else { trk.role = trk.fld; trk.disc = [b.dataset.r]; }
+    chips(); };
   const view = () => {   // 1.18: more than one field → which one the list shows
     const ds = (me.disc || []).length > 1 ? me.disc : [];
     $('#trkViewBox').style.display = ds.length && paid ? '' : 'none';
@@ -2617,9 +2651,9 @@ function trkUI() {
   $('#trkDisc').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const k = b.dataset.d;
     if (trk.disc.includes(k)) trk.disc = trk.disc.filter(x => x !== k);
     else if (nd <= 1) trk.disc = [k];                       // one field: tapping another one switches
-    else if (trk.disc.length >= nd) { toast(`분야는 ${nd}개까지 고를 수 있습니다 · 추가 분야 월 3,000원 · 관리자에게 문의`); return; }
+    else if (trk.disc.length >= nd) { toast(`세부 분야는 ${nd}개까지 고를 수 있습니다 · 추가 분야 월 3,000원 · 관리자에게 문의`); return; }
     else trk.disc = trk.disc.concat(k);
-    if (!trk.disc.length) trk.disc = [k]; chips(); $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
+    if (!trk.disc.length) trk.disc = [k]; chips(); };
   $('#trkNd').textContent = !paid ? '' : nd >= 6 ? '(여러 개 선택)' : `(${nd}개까지 · 추가 분야 월 3,000원 · 관리자에게 문의)`;
   $('#trkSave').style.display = paid ? '' : 'none';
   $('#trkSet').querySelectorAll('.chips button').forEach(b => b.tabIndex = paid ? 0 : -1);
@@ -2628,9 +2662,10 @@ function trkUI() {
       '트랙을 바꾸면 오늘 Day부터 그 입장의 주인공 이야기가 나옵니다. 지난 Day는 그대로 남고 진도도 그대로입니다. 매일 메일은 다음 날부터 바뀝니다.\n' +
       '바로 시작: 발주자대리인·건축, 시공자·건축, 감리자·건축, 시공자·MEP, 시공자·비행장, 운영자·공항시스템 (점선 = 준비 중, 차례로 열림 · 그동안은 발주자대리인·건축 이야기)' +
       (tm ? `\n하루에 ${tm}가지까지 바꿔 볼 수 있습니다 (아침 트랙 포함) · 오늘 ${Math.max(1, tn)}/${tm}` : '')
-    : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독자 전용' : '역할·분야는 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
+    : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독자 전용' : '분야·자리는 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
 }
 $('#trkSave').onclick = async () => {
+  if (trk.fld && trk.fld !== 'con' && !FLD_LAUNCH.includes(trk.role + '_' + (trk.disc[0] || ''))) { toast(trkName(trk.role + '_' + (trk.disc[0] || '')) + ' 이야기는 준비 중입니다 · 12월 28일부터 차례로 열립니다', 3500); return; }
   $('#trkSave').disabled = true;
   try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 Day부터 새 이야기, 메일은 내일부터'); await sync(true); trkUI(); }
   catch (e) { toast('저장 실패: ' + (e.message || e)); }
@@ -2847,7 +2882,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.25.0';
+const VER = '1.26.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
