@@ -10,7 +10,7 @@ const rows = [
 const cell = (r, c) => ({ getValue: () => (rows[r-1]||[])[c-1] ?? '', setValue(v) { while (rows.length < r) rows.push([]); rows[r-1][c-1] = v; return this; }, setFontWeight() { return this; }, setBackground() { return this; } });
 const sheet = { getDataRange: () => ({ getValues: () => rows.map(r => r.slice()) }), getRange: cell, appendRow: r => rows.push(r.slice()), deleteRow: r => rows.splice(r-1, 1), getParent: () => ({ getUrl: () => 'url' }) };
 global.SpreadsheetApp = { openById: () => ({ getSheets: () => [sheet] }) };
-global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = v }) };
+global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = v, deleteProperty: k => { delete props[k]; } }) };
 const cache = {}; global.CacheService = { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => cache[k] = v, remove: k => delete cache[k] }) };
 global.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
 global.Utilities = { formatDate: (d, tz, f) => { const s = new Date(d.getTime() + 9*3600e3).toISOString(); return f === 'u' ? String(new Date(d.getTime()+9*3600e3).getUTCDay() || 7) : f.includes('HH') ? s.slice(0,16).replace('T',' ') : s.slice(0,10); },
@@ -109,7 +109,16 @@ if (typeof GROUP_ROUTE !== 'undefined') {
 {
   const exp2 = Date.parse('2027-01-13T00:00:00Z');
   console.log('trial buy:', hook({ id: 't1', type: 'INITIAL_PURCHASE', period_type: 'TRIAL', app_user_id: 'trial@x.com', product_id: 'ad_basic_monthly', expiration_at_ms: exp2, store: 'PLAY_STORE' }).r, show('trial@x.com'));
+  const nm = () => api_({ fn: 'store', t: sign_('trial@x.com'), app: 1 }).me;
+  console.log('trial named (v5.7.0+ must be false):', nm().named, '| trial end kept:', props['RCT_trial@x.com'], '| storeTrial_:', storeTrial_('trial@x.com'));
+  if (typeof setHero_ === 'function' && nm().named !== undefined) { let h; try { h = api_({ fn: 'hero', t: sign_('trial@x.com'), app: 1, first: 'Minjun', last: 'Kim', g: 'M' }); h = 'no error (bad)'; } catch (e) { h = e.message; } console.log('trial hero:', h); }
   console.log('trial converts:', hook({ id: 't2', type: 'RENEWAL', period_type: 'NORMAL', is_trial_conversion: true, app_user_id: 'trial@x.com', product_id: 'ad_basic_monthly', expiration_at_ms: Date.parse('2027-02-13T00:00:00Z'), store: 'PLAY_STORE' }).r, show('trial@x.com'));
+  console.log('after conversion named:', nm().named, '| trial mark:', props['RCT_trial@x.com'] ?? 'gone');
   const tt = sign_('trial@x.com'), m = api_({ fn: 'store', t: tt, app: 1 }).me;
   console.log('trial member: paid', m.paid, 'lite', m.lite);
+  RC['sync2@x.com'] = { subscriptions: { 'ad_basic_monthly:monthly': { expires_date: '2027-01-20T00:00:00Z', period_type: 'trial' } }, non_subscriptions: {} };
+  rcSync_('sync2@x.com'); const t1 = props['RCT_sync2@x.com'];
+  RC['sync2@x.com'].subscriptions['ad_basic_monthly:monthly'] = { expires_date: '2027-02-20T00:00:00Z', period_type: 'normal' };
+  rcSync_('sync2@x.com');
+  console.log('sync trial mark:', t1, '-> after normal:', props['RCT_sync2@x.com'] ?? 'gone');
 }

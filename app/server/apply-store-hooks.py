@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code.gs (v5.0 ~ v5.6.1 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
+"""Code.gs (v5.0 ~ v5.7.0 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
 
   python3 apply-store-hooks.py Code.gs > Code_store.gs
 
@@ -53,6 +53,11 @@ src = CFG.sub(lambda m: m.group(1) + ", store: 1 };   // [store] store: 1", src)
 WHY = "function whyNot_(email, st) {\n"
 if src.count(WHY) == 1:
     src = src.replace(WHY, WHY + "  if (STORE_APP_) return storeWhyNot_(email, st);   // [store]\n")
+
+# 9. v5.7.0+: '내 이름으로 듣기'(named)는 스토어 무료 체험 중에도 막음 (결정 9: 무료 체험 제외) – named 줄이 있는 서버만
+NAMED = re.compile(r"^(  var named = [^\n]*;[^\n]*\n)", re.M)
+if len(NAMED.findall(src)) == 1:
+    src = NAMED.sub(lambda m: m.group(1) + "  if (named && pl !== 'comp' && email !== OWNER && storeTrial_(email)) named = false;   // [store] 스토어 무료 체험 중 제외\n", src)
 
 for old, new in HOOKS:
     n = src.count(old)

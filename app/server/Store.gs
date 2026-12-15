@@ -70,6 +70,18 @@ function rcEmail_(ev) {
   return '';
 }
 
+/** 스토어 1개월 무료 체험의 끝나는 날을 사람마다 기억 (스크립트 속성 RCT_<메일> = yyyy-MM-dd, ''면 지움).
+ *  쓰는 곳: v5.7.0 '내 이름으로 듣기'는 체험 중 제외(결정 9), 출시일 체험 종료 안내 메일(7일 전·전날). */
+function storeTrialSet_(email, end) {
+  var sp = PropertiesService.getScriptProperties(), k = 'RCT_' + norm_(email);
+  if (end) sp.setProperty(k, end); else sp.deleteProperty(k);
+}
+/** 지금 스토어 무료 체험 중이면 체험 끝나는 날, 아니면 '' */
+function storeTrial_(email) {
+  var end = PropertiesService.getScriptProperties().getProperty('RCT_' + norm_(email)) || '';
+  return end && end >= today_() ? end : '';
+}
+
 /** Google 구독은 "상품ID:기본요금제ID" 로 올 수 있어 앞부분만 씀 */
 function rcProd_(p) { return String(p || '').split(':')[0]; }
 
@@ -119,6 +131,8 @@ function rcEvent_(ev) {
       if (exp) sh.getRange(row, 4).setValue(exp);
       if (/대기|신청/.test(r.st)) { sh.getRange(row, 3).setValue('활성'); sh.getRange(row, 14).setValue(today_()); }
     }
+    if (ev.period_type === 'TRIAL') { if (exp) storeTrialSet_(email, exp); }
+    else if (ev.period_type || type === 'EXPIRATION') storeTrialSet_(email, '');   // 체험 끝 첫 결제·정상 갱신·만료 → 체험 표시 지움
     note_(sh, row, store + ' ' + plan + ' ' + tag + (exp ? ' ~' + exp : '') + (comp ? ' (영구·관리자: 등급 그대로)' : ''));
     CacheService.getScriptCache().remove('roster');
     return tag;
@@ -134,13 +148,14 @@ function rcSync_(email) {
     { headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true });
   if (res.getResponseCode() !== 200) throw new Error('스토어 확인 실패 (' + res.getResponseCode() + ')');
   var sub = (JSON.parse(res.getContentText()) || {}).subscriber || {}, now = Date.now();
-  var best = '', bestX = 0, lastX = 0;
+  var best = '', bestX = 0, lastX = 0, trialX = 0;
   var subs = sub.subscriptions || {};
   for (var id in subs) {
     var plan = STORE_SUBS[rcProd_(id)]; if (!plan) continue;
     var x = Date.parse(subs[id].expires_date || '') || 0;
     if (subs[id].refunded_at) x = Math.min(x, Date.parse(subs[id].refunded_at) || x);
     if (x > lastX) lastX = x;
+    if (x > now && String(subs[id].period_type || '').toLowerCase() === 'trial') trialX = Math.max(trialX, x);
     if (x > now && (!best || plan === '상급' || (best !== '상급' && x > bestX))) { best = plan; bestX = Math.max(bestX, x); }
   }
   var cups = 0, ns = sub.non_subscriptions || {};
@@ -154,6 +169,7 @@ function rcSync_(email) {
       sh.getRange(r.row, 4).setValue(Utilities.formatDate(new Date(best ? bestX : lastX), 'Asia/Seoul', 'yyyy-MM-dd'));
       if (/대기|신청/.test(r.st)) { sh.getRange(r.row, 3).setValue('활성'); sh.getRange(r.row, 14).setValue(today_()); }
     }
+    storeTrialSet_(email, trialX ? Utilities.formatDate(new Date(trialX), 'Asia/Seoul', 'yyyy-MM-dd') : '');
     if (cups > (r.tips || 0)) { head_(sh, TIP_COL, TIP_HEAD); sh.getRange(r.row, TIP_COL).setValue(cups); }
     if (best || lastX) note_(sh, r.row, '스토어 확인 ' + today_() + ': ' + (best ? best + ' ~' + Utilities.formatDate(new Date(bestX), 'Asia/Seoul', 'yyyy-MM-dd') : '구독 없음(만료)'));
     CacheService.getScriptCache().remove('roster');
