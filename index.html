@@ -739,6 +739,13 @@ html,body{background:var(--paper);color:var(--ink)}
 .obGo{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border:0;border-radius:18px;background:var(--coral);color:#fff;font-size:17px;font-weight:700}
 .obGo:disabled{opacity:.45}
 #tkAll{width:100%;margin-top:10px}
+/* 1.33.0 대화 화면: AI 상대 얼굴 · 말할 때 입 움직임 (img/talk/역할_성별.jpg = 다문 입·오·아·이 4칸) */
+#tkStage{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;gap:12px;margin:-14px -14px 8px;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+#tkFace{flex:none;width:76px;height:76px;border-radius:50%;background:#efe7dc no-repeat 0 0;background-size:400% 100%;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.12);transition:box-shadow .2s}
+#tkStage.spk #tkFace{box-shadow:0 0 0 3px var(--coral),0 2px 10px rgba(201,79,48,.3)}
+#tkStage .tw{min-width:0;flex:1}#tkStage b{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px}
+#tkStage .tkh{margin:2px 0 0;font-size:13px;line-height:1.4}
+.tm .tkAv{flex:none;width:34px;height:34px;border-radius:50%;margin-top:2px;background:#efe7dc url(img/faces.jpg) no-repeat;background-size:1000% 800%}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -886,7 +893,7 @@ body{letter-spacing:-.2px}
       </div>
       <div class="tkh tkIntro">한국어로 말해도 영어로 바꿔 주고, 영어로 말하면 고칠 곳을 알려 줘요.</div>
     </div>
-    <div id="tkChat" style="display:none"><div id="tkTop" class="tkh"></div><div id="tkLog"></div><div id="tkWait"></div></div>
+    <div id="tkChat" style="display:none"><div id="tkStage"><span id="tkFace" aria-hidden="true"></span><div class="tw"><b id="tkWho"></b><div id="tkTop" class="tkh"></div></div></div><div id="tkLog"></div><div id="tkWait"></div></div>
     <div id="tkList" style="display:none"></div>
     <div id="tkView" style="display:none"></div>
   </div>
@@ -2820,7 +2827,7 @@ function openTalk() {
 $('#akTalk').onclick = openTalk;
 /* 1.31.0: 상황 타일 → 칸 채우고 바로 시작 (성별을 아직 안 골랐으면 1번부터) */
 function tkPick(i, go) {
-  const p = TK_PRE[i]; if (!p) return;
+  const p = TK_PRE[i]; if (!p) return; TK.pi = i;
   $('#tkSit').value = p[1]; $('#tkAiR').value = p[2]; $('#tkMeR').value = p[3];
   $('#tkPre').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.i === i));
   if (go) $('#tkStart').click();
@@ -2909,13 +2916,13 @@ function tkNeedG() {
   s1.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   toast(!tkSegV('tkMeG') ? '먼저 1번에서 내 성별을 골라 주세요' : '먼저 1번에서 AI 상대 성별을 골라 주세요'); return true;
 }
-$('#tkSit').oninput = () => $('#tkPre').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+$('#tkSit').oninput = () => { TK.pi = -1; $('#tkPre').querySelectorAll('button').forEach(x => x.classList.remove('on')); };
 $('#tkMine').onclick = () => { if ($('#tkSet').style.display === 'none') { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); } else tkListOpen(); };
 function tkHist() { return TK.turns.map(t => ({ who: t.who, en: t.en })); }
 function tkRender(box, turns, set, sum) {
   const nmA = (set.ai && set.ai.role) || 'AI', nmM = '나';
   let h = turns.map((t, i) => t.who === 'ai'
-    ? `<div class="tm"><div class="tb"><div class="nm">${esc(nmA)}</div>${esc(t.en)}<button class="sp" data-i="${i}" title="듣기">🔊</button>${t.ko ? `<div class="ko">${esc(t.ko)}</div>` : ''}</div></div>`
+    ? `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(nmA)}</div>${esc(t.en)}<button class="sp" data-i="${i}" title="듣기">🔊</button>${t.ko ? `<div class="ko">${esc(t.ko)}</div>` : ''}</div></div>`
     : `<div class="tm me"><div class="tb"><div class="nm">${nmM}</div>${t.said && t.said !== t.en ? `<div class="said">${esc(t.said)}</div>` : ''}${t.ok ? esc(t.en) : `<span class="to">${esc(t.en)}</span>`}<button class="sp" data-i="${i}" title="듣기">🔊</button>
       <div class="fx">${t.ok ? '<span class="ok">✓ 좋아요</span>' : ''}${t.note ? `<div>💡 ${esc(t.note)}</div>` : ''}${t.better ? `<div class="bt">더 자연스럽게: <b>${esc(t.better)}</b></div>` : ''}</div></div></div>`).join('');
   if (sum) h += `<div class="tsum"><b>📌 ${esc(sum.title || '오늘의 대화')}</b>${(sum.fixes || []).length ? '<b>고칠 점</b>' + sum.fixes.map(f => `<div>${esc(f.from)} → <span style="color:#174a8b;font-weight:700">${esc(f.to)}</span><br><span style="color:#666">${esc(f.why)}</span></div>`).join('') : ''}${(sum.phrases || []).length ? '<b>익힐 표현</b>' + sum.phrases.map(p => `<div>${esc(p.en)} · <span style="color:#666">${esc(p.ko)}</span></div>`).join('') : ''}</div>`;
@@ -2937,8 +2944,9 @@ $('#tkStart').onclick = async () => {
   const pk = $('#tkPre button.on'); if (pk) { const i = +pk.dataset.i; S.tkUse = S.tkUse || {}; S.tkUse[i] = (S.tkUse[i] || 0) + 1; S.tkLast = i; } saveS();   // 1.30.0
   const hero = LIB.me.hero || null;
   TK.set = { me: { name: hero ? hero.first : (S.myName || ''), role: $('#tkMeR').value.trim(), g: mg }, ai: { name: '', role: $('#tkAiR').value.trim() || '상대', g: ag }, sit, level: lv };
+  TK.set.face = tkFaceFor(TK.pi >= 0 && TK_PRE[TK.pi] && TK_PRE[TK.pi][1] === sit ? TK.pi : -1, TK.set.ai.role, ag); tkStageSet();   // 1.33.0
   TK.turns = []; TK.sum = null; TK.saved = '';
-  tkPane('tkChat'); $('#tkTop').textContent = '상황: ' + sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = '상대가 말을 거는 중…';
+  tkPane('tkChat'); $('#tkTop').textContent = sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = '상대가 말을 거는 중…';
   $('#tkStart').disabled = true;
   try { const r = await tkCall('', false); TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko }); tkShow(); if (TK.p.auto) tkSay(r.reply_en, 'ai', ag); }
   catch (e) { $('#tkLog').innerHTML = `<div class="qa err"><div class="a">시작하지 못했습니다: ${esc(e.message || e)}</div></div>`; $('#tkFoot').style.display = 'none'; }
@@ -2989,7 +2997,27 @@ $('#tkMicK').onclick = () => tkMic('ko-KR', $('#tkMicK'));
 if (!TK_SR) { $('#tkMicE').style.display = 'none'; $('#tkMicK').style.display = 'none'; $('#tkIn').placeholder = '영어 또는 한국어로 (키보드의 🎤로 말해도 돼요)'; }
 /* speaking: 상급 = 서버 드라마 목소리 (24 kHz PCM → WAV, 이 휴대폰에 기억), 그 밖 = 휴대폰 음성 */
 const tkAu = new Audio(), tkWav = new Map();
-function tkStop() { try { tkAu.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+function tkStop() { tkMouth(false); try { tkAu.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+/* 1.33.0 AI 상대 얼굴: 상황 번호(고른 얼굴) → 역할 이름 → 동료. 성별은 AI 상대 성별을 따름 */
+function tkFaceFor(i, role, ag) {
+  const g = ag === 'F' ? '_f' : '_m', mine = i >= 0 ? (S.tkFace || {})[i] : '';
+  if (mine && mine.endsWith(g)) return mine;
+  let k = i >= 0 ? TK_K[i] : '';
+  if (!k) { role = role || ''; const j = TK_PRE.findIndex(p => role && (role.includes(p[2]) || p[2].includes(role))); k = j >= 0 ? TK_K[j] : (FACES.find(x => role.includes(FACE_KO[x])) || 'colleague'); }
+  return k + g;
+}
+function tkStageSet() {
+  const f = TK.set && TK.set.face; $('#tkFace').style.backgroundImage = f ? `url(img/talk/${f}.jpg)` : ''; $('#tkFace').style.backgroundPosition = '0 0';
+  $('#tkWho').textContent = TK.set ? TK.set.ai.role + ' · AI 상대' : '';
+}
+/* 입 모양 4칸: 0 다문 입 · 1 오 · 2 아 · 3 이 */
+function tkMouth(on) {
+  clearInterval(TK.mi); const el = $('#tkFace'), st = $('#tkStage'); if (!el) return;
+  st.classList.toggle('spk', !!on);
+  if (!on) { el.style.backgroundPosition = '0 0'; return; }
+  const seq = [1, 2, 0, 3, 2, 1, 0, 2, 3, 0, 1, 2, 0, 3]; let n = 0;
+  TK.mi = setInterval(() => { const f = matchMedia('(prefers-reduced-motion: reduce)').matches ? (n % 2 ? 0 : 2) : seq[n % seq.length]; n++; el.style.backgroundPosition = (f * 100 / 3) + '% 0'; }, 140);
+}
 function pcmWav(b64s, rate) {
   const bin = atob(b64s), n = bin.length, out = new DataView(new ArrayBuffer(44 + n));
   const w = (o, t) => [...t].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
@@ -3003,11 +3031,12 @@ function tkPhone(text) {
     if (!window.speechSynthesis) { toast('이 휴대폰은 음성 읽기가 안 돼요'); res(); return; }
     const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = Math.min(1.1, Math.max(0.8, +S.rate || 1));
     const v = speechSynthesis.getVoices().find(x => /^en[-_]US/i.test(x.lang)); if (v) u.voice = v;
-    u.onend = u.onerror = () => res(); speechSynthesis.speak(u);
+    if (TK.spk) u.onstart = () => tkMouth(true);
+    u.onend = u.onerror = () => { tkMouth(false); res(); }; speechSynthesis.speak(u);
   });
 }
 async function tkSay(text, who, g) {
-  if (!text) return; tkStop();
+  if (!text) return; tkStop(); TK.spk = who === 'ai' && document.body.classList.contains('mtalk') && $('#tkChat').style.display !== 'none';
   if (!(LIB && LIB.me && LIB.me.voice)) return tkPhone(text);
   const k = who + g + ':' + text; let url = tkWav.get(k);
   if (!url) {
@@ -3015,7 +3044,8 @@ async function tkSay(text, who, g) {
     catch (e) { toast((e.message || '목소리를 받지 못했어요') + '', 3000); return tkPhone(text); }
   }
   tkAu.src = url; tkAu.playbackRate = 1;
-  return new Promise(res => { tkAu.onended = tkAu.onerror = () => res(); tkAu.play().catch(() => res()); });
+  tkAu.onplaying = () => { if (TK.spk) tkMouth(true); };
+  return new Promise(res => { tkAu.onended = tkAu.onerror = () => { tkMouth(false); res(); }; tkAu.play().catch(() => { tkMouth(false); res(); }); });
 }
 /* 내 대화: 저장한 대화 목록 · 다시 보기 · 전체 듣기 · 보관 · 지우기 */
 async function tkListOpen() {
@@ -3562,7 +3592,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.32.0';
+const VER = '1.33.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
