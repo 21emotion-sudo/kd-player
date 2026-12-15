@@ -294,12 +294,15 @@ async function refreshQuiet() {          // 설정을 열 때: 가격·잔 수�
 /* ------------------------------------------------------------ AI 질문 첫 사용 동의 (애플 5.1.2: 다른 회사 AI로 보내는 개인 데이터) */
 const AI_OK = 'kdp.aiok';
 const openAsk0 = window.openAsk;
-if (NATIVE && typeof openAsk0 === 'function') window.openAsk = function (...a) {
-  if (localStorage.getItem(AI_OK)) return openAsk0.apply(this, a);
-  if (confirm('AI 질문 안내\n\n답을 만들기 위해 질문한 글·녹음한 목소리와 지금 보고 있는 문장이 Google(Gemini)로 전송됩니다. 운영자는 답을 만든 뒤 질문 내용을 저장하지 않습니다. (설정 › 개인정보처리방침)\n\n동의하고 AI 질문을 쓸까요?')) {
-    localStorage.setItem(AI_OK, new Date().toISOString()); return openAsk0.apply(this, a);
+function aiAgree(fn0) { return function (...a) {
+  if (localStorage.getItem(AI_OK)) return fn0.apply(this, a);
+  if (confirm('AI 질문 안내\n\n답을 만들기 위해 질문한 글·녹음한 목소리와 지금 보고 있는 문장이 Google(Gemini)로 전송됩니다. 운영자는 답을 만든 뒤 질문 내용을 저장하지 않습니다 (AI 회화에서 직접 저장한 대화만 \'내 대화\'에 남고 언제든 지울 수 있습니다). (설정 › 개인정보처리방침)\n\n동의하고 AI 질문을 쓸까요?')) {
+    localStorage.setItem(AI_OK, new Date().toISOString()); return fn0.apply(this, a);
   }
-};
+}; }
+if (NATIVE && typeof openAsk0 === 'function') window.openAsk = aiAgree(openAsk0);
+const openTalk0 = window.openTalk;   // 1.27.0 AI 회화 연습 (말한 내용이 Gemini 로 감)
+if (NATIVE && typeof openTalk0 === 'function') { window.openTalk = aiAgree(openTalk0); const b = document.getElementById('akTalk'); if (b) b.onclick = () => window.openTalk(); }
 
 /* ------------------------------------------------------------ 체험·구독이 끝난 사람: 아래쪽에 구독 안내 줄 */
 function endBar() {

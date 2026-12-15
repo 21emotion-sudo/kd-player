@@ -149,3 +149,13 @@ if (typeof liteLib_ === 'function') {
   props['ADD_old@x.com'] = JSON.stringify({ d: 5, x: Date.now() - 1 });
   console.log('expired:', storeAdDay_('old@x.com'));
 }
+
+// 계정 삭제 때 '내 대화' 폴더·개인 속성도 지움
+{
+  let trashed = 0; const sv = global.convDir_; global.convDir_ = (e, mk) => e === 'del2@x.com' && !mk ? { setTrashed: () => trashed++ } : null;
+  rows.push(['del2@x.com', '', '활성', '', '앱', '2026-12-10', '', '', '', '', '무료', '', '', '2026-12-10']); CacheService.getScriptCache().remove('roster');
+  props['RCT_del2@x.com'] = '2027-01-01'; props['ADD_del2@x.com'] = '{}';
+  delAcct_('del2@x.com');
+  console.log('delAcct conv trashed:', trashed, '| props left:', ['RCT_', 'ADD_'].filter(k => props[k + 'del2@x.com']).length);
+  global.convDir_ = sv;
+}
