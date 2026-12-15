@@ -113,7 +113,7 @@ App Store·Google Play 결제를 한곳에서 확인해 주는 서비스입니�
 
 > ⚠️ 붙여 넣는 곳은 서버 프로젝트 **"AD player"** (옛 이름 sound player)입니다. 메일 보내기 프로젝트 **"AD Mail Sender"** 에는 절대 붙여 넣지 마세요. 이름만 바뀌었고 웹앱 주소는 그대로입니다.
 
-Claude 가 준비한 것: `app/server/Store.gs`(새 파일), `app/server/apply-store-hooks.py`(Code.gs 에 `// [store]` 줄을 넣음 – v5.8.0 기준 17개: 기본 12 + '내 이름으로 듣기' 체험 중 잠금 1(v5.7.0+) + AI 회화·목소리·내 대화 체험 중 잠금 1(v5.8.0+) + 보상형 광고 3(adReward 1 · 광고로 연 Day 2))
+Claude 가 준비한 것: `app/server/Store.gs`(새 파일), `app/server/apply-store-hooks.py`(Code.gs 에 `// [store]` 줄을 넣음 – v5.8.1 기준 17개: 기본 12 + '내 이름으로 듣기' 체험 중 잠금 1(v5.7.0+) + AI 회화·목소리·내 대화 체험 중 잠금 1(v5.8.0+) + 보상형 광고 3(adReward 1 · 광고로 연 Day 2))
 
 ☐ Apps Script **AD player** 편집기 → 파일 ＋ → 스크립트 → 이름 `Store` → `Store.gs` 내용 붙여 넣기
 ☐ Code.gs 를 Claude 가 만든 "Code_vX_store.gs" 로 바꾸기 (그때의 최신 서버 버전에 맞춰 만들어 드림)
@@ -192,7 +192,7 @@ npx cap sync ios               # iOS 프로젝트 갱신 (Mac/클라우드 빌�
 1. 오늘: 애플·구글 개발자 계정 신청, RevenueCat 가입, 문의·심사 겸용 메일 만들기(완료)
 2. 계정 승인 뒤(1~3일): 유료 앱 계약·은행·세금 → 앱·상품 등록 → RevenueCat 연결
 3. Claude: 키 넣은 빌드 → Android 내부 테스트 · iOS TestFlight 로 실제 결제(샌드박스) 시험
-4. 서버에 Store.gs 반영 (지금 기준: `Code_v5.8.0_스토어연결` + 새 `Store.gs`)
+4. 서버에 Store.gs 반영 (지금 기준: `Code_v5.8.1_스토어연결` + 새 `Store.gs`)
    - 결정 9 "내 이름으로 듣기"(v5.7.0, R39): 유료·상급·영구만, 무료 체험 제외. 웹 체험은 서버가 막고, **스토어 1개월 무료 체험**은 Store.gs가 체험 끝 날짜를 기억해 그동안 막음 (첫 결제가 되면 바로 열림). 스토어 설명문에 이 기능을 넣을지는 오너 결정 전이라 아직 안 넣음 · 심사 계정으로 한 번 로그인
 5. Android: 비공개 테스트 12명·14일(개인 계정) → 프로덕션 신청 / iOS: 심사 제출(보통 1~3일)
 6. 출시 당일: PRE_LAUNCH 비우기 · 그룹 자동 영구 끄기 (7단계)
