@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
   --fe:26px; --fk:15px;
@@ -707,6 +707,64 @@ html,body{background:var(--paper);color:var(--ink)}
 #gate .gbox{background:var(--paper2)}
 #gate h2{font-family:var(--serif)}
 #vocWrap{background:#f4ede3}
+/* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
+:root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
+  --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
+html,body,button,input,textarea,select{font-family:var(--sans)}
+body{letter-spacing:-.2px}
+#tTitle{font-weight:800;letter-spacing:-.4px}
+#homeMain{background:var(--bg);padding:22px 16px calc(30px + var(--safe-b))}
+.hmHi{font-size:26px;font-weight:800;line-height:1.3;letter-spacing:-.8px;color:var(--ink);margin:2px 4px 20px}
+.hmCard{background:#fff;border-radius:20px;padding:20px 18px 14px;margin:0 0 16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px -10px rgba(0,0,0,.18)}
+.hmTop{display:flex;gap:14px;align-items:flex-start}
+.hmTop .e{flex:none;width:48px;height:48px;border-radius:14px;background:var(--dusk) center/30px no-repeat}
+.hmCard.t .hmTop .e{background-color:var(--coral)}
+.hmCard.d .hmTop .e{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 13c-4-3-10-4-17-3v26c7-1 13 0 17 3 4-3 10-4 17-3V10c-7-1-13 0-17 3z'/%3E%3Cpath d='M24 13v26'/%3E%3C/svg%3E")}
+.hmCard.t .hmTop .e{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 12.5A4.5 4.5 0 0 1 12.5 8h17A4.5 4.5 0 0 1 34 12.5v10a4.5 4.5 0 0 1-4.5 4.5H18l-6 5v-5h.5A4.5 4.5 0 0 1 8 22.5z'/%3E%3Cpath d='M38 19.5a3.5 3.5 0 0 1 3 3.5v8a3.5 3.5 0 0 1-3.5 3.5H37v4l-5-4h-8a3.5 3.5 0 0 1-3.5-3.5V31'/%3E%3C/svg%3E")}
+.hmTop b{display:block;font-size:21px;font-weight:800;letter-spacing:-.6px;color:var(--ink);margin-top:2px}
+.hmTop small{display:block;font-size:14px;line-height:1.5;color:var(--mute);margin-top:4px;word-break:keep-all}
+.hmBig{display:flex;align-items:center;gap:10px;width:100%;margin:16px 0 6px;padding:15px 18px;border-radius:14px;border:0;box-shadow:none;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.hmBig.d{background:var(--dusk)}.hmBig.t{background:var(--coral)}
+.hmBig .k{flex:none;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 8px}
+.hmBig .v{flex:1;font-size:17px;font-weight:700;letter-spacing:-.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmBig .go{margin-left:auto;font-size:24px;font-weight:400;opacity:.85}
+.hmBig:active{filter:brightness(.92)}
+.hmList{display:flex;flex-direction:column;margin:4px 0 2px}
+.hmList button{display:flex;align-items:center;gap:8px;width:100%;padding:13px 4px;border:0;border-top:1px solid var(--line);background:none;font-size:15.5px;font-weight:600;color:var(--ink);text-align:left}
+.hmList button:first-child{border-top:0}
+.hmList button span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmList button i{font-style:normal;color:#b9b2aa;font-size:20px}
+.hmN{font-size:13px;color:var(--mute);margin:6px 4px 2px}.hmN b{color:var(--ink);font-weight:600}.hmN a{color:var(--dusk);font-weight:700}
+#talkMain{background:var(--bg)}
+#talkMain .tkbar{background:#fff}
+#talkMain .tkbar b{font-family:var(--sans);font-weight:800;font-size:17px;letter-spacing:-.4px}
+#talkMain .bd{padding:14px 14px calc(24px + var(--safe-b))}
+.tkStep{background:#fff;border-radius:18px;padding:16px 16px 14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px -12px rgba(0,0,0,.18)}
+.tkQ{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.5px;margin:0 0 12px}
+.tkQ span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+.tkG{display:flex;align-items:center;gap:12px;margin:8px 0}
+.tkG .lb{flex:none;width:58px;font-size:15px;font-weight:700;color:var(--mute)}
+#talkMain .tkG .seg{flex:1;display:flex;flex-wrap:nowrap;gap:8px;border:0;background:none;overflow:visible}
+#talkMain .tkG .seg button{flex:1;min-height:48px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font-size:16px;font-weight:700;color:var(--ink);padding:6px}
+#talkMain .tkG .seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tkOpt .tkG .seg button{min-height:42px!important;font-size:14px!important}
+#tkStep1.need{animation:tkNeed .9s ease}
+@keyframes tkNeed{0%,100%{box-shadow:0 0 0 0 rgba(226,120,92,0)}30%,70%{box-shadow:0 0 0 3px var(--coral)}}
+.tkTiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tkTiles button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:76px;padding:12px 12px 10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;text-align:left;color:var(--ink)}
+.tkTiles button b{font-size:15.5px;font-weight:700;letter-spacing:-.4px;line-height:1.3;word-break:keep-all}
+.tkTiles button small{font-size:12px;color:var(--mute);line-height:1.35;word-break:keep-all}
+.tkTiles button em{position:absolute;top:-8px;right:8px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--coral);border-radius:8px;padding:2px 7px}
+.tkTiles button:first-child{border-color:var(--coral)}
+.tkTiles button.on,.tkTiles button:active{background:#fff4ef;border-color:var(--coral)}
+#tkOwn{margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
+#tkOwn summary{font-size:15px;font-weight:700;color:var(--dusk);cursor:pointer;list-style:none;padding:4px 0}
+#tkOwn summary::-webkit-details-marker{display:none}
+#tkOwn summary::after{content:' ›';color:#b9b2aa}#tkOwn[open] summary::after{content:' ⌄'}
+#tkSet textarea,#tkSet input{border-radius:12px;padding:11px 12px;background:#faf9f7}
+#tkStart{border-radius:14px;background:var(--coral);font-weight:700}
+.tkOpt .tkG .lb{width:58px}
+.tkIntro{text-align:center;margin:4px 8px 10px}
 </style>
 </head>
 <body>
@@ -771,21 +829,29 @@ html,body{background:var(--paper);color:var(--ink)}
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
 <div id="homeMain"></div>
 <div id="talkMain">
-  <div class="tkbar"><b>💬 AI 대화</b><span id="tkBarS"></span><button class="btn g" id="tkMine">내 대화</button></div>
+  <div class="tkbar"><b>AI와 대화</b><span id="tkBarS"></span><button class="btn g" id="tkMine">내 대화</button></div>
   <div class="bd" id="tkBd">
     <div id="tkSet">
-      <div class="tkh">상황을 고르면 AI가 상대역이 되어 영어로 말을 겁니다. <b>한국어로 말해도</b> 영어로 바꿔 주고, 영어로 말하면 고칠 곳을 알려 줘요.</div>
-      <div class="tkl">상황</div><div id="tkPre" class="tkchips"></div>
-      <textarea id="tkSit" rows="2" placeholder="직접 쓰기) 예: 늦은 밤 호텔에 도착해서 예약한 방이 없다고 한다"></textarea>
-      <div class="tkrow"><div><div class="tkl">상대</div><input id="tkAiR" placeholder="예: 호텔 프런트 직원"></div>
-        <div><div class="tkl">상대 성별</div><span class="seg" id="tkAiG"><button data-v="F">여</button><button data-v="M">남</button></span></div></div>
-      <div class="tkrow"><div><div class="tkl">나</div><input id="tkMeR" placeholder="예: 출장 온 손님"></div>
-        <div><div class="tkl">내 성별</div><span class="seg" id="tkMeG"><button data-v="M">남</button><button data-v="F">여</button></span></div></div>
-      <div class="tkl">난이도</div><span class="seg" id="tkLv"><button data-v="mid">중급 · 쉬운 말</button><button data-v="adv">상급 · 실무 표현</button><button data-v="top">최상급</button></span>
-      <label class="sw">상대 말 자동으로 듣기 <input type="checkbox" id="tkAuto"></label>
-      <div id="tkVoiceN" class="tkh"></div>
-      <button class="btn" id="tkStart">대화 시작</button>
-      <div id="tkLeftS" class="tkh"></div>
+      <div class="tkStep" id="tkStep1"><div class="tkQ"><span>1</span>성별을 골라 주세요</div>
+        <div class="tkG"><div class="lb">나</div><span class="seg" id="tkMeG"><button data-v="M">남자</button><button data-v="F">여자</button></span></div>
+        <div class="tkG"><div class="lb">AI 상대</div><span class="seg" id="tkAiG"><button data-v="M">남자</button><button data-v="F">여자</button></span></div>
+      </div>
+      <div class="tkStep" id="tkStep2"><div class="tkQ"><span>2</span>상황을 누르면 바로 시작해요</div>
+        <div id="tkPre" class="tkTiles"></div>
+        <details id="tkOwn"><summary>상황 직접 쓰기</summary>
+          <textarea id="tkSit" rows="2" placeholder="예: 늦은 밤 호텔에 도착해서 예약한 방이 없다고 한다"></textarea>
+          <div class="tkl">AI 상대 역할</div><input id="tkAiR" placeholder="예: 호텔 프런트 직원">
+          <div class="tkl">내 역할</div><input id="tkMeR" placeholder="예: 출장 온 손님">
+          <button class="btn" id="tkStart">이 상황으로 시작</button>
+        </details>
+      </div>
+      <div class="tkStep tkOpt">
+        <div class="tkG"><div class="lb">난이도</div><span class="seg" id="tkLv"><button data-v="mid">중급 · 쉬운 말</button><button data-v="adv">상급 · 실무 표현</button><button data-v="top">최상급</button></span></div>
+        <label class="sw">상대 말 자동으로 듣기 <input type="checkbox" id="tkAuto"></label>
+        <div id="tkVoiceN" class="tkh"></div>
+        <div id="tkLeftS" class="tkh"></div>
+      </div>
+      <div class="tkh tkIntro">한국어로 말해도 영어로 바꿔 주고, 영어로 말하면 고칠 곳을 알려 줘요.</div>
     </div>
     <div id="tkChat" style="display:none"><div id="tkTop" class="tkh"></div><div id="tkLog"></div><div id="tkWait"></div></div>
     <div id="tkList" style="display:none"></div>
@@ -2668,10 +2734,12 @@ function openTalk() {
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || ''), 6000); setMode('diary'); return; }
   if (!tkOn()) { toast('AI 대화는 로그인한 회원용입니다 · 앱을 새로 고친 뒤 다시 눌러 주세요', 4000); setMode('diary'); return; }
   const P = TK.p || S.tkP || {};
-  $('#tkPre').innerHTML = TK_PRE.map((p, i) => `<button data-i="${i}">${esc(p[0])}</button>`).join('');
-  $('#tkPre').querySelectorAll('button').forEach(b => b.onclick = () => { const p = TK_PRE[+b.dataset.i]; $('#tkSit').value = p[1]; $('#tkAiR').value = p[2]; $('#tkMeR').value = p[3]; $('#tkPre').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+  const fv = tkFav(), used = Object.keys(S.tkUse || {}).length;   // 1.31.0: 자주 하는 상황이 맨 앞 · 누르면 바로 시작
+  $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).map((i, k) => `<button data-i="${i}"><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
+  $('#tkPre').querySelectorAll('button').forEach(b => b.onclick = () => tkPick(+b.dataset.i, true));
+  $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; $('#tkOwn').open = false;
   const hero = LIB.me.hero || null;
-  tkSeg('tkMeG', P.mg || (hero && hero.g) || 'M'); tkSeg('tkAiG', P.ag || 'F'); tkSeg('tkLv', P.lv || 'mid');
+  tkSeg('tkMeG', P.mg || (hero && hero.g) || ''); tkSeg('tkAiG', P.ag || ''); tkSeg('tkLv', P.lv || 'mid');
   $('#tkLv [data-v=top]').style.display = LIB.me.plan === 'owner' ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
   $('#tkAuto').checked = P.auto !== false;
   $('#tkVoiceN').textContent = LIB.me.voice ? '🔊 상대 목소리: 드라마 성우 목소리' : '🔊 상대 목소리: 휴대폰 음성 (상급은 드라마 성우 목소리)';
@@ -2680,6 +2748,20 @@ function openTalk() {
   setMode('talk');
 }
 $('#akTalk').onclick = openTalk;
+/* 1.31.0: 상황 타일 → 칸 채우고 바로 시작 (성별을 아직 안 골랐으면 1번부터) */
+function tkPick(i, go) {
+  const p = TK_PRE[i]; if (!p) return;
+  $('#tkSit').value = p[1]; $('#tkAiR').value = p[2]; $('#tkMeR').value = p[3];
+  $('#tkPre').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.i === i));
+  if (go) $('#tkStart').click();
+}
+function tkNeedG() {
+  if (tkSegV('tkMeG') && tkSegV('tkAiG')) return false;
+  const s1 = $('#tkStep1'); s1.classList.remove('need'); void s1.offsetWidth; s1.classList.add('need');
+  s1.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  toast(!tkSegV('tkMeG') ? '먼저 1번에서 내 성별을 골라 주세요' : '먼저 1번에서 AI 상대 성별을 골라 주세요'); return true;
+}
+$('#tkSit').oninput = () => $('#tkPre').querySelectorAll('button').forEach(x => x.classList.remove('on'));
 $('#tkMine').onclick = () => { if ($('#tkSet').style.display === 'none') { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); } else tkListOpen(); };
 function tkHist() { return TK.turns.map(t => ({ who: t.who, en: t.en })); }
 function tkRender(box, turns, set, sum) {
@@ -2701,6 +2783,7 @@ async function tkCall(said, end) {
 }
 $('#tkStart').onclick = async () => {
   const sit = $('#tkSit').value.trim(); if (!sit) { toast('상황을 고르거나 써 주세요'); return; }
+  if (tkNeedG()) return;   // 1.31.0
   const lv = tkSegV('tkLv') || 'mid', mg = tkSegV('tkMeG') || 'M', ag = tkSegV('tkAiG') || 'F';
   TK.p = { lv, mg, ag, auto: $('#tkAuto').checked }; S.tkP = TK.p;
   const pk = $('#tkPre button.on'); if (pk) { const i = +pk.dataset.i; S.tkUse = S.tkUse || {}; S.tkUse[i] = (S.tkUse[i] || 0) + 1; S.tkLast = i; } saveS();   // 1.30.0
@@ -2859,10 +2942,10 @@ function tkFav() {
   const m = { travel: 3, life: 9, biz: 5, trade: 6, med: 7, it: 5, fin: 5, sports: 9 };   // 건설 = 현장 회의
   return f in m ? m[f] : 0;
 }
-function homeTalkGo(i) { homeTalk(i); if (MODE === 'talk' && $('#tkSet').style.display !== 'none') $('#tkStart').click(); }
+function homeTalkGo(i) { openTalk(); if (MODE === 'talk' && $('#tkSet').style.display !== 'none') tkPick(i, true); }
 function homeDiary() { const p = homePick(); if (p.f) homeOpen(p.f, true); else { setMode('diary'); openList(); } }
 function homeList(key) { setMode('diary'); if (key) { S.tab = key; saveS(); } renderTabs(); renderList(); openList(); }
-function homeTalk(i) { openTalk(); if (MODE !== 'talk') return; const b = $('#tkPre').querySelectorAll('button')[i]; if (b) b.click(); }
+function homeTalk(i) { openTalk(); if (MODE !== 'talk') return; tkPick(i, false); }
 /* 다른 상황 순서: 많이 한 것부터, 그다음 원래 순서 (큰 단추 것은 빼고) */
 function tkOrder(skip) { const u = S.tkUse || {}; return TK_PRE.map((p, i) => i).filter(i => i !== skip).sort((a, b) => (u[b] || 0) - (u[a] || 0) || a - b); }
 function homeRender() {
@@ -2871,21 +2954,23 @@ function homeRender() {
   const adv = LIB && (LIB.folders || []).some(x => x.key === 'adv' && x.files.length), nf = newestDay('continuous');
   const nm = me && me.hero && me.hero.first ? me.hero.first + '님, ' : '';
   const trk = me && me.track ? trkName(me.track) : '';
-  const hp = homePick(), tf = tkFav(), other = hp.f && lf && hp.f.id !== lf.id ? lf : hp.f && nf && hp.f.id !== nf.id ? nf : null;
-  $('#homeMain').innerHTML = `<div class="hmHi">${esc(nm)}오늘은 무엇을 할까요?</div>
-  <button class="hmBig d" id="hmD"><span class="e">📖</span><span><b>드라마 다이어리</b><small>매일 새 에피소드를 드라마로 듣고, 문장마다 반복해서 따라 말해요.</small>${hp.f ? `<span class="hmGo">▶ 누르면 바로 재생 · ${esc(hp.how)} ${esc(label(hp.f).t1)}</span>` : ''}</span><span class="go">›</span></button>
-  <div class="hmSub"><div class="hmT">다른 것 고르기</div>${other ? `<div class="hmRow"><button class="btn g" id="hmOther">${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</button></div>` : ''}<div class="hmRow"><button class="btn g" id="hmL1">중급 목록</button>${adv ? '<button class="btn g" id="hmL2">상급 목록</button>' : ''}<button class="btn g" id="hmVoc">단어장</button></div>
+  const hp = homePick(), other = hp.f && lf && hp.f.id !== lf.id ? lf : hp.f && nf && hp.f.id !== nf.id ? nf : null;
+  const lt = S.tkLast >= 0 && TK_PRE[S.tkLast] && S.tkP ? S.tkLast : -1;   // 1.31.0: 지난 상황 (성별을 이미 고른 사람만 바로 시작)
+  $('#homeMain').innerHTML = `<div class="hmHi">${nm ? esc(nm) + '<br>' : ''}오늘은 무엇을 할까요?</div>
+  <div class="hmCard d"><div class="hmTop"><span class="e"></span><div><b>드라마 다이어리</b><small>매일 새 에피소드를 드라마로 듣고, 문장마다 따라 말해요.</small></div></div>
+    <button class="hmBig d" id="hmD">${hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">에피소드 고르기</span>'}<span class="go">›</span></button>
+    <div class="hmList">${other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어장</span><i>›</i></button></div>
     ${trk ? `<div class="hmN">내 트랙: <b>${esc(trk)}</b> · <a id="hmTrk">바꾸기</a></div>` : ''}</div>
-  <button class="hmBig t" id="hmT"><span class="e">💬</span><span><b>AI와 대화</b><small>상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 영어로 바꿔 주고, 틀린 곳은 고쳐 줘요.</small><span class="hmGo">▶ 누르면 바로 시작 · ${esc(TK_PRE[tf][0])}</span></span><span class="go">›</span></button>
-  <div class="hmSub"><div class="hmT">다른 상황으로 바로 시작</div><div class="hmRow">${tkOrder(tf).slice(0, 5).map(i => `<button class="btn g" data-i="${i}">${esc(TK_PRE[i][0])}</button>`).join('')}<button class="btn g" data-i="-1">직접 고르기 · 역할·난이도</button></div>
-    <div class="hmRow"><button class="btn g" id="hmMine">내 대화 다시 보기</button></div>
+  <div class="hmCard t"><div class="hmTop"><span class="e"></span><div><b>AI와 대화</b><small>성별과 상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></div></div>
+    <button class="hmBig t" id="hmT"><span class="v">성별 · 상황 고르고 시작</span><span class="go">›</span></button>
+    <div class="hmList">${lt >= 0 ? `<button id="hmLast"><span>지난 상황 바로 시작 · ${esc(TK_PRE[lt][0])}</span><i>›</i></button>` : ''}<button id="hmMine"><span>내 대화 다시 보기</span><i>›</i></button></div>
     <div class="hmN" id="hmLeft">${esc(tkOn() ? tkLeftText() : '로그인한 회원이 쓸 수 있어요')}</div></div>`;
-  $('#hmD').onclick = homeDiary; $('#hmT').onclick = () => homeTalkGo(tf);
+  $('#hmD').onclick = homeDiary; $('#hmT').onclick = () => { openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
+  if ($('#hmLast')) $('#hmLast').onclick = () => homeTalkGo(lt);
   if ($('#hmOther')) $('#hmOther').onclick = () => homeOpen(other, true);
   $('#hmL1').onclick = () => homeList('continuous'); if ($('#hmL2')) $('#hmL2').onclick = () => homeList('adv');
   $('#hmVoc').onclick = () => $('#bVoc').click();
   if ($('#hmTrk')) $('#hmTrk').onclick = () => { openSet(); setTimeout(() => { const e = $('#trkField'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); };
-  $('#homeMain').querySelectorAll('.hmSub [data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i < 0) { TK.turns = []; TK.sum = null; openTalk(); } else homeTalkGo(i); });
   $('#hmMine').onclick = () => { openTalk(); if (MODE === 'talk') tkListOpen(); };
 }
 $('#tkNew').onclick = () => { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); };
@@ -3386,7 +3471,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.30.0';
+const VER = '1.31.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
