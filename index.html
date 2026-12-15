@@ -3118,7 +3118,22 @@ function tkMouth(on) {
   TK.mi = setInterval(() => { const f = matchMedia('(prefers-reduced-motion: reduce)').matches ? (n % 2 ? 0 : 2) : seq[n % seq.length]; n++; el.style.backgroundPosition = (f * 100 / 3) + '% 0'; }, 140);
 }
 function pcmWav(b64s, rate) {
-  const bin = atob(b64s), n = bin.length, out = new DataView(new ArrayBuffer(44 + n));
+  let bin = atob(b64s);
+  /* 1.37.0 (오너: "AI가 말한 후 잡음"): 새 목소리 모델은 소리만이 아니라 WAV 파일 통째로 보냄 – 머리말 + 소리 + 끝에 C2PA(AI 생성 표시) 7KB.
+     전부 소리로 틀면 끝에 지직 소리가 남 → WAV면 data 부분만 꺼냄 */
+  if (bin.slice(0, 4) === 'RIFF' && bin.slice(8, 12) === 'WAVE') {
+    const u32 = i => (bin.charCodeAt(i) | bin.charCodeAt(i + 1) << 8 | bin.charCodeAt(i + 2) << 16 | bin.charCodeAt(i + 3) << 24) >>> 0;
+    let i = 12, data = null;
+    while (i + 8 <= bin.length) {
+      const id = bin.slice(i, i + 4), sz = u32(i + 4);
+      if (id === 'fmt ') rate = u32(i + 12) || rate;
+      if (id === 'data') { data = bin.slice(i + 8, Math.min(bin.length, i + 8 + sz)); break; }
+      i += 8 + sz + (sz & 1);
+    }
+    if (data != null) bin = data;
+  }
+  if (bin.length & 1) bin = bin.slice(0, -1);   // 16비트 짝 맞추기
+  const n = bin.length, out = new DataView(new ArrayBuffer(44 + n));
   const w = (o, t) => [...t].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); out.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
   out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n, true);
@@ -3815,7 +3830,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.36.0';
+const VER = '1.37.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
