@@ -707,6 +707,52 @@ html,body{background:var(--paper);color:var(--ink)}
 #gate .gbox{background:var(--paper2)}
 #gate h2{font-family:var(--serif)}
 #vocWrap{background:#f4ede3}
+/* 1.32.0 처음 3단계 (이름·성별 → 연습할 상황 → 대화 상대) · 시작 화면 그림 */
+#gate .gintro{display:block;width:calc(100% + 40px);max-width:none;margin:-24px -20px 14px;height:210px;object-fit:cover;object-position:center 55%;border-radius:18px 18px 0 0}
+#gate .gintro+.glogo{display:none}
+#ob{position:fixed;inset:0;z-index:88;background:var(--bg);display:none;overflow:hidden}
+#ob.on{display:block}
+#obIn{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;padding:calc(14px + var(--safe-t)) 0 calc(18px + var(--safe-b));box-sizing:border-box}
+.obTop{display:flex;align-items:center;gap:12px;height:44px;padding:0 20px}
+.obTop button{flex:none;min-width:44px;height:44px;border:0;background:none;font-size:15px;color:var(--mute);padding:0}
+.obTop .bk{font-size:26px;color:var(--ink);margin-left:-10px}
+.obBar{flex:1;height:6px;border-radius:3px;background:#e2ddd6;overflow:hidden}.obBar i{display:block;height:100%;background:var(--coral);border-radius:3px}
+.obN{font-size:14px;color:var(--mute)}
+.obH{padding:0 20px}.obH h1{margin:12px 0 4px;font-size:26px;line-height:1.3;font-weight:800;letter-spacing:-.6px}.obH p{margin:0 0 12px;font-size:15px;color:var(--mute);line-height:1.5;word-break:keep-all}
+.obBd{flex:1;min-height:0;overflow-y:auto;padding:4px 20px 10px;scrollbar-width:none}
+.obL{font-size:14px;font-weight:700;margin:14px 0 6px}
+#obName{width:100%;box-sizing:border-box;height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font-size:17px;background:#fff;color:var(--ink)}
+.obG{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.obG button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;font-size:18px;font-weight:700;color:var(--ink);text-align:left}
+.obG button small{font-size:12.5px;font-weight:400;color:var(--mute)}
+.obG button.on,.obRow.on,.obP button.on{border-color:var(--coral);background:#fff4ef;box-shadow:inset 0 0 0 1px var(--coral)}
+.obNote{margin-top:22px;background:#fff;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.9}
+.obNote b{display:block;font-size:13px;margin-bottom:2px}
+.obLv{display:flex;align-items:center;gap:10px}.obLv b{font-size:14px}
+.obSeg{flex:1;display:flex;gap:4px;padding:3px;border-radius:12px;background:#e7e3de}
+.obSeg button{flex:1;height:36px;border:0;border-radius:9px;background:none;font-size:14px;color:var(--mute)}
+.obSeg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.obC{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px 20px 8px}
+.obC button{height:36px;padding:0;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-size:13px;font-weight:700;letter-spacing:-.3px;color:var(--ink);white-space:nowrap}
+.obC button.on{background:var(--dusk);color:#fff;box-shadow:none}
+.obRow{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:9px 12px;border:1.5px solid var(--line);border-radius:16px;background:#fff;text-align:left;color:var(--ink)}
+.obRow b{display:block;font-size:16px;font-weight:700;letter-spacing:-.3px}.obRow small{display:block;font-size:12.5px;color:var(--mute)}
+.obF{flex:none;display:block;width:46px;height:46px;border-radius:50%;background:#efe7dc url(img/faces.jpg) no-repeat;background-size:1000% 800%}
+.obOwn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border:1.5px dashed #d8d2ca;border-radius:16px;background:none;font-size:15px;font-weight:700;color:var(--dusk)}
+.obP{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.obP button{display:flex;flex-direction:column;padding:0;border:1.5px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;text-align:left;color:var(--ink)}
+.obP .obF{width:100%;height:auto;aspect-ratio:1/1;border-radius:0}
+.obP b{padding:10px 12px 0;font-size:16px;font-weight:800}.obP small{padding:0 12px 12px;font-size:12.5px;color:var(--mute)}
+.obAll{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:4px 20px 8px;scrollbar-width:none}
+.obNt{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--mute);word-break:keep-all}
+.obAll button{flex:none;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:none;box-shadow:0 0 0 1.5px var(--line)}
+.obAll button.on{box-shadow:0 0 0 3px var(--coral)}
+.obAll .obF{width:58px;height:58px}
+.obT{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}.obT b{font-size:15px}.obT span{font-size:12.5px;color:var(--mute)}
+.obFt{padding:10px 20px 0}
+.obGo{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border:0;border-radius:18px;background:var(--coral);color:#fff;font-size:17px;font-weight:700}
+.obGo:disabled{opacity:.45}
+#tkAll{width:100%;margin-top:10px}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -838,6 +884,7 @@ body{letter-spacing:-.2px}
       </div>
       <div class="tkStep" id="tkStep2"><div class="tkQ"><span>2</span>상황을 누르면 바로 시작해요</div>
         <div id="tkPre" class="tkTiles"></div>
+        <button class="btn g" id="tkAll">상황 58개 모두 보기 · 대화 상대 얼굴 고르기 ›</button>
         <details id="tkOwn"><summary>상황 직접 쓰기</summary>
           <textarea id="tkSit" rows="2" placeholder="예: 늦은 밤 호텔에 도착해서 예약한 방이 없다고 한다"></textarea>
           <div class="tkl">AI 상대 역할</div><input id="tkAiR" placeholder="예: 호텔 프런트 직원">
@@ -1004,9 +1051,10 @@ body{letter-spacing:-.2px}
 <div id="cutView" title="닫기"><img alt="그날의 한 컷"></div>
 <div id="gate" role="dialog" aria-modal="true">
   <div class="gbox">
+    <img src="img/intro.jpg" alt="" class="gintro">
     <img src="icon-192.png" alt="" class="glogo">
-    <h2>Airport Diaries</h2>
-    <div class="gsub">구독자 전용 어학 다이어리</div>
+    <h2>AD player에 오신 걸 환영해요</h2>
+    <div class="gsub">드라마로 듣고, AI와 영어로 말해요</div>
     <div id="gA2" class="a2" style="display:none"></div>
     <div id="gMsg"></div>
     <div id="gStale" style="display:none"><button class="btn" id="gRetry">다시 확인</button> <button class="btn g" id="gOther" style="display:none">다른 메일로 로그인</button></div>
@@ -1024,6 +1072,7 @@ body{letter-spacing:-.2px}
     <div class="gnote">다이어리 메일을 받고 계시면 <b>그 메일 주소</b>로 로그인하세요.<br>처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.</div>
   </div>
 </div>
+<div id="ob" role="dialog" aria-modal="true" aria-label="처음 설정"><div id="obIn"></div></div>
 <div id="lpMenu" role="dialog" aria-label="문장 메뉴"><div class="card">
   <div id="lpQ"></div>
   <button id="lpAI"><svg class="i"><use href="#i-ai"/></svg><span>AI 강사에게 묻기<small>뜻 · 쓰임 · "이렇게 말해도 돼요?"</small></span></button>
@@ -2599,7 +2648,7 @@ function tutShow() {
   $('#coach').classList.add('on'); tutPlace();
 }
 function tutStart(force) {
-  if (!force && (localStorage.getItem('kdp.tut') || TUT.k >= 0)) return;
+  if (!force && (localStorage.getItem('kdp.tut') || TUT.k >= 0 || $('#ob').classList.contains('on'))) return;
   if (!cur || !cur.bubbles.length || $('#gate').classList.contains('show')) { if (force) toast('먼저 목록에서 Day를 하나 여세요'); return; }
   closeAll(); TUT.k = au.paused ? 0 : 1; tutShow(); clearInterval(TUT.iv); TUT.iv = setInterval(tutPlace, 250);
 }
@@ -2720,7 +2769,71 @@ const TK_PRE = [
   ['가격 협상', '거래처와 단가와 납기를 두고 협상한다', '거래처 구매 담당자', '영업 담당자'],
   ['병원 진료', '외국 병원에서 아픈 곳을 설명하고 진료를 받는다', '의사', '환자'],
   ['길 묻기', '처음 가는 도시에서 지하철역 가는 길을 묻는다', '지나가는 사람', '여행자'],
-  ['자기소개 · 스몰토크', '새 프로젝트 첫날 동료와 인사하고 가볍게 이야기한다', '새 동료', '새로 온 직원']];
+  ['자기소개 · 스몰토크', '새 프로젝트 첫날 동료와 인사하고 가볍게 이야기한다', '새 동료', '새로 온 직원'],
+  /* 1.32.0 (오너: "상황이 좀더 많아야" · "10개 분야로") – 48개 더 */
+  ['콘크리트 타설 일정 조정', '레미콘 차가 늦어 타설 시간을 오후로 미루자는 연락을 받고 일정을 맞춘다', '현장 소장', '현장 엔지니어'],
+  ['안전 점검 받기', '안전 관리자가 현장을 돌며 지적한 사항을 듣고 조치 계획을 말한다', '안전 관리자', '현장 담당자'],
+  ['작업 지시하기', '외국인 작업자에게 오늘 할 작업과 조심할 점을 설명한다', '현장 작업자', '현장 엔지니어'],
+  ['외국 고객 맞이하기', '회사를 처음 방문한 외국 고객을 맞이하고 일정을 안내한다', '외국 고객', '담당 직원'],
+  ['영어 면접 보기', '외국계 회사 영어 면접에서 경력과 지원 이유를 말한다', '면접관', '지원자'],
+  ['거래처와 전화 통화', '거래처에 전화해 주문 내용을 확인하고 바뀐 점을 알린다', '거래처 담당자', '담당 직원'],
+  ['보고서 발표하기', '임원들 앞에서 분기 실적 보고서를 발표하고 질문에 답한다', '임원', '발표자'],
+  ['개발 일정 회의', '새 기능 출시 일정을 두고 개발자와 우선순위를 정한다', '개발자', '기획자'],
+  ['버그 설명하기', '서비스에서 생긴 오류를 개발 팀장에게 설명하고 해결 일정을 묻는다', '개발 팀장', '담당자'],
+  ['장비 문제 설명하기', '생산 장비가 자꾸 멈추는 문제를 엔지니어에게 설명한다', '반도체 엔지니어', '현장 담당자'],
+  ['투자자에게 제품 소개', '투자자에게 우리 제품과 사업 계획을 짧게 소개한다', '투자자', '창업자'],
+  ['고객 기술 지원', '프로그램이 안 된다는 외국 고객의 문의를 받고 해결 방법을 안내한다', '외국 고객', '기술 지원 담당자'],
+  ['화상 회의 진행', '여러 나라 팀원이 모인 화상 회의를 시작하고 안건을 정리한다', '팀장', '회의 진행자'],
+  ['은행 계좌 만들기', '외국 은행에서 계좌를 만들며 필요한 서류와 수수료를 묻는다', '은행 직원', '고객'],
+  ['송금 문제 문의', '보낸 돈이 아직 도착하지 않아 은행에 이유를 묻는다', '은행 직원', '고객'],
+  ['계약 조건 확인', '계약서의 위약금과 해지 조건을 변호사에게 확인한다', '변호사', '의뢰인'],
+  ['회계 감사 대응', '감사 중인 회계사가 요청한 자료와 숫자의 차이를 설명한다', '회계사', '재무 담당자'],
+  ['세금 신고 문의', '외국에서 일한 소득의 세금 신고 방법을 회계사에게 묻는다', '회계사', '고객'],
+  ['투자 상품 상담', '은행에서 투자 상품의 위험과 수익을 상담받는다', '투자 상담가', '고객'],
+  ['기내에서 요청하기', '비행기 안에서 자리 문제와 식사를 승무원에게 부탁한다', '승무원', '승객'],
+  ['입국 심사', '입국 심사대에서 방문 목적과 머무를 곳을 설명한다', '출입국 심사관', '여행자'],
+  ['택시 타기', '택시에서 목적지를 말하고 가는 길과 요금을 확인한다', '택시 기사', '승객'],
+  ['투어 예약', '여행지 안내소에서 하루 투어를 고르고 예약한다', '여행 가이드', '여행자'],
+  ['바이어 미팅', '전시회에서 만난 외국 바이어에게 제품을 소개하고 주문을 받는다', '외국 바이어', '수출 담당자'],
+  ['가격 · 조건 협상', '수출 단가와 결제 조건을 두고 바이어와 협상한다', '구매 담당자', '수출 담당자'],
+  ['샘플 요청하기', '공급 업체에 제품 샘플과 견적을 요청한다', '공급 업체', '구매 담당자'],
+  ['선적 일정 확인', '물류 회사에 선적 날짜와 도착 예정일을 확인한다', '물류 담당자', '수출 담당자'],
+  ['통관 서류 문의', '세관에서 통관에 필요한 서류가 빠졌다는 연락을 받고 확인한다', '세관 직원', '수입 담당자'],
+  ['배송 지연 문의', '배송이 늦어진 이유와 새 도착 날짜를 기사에게 묻는다', '배송 기사', '고객'],
+  ['응급실에서 증상 설명', '밤에 갑자기 아파 응급실에서 증상을 설명한다', '응급실 의사', '환자'],
+  ['약국에서 약 사기', '약국에서 감기 증상을 말하고 먹는 법을 묻는다', '약사', '손님'],
+  ['입원 안내 받기', '입원 수속을 하며 간호사에게 병실과 일정을 안내받는다', '간호사', '환자'],
+  ['임상 결과 회의', '임상 시험 결과를 두고 연구원과 다음 단계를 논의한다', '연구원', '제약사 담당자'],
+  ['학회 발표 질문 받기', '학회 발표가 끝나고 연구원의 질문에 답한다', '연구원', '발표자'],
+  ['훈련 상담', '코치와 이번 시즌 훈련 계획과 부족한 점을 이야기한다', '코치', '선수'],
+  ['헬스장 등록', '헬스장에서 회원권 종류와 개인 수업을 묻고 등록한다', '트레이너', '손님'],
+  ['경기 후 인터뷰', '경기가 끝나고 기자의 질문에 답한다', '기자', '선수'],
+  ['계약 이야기', '에이전트와 새 팀 계약 조건을 의논한다', '스포츠 에이전트', '선수'],
+  ['선수와 인사', '훈련장에서 처음 만난 외국 선수와 인사하고 이야기한다', '운동선수', '팀 관계자'],
+  ['촬영 일정 조율', '해외 촬영 일정과 준비물을 매니저와 맞춘다', '매니저', '출연자'],
+  ['집 구하기', '부동산 중개인에게 원하는 집 조건을 말하고 집을 보러 간다', '부동산 중개인', '세입자'],
+  ['집 수리 요청', '집주인에게 고장 난 보일러를 고쳐 달라고 부탁한다', '집주인', '세입자'],
+  ['관공서 서류 신청', '관공서에서 체류 서류를 신청하며 필요한 것을 묻는다', '관공서 직원', '신청자'],
+  ['수업 질문하기', '수업이 끝나고 교수에게 과제에 대해 질문한다', '교수', '학생'],
+  ['카페 주문', '카페에서 음료를 고르고 원하는 대로 바꿔 주문한다', '카페 직원', '손님'],
+  ['마트 계산', '마트 계산대에서 할인과 봉투, 결제 방법을 묻는다', '계산원', '손님'],
+  ['분실물 신고', '지갑을 잃어버려 경찰서에 신고한다', '경찰관', '여행자'],
+  ['이웃과 인사', '새로 이사 온 집에서 옆집 이웃과 인사하고 동네를 묻는다', '이웃', '새로 이사 온 사람']];
+/* 1.32.0: 상황마다 AI 상대 얼굴 (img/faces.jpg · 역할_m / 역할_f) · 10개 묶음 (인기 + 9개 분야) */
+const TK_K = ['pm', 'supplier', 'airline', 'hotel', 'waiter', 'teamlead', 'buyer', 'doctor', 'passer', 'colleague',
+  'teamlead', 'safety', 'worker', 'client', 'interviewer', 'supplier', 'teamlead', 'dev', 'dev', 'chip', 'investor', 'client', 'teamlead',
+  'bank', 'bank', 'lawyer', 'accountant', 'accountant', 'investor', 'airline', 'immig', 'taxi', 'guide', 'client', 'buyer', 'supplier', 'logistics', 'clerk', 'driver',
+  'doctor', 'pharma', 'nurse', 'research', 'research', 'coach', 'coach', 'reporter', 'agent', 'athlete', 'agent',
+  'realtor', 'landlord', 'clerk', 'teacher', 'barista', 'cashier', 'police', 'neighbor'];
+const TK_G = [['인기', [10, 2, 5, 4, 7, 9]], ['건설', [10, 0, 1, 11, 12, 9]], ['비즈니스', [5, 6, 13, 14, 15, 16]], ['IT·테크', [17, 18, 19, 20, 21, 22]], ['금융·법률', [23, 24, 25, 26, 27, 28]],
+  ['여행·호텔', [2, 29, 30, 3, 4, 31, 8, 32]], ['무역·물류', [33, 34, 35, 36, 37, 38]], ['의료·제약', [7, 39, 40, 41, 42, 43]], ['스포츠·엔터', [44, 45, 46, 47, 48, 49]], ['일상·유학', [50, 51, 52, 53, 54, 55, 56, 57]]];
+const FACES = ['accountant', 'agent', 'airline', 'athlete', 'bank', 'barista', 'buyer', 'cashier', 'chip', 'clerk', 'client', 'coach', 'colleague', 'dev', 'doctor', 'driver', 'guide', 'hotel', 'immig', 'interviewer',
+  'investor', 'landlord', 'lawyer', 'logistics', 'neighbor', 'nurse', 'passer', 'pharma', 'pm', 'police', 'realtor', 'reporter', 'research', 'safety', 'supplier', 'taxi', 'teacher', 'teamlead', 'waiter', 'worker'];
+const FACE_KO = { accountant: '회계사', agent: '에이전트', airline: '항공사 직원', athlete: '운동선수', bank: '은행 직원', barista: '카페 직원', buyer: '구매 담당자', cashier: '계산원', chip: '반도체 엔지니어', clerk: '관공서 직원', client: '외국 고객', coach: '코치', colleague: '동료', dev: '개발자', doctor: '의사', driver: '배송 기사', guide: '여행 가이드', hotel: '호텔 직원', immig: '심사관', interviewer: '면접관',
+  investor: '투자자', landlord: '집주인', lawyer: '변호사', logistics: '물류 담당자', neighbor: '이웃', nurse: '간호사', passer: '행인', pharma: '약사', pm: '발주처 PM', police: '경찰관', realtor: '중개인', reporter: '기자', research: '연구원', safety: '안전 관리자', supplier: '납품 업체', taxi: '택시 기사', teacher: '교수', teamlead: '팀장·소장', waiter: '식당 직원', worker: '작업자' };
+/* faces.jpg: 10칸 × 8줄, 이름순 (역할_f, 역할_m) */
+function faceBg(k) { const i = FACES.indexOf(k.replace(/_[mf]$/, '')) * 2 + (/_m$/.test(k) ? 1 : 0); return i < 0 ? '' : `background-position:${((i % 10) * 100 / 9).toFixed(3)}% ${(Math.floor(i / 10) * 100 / 7).toFixed(3)}%`; }
+const tkGrpOf = i => { const g = TK_G.findIndex((x, k) => k && x[1].includes(i)); return g < 0 ? '' : TK_G[g][0]; };
 const TK = { set: null, turns: [], busy: false, sum: null, saved: '', view: null };
 const tkOn = () => srvAI() && !!(LIB.me && 'voice' in LIB.me);   // server v5.8.0+ gives me.voice
 function tkLeftText() { const t = aiLeftText().replace('AI 질문', 'AI'); return t ? t + ' (질문·회화 합쳐서)' : ''; }
@@ -2735,7 +2848,7 @@ function openTalk() {
   if (!tkOn()) { toast('AI 대화는 로그인한 회원용입니다 · 앱을 새로 고친 뒤 다시 눌러 주세요', 4000); setMode('diary'); return; }
   const P = TK.p || S.tkP || {};
   const fv = tkFav(), used = Object.keys(S.tkUse || {}).length;   // 1.31.0: 자주 하는 상황이 맨 앞 · 누르면 바로 시작
-  $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).map((i, k) => `<button data-i="${i}"><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
+  $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).slice(0, 10).map((i, k) => `<button data-i="${i}"><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
   $('#tkPre').querySelectorAll('button').forEach(b => b.onclick = () => tkPick(+b.dataset.i, true));
   $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; $('#tkOwn').open = false;
   const hero = LIB.me.hero || null;
@@ -2755,6 +2868,84 @@ function tkPick(i, go) {
   $('#tkPre').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.i === i));
   if (go) $('#tkStart').click();
 }
+/* 1.32.0 처음 3단계 (오너: "이정도 수준의 ui… 단계는 너무 많아" → 3단계) · 끝나면 고른 상대와 바로 대화
+   from 'first' = 로그인 뒤 한 번 · 'talk' = AI와 대화의 [상황 58개 모두 보기] (2단계부터) */
+const OB = { st: 1, from: 'first', mg: '', name: '', lv: 'mid', grp: 0, i: 10, face: '' };
+function obOpen(st, from) {
+  const P = S.tkP || {}, hero = LIB && LIB.me && LIB.me.hero;
+  Object.assign(OB, { st, from, mg: P.mg || (hero && hero.g) || '', name: (hero && hero.first) || S.myName || '', lv: P.lv || 'mid', grp: 0, i: S.tkLast >= 0 && TK_PRE[S.tkLast] ? S.tkLast : 10, face: '' });
+  const g = TK_G.findIndex(x => x[1].includes(OB.i)); OB.grp = g < 0 ? 0 : g;
+  $('#ob').classList.add('on'); obRender();
+}
+function obClose(done) { $('#ob').classList.remove('on'); if (OB.from === 'first') { S.ob = 1; saveS(); if (!done) toast('[AI와 대화]에서 언제든 상황과 상대를 고를 수 있어요', 3500); } }
+function obMaybe() {
+  if (S.ob || MODE !== 'home' || !LIB || !LIB.me || LIB.me.ended || !tkOn() || $('#gate').classList.contains('show')) return;
+  if (S.tkP || Object.keys(S.tkUse || {}).length) { S.ob = 1; saveS(); return; }   // 이미 AI와 대화를 해 본 사람은 건너뜀
+  obOpen(1, 'first');
+}
+function obFace(k, cls) { return `<span class="obF${cls ? ' ' + cls : ''}" style="${faceBg(k)}" aria-hidden="true"></span>`; }
+function obRender() {
+  const n = OB.st, from1 = OB.from === 'first', p = TK_PRE[OB.i], rk = TK_K[OB.i] || 'colleague';
+  const top = `<div class="obTop">${n > 1 || !from1 ? `<button class="bk" id="obBk" aria-label="이전">‹</button>` : '<span style="width:34px"></span>'}<div class="obBar"><i style="width:${n * 100 / 3}%"></i></div><span class="obN">${n} / 3</span>${from1 ? '<button id="obSk">건너뛰기</button>' : '<button id="obX">닫기</button>'}</div>`;
+  let h = '';
+  if (n === 1) {
+    h = `<div class="obH"><h1>반가워요!<br>어떻게 불러 드릴까요?</h1><p>AI 대화 상대가 이 이름으로 불러요.</p></div>
+    <div class="obBd"><div class="obL">이름 (영문)</div><input id="obName" maxlength="20" autocomplete="given-name" placeholder="예: Minsu · 비워도 돼요" value="${esc(OB.name)}">
+      <div class="obL">성별</div><div class="obG"><button data-g="M" class="${OB.mg === 'M' ? 'on' : ''}">남자<small>내 역할 목소리: 남성</small></button><button data-g="F" class="${OB.mg === 'F' ? 'on' : ''}">여자<small>내 역할 목소리: 여성</small></button></div>
+      <div class="obNote"><b>세 가지만 물어볼게요</b>① 이름 · 성별<br>② 연습할 상황 · 영어 수준<br>③ 대화 상대 고르기 → 바로 대화 시작</div></div>
+    <div class="obFt"><button class="obGo" id="obNx"${OB.mg ? '' : ' disabled'}>다음</button></div>`;
+  } else if (n === 2) {
+    const g = TK_G[OB.grp], own = LIB && LIB.me && LIB.me.plan === 'owner';
+    h = `<div class="obH"><h1>어떤 상황을 연습할까요?</h1><p>상황을 고르면 다음에서 대화 상대를 골라요.</p>
+      <div class="obLv"><b>내 영어</b><div class="obSeg">${[['mid', '중급 · 쉬운 말'], ['adv', '상급 · 실무 표현']].concat(own ? [['top', '최상급']] : []).map(([v, t]) => `<button data-v="${v}" class="${OB.lv === v ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>
+    <div class="obC">${TK_G.map((x, k) => `<button data-c="${k}" class="${k === OB.grp ? 'on' : ''}">${esc(x[0])}</button>`).join('')}</div>
+    <div class="obBd" id="obList">${g[1].map((i, j) => { const f = TK_K[i] + (j % 2 ? '_f' : '_m'); return `<button class="obRow${i === OB.i ? ' on' : ''}" data-i="${i}">${obFace(f)}<span><b>${esc(TK_PRE[i][0])}</b><small>AI: ${esc(TK_PRE[i][2])}${OB.grp ? '' : ' · ' + esc(tkGrpOf(i))}</small></span></button>`; }).join('')}
+      <button class="obOwn" id="obOwn">+ 원하는 상황 직접 쓰기</button></div>
+    <div class="obFt"><button class="obGo" id="obNx">${esc(p[0])} 연습하기</button></div>`;
+  } else {
+    const pair = [rk + '_m', rk + '_f'];
+    if (!OB.face) OB.face = (S.tkFace || {})[OB.i] || pair[OB.mg === 'F' ? 0 : 1];   // 처음엔 나와 다른 성별
+    h = `<div class="obH"><h1>누구와 대화할까요?</h1><p>${esc(p[0])} · AI는 <b style="color:var(--ink)">${esc(p[2])}</b> 역할이에요.</p></div>
+    <div class="obBd"><div class="obP">${pair.map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}">${obFace(k)}<b>${/_m$/.test(k) ? '남자' : '여자'} 상대</b><small>${esc(p[2])}</small></button>`).join('')}</div>
+      <div class="obT"><b>다른 사람으로 바꾸기</b><span>80명 · 옆으로 넘겨 보세요</span></div>
+    <div class="obAll">${FACES.flatMap(r => [r + '_m', r + '_f']).map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}" aria-label="${esc(FACE_KO[k.replace(/_[mf]$/, '')] + (/_m$/.test(k) ? ' 남자' : ' 여자'))}">${obFace(k)}</button>`).join('')}</div>
+    <p class="obNt">${pair.includes(OB.face) ? '상황에 맞는 두 사람을 먼저 보여 드려요.' : '고른 얼굴: ' + esc(FACE_KO[OB.face.replace(/_[mf]$/, '')]) + '.'} 얼굴과 목소리 성별만 바뀌고, 역할은 ${esc(p[2])} 그대로예요.</p></div>
+    <div class="obFt"><button class="obGo" id="obNx">이 상대와 대화 시작</button></div>`;
+  }
+  $('#obIn').innerHTML = top + h;
+  const q = s => $('#obIn').querySelectorAll(s);
+  if ($('#obBk')) $('#obBk').onclick = () => { if (OB.st > 1 && (from1 || OB.st > 2)) { OB.st--; obRender(); } else obClose(false); };
+  if ($('#obSk')) $('#obSk').onclick = () => obClose(false);
+  if ($('#obX')) $('#obX').onclick = () => obClose(false);
+  if (n === 1) {
+    q('.obG button').forEach(b => b.onclick = () => { OB.mg = b.dataset.g; OB.name = $('#obName').value; obRender(); });
+    $('#obName').oninput = () => { OB.name = $('#obName').value; };
+    $('#obNx').onclick = () => { const v = $('#obName').value.trim(); if (v && !/^[A-Za-z][A-Za-z' -]{0,19}$/.test(v)) { toast('이름은 영문으로 적어 주세요 (예: Minsu)'); return; } OB.name = v; OB.st = 2; obRender(); };
+  } else if (n === 2) {
+    q('.obSeg button').forEach(b => b.onclick = () => { OB.lv = b.dataset.v; obRender(); });
+    q('.obC button').forEach(b => b.onclick = () => { OB.grp = +b.dataset.c; obRender(); $('#obList').scrollTop = 0; });
+    q('.obRow').forEach(b => b.onclick = () => { const st = $('#obList').scrollTop; OB.i = +b.dataset.i; OB.face = ''; obRender(); $('#obList').scrollTop = st; });
+    $('#obOwn').onclick = () => { obSave(); obClose(true); openTalk(); if (MODE === 'talk') { $('#tkOwn').open = true; setTimeout(() => $('#tkSit').focus(), 200); } };
+    $('#obNx').onclick = () => { OB.st = 3; OB.face = ''; obRender(); };
+  } else {
+    q('[data-f]').forEach(b => b.onclick = () => { const sc = $('.obAll').scrollLeft; OB.face = b.dataset.f; obRender(); $('.obAll').scrollLeft = sc; });
+    $('#obNx').onclick = obGo;
+  }
+}
+function obSave() {
+  const ag = /_f$/.test(OB.face) ? 'F' : OB.face ? 'M' : ((S.tkP || {}).ag || (OB.mg === 'F' ? 'M' : 'F'));
+  S.tkP = Object.assign({}, S.tkP || {}, { lv: OB.lv, mg: OB.mg || (S.tkP || {}).mg || 'M', ag, auto: !S.tkP || S.tkP.auto !== false });
+  TK.p = S.tkP; if (OB.from === 'first') S.myName = OB.name || '';
+  if (OB.face) { S.tkFace = S.tkFace || {}; S.tkFace[OB.i] = OB.face; }
+  S.ob = 1; saveS();
+}
+function obGo() {
+  obSave(); obClose(true);
+  openTalk(); if (MODE !== 'talk' || $('#tkSet').style.display === 'none') return;   // 스토어 체험판 등에서 막히면 여기서 멈춤
+  if (!$('#tkPre button[data-i="' + OB.i + '"]')) { S.tkUse = S.tkUse || {}; S.tkUse[OB.i] = (S.tkUse[OB.i] || 0) + 1; S.tkLast = OB.i; saveS(); }
+  tkPick(OB.i, true);
+}
+$('#tkAll').onclick = () => obOpen(2, 'talk');
 function tkNeedG() {
   if (tkSegV('tkMeG') && tkSegV('tkAiG')) return false;
   const s1 = $('#tkStep1'); s1.classList.remove('need'); void s1.offsetWidth; s1.classList.add('need');
@@ -2788,7 +2979,7 @@ $('#tkStart').onclick = async () => {
   TK.p = { lv, mg, ag, auto: $('#tkAuto').checked }; S.tkP = TK.p;
   const pk = $('#tkPre button.on'); if (pk) { const i = +pk.dataset.i; S.tkUse = S.tkUse || {}; S.tkUse[i] = (S.tkUse[i] || 0) + 1; S.tkLast = i; } saveS();   // 1.30.0
   const hero = LIB.me.hero || null;
-  TK.set = { me: { name: hero ? hero.first : '', role: $('#tkMeR').value.trim(), g: mg }, ai: { name: '', role: $('#tkAiR').value.trim() || '상대', g: ag }, sit, level: lv };
+  TK.set = { me: { name: hero ? hero.first : (S.myName || ''), role: $('#tkMeR').value.trim(), g: mg }, ai: { name: '', role: $('#tkAiR').value.trim() || '상대', g: ag }, sit, level: lv };
   TK.turns = []; TK.sum = null; TK.saved = '';
   tkPane('tkChat'); $('#tkTop').textContent = '상황: ' + sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = '상대가 말을 거는 중…';
   $('#tkStart').disabled = true;
@@ -2972,6 +3163,7 @@ function homeRender() {
   $('#hmVoc').onclick = () => $('#bVoc').click();
   if ($('#hmTrk')) $('#hmTrk').onclick = () => { openSet(); setTimeout(() => { const e = $('#trkField'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); };
   $('#hmMine').onclick = () => { openTalk(); if (MODE === 'talk') tkListOpen(); };
+  setTimeout(obMaybe, 300);   // 1.32.0
 }
 $('#tkNew').onclick = () => { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); };
 let tkSideN = 0;
@@ -3471,7 +3663,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.31.0';
+const VER = '1.32.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
