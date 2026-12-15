@@ -2489,7 +2489,7 @@ function openTalk() {
   $('#tkLv [data-v=top]').style.display = LIB.me.plan === 'owner' ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
   $('#tkAuto').checked = P.auto !== false;
   $('#tkVoiceN').textContent = LIB.me.voice ? '🔊 상대 목소리: 드라마 성우 목소리' : '🔊 상대 목소리: 휴대폰 음성 (상급은 드라마 성우 목소리)';
-  $('#tkLeftS').textContent = tkLeftText();
+  $('#tkLeftS').textContent = tkLeftText() + (LIB.me.trial && LIB.me.trial.on ? ' · 무료 체험 중 회화는 맛보기: 이번 주 ' + (TK.tw != null ? TK.tw + '번 남음' : '3번') + ' · 한 대화에 10번 주고받기' : '');   // 1.27.1 (서버 v5.8.1)
   tkPane(TK.turns.length && !TK.sum ? 'tkChat' : 'tkSet');
   $('#sheetTalk').classList.add('open'); $('#veil').classList.add('show');
 }
@@ -2510,6 +2510,7 @@ function tkShow() { tkRender($('#tkLog'), TK.turns, TK.set, TK.sum); $('#tkLeft'
 async function tkCall(said, end) {
   const r = await gsPost('talk', { set: TK.set, hist: tkHist(), said: said || '', end: !!end });
   if (r && r.max) { aiLeft = { left: r.left, max: r.max }; try { akKeyUI(); } catch (e) { } }
+  if (r && r.trialWeek != null) TK.tw = r.trialWeek;
   return r;
 }
 $('#tkStart').onclick = async () => {
@@ -2889,7 +2890,7 @@ function trkUI() {
   $('#trkSet').querySelectorAll('.chips button').forEach(b => b.tabIndex = paid ? 0 : -1);
   const tn = (me.tries || []).length, tm = me.triesMax || 0, now = (LIB && LIB.track) || null;
   $('#trkNote').textContent = paid ? (now ? '지금 트랙: ' + now.label + (LIB.trackNote ? ' (준비 중 · 지금은 ' + trkName(now.served) + ' 이야기)' : '') + '\n' : '') +
-      '트랙을 바꾸면 오늘 Day부터 그 입장의 주인공 이야기가 나옵니다. 지난 Day는 그대로 남고 진도도 그대로입니다. 매일 메일은 다음 날부터 바뀝니다.\n' +
+      '트랙을 바꾸면 오늘 에피소드부터 그 입장의 주인공 이야기가 나옵니다. 이전 에피소드는 그대로 남고 진도도 그대로입니다. 매일 메일은 다음 날부터 바뀝니다.\n' +
       '바로 시작: 발주자대리인·건축, 시공자·건축, 감리자·건축, 시공자·MEP, 시공자·비행장, 운영자·공항시스템 (점선 = 준비 중, 차례로 열림 · 그동안은 발주자대리인·건축 이야기)' +
       (tm ? `\n하루에 ${tm}가지까지 바꿔 볼 수 있습니다 (아침 트랙 포함) · 오늘 ${Math.max(1, tn)}/${tm}` : '')
     : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독자 전용' : '분야·자리는 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
@@ -2897,7 +2898,7 @@ function trkUI() {
 $('#trkSave').onclick = async () => {
   if (trk.fld && trk.fld !== 'con' && !FLD_LAUNCH.includes(trk.role + '_' + (trk.disc[0] || ''))) { toast(trkName(trk.role + '_' + (trk.disc[0] || '')) + ' 이야기는 준비 중입니다 · 12월 28일부터 차례로 열립니다', 3500); return; }
   $('#trkSave').disabled = true;
-  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 Day부터 새 이야기, 메일은 내일부터'); await sync(true); trkUI(); }
+  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 에피소드부터 새 이야기, 메일은 내일부터'); await sync(true); trkUI(); }
   catch (e) { toast('저장 실패: ' + (e.message || e)); }
   finally { $('#trkSave').disabled = false; }
 };
@@ -3112,7 +3113,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.27.0';
+const VER = '1.27.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
