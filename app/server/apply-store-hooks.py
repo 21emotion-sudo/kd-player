@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code.gs (v5.0 ~ v5.7.1 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
+"""Code.gs (v5.0 ~ v5.8.0 확인)에 스토어 앱용 연결 줄을 넣습니다. 넣은 줄에는 모두 '// [store]' 표시가 붙습니다.
 
   python3 apply-store-hooks.py Code.gs > Code_store.gs
 
@@ -28,10 +28,9 @@ HOOKS = [
     # 4. 앱에서 온 사람은 승인 없이
     ("function enter_(email, extra) {\n",
      "function enter_(email, extra) {\n  if (extra && extra.app) return appEnter_(email, extra);   // [store]\n"),
-    # 5. 후원 잔 수 · 계정 삭제
-    ("  if (p.fn === 'ai') return aiLeft_(email, me);\n  throw new Error('unknown fn');",
-     "  if (p.fn === 'ai') return aiLeft_(email, me);\n"
-     "  if (p.fn === 'store') return store_(email);   // [store]\n"
+    # 5. 후원 잔 수 · 계정 삭제 (v5.8.0부터 ai 뒤에 talk·say·conv 가 붙어서 'unknown fn' 줄 바로 앞에 넣음)
+    ("\n  throw new Error('unknown fn');",
+     "\n  if (p.fn === 'store') return store_(email);   // [store]\n"
      "  if (p.fn === 'storeSync') return rcSync_(email);   // [store]\n"
      "  if (p.fn === 'delAcct') return delAcct_(email);   // [store]\n"
      "  throw new Error('unknown fn');"),
