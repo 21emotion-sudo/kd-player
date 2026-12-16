@@ -20,6 +20,7 @@
 3. `python3 tts_ja.py N` – Gemini TTS (키는 프록시가 넣음, 코드에는 dummy). `pcm/NN/` 에 쌓임.
 4. `python3 qa.py N` – 받아쓰기 비교. 0.85 아래 줄 중 일본어가 틀린 줄만 pcm 지우고 3번 다시 (W·E의 한국어 부분 오차는 무시).
 5. `out` = 저장소 `ja/data` 복사본: `python3 assemble_ja.py out N` → `python3 gen_words.py out` → `ja/data`에 epNN.mp3·epNN.json·index.json·words.json 복사.
+5-0. 장면 그림: `cd tools/ja/img && python3 scenes.py N` → `ja/data/img/epNN.webp` (영어 다이어리 그림체). 그림을 열어 보고 글자·여러 칸·인물 겹침이 있으면 다시. 새 인물이 나오면 `faces.py` 의 F 에 넣고 `face_<key>.webp` 도.
 5-1. 일본어 단어장에 그 Day의 드라마 표현 10개 넣기: `python3 tools/ja/vocab/add_day.py N` (저장소 맨 위에서) → `ja/voc/data/vocab.json` 과 `ja/voc/audio/` 새 mp3 를 같은 커밋에.
 6. 플레이어 판 올림 없이 `ja/` 만 바뀌면 main 에 올리면 끝 (공개판 자동 빌드는 관리자판 변경 때만 돎 – ja/는 그대로 서비스됨).
    커밋 메시지: `일본어 Day N: <제목>`.
