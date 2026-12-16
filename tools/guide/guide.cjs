@@ -56,7 +56,7 @@ const SECTIONS = [
     shots: [{ name: '01b_sync', prep: 'sync', clip: 'top', wide: true, items: [
       { s: '#tStat', p: 'tr', pad: 3, t: '<b>학습할 파일을 불러오는 중</b>: 받을 파일을 확인하는 중입니다. 받기 시작하면 <b>⬇ 45% · 3개</b>처럼 진행률이 보입니다.<br>아래 작은 글씨 = 이번에 받을 <b>총 용량</b>. 데이터가 걱정되면 와이파이에서 여세요.<br><b>⚠ 오프라인</b> = 인터넷 없음 (받아 둔 날은 그대로 들을 수 있음) · <b>🔒 로그인 필요</b> = 다시 로그인.' }] }] },
   { id: 'ctl', h: '아래 재생 단추', how: '화면 맨 아래에 있습니다.',
-    shots: [{ name: '02_controls', prep: 'main', clip: 'ctl', wide: true, items: [
+    shots: [{ name: '02_controls', prep: 'ctlOpen', clip: 'ctl', wide: true, items: [
       { s: '#seek', p: 'tc', pad: 3, t: '<b>재생 위치</b>: 동그라미를 끌어서 원하는 곳으로 옮깁니다. 왼쪽은 지난 시간, 오른쪽은 전체 길이.' },
       { s: '#bPrev', p: 'tc', t: '<b>처음으로</b>: 그날 처음으로. 한 번 더 누르면 <b>이전 날</b>.' },
       { s: '#bRew', p: 'tc', t: '<b>이전 말풍선</b>: 앞 문장으로. 누르고 있으면 계속 넘어갑니다.' },
@@ -68,7 +68,8 @@ const SECTIONS = [
       { s: '#bFocus', p: 'tr', t: '<b>가사 크게</b>: 메뉴와 단추를 줄이고 말풍선을 크게. (<a href="#focus">가사 크게</a>)' },
       { s: '#ctl .cell:has(#nV)', p: 'l', t: '<b>반복 횟수</b>: 반복할 때 몇 번씩 들을지 (− / +).' },
       { s: '#ctl .cell:has(#gV)', p: 'l', t: '<b>따라말하기 텀</b>: 문장이 끝날 때마다 따라 말할 시간을 줍니다. ×1 = 문장 길이만큼 쉼, ×0 = 쉬지 않고 이어 듣기.' },
-      { s: '#ctl .cell:has(#rV)', p: 'l', t: '<b>재생 속도</b>: 0.8(느리게) ~ 1.2(빠르게).' }] }] },
+      { s: '#ctl .cell:has(#rV)', p: 'l', t: '<b>재생 속도</b>: 0.8(느리게) ~ 1.2(빠르게).' },
+      { s: '#bStudy', p: 'tc', t: '<b>더보기 / 접기</b>: 반복 횟수 · 따라말하기 텀 · 재생 속도 칸을 펴고 접습니다. 처음에는 접혀 있어 단추가 작은 한 줄로 보여요.' }] }] },
   { id: 'lp', h: '길게 누르기 메뉴 (✨ AI 강사)', how: '모르는 문장이 나오면 그 말풍선을 <b>길게 꾹</b> 누르세요. 메뉴 맨 위 <b>✨ AI 강사에게 묻기</b>를 누르면 그 문장을 두고 한국어로 (또는 🎤 말로) 물어볼 수 있습니다. 앱을 처음 열면 이 순서를 1분 동안 직접 따라 해 봅니다 (설정 → "처음 사용법 다시 보기").',
     shots: [{ name: '02b_menu', prep: 'lpmenu', items: [
       { s: '#lpQ', p: 'tl', t: '<b>길게 누른 문장</b>' },
@@ -233,7 +234,9 @@ const PREP = {
       S.tab = 'continuous'; renderTabs(); renderList(); openList(); });
     await pg.waitForTimeout(300);
   },
+  async ctlOpen(pg) { await PREP.main(pg); await pg.evaluate(() => { S.stO = true; stUI(); }); await pg.waitForTimeout(200); },
   async main(pg) {
+    await pg.evaluate(() => { if (typeof stUI === 'function') { S.stO = false; stUI(); } });
     await pg.evaluate(() => { hideGate(); Object.defineProperty(navigator, 'webdriver', { get: () => true, configurable: true }); A2.ios = false;
       syncMsg = ''; syncBytes = 0; setChip(); });
     await pg.evaluate(() => { closeAll(); lpClose(); setFocus(false); sel = new Set(); markSel(); pick = []; renderList(); dmShow(); });
