@@ -529,13 +529,14 @@ function renderWords(): void {
   $('w-shuf').setAttribute('aria-pressed', String(state.shuffle))
   $('w-shuf').hidden = allMode || month
   $('w-cal').setAttribute('aria-label', month ? '날짜별 단어로' : '달력으로 보기')
+  $('d-label').setAttribute('aria-label', month ? '날짜별 단어로' : '달력 열기')
   results = []
   if (month) renderMonth()
   else if (!allMode) {
     const t = today()
     selDay = Math.max(firstDay(), Math.min(selDay, Math.max(lastDay(), t)))
     const { m, dd, wd } = ymd(selDay)
-    $('d-label').innerHTML = `${m + 1}월 ${dd}일 <span class="wd">${WD[wd]}</span>${selDay === t ? '<b class="today-b">오늘</b>' : ''}`
+    $('d-label').innerHTML = `${m + 1}월 ${dd}일 <span class="wd">${WD[wd]}</span>${selDay === t ? '<b class="today-b">오늘</b>' : ''}<i class="dl-c" aria-hidden="true">▾</i>`
     $('d-today').hidden = selDay === t
     $<HTMLButtonElement>('d-prev').disabled = selDay <= firstDay()
     $<HTMLButtonElement>('d-next').disabled = selDay >= lastDay()
@@ -641,7 +642,7 @@ function renderMonth(): void {
   const last = dayOf(y, m + 1, 1) - 1
   const f = firstDay()
   const l = lastDay()
-  $('d-label').textContent = y === ymd(t).y ? `${m + 1}월` : `${y}년 ${m + 1}월`
+  $('d-label').innerHTML = (y === ymd(t).y ? `${m + 1}월` : `${y}년 ${m + 1}월`) + '<i class="dl-c up" aria-hidden="true">▾</i>'
   $('d-today').hidden = t >= first && t <= last
   $<HTMLButtonElement>('d-prev').disabled = first <= f
   $<HTMLButtonElement>('d-next').disabled = last >= l
@@ -794,7 +795,12 @@ const toToday = () => {
   selDay = today()
   renderWords()
 }
-$('d-label').addEventListener('click', toToday)
+// 2026-12-16 (오너: "날짜를 누르면 달력이 나오면 좋겠어"): 날짜 글자 = 달력 열기/닫기 (오늘로는 [오늘] 단추)
+$('d-label').addEventListener('click', () => {
+  state.wview = state.wview === 'month' ? 'day' : 'month'
+  save()
+  renderWords()
+})
 $('d-today').addEventListener('click', toToday)
 $('cal').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-d]')
