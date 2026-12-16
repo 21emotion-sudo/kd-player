@@ -1380,10 +1380,12 @@ html body #ctl#ctl .sc .stp{height:27px;border-radius:9px}
 html body #ctl#ctl .sc .stp button{width:21px;height:27px;font-size:17px}
 html body #ctl#ctl .sc .stp span{font-size:13px;min-width:0}
 html body.focus #ctl#ctl .sc .cell{display:none}
-/* 1.60.0 처음 화면 인사말 "내가 주인공인 [국기] 영어 드라마" + 오른쪽 [내 역할 정하기] (그림 단추) */
+/* 1.60.0~1.60.1 처음 화면 인사말 "내가 주인공인 영어 드라마" · [🇺🇸 English | 🇯🇵 日本語] 국기는 고르는 단추 안 (오너: "english 일본어 옆에 국기 아이콘") + 오른쪽 [내 역할 정하기] (그림 단추) */
 html body .hmHi{background:none;padding-right:92px;min-height:0}
 html body .hmHi .hmLg{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-html body .hmHi .flag{flex:none;width:30px;height:20px;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.12);overflow:hidden}
+html body .hmFl button{display:inline-flex;align-items:center;gap:5px}
+html body .hmFl .flag{flex:none;width:20px;height:14px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.1);overflow:hidden}
+html body .hmFl button:not(.on) .flag{opacity:.75}
 html body .hmHi .hmRole{position:absolute;right:0;top:-6px;width:86px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;background:none;border:0;box-shadow:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html body .hmHi .hmRole .i{display:block;width:78px;height:78px;background:url(img/ui/hello.webp) center bottom/contain no-repeat}
 html body .hmHi .hmRole .l{display:block;padding:3px 8px;border-radius:999px;background:#fff;color:var(--coral);font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:-.3px;line-height:1.3;white-space:nowrap;box-shadow:0 2px 0 rgba(91,64,55,.12)}
@@ -4487,7 +4489,7 @@ function homeRender() {
   /* 1.51.0 (테스터 의견: "메뉴 인터페이스가 위아래로 너무 넓다 · 메인이 되는 요소가 잘 안보임"): 큰 단추 3개(드라마 · AI와 대화 · 통역)를 맨 위로,
      오늘의 목표는 그 아래 작게, 목록·설정은 맨 아래 작은 카드로 */
   const itB = itOn(), fja = flSel() === 'ja';   // 1.59.0
-  $('#homeMain').innerHTML = `<div class="hmHi">내가 주인공인<br><span class="hmLg">${flagSvg(fja ? 'ja' : 'en')}${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i"></span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">English</button><button data-v="ja">日本語</button></span></div>
+  $('#homeMain').innerHTML = `<div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i"></span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
   <div class="hmMain">
     <button class="hmBig d" id="hmD"><span class="e"></span><span class="tx">${fja ? '<span class="k">日本語 · 10화</span><span class="v">일본어 드라마 맛보기</span><small>다온의 2주 출장 · 듣고 따라 말하기</small>' : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
     <div class="hmDuo${itB ? '' : ' one'}">
@@ -5183,7 +5185,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.60.0';
+const VER = '1.60.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
