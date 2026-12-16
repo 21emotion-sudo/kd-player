@@ -19,6 +19,7 @@ for (const f of ['index.html', 'manifest.webmanifest', 'version.json', 'favicon.
 cpSync(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
 if (existsSync(join(ROOT, 'img'))) cpSync(join(ROOT, 'img'), join(OUT, 'img'), { recursive: true });   // 1.32.0 로그인·첫 안내 그림
 if (existsSync(join(ROOT, 'guide'))) cpSync(join(ROOT, 'guide'), join(OUT, 'guide'), { recursive: true });   // 그림 사용 설명서
+if (existsSync(join(ROOT, 'ja'))) cpSync(join(ROOT, 'ja'), join(OUT, 'ja'), { recursive: true });   // 1.59.0 일본어 맛보기 (iframe, 같은 출처라 앱 안에 함께 넣음)
 cpSync(join(ROOT, 'vocab'), join(OUT, 'vocab'), { recursive: true, filter: s => !s.includes(join('vocab', 'audio')) });
 
 // 2. 고칠 곳: [파일, 기준 문장, 바꿀 문장, 나와야 하는 횟수]
@@ -36,6 +37,8 @@ const PATCHES = [
   ['index.html', '구독은 관리자에게 문의', '구독은 설정 › 멤버십 · 후원에서', -1],
   ['index.html', "'(관리자에게 문의)'", "''", -1],
   // 앱 이름: 플레이어 1.55.0부터 '말꾸'를 그대로 씀 (예전 AD플레이어 바꾸기 패치 6개 뺌)
+  // 1.59.0 일본어 맛보기: 앱 안 파일 서버는 폴더 주소에 index.html 을 붙여 주지 않으므로 파일 이름까지
+  ['index.html', "? '../ja/' : 'ja/', location.href)", "? '../ja/' : 'ja/index.html', location.href)", 1],
   // 앱 가입은 승인 없이 바로 시작 (서버 Store.gs appEnter_)
   ['index.html', '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.',
     '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 바로 <b>무료 체험</b>이 시작됩니다.', -1],

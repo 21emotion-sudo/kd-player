@@ -44,7 +44,7 @@ HOOKS = [
 ]
 
 # 2. 서버가 스토어 기능을 안다는 표시 (버전 숫자는 무엇이든)
-CFG = re.compile(r"(if \(p\.fn === 'cfg'\) return \{ auth: true, gid: prop_\('GOOGLE_CLIENT_ID'\) \|\| '', v: '?[\d.]+'?) \};")
+CFG = re.compile(r"(if \(p\.fn === 'cfg'\) return \{ auth: true, gid: prop_\('GOOGLE_CLIENT_ID'\) \|\| '', v: '?[\d.]+'?(?:, [^;{}]*?)?) \};")   # v5.9.3+: 뒤에 ai: … 같은 칸이 붙어도 됨
 if len(CFG.findall(src)) != 1:
     sys.exit('cfg 줄을 찾지 못함')
 src = CFG.sub(lambda m: m.group(1) + ", store: 1 };   // [store] store: 1", src)
