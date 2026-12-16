@@ -40,3 +40,8 @@
   → `kd.py ../../../ja/data` (Day마다 10개) → `build.py` → `cp out/vocab.json ../../../ja/voc/data/` → `audio.py out/tts.json ../../../ja/voc/audio` → `qa_audio.py out/tts.json ../../../ja/voc/audio 40`.
 - out/ 은 커밋하지 않음 (.gitignore). 매일 새 Day는 위 5-1 (add_day.py) 만.
 - 일본어 단어 자료는 영어와 달리 공개 저장소(ja/voc/data)에 있음 – 잠금은 화면에서만.
+
+## 스토어 빌드가 기대는 관리자판 index.html 문장 (각 1번 · 바꾸면 앱출시 세션에 알림, 2026-12-17)
+- `LIB = lib; await DB.put('kv', 'lib', lib);` (추가 분야 요금을 me.price 에서 뺌)
+- `? '../vocab/' : 'vocab/', location.href)` · `? '../ja/voc/' : 'ja/voc/', location.href)` · `? '../ja/' : 'ja/', location.href)` (앱에서는 '…/index.html' 로 바꿈 – 앱 파일 서버가 폴더 주소를 맨 위 index.html 로 돌려보내기 때문)
+- 새로 iframe·새 창으로 여는 앱 안 주소는 폴더 말고 `…/index.html` 까지 쓸 것.
