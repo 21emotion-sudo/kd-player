@@ -2595,3 +2595,18 @@ p.gi {
 .list .lockrow:only-child {
   border-top: none;
 }
+
+/* 2026-12-16 날짜 글자를 누르면 달력: 누를 수 있다는 작은 ▾ */
+.dlabel .dl-c {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 0.7em;
+  color: var(--sub);
+  transition: transform 0.2s;
+}
+.dlabel .dl-c.up {
+  transform: rotate(180deg);
+}
+.dlabel:active {
+  opacity: 0.6;
+}

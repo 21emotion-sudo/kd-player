@@ -32,5 +32,6 @@ for bad in ['kdp.k', 'ASK_CODE', 'owner lock', 'adminSet', 'admSet', 'admin:']:
 (R / 'index.html').write_text(s, encoding='utf-8')
 shutil.copy(O / 'sw.js', R / 'sw.js')            # PFX-aware: does not wipe the owner build's cache
 shutil.copy(O / 'version.json', R / 'version.json')
-if (O / 'img').is_dir(): shutil.copytree(O / 'img', R / 'img', dirs_exist_ok=True)   # 1.32.0: 시작 화면 그림 · 대화 상대 얼굴
+if (O / 'img').is_dir(): shutil.copytree(O / 'img', R / 'img', dirs_exist_ok=True)
+if (O / 'fonts').is_dir(): shutil.copytree(O / 'fonts', R / 'fonts', dirs_exist_ok=True)   # 1.50.0: 앱에 넣은 글꼴 (OFL)   # 1.32.0: 시작 화면 그림 · 대화 상대 얼굴
 print('public build written from owner build', re.search(r"const VER = '([\d.]+)'", s).group(1))

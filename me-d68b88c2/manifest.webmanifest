@@ -1,11 +1,11 @@
 {
- "name": "Airport Diaries (관리자)",
- "short_name": "AD 관리자",
+ "name": "말꾸 (관리자)",
+ "short_name": "말꾸 관리자",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#abc1d1",
- "theme_color": "#abc1d1",
+ "background_color": "#fff4ec",
+ "theme_color": "#ffeadf",
  "lang": "ko",
  "icons": [
   {

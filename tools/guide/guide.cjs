@@ -56,7 +56,7 @@ const SECTIONS = [
     shots: [{ name: '01b_sync', prep: 'sync', clip: 'top', wide: true, items: [
       { s: '#tStat', p: 'tr', pad: 3, t: '<b>학습할 파일을 불러오는 중</b>: 받을 파일을 확인하는 중입니다. 받기 시작하면 <b>⬇ 45% · 3개</b>처럼 진행률이 보입니다.<br>아래 작은 글씨 = 이번에 받을 <b>총 용량</b>. 데이터가 걱정되면 와이파이에서 여세요.<br><b>⚠ 오프라인</b> = 인터넷 없음 (받아 둔 날은 그대로 들을 수 있음) · <b>🔒 로그인 필요</b> = 다시 로그인.' }] }] },
   { id: 'ctl', h: '아래 재생 단추', how: '화면 맨 아래에 있습니다.',
-    shots: [{ name: '02_controls', prep: 'main', clip: 'ctl', wide: true, items: [
+    shots: [{ name: '02_controls', prep: 'ctlOpen', clip: 'ctl', wide: true, items: [
       { s: '#seek', p: 'tc', pad: 3, t: '<b>재생 위치</b>: 동그라미를 끌어서 원하는 곳으로 옮깁니다. 왼쪽은 지난 시간, 오른쪽은 전체 길이.' },
       { s: '#bPrev', p: 'tc', t: '<b>처음으로</b>: 그날 처음으로. 한 번 더 누르면 <b>이전 날</b>.' },
       { s: '#bRew', p: 'tc', t: '<b>이전 말풍선</b>: 앞 문장으로. 누르고 있으면 계속 넘어갑니다.' },
@@ -68,7 +68,8 @@ const SECTIONS = [
       { s: '#bFocus', p: 'tr', t: '<b>가사 크게</b>: 메뉴와 단추를 줄이고 말풍선을 크게. (<a href="#focus">가사 크게</a>)' },
       { s: '#ctl .cell:has(#nV)', p: 'l', t: '<b>반복 횟수</b>: 반복할 때 몇 번씩 들을지 (− / +).' },
       { s: '#ctl .cell:has(#gV)', p: 'l', t: '<b>따라말하기 텀</b>: 문장이 끝날 때마다 따라 말할 시간을 줍니다. ×1 = 문장 길이만큼 쉼, ×0 = 쉬지 않고 이어 듣기.' },
-      { s: '#ctl .cell:has(#rV)', p: 'l', t: '<b>재생 속도</b>: 0.8(느리게) ~ 1.2(빠르게).' }] }] },
+      { s: '#ctl .cell:has(#rV)', p: 'l', t: '<b>재생 속도</b>: 0.8(느리게) ~ 1.2(빠르게).' },
+      { s: '#bStudy', p: 'tc', t: '<b>더보기 / 접기</b>: 반복 횟수 · 따라말하기 텀 · 재생 속도 칸을 펴고 접습니다. 처음에는 접혀 있어 단추가 작은 한 줄로 보여요.' }] }] },
   { id: 'lp', h: '길게 누르기 메뉴 (✨ AI 강사)', how: '모르는 문장이 나오면 그 말풍선을 <b>길게 꾹</b> 누르세요. 메뉴 맨 위 <b>✨ AI 강사에게 묻기</b>를 누르면 그 문장을 두고 한국어로 (또는 🎤 말로) 물어볼 수 있습니다. 앱을 처음 열면 이 순서를 1분 동안 직접 따라 해 봅니다 (설정 → "처음 사용법 다시 보기").',
     shots: [{ name: '02b_menu', prep: 'lpmenu', items: [
       { s: '#lpQ', p: 'tl', t: '<b>길게 누른 문장</b>' },
@@ -123,7 +124,7 @@ const SECTIONS = [
       { s: '#sheetSet .set:has(#gx)', t: '<b>따라말하기 텀</b>: 아래 재생 단추의 "따라말하기 텀"과 같은 설정입니다. 화면이 꺼져 있으면 쉬지 않고 재생합니다.' },
       { s: '#sheetSet .set:has(#rate)', t: '<b>재생 속도</b>: 아래 재생 단추의 "재생 속도"와 같은 설정입니다.' },
       { s: '#sheetSet .set:has([data-dl])', t: '<b>미리 받아 두기</b>: 꺼 두면(기본) 목록만 먼저 보이고 날짜를 눌러 재생할 때 받습니다. 켜 두면 새 다이어리를 저절로 휴대폰에 받아 둡니다 (인터넷 없는 현장용, 데이터 많이 씀).' },
-      { s: '#akKeyBox', t: '<b>{L:#bAsk} · 내 Gemini 키 (선택)</b>: 구독자(체험 중 포함)는 <b>넣지 않아도 됩니다</b> (하루 30번). 더 많이 쓰고 싶을 때만 내 키를 넣습니다.' },
+      { s: '#akKeyBox', t: '<b>{L:#bAsk} · 내 Gemini 키 (선택)</b>: 구독자(체험 중 포함)는 <b>넣지 않아도 됩니다</b> (하루 기본 20번 · 상급 30번 · 무료 체험 20번). 더 많이 쓰고 싶을 때만 내 키를 넣습니다.' },
       { s: '#trkSet', t: '<b>내 구독 트랙</b>: 맨 위 줄은 <b>내 구독 상태</b>입니다. 무료 회원은 <b>승인된 날부터 30일 동안 모든 기능</b>(다이어리·상급·단어장·AI 강사)을 쓸 수 있고, 그 뒤에는 <b>무료 회원</b>으로 계속 들을 수 있습니다 (트랙은 처음 한 번만 고름). 내 <b>역할</b>(설계자·시공자·감리자·PMC·운영자)과 <b>분야</b>를 고르고 <span class="k">트랙 저장</span>. 처음에는 모두 발주자대리인 · 건축(Joe) 이야기이고, 고른 트랙의 주인공 이야기가 <b>그날의 Day부터</b> 나옵니다 (지난 Day·진도는 그대로, 매일 메일은 다음 날부터). 하루에 3가지까지 바꿔 볼 수 있습니다. 점선 분야는 준비 중이며 차례로 열립니다. 그동안은 발주자대리인 · 건축 이야기가 나옵니다.' },
       { s: '#acctSet', t: '<b>구독 계정 · 로그아웃</b>: 로그아웃하면 이 휴대폰에 받은 다이어리 파일도 지워집니다.' },
       { s: '#sheetSet .set:has(#bWipe)', t: '<b>저장 공간</b>: 휴대폰에 받은 파일의 크기. "모두 지우기" 후에도 다시 받을 수 있습니다.' }] }] },
@@ -134,7 +135,7 @@ const SECTIONS = [
       { s: '#akQ', p: 'tr', t: '<b>질문 쓰는 칸</b>: 예) "이 문장을 ○○○ 이렇게 말하면 안 돼?"' },
       { s: '#akMic', p: 'tr', t: '<b>🎤 말로 질문</b>: 누르고 있는 동안 말하고, 손을 떼면 바로 질문합니다.' },
       { s: '#akGo', p: 'tl', t: '<b>{L:#akGo}</b>: 앱 안에서 바로 답을 받습니다.' },
-      { s: '#akLeft', p: 'tr', t: '<b>오늘 남은 횟수</b>: 하루 30번 (무료 체험 중에도 같음). 매일 다시 채워집니다. 다 쓰면 <b>Claude 앱에서 묻기</b> 단추가 나와서 Claude 앱(웹)으로 물을 수 있습니다.' },
+      { s: '#akLeft', p: 'tr', t: '<b>오늘 남은 횟수</b>: 기본 하루 20번 · 상급 30번 (무료 체험 중에는 20번, 질문·회화 합쳐서). 매일 다시 채워집니다. 다 쓰면 <b>Claude 앱에서 묻기</b> 단추가 나와서 Claude 앱(웹)으로 물을 수 있습니다.' },
       { s: '#akAns', p: 'tr', t: '<b>답</b>: 새 답이 맨 위에 나옵니다.' }] }] },
   { id: 'prt', h: '출력 · PDF 저장', how: '위 <span class="k">{L:#bPrint}</span> 단추. 목록에서 여러 날을 체크했다면 그 날들을 한 번에 출력합니다.',
     shots: [{ name: '09_print', prep: 'print', items: [
@@ -152,13 +153,13 @@ const SECTIONS = [
       { s: '#blind', p: 'br', t: '<b>힌트</b>: 가린 상태에서 첫 글자 힌트를 보이거나 감춥니다.' },
       { s: 'li.row', p: 'l', t: '<b>단어 줄</b>: 누르면 자세히 열립니다 (예문, 🔊 발음 듣기, ☆ 별표). 가린 글자도 보입니다. 다시 누르면 접힘.' },
       { s: 'button.chk', p: 'l', t: '<b>○ 외웠어요</b>: 외운 단어에 체크. 손가락으로 끌면 여러 줄을 한 번에 체크. 체크한 단어는 복습에 나옵니다.' },
-      { s: 'li.kdh', p: 'tr', t: '<b>에어포트 다이어리 Day</b>: 그날 다이어리에 나온 단어·표현 묶음.' },
+      { s: 'li.kdh', p: 'tr', t: '<b>드라마 다이어리 Day</b>: 그날 다이어리에 나온 단어·표현 묶음.' },
       { s: '#w-test', p: 'tl', t: '<b>체크한 단어 복습</b>: 카드로 복습을 시작합니다.' },
       { s: '#w-hidedone', p: 'tr', t: '<b>외운 것 숨기기</b>: 체크한 단어를 목록에서 감춥니다.' },
       { s: '.tabbar .to-player', p: 'tc', t: '<b>플레이어</b>: 다이어리 듣기 화면으로 돌아가기.' },
       { s: '.tabbar button[data-view=today]', p: 'tc', t: '<b>복습</b>: 복습할 단어 카드. 빨간 숫자 = 오늘 복습할 단어 수.' },
       { s: '.tabbar button[data-view=settings]', p: 'tc', t: '<b>설정</b>: 단어장 설정 (보기·발음·소리·내 기록).' }] }] },
-  { id: 'end', h: '무료 체험이 끝나면', how: '가입하면 <b>승인된 날부터 30일 동안 모든 기능</b>(다이어리·상급·단어장·AI 강사)을 쓸 수 있습니다. 체험 중에는 하루 한 번 남은 날짜를 알려 주고, <a href="#set">설정</a>의 내 구독 트랙 맨 위에도 나옵니다. 체험이 끝나도 잠기지 않고 <b>무료 회원</b>으로 계속 들을 수 있습니다: <b>중급은 오늘 Day만</b>, <b>상급은 이번 주 월요일 편(발주자대리인·건축) 하나</b>를 일주일 동안, AI 강사 질문은 <b>주 3번</b>. 지난 Day·단어장·트랙 변경은 구독하면 열립니다.',
+  { id: 'end', h: '무료 체험이 끝나면', how: '가입하면 <b>승인된 날부터 30일 동안 모든 기능</b>(다이어리·상급·단어장·AI 강사)을 쓸 수 있습니다. 체험 중에는 하루 한 번 남은 날짜를 알려 주고, <a href="#set">설정</a>의 내 구독 트랙 맨 위에도 나옵니다. 체험이 끝나도 잠기지 않고 <b>무료 회원</b>으로 계속 들을 수 있습니다: <b>중급은 오늘 Day만</b>, <b>상급은 이번 주 월요일 편(발주자대리인·건축) 하나</b>를 일주일 동안, AI 강사 질문·회화는 합쳐서 <b>주 5번</b>. 지난 Day·단어장·트랙 변경은 구독하면 열립니다.',
     shots: [{ name: '11_ended', prep: 'lite', items: [
       { s: '#plist .row:not(.locked)', p: 'tr', t: '<b>오늘 Day</b>: 무료 회원은 중급의 오늘 Day 하나가 목록에 나옵니다. <b>진도(Day)는 그대로 이어집니다</b> (평일마다 다음 Day).' },
       { s: '#plist .lockrow', p: 'bc', pad: 6, t: '<b>잠금 안내</b>: 지난 Day는 구독자 전용이라 🔒 안내와 요금이 나옵니다. 구독하면 바로 모두 열립니다.' }] }] }];
@@ -233,7 +234,9 @@ const PREP = {
       S.tab = 'continuous'; renderTabs(); renderList(); openList(); });
     await pg.waitForTimeout(300);
   },
+  async ctlOpen(pg) { await PREP.main(pg); await pg.evaluate(() => { S.stO = true; stUI(); }); await pg.waitForTimeout(200); },
   async main(pg) {
+    await pg.evaluate(() => { if (typeof stUI === 'function') { S.stO = false; stUI(); } });
     await pg.evaluate(() => { hideGate(); Object.defineProperty(navigator, 'webdriver', { get: () => true, configurable: true }); A2.ios = false;
       syncMsg = ''; syncBytes = 0; setChip(); });
     await pg.evaluate(() => { closeAll(); lpClose(); setFocus(false); sel = new Set(); markSel(); pick = []; renderList(); dmShow(); });
