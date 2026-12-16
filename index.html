@@ -3086,7 +3086,7 @@ function openTalk() {
   $('#tkLv [data-v=top]').style.display = LIB.me.plan === 'owner' ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
   $('#tkAuto').checked = P.auto !== false;
   $('#tkVoiceN').textContent = LIB.me.voice ? '🔊 상대 목소리: 드라마 성우 목소리' : '🔊 상대 목소리: 휴대폰 음성 (상급은 드라마 성우 목소리)';
-  $('#tkLeftS').textContent = tkLeftText() + (LIB.me.trial && LIB.me.trial.on ? ' · 무료 체험 중 회화는 맛보기: 이번 주 ' + (TK.tw != null ? TK.tw + '번 남음' : '3번') + ' · 한 대화에 10번 주고받기' : '');   // 1.27.1 (서버 v5.8.1)
+  $('#tkLeftS').textContent = tkLeftText() + (LIB.me.trial && LIB.me.trial.on && !verGE(AUTH.v, '5.8.5') ? ' · 무료 체험 중 회화는 맛보기: 이번 주 ' + (TK.tw != null ? TK.tw + '번 남음' : '3번') + ' · 한 대화에 10번 주고받기' : '');   // 1.27.1 (서버 v5.8.1)
   tkPane(TK.turns.length && !TK.sum ? 'tkChat' : 'tkSet');
   setMode('talk');
 }
@@ -3432,6 +3432,7 @@ $('#tkMicK').onclick = () => tkMic('ko-KR', $('#tkMicK'));
 if (!TK_SR) { $('#tkMicE').style.display = 'none'; $('#tkMicK').style.display = 'none'; $('#tkIn').placeholder = '영어 또는 한국어로 (키보드의 🎤로 말해도 돼요)'; }
 /* speaking: 상급 = 서버 드라마 목소리 (24 kHz PCM → WAV, 이 휴대폰에 기억), 그 밖 = 휴대폰 음성 */
 const tkAu = new Audio(), tkWav = new Map();
+let tkSayOff = '';   // 1.43.0
 const TK_SAYC = 'adsay1';   // 1.41.0: 드라마 목소리를 이 휴대폰에 보관 (서비스 워커가 지우지 않는 이름) → 다시 들어도 AI 비용 없음
 function tkSayKey(k) { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return location.origin + '/adsay/' + (h >>> 0).toString(36) + '-' + k.length; }
 function tkStop() { tkMouth(false); try { tkAu.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
@@ -3489,12 +3490,12 @@ function tkPhone(text) {
 }
 async function tkSay(text, who, g) {
   if (!text) return; tkStop(); TK.spk = who === 'ai' && document.body.classList.contains('mtalk') && $('#tkChat').style.display !== 'none';
-  if (!(LIB && LIB.me && LIB.me.voice)) return tkPhone(text);
   const k = who + g + ':' + text; let url = tkWav.get(k);
   if (!url) { try { const c = await caches.open(TK_SAYC), hit = await c.match(tkSayKey(k)); if (hit) { url = URL.createObjectURL(await hit.blob()); tkWav.set(k, url); } } catch (e) { } }   // 1.41.0
+  if (!url && (!(LIB && LIB.me && LIB.me.voice) || tkSayOff === new Date().toDateString())) return tkPhone(text);   // 1.43.0: 저장된 드라마 목소리는 한도가 다 차도 그대로 들림
   if (!url) {
     try { const r = await gsPost('say', { text, who, g }); const wb = pcmWav(r.pcm, r.rate || 24000); url = URL.createObjectURL(wb); tkWav.set(k, url); try { (await caches.open(TK_SAYC)).put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } })); } catch (e) { } }
-    catch (e) { toast((e.message || '목소리를 받지 못했어요') + '', 3000); return tkPhone(text); }
+    catch (e) { if (/다 썼/.test(e.message || '')) tkSayOff = new Date().toDateString(); toast((e.message || '목소리를 받지 못했어요') + '', 3000); return tkPhone(text); }   // 1.43.0: 한도가 차면 오늘은 휴대폰 음성으로만 (다시 묻지 않음)
   }
   tkAu.src = url; tkAu.playbackRate = 1;
   tkAu.onplaying = () => { if (TK.spk) tkMouth(true); };
@@ -4231,7 +4232,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.42.0';
+const VER = '1.43.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
