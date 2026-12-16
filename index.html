@@ -923,6 +923,16 @@ html body #lyr .empty::before{content:'';display:block;width:150px;height:150px;
 }
 @keyframes cuteBob{0%,100%{background-position-y:100%}50%{background-position-y:94%}}
 @keyframes cuteHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+/* 1.40.1 (오너: "밑에 줄이 더 있다는걸 어떻게 표현할 방법이 없을까?") 아래에 더 있으면: 화면 아래 흐림 + 통통 튀는 [아래에 더 있어요 ⌄] – 조금이라도 내리면 사라짐, 누르면 아래로 */
+#moreHint{position:fixed;left:0;right:0;bottom:0;z-index:89;height:calc(86px + var(--safe-b));padding-bottom:calc(14px + var(--safe-b));box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;
+  background:linear-gradient(180deg,rgba(255,247,240,0),var(--bg) 78%);pointer-events:none;opacity:0;transition:opacity .25s}
+#moreHint.on{opacity:1}
+#moreHint button{pointer-events:auto;display:flex;align-items:center;gap:6px;height:38px;padding:0 16px;border:0;border-radius:99px;background:#fff;color:var(--coralD,#e8694a);
+  font-family:var(--cute,inherit);font-size:15px;box-shadow:0 3px 0 #f3d6c6,0 6px 14px -6px rgba(190,100,70,.45)}
+#moreHint:not(.on) button{pointer-events:none}
+#moreHint button i{font-style:normal;font-size:17px;line-height:1}
+@media (prefers-reduced-motion:no-preference){#moreHint.on button{animation:moreBob 1.6s ease-in-out infinite}}
+@keyframes moreBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1044,6 +1054,7 @@ body{letter-spacing:-.2px}
     <div id="modeBar" role="tablist"><button data-m="home">처음</button><button data-m="diary" class="on">다이어리</button><button data-m="talk">AI와 대화</button></div>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
 <div id="homeMain"></div>
+<div id="moreHint" aria-hidden="true"><button type="button" tabindex="-1">아래에 더 있어요 <i>⌄</i></button></div>
 <div id="talkMain">
   <div class="tkbar"><b>AI와 대화</b><span id="tkBarS"></span><button class="btn g" id="tkMine">내 대화</button></div>
   <div class="bd" id="tkBd">
@@ -3954,7 +3965,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.40.0';
+const VER = '1.40.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
@@ -4003,6 +4014,23 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
   addEventListener('pageshow', () => setTimeout(reSync, 800));
   $('#tStat').addEventListener('click', () => { if (/^⚠/.test(syncMsg) && !syncing) sync(true); });
 })();
+
+/* 1.40.1 아래에 더 있어요: 보이는 목록(홈 · AI와 대화 고르기 · 처음 단계)이 아래로 더 있고 아직 거의 안 내렸으면 표시 */
+const MORE_SEL = ['#ob.on .obBd', '#homeMain', '#tkBd'];
+function moreBox() {
+  for (const q of MORE_SEL) { const e = document.querySelector(q); if (!e || !e.offsetParent && getComputedStyle(e).position !== 'fixed' && !e.getClientRects().length) continue;
+    const r = e.getBoundingClientRect(); if (r.height < 120 || r.width < 120) continue;
+    const t = document.elementFromPoint(r.left + r.width / 2, Math.max(r.top + 4, r.bottom - 100)); if (t && (e === t || e.contains(t))) return e; }
+  return null;
+}
+function moreChk() {
+  const h = $('#moreHint'); if (!h) return; const e = moreBox();
+  const on = !!e && e.scrollHeight - e.clientHeight - e.scrollTop > 90 && e.scrollTop < 40;
+  h.classList.toggle('on', on); h._e = on ? e : null;
+}
+$('#moreHint button').onclick = () => { const e = $('#moreHint')._e; if (e) e.scrollBy({ top: Math.round(e.clientHeight * .6), behavior: 'smooth' }); };
+document.addEventListener('scroll', () => { if ($('#moreHint').classList.contains('on')) moreChk(); }, true);
+addEventListener('resize', moreChk); setInterval(moreChk, 800);
 </script>
 </body>
 </html>
