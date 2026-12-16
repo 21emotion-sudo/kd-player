@@ -1109,6 +1109,58 @@ html body .tkTiles button.on{transform:rotate(0) scale(1.03);box-shadow:0 0 0 3p
 html body .tkTiles button:active{transform:rotate(0) translateY(3px)}
 html body .tkTiles button em{border-radius:3px;transform:rotate(-3deg);background:repeating-linear-gradient(45deg,#ffe9a6 0 5px,#fff3c9 5px 10px);box-shadow:0 1px 1px rgba(0,0,0,.08)}
 @media (prefers-reduced-motion:reduce){html body .tkTiles button{transform:none}}
+/* 1.51.0 처음 화면 정리 (테스터 의견: "메뉴 인터페이스가 위아래로 너무 넓다 · 메인이 되는 요소가 잘 안보임")
+   위 메뉴 얇게 · 인사 작게 · 큰 단추 3개를 맨 위 · 오늘의 목표 작게 · 목록 카드는 아래에 작게 */
+html body #modeBar{padding:3px 12px 8px}
+html body #modeBar button{padding:4px 2px 3px;font-size:15px;border-width:2.5px;border-radius:14px}
+html body #modeBar button.on::after{top:-6px;height:10px;width:30px}
+html body #homeMain{padding-top:12px}
+html body .hmHi{min-height:0;padding:4px 84px 0 2px;margin:0 2px 12px;font-size:21px;line-height:1.3;background-size:auto 74px;background-position:right 4px bottom -6px;min-height:62px}
+html body .hmMain{margin:0 0 14px}
+html body .hmMain .hmBig.d{margin:0 0 10px;padding:12px 14px;min-height:76px;gap:12px;border-radius:22px;align-items:center}
+html body .hmMain .hmBig.d .e{flex:none;width:52px;height:52px;border-radius:16px;background:#fff url(img/ui/diary.webp) center/120% no-repeat;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+html body .hmMain .hmBig .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+html body .hmMain .hmBig .tx .k{align-self:flex-start}
+html body .hmMain .hmBig .tx .v{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .hmMain .hmBig .tx small{font-size:12.5px;opacity:.9;font-family:var(--sans);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .hmDuo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body .hmDuo.one{grid-template-columns:1fr}
+html body .hmTile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:112px;padding:12px 14px 12px;border:0;border-radius:22px;color:#fff;text-align:left;cursor:pointer;font:inherit;
+  background-image:var(--weave);outline:2px dashed rgba(255,255,255,.62);outline-offset:-7px;transition:transform .08s,box-shadow .08s}
+html body .hmTile.t{background-color:var(--coral);box-shadow:0 5px 0 var(--coralD)}
+html body .hmTile.it{background-color:var(--mint2);box-shadow:0 5px 0 var(--mintD)}
+html body .hmTile:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+html body .hmTile .e{width:46px;height:46px;border-radius:14px;margin-bottom:4px;background:#fff center/120% no-repeat;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+html body .hmTile.t .e{background-image:url(img/ui/talk.webp)}
+html body .hmTile.it .e{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%233fae86' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10h16v12H13l-5 4v-4H6z'/%3E%3Cpath d='M26 22h16v12h-2v4l-5-4h-9z'/%3E%3Cpath d='M10 16h8M30 28h8'/%3E%3C/svg%3E") center/70% no-repeat}
+html body .hmTile b{font-family:var(--cute);font-weight:400;font-size:20px;line-height:1.2}
+html body .hmTile small{font-size:12.5px;font-weight:600;opacity:.92}
+html body .hmMain .aiNote{margin-top:10px}
+/* 오늘의 목표: 작게 */
+html body .hmCard.g{padding:14px 14px 12px}
+html body .hmCard.g .hmSt .n{font-size:24px}
+html body .hmCard.g .hmSt .l{font-size:12.5px}html body .hmCard.g .hmSt .l b{font-size:15px}
+html body .hmCard.g .hmWk{margin:10px 0 8px}
+html body .hmCard.g .hmWk i{width:26px;height:26px;font-size:12px}
+html body .hmCard.g .hmWk i.td{font-size:9.5px}
+html body .hmCard.g .hmQh{display:none}
+html body .hmCard.g{display:grid;grid-template-columns:repeat(3,1fr);column-gap:8px}
+html body .hmCard.g .hmSt,html body .hmCard.g .hmWk{grid-column:1/-1}
+html body .hmCard.g .hmQ{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;margin:0;border:0;border-radius:14px;background:var(--linen) var(--weaveL);text-align:center;outline:1.5px dashed var(--stitchL);outline-offset:-4px}
+html body .hmCard.g .hmQ .m{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
+html body .hmCard.g .hmQ .m b{font-size:12.5px;line-height:1.25;word-break:keep-all}
+html body .hmCard.g .hmQ .m u{width:80%}
+html body .hmCard.g .hmQ .c{font-size:11.5px}
+html body .hmCard.g .hmQ .d{width:20px;height:20px;font-size:12px}
+html body .hmCard.g .hmQ.ok{background-color:#e7f7ee}
+/* 아래 목록 카드: 작게 */
+html body .hmCard.sub{padding:12px 16px 8px}
+html body .hmCard.sub .hmH{display:flex;align-items:center;gap:10px;margin:0 0 2px}
+html body .hmCard.sub .hmH .e{width:34px;height:34px;border-radius:10px;background:#fff center/120% no-repeat}
+html body .hmCard.d.sub .hmH .e{background-image:url(img/ui/diary.webp)}
+html body .hmCard.t.sub .hmH .e{background-image:url(img/ui/talk.webp)}
+html body .hmCard.sub .hmH b{font-family:var(--cute);font-weight:400;font-size:18px;color:var(--cocoa)}
+html body .hmCard.sub .hmList button{padding:10px 4px;font-size:15px}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -3944,19 +3996,26 @@ function homeRender() {
   const trk = me && me.track ? trkName(me.track) : '';
   const hp = homePick(), other = hp.f && lf && hp.f.id !== lf.id ? lf : hp.f && nf && hp.f.id !== nf.id ? nf : null;
   const lt = S.tkLast >= 0 && TK_PRE[S.tkLast] && S.tkP ? S.tkLast : -1;   // 1.31.0: 지난 상황 (성별을 이미 고른 사람만 바로 시작)
+  /* 1.51.0 (테스터 의견: "메뉴 인터페이스가 위아래로 너무 넓다 · 메인이 되는 요소가 잘 안보임"): 큰 단추 3개(드라마 · AI와 대화 · 통역)를 맨 위로,
+     오늘의 목표는 그 아래 작게, 목록·설정은 맨 아래 작은 카드로 */
+  const itB = itOn();
   $('#homeMain').innerHTML = `<div class="hmHi">${nm ? esc(nm) + '<br>' : ''}오늘은 무엇을 할까요?</div>
-  ${hmGoals()}
+  <div class="hmMain">
+    <button class="hmBig d" id="hmD"><span class="e"></span><span class="tx">${hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}<small>드라마 다이어리 · 듣고 따라 말하기</small></span><span class="go">›</span></button>
+    <div class="hmDuo${itB ? '' : ' one'}">
+      <button class="hmTile t" id="hmT"><span class="e"></span><b>AI와 대화</b><small>상황 골라 영어로</small></button>
+      ${itB ? '<button class="hmTile it" id="hmIt"><span class="e"></span><b>통역</b><small>마주 보고 한↔영</small></button>' : ''}
+    </div>
+    <div class="aiNote">${esc(aiNoteText())}</div>
+  </div>
   ${planTipHTML(1)}
-  <div class="hmCard d"><div class="hmTop"><span class="e"></span><div><b>드라마 다이어리</b><small>매일 새 에피소드를 드라마로 듣고, 문장마다 따라 말해요.</small></div></div>
-    <button class="hmBig d" id="hmD">${hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">에피소드 고르기</span>'}<span class="go">›</span></button>
+  ${hmGoals()}
+  <div class="hmCard d sub"><div class="hmH"><span class="e"></span><b>드라마 다이어리</b></div>
     <div class="hmList">${other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어장</span><i>›</i></button></div>
     ${trk ? `<div class="hmN">내 트랙: <b>${esc(trk)}</b> · <a id="hmTrk">바꾸기</a></div>` : ''}</div>
-  <div class="hmCard t"><div class="hmTop"><span class="e"></span><div><b>AI와 대화</b><small>성별과 상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></div></div>
-    <button class="hmBig t" id="hmT"><span class="v">성별 · 상황 고르고 시작</span><span class="go">›</span></button>
+  <div class="hmCard t sub"><div class="hmH"><span class="e"></span><b>AI와 대화</b></div>
     <div class="hmList">${lt >= 0 ? `<button id="hmLast"><span>지난 상황 바로 시작 · ${esc(TK_PRE[lt][0])}</span><i>›</i></button>` : ''}<button id="hmMine"><span>내 대화 다시 보기</span><i>›</i></button><button id="hmXp"><span>저장한 표현 복습${(S.xp || []).length ? ' · ' + S.xp.length + '개' : ''}</span><i>›</i></button></div>
-    <div class="hmN" id="hmLeft">${esc(tkOn() ? tkLeftText() : '로그인한 회원이 쓸 수 있어요')}</div><div class="aiNote">${esc(aiNoteText())}</div></div>
-  ${itOn() ? `<div class="hmCard it"><div class="hmTop"><span class="e"></span><div><b>통역</b><small>마주 앉은 사람과 말하면 한국어↔영어로 바로 옮겨 읽어 줘요.</small></div></div>
-    <button class="hmBig it" id="hmIt"><span class="v">🎙️ 통역 시작</span><span class="go">›</span></button><div class="aiNote">${esc(aiNoteText())}</div></div>` : ''}`;   // 1.46.0: 처음 화면 맨 아래 큰 통역 카드
+    <div class="hmN" id="hmLeft">${esc(tkOn() ? tkLeftText() : '로그인한 회원이 쓸 수 있어요')}</div></div>`;
   $('#hmD').onclick = homeDiary; $('#hmT').onclick = () => { openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
   if ($('#hmLast')) $('#hmLast').onclick = () => homeTalkGo(lt);
   if ($('#hmOther')) $('#hmOther').onclick = () => homeOpen(other, true);
@@ -4532,7 +4591,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.50.0';
+const VER = '1.51.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
