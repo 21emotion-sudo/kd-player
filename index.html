@@ -1896,7 +1896,7 @@ function authLocked() { return AUTH.req && (!AUTH.t || authStale()); }
 function authFail(code) {
   AUTH.req = true; localStorage.setItem('kdp.areq', '1');
   if (code === 'pending') { if (gateMode !== 'pending') showGate(PEND_MSG, false, 'pending'); else gateMsg(PEND_MSG + '\n(아직 승인 전입니다)'); return; }
-  AUTH.t = ''; localStorage.removeItem('kdp.tok');
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc');
   const who = AUTH.email ? ' (' + AUTH.email + ')' : '';
   if (code === 'denied' || code === 'expired') purgeAll();
   showGate(code === 'expired' ? '구독 기간이 끝났습니다' + who + '.\n이 기기에 받은 다이어리는 지웠습니다.'
@@ -1989,7 +1989,7 @@ $('#gOk').onclick = () => { const c = $('#gCode').value.replace(/\D/g, ''); if (
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
 $('#gEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gSend').click(); });
 $('#gRetry').onclick = () => { gateMsg('확인 중…'); sync(true); };
-$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); showGate(); };
+$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); showGate(); };
 function acctInfo() {
   const on = AUTH.req && !!AUTH.t;
   $('#acctSet').style.display = on ? '' : 'none';
@@ -1997,7 +1997,7 @@ function acctInfo() {
 }
 $('#bLogout').onclick = async () => {
   if (!confirm('로그아웃할까요? 이 기기에 받은 다이어리 파일도 지워집니다.')) return;
-  AUTH.t = ''; localStorage.removeItem('kdp.tok');
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc');
   await purgeAll(); showGate('로그아웃했습니다.');
 };
 /** asks the server whether a login is required (an older server answers "unknown fn" = open as before) */
@@ -2986,7 +2986,7 @@ async function sync(manual) {
   if (syncing) return; syncing = true; syncMsg = '⟳'; setChip();
   try {
     const lib = await gs('listLibrary', manual);   // 1.46.0: 손으로 새로 고침 = 서버 목록 캐시를 건너뜀
-    LIB = lib; await DB.put('kv', 'lib', lib);
+    LIB = lib; await DB.put('kv', 'lib', lib); jaAccSave();   // 1.61.5
     // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
     // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
     if (lib.me && lib.me.ended) await endedNow(lib.me);
@@ -5044,7 +5044,7 @@ function openVoc() {
   if (flSel() === 'ja') { openJa('words'); return; }   // 1.60.2~1.61.0 (오너: "일본어를 택했는데 영단어가 나오고 메뉴도 영어 뜻이 나오네"): 일본어면 맛보기 표현장 30개 (무료·로그인 없이)
   if (AUTH.req && !AUTH.t) { showGate(); return; }
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
-  if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독자 전용입니다\n매일 단어 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
+  if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독자 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
   closeAll();
   const f = $('#vocFrame'); if (!f.getAttribute('src')) f.src = VOC_URL;
   $('#vocWrap').classList.add('show'); tutOn('voc');   // 1.23.0
@@ -5055,13 +5055,20 @@ $('#bVoc').onclick = openVoc;
 /* 1.59.0 일본어 맛보기 (../ja/): 다온의 2주 출장 10화 – 소리·글은 저장소의 정적 파일, 서버·로그인 없이 누구나. 매일 새로 만들지 않음 */
 const JA_URL = new URL(location.pathname.includes('/me-') ? '../ja/' : 'ja/', location.href).href;
 function openJa(v) {   // 1.60.2~1.61.0: v 'list' | 'words' (표현·단어장) | 'ep3' (Day 3) → ja/#… (일본어 쪽이 화면을 바꿀 때마다 #도 맞춰 둠)
-  v = typeof v === 'string' && /^(list|words|ep\d+)$/.test(v) ? v : 'list'; closeAll(); const f = $('#jaFrame');
+  v = typeof v === 'string' && /^(list|words|ep\d+)$/.test(v) ? v : 'list'; if (v === 'words' && jaWordsLock()) return; jaAccSave(); closeAll(); const f = $('#jaFrame');
   if (!f.getAttribute('src')) f.src = JA_URL + '#' + v;
   else { try { if (f.contentWindow.location.hash !== '#' + v) f.contentWindow.location.hash = v; } catch (e) { f.src = JA_URL + '#' + v; } }
   $('#jaWrap').classList.add('show');
 }
 function jaSt() { try { return JSON.parse(localStorage.getItem('kdj') || '{}'); } catch (e) { return {}; } }   // 일본어 쪽 기록 (같은 주소라 같이 읽힘)
-function jaNext() { const s = jaSt(), d = s.done || {}, N = s.n || 10; if (s.last && !d[s.last]) return { n: s.last, done: 1 }; for (let i = 1; i <= N; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: N, done: 1 }; }
+/* 1.61.5 (오너: "일본어 구독 개념도 영어와 동일하게 · 영어 따로 일본어 따로 구독하는 게 아니니까"): 일본어 Day도 영어와 같은 규칙
+   무료 체험·유료 구독: Day 1 ~ 내 진도 Day (me.maxDay, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독자 전용
+   일본어 쪽(ja/)이 같은 주소의 localStorage 'kdj.acc' 로 읽음 */
+function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; return { lite: me.lite ? 1 : 0, max: +me.maxDay || 0, price: me.lite ? nl(me.price || '') : '' }; }
+function jaAccSave() { try { const a = jaAcc(); if (a) localStorage.setItem('kdj.acc', JSON.stringify(a)); else if (!AUTH.t) localStorage.removeItem('kdj.acc'); } catch (e) { } }
+function jaRange(N) { const a = jaAcc(); if (!a) return { lo: 1, hi: N }; const hi = Math.max(1, a.max ? Math.min(a.max, N) : N); return a.lite ? { lo: hi, hi } : { lo: 1, hi }; }
+function jaNext() { const s = jaSt(), d = s.done || {}, R = jaRange(s.n || 10); if (s.last && !d[s.last] && s.last >= R.lo && s.last <= R.hi) return { n: s.last, done: 1 }; for (let i = R.lo; i <= R.hi; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: R.hi, done: 1 }; }
+function jaWordsLock() { const a = jaAcc(); if (!a || !a.lite) return false; toast('🔒 일본어 표현·단어장은 구독자 전용입니다\n영어·일본어 모두 구독 하나로 열려요\n' + a.price, 6000); return true; }
 function closeJa() { $('#jaWrap').classList.remove('show'); if (MODE === 'home') homeRender(); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'close') closeJa(); });
 /* 1.61.4 (오너: "Day 8까지 다 들은 사람이 있다면 11 이후로도 하루하루 만들어 줘"): 일본어에서 다 들은 가장 큰 Day → 서버 (v5.10.4 fn jaProg, 같은 값은 다시 안 보냄) */
@@ -5138,7 +5145,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.61.4';
+const VER = '1.61.5';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
