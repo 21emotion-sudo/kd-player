@@ -1839,7 +1839,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminCost: a => ({ fn: 'adminCost', ym: a[0] || '' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
+const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0] }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminCost: a => ({ fn: 'adminCost', ym: a[0] || '' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
 /* owner lock: when the server has APP_KEY set, every call carries the access code (asked once, kept on this device) */
 let codeAsk = null;
 async function gs(fn, ...args) {
@@ -4551,6 +4551,7 @@ function bListSub() {
   b.title = fs.length ? '재생목록 · ' + fs.map(f => f.label + ' ' + f.files.length + '편').join(' · ') : '재생목록';
 }
 function homeRender() {
+  jaProgSend();   // 1.61.4
   if (MODE !== 'home') return; try { bListSub(); } catch (e) { }
   const me = (LIB && LIB.me) || null, last = localStorage.getItem('kdp.last'), lf = last && fileById(last);
   const adv = LIB && (LIB.folders || []).some(x => x.key === 'adv' && x.files.length), nf = newestDay('continuous');
@@ -5209,6 +5210,17 @@ function jaSt() { try { return JSON.parse(localStorage.getItem('kdj') || '{}'); 
 function jaNext() { const s = jaSt(), d = s.done || {}, N = s.n || 10; if (s.last && !d[s.last]) return { n: s.last, done: 1 }; for (let i = 1; i <= N; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: N, done: 1 }; }
 function closeJa() { $('#jaWrap').classList.remove('show'); if (MODE === 'home') homeRender(); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'close') closeJa(); });
+/* 1.61.4 (오너: "Day 8까지 다 들은 사람이 있다면 11 이후로도 하루하루 만들어 줘"): 일본어에서 다 들은 가장 큰 Day → 서버 (v5.10.4 fn jaProg, 같은 값은 다시 안 보냄) */
+function jaProgSend() {
+  try {
+    if (!AUTH.t || !verGE(AUTH.v, '5.10.4')) return;
+    const d = jaSt().done || {}; let mx = 0; for (const k in d) if (d[k] && +k > mx) mx = +k;
+    if (!mx || +(localStorage.getItem('kdj.sent') || 0) >= mx || jaProgSend.busy >= mx) return;
+    jaProgSend.busy = mx;
+    gs1('jaProg', mx).then(() => localStorage.setItem('kdj.sent', String(mx))).catch(() => { }).finally(() => { jaProgSend.busy = 0; });
+  } catch (e) { }
+}
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'done') jaProgSend(); });
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'act' && /^[dr]$/.test(e.data.k)) actAdd(e.data.k, Math.max(0, Math.min(120, +e.data.n || 0))); });   // 1.61.0 일본어 듣기·복습도 오늘의 목표에
 
 /* ---------- settings UI ---------- */
@@ -5273,7 +5285,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.61.3';
+const VER = '1.61.4';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {

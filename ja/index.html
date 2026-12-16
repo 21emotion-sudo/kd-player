@@ -190,7 +190,7 @@ au.addEventListener('timeupdate', () => {
   mark(lineAt(t)); $('#pg').style.width = (au.duration ? t / au.duration * 100 : 0) + '%';
 });
 au.addEventListener('play', setPlay); au.addEventListener('pause', setPlay);
-au.addEventListener('ended', () => { if (EP) { ST.done[EP.n] = 1; save(); } setPlay(); });
+au.addEventListener('ended', () => { if (EP) { ST.done[EP.n] = 1; save(); if (EMB) parent.postMessage({ kdj: 'done', n: EP.n }, location.origin); } setPlay(); });   // 1.61.4 진도 → 말꾸 → 서버
 function setPlay() { $('#play').textContent = au.paused ? '▶' : '⏸'; }
 function stop() { try { au.pause(); } catch (e) { } }
 $('#play').onclick = () => { if (au.paused) au.play(); else au.pause(); };
