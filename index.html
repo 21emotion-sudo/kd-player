@@ -1422,6 +1422,8 @@ html body.flja #trkSet,html body.flja #heroSet{display:none!important}
 html body #jaTrk .chips{margin:6px 0 2px}
 html body #jaTrk .chips button.on{pointer-events:none;border:0;border-radius:999px;padding:8px 16px;background:var(--coral);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 3px 0 var(--coralD)}
 
+/* 1.61.6 일본어 단어장(같은 단어장 창)이 일본어 드라마 창 위에 뜨게 – 닫으면 일본어 목록으로 돌아감 */
+html body #vocWrap{z-index:81}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1910,7 +1912,7 @@ function purgeAll() {
     for (const k of Object.keys(KO)) delete KO[k];
     for (const k of Object.keys(FACE)) delete FACE[k];
     try { await DB.clear('files'); await DB.clear('kv'); } catch (e) { console.warn('purge', e); }
-    try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { }
+    try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); indexedDB.deleteDatabase('kdvj'); } catch (e) { }
     localStorage.removeItem('kdp.last'); localStorage.removeItem('kdp.sync');
     try { $('#lyrIn').innerHTML = '<div class="empty">구독자 로그인이 필요합니다.</div>'; renderTabs(); renderList(); usage(); syncInfo(); } catch (e) { }
     purging = null;
@@ -2990,7 +2992,7 @@ async function sync(manual) {
     // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
     // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
     if (lib.me && lib.me.ended) await endedNow(lib.me);
-    if (lib.me && lib.me.lite && !localStorage.getItem('kdp.liteV')) { localStorage.setItem('kdp.liteV', '1'); try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { } }   // 1.24.0: 단어장 locked
+    if (lib.me && lib.me.lite && !localStorage.getItem('kdp.liteV')) { localStorage.setItem('kdp.liteV', '1'); try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); indexedDB.deleteDatabase('kdvj'); } catch (e) { } }   // 1.24.0: 단어장 locked
     if (lib.me && !lib.me.lite) localStorage.removeItem('kdp.liteV');
     renderTabs(); renderList(); syncMsg = ''; setChip();
     // translations
@@ -3103,7 +3105,7 @@ async function endedNow(me) {
   localStorage.removeItem('kdp.last');
   $('#tTitle').innerHTML = MK_HTML; $('#tSub').textContent = '구독이 필요합니다'; $('#tCur').textContent = $('#tDur').textContent = '0:00'; $('#seek').value = 0;
   try { if (cur) { au.pause(); au.removeAttribute('src'); const id = cur.f.id; cur = null; if (HAVE[id]) await removeLocal(id); await DB.put('kv', 'have', HAVE); } } catch (e) { console.warn('ended', e); }
-  try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { }
+  try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); indexedDB.deleteDatabase('kdvj'); } catch (e) { }
   $('#lyrIn').innerHTML = `<div class="empty notice">🔒 ${noticeHTML(nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의'))}</div>`;
 }
 /* the next few days this subscriber cannot have yet (server v4.5: me.maxDay, me.pace, me.next, me.top), each with its reason */
@@ -4522,7 +4524,7 @@ function homeRender() {
   ${planTipHTML(1)}
   ${hmGoals()}
   <div class="hmCard d sub"><div class="hmH"><span class="e"></span><b>드라마 다이어리</b></div>
-    <div class="hmList">${fja ? `<button id="hmJaL"><span>일본어 Day 목록 · 애니덕후 하루</span><i>›</i></button><button id="hmJaW"><span>일본어 표현·단어장</span><i>›</i></button>` : ''}${fja ? '' : other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}${fja ? '' : `<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어 복습</span><i>›</i></button>`}</div>
+    <div class="hmList">${fja ? `<button id="hmJaL"><span>일본어 Day 목록 · 애니덕후 하루</span><i>›</i></button><button id="hmJaW"><span>일본어 단어장 · 매일 20 + 드라마 10</span><i>›</i></button>` : ''}${fja ? '' : other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}${fja ? '' : `<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어 복습</span><i>›</i></button>`}</div>
     ${trk ? `<div class="hmN">내 트랙: <b>${esc(trk)}</b> · <a id="hmTrk">바꾸기</a></div>` : ''}</div>
   <div class="hmCard t sub"><div class="hmH"><span class="e"></span><b>AI와 대화</b></div>
     <div class="hmList">${lt >= 0 ? `<button id="hmLast"><span>지난 상황 바로 시작 · ${esc(TK_PRE[lt][0])}</span><i>›</i></button>` : ''}<button id="hmMine"><span>내 대화 다시 보기</span><i>›</i></button><button id="hmWd"><span>드라마에서 배운 단어로 대화</span><i>›</i></button><button id="hmXp"><span>저장한 표현 복습${(S.xp || []).length ? ' · ' + S.xp.length + '개' : ''}</span><i>›</i></button></div>
@@ -5041,21 +5043,31 @@ $('#heroClr').onclick = () => heroSave(true);
 /* ---------- 단어장: the vocabulary app (../vocab/) inside the player; same login, the server gives each tier its share ---------- */
 const VOC_URL = new URL(location.pathname.includes('/me-') ? '../vocab/' : 'vocab/', location.href).href;
 function openVoc() {
-  if (flSel() === 'ja') { openJa('words'); return; }   // 1.60.2~1.61.0 (오너: "일본어를 택했는데 영단어가 나오고 메뉴도 영어 뜻이 나오네"): 일본어면 맛보기 표현장 30개 (무료·로그인 없이)
+  if (flSel() === 'ja') { openJv(); return; }   // 1.60.2~1.61.6 (오너: "일본어를 택했는데 영단어가 나오고 메뉴도 영어 뜻이 나오네"): 일본어면 일본어 단어장
   if (AUTH.req && !AUTH.t) { showGate(); return; }
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
   if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독자 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
   closeAll();
-  const f = $('#vocFrame'); if (!f.getAttribute('src')) f.src = VOC_URL;
+  const f = $('#vocFrame'); if (f.getAttribute('src') !== VOC_URL) f.src = VOC_URL;
   $('#vocWrap').classList.add('show'); tutOn('voc');   // 1.23.0
 }
+/* 1.61.6 (오너: "매일 단어 20+10 · 일본어도 마찬가지로 · 자주 쓰는 단어 5000개"): 일본어 단어장 (ja/voc/) – 영어 단어장과 같은 앱의 일본어판
+   같은 단어장 창(#vocFrame)에 주소만 바꿔 띄움 · 무료 회원은 잠금 · 구독 상태는 'kdj.acc' 로 넘김 */
+const JV_URL = new URL(location.pathname.includes('/me-') ? '../ja/voc/' : 'ja/voc/', location.href).href;
+function openJv() {
+  if (AUTH.req && !AUTH.t) { showGate(); return; }
+  if (jaWordsLock()) return;
+  jaAccSave(); closeAll();
+  const f = $('#vocFrame'); if (f.getAttribute('src') !== JV_URL) f.src = JV_URL;
+  $('#vocWrap').classList.add('show');
+}
 function closeVoc() { $('#vocWrap').classList.remove('show'); }
-window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) setMode('home'); } });   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말꾸 처음 화면
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) { $('#jaWrap').classList.remove('show'); setMode('home'); } } });   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말꾸 처음 화면
 $('#bVoc').onclick = openVoc;
 /* 1.59.0 일본어 맛보기 (../ja/): 다온의 2주 출장 10화 – 소리·글은 저장소의 정적 파일, 서버·로그인 없이 누구나. 매일 새로 만들지 않음 */
 const JA_URL = new URL(location.pathname.includes('/me-') ? '../ja/' : 'ja/', location.href).href;
 function openJa(v) {   // 1.60.2~1.61.0: v 'list' | 'words' (표현·단어장) | 'ep3' (Day 3) → ja/#… (일본어 쪽이 화면을 바꿀 때마다 #도 맞춰 둠)
-  v = typeof v === 'string' && /^(list|words|ep\d+)$/.test(v) ? v : 'list'; if (v === 'words' && jaWordsLock()) return; jaAccSave(); closeAll(); const f = $('#jaFrame');
+  v = typeof v === 'string' && /^(list|words|ep\d+)$/.test(v) ? v : 'list'; if (v === 'words') { openJv(); return; } jaAccSave(); closeAll(); const f = $('#jaFrame');
   if (!f.getAttribute('src')) f.src = JA_URL + '#' + v;
   else { try { if (f.contentWindow.location.hash !== '#' + v) f.contentWindow.location.hash = v; } catch (e) { f.src = JA_URL + '#' + v; } }
   $('#jaWrap').classList.add('show');
@@ -5064,13 +5076,14 @@ function jaSt() { try { return JSON.parse(localStorage.getItem('kdj') || '{}'); 
 /* 1.61.5 (오너: "일본어 구독 개념도 영어와 동일하게 · 영어 따로 일본어 따로 구독하는 게 아니니까"): 일본어 Day도 영어와 같은 규칙
    무료 체험·유료 구독: Day 1 ~ 내 진도 Day (me.maxDay, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독자 전용
    일본어 쪽(ja/)이 같은 주소의 localStorage 'kdj.acc' 로 읽음 */
-function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; return { lite: me.lite ? 1 : 0, max: +me.maxDay || 0, price: me.lite ? nl(me.price || '') : '' }; }
+function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; return { lite: me.lite ? 1 : 0, max: +me.maxDay || 0, price: me.lite ? nl(me.price || '') : '', start: /^\d{4}-\d\d-\d\d$/.test(me.start || '') ? me.start : '' }; }
 function jaAccSave() { try { const a = jaAcc(); if (a) localStorage.setItem('kdj.acc', JSON.stringify(a)); else if (!AUTH.t) localStorage.removeItem('kdj.acc'); } catch (e) { } }
 function jaRange(N) { const a = jaAcc(); if (!a) return { lo: 1, hi: N }; const hi = Math.max(1, a.max ? Math.min(a.max, N) : N); return a.lite ? { lo: hi, hi } : { lo: 1, hi }; }
 function jaNext() { const s = jaSt(), d = s.done || {}, R = jaRange(s.n || 10); if (s.last && !d[s.last] && s.last >= R.lo && s.last <= R.hi) return { n: s.last, done: 1 }; for (let i = R.lo; i <= R.hi; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: R.hi, done: 1 }; }
-function jaWordsLock() { const a = jaAcc(); if (!a || !a.lite) return false; toast('🔒 일본어 표현·단어장은 구독자 전용입니다\n영어·일본어 모두 구독 하나로 열려요\n' + a.price, 6000); return true; }
+function jaWordsLock() { const a = jaAcc(); if (!a || !a.lite) return false; toast('🔒 일본어 단어장은 구독자 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 읽는 법 · 예문 · 복습\n영어·일본어 모두 구독 하나로 열려요\n' + a.price, 6000); return true; }
 function closeJa() { $('#jaWrap').classList.remove('show'); if (MODE === 'home') homeRender(); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'close') closeJa(); });
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'voc') openJv(); });   // 1.61.6 일본어 목록의 단어장 단추
 /* 1.61.4 (오너: "Day 8까지 다 들은 사람이 있다면 11 이후로도 하루하루 만들어 줘"): 일본어에서 다 들은 가장 큰 Day → 서버 (v5.10.4 fn jaProg, 같은 값은 다시 안 보냄) */
 function jaProgSend() {
   try {
@@ -5145,7 +5158,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.61.5';
+const VER = '1.61.6';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
