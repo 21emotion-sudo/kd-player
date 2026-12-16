@@ -1394,6 +1394,14 @@ html body .hmHi .hmRole:focus-visible{outline:3px solid var(--coral);outline-off
 @media (prefers-reduced-motion:no-preference){html body .hmHi .hmRole .i{animation:cuteBob 3.2s ease-in-out infinite}}
 html body #trkSet.hi{box-shadow:0 0 0 3px var(--coral);border-radius:14px;transition:box-shadow .3s}
 
+/* 1.60.3 (오너: "내가 주인공인에서 밑에 박스까지 하나로 묶인 느낌이 나게"): 인사말 · 국기 단추 · 드라마 · AI와 대화 · 통역을 한 판(카드) 안에 */
+html body .hmHero{position:relative;margin:2px 0 16px;padding:16px 12px 8px;border-radius:30px;background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.82) 55%,rgba(255,255,255,.6) 100%);border:2px solid #fff;box-shadow:0 5px 0 #f7dccc,0 10px 24px -14px rgba(91,64,55,.35)}
+html body .hmHero::before{content:'';position:absolute;top:-9px;left:50%;width:92px;height:20px;margin-left:-46px;transform:rotate(-3deg);background:repeating-linear-gradient(45deg,#ffc9b5 0 6px,#ffe3d8 6px 12px);opacity:.95;border-radius:3px}
+html body .hmHero .hmHi{margin:0 4px 12px}
+html body .hmHero .hmMain{margin:0}
+html body .hmHero .aiNote{margin:8px 0 0}
+html body .hmHero .hmFl{background:var(--bg,#fff4eb)}
+
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -4489,7 +4497,7 @@ function homeRender() {
   /* 1.51.0 (테스터 의견: "메뉴 인터페이스가 위아래로 너무 넓다 · 메인이 되는 요소가 잘 안보임"): 큰 단추 3개(드라마 · AI와 대화 · 통역)를 맨 위로,
      오늘의 목표는 그 아래 작게, 목록·설정은 맨 아래 작은 카드로 */
   const itB = itOn(), fja = flSel() === 'ja';   // 1.59.0
-  $('#homeMain').innerHTML = `<div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i"></span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
+  $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i"></span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
   <div class="hmMain">
     <button class="hmBig d" id="hmD"><span class="e"></span><span class="tx">${fja ? '<span class="k">日本語 · 10화</span><span class="v">일본어 드라마 맛보기</span><small>다온의 2주 출장 · 듣고 따라 말하기</small>' : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
     <div class="hmDuo${itB ? '' : ' one'}">
@@ -4497,7 +4505,7 @@ function homeRender() {
       ${itB ? '<button class="hmTile it" id="hmIt"><span class="e"></span><b>통역</b><small>마주 보고 한↔외국어</small></button>' : ''}
     </div>
     <div class="aiNote">${esc(aiNoteText())}</div>
-  </div>
+  </div></section>
   ${planTipHTML(1)}
   ${hmGoals()}
   <div class="hmCard d sub"><div class="hmH"><span class="e"></span><b>드라마 다이어리</b></div>
@@ -5191,7 +5199,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.60.2';
+const VER = '1.60.3';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
