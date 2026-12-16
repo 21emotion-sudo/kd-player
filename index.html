@@ -1424,6 +1424,33 @@ html body #jaTrk .chips button.on{pointer-events:none;border:0;border-radius:999
 
 /* 1.61.6 일본어 단어장(같은 단어장 창)이 일본어 드라마 창 위에 뜨게 – 닫으면 일본어 목록으로 돌아감 */
 html body #vocWrap{z-index:81}
+/* 1.62.0 (오너: "일본어 다이어리도 영어 다이어리와 동일하게"): 일본어 Day = 영어 Day와 같은 말풍선 화면 · 일본어 줄 아래 히라가나 · 한글 발음 */
+html body #lyrIn [lang=ja]{font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic','Meiryo',var(--sans)}
+html body #lyrIn .jt{display:block}
+html body #lyrIn .jk,html body #lyrIn .jr{display:block;font-size:var(--fk);font-weight:500;line-height:1.4;margin-top:3px;letter-spacing:0}
+html body #lyrIn .jk{color:var(--coralD)}
+html body #lyrIn .jr{color:var(--duskD)}
+html body #lyrIn .title .jk,html body #lyrIn .title .jr{font-weight:500}
+html body #lyrIn.nojk .jk,html body #lyrIn.nojr .jr{display:none}
+html body #lyrIn .say.jc{margin-top:-8px}
+html body #lyrIn .say.jc .nm{display:none}
+html body #lyrIn .say.l.jc .av{visibility:hidden;height:0}
+html body #lyrIn .say.r .av.jno{display:none}
+html body #lyrIn .jh{margin:22px auto 10px;text-align:center}
+html body #lyrIn .jh .en{font-weight:800;color:var(--ink)}
+html body #lyrIn .jh .ko{color:var(--mute);font-size:var(--fk);font-weight:700}
+html body #lyrIn .expr.jw .en{border-style:solid}
+html body #lyrIn .jaOpt{display:flex;justify-content:center;gap:8px;margin:0 0 12px}
+html body #lyrIn .jaOpt button{border:1.5px solid var(--line);background:var(--paper2);color:var(--mute);border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;opacity:.85}
+html body #lyrIn .jaOpt button::before{content:'○ '}
+html body #lyrIn .jaOpt button.on{background:var(--peach);border-color:var(--coral2);color:var(--coralD);opacity:1}
+html body #lyrIn .jaOpt button.on::before{content:'✓ '}
+html body:not(.flja) #jaOpt{display:none}
+html body.lja #side .pfoot>.l:not(.sync),html body.lja #tmHint{display:none}
+html body #plist .row[data-ja] .ck.jd{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+html body #plist .row[data-ja] .st.ok{color:var(--mute)}
+html body #plist .trkrow b{font-weight:800}
+
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1678,6 +1705,7 @@ body{letter-spacing:-.2px}
       <label class="sw">주어·동사 색 표시 (<span class="lgS">주어</span> · <span class="lgV">동사</span>) <input type="checkbox" id="sv"></label>
       <label class="sw">단어 뜻 (괄호 안 한글) 보이기 <input type="checkbox" id="gl"></label>
       <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 단어·숙어와 뜻을 한글 번역 아래에 모아서 보여 줍니다.</div>
+      <div id="jaOpt"><label class="sw">일본어 히라가나 보이기 <input type="checkbox" id="jaKanaO"></label><label class="sw">일본어 한글 발음 보이기 <input type="checkbox" id="jaKrO"></label></div>
       <label class="sw">인물 사진 보이기 <input type="checkbox" id="ph"></label>
       <label class="sw">그날의 한 컷(삽화) 보이기 <input type="checkbox" id="cutO"></label>
       <label class="sw">삽화를 바탕에 연하게 <input type="checkbox" id="cutBgO"></label>
@@ -2116,6 +2144,7 @@ let HDAY = 0, HADV = false;   // the Day (and 상급 or not) whose protagonist h
 const SEASON_DAYS = 60;   // 1.23.4: weekdays a season (season 2 starts Day 61) – same as the server
 const ssn = d => d > 0 ? ' [S' + Math.ceil(d / SEASON_DAYS) + ']' : '';   // owner 12-13: "Day 1 [S1]"
 function label(f) {
+  if (f && f.ja) return jaLabel(f.ja);   // 1.62.0 (오너: "일본어 다이어리도 영어 다이어리와 동일하게"): 일본어 Day
   const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
   if (!r) return { t1: n, t2: '' };
   if (r[0] === r[1] && !/Weekly|Weeks|Monthly/i.test(n)) {
@@ -2139,6 +2168,7 @@ function applyStyle() {
   document.documentElement.style.setProperty('--av', Math.round(Math.min(64, Math.max(40, S.fe * 1.7))) + 'px');
   const li = $('#lyrIn');
   li.classList.toggle('noko', cur && isAdv(cur.f.name) ? !S.koA : !S.ko); li.classList.toggle('nogl', !S.gl); li.classList.toggle('sv', S.sv);
+  li.classList.toggle('nojk', S.jaKana === false); li.classList.toggle('nojr', S.jaKr === false);   // 1.62.0 일본어 히라가나 · 한글 발음
   li.classList.toggle('dim', S.dim && !!cur && active >= 0);
   au.playbackRate = S.rate; try { au.preservesPitch = true; au.webkitPreservesPitch = true; } catch (e) { }
   nShow();
@@ -2311,11 +2341,13 @@ let cutSeq = 0;
 async function cutFill() {
   const my = ++cutSeq, lyr = $('#lyr');
   for (const el of [...document.querySelectorAll('#lyrIn .cut:not(.ok)')]) {
+    if (el.dataset.jimg) { const u = await jaPic(el.dataset.jimg); if (my !== cutSeq) return; if (u) { el.querySelector('img').src = u; el.classList.add('ok'); } continue; }   // 1.62.0 일본어 Day 그림 (없으면 안 보임)
     const f = imgFile(+el.dataset.d, el.dataset.a === '1'); if (!f) continue;
     try { const u = await imgGet(f); if (my !== cutSeq) return; el.querySelector('img').src = u; el.classList.add('ok'); } catch (e) { console.warn('img', f.name, e); }
   }
   const b0 = cur && cur.bubbles[0], f0 = b0 && S.cutBg ? imgFile(b0.day, !!b0.adv) : null;   // background = the Day that is open
   let u0 = ''; if (f0) try { u0 = await imgGet(f0); } catch (e) { }
+  if (cur && cur.f.ja) { jaFaceFill(); if (S.cutBg) u0 = await jaPic('ep' + jaNN(cur.f.ja)); }   // 1.62.0
   if (my !== cutSeq) return;
   lyr.classList.toggle('bgimg', !!u0);
   lyr.style.backgroundImage = u0 ? `linear-gradient(rgba(171,193,209,.86),rgba(171,193,209,.86)),url("${u0}")` : '';
@@ -2391,6 +2423,7 @@ function renderLyrics() {
   if (!cur) return;
   if (!cur.bubbles.length) { li.innerHTML = '<div class="empty">이 파일에는 가사가 없습니다.</div>'; return; }
   const one = bs => bs.map((b, i) => {
+    if (b.j) return jaBubHTML(b, i, bs);   // 1.62.0 일본어 Day: 같은 말풍선 화면
     const cnt = '<div class="cnt"></div>'; HDAY = b.day || HDAY; HADV = !!b.adv; const me = meOf(b.day, !!b.adv);
     // 한영 반전: Korean big inside the bubble, English small underneath
     const fl = S.flip && b.ko, en = fl ? esc(heroize(b.ko)) : bubbleHTML(b);
@@ -2453,24 +2486,28 @@ async function openTrack1(f, opt) {
   closeAll();
   if (MODE === 'diary') { $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…'; }
   try {
+    let rec, meta, J = null;
+    if (f.ja) { J = await jaLoad(f.ja); rec = J.rec; meta = { title: J.ep.ja || '' }; }   // 1.62.0 일본어 Day: ja/data/epNN.json + mp3 (기기에 저장)
+    else {
     if (!HAVE[f.id]) toast('내려받는 중…');
     await Promise.all([HAVE[f.id] ? null : download(f, true), koFor(f)]);   // 1.21.0: the sound is fetched now (not by sync), its translation first in line
-    const rec = await DB.get('files', f.id);
+    rec = await DB.get('files', f.id);
     if (!rec) throw new Error('파일 없음');
-    const meta = await DB.get('kv', 'lyr:' + f.id) || { lyr: [] };
+    meta = await DB.get('kv', 'lyr:' + f.id) || { lyr: [] };
+    }
     let blob = null;
     if ((rec.buf.byteLength || 0) <= WAV_MAX) { try { blob = await toWav(rec.buf.slice(0)); } catch (e) { console.warn('wav', e); } }
     if (!blob) blob = new Blob([rec.buf], { type: f.mime || 'audio/mpeg' });
     if (cur && cur.url) URL.revokeObjectURL(cur.url);
-    const bl = buildBubbles(meta.lyr || [], f);
+    const bl = J ? jaBubbles(J.ep, f.ja) : buildBubbles(meta.lyr || [], f);
     cur = { f, url: URL.createObjectURL(blob), bubbles: bl.bubbles, lines: bl.lines, title: meta.title || '' };
     au.src = cur.url; au.load();
     applyStyle();
     const L = label(f);
     if (MODE === 'diary') { $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · '); }
-    renderLyrics(); fillSpeakers(); renderList(); setTimeout(() => tutStart(false), 900);   // 1.22.0
-    if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
-    localStorage.setItem('kdp.last', f.id);
+    flipUI(); renderLyrics(); fillSpeakers(); renderList(); setTimeout(() => tutStart(false), 900);   // 1.22.0 · 1.62.0 한글/日本語
+    if (!f.ja && S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
+    if (f.ja) jaStSet(s => { s.last = f.ja; }); else localStorage.setItem('kdp.last', f.id);
     if ((f.folder || (fileById(f.id) || {}).folder) === 'adv') useLog('adv');   // 1.44.0
     setMediaMeta();
     await new Promise(r => { if (au.readyState >= 1) r(); else au.addEventListener('loadedmetadata', r, { once: true }); });
@@ -2576,6 +2613,7 @@ function stopLoop(done) {
   if (gw) { cancelGap(); if (!done) play(); }
   document.querySelectorAll('.cnt.show').forEach(e => e.classList.remove('show'));
   if (done) {
+    if (cur && cur.f.ja && L.whole && L.kind !== '1') jaDone(cur.f.ja);   // 1.62.0 하루 전체 반복이 끝나도 들음
     pause(); toast('반복 끝');
     // finished: back to the beginning – of the first day (AllDay), of the day ('1' too), or of the picked lines
     if (days) toStart(fileById(days[0]));
@@ -2684,6 +2722,7 @@ function onEnded() {
   else if (f) openTrack(f, { play: true, keepQueue: true });
 }
 au.addEventListener('ended', onEnded);
+au.addEventListener('ended', () => { if (cur && cur.f.ja) jaDone(cur.f.ja); });   // 1.62.0 일본어 Day 끝까지 → 들음 (예전 ja/ 화면과 같이 'kdj' done + 서버 진도)
 au.addEventListener('play', () => { setPlayIcon(true); wake(true); raf(); if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; });
 au.addEventListener('pause', () => { if (!gw) { setPlayIcon(false); wake(false); } if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; });
 au.addEventListener('timeupdate', () => tick());
@@ -2801,6 +2840,11 @@ function dayStep(d) {
   const on = !au.paused || !!gw;
   if (loop) stopLoop();
   if (d < 0 && au.currentTime > 3) { cancelGap(); gapLine = -1; au.currentTime = 0; tick(true, true); if (on) play(); return; }
+  if (cur.f.ja) {   // 1.62.0 일본어: 앞뒤 Day (들을 수 있는 Day 안에서)
+    const n = cur.f.ja + d, R = jaRange(jaN());
+    if (n < R.lo || n > R.hi) { if (d < 0) { cancelGap(); au.currentTime = 0; tick(true, true); if (on) play(); } toast(n < 1 ? '첫 번째 날입니다' : n > jaN() ? '마지막 날입니다 · 다음 이야기도 점점 늘려 갈게요' : '🔒 ' + jaLockTxt(n), 5000); return; }
+    openTrack(jaFile(n), { play: on }); return;
+  }
   if (multi) {   // continuous view: move between the selected days, keep the view
     const k = multi.ids.indexOf(cur.f.id), id = multi.ids[k + d];
     if (k >= 0 && id) { if (queue) { queue.k = queue.ids.indexOf(id); queue.rep = 0; } openTrack(fileById(id), { play: on, keepQueue: !!queue, keepMulti: true }); return; }
@@ -2876,6 +2920,7 @@ $('#lpSel').onclick = () => { const i = lpI; lpClose(); selMode = true; sel.add(
   li.addEventListener('contextmenu', e => e.preventDefault());
   li.addEventListener('selectstart', e => e.preventDefault());   // 1.22.1
   li.addEventListener('click', e => {
+    const jo = e.target.closest('[data-jo]'); if (jo) { jaOptSet(jo.dataset.jo, S[jo.dataset.jo] === false); return; }   // 1.62.0 일본어 히라가나 · 한글 발음 켜고 끄기
     const ct = e.target.closest('.cut.ok'); if (ct) { $('#cutView img').src = ct.querySelector('img').src; $('#cutView').classList.add('open'); return; }
     const el = e.target.closest('.b'); if (!el) return;
     if (longDone) { longDone = false; return; }
@@ -3046,6 +3091,7 @@ async function usage() {
    Playlist UI
    ========================================================= */
 function renderTabs() {
+  if (flSel() === 'ja') { $('#tabs').innerHTML = `<button data-k="ja" class="on">日本語 ${JIDX ? JIDX.eps.length : jaN()}</button>`; return; }   // 1.62.0 일본어: 日本語 탭 하나 (영어 탭·재생목록은 영어에서)
   const fs = ((LIB && LIB.folders) || [{ key: 'continuous', label: '중급' }]).filter(f => !HIDDEN_FOLDERS[f.key]);
   if (LIB && S.tab !== 'pl' && !fs.some(f => f.key === S.tab)) S.tab = 'continuous';
   $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(f.label)}${f.files ? ' ' + f.files.length : ''}</button>`).join('') +
@@ -3054,7 +3100,9 @@ function renderTabs() {
 function renderList() {
   if (typeof MODE !== 'undefined' && MODE === 'home') try { homeRender(); } catch (e) { }   // 1.28.0: new days / sign-in → refresh the first screen
   const pl = $('#plist');
-  if (S.tab === 'pl') renderPls(pl); else renderFiles(pl);
+  document.body.classList.toggle('lja', flSel() === 'ja');   // 1.62.0 일본어 목록: 날짜 고르기·재생목록 단추 숨김
+  if (flSel() === 'ja') renderJaFiles(pl);
+  else if (S.tab === 'pl') renderPls(pl); else renderFiles(pl);
   $('#pickN').textContent = '날짜 선택 ' + pick.length;
   $('#plist').classList.toggle('choosing', pick.length > 0 && S.tab !== 'pl');
   renderOrder();
@@ -3179,9 +3227,11 @@ function renderRowState(id) {
   else if (HAVE[id]) { const f = fileById(id); const sz = (HAVE[id].size / 1048576).toFixed(1); el.innerHTML = sm(f && HAVE[id].mod !== f.mod ? 'sync' : 'check') + sz + 'MB'; el.className = 'st ok'; }
   else { const f = fileById(id); el.innerHTML = sm('cloud') + (f ? (f.size / 1048576).toFixed(1) + 'MB' : ''); el.className = 'st'; }
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.k; saveS(); renderTabs(); renderList(); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.k === 'ja') return; S.tab = b.dataset.k; saveS(); renderTabs(); renderList(); });
 $('#plist').addEventListener('click', e => {
+  if (e.target.closest('[data-jv]')) { openJv(); return; }   // 1.62.0 일본어 목록의 단어장 단추
   const row = e.target.closest('.row'); if (!row) return;
+  if (row.dataset.ja) { const n = +row.dataset.ja; if (row.classList.contains('locked')) { toast('🔒 ' + jaLockTxt(n), 6000); return; } pause(); openTrack(jaFile(n), {}).then(readyHint); return; }   // 1.62.0 일본어 Day
   if (row.classList.contains('locked')) { toast(row.dataset.why || '아직 열리지 않은 날입니다'); return; }   // not a file: never picked, opened or downloaded
   const id = row.dataset.id; if (!id) return;
   // tick = the box, the left part of the row, or anywhere on the row once a day is ticked (choosing mode)
@@ -3282,7 +3332,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => setTi
 addEventListener('orientationchange', () => setTimeout(pageFix, 300)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(pageFix, 50); });
 function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
-$('#bList').onclick = () => { if (flSel() === 'ja') openJa('list'); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 $('#bListClose').onclick = closeAll;
+$('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면 $('#bListClose').onclick = closeAll;
 /* 1.59.10 (오너: "말꾸를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말꾸 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
 $('#tt').onclick = () => { if (!$('#tTitle .mk')) { openList(); return; } if (MODE !== 'home') setMode('home'); else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
 /* ---------- ask AI about a line ---------- */
@@ -3620,7 +3670,8 @@ function flUI() {
 function flSet(v) {
   S.fl = v === 'ja' ? 'ja' : 'en'; saveS();
   if (S.fl === 'ja' && !verGE(AUTH.v, '5.10.0')) toast('일본어 드라마는 바로 들을 수 있어요 · ' + FL_WAIT, 5000);
-  flUI(); if (MODE === 'home') homeRender();
+  flUI(); try { renderTabs(); flipUI(); } catch (e) { }
+  renderList();   // 1.62.0 목록도 고른 말로 (처음 화면이면 renderList가 처음 화면도 다시 그림)
 }
 function tkSetOut() {
   const L = TK_LV[TK.lvl >= 0 ? TK.lvl : 2] || TK_LV[2];
@@ -4452,7 +4503,7 @@ function tkFav() {
   return f in m ? m[f] : 0;
 }
 function homeTalkGo(i) { openTalk(); if (MODE === 'talk' && $('#tkSet').style.display !== 'none') tkPick(i, true); }
-function homeDiary() { if (flSel() === 'ja') { openJa('ep' + jaNext().n); return; }   // 1.61.0 일본어: 다이어리 탭 · 처음 화면 드라마 · 오늘의 목표 → 일본어 드라마 다음 Day
+function homeDiary() { if (flSel() === 'ja') { jaOpen(jaNext().n, true); return; }   // 1.62.0 영어와 같은 다이어리 화면   // 1.61.0 일본어: 다이어리 탭 · 처음 화면 드라마 · 오늘의 목표 → 일본어 드라마 다음 Day
   const p = homePick(); if (p.f) homeOpen(p.f, true); else { setMode('diary'); openList(); } }
 function homeList(key) { setMode('diary'); if (key) { S.tab = key; saveS(); } renderTabs(); renderList(); openList(); }
 function homeTalk(i) { openTalk(); if (MODE !== 'talk') return; tkPick(i, false); }
@@ -4534,7 +4585,7 @@ function homeRender() {
   if ($('#hmOther')) $('#hmOther').onclick = () => homeOpen(other, true);
   if ($('#hmL1')) $('#hmL1').onclick = () => homeList('continuous'); if ($('#hmL2')) $('#hmL2').onclick = () => homeList('adv');
   if ($('#hmVoc')) $('#hmVoc').onclick = () => $('#bVoc').click();
-  if ($('#hmJaL')) { $('#hmJaL').onclick = () => openJa('list'); $('#hmJaW').onclick = () => openJa('words'); }   // 1.61.0
+  if ($('#hmJaL')) { $('#hmJaL').onclick = () => jaList(true); $('#hmJaW').onclick = () => openJa('words'); }   // 1.61.0
   if ($('#hmTrk')) $('#hmTrk').onclick = () => { openSet(); setTimeout(() => { const e = $('#trkField'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); };
   $('#hmMine').onclick = () => { openTalk(); if (MODE === 'talk') tkListOpen(); };
   if ($('#hmIt')) $('#hmIt').onclick = itOpen; planTipBind($('#homeMain'));   // 1.44.0
@@ -4816,6 +4867,7 @@ async function prtBuild(ids) {
 }
 function printDays(ids) {
   ids = prtIds(ids);
+  if (ids.some(id => /^ja:/.test(id))) { toast('일본어 Day는 아직 출력할 수 없어요'); return; }   // 1.62.0
   if (!ids.length) { toast('출력할 날짜를 여세요 (여러 날은 목록에서 체크)'); openList(); return; }
   closeAll(); PRT = { ids, html: '', name: '', blob: null };
   const L = ids.length === 1 && fileById(ids[0]) ? label(fileById(ids[0])).t1 : ids.length + '일';
@@ -4869,16 +4921,16 @@ $('#bPrint').onclick = () => printDays(pick.length ? pick : null);
 $('#bPickPrint').onclick = () => printDays(pick);
 $('#bAsk').onclick = () => openAsk();
 function flipUI() {
-  const b = $('#bFlip'), ko = !!S.flip; b.classList.toggle('on', ko);
-  b.innerHTML = ko ? '<span class="fc"><b>한글</b><small>English</small></span>' : '<span class="fc"><b>English</b><small>한글</small></span>';
-  b.title = ko ? '지금: 한글이 말풍선 안, 영어는 아래 작게 · 누르면 반대로' : '지금: 영어가 말풍선 안, 한글은 아래 작게 · 누르면 반대로';
+  const b = $('#bFlip'), ko = !!S.flip, J = jaShown(), F = J ? '日本語' : 'English', FK = J ? '일본어' : '영어'; b.classList.toggle('on', ko);   // 1.62.0 일본어 Day면 한글/日本語
+  b.innerHTML = ko ? `<span class="fc"><b>한글</b><small>${F}</small></span>` : `<span class="fc"><b>${F}</b><small>한글</small></span>`;
+  b.title = ko ? `지금: 한글이 말풍선 안, ${FK}는 아래 작게 · 누르면 반대로` : `지금: ${FK}가 말풍선 안, 한글은 아래 작게 · 누르면 반대로`;
   b.setAttribute('aria-label', b.title);
 }
 $('#bFlip').onclick = () => {
   S.flip = !S.flip; saveS(); flipUI();
   const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; if (cur) tick(true, true);
   tutOn('flip');   // 1.23.0 · 1.24.7: 한글 is the default now, so any press counts
-  toast(S.flip ? '한글이 말풍선 안에 (English는 아래 작게)' : '원래대로: English가 말풍선 안에');
+  const F = jaShown() ? '日本語' : 'English'; toast(S.flip ? `한글이 말풍선 안에 (${F}는 아래 작게)` : `원래대로: ${F}가 말풍선 안에`);
 };
 flipUI();
 if (!$('#bLoop').innerHTML) try { status(); } catch (e) {}
@@ -5096,12 +5148,132 @@ function jaProgSend() {
 }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'done') jaProgSend(); });
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'act' && /^[dr]$/.test(e.data.k)) actAdd(e.data.k, Math.max(0, Math.min(120, +e.data.n || 0))); });   // 1.61.0 일본어 듣기·복습도 오늘의 목표에
+/* 1.62.0 (오너: "일본어 다이어리도 영어 다이어리와 동일하게"): 일본어 Day도 영어 Day와 같은 플레이어 화면으로 (예전 ja/ 창은 열지 않음)
+   목록(日本語 탭) · 제목 단추(Day N · 한글 제목) · 그날의 그림 · 해설 상자 · 얼굴+말풍선(하루 = 나) · 오늘의 표현·단어 · 아래 재생 단추 그대로.
+   자료: ja/data/index.json · epNN.json (lines: s, ja, kana, kr, ko, t0, t1) · epNN.mp3 · img/epNN.webp · img/face_<key>.webp (그림은 없어도 됨)
+   Day = 가짜 파일 { id: 'ja:N', ja: N } · 소리 = 'files' 'ja:N', 글 = kv 'jaep:N', 그림 = kv 'jaimg:…' (한 번 들은 Day는 인터넷 없이도)
+   들은 기록은 예전 ja/ 화면과 같은 localStorage 'kdj' (done · last · n) → jaNext · jaProgSend 그대로 */
+let JIDX = null, jaIdxP = null;
+const JFACE = {}, JPIC = {}, JEP = {};
+const jaNN = n => String(n).padStart(2, '0');
+const jaUrl = p => new URL('data/' + p, JA_URL).href;   // 스토어 앱이 JA_URL을 …/index.html 로 바꿔도 ja/data/…
+function jaN() { return (JIDX && JIDX.eps.length) || jaSt().n || 10; }
+function jaShown() { return cur && cur.f ? !!cur.f.ja : flSel() === 'ja'; }
+function jaStSet(fn) { const s = jaSt(); if (s.ver !== 2) { s.done = {}; s.wk = {}; delete s.last; s.ver = 2; } s.done = s.done || {}; fn(s); try { localStorage.setItem('kdj', JSON.stringify(s)); } catch (e) { } }
+function jaDone(n) { const was = !!(jaSt().done || {})[n]; jaStSet(s => { s.done[n] = 1; }); jaProgSend(); if (!was) try { renderList(); } catch (e) { } }
+function jaFile(n) { return { id: 'ja:' + n, ja: n, name: 'ja_ep' + jaNN(n), folder: 'ja', flabel: '日本語', size: 0, mod: 0 }; }
+function jaLabel(n) { const e = (JIDX && JIDX.eps.find(x => x.n === n)) || JEP[n] || {}; return { t1: 'Day ' + n, t2: [e.ko, e.ja].filter(Boolean).join(' · ') }; }
+function jaLockTxt(n) {
+  const a = jaAcc(), R = jaRange(jaN());
+  if (a && a.lite) return `무료 회원은 오늘 Day ${R.hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
+  return `Day ${n}은 내 진도에 맞춰 평일마다 하루씩 열려요. 지금은 Day ${R.hi}까지 들을 수 있어요.`;
+}
+async function jaJSON(p) { const r = await fetch(jaUrl(p), { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+function jaIdx() {   // Day 목록: 인터넷 → 기기에도 저장 · 안 되면 저장해 둔 것
+  return jaIdxP = jaIdxP || (async () => {
+    let x = null;
+    try { x = await jaJSON('index.json'); DB.put('kv', 'jaidx', x).catch(() => { }); } catch (e) { try { x = await DB.get('kv', 'jaidx'); } catch (e2) { } }
+    if (x && x.eps && x.eps.length) { JIDX = x; if (jaSt().n !== x.eps.length) jaStSet(s => { s.n = x.eps.length; }); } else jaIdxP = null;
+    return JIDX;
+  })();
+}
+async function jaLoad(n) {   // 글 + 소리 (기기에 있으면 그것, 글이 바뀌었으면 소리도 새로)
+  if (!JIDX) await jaIdx();
+  let ep = null;
+  try { ep = await jaJSON('ep' + jaNN(n) + '.json'); DB.put('kv', 'jaep:' + n, ep).catch(() => { }); }
+  catch (e) { ep = await DB.get('kv', 'jaep:' + n); if (!ep) throw new Error('인터넷 연결을 확인해 주세요'); }
+  JEP[n] = ep;
+  const id = 'ja:' + n, L = ep.lines || [], sig = [ep.audio, ep.dur, L.length, L.length ? L[L.length - 1].t1 : 0].join('|');
+  let rec = await DB.get('files', id);
+  if (!rec || rec.sig !== sig) {
+    try {
+      toast('내려받는 중…');
+      const r = await fetch(jaUrl(ep.audio || 'ep' + jaNN(n) + '.mp3'), { cache: rec ? 'no-cache' : 'default' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+      rec = { buf: await r.arrayBuffer(), mime: 'audio/mpeg', name: ep.audio || '', sig }; await DB.put('files', id, rec);
+    } catch (e) { if (!rec) throw e; }
+  }
+  return { ep, rec };
+}
+function jaPic(name) {   // 'ep03' | 'face_mio' → 그림 주소 ('' = 아직 없음) · 인터넷이 안 되면 기기에 저장해 둔 것
+  return JPIC[name] = JPIC[name] || (async () => {
+    const k = 'jaimg:' + name;
+    try {
+      const r = await fetch(jaUrl('img/' + name + '.webp'), { cache: 'no-cache' }), ty = r.headers.get('content-type') || 'image/webp';
+      if (r.ok && /^image\//.test(ty)) { const buf = await r.arrayBuffer(); DB.put('kv', k, { buf, type: ty }).catch(() => { }); return URL.createObjectURL(new Blob([buf], { type: ty })); }
+      if (r.ok || r.status === 404) { DB.del('kv', k).catch(() => { }); return ''; }
+    } catch (e) { }
+    try { const v = await DB.get('kv', k); return v && v.buf ? URL.createObjectURL(new Blob([v.buf], { type: v.type || 'image/webp' })) : ''; } catch (e) { return ''; }
+  })();
+}
+/* 한 줄 = 말풍선 하나 (s: T 제목 · N 해설 · D 일기 · E 오늘의 표현 · W 오늘의 단어 · 그 밖 = 인물 키) */
+function jaBubbles(ep, n) {
+  const C = ep.chars || {}, out = [];
+  (ep.lines || []).forEach(l => {
+    if (!l || !l.ja) return;
+    const s = String(l.s || ''), c = C[s] || {}, kind = s === 'T' ? 'title' : s === 'N' ? 'narr' : s === 'D' ? 'diary' : s === 'E' || s === 'W' ? 'expr' : 'say';
+    out.push({ kind, j: l, jk: s, ja: n, spk: kind === 'say' ? [c.ko, c.ja].filter(Boolean).join(' · ') || s : '', ini: String(c.ko || s || '?')[0], start: Math.max(0, +l.t0 || 0), parts: [l.ja], ko: l.ko || '' });
+  });
+  out.sort((a, b) => a.start - b.start);
+  out.forEach((b, i) => b.end = i + 1 < out.length ? out[i + 1].start : Infinity);
+  return { bubbles: out, lines: out.map((b, i) => ({ start: b.start, end: b.end, bi: i })) };
+}
+function jaTx(l) { return `<span class="jt" lang="ja">${esc(l.ja)}</span>` + (l.kana ? `<span class="jk" lang="ja">${esc(l.kana)}</span>` : '') + (l.kr ? `<span class="jr">${esc(l.kr)}</span>` : ''); }
+function jaOptHTML() { return `<div class="jaOpt"><button type="button" data-jo="jaKana" class="${S.jaKana !== false ? 'on' : ''}">히라가나</button><button type="button" data-jo="jaKr" class="${S.jaKr !== false ? 'on' : ''}">한글 발음</button></div>`; }
+function jaOptSet(k, on) { S[k] = !!on; saveS(); applyStyle(); document.querySelectorAll(`#lyrIn [data-jo="${k}"]`).forEach(b => b.classList.toggle('on', !!on)); const c = $(k === 'jaKana' ? '#jaKanaO' : '#jaKrO'); if (c) c.checked = !!on; }
+function jaBubHTML(b, i, bs) {   // 영어 renderLyrics와 같은 틀 (한글/日本語 단추 = S.flip)
+  const cnt = '<div class="cnt"></div>', jx = jaTx(b.j), fl = S.flip && b.ko, p = bs[i - 1];
+  const en = fl ? esc(b.ko) : jx, ko = fl ? `<div class="ko sub">${jx}</div>` : b.ko ? `<div class="ko">${esc(b.ko)}</div>` : '';
+  if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.ja}</div><div class="en">${en}</div>${ko}${cnt}</div>` + jaOptHTML() + (S.cut ? `<div class="cut" data-jimg="ep${jaNN(b.ja)}"><img alt="그날의 한 컷"></div>` : '');
+  if (b.kind === 'say') {
+    const jc = p && p.kind === 'say' && p.jk === b.jk ? ' jc' : '', u = S.ph ? JFACE[b.jk] : '', k = esc(b.jk);
+    if (b.jk === 'haru') return `<div class="b say r${jc}" data-i="${i}"><div class="col"><div class="nm">${esc(b.spk)}</div><div class="bub">${en}</div>${ko}</div>${S.ph ? `<div class="av${u ? ' ph' : ' jno'}" data-jf="${k}"${u ? ` style="background-image:url('${u}')"` : ''}></div>` : ''}${cnt}</div>`;
+    return `<div class="b say l${jc}" data-i="${i}"><div class="av${u ? ' ph' : ''}"${S.ph ? ` data-jf="${k}"` : ''} style="background-color:${spkColor(b.jk)}${u ? `;background-image:url('${u}')` : ''}">${esc(b.ini)}</div><div class="col"><div class="nm">${esc(b.spk)}</div><div class="bub">${en}</div>${ko}</div>${cnt}</div>`;
+  }
+  if (b.kind === 'expr') {
+    const E = b.jk === 'E', hd = p && p.kind === 'expr' && p.jk === b.jk ? '' : `<div class="jh exhead"><div class="en">${E ? '今日の表現' : '今日の単語'}</div><div class="ko">${E ? '오늘의 표현' : '오늘의 단어'}</div></div>`;
+    return hd + `<div class="b expr${E ? '' : ' jw'}" data-i="${i}"><div class="en">${en}</div>${ko}${cnt}</div>`;
+  }
+  return `<div class="b narr${b.kind === 'diary' ? ' diary' : ''}" data-i="${i}"><div class="en">${en}</div>${ko}${cnt}</div>`;
+}
+function jaFaceFill() {   // 얼굴 그림 (face_<key>.webp) – 있으면 동그라미 글자 대신
+  if (!S.ph) return;
+  new Set([...document.querySelectorAll('#lyrIn .av[data-jf]:not(.ph)')].map(e => e.dataset.jf)).forEach(k => {
+    if (JFACE[k] !== undefined) return;
+    jaPic('face_' + k).then(u => { JFACE[k] = u; if (u) document.querySelectorAll(`#lyrIn .av[data-jf="${CSS.escape(k)}"]`).forEach(e => { e.style.backgroundImage = `url('${u}')`; e.classList.add('ph'); e.classList.remove('jno'); }); });
+  });
+}
+function renderJaFiles(pl) {   // 영어 목록과 같은 줄 · 잠긴 Day는 🔒 + 짧은 안내 (jaRange)
+  if (!JIDX) {
+    pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px">일본어 Day 목록을 불러오는 중…</div>';
+    jaIdx().then(x => { if (flSel() !== 'ja') return; if (x) { renderTabs(); renderList(); } else pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px">일본어 Day 목록을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'; });
+    return;
+  }
+  const N = JIDX.eps.length, R = jaRange(N), a = jaAcc(), d = jaSt().done || {};
+  const eps = JIDX.eps.slice().sort((x, y) => x.n - y.n); if (S.desc) eps.reverse();
+  pl.innerHTML = `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b> · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
+    if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}</div><div class="t2">${a && a.lite ? '구독자 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
+    return `<div class="row${cur && cur.f.id === 'ja:' + e.n ? ' cur' : ''}" data-ja="${e.n}"><div class="ck${d[e.n] ? ' jd' : ''}">${d[e.n] ? '✓' : ''}</div><div class="tx"><div class="t1">Day ${e.n}</div><div class="t2">${esc([e.ko, e.ja].filter(Boolean).join(' · '))}</div></div><div class="st${d[e.n] ? ' ok' : ''}">${d[e.n] ? '들음' : ''}</div></div>`;
+  }).join('') + (a && a.lite ? `<div class="lockrow">🔒 ${esc(jaLockTxt(R.hi))}</div>` : '') + `<div class="trkrow">하루(나)의 이야기는 Day ${N}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요. 한글 발음은 읽기를 돕는 참고용이에요.</div>`;
+}
+function jaList(go) {   // go = 다이어리 화면으로 가서 목록 (처음 화면의 '일본어 Day 목록')
+  $('#jaWrap').classList.remove('show');
+  if (go === true && MODE !== 'diary') setMode('diary');
+  renderTabs(); renderList(); openList();
+}
+function jaOpen(n, go) {   // 다이어리 탭 · 처음 화면 드라마 단추 · 오늘의 목표 → 일본어 Day (영어 homeOpen과 같이)
+  $('#jaWrap').classList.remove('show');
+  const R = jaRange(jaN());
+  if (!(n >= R.lo && n <= R.hi)) { toast('🔒 ' + jaLockTxt(n), 6000); jaList(true); return Promise.resolve(); }
+  pause(); setMode('diary');
+  const f = jaFile(n), pos = safeJSON(localStorage.getItem('kdp.pos')) || [];
+  return openTrack(f, go ? { play: true, at: pos[0] === f.id ? pos[1] : 0 } : {});
+}
 
 /* ---------- settings UI ---------- */
 function loadSetUI() {
   akKeyUI(); trkUI(); heroUI(); mailUI();   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
-  $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#cutO').checked = S.cut !== false; $('#cutBgO').checked = S.cutBg !== false; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
+  $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#cutO').checked = S.cut !== false; $('#jaKanaO').checked = S.jaKana !== false; $('#jaKrO').checked = S.jaKr !== false; $('#cutBgO').checked = S.cutBg !== false; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
   $('#gx').value = S.gx; $('#gxV').textContent = '×' + S.gx; $('#rate').value = S.rate; $('#rateV').textContent = S.rate.toFixed(1) + '×';
   document.querySelectorAll('[data-dl]').forEach(c => c.checked = !!S.dl[c.dataset.dl]);
   usage();
@@ -5113,6 +5285,7 @@ $('#koA').onchange = e => { S.koA = e.target.checked; saveS(); applyStyle(); };
 $('#gl').onchange = e => { S.gl = e.target.checked; saveS(); applyStyle(); };
 $('#sv').onchange = e => { S.sv = e.target.checked; saveS(); applyStyle(); };
 $('#ph').onchange = e => { S.ph = e.target.checked; saveS(); renderLyrics(); };
+$('#jaKanaO').onchange = e => jaOptSet('jaKana', e.target.checked); $('#jaKrO').onchange = e => jaOptSet('jaKr', e.target.checked);   // 1.62.0
 $('#cutO').onchange = e => { S.cut = e.target.checked; saveS(); renderLyrics(); };
 $('#cutBgO').onchange = e => { S.cutBg = e.target.checked; saveS(); cutFill(); };
 $('#dimO').onchange = e => { S.dim = e.target.checked; saveS(); applyStyle(); };
@@ -5158,7 +5331,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.61.7';
+const VER = '1.62.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
