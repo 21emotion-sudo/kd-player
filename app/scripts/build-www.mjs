@@ -43,6 +43,8 @@ const PATCHES = [
   ['ja/index.html', "async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }", "const JA_WEB = '" + WEB + "ja/'; async function getJSON0(u, ms) { const c = ms ? new AbortController() : null; const t = c && setTimeout(() => c.abort(), ms); try { const r = await fetch(u, { cache: 'no-cache', signal: c ? c.signal : undefined }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { if (t) clearTimeout(t); } } async function getJSON(u) { if (/^data\\//.test(u)) { try { const j = await getJSON0(JA_WEB + u, 5000); Object.defineProperty(j, '_b', { value: JA_WEB }); return j; } catch (e) { } } return getJSON0(u); }", 1],
   ['ja/index.html', 'au.src = `data/${EP.audio}`;', 'au.src = (EP._b || \'\') + `data/${EP.audio}`;', 1],
   ['ja/index.html', "const u = new URL('data/' + file, location.href).href;", "const u = new URL(((WD && WD._b) || '') + 'data/' + file, location.href).href;", 1],
+  // 앱에서 팔지 않는 '추가 분야' 요금은 요금 안내(me.price)에서 뺌 – 영어 잠금 안내·멤버십 줄·일본어 잠금(kdj.acc) 모두 여기서 읽음
+  ['index.html', "LIB = lib; await DB.put('kv', 'lib', lib);", "if (lib && lib.me && lib.me.price) lib.me.price = String(lib.me.price).replace(/ · 추가 분야[^·]*/g, ''); LIB = lib; await DB.put('kv', 'lib', lib);", 1],
   // 앱 가입은 승인 없이 바로 시작 (서버 Store.gs appEnter_)
   ['index.html', '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.',
     '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 바로 <b>무료 체험</b>이 시작됩니다.', -1],
