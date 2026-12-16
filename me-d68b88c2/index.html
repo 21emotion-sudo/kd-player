@@ -1417,6 +1417,13 @@ html body #trkField button.xp::after{content:' ▾';font-size:.8em;opacity:.8}
 html body #trkField button.xp[aria-expanded=true]::after{content:' ▴'}
 @keyframes trkXin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
+/* 1.61.0 (오너: "영어를 선택하면 밑에 큰 버튼에 성조기 줄이 좀 보이고, 일본어를 선택하면 빨갛게 · 동그란 붉은 원이 크게"):
+   영어 = 파란 단추 오른쪽에 빨강·흰 줄이 옅게 번짐 · 일본어 = 빨간 단추에 큰 진홍 원 (햇살 무늬는 쓰지 않음) */
+html body .hmMain .hmBig.d.flEn,html body .hmMain .hmBig.d.flJa{overflow:hidden;isolation:isolate}
+html body .hmMain .hmBig.d.flEn::before{content:'';position:absolute;z-index:-1;top:0;right:0;bottom:0;width:62%;background:repeating-linear-gradient(180deg,rgba(230,60,72,.52) 0 9px,rgba(255,255,255,.4) 9px 18px);-webkit-mask:linear-gradient(90deg,transparent,#000 75%);mask:linear-gradient(90deg,transparent,#000 75%)}
+html body .hmMain .hmBig.d.flJa{background-color:#e8505a;background-image:var(--weave);box-shadow:0 5px 0 #b9343e}
+html body .hmMain .hmBig.d.flJa::before{content:'';position:absolute;z-index:-1;top:50%;right:22px;width:92px;height:92px;margin-top:-46px;border-radius:50%;background:#c3192b;box-shadow:0 0 0 10px rgba(255,255,255,.2)}
+
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -4516,8 +4523,8 @@ function homeRender() {
   const itB = itOn(), fja = flSel() === 'ja';   // 1.59.0
   $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i"></span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
   <div class="hmMain">
-    <button class="hmBig d" id="hmD"><span class="e"></span><span class="tx">${fja ? `<span class="k">日本語 · ${jaNext().done ? '이어 듣기' : '첫 Day'}</span><span class="v">Day ${jaNext().n} 바로 듣기</span><small>애니덕후 하루의 성지 여행 · 듣고 따라 말하기</small>` : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
-    <div class="hmDNote">${fja ? '자주 쓰는 일본어 기본 표현부터 덕질 표현·단어까지 순서대로 드라마에 나와요' : '자주 쓰는 영어 표현·단어부터 순서대로 드라마에 나와요'}</div>
+    <button class="hmBig d ${fja ? 'flJa' : 'flEn'}" id="hmD"><span class="e"></span><span class="tx">${fja ? `<span class="k">日本語 · ${jaNext().done ? '이어 듣기' : '첫 Day'}</span><span class="v">Day ${jaNext().n} 바로 듣기</span><small>애니덕후 하루의 성지 여행 · 듣고 따라 말하기</small>` : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
+    <div class="hmDNote">${fja ? '자주 쓰는 기본 표현부터 덕질 표현까지 순서대로 나와요' : '자주 쓰는 영어 표현·단어부터 순서대로 드라마에 나와요'}</div>
   </div></section>
   <div class="hmMain hmMain2">
     <div class="hmDuo${itB ? '' : ' one'}">
