@@ -1015,7 +1015,6 @@ html body #itSt{font-size:13.5px;color:var(--mute);text-align:center;min-height:
 html body #itOpt{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13.5px}
 html body #itOpt input[type=text]{flex:1 1 160px;min-height:38px;border:2px solid #fbe6d9;border-radius:12px;padding:0 10px;font:inherit;background:#fff;color:var(--cocoa)}
 html body #itOpt label{display:flex;align-items:center;gap:4px;white-space:nowrap}
-html body #tkIt{margin-left:6px}
 html body .ptip{background:#fff6df;border:2px solid #f6e2b8;border-radius:18px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.5;color:var(--cocoa)}
 html body .ptip b{font-size:15.5px}html body .ptip small{display:block;color:var(--mute);margin-top:4px}
 html body .ptip .ptX{float:right;border:0;background:none;font-size:18px;color:var(--mute);cursor:pointer;padding:0 0 4px 8px}
@@ -1187,7 +1186,7 @@ body{letter-spacing:-.2px}
 <div id="homeMain"></div>
 <div id="moreHint" aria-hidden="true"><button type="button" tabindex="-1">아래에 더 있어요 <i>⌄</i></button></div>
 <div id="talkMain">
-  <div class="tkbar"><b>AI와 대화</b><span id="tkBarS"></span><button class="btn g" id="tkMine">내 대화</button><button class="btn g" id="tkIt" style="display:none">🗣 통역</button></div>
+  <div class="tkbar"><b>AI와 대화</b><span id="tkBarS"></span><button class="btn g" id="tkMine">내 대화</button></div>
   <div class="bd" id="tkBd">
     <div id="tkSet">
       <div class="tkStep" id="tkOwn"><div class="tkQ">어떤 상황에서 대화할까요?<button type="button" id="tkDice" aria-label="다른 상황">🎲 다른 상황</button></div>
@@ -3452,7 +3451,6 @@ var TKV = { ac: null, an: null, src: null, srcSt: null, mr: null, iv: 0 };
 function verGE(v, w) { const a = String(v || '').split('.').map(Number), b = w.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; } return true; }
 function tkVOn() { return verGE(AUTH.v, '5.8.4') && !!(navigator.mediaDevices && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext)); }
 function tkMicUI() {
-  $('#tkIt').style.display = itOn() ? '' : 'none';   // 1.44.0
   const v = tkVOn(); $('#tkMic').style.display = v ? '' : 'none'; $('#tkMicE').style.display = $('#tkMicK').style.display = v || !TK_SR ? 'none' : '';
   $('#tkHands').closest('.tkHf').style.display = v || TK_SR ? '' : 'none';
   $('#tkHandsS').textContent = v ? '한국어·영어 아무거나 · 저절로 들어요' : TK_IOS ? '🎤를 한 번 누르고 말하면 바로 보내요' : 'AI가 말한 뒤 마이크가 저절로 켜져요';
@@ -3639,7 +3637,6 @@ $('#itMic').onclick = async () => {
 };
 $('#itX').onclick = itClose;
 $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').checked);
-$('#tkIt').onclick = itOpen;
 /* 1.47.0 (오너: "통역과 AI대화는 제미나이 최신버전 0000모델을 사용하고 있습니다라고 설명글을 흐리게"): 서버가 알려 준 실제 모델 이름
    (서버는 늘 최신 Flash를 가리키는 이름을 쓰고, 답에 온 실제 모델을 cfg.ai로 알려 줌 · 12-16 = gemini-3.8-flash) */
 function aiName() {
@@ -4493,7 +4490,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.48.0';
+const VER = '1.48.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
