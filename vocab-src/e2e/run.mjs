@@ -895,14 +895,14 @@ try {
       return tops.size
     }, sel)
   {
-    // 홈 화면 앱(iPhone 13·14·15: 390×844, 위아래 안전 영역 빼면 약 763) · 글자 '크게'(기본) · 아래 탭 막대에 가린 줄은 안 셈
+    // 홈 화면 앱(iPhone 13·14·15: 390×844, 위아래 안전 영역 빼면 약 763) · 글자 '크게'(기본) · 탭 막대(2026-12-16부터 위)에 가린 줄은 안 셈
     const c = await browser.newContext({ viewport: { width: 390, height: 763 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })
     const p = await c.newPage()
     await p.goto(URL)
     await p.waitForSelector('#list .row')
-    const fit = async () => p.evaluate(() => [...document.querySelectorAll('#list .row')].filter((r) => { const b = r.getBoundingClientRect(); const f = document.getElementById('w-foot'); const lim = Math.min(document.querySelector('.tabbar').getBoundingClientRect().top, f.hidden ? Infinity : f.getBoundingClientRect().top + 1); return b.top >= 0 && b.bottom <= lim }).length)
+    const fit = async () => p.evaluate(() => [...document.querySelectorAll('#list .row')].filter((r) => { const b = r.getBoundingClientRect(); const f = document.getElementById('w-foot'); const tb = document.querySelector('.tabbar').getBoundingClientRect(); const lim = Math.min(tb.top > innerHeight / 2 ? tb.top : innerHeight, f.hidden ? Infinity : f.getBoundingClientRect().top + 1); return b.top >= (tb.top > innerHeight / 2 ? 0 : tb.bottom) && b.bottom <= lim }).length)
     const nToday = await fit()
-    const foot = await p.evaluate(() => ({ btm: document.getElementById('w-test').getBoundingClientRect().bottom, tab: document.querySelector('.tabbar').getBoundingClientRect().top, scroll: document.documentElement.scrollHeight - innerHeight }))
+    const foot = await p.evaluate(() => ({ btm: document.getElementById('w-test').getBoundingClientRect().bottom, tab: ((t) => (t.top > innerHeight / 2 ? t.top : innerHeight))(document.querySelector('.tabbar').getBoundingClientRect()), scroll: document.documentElement.scrollHeight - innerHeight }))
     check("iPhone: 20단어 + '체크한 단어 복습' 이 스크롤 없이 한 화면에", nToday >= 20 && foot.btm <= foot.tab && foot.scroll <= 1, JSON.stringify(foot))
     await p.screenshot({ path: join(OUT, 'iphone-words-today.png') })
     await p.click('#w-search')
