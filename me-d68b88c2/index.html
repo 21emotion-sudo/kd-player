@@ -4962,7 +4962,7 @@ function trkUI() {
   $('#trkSet').querySelectorAll('.chips button').forEach(b => b.tabIndex = paid ? 0 : -1);
   const tn = (me.tries || []).length, tm = me.triesMax || 0, now = (LIB && LIB.track) || null;
   $('#trkNote').textContent = paid ? (now ? '지금 트랙: ' + now.label + (LIB.trackNote ? ' (준비 중 · 지금은 ' + trkName(now.served) + ' 이야기)' : '') + '\n' : '') +
-      '트랙을 바꾸면 오늘 에피소드부터 그 입장의 주인공 이야기가 나옵니다. 이전 에피소드는 그대로 남고 진도도 그대로입니다. 매일 메일은 다음 날부터 바뀝니다.\n' +
+      '트랙을 바꾸면 오늘 에피소드부터 그 입장의 주인공 이야기가 나옵니다. 이전 에피소드는 그대로 남고 진도도 그대로입니다.\n' +
       '바로 시작: 발주자대리인·건축, 시공자·건축, 감리자·건축, 시공자·MEP, 시공자·비행장, 운영자·공항시스템 (점선 = 준비 중, 차례로 열림 · 그동안은 발주자대리인·건축 이야기)' +
       (tm ? `\n하루에 ${tm}가지까지 바꿔 볼 수 있습니다 (아침 트랙 포함) · 오늘 ${Math.max(1, tn)}/${tm}` : '')
     : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독자 전용' : '분야·자리는 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
@@ -4970,7 +4970,7 @@ function trkUI() {
 $('#trkSave').onclick = async () => {
   if (trk.fld && trk.fld !== 'con' && !FLD_LAUNCH.includes(trk.role + '_' + (trk.disc[0] || ''))) { toast(trkName(trk.role + '_' + (trk.disc[0] || '')) + ' 이야기는 준비 중입니다 · 12월 28일부터 차례로 열립니다', 3500); return; }
   $('#trkSave').disabled = true;
-  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 에피소드부터 새 이야기, 메일은 내일부터'); await sync(true); trkUI(); }
+  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 에피소드부터 새 이야기가 나와요'); await sync(true); trkUI(); }
   catch (e) { toast('저장 실패: ' + (e.message || e)); }
   finally { $('#trkSave').disabled = false; }
 };
