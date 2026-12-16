@@ -4503,6 +4503,18 @@ function flagSvg(l) {
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) s += `<circle cx="${2 + c * 3 + (r % 2) * 1.5}" cy="${1.8 + r * 2.4}" r=".55" fill="#fff"/>`;
   return s + '</svg>';
 }
+/* 1.61.0 (오너: "내 역할 바꾸면 캐릭터도 바뀌는 거지? 내가 고른 성별에 따라"): 처음 화면 '내 역할' 그림 = 역할(건설은 자리, 그 밖은 분야) × 성별
+   성별 = '내 이름으로 듣기'에서 고른 성별, 없으면 지금 트랙 이야기 주인공의 성별 (Ms./Mrs. = 여성) · 일본어 = 하루 */
+function heroPic() {
+  if (flSel() === 'ja') return 'haru_f';
+  try {
+    const me = (LIB && LIB.me) || {}, r = me.role || 'pmc', CON = ['design', 'contractor', 'supervision', 'pmc', 'operator'];
+    const k = fldOf(r) === 'con' ? (CON.includes(r) ? r : 'pmc') : r, h = me.hero || {};
+    let g = h.first && heroNamedOk(me) ? h.g : '';
+    if (!g) { const f = heroForms(0); g = /^M(s|rs)\./.test((f && f[2]) || '') ? 'F' : 'M'; }
+    return k + '_' + (g === 'F' ? 'f' : 'm');
+  } catch (e) { return 'pmc_m'; }
+}
 function hmRoleGo() {
   if (!AUTH.t) { toast('로그인하면 내 역할(분야·자리)을 고를 수 있어요', 3500); return; }
   if (flSel() === 'ja') toast('일본어 드라마는 내가 하루가 되어 듣는 이야기예요 · 고른 역할은 영어 드라마에 적용돼요', 4000);
@@ -4527,7 +4539,7 @@ function homeRender() {
   /* 1.51.0 (테스터 의견: "메뉴 인터페이스가 위아래로 너무 넓다 · 메인이 되는 요소가 잘 안보임"): 큰 단추 3개(드라마 · AI와 대화 · 통역)를 맨 위로,
      오늘의 목표는 그 아래 작게, 목록·설정은 맨 아래 작은 카드로 */
   const itB = itOn(), fja = flSel() === 'ja';   // 1.59.0
-  $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i"></span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
+  $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
   <div class="hmMain">
     <button class="hmBig d ${fja ? 'flJa' : 'flEn'}" id="hmD"><span class="e"></span><span class="tx">${fja ? `<span class="k">日本語 · ${jaNext().done ? '이어 듣기' : '첫 Day'}</span><span class="v">Day ${jaNext().n} 바로 듣기</span><small>애니덕후 하루의 성지 여행 · 듣고 따라 말하기</small>` : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
     <div class="hmDNote">${fja ? '자주 쓰는 기본 표현부터 덕질 표현까지 순서대로 나와요' : '자주 쓰는 영어 표현·단어부터 순서대로 드라마에 나와요'}</div>
@@ -4976,7 +4988,7 @@ function trkUI() {
 $('#trkSave').onclick = async () => {
   if (trk.fld && trk.fld !== 'con' && !FLD_LAUNCH.includes(trk.role + '_' + (trk.disc[0] || ''))) { toast(trkName(trk.role + '_' + (trk.disc[0] || '')) + ' 이야기는 준비 중입니다 · 12월 28일부터 차례로 열립니다', 3500); return; }
   $('#trkSave').disabled = true;
-  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 에피소드부터 새 이야기가 나와요'); await sync(true); trkUI(); }
+  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 에피소드부터 새 이야기가 나와요'); await sync(true); trkUI(); if (MODE === 'home') homeRender(); }
   catch (e) { toast('저장 실패: ' + (e.message || e)); }
   finally { $('#trkSave').disabled = false; }
 };
@@ -5043,7 +5055,7 @@ async function heroSave(clear) {
   $('#heroSave').disabled = $('#heroClr').disabled = true;
   try {
     const me = await gs('setHero', f, l, g); if (LIB) { LIB.me = me; await DB.put('kv', 'lib', LIB); }
-    heroUI(); fillSpeakers();
+    heroUI(); fillSpeakers(); if (MODE === 'home') homeRender();   // 1.61.0: 성별 → 처음 화면 캐릭터
     if (cur) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
     toast(clear ? '원래 주인공으로 되돌렸습니다' : '저장했습니다 · 내일 아침 새 화부터 내 이름으로 들려 드려요', 4000);
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
