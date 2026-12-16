@@ -1,6 +1,6 @@
 {
- "name": "Airport Diaries (관리자)",
- "short_name": "AD 관리자",
+ "name": "말꾸 (관리자)",
+ "short_name": "말꾸 관리자",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

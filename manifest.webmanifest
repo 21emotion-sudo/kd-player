@@ -1,6 +1,6 @@
 {
- "name": "Airport Diaries",
- "short_name": "에어포트 다이어리",
+ "name": "말꾸 – 드라마로 배우는 영어 회화",
+ "short_name": "말꾸",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
