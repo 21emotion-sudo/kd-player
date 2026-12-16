@@ -19,7 +19,7 @@ for (const f of ['index.html', 'manifest.webmanifest', 'version.json', 'favicon.
 cpSync(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
 if (existsSync(join(ROOT, 'img'))) cpSync(join(ROOT, 'img'), join(OUT, 'img'), { recursive: true });   // 1.32.0 로그인·첫 안내 그림
 if (existsSync(join(ROOT, 'guide'))) cpSync(join(ROOT, 'guide'), join(OUT, 'guide'), { recursive: true });   // 그림 사용 설명서
-if (existsSync(join(ROOT, 'ja'))) cpSync(join(ROOT, 'ja'), join(OUT, 'ja'), { recursive: true });   // 1.59.0 일본어 맛보기 (iframe, 같은 출처라 앱 안에 함께 넣음)
+if (existsSync(join(ROOT, 'ja'))) cpSync(join(ROOT, 'ja'), join(OUT, 'ja'), { recursive: true, filter: s => !s.includes(join('ja', 'voc', 'audio')) });   // 1.61.6 일본어 단어장 소리(24MB)는 공개판에서   // 1.59.0 일본어 맛보기 (iframe, 같은 출처라 앱 안에 함께 넣음)
 cpSync(join(ROOT, 'vocab'), join(OUT, 'vocab'), { recursive: true, filter: s => !s.includes(join('vocab', 'audio')) });
 
 // 2. 고칠 곳: [파일, 기준 문장, 바꿀 문장, 나와야 하는 횟수]
@@ -45,6 +45,9 @@ const PATCHES = [
   ['ja/index.html', "const u = new URL('data/' + file, location.href).href;", "const u = new URL(((WD && WD._b) || '') + 'data/' + file, location.href).href;", 1],
   // 앱에서 팔지 않는 '추가 분야' 요금은 요금 안내(me.price)에서 뺌 – 영어 잠금 안내·멤버십 줄·일본어 잠금(kdj.acc) 모두 여기서 읽음
   ['index.html', "LIB = lib; await DB.put('kv', 'lib', lib);", "if (lib && lib.me && lib.me.price) lib.me.price = String(lib.me.price).replace(/ · 추가 분야[^·]*/g, ''); LIB = lib; await DB.put('kv', 'lib', lib);", 1],
+  // 앱 안 파일 서버(안드로이드·iOS)는 점 없는 주소('vocab/')를 맨 위 index.html 로 보냄 → 단어장 iframe 에 말꾸가 다시 뜸. 파일 이름까지 적음
+  ['index.html', "? '../vocab/' : 'vocab/', location.href)", "? '../vocab/' : 'vocab/index.html', location.href)", 1],
+  ['index.html', "? '../ja/voc/' : 'ja/voc/', location.href)", "? '../ja/voc/' : 'ja/voc/index.html', location.href)", 1],
   // 앱 가입은 승인 없이 바로 시작 (서버 Store.gs appEnter_)
   ['index.html', '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.',
     '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 바로 <b>무료 체험</b>이 시작됩니다.', -1],
@@ -59,6 +62,12 @@ const PATCHES = [
   // 서비스 워커는 앱에서 쓰지 않음 (파일이 앱 안에 있음)
   ['index.html', "if ('serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {", "if (!window.KDP_NATIVE && 'serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {", 1],
 ];
+// 1.61.6 일본어 단어장 (ja/voc): 소리는 공개판, 단어 자료는 공개판 먼저(6초) → 안 되면 앱 안 data/
+if (existsSync(join(OUT, 'ja', 'voc', 'assets'))) for (const f of readdirSync(join(OUT, 'ja', 'voc', 'assets')).filter(f => f.endsWith('.js')).map(f => join('ja', 'voc', 'assets', f))) {
+  if (!readFileSync(join(OUT, f), 'utf8').includes('./audio/')) continue;
+  PATCHES.push([f, '`./audio/${', '`' + WEB + 'ja/voc/audio/${', 1]);
+  PATCHES.push([f, 'fetch("./data/vocab.json",{cache:"no-cache"})', 'fetch("' + WEB + 'ja/voc/data/vocab.json",{cache:"no-cache",signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(6000):void 0}).then(r=>{if(!r.ok)throw 0;return r}).catch(()=>fetch("./data/vocab.json",{cache:"no-cache"}))', 1]);
+}
 const vocabJs = readdirSync(join(OUT, 'vocab', 'assets')).filter(f => f.endsWith('.js')).map(f => join('vocab', 'assets', f));
 for (const f of vocabJs) {
   PATCHES.push([f, '`./audio/${', '`' + WEB + 'vocab/audio/${', 1]);
