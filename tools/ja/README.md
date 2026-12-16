@@ -24,5 +24,10 @@
    커밋 메시지: `일본어 Day N: <제목>`.
 
 ## 스토어 앱
-스토어 앱은 빌드할 때 ja/data를 앱 안에 넣는다. 새 Day가 앱에 바로 보이려면 앱이 ja/data를 공개판 주소에서 받아야 한다 –
-앱출시 세션에 요청함 (2026-12-17).
+스토어 앱은 빌드할 때 ja/data를 앱 안에 넣지만, 1.61.4 스토어 빌드부터는 먼저 공개판 `ja/data/`에서 받고(5초 제한) 실패하면 앱 안 파일을 쓴다.
+소리도 JSON을 받은 곳에서 받는다.
+- **index.json에 새 Day를 넣을 때는 그 Day의 epNN.json·epNN.mp3, 바뀐 words.json을 같은 커밋에 함께 올린다.** 앱은 index를 보고 그 Day를 공개판에서 받기 때문이다.
+- 앱이 기대는 ja/index.html 문장 3개 (바꾸면 앱출시 세션에 알린다, 각 1번):
+  - `async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }`
+  - ``au.src = `data/${EP.audio}`;``
+  - `const u = new URL('data/' + file, location.href).href;`
