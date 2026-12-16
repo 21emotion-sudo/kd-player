@@ -1076,6 +1076,20 @@ html body #itp .itSide.me .itBig{flex:0 1 auto;max-height:46%}html body #itp .it
 /* 1.47.0 AI 모델 이름 (흐린 글씨) */
 html body .aiNote{font-size:12px;line-height:1.4;color:var(--mute);opacity:.72;text-align:center;margin:8px 0 2px;letter-spacing:-.1px}
 html body #itp .aiNote{margin:0}
+/* 1.48.0 (오너: "위에 메인메뉴들은 약간 다꾸하듯이 스티커 느낌으로"): 위 메뉴 4개 = 다이어리 꾸미기 스티커
+   흰 칼선 테두리 · 파스텔 색 · 조금씩 기울어짐 · 고른 것은 살짝 들리고 마스킹 테이프가 붙음 */
+html body #modeBar{gap:9px;padding:6px 14px 12px;overflow:visible}
+html body #modeBar button{position:relative;border:3px solid #fff;border-radius:16px;padding:7px 2px 6px;font-size:15.5px;color:var(--cocoa);
+  box-shadow:0 2px 0 rgba(160,90,60,.16),0 6px 10px -6px rgba(160,90,60,.45);transition:transform .15s,box-shadow .15s;white-space:nowrap}
+html body #modeBar button[data-m=home]{background:#fff1c2;transform:rotate(-2.2deg)}
+html body #modeBar button[data-m=diary]{background:var(--sky);transform:rotate(1.6deg)}
+html body #modeBar button[data-m=talk]{background:var(--peach2);transform:rotate(-1.2deg)}
+html body #modeBar button[data-m=it]{background:var(--mint);transform:rotate(2deg)}
+html body #modeBar button.on{color:var(--coralD);background:#fff;border-color:#fff;transform:rotate(0) translateY(-2px) scale(1.06);z-index:1;
+  box-shadow:0 3px 0 #f2b8a2,0 10px 14px -8px rgba(190,100,70,.6)}
+html body #modeBar button.on::after{content:'';position:absolute;left:50%;top:-8px;width:34px;height:12px;transform:translateX(-50%) rotate(-4deg);border-radius:2px;
+  background:repeating-linear-gradient(45deg,rgba(255,179,155,.75) 0 4px,rgba(255,231,218,.75) 4px 8px);box-shadow:0 1px 1px rgba(0,0,0,.06)}
+html body #modeBar button:active{transform:rotate(0) scale(.96)}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -4626,7 +4640,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.47.3';
+const VER = '1.48.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
