@@ -144,7 +144,7 @@ async function showList() {
     <p>${esc(IDX.desc)}</p></div>
     <button class="toW" id="toW"><span style="font-size:24px">📒</span><span><b>표현·단어장</b><small>Day마다 오늘의 표현 3 · 단어 5 · 듣기 · 외움 체크</small></span><i>›</i></button>
     <div class="eps">${IDX.eps.map(e => `<button class="ep" data-n="${e.n}">${ST.done[e.n] ? '<span class="ok">들음</span>' : ''}<span class="n">Day ${e.n}</span><span class="j">${esc(e.ja)}</span><span class="k">${esc(e.ko)}</span></button>`).join('')}</div>
-    <p class="note">하루(나)의 이야기는 Day ${IDX.eps.length}까지 나와 있어요.<br>한글 발음은 읽기를 돕는 참고용이에요. 실제 소리를 듣고 따라 해 보세요.</p>`;
+    <p class="note">하루(나)의 이야기는 Day ${IDX.eps.length}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요.<br>한글 발음은 읽기를 돕는 참고용이에요. 실제 소리를 듣고 따라 해 보세요.</p>`;
   document.querySelectorAll('.ep').forEach(b => b.onclick = () => openEp(+b.dataset.n));
   $('#toW').onclick = () => showWords('list');
   scrollTo(0, 0);
@@ -167,7 +167,7 @@ async function openEp(n) {
     const c = C[l.s], who = kind === 'say' && c ? `<span class="who"><span class="face" style="background:${COL[l.s] || '#aaa'}">${esc(c.ko[0])}</span>${esc(c.ko)} · ${esc(c.ja)}</span>` : '';
     html += `<div class="ln ${kind} ${SIDE[l.s] || ''}" data-i="${i}"><div class="bx">${who}<div class="ja">${esc(l.ja)}</div><div class="kana">${esc(l.kana)}</div><div class="kr">${esc(l.kr)}</div><div class="ko">${esc(l.ko)}</div></div></div>`;
   });
-  html += `<p class="note" style="text-align:center">${n < ((IDX && IDX.eps.length) || 10) ? `<button class="chip on" id="nextEp">다음 · Day ${n + 1} ›</button>` : `Day ${n}까지 다 들었어요. 수고했어요!`}</p>`;
+  html += `<p class="note" style="text-align:center">${n < ((IDX && IDX.eps.length) || 10) ? `<button class="chip on" id="nextEp">다음 · Day ${n + 1} ›</button>` : `Day ${n}까지 다 들었어요. 수고했어요!<br>다음 이야기도 점점 늘려 갈게요.`}</p>`;
   $('#main').innerHTML = html; scrollTo(0, 0);
   document.querySelectorAll('.chip[data-o]').forEach(b => { b.classList.toggle('on', !!ST[b.dataset.o]); b.onclick = () => { ST[b.dataset.o] = ST[b.dataset.o] ? 0 : 1; save(); applyOpts(); b.classList.toggle('on', !!ST[b.dataset.o]); }; });
   document.querySelectorAll('.ln').forEach(el => el.onclick = () => { const i = +el.dataset.i; au.currentTime = EP.lines[i].t0; au.play(); });
