@@ -1015,6 +1015,7 @@ html body .rdMe .btn.ask,html body .tkin .btn.ask{background:var(--coral);color:
 html body #tkMic{flex:1;min-height:48px;background:var(--coral);color:#fff;font-weight:800;font-size:16px;border-radius:16px;box-shadow:0 4px 0 var(--coralD);transition:box-shadow .08s}
 html body #tkMic.rec{background:#e8694a;box-shadow:0 0 0 calc(var(--lv,0) * 12px) rgba(255,138,107,.38),0 4px 0 #c4512f}
 html body #tkMic.ask{animation:tkPulse 1s ease-in-out infinite}
+html body #tkMic.tkCut{background:var(--mint);color:#2f7a5a;box-shadow:0 4px 0 #9fd6bd}
 html body #tkMic:disabled{opacity:.75}
 @media (prefers-reduced-motion:reduce){html body #tkMic.ask{animation:none}}
 /* 1.44.0 통역 · 요금제 추천 */
@@ -3886,7 +3887,7 @@ function tkMicUI() {
   $('#tkHands').closest('.tkHf').style.display = v || TK_SR ? '' : 'none';
   $('#tkHandsS').textContent = v ? `한국어·${tkFN()} 아무거나 · 저절로 들어요` : TK_IOS ? '🎤를 한 번 누르고 말하면 바로 보내요' : 'AI가 말한 뒤 마이크가 저절로 켜져요';
 }
-function tkVBtn(st) { const b = $('#tkMic'); b.classList.toggle('rec', st === 'rec'); b.classList.remove('ask'); b.disabled = st === 'busy'; b.textContent = st === 'rec' ? '● 듣는 중 · 누르면 보내기' : st === 'busy' ? '받아쓰는 중…' : '🎤 말하기'; if (st !== 'rec') b.style.removeProperty('--lv'); }
+function tkVBtn(st) { const b = $('#tkMic'); b.classList.toggle('rec', st === 'rec'); b.classList.remove('ask'); b.disabled = st === 'busy'; b.classList.toggle('tkCut', st === 'say'); b.textContent = st === 'rec' ? '● 듣는 중 · 누르면 보내기' : st === 'busy' ? '받아쓰는 중…' : st === 'say' ? '✋ 끊고 말하기' : '🎤 말하기'; if (st !== 'rec') b.style.removeProperty('--lv'); }
 function tkVAsk(msg) { tkVBtn('idle'); $('#tkMic').classList.add('ask'); $('#tkWait').textContent = msg || `👇 [🎤 말하기]를 누르고 한국어나 ${tkFN()}로 말하세요`; }
 async function tkVPrep() {   // 손가락으로 누른 순간에 불러야 함 (아이폰)
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -4130,7 +4131,25 @@ const tkAu = new Audio(), tkWav = new Map();
 let tkSayOff = '';   // 1.43.0
 const TK_SAYC = 'adsay1';   // 1.41.0: 드라마 목소리를 이 휴대폰에 보관 (서비스 워커가 지우지 않는 이름) → 다시 들어도 AI 비용 없음
 function tkSayKey(k) { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return location.origin + '/adsay/' + (h >>> 0).toString(36) + '-' + k.length; }
-function tkStop() { tkMouth(false); try { tkAu.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+function tkStop() { tkMouth(false); tkSayEnd(); try { tkAu.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+/* 1.59.3 (오너: "말을 하면 중단이 안 되네?"): AI가 말하는 동안 ① 단추가 [✋ 끊고 말하기] (누르면 바로 멈추고 들음)
+   ② 자동 대화가 켜져 있으면 마이크 소리를 살펴, 내가 또렷이 말하기 시작하면 AI 목소리를 멈추고 바로 들음.
+   스피커로 나온 AI 목소리를 제 말로 잘못 알지 않도록: 처음 1.2초는 듣기만 · 바로 앞 1.5초 소리(중간값의 3배, 큰 소리의 1.6배)보다 크고 · 0.35초 이어질 때만 */
+function tkSayEnd() { clearInterval(TK.bi); TK.bi = 0; const b = $('#tkMic'); if (b && b.classList.contains('tkCut')) tkVBtn('idle'); }
+function tkBarge() {
+  clearInterval(TK.bi); TK.bi = 0;
+  if (!TK.spk || TKV.mr || TK.busy || !tkVOn()) return;
+  tkVBtn('say');
+  if (!tkHandsOn() || !TKV.an || !micLive() || !TKV.ac || TKV.ac.state !== 'running') return;
+  const buf = new Float32Array(TKV.an.fftSize), hist = [], t0 = Date.now(); let hot = 0;
+  TK.bi = setInterval(() => {
+    if (!TKV.an || tkAu.paused || TKV.mr || TK.busy) { tkSayEnd(); return; }
+    TKV.an.getFloatTimeDomainData(buf); let s2 = 0; for (let i = 0; i < buf.length; i++) s2 += buf[i] * buf[i];
+    const v = Math.sqrt(s2 / buf.length), so = hist.slice().sort((a, b) => a - b), med = so.length ? so[so.length >> 1] : 1, p90 = so.length ? so[Math.floor(so.length * 0.9)] : 1;
+    if (Date.now() - t0 > 1200 && v > 0.06 && v > med * 3 && v > p90 * 1.6) hot += 50; else { hot = 0; hist.push(v); if (hist.length > 30) hist.shift(); }
+    if (hot >= 350) { tkStop(); TK.miss = 0; tkVListen(false).then(() => { if (TKV.mr) $('#tkWait').textContent = '✋ AI 말을 멈췄어요 · 이어서 말하세요 · 말을 멈추면 바로 보내요'; }); }
+  }, 50);
+}
 /* 1.33.0 AI 상대 얼굴: 상황 번호(고른 얼굴) → 역할 이름 → 동료. 성별은 AI 상대 성별을 따름 */
 function tkFaceFor(i, role, ag) {
   const g = ag === 'F' ? '_f' : '_m', mine = i >= 0 ? (S.tkFace || {})[i] : '';
@@ -4193,8 +4212,8 @@ async function tkSay(text, who, g) {
     catch (e) { if (/다 썼/.test(e.message || '')) tkSayOff = new Date().toDateString(); toast((e.message || '목소리를 받지 못했어요') + '', 3000); return tkPhone(text); }   // 1.43.0: 한도가 차면 오늘은 휴대폰 음성으로만 (다시 묻지 않음)
   }
   tkAu.src = url; tkAu.playbackRate = 1;
-  tkAu.onplaying = () => { if (TK.spk) tkMouth(true); };
-  return new Promise(res => { tkAu.onended = tkAu.onerror = () => { tkMouth(false); res(); }; tkAu.play().catch(() => { tkMouth(false); res(); }); });
+  tkAu.onplaying = () => { if (TK.spk) { tkMouth(true); tkBarge(); } };
+  return new Promise(res => { tkAu.onended = tkAu.onerror = () => { tkMouth(false); tkSayEnd(); res(); }; tkAu.play().catch(() => { tkMouth(false); res(); }); });
 }
 /* 내 대화: 저장한 대화 목록 · 다시 보기 · 전체 듣기 · 보관 · 지우기 */
 async function tkListOpen() {
@@ -5040,7 +5059,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.59.2';
+const VER = '1.59.3';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
