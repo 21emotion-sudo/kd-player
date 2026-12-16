@@ -1,0 +1,4 @@
+pcm/
+out/
+qa_*
+__pycache__/
