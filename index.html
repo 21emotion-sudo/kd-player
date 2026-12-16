@@ -933,6 +933,55 @@ html body #lyr .empty::before{content:'';display:block;width:150px;height:150px;
 #moreHint button i{font-style:normal;font-size:17px;line-height:1}
 @media (prefers-reduced-motion:no-preference){#moreHint.on button{animation:moreBob 1.6s ease-in-out infinite}}
 @keyframes moreBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+/* 1.41.0 AI와 대화: 상황 쓰기 먼저 · 작은 성별 줄 · 자동 대화 · 마이크 안내 · 다시 말해 보기 */
+html body #tkOwn textarea{width:100%;box-sizing:border-box;font-size:16px;min-height:64px;margin:0}
+html body .tkRo{display:flex;gap:8px;margin:8px 0 10px}
+html body .tkRo label{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+html body .tkRo span{font-size:12px;font-weight:700;color:var(--mute);padding-left:4px}
+html body #tkSet .tkRo input{width:100%;box-sizing:border-box;font-size:15px;padding:8px 10px;margin:0}
+html body #tkOwn #tkStart{width:100%;min-height:46px;font-size:16px}
+html body .tkGx{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin:0 2px 12px;padding:6px 10px;background:#fff;border:2px solid #fbe6d9;border-radius:16px;font-size:13px}
+html body .tkGx .lb{font-weight:700;color:var(--mute)}
+html body .tkGx .lb+.seg{margin-right:6px}
+html body #talkMain .tkGx .seg{display:inline-flex;gap:4px;border:0;background:none}
+html body #talkMain .tkGx .seg button{min-height:30px;padding:2px 10px;font-size:13px;font-weight:700;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);box-shadow:none}
+html body #talkMain .tkGx .seg button.on{background:var(--coral);border-color:var(--coral);color:#fff}
+html body #tkStep1.need{animation:tkNeed .9s ease}
+html body .tkQ{font-size:18px;margin-bottom:10px}
+html body .tm .fx .bt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:6px;padding:7px 10px;background:#fff6df;border-radius:12px;color:var(--cocoa)}
+html body .tm .fx .bt span{font-size:12px;font-weight:700;color:var(--coralD);width:100%}
+html body .tm .fx .bt b{font-size:15px;color:var(--cocoa)}
+html body .tm .fx .bt .spb,html body .rdo .sp{border:0;background:none;font-size:16px;padding:0 2px;cursor:pointer}
+html body .tkHf{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin:0 0 2px}
+html body .tkHf label{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--cocoa)}
+html body .tkHf label small{font-weight:400;color:var(--mute);font-size:11.5px}
+html body .tkHf input{width:18px;height:18px;accent-color:var(--coral);margin:0}
+html body .tkHf a{flex:none;color:var(--duskD,#4a7fd0);font-weight:700;text-decoration:underline;cursor:pointer}
+html body .tkin .btn.rec{background:var(--coral);color:#fff;animation:tkPulse 1.2s ease-in-out infinite}
+@keyframes tkPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,138,107,.55)}50%{box-shadow:0 0 0 6px rgba(255,138,107,0)}}
+@media (prefers-reduced-motion:reduce){html body .tkin .btn.rec{animation:none}}
+html body #micHelp{position:fixed;inset:0;z-index:300;display:none;align-items:flex-end;justify-content:center;background:rgba(60,40,30,.45)}
+html body #micHelp.on{display:flex}
+html body #micHelp .mhIn{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + var(--safe-b));box-sizing:border-box;color:var(--cocoa)}
+html body #micHelp h2{font-family:var(--cute);font-weight:400;font-size:22px;margin:0 0 4px}
+html body #micHelp h3{font-size:16px;margin:14px 0 6px;color:var(--coralD)}
+html body #micHelp ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55}
+html body #micHelp li{margin:0 0 6px;word-break:keep-all}
+html body #micHelp li small{color:var(--mute)}
+html body #micHelp .mhS{font-size:13px;color:var(--mute);margin:6px 0}
+html body #micHelp #mhX{width:100%;min-height:46px;margin-top:10px;background:var(--coral);border-radius:14px;font-weight:700}
+html body .rdo .tvb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+html body .rdN{margin-left:auto;font-weight:700;color:var(--mute)}
+html body .rdMe{background:#fff;border:2px solid #fbe6d9;border-radius:20px;padding:14px;margin-top:10px}
+html body .rdL{font-size:13px;font-weight:700;color:var(--coralD);margin-bottom:4px}
+html body .rdT{font-size:19px;font-weight:700;line-height:1.4;color:var(--cocoa)}
+html body .rdW{font-size:13px;color:var(--mute);margin-top:6px}
+html body .rdRes{min-height:22px;margin:10px 0 4px;font-size:14px;color:var(--mute)}
+html body .rdRes b{font-size:17px}html body .rdRes b.ok{color:#1e7e34}html body .rdRes b.mid{color:#c77a12}html body .rdRes b.lo{color:var(--coralD)}
+html body #dnRedo small{font-weight:400;font-size:12px;opacity:.85}
+html body .rdMe .btn.rec{background:var(--coral);color:#fff}
+html body .rdDone{display:flex;flex-direction:column;align-items:center;gap:4px;padding:28px 10px;background:#fff;border-radius:20px;border:2px solid #fbe6d9;margin-bottom:10px}
+html body .rdDone b{font-family:var(--cute);font-weight:400;font-size:26px}html body .rdDone span{font-size:20px;font-weight:800;color:var(--coralD)}html body .rdDone small{color:var(--mute)}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -983,10 +1032,6 @@ body{letter-spacing:-.2px}
 .tkTiles button em{position:absolute;top:-8px;right:8px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--coral);border-radius:8px;padding:2px 7px}
 .tkTiles button:first-child{border-color:var(--coral)}
 .tkTiles button.on,.tkTiles button:active{background:#fff4ef;border-color:var(--coral)}
-#tkOwn{margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
-#tkOwn summary{font-size:15px;font-weight:700;color:var(--dusk);cursor:pointer;list-style:none;padding:4px 0}
-#tkOwn summary::-webkit-details-marker{display:none}
-#tkOwn summary::after{content:' ›';color:#b9b2aa}#tkOwn[open] summary::after{content:' ⌄'}
 #tkSet textarea,#tkSet input{border-radius:12px;padding:11px 12px;background:#faf9f7}
 #tkStart{border-radius:14px;background:var(--coral);font-weight:700}
 .tkOpt .tkG .lb{width:58px}
@@ -1059,19 +1104,15 @@ body{letter-spacing:-.2px}
   <div class="tkbar"><b>AI와 대화</b><span id="tkBarS"></span><button class="btn g" id="tkMine">내 대화</button></div>
   <div class="bd" id="tkBd">
     <div id="tkSet">
-      <div class="tkStep" id="tkStep1"><div class="tkQ"><span>1</span>성별을 골라 주세요</div>
-        <div class="tkG"><div class="lb">나</div><span class="seg" id="tkMeG"><button data-v="M">남자</button><button data-v="F">여자</button></span></div>
-        <div class="tkG"><div class="lb">AI 상대</div><span class="seg" id="tkAiG"><button data-v="M">남자</button><button data-v="F">여자</button></span></div>
+      <div class="tkStep" id="tkOwn"><div class="tkQ">어떤 상황에서 대화할까요?</div>
+        <textarea id="tkSit" rows="2" placeholder="예: 늦은 밤 호텔에 도착해서 예약한 방이 없다고 한다"></textarea>
+        <div class="tkRo"><label><span>AI 상대</span><input id="tkAiR" placeholder="예: 호텔 직원"></label><label><span>나</span><input id="tkMeR" placeholder="예: 출장 온 손님"></label></div>
+        <button class="btn" id="tkStart">이 상황으로 시작</button>
       </div>
-      <div class="tkStep" id="tkStep2"><div class="tkQ"><span>2</span>상황을 누르면 바로 시작해요</div>
+      <div id="tkStep1" class="tkGx"><span class="lb">나</span><span class="seg" id="tkMeG"><button data-v="M">남자</button><button data-v="F">여자</button></span><span class="lb">AI 상대</span><span class="seg" id="tkAiG"><button data-v="M">남자</button><button data-v="F">여자</button></span></div>
+      <div class="tkStep" id="tkStep2"><div class="tkQ">또는 상황을 누르면 바로 시작해요</div>
         <div id="tkPre" class="tkTiles"></div>
         <button class="btn g" id="tkAll">상황 58개 모두 보기 · 대화 상대 얼굴 고르기 ›</button>
-        <details id="tkOwn"><summary>상황 직접 쓰기</summary>
-          <textarea id="tkSit" rows="2" placeholder="예: 늦은 밤 호텔에 도착해서 예약한 방이 없다고 한다"></textarea>
-          <div class="tkl">AI 상대 역할</div><input id="tkAiR" placeholder="예: 호텔 프런트 직원">
-          <div class="tkl">내 역할</div><input id="tkMeR" placeholder="예: 출장 온 손님">
-          <button class="btn" id="tkStart">이 상황으로 시작</button>
-        </details>
       </div>
       <div class="tkStep tkOpt">
         <div class="tkG"><div class="lb">난이도</div><span class="seg" id="tkLv"><button data-v="mid">중급 · 쉬운 말</button><button data-v="adv">상급 · 실무 표현</button><button data-v="top">최상급</button></span></div>
@@ -1088,9 +1129,26 @@ body{letter-spacing:-.2px}
   <div id="tkFoot" style="display:none">
     <div class="tkin"><textarea id="tkIn" rows="2" placeholder="영어 또는 한국어로 말해 보세요"></textarea><button class="btn" id="tkSend">보내기</button></div>
     <div class="tkin"><button class="btn g" id="tkMicE">🎤 영어로</button><button class="btn g" id="tkMicK">🎤 한국어로</button><button class="btn g" id="tkEnd">끝내기</button><span class="tkLvB"><button id="tkDn" aria-label="수준 더 낮게">－</button><b id="tkLvN"></b><button id="tkUp" aria-label="수준 더 높게">＋</button></span></div>
+    <div class="tkHf"><label><input type="checkbox" id="tkHands"> 🎤 자동 대화 <small>AI가 말한 뒤 마이크가 저절로 켜져요</small></label><a id="tkMicHelp" role="button">마이크가 안 돼요?</a></div>
     <div id="tkLeft" class="tkh"></div>
   </div>
 </div>
+<div id="micHelp" role="dialog" aria-modal="true" aria-labelledby="mhT"><div class="mhIn">
+  <h2 id="mhT">마이크 허용 방법</h2>
+  <p class="mhS">한 번만 허용해 두면 AI가 말한 뒤 바로 말할 수 있어요.</p>
+  <section data-os="ios"><h3>아이폰</h3><ol>
+    <li><b>설정</b> 앱 → <b>앱</b> → <b>Safari</b> → 아래 <b>마이크</b> → <b>허용</b><br><small>iOS 17 이하: 설정 → Safari → 마이크</small></li>
+    <li>Safari에서 열었다면: 주소창 왼쪽 <b>가가</b> → <b>웹사이트 설정</b> → <b>마이크</b> → <b>허용</b></li>
+    <li>말을 받아쓰지 못하면: 설정 → <b>일반</b> → <b>키보드</b> → <b>받아쓰기 활성화</b> 켜기</li>
+    <li>홈 화면에 추가한 앱은 처음 물어볼 때 <b>허용</b>을 누르세요.</li></ol></section>
+  <section data-os="and"><h3>안드로이드 (삼성 갤럭시 등)</h3><ol>
+    <li><b>설정</b> → <b>애플리케이션</b> → <b>Chrome</b> (또는 <b>삼성 인터넷</b>) → <b>권한</b> → <b>마이크</b> → <b>앱 사용 중에만 허용</b></li>
+    <li>홈 화면 앱: 앱 아이콘을 길게 누름 → <b>ⓘ 앱 정보</b> → <b>권한</b> → <b>마이크</b> → 허용</li>
+    <li>브라우저에서 열었다면: 주소창 왼쪽 아이콘 → <b>권한</b> → <b>마이크</b> 켜기</li>
+    <li>말을 받아쓰지 못하면: Play 스토어에서 <b>Google</b> 앱을 업데이트하세요.</li></ol></section>
+  <p class="mhS">허용한 뒤에는 앱을 완전히 닫았다가 다시 여세요. 그래도 안 되면 키보드의 🎤로 말해도 돼요.</p>
+  <button class="btn" id="mhX">알겠어요</button>
+</div></div>
     <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 [목록]에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
     <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn" id="bSelAsk"><svg class="i"><use href="#i-ai"/></svg>AI 강사</button><button class="btn g" id="bSelClr">해제</button></div>
     <footer id="ctl">
@@ -2998,7 +3056,7 @@ function tkLeftText() { const t = aiLeftText(); return t ? t + (LIB.me.aiWeek ? 
 function tkSeg(id, v) { document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 const tkSegV = id => { const b = document.querySelector('#' + id + ' button.on'); return b ? b.dataset.v : ''; };
 ['tkAiG', 'tkMeG', 'tkLv'].forEach(id => document.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => tkSeg(id, b.dataset.v)));
-function tkPane(p) { ['tkSet', 'tkChat', 'tkList', 'tkView'].forEach(x => $('#' + x).style.display = x === p ? '' : 'none'); $('#tkFoot').style.display = p === 'tkChat' && !TK.sum ? '' : 'none'; $('#tkMine').textContent = p === 'tkSet' ? '내 대화' : '새 대화'; }
+function tkPane(p) { if (p !== 'tkChat') tkRecOff(); ['tkSet', 'tkChat', 'tkList', 'tkView'].forEach(x => $('#' + x).style.display = x === p ? '' : 'none'); $('#tkFoot').style.display = p === 'tkChat' && !TK.sum ? '' : 'none'; $('#tkMine').textContent = p === 'tkSet' ? '내 대화' : '새 대화'; }
 function openTalk() {
   if (!au.paused || gw) pause();
   closeAll(); TK.view = null; if (TK.sum) { TK.turns = []; TK.sum = null; }
@@ -3008,7 +3066,7 @@ function openTalk() {
   const fv = tkFav(), used = Object.keys(S.tkUse || {}).length;   // 1.31.0: 자주 하는 상황이 맨 앞 · 누르면 바로 시작
   $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).slice(0, 10).map((i, k) => `<button data-i="${i}"><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
   $('#tkPre').querySelectorAll('button').forEach(b => b.onclick = () => tkPick(+b.dataset.i, true));
-  $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; $('#tkOwn').open = false;
+  $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('.tkHf').style.display = TK_SR ? '' : 'none';
   const hero = LIB.me.hero || null;
   tkSeg('tkMeG', P.mg || (hero && hero.g) || ''); tkSeg('tkAiG', P.ag || ''); tkSeg('tkLv', P.lv || 'mid');
   $('#tkLv [data-v=top]').style.display = LIB.me.plan === 'owner' ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
@@ -3121,7 +3179,7 @@ function obRender() {
     q('.obSeg button').forEach(b => b.onclick = () => { OB.lv = b.dataset.v; obRender(); });
     q('.obC button').forEach(b => b.onclick = () => { OB.grp = +b.dataset.c; obRender(); $('#obList').scrollTop = 0; });
     q('.obRow').forEach(b => b.onclick = () => { const st = $('#obList').scrollTop; OB.i = +b.dataset.i; OB.face = ''; obRender(); $('#obList').scrollTop = st; });
-    $('#obOwn').onclick = () => { obSave(); obClose(true); openTalk(); if (MODE === 'talk') { $('#tkOwn').open = true; setTimeout(() => $('#tkSit').focus(), 200); } };
+    $('#obOwn').onclick = () => { obSave(); obClose(true); openTalk(); if (MODE === 'talk') { $('#tkBd').scrollTop = 0; setTimeout(() => $('#tkSit').focus(), 200); } };
     $('#obNx').onclick = () => { OB.st = 3; OB.face = ''; obRender(); };
   } else {
     q('[data-f]').forEach(b => b.onclick = () => { const a = $('.obAll'), sl = a.scrollLeft, sv = a.scrollTop, bs = $('#obIn .obBd').scrollTop; OB.face = b.dataset.f; obRender(); const z = $('.obAll'); z.scrollLeft = sl; z.scrollTop = sv; $('#obIn .obBd').scrollTop = bs; });
@@ -3146,7 +3204,7 @@ function tkNeedG() {
   if (tkSegV('tkMeG') && tkSegV('tkAiG')) return false;
   const s1 = $('#tkStep1'); s1.classList.remove('need'); void s1.offsetWidth; s1.classList.add('need');
   s1.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  toast(!tkSegV('tkMeG') ? '먼저 1번에서 내 성별을 골라 주세요' : '먼저 1번에서 AI 상대 성별을 골라 주세요'); return true;
+  toast(!tkSegV('tkMeG') ? '먼저 [나] 남자·여자를 골라 주세요' : '먼저 [AI 상대] 남자·여자를 골라 주세요'); return true;
 }
 $('#tkSit').oninput = () => { TK.pi = -1; $('#tkPre').querySelectorAll('button').forEach(x => x.classList.remove('on')); };
 $('#tkMine').onclick = () => { if ($('#tkSet').style.display === 'none') { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); } else tkListOpen(); };
@@ -3156,10 +3214,11 @@ function tkRender(box, turns, set, sum) {
   let h = turns.map((t, i) => t.who === 'ai'
     ? `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(nmA)}</div>${esc(t.en)}<button class="sp" data-i="${i}" title="듣기">🔊</button>${t.ko ? `<div class="ko">${esc(t.ko)}</div>` : ''}</div></div>`
     : `<div class="tm me"><div class="tb"><div class="nm">${nmM}</div>${t.said && t.said !== t.en ? `<div class="said">${esc(t.said)}</div>` : ''}${t.ok ? esc(t.en) : `<span class="to">${esc(t.en)}</span>`}<button class="sp" data-i="${i}" title="듣기">🔊</button>
-      <div class="fx">${t.ok ? '<span class="ok">✓ 좋아요</span>' : ''}${t.note ? `<div>💡 ${esc(t.note)}</div>` : ''}${t.better ? `<div class="bt">더 자연스럽게: <b>${esc(t.better)}</b></div>` : ''}</div></div></div>`).join('');
+      <div class="fx">${t.ok ? '<span class="ok">✓ 좋아요</span>' : ''}${t.note ? `<div>💡 ${esc(t.note)}</div>` : ''}${t.better && t.better !== t.en ? `<div class="bt"><span>👉 더 자연스럽게</span><b>${esc(t.better)}</b><button class="spb" data-i="${i}" title="듣기">🔊</button></div>` : ''}</div></div></div>`).join('');
   if (sum) h += `<div class="tsum"><b>📌 ${esc(sum.title || '오늘의 대화')}</b>${(sum.fixes || []).length ? '<b>고칠 점</b>' + sum.fixes.map(f => `<div>${esc(f.from)} → <span style="color:#174a8b;font-weight:700">${esc(f.to)}</span><br><span style="color:#666">${esc(f.why)}</span></div>`).join('') : ''}${(sum.phrases || []).length ? '<b>익힐 표현</b>' + sum.phrases.map(p => `<div>${esc(p.en)} · <span style="color:#666">${esc(p.ko)}</span></div>`).join('') : ''}</div>`;
   box.innerHTML = h;
   box.querySelectorAll('.sp').forEach(b => b.onclick = e => { e.stopPropagation(); const t = turns[+b.dataset.i]; tkSay(t.en, t.who, t.who === 'ai' ? set.ai.g : set.me.g); });
+  box.querySelectorAll('.spb').forEach(b => b.onclick = e => { e.stopPropagation(); const t = turns[+b.dataset.i]; tkRecOff(); tkSay(t.better, 'me', set.me.g); });   // 1.41.0
 }
 function tkShow() { $('#tkBarS').textContent = TK.set ? TK.set.sit : ''; tkRender($('#tkLog'), TK.turns, TK.set, TK.sum); $('#tkLeft').textContent = tkLeftText(); const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30); }
 async function tkCall(said, end) {
@@ -3181,26 +3240,26 @@ $('#tkStart').onclick = async () => {
   TK.turns = []; TK.sum = null; TK.saved = '';
   tkPane('tkChat'); $('#tkTop').textContent = sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = '상대가 말을 거는 중…';
   $('#tkStart').disabled = true;
-  try { const r = await tkCall('', false); TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko }); tkShow(); if (TK.p.auto) tkSay(r.reply_en, 'ai', ag); }
+  try { const r = await tkCall('', false); TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko }); tkShow(); tkAfterAi(r.reply_en); }
   catch (e) { $('#tkLog').innerHTML = `<div class="qa err"><div class="a">시작하지 못했습니다: ${esc(e.message || e)}</div></div>`; $('#tkFoot').style.display = 'none'; }
   finally { $('#tkStart').disabled = false; $('#tkWait').textContent = ''; }
 };
 $('#tkSend').onclick = async () => {
   const said = $('#tkIn').value.trim().slice(0, 500); if (!said || TK.busy) { if (!said) toast('말할 내용을 써 주세요'); return; }
-  TK.busy = true; $('#tkSend').disabled = true; $('#tkWait').textContent = 'AI가 고치고 답하는 중… (3~10초)'; tkStop();
+  TK.busy = true; $('#tkSend').disabled = true; $('#tkWait').textContent = 'AI가 고치고 답하는 중… (3~10초)'; tkStop(); tkRecOff(); let ok = '';
   try {
     const r = await tkCall(said, false);
     TK.turns.push({ who: 'me', said, en: r.said_en || said, ok: !!r.ok, note: r.note || '', better: r.better || '' });
     TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko });
-    $('#tkIn').value = ''; tkShow();
-    if (TK.p.auto) tkSay(r.reply_en, 'ai', TK.set.ai.g);
+    $('#tkIn').value = ''; tkShow(); ok = r.reply_en;
   } catch (e) { toast(e.message || String(e), 5000); }
   finally { TK.busy = false; $('#tkSend').disabled = false; $('#tkWait').textContent = ''; }
+  if (ok) tkAfterAi(ok);   // 1.41.0
 };
 $('#tkEnd').onclick = async () => {
   if (TK.busy) return;
   if (TK.turns.filter(t => t.who === 'me').length < 1) { if (confirm('아직 한 마디도 안 했어요. 대화를 그만둘까요?')) { TK.turns = []; tkStop(); openTalk(); } return; }
-  TK.busy = true; $('#tkEnd').disabled = true; $('#tkWait').textContent = '오늘 대화를 정리하는 중…';
+  tkRecOff(); TK.busy = true; $('#tkEnd').disabled = true; $('#tkWait').textContent = '오늘 대화를 정리하는 중…';
   let sum = null;
   try { sum = await tkCall('', true); } catch (e) { toast('정리는 못 했지만 대화는 저장합니다 · ' + (e.message || e), 4000); }
   TK.sum = sum || { title: '', fixes: [], phrases: [] }; tkPane('tkChat'); tkShow();
@@ -3211,26 +3270,67 @@ $('#tkEnd').onclick = async () => {
   } catch (e) { $('#tkWait').textContent = '저장하지 못했습니다: ' + (e.message || e); }
   finally { TK.busy = false; $('#tkEnd').disabled = false; }
 };
-/* listening: Chrome/Samsung 음성 인식 (무료, 휴대폰이 받아씀) – 받아쓴 글은 상자에 넣고 보내기는 직접 */
+/* listening: Chrome/Samsung/Safari 음성 인식 (무료, 휴대폰이 받아씀)
+   1.41.0 (오너: "마이크가 항상 켜지게해서 바로 대화가 가능하게"): 자동 대화 = AI가 말을 마치면 마이크가 저절로 켜지고,
+   말을 멈추면 받아쓴 글을 바로 보냄. 고른 말(영어/한국어)을 기억함. 자동 대화를 끄면 예전처럼 상자에만 넣음 */
 const TK_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let tkRec = null;
-function tkMic(lang, btn) {
-  if (!TK_SR) { toast('이 브라우저는 음성 입력이 안 돼요 · 키보드의 🎤 버튼으로 말해 보세요', 4000); return; }
-  if (tkRec) { try { tkRec.stop(); } catch (e) { } return; }
-  tkStop(); micRelease();
-  const r = new TK_SR(), base = $('#tkIn').value.trim(), lab = btn.textContent; tkRec = r;
-  r.lang = lang; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; $('#tkIn').value = (base ? base + ' ' : '') + t.trim(); };
-  r.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') toast('음성 입력 오류: ' + e.error); };
-  r.onend = () => { tkRec = null; btn.textContent = lab; btn.classList.remove('rec'); };
-  btn.textContent = '■ 듣는 중 (누르면 멈춤)'; btn.classList.add('rec');
-  try { r.start(); } catch (e) { tkRec = null; btn.textContent = lab; btn.classList.remove('rec'); toast('음성 입력을 시작하지 못했어요'); }
+function tkHandsOn() { return !!TK_SR && S.tkHands !== false; }
+function tkRecOff() { if (TK.redo && TK.redo.rec) { try { TK.redo.rec._off = true; TK.redo.rec.abort(); } catch (e) { } TK.redo.rec = null; } const r = tkRec; if (!r) return; r._off = true; try { r.abort(); } catch (e) { } }
+function tkCanListen() { return tkHandsOn() && MODE === 'talk' && $('#tkChat').style.display !== 'none' && !TK.sum && !TK.busy && !tkRec && !document.hidden && TK.turns.length > 0 && !$('#tkIn').value.trim(); }
+function tkListen() { if (!tkCanListen()) return; const ko = (S.tkLang || 'en-US') === 'ko-KR'; tkMic(ko ? 'ko-KR' : 'en-US', ko ? $('#tkMicK') : $('#tkMicE'), true); }
+async function tkAfterAi(en) {
+  TK.miss = 0; const n = TK.turns.length;
+  if (TK.p.auto || tkHandsOn()) await tkSay(en, 'ai', TK.set.ai.g);
+  if (TK.turns.length === n) tkListen();
 }
+function tkMic(lang, btn, auto) {
+  if (!TK_SR) { toast('이 브라우저는 음성 입력이 안 돼요 · 키보드의 🎤 버튼으로 말해 보세요', 4000); return; }
+  if (tkRec) { const same = tkRec._lang === lang; tkRecOff(); if (same) { $('#tkWait').textContent = tkHandsOn() ? '🎤 마이크를 껐어요 · 말하려면 [🎤 영어로] 또는 [🎤 한국어로]를 누르세요' : ''; return; } }
+  if (!auto) { S.tkLang = lang; saveS(); TK.miss = 0; }
+  tkStop(); micRelease();
+  const r = new TK_SR(), base = $('#tkIn').value.trim(), lab = btn.dataset.lab || (btn.dataset.lab = btn.textContent); tkRec = r; r._lang = lang;
+  let got = '';
+  r.lang = lang; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t.trim(); $('#tkIn').value = (base ? base + ' ' : '') + got; };
+  r.onerror = e => {
+    r._err = e.error;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { if (auto) { $('#tkWait').textContent = '🎤 [영어로]나 [한국어로]를 눌러 말하세요 · 저절로 켜지지 않으면 [마이크가 안 돼요?]'; } else micHelpOpen(); return; }
+    if (e.error === 'audio-capture') { toast('마이크를 찾지 못했어요 · 다른 앱이 마이크를 쓰고 있는지 확인해 주세요', 4000); return; }
+    if (e.error !== 'no-speech' && e.error !== 'aborted') toast('음성 입력 오류: ' + e.error);
+  };
+  r.onend = () => {
+    if (tkRec === r) tkRec = null; btn.textContent = lab; btn.classList.remove('rec');
+    if (r._off) return;
+    if (got && tkHandsOn()) { $('#tkWait').textContent = ''; setTimeout(() => { if (!TK.busy && $('#tkIn').value.trim()) $('#tkSend').click(); }, 300); return; }
+    if (!got && tkHandsOn() && (!r._err || r._err === 'no-speech')) {
+      TK.miss = (TK.miss || 0) + 1;
+      if (TK.miss < 3 && tkHandsOn()) { setTimeout(tkListen, 400); return; }
+      $('#tkWait').textContent = '🎤 말이 들리지 않아 마이크를 쉬게 했어요 · 말하려면 [🎤 영어로] 또는 [🎤 한국어로]를 누르세요';
+    }
+  };
+  btn.textContent = lang === 'ko-KR' ? '● 한국어 듣는 중' : '● 영어 듣는 중'; btn.classList.add('rec');
+  if (tkHandsOn()) $('#tkWait').textContent = lang === 'ko-KR' ? '🎤 한국어로 말하세요 · 멈추면 바로 보내요' : '🎤 영어로 말하세요 · 멈추면 바로 보내요';
+  try { r.start(); } catch (e) { tkRec = null; btn.textContent = lab; btn.classList.remove('rec'); if (!auto) toast('음성 입력을 시작하지 못했어요'); }
+}
+$('#tkIn').addEventListener('input', () => { if (tkRec && document.activeElement === $('#tkIn')) { tkRecOff(); $('#tkWait').textContent = ''; } });
+$('#tkHands').onchange = () => { S.tkHands = $('#tkHands').checked; saveS(); if (S.tkHands) { TK.miss = 0; toast('자동 대화를 켰어요 · AI가 말한 뒤 마이크가 저절로 켜져요', 3000); tkListen(); } else { tkRecOff(); $('#tkWait').textContent = ''; } };
+document.addEventListener('visibilitychange', () => { if (document.hidden) tkRecOff(); });
+/* 1.41.0 마이크 허용 방법 (오너: "폰설정에서 허용하는방법을 안내해줘") */
+function micHelpOpen() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const m = $('#micHelp'), sec = m.querySelectorAll('section'); m.querySelector('.mhIn').insertBefore(ios ? sec[0] : sec[1], m.querySelector('.mhIn section'));
+  m.classList.add('on');
+}
+$('#tkMicHelp').onclick = micHelpOpen; $('#mhX').onclick = () => $('#micHelp').classList.remove('on');
+$('#micHelp').onclick = e => { if (e.target.id === 'micHelp') $('#micHelp').classList.remove('on'); };
 $('#tkMicE').onclick = () => tkMic('en-US', $('#tkMicE'));
 $('#tkMicK').onclick = () => tkMic('ko-KR', $('#tkMicK'));
 if (!TK_SR) { $('#tkMicE').style.display = 'none'; $('#tkMicK').style.display = 'none'; $('#tkIn').placeholder = '영어 또는 한국어로 (키보드의 🎤로 말해도 돼요)'; }
 /* speaking: 상급 = 서버 드라마 목소리 (24 kHz PCM → WAV, 이 휴대폰에 기억), 그 밖 = 휴대폰 음성 */
 const tkAu = new Audio(), tkWav = new Map();
+const TK_SAYC = 'adsay1';   // 1.41.0: 드라마 목소리를 이 휴대폰에 보관 (서비스 워커가 지우지 않는 이름) → 다시 들어도 AI 비용 없음
+function tkSayKey(k) { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return location.origin + '/adsay/' + (h >>> 0).toString(36) + '-' + k.length; }
 function tkStop() { tkMouth(false); try { tkAu.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
 /* 1.33.0 AI 상대 얼굴: 상황 번호(고른 얼굴) → 역할 이름 → 동료. 성별은 AI 상대 성별을 따름 */
 function tkFaceFor(i, role, ag) {
@@ -3288,8 +3388,9 @@ async function tkSay(text, who, g) {
   if (!text) return; tkStop(); TK.spk = who === 'ai' && document.body.classList.contains('mtalk') && $('#tkChat').style.display !== 'none';
   if (!(LIB && LIB.me && LIB.me.voice)) return tkPhone(text);
   const k = who + g + ':' + text; let url = tkWav.get(k);
+  if (!url) { try { const c = await caches.open(TK_SAYC), hit = await c.match(tkSayKey(k)); if (hit) { url = URL.createObjectURL(await hit.blob()); tkWav.set(k, url); } } catch (e) { } }   // 1.41.0
   if (!url) {
-    try { const r = await gsPost('say', { text, who, g }); url = URL.createObjectURL(pcmWav(r.pcm, r.rate || 24000)); tkWav.set(k, url); }
+    try { const r = await gsPost('say', { text, who, g }); const wb = pcmWav(r.pcm, r.rate || 24000); url = URL.createObjectURL(wb); tkWav.set(k, url); try { (await caches.open(TK_SAYC)).put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } })); } catch (e) { } }
     catch (e) { toast((e.message || '목소리를 받지 못했어요') + '', 3000); return tkPhone(text); }
   }
   tkAu.src = url; tkAu.playbackRate = 1;
@@ -3298,6 +3399,7 @@ async function tkSay(text, who, g) {
 }
 /* 내 대화: 저장한 대화 목록 · 다시 보기 · 전체 듣기 · 보관 · 지우기 */
 async function tkListOpen() {
+  TK.redo = null;
   tkStop(); tkPane('tkList'); $('#tkList').innerHTML = '<div class="tkh">불러오는 중…</div>';
   let r; try { r = await gsPost('conv', { op: 'list' }); } catch (e) { $('#tkList').innerHTML = `<div class="tkh">불러오지 못했습니다: ${esc(e.message || e)}</div>`; return; }
   const L = r.list || [];
@@ -3306,15 +3408,16 @@ async function tkListOpen() {
   $('#tkList').querySelectorAll('.tli').forEach(x => x.onclick = () => tkViewOpen(x.dataset.id));
 }
 async function tkViewOpen(id) {
+  TK.redo = null;
   tkPane('tkView'); $('#tkView').innerHTML = '<div class="tkh">불러오는 중…</div>';
   let c; try { c = await gsPost('conv', { op: 'get', id }); } catch (e) { $('#tkView').innerHTML = `<div class="tkh">열지 못했습니다: ${esc(e.message || e)}</div>`; return; }
   TK.view = { id, c, keep: false };
   try { const m = ((await gsPost('conv', { op: 'list' })).list || []).find(x => x.id === id); TK.view.keep = !!(m && m.keep); } catch (e) { }
-  $('#tkView').innerHTML = `<div class="tvb"><button class="btn g" id="tvBack">◀ 목록</button><button class="btn" id="tvPlay">▶ 전체 듣기</button><button class="btn g" id="tvKeep"></button><button class="btn g" id="tvDel">지우기</button></div>
+  $('#tkView').innerHTML = `<div class="tvb"><button class="btn g" id="tvBack">◀ 목록</button><button class="btn" id="tvRedo">🎤 다시 말해 보기</button><button class="btn" id="tvPlay">▶ 전체 듣기</button><button class="btn g" id="tvKeep"></button><button class="btn g" id="tvDel">지우기</button></div>
     <div class="tkh">상황: ${esc(c.set.sit || '')}</div><div id="tvLog"></div>`;
   const kb = () => $('#tvKeep').textContent = TK.view.keep ? '📌 보관 중' : '📌 보관하기'; kb();
   tkRender($('#tvLog'), c.turns, c.set, { title: c.title, fixes: c.fixes, phrases: c.phrases });
-  $('#tvBack').onclick = tkListOpen;
+  $('#tvBack').onclick = tkListOpen; $('#tvRedo').onclick = () => tkRedo(c, id);
   $('#tvKeep').onclick = async () => { try { const r = await gsPost('conv', { op: 'keep', id, on: !TK.view.keep }); TK.view.keep = !!r.keep; kb(); tkSideLoad(); toast(TK.view.keep ? '보관했어요 · 자동으로 지워지지 않아요' : '보관을 풀었어요'); } catch (e) { toast(e.message || String(e)); } };
   $('#tvDel').onclick = async () => { if (!confirm('이 대화를 지울까요?')) return; try { await gsPost('conv', { op: 'del', id }); toast('지웠어요'); tkListOpen(); tkSideLoad(); } catch (e) { toast(e.message || String(e)); } };
   let playing = false;
@@ -3324,6 +3427,64 @@ async function tkViewOpen(id) {
     for (const t of c.turns) { if (!playing || !document.body.classList.contains('mtalk') || !TK.view || TK.view.id !== id) break; await tkSay(t.en, t.who, t.who === 'ai' ? c.set.ai.g : c.set.me.g); await new Promise(r => setTimeout(r, 500)); }
     playing = false; if ($('#tvPlay')) $('#tvPlay').textContent = '▶ 전체 듣기';
   };
+}
+/* 1.41.0 다시 말해 보기 (오너: "이걸 다시 학습할수 있게 해주고"): 저장한 대화에서 AI 말을 듣고, 내 차례에는 더 자연스러운 문장을
+   소리 내어 말함 → 휴대폰 음성 인식으로 받아써서 단어가 얼마나 맞는지 휴대폰 안에서 셈. AI를 부르지 않아 한도·비용 없음 */
+function tkWords(t) { return String(t || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, ' ').split(' ').filter(Boolean); }
+function tkScore(target, heard) {
+  const a = tkWords(target), b = tkWords(heard); if (!a.length) return 0;
+  const d = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = a[i - 1] === b[j - 1] ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]);
+  return Math.round(d[a.length][b.length] * 100 / Math.max(a.length, b.length));
+}
+function tkRedo(c, id) {
+  const steps = []; c.turns.forEach((t, i) => { if (t.who === 'me') { const p = c.turns.slice(0, i).reverse().find(x => x.who === 'ai'); steps.push({ ai: p || null, me: t, say: t.better || t.en }); } });
+  if (!steps.length) { toast('이 대화에는 내가 한 말이 없어요'); return; }
+  tkStop(); tkRecOff(); tkPane('tkView'); const R = TK.redo = { c, id, i: 0, sc: [], rec: null }; const set = c.set;
+  const back = () => { TK.redo = null; tkStop(); if (id) tkViewOpen(id); else { tkPane('tkChat'); tkShow(); } };
+  const alive = () => TK.redo === R && MODE === 'talk' && $('#tkView').style.display !== 'none';
+  const stop = () => { try { if (R.rec) { R.rec._off = true; R.rec.abort(); } } catch (e) { } R.rec = null; };
+  const show = async () => {
+    stop(); if (!alive()) return;
+    if (R.i >= steps.length) {
+      const av = R.sc.length ? Math.round(R.sc.reduce((a, b) => a + b, 0) / R.sc.length) : 0;
+      $('#tkView').innerHTML = `<div class="rdo"><div class="rdDone"><b>다 했어요!</b><span>${R.sc.length ? '평균 ' + av + '점' : ''}</span><small>AI를 부르지 않아 한도가 줄지 않아요</small></div>
+        <div class="tvb"><button class="btn" id="rdAgain">처음부터 다시</button><button class="btn g" id="rdBack">◀ 대화로</button></div></div>`;
+      $('#rdAgain').onclick = () => tkRedo(c, id); $('#rdBack').onclick = back; return;
+    }
+    const st = steps[R.i];
+    $('#tkView').innerHTML = `<div class="rdo"><div class="tvb"><button class="btn g" id="rdBack">◀ 그만</button><span class="rdN">${R.i + 1} / ${steps.length}</span></div>
+      ${st.ai ? `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(set.ai.role || 'AI')}</div>${esc(st.ai.en)}<button class="sp" id="rdAi" title="듣기">🔊</button>${st.ai.ko ? `<div class="ko">${esc(st.ai.ko)}</div>` : ''}</div></div>` : ''}
+      <div class="rdMe"><div class="rdL">이번엔 이렇게 말해 보세요</div><div class="rdT">${esc(st.say)}<button class="sp" id="rdMeS" title="듣기">🔊</button></div>
+        ${st.me.said && st.me.said !== st.say ? `<div class="rdW">그때 내가 한 말: ${esc(st.me.said)}</div>` : ''}
+        <div id="rdRes" class="rdRes"></div>
+        <div class="tvb"><button class="btn" id="rdMic">🎤 말하기</button><button class="btn g" id="rdNext">다음 ›</button></div></div></div>`;
+    $('#rdBack').onclick = () => { stop(); back(); };
+    $('#rdNext').onclick = () => { R.i++; show(); };
+    $('#rdMeS').onclick = () => { stop(); tkSay(st.say, 'me', set.me.g); };
+    if (st.ai) $('#rdAi').onclick = () => { stop(); tkSay(st.ai.en, 'ai', set.ai.g); };
+    const listen = () => {
+      if (!TK_SR) { $('#rdRes').textContent = '이 브라우저는 음성 인식이 안 돼요 · 소리 내어 따라 말해 보세요'; return; }
+      if (R.rec) { stop(); $('#rdMic').textContent = '🎤 말하기'; return; }
+      tkStop(); const r = new TK_SR(); R.rec = r; let got = '';
+      r.lang = 'en-US'; r.interimResults = true; r.continuous = false;
+      r.onresult = e => { let t = ''; for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; got = t.trim(); $('#rdRes').textContent = got; };
+      r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') micHelpOpen(); };
+      r.onend = () => {
+        if (R.rec === r) R.rec = null; if (!alive() || r._off) return; $('#rdMic').textContent = '🎤 다시 말하기'; $('#rdMic').classList.remove('rec');
+        if (!got) { $('#rdRes').textContent = '말이 들리지 않았어요 · [🎤 다시 말하기]'; return; }
+        const n = tkScore(st.say, got); R.sc[R.i] = Math.max(R.sc[R.i] || 0, n);
+        $('#rdRes').innerHTML = `<b class="${n >= 80 ? 'ok' : n >= 50 ? 'mid' : 'lo'}">${n >= 80 ? '✓ 잘했어요' : n >= 50 ? '조금만 더' : '다시 해 볼까요?'} ${n}점</b><br><span>들린 말: ${esc(got)}</span>`;
+        if (n >= 80 && tkHandsOn()) setTimeout(() => { if (alive() && R.i === steps.indexOf(st)) { R.i++; show(); } }, 1600);
+      };
+      $('#rdMic').textContent = '● 듣는 중 (누르면 멈춤)'; $('#rdMic').classList.add('rec'); $('#rdRes').textContent = '';
+      try { r.start(); } catch (e) { R.rec = null; $('#rdMic').textContent = '🎤 말하기'; }
+    };
+    $('#rdMic').onclick = listen;
+    if (st.ai) await tkSay(st.ai.en, 'ai', set.ai.g);
+    if (alive() && steps[R.i] === st && tkHandsOn() && !R.rec) listen();
+  };
+  show();
 }
 /* 1.27.2 (오너: "AI 대화가 메뉴에 드러나고, AI대화를 할건지 다이어리를 할건지 선택창이 있어야 될듯. 목록이 달라지잖아"):
    위쪽 [📖 드라마 다이어리 | 💬 AI 대화] 선택 – AI 대화면 가운데 = 대화 화면, 목록 = 내 대화 */
@@ -3469,7 +3630,7 @@ function dnOpen() {
     <div class="dnQ"><b>오늘의 목표 ${dn} / 3</b><span>${dn === 3 ? '오늘 목표를 모두 채웠어요' : '남은 것: ' + esc(left)}</span></div>
     ${L.length ? `<div class="dnH">오늘 배운 표현</div>${L.map((x, i) => `<div class="dnX"><div class="tx"><b>${esc(x.en)}</b><small>${x.fix ? '고친 문장 · ' : ''}${esc(x.ko)}</small></div><button class="sp" data-i="${i}" aria-label="듣기">🔊</button><button class="sv on" data-i="${i}">저장됨</button></div>`).join('')}
     <p class="dnNt">표현은 <b>내 표현</b>에 저장돼서 홈의 [저장한 표현 복습]에서 다시 볼 수 있어요. 필요 없는 것은 [저장됨]을 눌러 빼세요.</p>` : '<p class="dnNt">이번 대화에는 따로 정리된 표현이 없어요.</p>'}</div>
-  <div class="dnFt">${(S.xp || []).length ? `<button class="obGo" id="dnRv">표현 복습하고 목표 채우기</button>` : ''}
+  <div class="dnFt">${me.length ? `<button class="obGo" id="dnRedo">🎤 방금 대화 다시 말해 보기 <small>(AI 한도 안 씀)</small></button>` : ''}${(S.xp || []).length ? `<button class="obGo${me.length ? ' g' : ''}" id="dnRv">표현 복습하고 목표 채우기</button>` : ''}
     <div class="dnRow"><button class="obGo g" id="dnBack">대화 다시 보기</button><button class="obGo g" id="dnHome">홈으로</button></div></div>`;
   $('#dn').classList.add('on'); $('#dnIn .dnBd').scrollTop = 0;
   try { if (navigator.vibrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate([30, 40, 60]); } catch (e) { }
@@ -3478,6 +3639,7 @@ function dnOpen() {
     const x = L[+b.dataset.i]; if (xpHas(x.en)) { xpDel(x.en); b.classList.remove('on'); b.textContent = '저장'; } else { xpAdd([x]); b.classList.add('on'); b.textContent = '저장됨'; }
   });
   if ($('#dnRv')) $('#dnRv').onclick = () => { dnClose(); xrOpen(); };
+  if ($('#dnRedo')) $('#dnRedo').onclick = () => { dnClose(); tkRedo({ turns: TK.turns.slice(), set: TK.set }, TK.saved || ''); };   // 1.41.0
   $('#dnBack').onclick = dnClose;
   $('#dnHome').onclick = () => { dnClose(); setMode('home'); };
 }
@@ -3966,7 +4128,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.40.2';
+const VER = '1.41.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
