@@ -1041,6 +1041,9 @@ html body #itp .itSide.me .itBig{flex:0 1 auto;max-height:46%}html body #itp .it
 @keyframes itPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @keyframes itSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html body #itMic .itE{animation:none}}
+/* 1.47.0 AI 모델 이름 (흐린 글씨) */
+html body .aiNote{font-size:12px;line-height:1.4;color:var(--mute);opacity:.72;text-align:center;margin:8px 0 2px;letter-spacing:-.1px}
+html body #itp .aiNote{margin:0}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1181,6 +1184,7 @@ body{letter-spacing:-.2px}
         <div id="tkLeftS" class="tkh"></div>
       </div>
       <div class="tkh tkIntro">한국어로 말해도 영어로 바꿔 주고, 영어로 말하면 고칠 곳을 알려 줘요.</div>
+      <div class="aiNote"></div>
     </div>
     <div id="tkChat" style="display:none"><div id="tkStage"><span id="tkFace" aria-hidden="true"></span><div class="tw"><b id="tkWho"></b><div id="tkTop" class="tkh"></div></div></div><div id="tkLog"></div><div id="tkWait"></div></div>
     <div id="tkList" style="display:none"></div>
@@ -1191,6 +1195,7 @@ body{letter-spacing:-.2px}
     <div class="tkin"><button class="btn" id="tkMic" style="display:none">🎤 말하기</button><button class="btn g" id="tkMicE">🎤 영어로</button><button class="btn g" id="tkMicK">🎤 한국어로</button><button class="btn g" id="tkEnd">끝내기</button><span class="tkLvB"><button id="tkDn" aria-label="수준 더 낮게">－</button><b id="tkLvN"></b><button id="tkUp" aria-label="수준 더 높게">＋</button></span></div>
     <div class="tkHf"><label><input type="checkbox" id="tkHands"> 🎤 자동 대화 <small id="tkHandsS">AI가 말한 뒤 마이크가 저절로 켜져요</small></label><a id="tkMicHelp" role="button">마이크가 안 돼요?</a></div>
     <div id="tkLeft" class="tkh"></div>
+    <div class="aiNote"></div>
   </div>
 </div>
 <div id="itp" role="dialog" aria-modal="true" aria-label="통역">
@@ -1199,7 +1204,7 @@ body{letter-spacing:-.2px}
   <div id="itSt" aria-live="polite">번갈아 말하면 한국어↔영어로 옮겨 읽어 줘요</div>
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어로 읽어 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
   <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label><input type="checkbox" id="itRead" checked> 소리로 읽기</label></div>
-  <div id="itLeft" class="tkh"></div>
+  <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
 </div>
 <div id="micHelp" role="dialog" aria-modal="true" aria-labelledby="mhT"><div class="mhIn">
   <h2 id="mhT">마이크 허용 방법</h2>
@@ -1428,7 +1433,7 @@ async function gs1(fn, ...args) {
 
 /* ---------- subscription: the player is free, the diary DB goes only to people on the owner's roster ---------- */
 const OPEN_FN = { cfg: 1, login: 1, sendCode: 1 };
-const AUTH = { v: localStorage.getItem('kdp.sv') || '', t: localStorage.getItem('kdp.tok') || '', email: localStorage.getItem('kdp.em') || '', req: localStorage.getItem('kdp.areq') === '1', gid: localStorage.getItem('kdp.gid') || '' };
+const AUTH = { ai: localStorage.getItem('kdp.ai') || '', v: localStorage.getItem('kdp.sv') || '', t: localStorage.getItem('kdp.tok') || '', email: localStorage.getItem('kdp.em') || '', req: localStorage.getItem('kdp.areq') === '1', gid: localStorage.getItem('kdp.gid') || '' };
 const AUTH_OFFLINE_DAYS = 14;
 /* 1.17.11 홈 화면에 추가 안내: 브라우저 탭에서는 로그인(과 아이폰은 받은 파일도)이 오래 남지 않을 수 있음.
    아이폰은 자동 추가 방법이 없고(애플이 막음) Safari(iOS 16.4부터는 Chrome도)의 공유 → 홈 화면에 추가만 됨.
@@ -1603,7 +1608,8 @@ $('#bLogout').onclick = async () => {
 async function authBoot() {
   try {
     const c = await gs('cfg');
-    AUTH.req = !!c.auth; AUTH.gid = c.gid || ''; AUTH.v = String(c.v || ''); localStorage.setItem('kdp.sv', AUTH.v);   // 1.42.0: 서버 버전
+    AUTH.req = !!c.auth; AUTH.gid = c.gid || ''; AUTH.v = String(c.v || ''); localStorage.setItem('kdp.sv', AUTH.v);
+    if (c.ai) { AUTH.ai = String(c.ai); localStorage.setItem('kdp.ai', AUTH.ai); } aiNoteSet();   // 1.47.0: 실제로 답하는 AI 모델 (서버 v5.9.3+)   // 1.42.0: 서버 버전
     localStorage.setItem('kdp.areq', AUTH.req ? '1' : '0'); localStorage.setItem('kdp.gid', AUTH.gid);
   } catch (e) {
     if (/unknown fn/.test(e.message)) { AUTH.req = false; localStorage.setItem('kdp.areq', '0'); }
@@ -3610,6 +3616,15 @@ $('#itMic').onclick = async () => {
 $('#itX').onclick = itClose;
 $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').checked);
 $('#tkIt').onclick = itOpen;
+/* 1.47.0 (오너: "통역과 AI대화는 제미나이 최신버전 0000모델을 사용하고 있습니다라고 설명글을 흐리게"): 서버가 알려 준 실제 모델 이름
+   (서버는 늘 최신 Flash를 가리키는 이름을 쓰고, 답에 온 실제 모델을 cfg.ai로 알려 줌 · 12-16 = gemini-3.8-flash) */
+function aiName() {
+  const v = AUTH.ai || 'gemini-3.8-flash', m = /^gemini-(\d+(?:\.\d+)?)-(flash|pro)(-lite)?/i.exec(v);
+  return m ? 'Gemini ' + m[1] + ' ' + m[2][0].toUpperCase() + m[2].slice(1).toLowerCase() + (m[3] ? ' Lite' : '') : 'Gemini';
+}
+function aiNoteText() { return `Google의 최신 AI 모델 ${aiName()}를 써요`; }
+function aiNoteSet() { document.querySelectorAll('.aiNote').forEach(e => { e.textContent = aiNoteText(); }); }
+aiNoteSet();
 /* 1.46.0 (오너: "통역을 큰 아이템으로 AI대화 옆에 넣어줘"): 위 메뉴 [통역] – 서버가 5.9.0 이상일 때만 보임 */
 function itNav() { const b = document.querySelector('#modeBar button[data-m=it]'); if (b) b.style.display = itOn() ? '' : 'none'; if (MODE === 'home') homeRender(); }
 itNav();
@@ -3876,9 +3891,9 @@ function homeRender() {
   <div class="hmCard t"><div class="hmTop"><span class="e"></span><div><b>AI와 대화</b><small>성별과 상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></div></div>
     <button class="hmBig t" id="hmT"><span class="v">성별 · 상황 고르고 시작</span><span class="go">›</span></button>
     <div class="hmList">${lt >= 0 ? `<button id="hmLast"><span>지난 상황 바로 시작 · ${esc(TK_PRE[lt][0])}</span><i>›</i></button>` : ''}<button id="hmMine"><span>내 대화 다시 보기</span><i>›</i></button><button id="hmXp"><span>저장한 표현 복습${(S.xp || []).length ? ' · ' + S.xp.length + '개' : ''}</span><i>›</i></button></div>
-    <div class="hmN" id="hmLeft">${esc(tkOn() ? tkLeftText() : '로그인한 회원이 쓸 수 있어요')}</div></div>
+    <div class="hmN" id="hmLeft">${esc(tkOn() ? tkLeftText() : '로그인한 회원이 쓸 수 있어요')}</div><div class="aiNote">${esc(aiNoteText())}</div></div>
   ${itOn() ? `<div class="hmCard it"><div class="hmTop"><span class="e"></span><div><b>통역</b><small>마주 앉은 사람과 말하면 한국어↔영어로 바로 옮겨 읽어 줘요.</small></div></div>
-    <button class="hmBig it" id="hmIt"><span class="v">🎙️ 통역 시작</span><span class="go">›</span></button></div>` : ''}`;   // 1.46.0: 처음 화면 맨 아래 큰 통역 카드
+    <button class="hmBig it" id="hmIt"><span class="v">🎙️ 통역 시작</span><span class="go">›</span></button><div class="aiNote">${esc(aiNoteText())}</div></div>` : ''}`;   // 1.46.0: 처음 화면 맨 아래 큰 통역 카드
   $('#hmD').onclick = homeDiary; $('#hmT').onclick = () => { openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
   if ($('#hmLast')) $('#hmLast').onclick = () => homeTalkGo(lt);
   if ($('#hmOther')) $('#hmOther').onclick = () => homeOpen(other, true);
@@ -4454,7 +4469,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.46.0';
+const VER = '1.47.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
