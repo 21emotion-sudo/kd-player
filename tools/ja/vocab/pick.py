@@ -3,7 +3,7 @@
 
 자료: JLPT 단어 목록 (open-anki-jlpt-decks, MIT · 원자료 tanos.co.uk, Jonathan Waller, CC BY) – csv 는 SRC 폴더에 받아 둠
   curl -O https://raw.githubusercontent.com/jamsinclair/open-anki-jlpt-decks/main/src/n5.csv  (n4 n3 n2 도)
-순서: 쉬운 단계부터 (N5 → N4 → N3 → N2), 같은 단계 안에서는 실제 쓰이는 빈도(wordfreq) 높은 순. 앞에서 5,000개.
+순서: 영어 단어장과 같이 실제 쓰이는 빈도(wordfreq) 높은 순 (N5~N1 모두). 앞에서 5,000개.
 (빈도는 wordfreq 목록에서 표기 그대로 찾음 – MeCab 없이). '～' 붙은 접사, 같은 표기 중복은 뺌.
 쓰는 법: pip install wordfreq && python3 pick.py SRC
 """
@@ -31,8 +31,9 @@ for lv in (5, 4, 3, 2, 1):
         seen.add(ja)
         f = zipf(ja) or (zipf(kana) - 1.5 if len(kana) >= 3 else 0.0)
         L.append(dict(ja=ja, kana=kana, en=r['meaning'], lv=lv, f=round(f, 2)))
-    L.sort(key=lambda x: -x['f'])
     rows += L
+# 2026-12-17 (오너: "영어하고 똑같이 자주 쓰는 순으로"): 단계와 상관없이 실제 빈도 높은 순 (같으면 쉬운 단계 먼저) · 빈도 자료에 없는 말은 맨 뒤
+rows.sort(key=lambda x: (-x['f'], -x['lv']))
 rows = rows[:N]
 for i, r in enumerate(rows): r['r'] = i + 1
 json.dump(rows, open(OUT / 'pick.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)

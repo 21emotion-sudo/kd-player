@@ -1,8 +1,9 @@
 // 소리: 미리 녹음한 MP3 (public/audio/<id>.mp3) 를 <audio> 로 틂
 //  - iPhone 무음 스위치·홈 화면 앱에서도 나옴 (브라우저 음성 합성은 iPhone 에서 소리가 안 나는 일이 많았음)
 //  - 한 번 들은 소리는 기기에 저장 → 인터넷 없이도 (설정에서 한꺼번에 받을 수도 있음)
-//  - 소리 파일이 없거나 못 받으면 브라우저 음성 합성(en-US)으로 대신
+//  - 소리 파일이 없거나 못 받으면 브라우저 음성 합성(en-US, 일본어 단어장은 ja-JP)으로 대신
 import { state } from './store'
+import { JA } from './lang'
 import type { Item } from './data'
 
 const player = typeof Audio !== 'undefined' ? new Audio() : null
@@ -26,7 +27,7 @@ function synth(text: string): void {
   const s = window.speechSynthesis
   if (s.speaking || s.pending) s.cancel()
   const u = new SpeechSynthesisUtterance(text)
-  u.lang = 'en-US'
+  u.lang = JA ? 'ja-JP' : 'en-US'
   u.rate = state.rate
   let started = false
   u.onstart = () => (started = true)

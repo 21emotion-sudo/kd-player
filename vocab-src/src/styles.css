@@ -3152,3 +3152,54 @@ html body .badge {
     font-size: 13.5px;
   }
 }
+
+/* ---------------- 일본어 단어장 (vite build --mode ja) — 영어 화면에는 lang="ja" 가 없어서 영향 없음 ---------------- */
+[lang='ja'] {
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic', 'Meiryo', sans-serif;
+  /* 일본어는 낱말 사이 빈칸이 없음: 글자 사이에서 줄바꿈 (keep-all 이면 넘침) */
+  word-break: normal;
+  line-break: strict;
+}
+.line .en .yomi {
+  margin-left: 0.4em;
+  font-size: 0.78em;
+  font-weight: 500;
+  color: var(--sub);
+}
+.yomi-l .kr {
+  font-family: inherit;
+}
+.yomi-l .sepd {
+  color: var(--faint);
+}
+.c-exkana {
+  font-size: 0.8em;
+  color: var(--ex-sub);
+  margin-top: 0.1em;
+  opacity: 0.9;
+}
+.tag.lv {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--sub);
+}
+.en-h[lang='ja'] .bw {
+  --w: 1em;
+}
+.kdv-price {
+  display: inline-block;
+  margin-top: 0.5em;
+  font-size: 1.05em !important;
+  color: var(--accent);
+}
+/* 펼친 줄은 아래 자세히에 읽는 법이 있으므로 줄의 읽기는 뺌 */
+.row.open .line .en .yomi {
+  display: none;
+}
+html.ja .kdv-gate p {
+  word-break: keep-all;
+}
+/* 답이 길면(예문 읽기까지) 카드 안에서 스크롤 — 단어 줄이 눌려 0 높이가 되지 않게 */
+html.ja .cardrow .c-a > * {
+  flex-shrink: 0;
+}

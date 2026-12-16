@@ -10,7 +10,8 @@
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "e2e": "node e2e/run.mjs",
-    "player": "npm run build && node scripts/to-player.mjs"
+    "player": "npm run build && node scripts/to-player.mjs",
+    "ja": "tsc --noEmit && vite build --mode ja && node scripts/to-player.mjs ja"
   },
   "devDependencies": {
     "typescript": "5.8.3",

@@ -20,6 +20,7 @@
 3. `python3 tts_ja.py N` – Gemini TTS (키는 프록시가 넣음, 코드에는 dummy). `pcm/NN/` 에 쌓임.
 4. `python3 qa.py N` – 받아쓰기 비교. 0.85 아래 줄 중 일본어가 틀린 줄만 pcm 지우고 3번 다시 (W·E의 한국어 부분 오차는 무시).
 5. `out` = 저장소 `ja/data` 복사본: `python3 assemble_ja.py out N` → `python3 gen_words.py out` → `ja/data`에 epNN.mp3·epNN.json·index.json·words.json 복사.
+5-1. 일본어 단어장에 그 Day의 드라마 표현 10개 넣기: `python3 tools/ja/vocab/add_day.py N` (저장소 맨 위에서) → `ja/voc/data/vocab.json` 과 `ja/voc/audio/` 새 mp3 를 같은 커밋에.
 6. 플레이어 판 올림 없이 `ja/` 만 바뀌면 main 에 올리면 끝 (공개판 자동 빌드는 관리자판 변경 때만 돎 – ja/는 그대로 서비스됨).
    커밋 메시지: `일본어 Day N: <제목>`.
 
@@ -31,3 +32,11 @@
   - `async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }`
   - ``au.src = `data/${EP.audio}`;``
   - `const u = new URL('data/' + file, location.href).href;`
+
+## 일본어 단어장 (ja/voc/, 2026-12-17~)
+영어 단어장과 같은 앱(vocab-src)의 일본어판 – `cd vocab-src && npm run ja` 로 만들어 `ja/voc/` 에 넣음 (data/·audio/ 는 그대로 둠).
+- 단어: 평일마다 20개 (자주 쓰는 순 5,000개) + 그날 드라마 Day의 표현 10개. 구독자 전용 (무료 회원 잠금, 말꾸가 'kdj.acc' 로 상태를 넘김).
+- 자료 만들기 (한 번, `tools/ja/vocab/`): `pick.py SRC` (JLPT csv – open-anki-jlpt-decks, MIT · 원자료 tanos.co.uk CC BY) → `enrich.py` (Gemini: 뜻·품사·예문)
+  → `kd.py ../../../ja/data` (Day마다 10개) → `build.py` → `cp out/vocab.json ../../../ja/voc/data/` → `audio.py out/tts.json ../../../ja/voc/audio` → `qa_audio.py out/tts.json ../../../ja/voc/audio 40`.
+- out/ 은 커밋하지 않음 (.gitignore). 매일 새 Day는 위 5-1 (add_day.py) 만.
+- 일본어 단어 자료는 영어와 달리 공개 저장소(ja/voc/data)에 있음 – 잠금은 화면에서만.

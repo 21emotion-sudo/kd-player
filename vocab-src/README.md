@@ -10,6 +10,12 @@
 - 만들기: Drive 의 자료를 `vocab-src/vocab.json`, `vocab-src/data/` 에 받아 두고 `npm ci && npm run player` (= build + `vocab/` 로 복사). 시험: `npm run build && node e2e/run.mjs`
 - 소리: `public/audio` → `../vocab/audio` (링크). 새 다이어리 단어의 mp3 도 거기 생김 → 함께 커밋
 
+**일본어 단어장** (`ja/voc/`, 같은 소스 · `src/lang.ts` 의 `JA` 하나로 바뀜): `npm run ja` (= 타입 검사 + `vite build --mode ja` → `dist-ja/` → `../ja/voc/`, `audio/` · `data/` 는 그대로)
+- 단어 자료: 서버 대신 `ja/voc/data/vocab.json` (모양은 영어와 같고 `en` = 일본어 단어 + `kana` 읽는 법 · `kr` 한글 발음 · `exKana` 예문 읽기 · `lv` JLPT 급). 기기 저장은 IndexedDB `kdvj`
+- 구독: 플레이어가 적는 localStorage `kdj.acc` = `{lite, max, price, start}` — 없으면 로그인 안내, `lite:1` 이면 잠금 안내(가격), `max` 는 드라마 Day 끝, `start` 가 없으면 이 기기에서 처음 연 날(`kdvj.start`)이 Day 1
+- 기록은 `vocab-coach-ja:` (영어 `vocab-coach:` 와 따로), sw 저장소는 `jvocab-…` (영어 sw 가 지우지 않게)
+- 소리: `ja/voc/audio/<au>.mp3`, 없으면 기기 음성(ja-JP)
+
 ---
 
 # 단어장 (vocab-coach)

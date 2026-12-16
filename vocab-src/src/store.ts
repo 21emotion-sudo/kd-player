@@ -1,4 +1,6 @@
 // 기록(간격 반복 카드·별표·공부한 날)과 설정 — 이 기기 안(localStorage)에만 저장. 서버로 보내지 않음
+// 일본어 단어장은 'vocab-coach-ja:' 로 따로 (lang.ts)
+import { LS } from './lang'
 export type Theme = 'auto' | 'light' | 'dark'
 export type GroupSel = 'all' | 'base' | 'aec' | 'daily' | 'kd'
 export type PosSel = 'all' | 'v' | 'n' | 'a' | 'x'
@@ -78,7 +80,7 @@ export interface State {
   sort: 'rank' | 'alpha'
 }
 
-const KEY = 'vocab-coach:v1'
+const KEY = LS + 'v1'
 const DEFAULT: State = {
   v: 2,
   srs: {},
@@ -108,7 +110,7 @@ const DEFAULT: State = {
 /** 오늘 (새벽 3시에 날이 바뀜). 시험용으로 localStorage 'vocab-coach:dayShift' 만큼 옮길 수 있음 */
 export function today(): number {
   const d = new Date()
-  const shift = Number(localStorage.getItem('vocab-coach:dayShift') || 0)
+  const shift = Number(localStorage.getItem(LS + 'dayShift') || 0)
   return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000 - 3 * 3600000) / 86400000) + shift
 }
 

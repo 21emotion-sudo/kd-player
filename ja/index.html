@@ -139,7 +139,7 @@ function rng() { const N = IDX ? IDX.eps.length : 10; if (!ACC) return EMB ? { l
 const okN = n => { const r = rng(); return n >= r.lo && n <= r.hi; };
 function lockTxt(n) {
   if (!ACC && !EMB) return '말꾸 앱에서 로그인하면 들을 수 있어요.';
-  if (ACC && ACC.lite) return `무료 회원은 오늘 Day ${rng().hi} 하나만 들을 수 있어요. 다른 Day와 표현·단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (ACC.price ? '\n' + ACC.price : '');
+  if (ACC && ACC.lite) return `무료 회원은 오늘 Day ${rng().hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (ACC.price ? '\n' + ACC.price : '');
   return `Day ${n}은 내 진도에 맞춰 평일마다 하루씩 열려요. 지금은 Day ${rng().hi}까지 들을 수 있어요.`;
 }
 function lockShow(n) { const el = $('#lockNt'); if (el) { el.textContent = '🔒 ' + lockTxt(n); el.hidden = false; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } else alert(lockTxt(n)); }
@@ -155,12 +155,12 @@ async function showList() {
   $('#main').innerHTML = `<div class="intro"><h1>${esc(IDX.title)}</h1>${IDX.ja ? `<p class="jt">${esc(IDX.ja)}</p>` : ''}
     <p><span class="tag">Day 1–${IDX.eps.length}</span><span class="tag">내가 주인공</span><span class="tag">덕질 일본어</span></p>
     <p>${esc(IDX.desc)}</p></div>
-    <button class="toW" id="toW"><span style="font-size:24px">${ACC && !ACC.lite ? '📒' : '🔒'}</span><span><b>표현·단어장</b><small>${ACC && !ACC.lite ? 'Day마다 오늘의 표현 3 · 단어 5 · 듣기 · 외움 체크' : '구독자 전용 · 영어·일본어 구독 하나로 모두 열려요'}</small></span><i>›</i></button>
+    <button class="toW" id="toW"><span style="font-size:24px">${ACC && !ACC.lite ? '📒' : '🔒'}</span><span><b>일본어 단어장</b><small>${ACC && !ACC.lite ? '매일 단어 20개 + 드라마 표현 10개 · 자주 쓰는 단어 5,000개 · 복습' : '구독자 전용 · 영어·일본어 구독 하나로 모두 열려요'}</small></span><i>›</i></button>
     <p class="note lockNt" id="lockNt" hidden></p>
     <div class="eps">${IDX.eps.map(e => `<button class="ep${okN(e.n) ? '' : ' lk'}" data-n="${e.n}">${okN(e.n) ? ST.done[e.n] ? '<span class="ok">들음</span>' : '' : '<span class="ok lk">🔒</span>'}<span class="n">Day ${e.n}</span><span class="j">${esc(e.ja)}</span><span class="k">${esc(e.ko)}</span></button>`).join('')}</div>
     <p class="note">하루(나)의 이야기는 Day ${IDX.eps.length}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요.<br>한글 발음은 읽기를 돕는 참고용이에요. 실제 소리를 듣고 따라 해 보세요.</p>`;
   document.querySelectorAll('.ep').forEach(b => b.onclick = () => okN(+b.dataset.n) ? openEp(+b.dataset.n) : lockShow(+b.dataset.n));
-  $('#toW').onclick = () => ACC && !ACC.lite ? showWords('list') : lockShow(0);
+  $('#toW').onclick = () => !(ACC && !ACC.lite) ? lockShow(0) : EMB ? parent.postMessage({ kdj: 'voc' }, location.origin) : (location.href = 'voc/');   // 1.61.6 새 일본어 단어장 (ja/voc/)
   scrollTo(0, 0);
 }
 const SIDE = { haru: 'me' }, COL = { haru: '#5aa983', mio: '#e8694a', kenta: '#6b85b8', clerk: '#b07cc6', staff: '#8a9a5b', guide: '#a0785a', seiyu: '#e0a23a', artist: '#d0679a', passer: '#7c8a99' };
