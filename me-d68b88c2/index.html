@@ -996,6 +996,11 @@ html body #dnRedo small{font-weight:400;font-size:12px;opacity:.85}
 html body .rdMe .btn.rec{background:var(--coral);color:#fff}
 html body .rdDone{display:flex;flex-direction:column;align-items:center;gap:4px;padding:28px 10px;background:#fff;border-radius:20px;border:2px solid #fbe6d9;margin-bottom:10px}
 html body .rdDone b{font-family:var(--cute);font-weight:400;font-size:26px}html body .rdDone span{font-size:20px;font-weight:800;color:var(--coralD)}html body .rdDone small{color:var(--mute)}
+html body #tkOwn .tkQ{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body #tkDice{flex:none;border:2px solid #fbe6d9;background:#fff6df;color:var(--cocoa);border-radius:14px;padding:4px 10px;min-height:34px;font:700 13px var(--sans,sans-serif);cursor:pointer;box-shadow:0 3px 0 #f3e0d3}
+html body #tkDice:active{transform:translateY(2px);box-shadow:0 1px 0 #f3e0d3}
+html body .tkDh{font-size:12.5px;color:var(--mute);margin:-2px 4px 8px}
+html body #tkOwn textarea::placeholder,html body #tkSet .tkRo input::placeholder{color:#a89a90;opacity:1}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1118,9 +1123,10 @@ body{letter-spacing:-.2px}
   <div class="tkbar"><b>AI와 대화</b><span id="tkBarS"></span><button class="btn g" id="tkMine">내 대화</button></div>
   <div class="bd" id="tkBd">
     <div id="tkSet">
-      <div class="tkStep" id="tkOwn"><div class="tkQ">어떤 상황에서 대화할까요?</div>
+      <div class="tkStep" id="tkOwn"><div class="tkQ">어떤 상황에서 대화할까요?<button type="button" id="tkDice" aria-label="다른 상황">🎲 다른 상황</button></div>
         <textarea id="tkSit" rows="2" placeholder="예: 늦은 밤 호텔에 도착해서 예약한 방이 없다고 한다"></textarea>
         <div class="tkRo"><label><span>AI 상대</span><input id="tkAiR" placeholder="예: 호텔 직원"></label><label><span>나</span><input id="tkMeR" placeholder="예: 출장 온 손님"></label></div>
+        <div class="tkDh">비워 두면 흐린 글씨의 상황으로 바로 시작해요</div>
         <button class="btn" id="tkStart">이 상황으로 시작</button>
       </div>
       <div id="tkStep1" class="tkGx"><span class="lb">나</span><span class="seg" id="tkMeG"><button data-v="M">남자</button><button data-v="F">여자</button></span><span class="lb">AI 상대</span><span class="seg" id="tkAiG"><button data-v="M">남자</button><button data-v="F">여자</button></span></div>
@@ -3109,7 +3115,7 @@ function openTalk() {
   const fv = tkFav(), used = Object.keys(S.tkUse || {}).length;   // 1.31.0: 자주 하는 상황이 맨 앞 · 누르면 바로 시작
   $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).slice(0, 10).map((i, k) => `<button data-i="${i}"><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
   $('#tkPre').querySelectorAll('button').forEach(b => b.onclick = () => tkPick(+b.dataset.i, true));
-  $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('.tkHf').style.display = TK_SR ? '' : 'none';
+  $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; tkDice(); $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('.tkHf').style.display = TK_SR ? '' : 'none';
   const hero = LIB.me.hero || null;
   tkSeg('tkMeG', P.mg || (hero && hero.g) || ''); tkSeg('tkAiG', P.ag || ''); tkSeg('tkLv', P.lv || 'mid');
   $('#tkLv [data-v=top]').style.display = LIB.me.plan === 'owner' ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
@@ -3249,6 +3255,12 @@ function tkNeedG() {
   s1.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   toast(!tkSegV('tkMeG') ? '먼저 [나] 남자·여자를 골라 주세요' : '먼저 [AI 상대] 남자·여자를 골라 주세요'); return true;
 }
+/* 1.41.1 (오너: "아무것도 입력하지 않으면 기본 입력된걸로 시작해줘. 그리고 상황은 랜덤으로"): 흐린 글씨 = 58개 중 무작위 상황, 🎲로 바꿈 */
+function tkDice() {
+  let i; do { i = Math.floor(Math.random() * TK_PRE.length); } while (TK_PRE.length > 1 && i === TK.rnd);
+  TK.rnd = i; const p = TK_PRE[i]; $('#tkSit').placeholder = p[1]; $('#tkAiR').placeholder = p[2]; $('#tkMeR').placeholder = p[3];
+}
+$('#tkDice').onclick = () => { tkDice(); $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; TK.pi = -1; $('#tkPre').querySelectorAll('button').forEach(x => x.classList.remove('on')); };
 $('#tkSit').oninput = () => { TK.pi = -1; $('#tkPre').querySelectorAll('button').forEach(x => x.classList.remove('on')); };
 $('#tkMine').onclick = () => { if ($('#tkSet').style.display === 'none') { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); } else tkListOpen(); };
 function tkHist() { return TK.turns.map(t => ({ who: t.who, en: t.en })); }
@@ -3271,6 +3283,9 @@ async function tkCall(said, end) {
   return r;
 }
 $('#tkStart').onclick = async () => {
+  if (!$('#tkSit').value.trim() && TK_PRE[TK.rnd]) {   // 1.41.1: 비워 두면 흐린 글씨(무작위 상황)로 시작
+    const p = TK_PRE[TK.rnd]; $('#tkSit').value = p[1]; if (!$('#tkAiR').value.trim()) $('#tkAiR').value = p[2]; if (!$('#tkMeR').value.trim()) $('#tkMeR').value = p[3]; TK.pi = TK.rnd;
+  }
   const sit = $('#tkSit').value.trim(); if (!sit) { toast('상황을 고르거나 써 주세요'); return; }
   if (tkNeedG()) return;   // 1.31.0
   const lv = tkSegV('tkLv') || 'mid', mg = tkSegV('tkMeG') || 'M', ag = tkSegV('tkAiG') || 'F';
@@ -4229,7 +4244,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.41.0';
+const VER = '1.41.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
