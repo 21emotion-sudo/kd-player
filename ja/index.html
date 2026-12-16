@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF4EB">
+<title>일본어 맛보기 · 말꾸</title>
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* 말꾸 일본어 맛보기 (1.59.0) – 다온의 2주 출장 10화. 소리와 글은 이 폴더(data/)에 그대로 있고, 서버를 쓰지 않음 */
+:root{--bg:#fff4eb;--paper:#fffdf9;--ink:#3f352e;--cocoa:#5b4037;--sub:#8a7a70;--coral:#ff8a6b;--coralD:#e8694a;--mint:#c6ecd9;--mintD:#2f5d4a;--sky:#d3e7fc;--butter:#ffe08a;--peach:#ffe7da;--line:#f0e2d6;
+  --cute:'Jua','Pretendard Variable',sans-serif;--sans:'Pretendard Variable',-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  --jp:'Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP','Yu Gothic','Meiryo','Pretendard Variable',sans-serif;
+  --weave:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 3px,transparent 3px 9px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 3px,transparent 3px 9px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:linear-gradient(#ffeadf,#ffdccc);border-bottom:2px dashed rgba(255,255,255,.9)}
+.back{display:flex;align-items:center;gap:4px;background:#fff;border:3px solid #fff;border-radius:14px;padding:6px 11px;font-family:var(--cute);font-size:15px;box-shadow:0 2px 0 rgba(91,64,55,.15);transform:rotate(-2deg)}
+.ttl{flex:1;min-width:0;font-family:var(--cute);font-size:19px;color:var(--cocoa);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl .jp{font-family:var(--jp);font-weight:800;color:var(--coralD);margin-right:6px}
+main{max-width:640px;margin:0 auto;padding:14px 14px calc(env(safe-area-inset-bottom) + 120px)}
+/* 목록 */
+.intro{position:relative;background:var(--paper);border-radius:20px;padding:16px 16px 14px;box-shadow:0 3px 0 rgba(91,64,55,.08);margin:6px 0 16px}
+.intro::before{content:'';position:absolute;top:-9px;left:50%;width:86px;height:20px;margin-left:-43px;transform:rotate(-3deg);background:repeating-linear-gradient(45deg,#a9cdf0 0 6px,#d3e7fc 6px 12px);opacity:.9;border-radius:3px}
+.intro h1{margin:2px 0 6px;font-family:var(--cute);font-weight:400;font-size:22px;color:var(--cocoa)}
+.intro p{margin:4px 0;color:var(--sub);line-height:1.55;font-size:14.5px}
+.intro .tag{display:inline-block;background:var(--mint);color:var(--mintD);border-radius:10px;padding:2px 9px;font-size:13px;font-weight:700;margin-right:4px}
+.eps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ep{position:relative;text-align:left;background:#fff;border:3px solid #fff;border-radius:18px;padding:12px 12px 11px;box-shadow:0 3px 0 rgba(91,64,55,.12);min-height:92px}
+.ep:nth-child(4n+1){background:#fff1e8;transform:rotate(-1deg)}.ep:nth-child(4n+2){background:#eaf4fd;transform:rotate(1deg)}.ep:nth-child(4n+3){background:#eaf7f0;transform:rotate(.8deg)}.ep:nth-child(4n){background:#fff7da;transform:rotate(-.8deg)}
+.ep .n{font-family:var(--cute);font-size:14px;color:var(--coralD)}
+.ep .j{display:block;font-family:var(--jp);font-weight:700;font-size:15px;margin:3px 0 2px;color:var(--cocoa)}
+.ep .k{display:block;font-size:13.5px;color:var(--sub)}
+.ep .ok{position:absolute;top:-8px;right:-6px;background:var(--mint);color:var(--mintD);border:2px solid #fff;border-radius:12px;font-size:12px;font-weight:800;padding:1px 7px;transform:rotate(6deg)}
+.note{margin:18px 4px 0;color:var(--sub);font-size:13px;line-height:1.6}
+/* 듣기 */
+.opts{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 12px}
+.chip{background:#fbf3e6;border:2px solid #fff;border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:700;color:var(--sub);box-shadow:0 2px 0 rgba(91,64,55,.08)}
+.chip.on{background:var(--coral);background-image:var(--weave);color:#fff}
+.head{text-align:center;margin:6px 0 14px}
+.head .n{font-family:var(--cute);color:var(--coralD);font-size:15px}
+.head .j{font-family:var(--jp);font-weight:800;font-size:22px;color:var(--cocoa);margin:2px 0}
+.head .k{color:var(--sub);font-size:14px}
+.ln{position:relative;margin:10px 0;cursor:pointer}
+.ln .bx{display:inline-block;max-width:86%;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 2px 0 rgba(91,64,55,.08);border:2px solid transparent;transition:border-color .15s,transform .15s}
+.ln .who{display:block;font-size:12.5px;font-weight:800;color:var(--sub);margin:0 6px 3px}
+.ln .ja{font-family:var(--jp);font-size:19px;line-height:1.5;font-weight:600;color:#2f2621}
+.ln .kana{font-family:var(--jp);font-size:13.5px;color:#9a6b55;margin-top:3px;letter-spacing:.02em}
+.ln .kr{font-size:13.5px;color:#4f7a9e;margin-top:2px}
+.ln .ko{font-size:14.5px;color:var(--sub);margin-top:5px;padding-top:5px;border-top:1px dashed var(--line)}
+.ln.me{text-align:right}.ln.me .bx{text-align:left;background:#eaf7f0}
+.ln.narr{text-align:center}.ln.narr .bx{background:transparent;box-shadow:none;max-width:96%;padding:6px 8px}.ln.narr .ja{font-size:16.5px;color:#5e5047;font-weight:500}
+.ln.diary .bx{background:#fff8e1;transform:rotate(-.6deg);max-width:100%;width:100%}
+.ln.expr .bx{background:#fff;border:2px dashed #f3c9b8;width:100%;max-width:100%}
+.sec{font-family:var(--cute);font-size:17px;color:var(--cocoa);margin:22px 4px 6px}
+.ln.on .bx{border-color:var(--coral);transform:scale(1.015)}
+body.noKana .kana,body.noKr .kr,body.noKo .ko{display:none}
+.face{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;color:#fff;margin-right:4px;vertical-align:-5px}
+/* 아래 막대 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,244,235,.96);backdrop-filter:blur(6px);border-top:2px dashed #f0d6c8;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.bar .row{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bar .pg{max-width:640px;margin:0 auto 7px;height:6px;border-radius:3px;background:#f3e3d8;overflow:hidden}.bar .pg i{display:block;height:100%;width:0;background:var(--coral)}
+.cb{min-width:46px;height:46px;border-radius:16px;background:#fff;border:3px solid #fff;box-shadow:0 2px 0 rgba(91,64,55,.13);font-size:15px;font-weight:800;color:var(--cocoa);display:grid;place-items:center;padding:0 8px}
+.cb.play{min-width:62px;height:56px;border-radius:20px;background:var(--coral);background-image:var(--weave);color:#fff;font-size:22px;outline:2px dashed rgba(255,255,255,.85);outline-offset:-7px;box-shadow:0 3px 0 #d4573a}
+.cb.on{background:var(--mint);color:var(--mintD)}
+.cb small{display:block;font-size:10.5px;font-weight:700;margin-top:-2px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><button class="back" id="back">‹ 말꾸</button><div class="ttl" id="ttl"><span class="jp">日本語</span>맛보기</div></div>
+<main id="main"></main>
+<div class="bar hide" id="bar">
+  <div class="pg"><i id="pg"></i></div>
+  <div class="row">
+    <button class="cb" id="spd">1×<small>속도</small></button>
+    <button class="cb" id="prev">⏮</button>
+    <button class="cb play" id="play">▶</button>
+    <button class="cb" id="next">⏭</button>
+    <button class="cb" id="rep">🔁<small>한 줄</small></button>
+  </div>
+</div>
+<audio id="au" preload="auto"></audio>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), au = $('#au');
+const EMB = window.parent !== window;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ST = Object.assign({ kana: 1, kr: 1, ko: 1, spd: 1, done: {} }, JSON.parse(localStorage.getItem('kdj') || '{}'));
+const save = () => localStorage.setItem('kdj', JSON.stringify(ST));
+let IDX = null, EP = null, cur = -1, repOn = false;
+function applyOpts() { document.body.classList.toggle('noKana', !ST.kana); document.body.classList.toggle('noKr', !ST.kr); document.body.classList.toggle('noKo', !ST.ko); }
+applyOpts();
+$('#back').onclick = () => { if (EP) { showList(); return; } if (EMB) parent.postMessage({ kdj: 'close' }, location.origin); else location.href = '../'; };
+async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function showList() {
+  stop(); EP = null; $('#bar').classList.add('hide'); $('#back').textContent = '‹ 말꾸';
+  $('#ttl').innerHTML = '<span class="jp">日本語</span>맛보기';
+  if (!IDX) try { IDX = await getJSON('data/index.json'); } catch (e) { $('#main').innerHTML = '<p class="note">불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; return; }
+  $('#main').innerHTML = `<div class="intro"><h1>${esc(IDX.title)}</h1>
+    <p><span class="tag">10화</span><span class="tag">처음이어도 OK</span></p>
+    <p>${esc(IDX.desc)}</p></div>
+    <div class="eps">${IDX.eps.map(e => `<button class="ep" data-n="${e.n}">${ST.done[e.n] ? '<span class="ok">들음</span>' : ''}<span class="n">第${e.n}話</span><span class="j">${esc(e.ja)}</span><span class="k">${esc(e.ko)}</span></button>`).join('')}</div>
+    <p class="note">일본어 맛보기는 10화로 끝나요. 영어 다이어리처럼 매일 새로 나오지는 않아요.<br>한글 발음은 읽기를 돕는 참고용이에요. 실제 소리를 듣고 따라 해 보세요.</p>`;
+  document.querySelectorAll('.ep').forEach(b => b.onclick = () => openEp(+b.dataset.n));
+  scrollTo(0, 0);
+}
+const SIDE = { daon: 'me' }, COL = { daon: '#5aa983', hoshino: '#e8694a', kudo: '#6b85b8', ono: '#e0a23a', clerk: '#b07cc6', passer: '#8a9a5b' };
+async function openEp(n) {
+  try { EP = await getJSON(`data/ep${String(n).padStart(2, '0')}.json`); } catch (e) { alert('이 화를 불러오지 못했어요'); return; }
+  cur = -1; $('#back').textContent = '‹ 목록';
+  $('#ttl').innerHTML = `<span class="jp">第${n}話</span>${esc(EP.ko)}`;
+  const C = EP.chars || {};
+  let html = `<div class="opts"><button class="chip" data-o="kana">히라가나</button><button class="chip" data-o="kr">한글 발음</button><button class="chip" data-o="ko">해석</button></div>
+    <div class="head"><div class="n">第${n}話</div><div class="j">${esc(EP.ja)}</div><div class="k">${esc(EP.ko)}</div></div>`;
+  let sec = '';
+  EP.lines.forEach((l, i) => {
+    if (l.s === 'T') return;
+    const kind = l.s === 'N' ? 'narr' : l.s === 'D' ? 'diary' : l.s === 'E' ? 'expr' : 'say';
+    if (kind === 'diary' && sec !== 'd') { sec = 'd'; }
+    if (kind === 'expr' && sec !== 'e') { sec = 'e'; html += '<div class="sec">今日の表現 · 오늘의 표현</div>'; }
+    const c = C[l.s], who = kind === 'say' && c ? `<span class="who"><span class="face" style="background:${COL[l.s] || '#aaa'}">${esc(c.ko[0])}</span>${esc(c.ko)} · ${esc(c.ja)}</span>` : '';
+    html += `<div class="ln ${kind} ${SIDE[l.s] || ''}" data-i="${i}"><div class="bx">${who}<div class="ja">${esc(l.ja)}</div><div class="kana">${esc(l.kana)}</div><div class="kr">${esc(l.kr)}</div><div class="ko">${esc(l.ko)}</div></div></div>`;
+  });
+  html += `<p class="note" style="text-align:center">${n < 10 ? `<button class="chip on" id="nextEp">다음 화 · 第${n + 1}話 ›</button>` : '맛보기 10화를 다 들었어요. 수고했어요!'}</p>`;
+  $('#main').innerHTML = html; scrollTo(0, 0);
+  document.querySelectorAll('.chip[data-o]').forEach(b => { b.classList.toggle('on', !!ST[b.dataset.o]); b.onclick = () => { ST[b.dataset.o] = ST[b.dataset.o] ? 0 : 1; save(); applyOpts(); b.classList.toggle('on', !!ST[b.dataset.o]); }; });
+  document.querySelectorAll('.ln').forEach(el => el.onclick = () => { const i = +el.dataset.i; au.currentTime = EP.lines[i].t0; au.play(); });
+  if ($('#nextEp')) $('#nextEp').onclick = () => openEp(n + 1);
+  $('#bar').classList.remove('hide');
+  au.src = `data/${EP.audio}`; au.playbackRate = ST.spd; setSpd();
+  setPlay();
+}
+function lineAt(t) { const L = EP.lines; let a = -1; for (let i = 0; i < L.length; i++) { if (L[i].t0 <= t + 0.05) a = i; else break; } return a; }
+function mark(i) {
+  if (i === cur) return; cur = i;
+  document.querySelectorAll('.ln.on').forEach(e => e.classList.remove('on'));
+  const el = document.querySelector(`.ln[data-i="${i}"]`);
+  if (el) { el.classList.add('on'); const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 130) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+}
+au.addEventListener('timeupdate', () => {
+  if (!EP) return; const t = au.currentTime;
+  if (repOn && cur >= 0 && t >= EP.lines[cur].t1 - 0.02) { au.currentTime = EP.lines[cur].t0; return; }
+  mark(lineAt(t)); $('#pg').style.width = (au.duration ? t / au.duration * 100 : 0) + '%';
+});
+au.addEventListener('play', setPlay); au.addEventListener('pause', setPlay);
+au.addEventListener('ended', () => { if (EP) { ST.done[EP.n] = 1; save(); } setPlay(); });
+function setPlay() { $('#play').textContent = au.paused ? '▶' : '⏸'; }
+function stop() { try { au.pause(); } catch (e) { } }
+$('#play').onclick = () => { if (au.paused) au.play(); else au.pause(); };
+function go(d) { if (!EP) return; let i = Math.max(0, cur + d); while (i < EP.lines.length && EP.lines[i].s === 'T' && d > 0) i++; i = Math.min(EP.lines.length - 1, i); au.currentTime = EP.lines[i].t0; if (au.paused) au.play(); }
+$('#prev').onclick = () => go(-1); $('#next').onclick = () => go(1);
+$('#rep').onclick = () => { repOn = !repOn; $('#rep').classList.toggle('on', repOn); };
+const SPDS = [1, 0.85, 0.7];
+function setSpd() { $('#spd').innerHTML = (ST.spd === 1 ? '1' : ST.spd) + '×<small>속도</small>'; }
+$('#spd').onclick = () => { ST.spd = SPDS[(SPDS.indexOf(ST.spd) + 1) % SPDS.length]; au.playbackRate = ST.spd; save(); setSpd(); };
+showList();
+</script>
+</body>
+</html>

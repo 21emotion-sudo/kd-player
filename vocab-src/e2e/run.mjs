@@ -31,6 +31,10 @@ function check(name, ok, detail = '') {
   results.push({ name, ok: !!ok, detail })
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`)
 }
+// 참고만 (통과/실패에 안 셈): 2026-12-16 오너 "20단어 한화면은 내 폰기준이라서 다른폰에는 맞추기 힘들거 같아"
+function note(name, ok, detail = '') {
+  console.log(`${ok ? '참고 OK' : '참고 --'}  ${name}${detail ? '  — ' + detail : ''}`)
+}
 
 // --- 화면 띄우기 (vite preview) ---
 const server = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', 'localhost'], { cwd: root, stdio: 'pipe' })
@@ -903,12 +907,12 @@ try {
     const fit = async () => p.evaluate(() => [...document.querySelectorAll('#list .row')].filter((r) => { const b = r.getBoundingClientRect(); const f = document.getElementById('w-foot'); const tb = document.querySelector('.tabbar').getBoundingClientRect(); const lim = Math.min(tb.top > innerHeight / 2 ? tb.top : innerHeight, f.hidden ? Infinity : f.getBoundingClientRect().top + 1); return b.top >= (tb.top > innerHeight / 2 ? 0 : tb.bottom) && b.bottom <= lim }).length)
     const nToday = await fit()
     const foot = await p.evaluate(() => ({ btm: document.getElementById('w-test').getBoundingClientRect().bottom, tab: ((t) => (t.top > innerHeight / 2 ? t.top : innerHeight))(document.querySelector('.tabbar').getBoundingClientRect()), scroll: document.documentElement.scrollHeight - innerHeight }))
-    check("iPhone: 20단어 + '체크한 단어 복습' 이 스크롤 없이 한 화면에", nToday >= 20 && foot.btm <= foot.tab && foot.scroll <= 1, JSON.stringify(foot))
+    note("iPhone: 20단어 + '체크한 단어 복습' 이 스크롤 없이 한 화면에", nToday >= 20 && foot.btm <= foot.tab && foot.scroll <= 1, JSON.stringify(foot))
     await p.screenshot({ path: join(OUT, 'iphone-words-today.png') })
     await p.click('#w-search')
     const nAll = await fit()
     await p.screenshot({ path: join(OUT, 'iphone-words-all.png') })
-    check('iPhone 한 화면에 20단어 (오늘의 단어)', nToday >= 20, `오늘의 단어 ${nToday}줄 · 전체 단어 ${nAll}줄 보임`)
+    note('iPhone 한 화면에 20단어 (오늘의 단어)', nToday >= 20, `오늘의 단어 ${nToday}줄 · 전체 단어 ${nAll}줄 보임`)
     await c.close()
   }
   for (const ph of phones) {
