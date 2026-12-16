@@ -1288,8 +1288,12 @@ html body .mk i:nth-child(2){background-color:#ffe08a;background-image:var(--wea
 /* 1.57.1 (오너: "말과꾸 박스에 말풍선처럼 꼬리가 있으면 좋겠네"): 말 = 왼쪽 아래 꼬리 · 꾸 = 오른쪽 아래 꼬리 */
 html body .mk i{position:relative}
 html body .mk i::after{content:'';position:absolute;bottom:-.27em;width:.34em;height:.34em;background:inherit;border:solid #fff;border-width:0 .12em .12em 0;pointer-events:none}
-html body .mk i:nth-child(1)::after{left:.16em;transform:rotate(45deg) skewX(12deg)}
-html body .mk i:nth-child(2)::after{right:.16em;transform:rotate(45deg) skewY(12deg)}
+html body .mk i:nth-child(1)::after{right:.2em;transform:rotate(45deg) skewY(12deg)}
+html body .mk i:nth-child(2)::after{left:.2em;transform:rotate(45deg) skewX(12deg)}
+/* 1.58.1 (오너: "말과꾸가 조금 겹쳐지는게 · 말꼬리 끼리 조금 더 가까이"): 꼬리는 서로 마주 보게 안쪽 · 상자는 살짝 겹침 · 글자는 꼬리 위 */
+html body .mk{gap:0}
+html body .mk i+i{margin-left:-.1em}
+html body .mk i b{position:relative;z-index:1;font-weight:400}
 html body .mk{margin-bottom:.22em}
 html body .mk::after{content:'';position:absolute;left:50%;top:-.3em;width:1.25em;height:.42em;transform:translateX(-50%) rotate(-8deg);border-radius:1px;pointer-events:none;
   background:repeating-linear-gradient(45deg,rgba(150,200,240,.75) 0 3px,rgba(232,243,253,.8) 3px 6px)}
@@ -1396,14 +1400,14 @@ body{letter-spacing:-.2px}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline">드라마로 듣고 AI와 말하는<br>영어 다이어리 <span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span></div>
+      <div class="tagline">드라마로 듣고 AI와 말하는<br>영어 다이어리 <span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span></div>
     </div>
   </aside>
   <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
   <main id="main">
     <header id="top">
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle"><span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
+      <div id="tt"><div id="tTitle"><span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어 복습 (드라마에 나온 단어 카드)"><svg class="i"><use href="#i-voc2"/></svg><span>단어 복습</span></button>
@@ -1595,7 +1599,7 @@ body{letter-spacing:-.2px}
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div class="setfoot"><div><span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span> (Malkku) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
+    <div class="setfoot"><div><span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span> (Malkku) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
@@ -1606,7 +1610,7 @@ body{letter-spacing:-.2px}
   <div class="gbox">
     <img src="img/intro.jpg" alt="" class="gintro">
     <img src="icon-192.png" alt="" class="glogo">
-    <h2><span class="mk big" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span>에 오신 걸 환영해요</h2>
+    <h2><span class="mk big" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span>에 오신 걸 환영해요</h2>
     <div class="gsub">드라마로 듣고, AI와 영어로 말해요</div>
     <div id="gA2" class="a2" style="display:none"></div>
     <div id="gMsg"></div>
@@ -1646,7 +1650,7 @@ body{letter-spacing:-.2px}
 /* =========================================================
    말꾸 (Malkku, 옛 이름 Airport Diaries Player) – client
    ========================================================= */
-var MK_HTML = '<span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span>';   // 1.57.0 (오너: "말꾸라는 단어도 다꾸스타일로"): 글자마다 스티커
+var MK_HTML = '<span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span>';   // 1.57.0 (오너: "말꾸라는 단어도 다꾸스타일로"): 글자마다 스티커
 const $ = s => document.querySelector(s);
 const au = $('#au');
 const DEF = { sv: true, desc: false, fe: 18, fk: 13, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: false, me: 'Joe', gx: 1, mode: 'each', flip: true,
@@ -4795,7 +4799,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.58.0';
+const VER = '1.58.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
