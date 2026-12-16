@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">AD Player</string>
-    <string name="title_activity_main">AD Player</string>
+    <string name="app_name">Malkku</string>
+    <string name="title_activity_main">Malkku</string>
     <string name="package_name">com.airportdiaries.app</string>
     <string name="custom_url_scheme">com.airportdiaries.app</string>
     <!-- AdMob 앱 ID: 지금은 Google 공식 테스트 ID. AdMob 계정을 만든 뒤 내 앱 ID(ca-app-pub-…~…)로 바꿈 (STORE_GUIDE.md) -->
