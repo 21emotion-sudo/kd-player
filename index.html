@@ -693,7 +693,7 @@ html,body{background:var(--paper);color:var(--ink)}
 #gate{background:linear-gradient(180deg,#25233a 0%,#5d5480 45%,#e9cdb9 100%)}
 #gate .gbox{background:var(--paper2)}
 #gate h2{font-family:var(--serif)}
-#vocWrap{background:#f4ede3}
+#vocWrap{background:#fff4eb}
 /* 1.32.0 처음 3단계 (이름·성별 → 연습할 상황 → 대화 상대) · 시작 화면 그림 */
 #gate .gintro{display:block;width:calc(100% + 40px);max-width:none;margin:-24px -20px 14px;height:210px;object-fit:cover;object-position:center 55%;border-radius:18px 18px 0 0}
 #gate .gintro+.glogo{display:none}
@@ -4776,7 +4776,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.56.0';
+const VER = '1.56.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
