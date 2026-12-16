@@ -1,9 +1,10 @@
 import './styles.css'
 import { setOnNewData } from './remote'
-import { ACCESS, paceStart, items, itemsAlpha, byEn, counts as dataCounts, source, letters, search, stressHtml, exampleHtml, GROUP_LABEL, POS_LABEL, rankLabel, kdFor, kdSet, kdDays, isWeekend, prevWeekday, workDays, type Item } from './data'
+import { ACCESS, paceStart, items, itemsAlpha, byEn, counts as dataCounts, source, letters, levels, search, stressHtml, exampleHtml, GROUP_LABEL, POS_LABEL, rankLabel, kdFor, kdSet, kdDays, isWeekend, prevWeekday, workDays, type Item } from './data'
 import { state, save, toggleStar, toggleCheck, clearRecords, today, type GroupSel, type PosSel, type Dir, type SessionKind, type Hide, type Scope } from './store'
 import { answer, current, dueList, hardList, nextLabel, startSession, status, streak, counts, dayItems, firstDay, lastDay, changePlan, checkedAll, checkedIn, scopeLimited, checkedTodayLeft, wrongToday, badgeParts, dayNum, type Grade } from './srs'
 import { play, preload, onSpeakFail, audioUrl } from './speech'
+import { JA, WL, WORD, AUDIO_CACHE, toHira } from './lang'
 
 declare const __BUILD__: string
 
@@ -27,7 +28,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyLoo
 if (!document.querySelector('link[data-kdfont]')) {
   const l = document.createElement('link')
   l.rel = 'stylesheet'
-  l.href = new URL('../fonts/fonts.css', location.href).href
+  l.href = new URL(JA ? '../../fonts/fonts.css' : '../fonts/fonts.css', location.href).href
   l.dataset.kdfont = '1'
   document.head.appendChild(l)
 }
@@ -177,10 +178,10 @@ type ProgKind = 'done' | 'learned' | 'total'
 const PROG_LABEL: Record<ProgKind, string> = { done: '외움', learned: '익힘', total: '전체' }
 const PROG_ROWS: [string, (it: Item) => boolean][] = [
   ['전체', () => true],
-  ['일상 영어', (it) => it.g === 'daily'],
+  [GROUP_LABEL.daily, (it) => it.g === 'daily'],
   ['회의 표현', (it) => it.g === 'base'],
   ['건축·공사', (it) => it.g === 'aec'],
-  ['에어포트 다이어리', (it) => kdSet.has(it.en)],
+  [GROUP_LABEL.kd, (it) => kdSet.has(it.en)],
   ['동사', (it) => it.p === 'v'],
 ]
 let sheetItems: Item[] = []
@@ -192,7 +193,7 @@ function sheetMore(): void {
     next
       .map((it) => {
         const st = status(it.en)
-        return `<li><span class="en" lang="en">${esc(it.en).replace(/-/g, NBH)}</span><span class="ko">${esc(it.ko)}</span>${st === 'learned' ? '<i class="m-done" title="익힘">✓</i>' : ''}</li>`
+        return `<li><span class="en" lang="${WL}">${esc(it.en).replace(/-/g, NBH)}</span><span class="ko">${esc(it.ko)}</span>${st === 'learned' ? '<i class="m-done" title="익힘">✓</i>' : ''}</li>`
       })
       .join(''),
   )
@@ -235,7 +236,7 @@ function openBadgeSheet(): void {
         const list = p[k]
         const rows = list
           .slice(0, 200)
-          .map((it) => `<li><span class="en" lang="en">${esc(it.en).replace(/-/g, NBH)}</span><span class="ko">${esc(it.ko)}</span></li>`)
+          .map((it) => `<li><span class="en" lang="${WL}">${esc(it.en).replace(/-/g, NBH)}</span><span class="ko">${esc(it.ko)}</span></li>`)
           .join('')
         return `<section class="sgrp" data-k="${k}"><div class="sgrp-h"><div><b>${title} <span class="sg-n">${fmt(list.length)}</span></b><small>${sub}</small></div><button class="primary sg-go" data-k="${k}">${go} →</button></div><ul class="sheet-list">${rows}${list.length > 200 ? `<li class="sg-more">… ${fmt(list.length - 200)}개 더</li>` : ''}</ul></section>`
       })
@@ -335,18 +336,39 @@ function cardTags(it: Item): string {
     `<span class="tag rank">${rankLabel(it)}</span>` +
     (it.p ? `<span class="tag pos-${it.p}">${POS_LABEL[it.p]}</span>` : '') +
     `<span class="tag ${it.g}">${GROUP_LABEL[it.g]}</span>` +
+    lvTag(it) +
     (status(it.en) === 'new' ? '<span class="tag new">새 단어</span>' : '')
   )
 }
 
+/** 일본어: JLPT 급 태그 */
+const lvTag = (it: Item) => (JA && it.lv ? `<span class="tag lv">N${it.lv}</span>` : '')
+/** 일본어: 읽는 법(단어와 다를 때) · 한글 발음 */
+function yomiHtml(it: Item, cls: string): string {
+  if (!state.showIpa) return ''
+  const kana = it.kana && it.kana !== it.en ? `<span lang="ja">${esc(it.kana)}</span>` : ''
+  const kr = it.kr ? `<span class="kr">${esc(it.kr)}</span>` : ''
+  return kana || kr ? `<div class="${cls} yomi-l">${kana}${kana && kr ? '<span class="sepd"> · </span>' : ''}${kr}</div>` : ''
+}
+/** 일본어: 단어·읽는 법과 다른 alt 만 */
+const altJa = (it: Item) => (it.alt ?? []).filter((a) => a !== it.en && a !== it.kana)
 function enBlock(it: Item): string {
+  if (JA) {
+    const alt = altJa(it)
+    return `<div class="c-en" lang="ja">${esc(it.en)}</div>` + yomiHtml(it, 'c-ipa') + (alt.length ? `<div class="c-alt" lang="ja">${esc(alt.join(', '))}</div>` : '')
+  }
   return (
     `<div class="c-en" lang="en">${stressHtml(it, true)}</div>` +
     (state.showIpa && it.ipa ? `<div class="c-ipa" lang="en">/${esc(it.ipa)}/</div>` : '') +
     (it.alt ? `<div class="c-alt">${esc(it.alt.join(', ')).replace(/-/g, NBH)}</div>` : '')
   )
 }
+/** 일본어 예문: 예문 → 읽는 법(작게) → 번역 */
+function exJa(it: Item, cls: string): string {
+  return `<div class="${cls}"><div lang="ja">${exampleHtml(it)}</div>${it.exKana ? `<div class="c-exkana" lang="ja">${esc(it.exKana)}</div>` : ''}<div class="c-exko">${esc(it.exKo ?? '')}</div></div>`
+}
 function exBlock(it: Item): string {
+  if (JA) return it.ex ? exJa(it, 'c-ex') : ''
   return it.ex ? `<div class="c-ex"><div lang="en">${exampleHtml(it)}</div><div class="c-exko">${esc(it.exKo ?? '')}</div></div>` : ''
 }
 
@@ -386,7 +408,7 @@ function renderCard(): void {
   } else {
     $('c-q').innerHTML = `<div class="c-ko big">${esc(it.ko)}</div>`
     $('c-a').innerHTML = revealed ? enBlock(it) + exBlock(it) : ''
-    $('c-hint').textContent = revealed ? '' : '영어를 떠올려 보고 (소리 내 말해 보고) 눌러서 확인'
+    $('c-hint').textContent = revealed ? '' : `${WORD}를 떠올려 보고 (소리 내 말해 보고) 눌러서 확인`
   }
   card.querySelectorAll<HTMLElement>('.c-en').forEach(fitWord)
   // 뜻→영어는 답을 보기 전에 소리로 답이 새지 않게 (자리는 그대로 — 아래 단추가 움직이지 않게)
@@ -457,6 +479,23 @@ document.addEventListener('keydown', (e) => {
 type MarkSel = 'any' | 'star' | 'new' | 'learning' | 'learned'
 let sGroup: GroupSel = 'all'
 $('s-group').querySelector<HTMLElement>('[data-v="kd"]')!.hidden = !kdDays.length
+// 일본어: 회의 표현·건축·공사 묶음은 없음 → 거르기·범위에서 뺌
+if (JA) {
+  for (const v of ['base', 'aec']) $('s-group').querySelector<HTMLElement>(`[data-v="${v}"]`)!.hidden = true
+  $('p-group').closest<HTMLElement>('.field')!.hidden = true
+}
+/** 일본어: JLPT 급 거르기 (0 = 모두) */
+let sLv = 0
+if (JA && levels.length > 1) {
+  $('s-pos').insertAdjacentHTML(
+    'afterend',
+    `<div class="chips" id="s-lv" role="radiogroup" aria-label="JLPT 급"><button data-v="0" aria-pressed="true">모든 급</button>${levels.map((l) => `<button data-v="${l}" aria-pressed="false">N${l}</button>`).join('')}</div>`,
+  )
+  chips('s-lv', '0', (v) => {
+    sLv = Number(v)
+    renderWords()
+  })
+}
 let sPos: PosSel = 'all'
 let sMark: MarkSel = 'any'
 let sLetter = ''
@@ -570,14 +609,14 @@ function renderWords(): void {
     const query = q.value
     $('q-clear').hidden = !query
     const pool = (state.sort === 'alpha' ? itemsAlpha : items).filter(
-      (it) => (sGroup === 'all' || (sGroup === 'kd' ? kdSet.has(it.en) : it.g === sGroup)) && (sPos === 'all' || it.p === sPos) && passMark(it.en, sMark) && (query.trim() || !sLetter || it.letter === sLetter),
+      (it) => (sGroup === 'all' || (sGroup === 'kd' ? kdSet.has(it.en) : it.g === sGroup)) && (sPos === 'all' || it.p === sPos) && passMark(it.en, sMark) && (!sLv || it.lv === sLv) && (query.trim() || !sLetter || it.letter === sLetter),
     )
     results = search(query, pool, true)
     const before = results.length
     if (state.hideDone) results = results.filter((it) => state.checked[it.en] === undefined)
     const hiddenAll = before > 0 && !results.length
     const lab = (id: string) => $(id).querySelector('[aria-pressed="true"]')?.textContent ?? ''
-    const sum = [lab('s-group'), lab('s-pos'), lab('s-mark'), lab('s-sort')].filter((x) => x && x !== '전체' && x !== '모든 품사' && x !== '모두')
+    const sum = [lab('s-group'), lab('s-pos'), ...(JA && sLv ? [`N${sLv}`] : []), lab('s-mark'), lab('s-sort')].filter((x) => x && x !== '전체' && x !== '모든 품사' && x !== '모두')
     if (state.hideDone) sum.push('외운 것 숨김')
     if (sLetter && !query.trim()) sum.push(`${sLetter}…`)
     $('count').textContent = results.length ? `${fmt(results.length)}개 · ${sum.join(' · ')}` : hiddenAll ? `외운 단어만 ${fmt(before)}개 있어요. ‘외운 것 숨김’을 끄면 보여요.` : '찾는 표현이 없어요.'
@@ -704,7 +743,7 @@ function hintHtml(text: string): string {
 function kdHead(d: number): string {
   const k = kdFor(d)
   if (!k) return ''
-  return `<li class="kdh"><span class="kd-t">에어포트 다이어리 <b>Day ${k.day}</b></span><span class="kd-s">${esc(k.title_ko || k.title)}</span></li>`
+  return `<li class="kdh"><span class="kd-t">${JA ? '하루의 성지 여행' : '에어포트 다이어리'} <b>Day ${k.day}</b></span><span class="kd-s">${esc(k.title_ko || k.title)}</span></li>`
 }
 
 function chkHtml(it: Item): string {
@@ -712,20 +751,28 @@ function chkHtml(it: Item): string {
   return `<button class="chk${on ? ' on' : ''}" aria-pressed="${on}" aria-label="외웠어요: ${esc(it.en)}"><i>${on ? '✓' : ''}</i></button>`
 }
 
+/** 일본어 목록 줄: 단어 + 읽는 법(단어와 다를 때, 작게) */
+function rowJa(it: Item, query: string): string {
+  const q2 = query.trim()
+  // 긴 표현(드라마)은 줄에 읽기를 빼고 펼쳤을 때만 (뜻이 잘리지 않게)
+  const y = state.showIpa && it.kana && it.kana !== it.en && [...it.en].length <= 6 ? `<small class="yomi">${q2 ? highlight(it.kana, toHira(q2)) : esc(it.kana)}</small>` : ''
+  return (q2 ? highlight(it.en, q2) : esc(it.en)) + y
+}
 function rowHtml(it: Item, query: string, n: number, todayMode: boolean): string {
-  return `<li class="row" data-en="${esc(it.en)}"><div class="line">${todayMode ? `<span class="n">${n}</span>` : ''}<span class="en" lang="en">${query.trim() ? highlight(it.en, query) : stressHtml(it)}</span><span class="en-h" lang="en" aria-hidden="true">${hintHtml(it.en)}</span><span class="ko">${highlight(it.ko, query)}</span><span class="ko-h" aria-hidden="true">${hintHtml(it.ko)}</span><span class="mk">${markOf(it, todayMode)}</span>${chkHtml(it)}</div></li>`
+  return `<li class="row" data-en="${esc(it.en)}"><div class="line">${todayMode ? `<span class="n">${n}</span>` : ''}<span class="en" lang="${WL}">${JA ? rowJa(it, query) : query.trim() ? highlight(it.en, query) : stressHtml(it)}</span><span class="en-h" lang="${WL}" aria-hidden="true">${hintHtml(it.en)}</span><span class="ko">${highlight(it.ko, query)}</span><span class="ko-h" aria-hidden="true">${hintHtml(it.ko)}</span><span class="mk">${markOf(it, todayMode)}</span>${chkHtml(it)}</div></li>`
 }
 
 function detailHtml(it: Item): string {
   const star = !!state.stars[it.en]
   const st = status(it.en)
+  const alt = JA ? altJa(it) : it.alt
   return `<div class="detail">
-    ${state.showIpa && it.ipa ? `<div class="ipa" lang="en">/${esc(it.ipa)}/</div>` : ''}
-    ${it.alt ? `<div class="alt" lang="en">${esc(it.alt.join(', ')).replace(/-/g, NBH)}</div>` : ''}
+    ${JA ? yomiHtml(it, 'ipa') : state.showIpa && it.ipa ? `<div class="ipa" lang="en">/${esc(it.ipa)}/</div>` : ''}
+    ${alt?.length ? `<div class="alt" lang="${WL}">${esc(alt.join(', ')).replace(/-/g, NBH)}</div>` : ''}
     <div class="ko-full">${esc(it.ko)}</div>
-    ${it.ex ? `<div class="ex"><div lang="en">${exampleHtml(it)}</div><div class="c-exko">${esc(it.exKo ?? '')}</div></div>` : ''}
+    ${!it.ex ? '' : JA ? exJa(it, 'ex') : `<div class="ex"><div lang="en">${exampleHtml(it)}</div><div class="c-exko">${esc(it.exKo ?? '')}</div></div>`}
     <div class="dfoot">
-      <span class="meta"><span class="tag rank">${rankLabel(it)}</span>${it.p ? `<span class="tag pos-${it.p}">${POS_LABEL[it.p]}</span>` : ''}<span class="tag ${it.g}">${GROUP_LABEL[it.g]}</span>${st === 'learned' ? '<span class="tag learned">✓ 익힘</span>' : st === 'learning' ? '<span class="tag learning">공부 중</span>' : ''}</span>
+      <span class="meta"><span class="tag rank">${rankLabel(it)}</span>${it.p ? `<span class="tag pos-${it.p}">${POS_LABEL[it.p]}</span>` : ''}<span class="tag ${it.g}">${GROUP_LABEL[it.g]}</span>${lvTag(it)}${st === 'learned' ? '<span class="tag learned">✓ 익힘</span>' : st === 'learning' ? '<span class="tag learning">공부 중</span>' : ''}</span>
       <span class="dbtns"><button class="spk" aria-label="듣기: ${esc(it.en)}">${SPK_SVG}</button><button class="star${star ? ' on' : ''}" aria-label="별표" aria-pressed="${star}">${star ? '★' : '☆'}</button></span>
     </div>
   </div>`
@@ -1011,6 +1058,13 @@ function renderSettings(): void {
   const star = Object.keys(state.stars).filter((k) => byEn.has(k)).length
   $('rec-stats').textContent = `외움 ${fmt(checkedAll().length)} · 익힘 ${fmt(c.learned)} · 공부 중 ${fmt(c.learning)} · 별표 ${fmt(star)} · ${fmt(streak())}일 연속 (전체 ${fmt(items.length)}개)`
   const dc = dataCounts as typeof dataCounts & { daily?: number }
+  if (JA) {
+    const nKd = kdDays.reduce((n, d) => n + d.items.length, 0)
+    $('info').textContent =
+      `${fmt(dc.total)}개 — 자주 쓰는 단어 ${fmt(dc.daily ?? 0)}${nKd ? ` · 하루의 성지 여행(드라마 표현) ${fmt(nKd)}` : ''}. ` +
+      '단어 목록: JLPT 단어 (open-anki-jlpt-decks, MIT · 원자료 tanos.co.uk, CC BY) · 뜻·예문은 자동 생성. ' +
+      '순위·읽는 법·한글 발음·품사·예문은 자동으로 만든 것이라 틀린 곳이 있을 수 있어요.'
+  } else
   $('info').textContent =
     `${fmt(dc.total)}개 — 일상 영어 ${fmt(dc.daily ?? 0)} (구동사·대화 표현·일상 단어, 자동 생성) · 회의 표현 ${fmt(dc.base)} · 건축·공사 ${fmt(dc.aec)} (Reply Coach ${source.commit || '?'} 용어집). ` +
     '순위·발음기호·품사·예문·소리는 자동으로 만든 것이라 틀린 곳이 있을 수 있어요.' +
@@ -1031,7 +1085,8 @@ chips('set-theme', state.theme, (v) => {
   save()
   applyLook()
 })
-const sample = () => byEn.get('figure out') ?? items[0]
+const sample = () => byEn.get(JA ? '会う' : 'figure out') ?? items[0]
+if (JA && sample()) $('set-test').innerHTML = `소리 시험: “<span lang="ja">${esc(sample().en)}</span>”`
 chips('set-rate', String(state.rate), (v) => {
   state.rate = Number(v)
   save()
@@ -1055,9 +1110,14 @@ $('rec-clear').addEventListener('click', () => {
 })
 
 // 소리 파일: 인터넷 없이 듣도록 한꺼번에 받기 (sw.js 와 같은 'vocab-audio' 저장소)
-const AUDIO_CACHE = 'vocab-audio'
 const withAudio = items.filter((i) => i.au)
 async function audioInfo(): Promise<void> {
+  if (JA && !withAudio.length) {
+    // 소리 파일이 아직 없음: 기기의 일본어 음성으로 읽음
+    $('audio-dl').hidden = true
+    $('audio-info').textContent = '소리는 기기의 일본어 음성으로 읽어요.'
+    return
+  }
   let have = 0
   try {
     have = (await (await caches.open(AUDIO_CACHE)).keys()).length
@@ -1198,6 +1258,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   if (ACCESS.err) {
     const msg: Record<string, string> = {
       login: '단어장은 말꾸 구독자 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
+      lite: `🔒 일본어 단어장은 구독자 전용입니다<br>영어·일본어 구독 하나로 모두 열려요${ACCESS.price ? `<br><b class="kdv-price">${esc(ACCESS.price)}</b>` : ''}`,
       denied: '구독 명단에 없는 계정이에요.<br>플레이어에서 구독 상태를 확인해 주세요.',
       expired: '구독 기간이 끝났어요.<br>외운 기록은 이 기기에 그대로 남아 있어요.',
       pending: '이용 신청이 접수되었어요.<br>관리자가 승인하면 단어장도 함께 열려요.',
@@ -1205,7 +1266,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }
     document.querySelector('main')!.insertAdjacentHTML(
       'afterbegin',
-      `<div class="kdv-gate"><b>단어장</b><p>${msg[ACCESS.err] ?? '단어 자료를 받지 못했어요: ' + esc(ACCESS.err)}</p><button class="primary" id="kdv-retry">다시 시도</button></div>`,
+      `<div class="kdv-gate"><b>${JA ? '일본어 단어장' : '단어장'}</b><p>${msg[ACCESS.err] ?? '단어 자료를 받지 못했어요: ' + esc(ACCESS.err)}</p><button class="primary" id="kdv-retry">다시 시도</button></div>`,
     )
     $('kdv-retry').addEventListener('click', () => location.reload())
   }

@@ -2,14 +2,28 @@
 // 단어 자료는 앱에 들어 있지 않음: 플레이어 서버에서 구독 등급에 맞는 만큼 받아 기기에 저장 (remote.ts)
 // 에어포트 다이어리 단어 (kd.json — scripts/kd-vocab.py 가 평일마다 그날 다이어리에서 10개씩 더함)
 import { loadVocab, type Hero } from './remote'
+import { JA, LS, toHira, kanaRow, KANA_ROWS } from './lang'
+import { today } from './store'
 const R = await loadVocab()
 const VOCAB = { items: R.items, counts: R.counts as Record<string, number>, source: (R.source || {}) as unknown as { commit?: string } }
 const KD = R.kd
 /** 이 사람이 받은 범위: 무료면 다이어리 Day freeKd 까지의 단어만 (locked = 유료에서 열리는 것의 수) */
-export const ACCESS = { free: R.free, freeWdays: R.freeWdays, freeKd: R.freeKd, start: R.start, hero: R.hero, err: R.err, v: R.v, locked: R.locked ?? null }
+export const ACCESS = { free: R.free, freeWdays: R.freeWdays, freeKd: R.freeKd, start: R.start || (JA && !R.err ? deviceStart() : ''), hero: R.hero, err: R.err, v: R.v, locked: R.locked ?? null, price: R.price ?? '' }
+/** 일본어 단어장: 구독 시작일이 없으면 이 기기에서 처음 연 날 (드라마 Day N = N번째 평일) */
+function deviceStart(): string {
+  const k = 'kdvj.start'
+  let s = localStorage.getItem(k) || ''
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    s = new Date(today() * 86400000).toISOString().slice(0, 10)
+    try {
+      localStorage.setItem(k, s)
+    } catch {}
+  }
+  return s
+}
 /** 주인공 이름 (유료): 다이어리 예문의 Joe / Mr. Lee 를 바꿔 보여 줌 */
 export function heroize(s: string | undefined, h: Hero | null = ACCESS.hero): string | undefined {
-  if (!s || !h || !h.first) return s
+  if (!s || !h || !h.first || JA) return s
   const full = h.last ? `${h.first} ${h.last}` : h.first
   return s
     .replace(/\bJoe Lee\b/g, full)
@@ -42,6 +56,14 @@ export interface Item {
   exB?: string
   /** 에어포트 다이어리 Day 번호 */
   kd?: number
+  /** 일본어: 읽는 법 (히라가나) */
+  kana?: string
+  /** 일본어: 한글 발음 */
+  kr?: string
+  /** 일본어: 예문 읽는 법 (낱말 사이 빈칸) */
+  exKana?: string
+  /** 일본어: JLPT 급 (5 = N5 … 1 = N1) */
+  lv?: number
 }
 export interface KdDay {
   day: number
@@ -63,16 +85,16 @@ interface Indexed extends Item {
 
 const indexed = (it: Item): Indexed => ({
   ...it,
-  hEn: ' ' + [it.en, ...(it.alt ?? [])].map(normEn).join(' | ') + ' ',
+  hEn: JA ? ' ' + [...new Set([it.en, ...(it.alt ?? []), ...(it.kana ? [it.kana] : [])].map(toHira))].join(' | ') + ' ' : ' ' + [it.en, ...(it.alt ?? [])].map(normEn).join(' | ') + ' ',
   hKo: noSpace(it.ko.toLowerCase()),
   koParts: it.ko.split(/[·,/()~]/).map((s) => noSpace(s.toLowerCase())).filter(Boolean),
-  letter: firstLetter(it.en),
+  letter: JA ? kanaRow(it.kana || it.en) : firstLetter(it.en),
 })
 const mainItems = (VOCAB.items as Item[]).map(indexed)
 // 다이어리: 시험용으로 localStorage 'vocab-coach:kdTest' 에 자료를 넣으면 그것을 씀
 let kdRaw = KD as { days: KdDay[] }
 try {
-  const t = localStorage.getItem('vocab-coach:kdTest')
+  const t = localStorage.getItem(LS + 'kdTest')
   if (t) kdRaw = JSON.parse(t)
 } catch {}
 const mainKeys = new Set(mainItems.map((it) => it.en))
@@ -129,14 +151,21 @@ export const items: Indexed[] = [...mainItems, ...kdOnly]
 export const counts = VOCAB.counts as Record<string, number> & { total: number; work: number; daily: number; base: number; aec: number }
 export const source = VOCAB.source
 /** 알파벳 순 (items 자체는 자주 쓰는 순) */
-export const itemsAlpha: Indexed[] = [...items].sort((a, b) => a.en.localeCompare(b.en, 'en', { sensitivity: 'base' }) || a.en.localeCompare(b.en))
+export const itemsAlpha: Indexed[] = JA
+  ? [...items].sort((a, b) => toHira(a.kana || a.en).localeCompare(toHira(b.kana || b.en), 'ja') || a.en.localeCompare(b.en, 'ja'))
+  : [...items].sort((a, b) => a.en.localeCompare(b.en, 'en', { sensitivity: 'base' }) || a.en.localeCompare(b.en))
 export const byEn = new Map(items.map((it) => [it.en, it]))
-export const letters = [...new Set(items.map((it) => it.letter))].sort()
+export const letters = JA ? [...KANA_ROWS].filter((l) => items.some((it) => it.letter === l)) : [...new Set(items.map((it) => it.letter))].sort()
+/** 일본어: 자료에 있는 JLPT 급 (5 → 1) */
+export const levels = JA ? [...new Set(items.map((it) => it.lv).filter((x): x is number => !!x))].sort((a, b) => b - a) : []
 
-export const GROUP_LABEL: Record<Group, string> = { base: '회의 표현', aec: '건축·공사', daily: '일상 영어', kd: '에어포트 다이어리' }
+export const GROUP_LABEL: Record<Group, string> = JA
+  ? { base: '회의 표현', aec: '건축·공사', daily: '자주 쓰는 단어', kd: '하루의 성지 여행' }
+  : { base: '회의 표현', aec: '건축·공사', daily: '일상 영어', kd: '에어포트 다이어리' }
 export const POS_LABEL: Record<Pos, string> = { v: '동사', n: '명사', a: '형용사·부사', x: '표현' }
 /** 순위 표시: 업무(회의·건축)와 일상 영어는 순위가 따로 */
-export const rankLabel = (it: Item) => (it.g === 'kd' ? `다이어리 Day ${it.kd}` : `${it.g === 'daily' ? '일상 ' : ''}${it.r.toLocaleString('ko-KR')}위`)
+export const rankLabel = (it: Item) =>
+  JA ? (it.g === 'kd' ? `드라마 Day ${it.kd}` : `${it.r.toLocaleString('ko-KR')}위`) : it.g === 'kd' ? `다이어리 Day ${it.kd}` : `${it.g === 'daily' ? '일상 ' : ''}${it.r.toLocaleString('ko-KR')}위`
 
 function noSpace(s: string): string {
   return s.replace(/\s+/g, '')
@@ -171,6 +200,19 @@ export function search(query: string, pool: readonly Indexed[] = items, byPool =
       const s = it.hKo === k || it.koParts.includes(k) ? 0 : it.hKo.startsWith(k) || it.koParts.some((p) => p.startsWith(k)) ? 1 : 2
       scored.push({ it, s, i })
     })
+  } else if (JA) {
+    // 일본어: 단어·읽는 법 (가타카나 = 히라가나, 빈칸 무시)
+    const n = toHira(q)
+    if (!n) return [...pool]
+    const kq = noSpace(q.toLowerCase())
+    pool.forEach((it, i) => {
+      let s = 9
+      if (it.hEn.includes(' ' + n + ' ')) s = toHira(it.en) === n ? 0 : 1
+      else if (it.hEn.includes(' ' + n)) s = it.hEn.startsWith(' ' + n) ? 2 : 3
+      else if (it.hEn.includes(n)) s = 4
+      else if (it.hKo.includes(kq)) s = 5
+      if (s < 9) scored.push({ it, s, i })
+    })
   } else {
     const n = normEn(q)
     if (!n) return [...pool]
@@ -203,7 +245,7 @@ const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)
  */
 const NBH = '\u2011' // 줄바꿈 안 되는 하이픈 (fair-faced 가 '-' 에서 끊기지 않게)
 export function stressHtml(it: Item, dots = false): string {
-  if (!it.syl) return escHtml(it.en).replace(/-/g, NBH)
+  if (!it.syl || JA) return escHtml(it.en).replace(/-/g, NBH)
   return it.syl
     .split(/(ˈ[^·\s\-–/,.?!…'’"]+)/)
     .map((part) => (part.startsWith('ˈ') ? `<b class="st">${escHtml(part.slice(1))}</b>` : escHtml(part)))
@@ -216,6 +258,13 @@ export function stressHtml(it: Item, dots = false): string {
 export function exampleHtml(it: Item): string {
   if (!it.ex) return ''
   const e = escHtml(it.ex)
+  if (JA) {
+    // 일본어: exB(없으면 단어)를 예문에서 찾아 굵게
+    const b = [it.exB, it.en].find((x) => x && it.ex!.includes(x))
+    if (!b) return e
+    const k = it.ex.indexOf(b)
+    return escHtml(it.ex.slice(0, k)) + '<b>' + escHtml(b) + '</b>' + escHtml(it.ex.slice(k + b.length))
+  }
   const w = (it.exB && it.ex.toLowerCase().includes(it.exB.toLowerCase()) ? it.exB : it.en).replace(/[?.!,]+$/, '')
   const i = it.ex.toLowerCase().indexOf(w.toLowerCase())
   if (i >= 0) return escHtml(it.ex.slice(0, i)) + '<b>' + escHtml(it.ex.slice(i, i + w.length)) + '</b>' + escHtml(it.ex.slice(i + w.length))

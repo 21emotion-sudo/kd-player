@@ -37,16 +37,35 @@ def call(words):
     t = ''.join(p.get('text', '') for p in d['candidates'][0]['content']['parts'])
     return json.loads(t)
 
+def old_cache():
+    # 순서를 바꿔 다시 고른 경우: 예전에 만든 것(표기 그대로)은 다시 부르지 않음 – out/pick_*.json + out/enrich_*.json 짝
+    C = {}
+    for pf in sorted(D.glob('pick_*.json')):
+        ef = D / ('enrich_' + pf.name[5:])
+        if not ef.exists(): continue
+        P0 = json.load(open(pf, encoding='utf-8'))
+        for x in json.load(open(ef, encoding='utf-8')):
+            if x: C[P0[x['i']]['ja']] = x
+    return C
+CACHE = None
 def job(k):
+    global CACHE
     f = D / 'en' / f'{k:04d}.json'
     if f.exists(): return 'skip'
+    if CACHE is None: CACHE = old_cache()
     P = json.load(open(D / 'pick.json', encoding='utf-8'))[k * B:(k + 1) * B]
     inp = [dict(i=k * B + j, ja=p['ja'], kana=p['kana'], en=p['en']) for j, p in enumerate(P)]
+    if all(p['ja'] in CACHE for p in P):
+        json.dump([dict(CACHE[p['ja']], i=x['i']) for p, x in zip(P, inp)], open(f, 'w', encoding='utf-8'), ensure_ascii=False)
+        return 'cache'
+    have = {x['i']: dict(CACHE[p['ja']], i=x['i']) for p, x in zip(P, inp) if p['ja'] in CACHE}
+    need = [x for x in inp if x['i'] not in have]
     for a in range(5):
         try:
-            out = call(inp)
+            out = call(need)
             got = {o['i']: o for o in out if isinstance(o, dict) and 'i' in o}
-            if len(got) < len(inp) * 0.9: raise ValueError(f'short {len(got)}/{len(inp)}')
+            if len(got) < len(need) * 0.9: raise ValueError(f'short {len(got)}/{len(need)}')
+            got.update(have)
             json.dump([got.get(x['i']) for x in inp], open(f, 'w', encoding='utf-8'), ensure_ascii=False)
             return f'ok {len(got)}'
         except Exception as e:
