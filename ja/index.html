@@ -102,6 +102,8 @@ body.wHideK .w.k{display:none}
 .intro .jt{font-family:var(--jp);font-weight:700;color:var(--coralD);margin:-2px 0 6px}
 .w .ko .wt2{display:inline-block;font-size:11px;font-weight:800;color:var(--mintD);background:var(--mint);border-radius:6px;padding:0 5px;margin-right:5px;vertical-align:1px}
 .ln.wd .bx{border-color:#bfe3cf;border-style:dashed}
+.ep.lk{opacity:.62}.ep .ok.lk{background:#eee;color:#8a7a74}
+.lockNt{white-space:pre-line;background:#fff7da;border-radius:14px;padding:10px 12px;color:var(--cocoa)}
 .toW b{font-family:var(--cute);font-weight:400;font-size:17px;color:var(--cocoa)}.toW small{display:block;color:var(--sub);font-size:13px}.toW i{margin-left:auto;font-style:normal;color:var(--coralD);font-size:20px}
 </style>
 </head>
@@ -130,6 +132,17 @@ const setH = h => { try { history.replaceState(null, '', '#' + h); } catch (e) {
 const act = (k, n) => { if (EMB) parent.postMessage({ kdj: 'act', k, n }, location.origin); };   // 말꾸 오늘의 목표 (d = 듣기 초 · r = 복습 개수)
 const save = () => localStorage.setItem('kdj', JSON.stringify(ST));
 let IDX = null, EP = null, cur = -1, repOn = false;
+/* 1.61.5 (오너: "일본어 구독 개념도 영어와 동일하게"): 말꾸가 적어 둔 구독 상태 (localStorage 'kdj.acc' = { lite, max, price })
+   무료 체험·유료: Day 1 ~ 내 진도 Day (max, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독자 전용 · 말꾸 밖에서 로그인 없이 열면 안내 */
+const ACC = (() => { try { return JSON.parse(localStorage.getItem('kdj.acc') || 'null'); } catch (e) { return null; } })();
+function rng() { const N = IDX ? IDX.eps.length : 10; if (!ACC) return EMB ? { lo: 1, hi: 1 } : { lo: 0, hi: 0 }; const hi = Math.max(1, ACC.max ? Math.min(ACC.max, N) : N); return ACC.lite ? { lo: hi, hi } : { lo: 1, hi }; }
+const okN = n => { const r = rng(); return n >= r.lo && n <= r.hi; };
+function lockTxt(n) {
+  if (!ACC && !EMB) return '말꾸 앱에서 로그인하면 들을 수 있어요.';
+  if (ACC && ACC.lite) return `무료 회원은 오늘 Day ${rng().hi} 하나만 들을 수 있어요. 다른 Day와 표현·단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (ACC.price ? '\n' + ACC.price : '');
+  return `Day ${n}은 내 진도에 맞춰 평일마다 하루씩 열려요. 지금은 Day ${rng().hi}까지 들을 수 있어요.`;
+}
+function lockShow(n) { const el = $('#lockNt'); if (el) { el.textContent = '🔒 ' + lockTxt(n); el.hidden = false; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } else alert(lockTxt(n)); }
 function applyOpts() { document.body.classList.toggle('noKana', !ST.kana); document.body.classList.toggle('noKr', !ST.kr); document.body.classList.toggle('noKo', !ST.ko); }
 applyOpts();
 $('#back').onclick = () => { if (EP || WFROM === 'list') { WFROM = ''; showList(); return; } if (EMB) parent.postMessage({ kdj: 'close' }, location.origin); else location.href = '../'; };
@@ -142,15 +155,18 @@ async function showList() {
   $('#main').innerHTML = `<div class="intro"><h1>${esc(IDX.title)}</h1>${IDX.ja ? `<p class="jt">${esc(IDX.ja)}</p>` : ''}
     <p><span class="tag">Day 1–${IDX.eps.length}</span><span class="tag">내가 주인공</span><span class="tag">덕질 일본어</span></p>
     <p>${esc(IDX.desc)}</p></div>
-    <button class="toW" id="toW"><span style="font-size:24px">📒</span><span><b>표현·단어장</b><small>Day마다 오늘의 표현 3 · 단어 5 · 듣기 · 외움 체크</small></span><i>›</i></button>
-    <div class="eps">${IDX.eps.map(e => `<button class="ep" data-n="${e.n}">${ST.done[e.n] ? '<span class="ok">들음</span>' : ''}<span class="n">Day ${e.n}</span><span class="j">${esc(e.ja)}</span><span class="k">${esc(e.ko)}</span></button>`).join('')}</div>
+    <button class="toW" id="toW"><span style="font-size:24px">${ACC && !ACC.lite ? '📒' : '🔒'}</span><span><b>표현·단어장</b><small>${ACC && !ACC.lite ? 'Day마다 오늘의 표현 3 · 단어 5 · 듣기 · 외움 체크' : '구독자 전용 · 영어·일본어 구독 하나로 모두 열려요'}</small></span><i>›</i></button>
+    <p class="note lockNt" id="lockNt" hidden></p>
+    <div class="eps">${IDX.eps.map(e => `<button class="ep${okN(e.n) ? '' : ' lk'}" data-n="${e.n}">${okN(e.n) ? ST.done[e.n] ? '<span class="ok">들음</span>' : '' : '<span class="ok lk">🔒</span>'}<span class="n">Day ${e.n}</span><span class="j">${esc(e.ja)}</span><span class="k">${esc(e.ko)}</span></button>`).join('')}</div>
     <p class="note">하루(나)의 이야기는 Day ${IDX.eps.length}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요.<br>한글 발음은 읽기를 돕는 참고용이에요. 실제 소리를 듣고 따라 해 보세요.</p>`;
-  document.querySelectorAll('.ep').forEach(b => b.onclick = () => openEp(+b.dataset.n));
-  $('#toW').onclick = () => showWords('list');
+  document.querySelectorAll('.ep').forEach(b => b.onclick = () => okN(+b.dataset.n) ? openEp(+b.dataset.n) : lockShow(+b.dataset.n));
+  $('#toW').onclick = () => ACC && !ACC.lite ? showWords('list') : lockShow(0);
   scrollTo(0, 0);
 }
 const SIDE = { haru: 'me' }, COL = { haru: '#5aa983', mio: '#e8694a', kenta: '#6b85b8', clerk: '#b07cc6', staff: '#8a9a5b', guide: '#a0785a', seiyu: '#e0a23a', artist: '#d0679a', passer: '#7c8a99' };
 async function openEp(n) {
+  if (!IDX) try { IDX = await getJSON('data/index.json'); } catch (e) { }
+  if (!okN(n)) { await showList(); lockShow(n); return; }   // 1.61.5
   try { EP = await getJSON(`data/ep${String(n).padStart(2, '0')}.json`); } catch (e) { alert('이 화를 불러오지 못했어요'); return; }
   ST.last = n; save(); setH('ep' + n); cur = -1; WFROM = ''; $('#main').onclick = null; document.body.classList.remove('wNoJa', 'wNoKo', 'wHideK'); $('#back').textContent = '‹ 목록';
   $('#ttl').innerHTML = `<span class="jp">Day ${n}</span>${esc(EP.ko)}`;
@@ -167,7 +183,7 @@ async function openEp(n) {
     const c = C[l.s], who = kind === 'say' && c ? `<span class="who"><span class="face" style="background:${COL[l.s] || '#aaa'}">${esc(c.ko[0])}</span>${esc(c.ko)} · ${esc(c.ja)}</span>` : '';
     html += `<div class="ln ${kind} ${SIDE[l.s] || ''}" data-i="${i}"><div class="bx">${who}<div class="ja">${esc(l.ja)}</div><div class="kana">${esc(l.kana)}</div><div class="kr">${esc(l.kr)}</div><div class="ko">${esc(l.ko)}</div></div></div>`;
   });
-  html += `<p class="note" style="text-align:center">${n < ((IDX && IDX.eps.length) || 10) ? `<button class="chip on" id="nextEp">다음 · Day ${n + 1} ›</button>` : `Day ${n}까지 다 들었어요. 수고했어요!<br>다음 이야기도 점점 늘려 갈게요.`}</p>`;
+  html += `<p class="note" style="text-align:center">${n < ((IDX && IDX.eps.length) || 10) && okN(n + 1) ? `<button class="chip on" id="nextEp">다음 · Day ${n + 1} ›</button>` : `Day ${n}까지 다 들었어요. 수고했어요!<br>다음 이야기도 점점 늘려 갈게요.`}</p>`;
   $('#main').innerHTML = html; scrollTo(0, 0);
   document.querySelectorAll('.chip[data-o]').forEach(b => { b.classList.toggle('on', !!ST[b.dataset.o]); b.onclick = () => { ST[b.dataset.o] = ST[b.dataset.o] ? 0 : 1; save(); applyOpts(); b.classList.toggle('on', !!ST[b.dataset.o]); }; });
   document.querySelectorAll('.ln').forEach(el => el.onclick = () => { const i = +el.dataset.i; au.currentTime = EP.lines[i].t0; au.play(); });
@@ -206,6 +222,7 @@ const wa = new Audio(); let waEnd = 0;
 wa.addEventListener('timeupdate', () => { if (waEnd && wa.currentTime >= waEnd) { wa.pause(); waEnd = 0; } });
 function seg(file, t0, t1) { stop(); const u = new URL('data/' + file, location.href).href; if (wa.src !== u) wa.src = u; wa.playbackRate = ST.spd; waEnd = t1 + 0.05; const go = () => { wa.currentTime = Math.max(0, t0 - 0.05); wa.play().catch(() => { }); }; if (wa.readyState >= 1) go(); else wa.addEventListener('loadedmetadata', go, { once: true }); wa.load && wa.readyState < 1 && wa.load(); }
 async function showWords(from) {
+  if (!ACC || ACC.lite) { await showList(); lockShow(0); return; }   // 1.61.5 구독자 전용
   stop(); EP = null; WFROM = from || ''; $('#bar').classList.add('hide');
   $('#back').textContent = WFROM === 'list' ? '‹ 목록' : '‹ 말꾸';
   $('#ttl').innerHTML = '<span class="jp">表現</span>표현·단어장'; setH('words');
