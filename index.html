@@ -1239,6 +1239,46 @@ html body #tkWords.hi{animation:tkWdHi 1s ease-in-out 2}
 /* 1.54.0 말풍선 글씨 작게 (오너: "플레이어일 때는 가사가 잘 보이게 크게 했는데, 이제는 영어 회화 앱이라 많이 줄여도 될 것 같아") */
 html body .bub{padding:9px 13px}
 html body .tm .tb{font-size:14.5px}
+/* 1.56.0 (오너: "이런화면이나 구석구석 예전 스타일이 남아있으니까 다 다꾸 스타일로 바꿔줘"): 남은 파란·회색 단추, 창, 로그인, 목록까지 다꾸
+   - 색 단추(.btn) = 산호 천 조각 + 흰 바느질 땀 / 연한 단추(.btn.g) = 리넨 + 갈색 땀
+   - 창(설정·AI 강사·출력·사용법…) = 크림 종이, 제목은 둥근 글씨, 위에 마스킹 테이프
+   - 체크·밀대 = 산호색, 로그인 바탕 = 복숭아 노을 */
+html:root{--accent:var(--coralD)}
+html body .btn{background-color:var(--coral);background-image:var(--weave);color:#fff;border:0;border-radius:14px;font-weight:700;
+  outline:1.6px dashed rgba(255,255,255,.62);outline-offset:-5px;box-shadow:0 3px 0 #d4573a}
+html body .btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #d4573a}
+html body .btn:disabled{opacity:.45;box-shadow:none}
+html body .btn.g{background-color:var(--linen);background-image:var(--weaveL);color:var(--cocoa);outline:1.6px dashed var(--stitchL);box-shadow:0 3px 0 #ead9c6}
+html body .btn.g:active:not(:disabled){box-shadow:0 1px 0 #ead9c6}
+html body input[type=checkbox],html body input[type=radio],html body input[type=range]{accent-color:var(--coral)}
+/* 창 */
+html body .sheet,html body #side{background:var(--paper)}
+html body .sheet .hd,html body #side .hd{position:relative;background:linear-gradient(180deg,#fff1e8,var(--paper));border-bottom:1.5px dashed #f0d6c8}
+html body .sheet .hd b,html body #side .hd b{font-family:var(--cute);font-weight:400;font-size:20px;color:var(--cocoa);letter-spacing:0}
+html body .sheet .hd::before{content:'';position:absolute;top:-6px;left:50%;width:58px;height:16px;transform:translateX(-50%) rotate(-3deg);border-radius:2px;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(255,179,155,.7) 0 5px,rgba(255,236,226,.7) 5px 10px)}
+html body .sheet .hd .btn.g{padding:7px 14px}
+html body .set{background:#fff;border-radius:16px}
+/* AI 강사 */
+html body .akctx{background:var(--linen) var(--weaveL);outline:1.5px dashed var(--stitchL);outline-offset:-5px;border-radius:16px}
+html body .akctx .nav button{background:#fff;color:var(--cocoa);border-radius:10px;box-shadow:0 2px 0 #ead9c6}
+html body #akQ{background:#fff;border:1.5px solid #ecd9c8;border-radius:14px}
+html body #akMic{background-color:#fffdf9;background-image:none;color:var(--coralD);border:2px solid var(--coral2);outline:1.5px dashed rgba(232,105,74,.35);outline-offset:-6px;box-shadow:0 3px 0 #f2c3ae}
+html body #akMic.rec{background:#e8694a;border-color:#e8694a;color:#fff}
+html body #akTalk{font-family:var(--cute);font-weight:400;font-size:16px;background-color:var(--peach);color:var(--coralD);outline-color:rgba(232,105,74,.45);box-shadow:0 3px 0 #f2b8a2}
+/* 재생목록 · 아래 칸 */
+html body .tabs button{background:var(--linen) var(--weaveL);color:var(--cocoa);border:0;border-radius:999px}
+html body .tabs button.on{background-color:var(--coral);background-image:var(--weave);color:#fff;outline:1.3px dashed rgba(255,255,255,.65);outline-offset:-4px}
+html body .pfoot,html body #porder{background:var(--linen) var(--weaveL)}
+html body .pfoot .tagline{color:var(--cocoa);font-family:var(--cute)}
+/* 고르기 칩 (분야·세부·대화 마치기·처음 설정·관리 탭) */
+html body #trkSet .chips button,html body .tkchips button,html body .dnX button,html body .obC button{background-color:var(--linen);background-image:var(--weaveL);color:var(--cocoa);border-color:#ecd9c8}
+html body #trkSet .chips button.on,html body .tkchips button.on,html body .dnX button.on,html body .obC button.on,html body #admTabs button.on,html body #acHd button.on{background-color:var(--coral);background-image:var(--weave);border-color:var(--coral);color:#fff;outline:1.3px dashed rgba(255,255,255,.65);outline-offset:-4px}
+/* 로그인 */
+html body #gate{background:linear-gradient(180deg,#ffd9c7 0%,#ffeadf 45%,#fff7f0 100%)}
+html body #gate .gbox{border-radius:22px;box-shadow:0 4px 0 #f1d6c6,0 18px 40px -16px rgba(160,90,60,.45)}
+html body #gate h2{font-family:var(--cute);font-weight:400;color:var(--cocoa)}
+html body #gate .gfield input{border:1.5px solid #ecd9c8;border-radius:12px;background:#fffdf9}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -4672,7 +4712,7 @@ function openVoc() {
   $('#vocWrap').classList.add('show'); tutOn('voc');   // 1.23.0
 }
 function closeVoc() { $('#vocWrap').classList.remove('show'); }
-window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') closeVoc(); });
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) setMode('home'); } });   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말꾸 처음 화면
 $('#bVoc').onclick = openVoc;
 
 /* ---------- settings UI ---------- */
@@ -4736,7 +4776,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.55.0';
+const VER = '1.56.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
