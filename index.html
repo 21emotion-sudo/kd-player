@@ -1279,6 +1279,18 @@ html body #gate{background:linear-gradient(180deg,#ffd9c7 0%,#ffeadf 45%,#fff7f0
 html body #gate .gbox{border-radius:22px;box-shadow:0 4px 0 #f1d6c6,0 18px 40px -16px rgba(160,90,60,.45)}
 html body #gate h2{font-family:var(--cute);font-weight:400;color:var(--cocoa)}
 html body #gate .gfield input{border:1.5px solid #ecd9c8;border-radius:12px;background:#fffdf9}
+/* 1.57.0 (오너: "말꾸라는 단어도 다꾸스타일로 바꿔줘"): 말꾸 = 글자마다 스티커 (흰 칼선 · 색 다름 · 살짝 기울어짐 · 마스킹 테이프 한 조각) */
+html body .mk{position:relative;display:inline-flex;gap:.12em;vertical-align:middle;margin:0 .1em;line-height:1;font-size:inherit}
+html body .mk i{display:inline-grid;place-items:center;width:1.32em;height:1.32em;box-sizing:border-box;border:.12em solid #fff;border-radius:.36em;font-style:normal;
+  font-family:var(--cute);font-weight:400;letter-spacing:0;box-shadow:0 .08em 0 rgba(160,90,60,.2),0 .2em .35em -.15em rgba(160,90,60,.55)}
+html body .mk i:nth-child(1){background-color:var(--coral);background-image:var(--weave);color:#fff;transform:rotate(-6deg)}
+html body .mk i:nth-child(2){background-color:#ffe08a;background-image:var(--weaveL);color:var(--cocoa);transform:rotate(5deg) translateY(.06em)}
+html body .mk::after{content:'';position:absolute;left:50%;top:-.3em;width:1.25em;height:.42em;transform:translateX(-50%) rotate(-8deg);border-radius:1px;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(150,200,240,.75) 0 3px,rgba(232,243,253,.8) 3px 6px)}
+html body #tTitle:has(.mk){overflow:visible;padding:3px 0 1px}
+html body #tTitle .mk{font-size:20px;margin-left:2px}
+html body #gate h2 .mk.big{font-size:1.15em;margin-right:.18em}
+html body .tagline .mk,html body .setfoot .mk{font-size:14px}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1378,14 +1390,14 @@ body{letter-spacing:-.2px}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline">드라마로 듣고 AI와 말하는<br>영어 다이어리 <b style="white-space:nowrap">말꾸</b></div>
+      <div class="tagline">드라마로 듣고 AI와 말하는<br>영어 다이어리 <span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span></div>
     </div>
   </aside>
   <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
   <main id="main">
     <header id="top">
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle">말꾸</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
+      <div id="tt"><div id="tTitle"><span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어 복습 (드라마에 나온 단어 카드)"><svg class="i"><use href="#i-voc2"/></svg><span>단어 복습</span></button>
@@ -1577,7 +1589,7 @@ body{letter-spacing:-.2px}
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div class="setfoot"><div>말꾸 (Malkku) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
+    <div class="setfoot"><div><span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span> (Malkku) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
@@ -1588,7 +1600,7 @@ body{letter-spacing:-.2px}
   <div class="gbox">
     <img src="img/intro.jpg" alt="" class="gintro">
     <img src="icon-192.png" alt="" class="glogo">
-    <h2>말꾸에 오신 걸 환영해요</h2>
+    <h2><span class="mk big" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span>에 오신 걸 환영해요</h2>
     <div class="gsub">드라마로 듣고, AI와 영어로 말해요</div>
     <div id="gA2" class="a2" style="display:none"></div>
     <div id="gMsg"></div>
@@ -1628,6 +1640,7 @@ body{letter-spacing:-.2px}
 /* =========================================================
    말꾸 (Malkku, 옛 이름 Airport Diaries Player) – client
    ========================================================= */
+var MK_HTML = '<span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span>';   // 1.57.0 (오너: "말꾸라는 단어도 다꾸스타일로"): 글자마다 스티커
 const $ = s => document.querySelector(s);
 const au = $('#au');
 const DEF = { sv: true, desc: false, fe: 18, fk: 13, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: false, me: 'Joe', gx: 1, mode: 'each', flip: true,
@@ -2943,7 +2956,7 @@ function trialToast(me) {
 async function endedNow(me) {
   try { if (loop) stopLoop(); if (cur) pause(); } catch (e) { }
   localStorage.removeItem('kdp.last');
-  $('#tTitle').textContent = '말꾸'; $('#tSub').textContent = '구독이 필요합니다'; $('#tCur').textContent = $('#tDur').textContent = '0:00'; $('#seek').value = 0;
+  $('#tTitle').innerHTML = MK_HTML; $('#tSub').textContent = '구독이 필요합니다'; $('#tCur').textContent = $('#tDur').textContent = '0:00'; $('#seek').value = 0;
   try { if (cur) { au.pause(); au.removeAttribute('src'); const id = cur.f.id; cur = null; if (HAVE[id]) await removeLocal(id); await DB.put('kv', 'have', HAVE); } } catch (e) { console.warn('ended', e); }
   try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { }
   $('#lyrIn').innerHTML = `<div class="empty notice">🔒 ${noticeHTML(nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의'))}</div>`;
@@ -4123,7 +4136,7 @@ function tkRedo(c, id) {
 /* 1.27.2 (오너: "AI 대화가 메뉴에 드러나고, AI대화를 할건지 다이어리를 할건지 선택창이 있어야 될듯. 목록이 달라지잖아"):
    위쪽 [📖 드라마 다이어리 | 💬 AI 대화] 선택 – AI 대화면 가운데 = 대화 화면, 목록 = 내 대화 */
 var MODE = 'diary';
-function diaryTitle() { if (cur && cur.f) { const L = label(cur.f); $('#tTitle').textContent = L.t1; $('#tSub').textContent = [cur.f.flabel, L.t2].filter(Boolean).join(' · '); } else { $('#tTitle').textContent = '말꾸'; $('#tSub').textContent = '재생목록에서 날짜를 고르세요'; } }
+function diaryTitle() { if (cur && cur.f) { const L = label(cur.f); $('#tTitle').textContent = L.t1; $('#tSub').textContent = [cur.f.flabel, L.t2].filter(Boolean).join(' · '); } else { $('#tTitle').innerHTML = MK_HTML; $('#tSub').textContent = '재생목록에서 날짜를 고르세요'; } }
 function setMode(m) {
   if (m === MODE) { if (m === 'talk') tkSideLoad(); if (m === 'home') homeRender(); return; }
   const was = MODE; MODE = m; const t = m === 'talk', h = m === 'home';
@@ -4135,7 +4148,7 @@ function setMode(m) {
   if (was === 'talk') { tkStop(); try { if (tkRec) tkRec.abort(); } catch (e) { } tkVRelease(); }
   if ((t || h) && (!au.paused || gw)) pause();
   if (t) { $('#tTitle').textContent = 'AI와 대화'; $('#tSub').textContent = '상황을 골라 영어로 대화해요'; tkSideLoad(); }
-  else if (h) { $('#tTitle').textContent = '말꾸'; $('#tSub').textContent = '오늘은 무엇을 할까요?'; homeRender(); }
+  else if (h) { $('#tTitle').innerHTML = MK_HTML; $('#tSub').textContent = '오늘은 무엇을 할까요?'; homeRender(); }
   else diaryTitle();
 }
 document.querySelectorAll('#modeBar button').forEach(b => b.onclick = () => { const m = b.dataset.m; if (m === 'it') itOpen(); else if (m === 'talk') { if (MODE !== 'talk') openTalk(); } else if (m === 'diary') homeDiary(); else setMode(m); });
@@ -4776,7 +4789,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.56.1';
+const VER = '1.57.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
