@@ -1356,6 +1356,16 @@ html body #ctl#ctl #bLoop{min-width:0}
 html body #ctl#ctl #bLoop .tx{display:block;max-width:42px;overflow:hidden;text-overflow:clip}
 html body #ctl#ctl #bFlip .fc{gap:2px}
 html body #ctl#ctl #bFlip .fc b{min-width:0;padding:2px 4px;font-size:11.5px;border-radius:6px 6px 6px 2px}
+/* 1.59.6 (오너: "밑에 라운드진 부분은 비워 놔야 되나 보지? 그 부분까지 아이콘 채우면 메인 화면이 넓어질 거 같은데"):
+   아이폰 아래 홈 막대 자리(약 34px)를 통째로 비우던 것을 줄임 – 막대가 있는 맨 아래 약 16px만 비우고(쓸어 올릴 때 단추가 눌리지 않게) 나머지는 화면으로 */
+html body #ctl#ctl{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
+html body.tkc #tkFoot#tkFoot{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
+/* 1.59.7 (오너: "목록 말꾸 우측이 비어 있는데 목록을 좀 더 키우면 비워진 데 조금 더 없어질 거 같애"): 처음 화면에서는 [목록]도 다른 단추처럼 동그란 그림 + '목록' 글씨 (일기 화면은 제목 자리가 좁아 그대로) */
+html body.mhome #top #bList{width:54px;height:52px;padding:3px 0 0;margin:0 2px 0 0;border-radius:12px;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}
+html body.mhome #top #bList span{display:inline}
+html body.mhome #top #bList .i{box-sizing:border-box;width:34px;height:34px;padding:6px;border-radius:50%;background:var(--sky);box-shadow:0 2px 0 rgba(91,64,55,.14)}
+html body.mhome #top #tt{border-radius:12px}
+@media (max-width:380px){html body.mhome #top #bList{width:48px;font-size:11px}}
 html body #ctl#ctl #bFlip .fc small{font-size:9px}
 html body #ctl#ctl .sc .cell{display:flex;flex:1;gap:1px}
 html body #ctl#ctl .sc .cap{font-size:9.5px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:100%}
@@ -1799,7 +1809,7 @@ const AUTH_OFFLINE_DAYS = 14;
 const A2 = (() => {
   const ua = navigator.userAgent, ios = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const m = /OS (\d+)_(\d+)/.exec(ua), inapp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|GSA\/|; wv\)/i.test(ua);
-  return { ios, and: /Android/i.test(ua), iv: m ? +m[1] * 100 + +m[2] : 9999, inapp, other: /CriOS|FxiOS|EdgiOS|OPiOS|Whale/.test(ua), samsung: /SamsungBrowser/.test(ua) };
+  return { kakao: /KAKAOTALK/i.test(ua), ios, and: /Android/i.test(ua), iv: m ? +m[1] * 100 + +m[2] : 9999, inapp, other: /CriOS|FxiOS|EdgiOS|OPiOS|Whale/.test(ua), samsung: /SamsungBrowser/.test(ua) };
 })();
 let a2Evt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); a2Evt = e; a2Fill(); });
@@ -1812,12 +1822,18 @@ function a2HTML(gate) {
   let st, bt = '';
   const copy = '<button class="btn g" data-a2="copy">🔗 주소 복사</button>';
   if (A2.ios && !A2.inapp && (!A2.other || A2.iv >= 1604)) st = [
-    A2.other ? '주소창 오른쪽의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다' : '화면 아래(또는 주소창 옆)의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다',
+    A2.other ? '주소창 오른쪽의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다 (⋯ 메뉴가 아니라 공유 버튼이에요)' : '화면 아래(또는 주소창 옆)의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다',
     '목록을 아래로 내려 <b>홈 화면에 추가</b>를 누릅니다<br>(안 보이면 맨 아래 <b>작업 편집</b>에서 켭니다)',
     '오른쪽 위 <b>추가</b> → 홈 화면에 생긴 <b>아이콘으로</b> 엽니다'];
+  /* 1.59.5 (오너: "첫 화면에서 왜 공유에 홈 화면에 추가가 없지?" – 카카오톡 안 브라우저의 공유 창에는 홈 화면에 추가가 없음):
+     아이폰 카카오톡이면 [Safari로 열기] 단추 하나로 Safari에서 열어 줌 (카카오톡의 바깥 브라우저 열기 주소) */
+  else if (A2.ios && A2.kakao) { st = [
+    '카카오톡 안에서는 공유를 눌러도 <b>홈 화면에 추가</b>가 없습니다',
+    '아래 <b>브라우저로 열기</b>를 누릅니다 → 휴대폰에 정해 둔 브라우저(<b>Safari</b> 또는 <b>Chrome</b>)가 열립니다<br>(안 열리면 오른쪽 아래 <b>공유</b> → <b>Safari로 열기</b>)',
+    '열린 화면의 <b>공유 버튼</b>(네모에 위쪽 화살표 · Safari는 화면 아래, Chrome은 <b>주소창 오른쪽</b>) → 목록을 내려 <b>홈 화면에 추가</b> → <b>추가</b><br>(Chrome의 ⋯ 메뉴에는 없어요)']; bt = '<button class="btn" data-a2="ext">🧭 브라우저로 열기</button>' + copy; }
   else if (A2.ios) { st = [
     A2.inapp ? '이 화면(카카오톡·메일 앱 등)에서는 홈 화면에 추가할 수 없습니다' : '이 아이폰의 이 브라우저에서는 홈 화면에 추가할 수 없습니다 (iOS 16.4 이상만 가능)',
-    '아래 <b>주소 복사</b>를 누르고 <b>Safari</b>를 열어 주소창에 붙여 넣습니다',
+    A2.inapp ? '공유(또는 ⋯) 메뉴의 <b>Safari로 열기</b>를 누르거나, 아래 <b>주소 복사</b> 뒤 <b>Safari</b> 주소창에 붙여 넣습니다' : '아래 <b>주소 복사</b>를 누르고 <b>Safari</b>를 열어 주소창에 붙여 넣습니다',
     'Safari 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b> → <b>추가</b>']; bt = copy; }
   else if (a2Evt) { st = ['아래 <b>홈 화면에 추가</b> 버튼을 누르고 <b>설치</b>(또는 추가)를 누릅니다', '홈 화면에 생긴 <b>아이콘으로</b> 엽니다']; bt = '<button class="btn" data-a2="inst">📲 홈 화면에 추가</button>'; }
   else if (A2.inapp) { st = ['이 화면(카카오톡·메일 앱 등)에서는 홈 화면에 추가할 수 없습니다', '아래 <b>Chrome으로 열기</b>를 누릅니다', 'Chrome 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)']; bt = '<button class="btn" data-a2="chrome">Chrome으로 열기</button>' + copy; }
@@ -1845,6 +1861,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-a2]'); if (!b) return;
   const u = location.origin + location.pathname, k = b.dataset.a2;
   if (k === 'inst' && a2Evt) { const ev = a2Evt; a2Evt = null; try { await ev.prompt(); await ev.userChoice; } catch (x) { } a2Fill(); }
+  else if (k === 'ext') location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u);   // 1.59.5
   else if (k === 'chrome') location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
   else if (k === 'copy') { try { await navigator.clipboard.writeText(u); toast('주소를 복사했습니다\nSafari(안드로이드는 Chrome) 주소창에 붙여 넣으세요', 4000); } catch (x) { prompt('이 주소를 복사해 Safari(안드로이드는 Chrome)에서 여세요', u); } }
 });
@@ -5121,7 +5138,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.59.4';
+const VER = '1.59.7';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
