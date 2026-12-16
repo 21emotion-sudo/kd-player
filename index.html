@@ -1380,6 +1380,41 @@ html body .hmHero .hmMain{margin:0}
 html body .hmHero .hmMain .hmBig.d{margin:0}
 html body .hmHero .hmFl{background:var(--bg,#fff4eb)}
 
+/* 1.60.5 (오너: "통역 아이콘도 AI가 중간에 있고 서로 다른 인종 얼굴이 마주 보는 느낌" · "AI는 몸 빼고 머리만"): 처음 화면 통역 타일 그림 = 두 사람 얼굴 + 가운데 AI 로봇 머리 (C풍) */
+html body .hmTile.it .e{background:#fff url(img/ui/interp.webp) 50% 80%/112% auto no-repeat}
+
+/* 1.61.0 (오너: "가장 많이 쓰는 관용어로 에피소드를 시작합니다 – 이 말이 맞는지 모르겠는데 드라마 버튼 밑에 안내해 줘"):
+   '관용어'(숙어)가 아니라 구동사·표현·단어이고, 순서는 '자주 듣는 정도' 추정 순위라 "자주 쓰는 … 부터 순서대로"로 씀 (vocab-src/README.md '자주 쓰는 순위') */
+html body .hmHero .hmDNote{margin:9px 4px 0;text-align:center;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--mute);letter-spacing:-.2px}
+html body .hmHero .hmDNote::before{content:'💡 '}
+
+/* 1.61.0 트랙: 자리·세부는 건설·엔지니어링을 골랐을 때만, 그 단추 바로 밑에 펼쳐지는 판 (다시 누르면 접힘) */
+html body #trkField .trkX{flex-basis:100%;margin:2px 0 8px;padding:10px 12px 4px;border-radius:16px;background:#fff7f0;border:2px dashed #f6cdbb;animation:trkXin .22s ease-out}
+html body #trkField .trkX .chips{margin-bottom:8px}
+html body #trkField button.xp::after{content:' ▾';font-size:.8em;opacity:.8}
+html body #trkField button.xp[aria-expanded=true]::after{content:' ▴'}
+@keyframes trkXin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* 1.61.0 (오너: "영어를 선택하면 밑에 큰 버튼에 성조기 줄이 좀 보이고, 일본어를 선택하면 빨갛게 · 동그란 붉은 원이 크게"
+   → "미국은 별과 같이, 줄도 별도 흰색 · 일본은 바탕은 그냥 흰색"):
+   영어 = 파란 단추 오른쪽에 흰 별 무리 + 흰 줄 (옅게) · 일본어 = 흰 단추에 큰 붉은 원, 글씨는 진하게 (햇살 무늬는 쓰지 않음) */
+html body .hmMain .hmBig.d.flEn,html body .hmMain .hmBig.d.flJa{overflow:hidden;isolation:isolate}
+html body .hmMain .hmBig.d.flEn::before{content:'';position:absolute;z-index:-1;top:0;right:0;bottom:0;width:62%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.34) 0 8px,transparent 8px 16px);-webkit-mask:linear-gradient(90deg,transparent,#000 70%);mask:linear-gradient(90deg,transparent,#000 70%)}
+html body .hmMain .hmBig.d.flEn::after{content:'';position:absolute;z-index:-1;top:12px;right:14px;width:27%;height:40%;border-radius:6px;background:var(--dusk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 56' fill='%23fff'%3E%3Cpolygon points='8.0,3.4 9.1,6.5 12.4,6.6 9.8,8.6 10.7,11.7 8.0,9.9 5.3,11.7 6.2,8.6 3.6,6.6 6.9,6.5'/%3E%3Cpolygon points='24.0,3.4 25.1,6.5 28.4,6.6 25.8,8.6 26.7,11.7 24.0,9.9 21.3,11.7 22.2,8.6 19.6,6.6 22.9,6.5'/%3E%3Cpolygon points='40.0,3.4 41.1,6.5 44.4,6.6 41.8,8.6 42.7,11.7 40.0,9.9 37.3,11.7 38.2,8.6 35.6,6.6 38.9,6.5'/%3E%3Cpolygon points='56.0,3.4 57.1,6.5 60.4,6.6 57.8,8.6 58.7,11.7 56.0,9.9 53.3,11.7 54.2,8.6 51.6,6.6 54.9,6.5'/%3E%3Cpolygon points='72.0,3.4 73.1,6.5 76.4,6.6 73.8,8.6 74.7,11.7 72.0,9.9 69.3,11.7 70.2,8.6 67.6,6.6 70.9,6.5'/%3E%3Cpolygon points='16.0,16.4 17.1,19.5 20.4,19.6 17.8,21.6 18.7,24.7 16.0,22.9 13.3,24.7 14.2,21.6 11.6,19.6 14.9,19.5'/%3E%3Cpolygon points='32.0,16.4 33.1,19.5 36.4,19.6 33.8,21.6 34.7,24.7 32.0,22.9 29.3,24.7 30.2,21.6 27.6,19.6 30.9,19.5'/%3E%3Cpolygon points='48.0,16.4 49.1,19.5 52.4,19.6 49.8,21.6 50.7,24.7 48.0,22.9 45.3,24.7 46.2,21.6 43.6,19.6 46.9,19.5'/%3E%3Cpolygon points='64.0,16.4 65.1,19.5 68.4,19.6 65.8,21.6 66.7,24.7 64.0,22.9 61.3,24.7 62.2,21.6 59.6,19.6 62.9,19.5'/%3E%3Cpolygon points='8.0,29.4 9.1,32.5 12.4,32.6 9.8,34.6 10.7,37.7 8.0,35.9 5.3,37.7 6.2,34.6 3.6,32.6 6.9,32.5'/%3E%3Cpolygon points='24.0,29.4 25.1,32.5 28.4,32.6 25.8,34.6 26.7,37.7 24.0,35.9 21.3,37.7 22.2,34.6 19.6,32.6 22.9,32.5'/%3E%3Cpolygon points='40.0,29.4 41.1,32.5 44.4,32.6 41.8,34.6 42.7,37.7 40.0,35.9 37.3,37.7 38.2,34.6 35.6,32.6 38.9,32.5'/%3E%3Cpolygon points='56.0,29.4 57.1,32.5 60.4,32.6 57.8,34.6 58.7,37.7 56.0,35.9 53.3,37.7 54.2,34.6 51.6,32.6 54.9,32.5'/%3E%3Cpolygon points='72.0,29.4 73.1,32.5 76.4,32.6 73.8,34.6 74.7,37.7 72.0,35.9 69.3,37.7 70.2,34.6 67.6,32.6 70.9,32.5'/%3E%3Cpolygon points='16.0,42.4 17.1,45.5 20.4,45.6 17.8,47.6 18.7,50.7 16.0,48.9 13.3,50.7 14.2,47.6 11.6,45.6 14.9,45.5'/%3E%3Cpolygon points='32.0,42.4 33.1,45.5 36.4,45.6 33.8,47.6 34.7,50.7 32.0,48.9 29.3,50.7 30.2,47.6 27.6,45.6 30.9,45.5'/%3E%3Cpolygon points='48.0,42.4 49.1,45.5 52.4,45.6 49.8,47.6 50.7,50.7 48.0,48.9 45.3,50.7 46.2,47.6 43.6,45.6 46.9,45.5'/%3E%3Cpolygon points='64.0,42.4 65.1,45.5 68.4,45.6 65.8,47.6 66.7,50.7 64.0,48.9 61.3,50.7 62.2,47.6 59.6,45.6 62.9,45.5'/%3E%3C/svg%3E") center/86% auto no-repeat;opacity:.95}
+html body .hmMain .hmBig.d.flJa{background-color:#fff;background-image:var(--weave);color:var(--ink);box-shadow:0 5px 0 #ecd9d3;outline-color:rgba(232,96,107,.3)}
+html body .hmMain .hmBig.d.flJa::before{content:'';position:absolute;z-index:-1;top:50%;right:42px;width:66px;height:66px;margin-top:-33px;border-radius:50%;background:#e8606b;opacity:.82}
+html body .hmMain .hmBig.d.flJa .tx{padding-right:70px}
+html body .hmMain .hmBig.d.flJa .tx .k{background:#fdecee;color:#c2414e}
+html body .hmMain .hmBig.d.flJa .tx small{color:var(--mute);opacity:1}
+html body .hmMain .hmBig.d.flJa .go{color:#e8606b;opacity:.9}
+
+/* 1.61.0 내 역할 생각 말풍선: 캐릭터 머리 왼쪽 위 구름 + 작은 동그라미 두 개 */
+html body .hmHi .hmRole .th{position:absolute;right:60px;top:6px;max-width:120px;padding:5px 10px;border-radius:16px;background:#fff;border:2px solid #f3d2c4;color:var(--ink);font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:-.3px;line-height:1.25;white-space:nowrap;box-shadow:0 2px 0 rgba(91,64,55,.1);animation:thIn .35s ease-out}
+html body .hmHi .hmRole .th::before,html body .hmHi .hmRole .th::after{content:'';position:absolute;border-radius:50%;background:#fff;border:2px solid #f3d2c4}
+html body .hmHi .hmRole .th::before{width:9px;height:9px;right:-6px;bottom:-9px}
+html body .hmHi .hmRole .th::after{width:5px;height:5px;right:-13px;bottom:-15px}
+@keyframes thIn{from{opacity:0;transform:scale(.8) translateY(4px)}to{opacity:1;transform:none}}
+
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1483,7 +1518,7 @@ body{letter-spacing:-.2px}
     </div>
   </aside>
   <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
-  <div id="jaWrap"><iframe id="jaFrame" title="일본어 맛보기"></iframe></div>
+  <div id="jaWrap"><iframe id="jaFrame" title="일본어 드라마"></iframe></div>
   <main id="main">
     <header id="top">
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
@@ -1658,8 +1693,8 @@ body{letter-spacing:-.2px}
     <div class="set" id="trkSet" style="display:none"><div class="lb"><div>내 구독 트랙<em class="lockb">🔒 유료</em></div></div>
       <div id="trkPlan"></div><div id="ptipSet"></div>
       <div style="font-size:13px;font-weight:600">분야</div><div class="chips" id="trkField"></div>
-      <div style="font-size:13px;font-weight:600">자리</div><div class="chips" id="trkRole"></div>
-      <div id="trkDiscBox"><div style="font-size:13px;font-weight:600">세부 <span id="trkNd" style="font-weight:400;color:var(--mute)"></span></div><div class="chips" id="trkDisc"></div></div>
+      <div class="trkX" id="trkX"><div style="font-size:13px;font-weight:600">자리</div><div class="chips" id="trkRole"></div>
+      <div id="trkDiscBox"><div style="font-size:13px;font-weight:600">세부 <span id="trkNd" style="font-weight:400;color:var(--mute)"></span></div><div class="chips" id="trkDisc"></div></div></div>
       <div id="trkSub" style="display:none;font-size:12px;color:var(--mute);margin:-4px 0 10px"></div>
       <button class="btn" id="trkSave">트랙 저장</button>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
@@ -3233,7 +3268,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => setTi
 addEventListener('orientationchange', () => setTimeout(pageFix, 300)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(pageFix, 50); });
 function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
-$('#bList').onclick = openList; $('#bListClose').onclick = closeAll;
+$('#bList').onclick = () => { if (flSel() === 'ja') openJa('list'); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 $('#bListClose').onclick = closeAll;
 /* 1.59.10 (오너: "말꾸를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말꾸 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
 $('#tt').onclick = () => { if (!$('#tTitle .mk')) { openList(); return; } if (MODE !== 'home') setMode('home'); else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
 /* ---------- ask AI about a line ---------- */
@@ -3570,7 +3605,7 @@ function flUI() {
 }
 function flSet(v) {
   S.fl = v === 'ja' ? 'ja' : 'en'; saveS();
-  if (S.fl === 'ja' && !verGE(AUTH.v, '5.10.0')) toast('일본어 드라마 맛보기는 바로 들을 수 있어요 · ' + FL_WAIT, 5000);
+  if (S.fl === 'ja' && !verGE(AUTH.v, '5.10.0')) toast('일본어 드라마는 바로 들을 수 있어요 · ' + FL_WAIT, 5000);
   flUI(); if (MODE === 'home') homeRender();
 }
 function tkSetOut() {
@@ -4403,7 +4438,8 @@ function tkFav() {
   return f in m ? m[f] : 0;
 }
 function homeTalkGo(i) { openTalk(); if (MODE === 'talk' && $('#tkSet').style.display !== 'none') tkPick(i, true); }
-function homeDiary() { const p = homePick(); if (p.f) homeOpen(p.f, true); else { setMode('diary'); openList(); } }
+function homeDiary() { if (flSel() === 'ja') { openJa('ep' + jaNext().n); return; }   // 1.61.0 일본어: 다이어리 탭 · 처음 화면 드라마 · 오늘의 목표 → 일본어 드라마 다음 Day
+  const p = homePick(); if (p.f) homeOpen(p.f, true); else { setMode('diary'); openList(); } }
 function homeList(key) { setMode('diary'); if (key) { S.tab = key; saveS(); } renderTabs(); renderList(); openList(); }
 function homeTalk(i) { openTalk(); if (MODE !== 'talk') return; tkPick(i, false); }
 /* 다른 상황 순서: 많이 한 것부터, 그다음 원래 순서 (큰 단추 것은 빼고) */
@@ -4419,14 +4455,30 @@ function flagSvg(l) {
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) s += `<circle cx="${2 + c * 3 + (r % 2) * 1.5}" cy="${1.8 + r * 2.4}" r=".55" fill="#fff"/>`;
   return s + '</svg>';
 }
+/* 1.61.0 (오너: "내 역할 바꾸면 캐릭터도 바뀌는 거지? 내가 고른 성별에 따라"): 처음 화면 '내 역할' 그림 = 역할(건설은 자리, 그 밖은 분야) × 성별
+   성별 = '내 이름으로 듣기'에서 고른 성별, 없으면 지금 트랙 이야기 주인공의 성별 (Ms./Mrs. = 여성) · 일본어 = 하루 */
+function heroPic() {
+  if (flSel() === 'ja') return 'haru_f';
+  try {
+    const me = (LIB && LIB.me) || {}, r = me.role || 'pmc', CON = ['design', 'contractor', 'supervision', 'pmc', 'operator'];
+    const k = fldOf(r) === 'con' ? (CON.includes(r) ? r : 'pmc') : r, h = me.hero || {};
+    let g = h.first && heroNamedOk(me) ? h.g : '';
+    if (!g) { const f = heroForms(0); g = /^M(s|rs)\./.test((f && f[2]) || '') ? 'F' : 'M'; }
+    return k + '_' + (g === 'F' ? 'f' : 'm');
+  } catch (e) { return 'pmc_m'; }
+}
+/* 1.61.0 (오너: "내 역할 정하기 위 캐릭터에 생각 말풍선 띄워서 내 역할 적어 줘") */
+const HERO_LBL = { design: '설계자', contractor: '시공자', supervision: '감리자', pmc: '발주자대리인', operator: '운영자', biz: '비즈니스', it: 'IT·테크', fin: '금융·법률', travel: '여행·호텔', trade: '무역·물류', med: '의료·제약', sports: '스포츠·엔터', life: '유학·이민', haru: '덕후 여행자' };
+function heroRoleLabel() { return '나는 ' + (HERO_LBL[heroPic().replace(/_[mf]$/, '')] || '발주자대리인'); }
 function hmRoleGo() {
   if (!AUTH.t) { toast('로그인하면 내 역할(분야·자리)을 고를 수 있어요', 3500); return; }
-  if (flSel() === 'ja') toast('일본어 맛보기는 주인공이 정해져 있어요 · 고른 역할은 영어 드라마에 적용돼요', 4000);
+  if (flSel() === 'ja') toast('일본어 드라마는 내가 하루가 되어 듣는 이야기예요 · 고른 역할은 영어 드라마에 적용돼요', 4000);
   openSet(); setTimeout(() => { const e = $('#trkSet'); if (e && e.style.display !== 'none') { e.scrollIntoView({ block: 'start', behavior: 'smooth' }); e.classList.add('hi'); setTimeout(() => e.classList.remove('hi'), 2200); } }, 350);
 }
 /* 1.59.9 (오너: "목록을 아이콘만 길게만 할 게 아니라 목록이 보여야지"): 처음 화면 [목록] 단추 안에 목록 내용 한 줄 (예: 중급 3 · 상급 30) */
 function bListSub() {
   const b = $('#bList'); if (!b) return; let sm = b.querySelector('.bls'); if (!sm) { sm = document.createElement('small'); sm.className = 'bls'; b.appendChild(sm); }
+  if (flSel() === 'ja') { const n = jaSt().n || 10; sm.textContent = '日本語 Day ' + n; b.title = '일본어 드라마 Day 1–' + n; return; }   // 1.61.0
   const fs = ((LIB && LIB.folders) || []).filter(f => !HIDDEN_FOLDERS[f.key] && f.files && f.files.length);
   sm.textContent = fs.length ? fs.map(f => f.label + ' ' + f.files.length).join(' · ') : '에피소드 고르기';
   b.title = fs.length ? '재생목록 · ' + fs.map(f => f.label + ' ' + f.files.length + '편').join(' · ') : '재생목록';
@@ -4442,9 +4494,10 @@ function homeRender() {
   /* 1.51.0 (테스터 의견: "메뉴 인터페이스가 위아래로 너무 넓다 · 메인이 되는 요소가 잘 안보임"): 큰 단추 3개(드라마 · AI와 대화 · 통역)를 맨 위로,
      오늘의 목표는 그 아래 작게, 목록·설정은 맨 아래 작은 카드로 */
   const itB = itOn(), fja = flSel() === 'ja';   // 1.59.0
-  $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i"></span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
+  $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="th" aria-hidden="true">${esc(heroRoleLabel())}</span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
   <div class="hmMain">
-    <button class="hmBig d" id="hmD"><span class="e"></span><span class="tx">${fja ? '<span class="k">日本語 · 10화</span><span class="v">일본어 드라마 맛보기</span><small>다온의 2주 출장 · 듣고 따라 말하기</small>' : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
+    <button class="hmBig d ${fja ? 'flJa' : 'flEn'}" id="hmD"><span class="e"></span><span class="tx">${fja ? `<span class="k">日本語 · ${jaNext().done ? '이어 듣기' : '첫 Day'}</span><span class="v">Day ${jaNext().n} 바로 듣기</span><small>애니덕후 하루의 성지 여행 · 듣고 따라 말하기</small>` : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
+    <div class="hmDNote">${fja ? '자주 쓰는 기본 표현부터 덕질 표현까지 순서대로 나와요' : '자주 쓰는 영어 표현·단어부터 순서대로 드라마에 나와요'}</div>
   </div></section>
   <div class="hmMain hmMain2">
     <div class="hmDuo${itB ? '' : ' one'}">
@@ -4456,16 +4509,17 @@ function homeRender() {
   ${planTipHTML(1)}
   ${hmGoals()}
   <div class="hmCard d sub"><div class="hmH"><span class="e"></span><b>드라마 다이어리</b></div>
-    <div class="hmList">${other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어 복습</span><i>›</i></button></div>
+    <div class="hmList">${fja ? `<button id="hmJaL"><span>일본어 Day 목록 · 애니덕후 하루</span><i>›</i></button><button id="hmJaW"><span>일본어 표현·단어장</span><i>›</i></button>` : ''}${fja ? '' : other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}${fja ? '' : `<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어 복습</span><i>›</i></button>`}</div>
     ${trk ? `<div class="hmN">내 트랙: <b>${esc(trk)}</b> · <a id="hmTrk">바꾸기</a></div>` : ''}</div>
   <div class="hmCard t sub"><div class="hmH"><span class="e"></span><b>AI와 대화</b></div>
     <div class="hmList">${lt >= 0 ? `<button id="hmLast"><span>지난 상황 바로 시작 · ${esc(TK_PRE[lt][0])}</span><i>›</i></button>` : ''}<button id="hmMine"><span>내 대화 다시 보기</span><i>›</i></button><button id="hmWd"><span>드라마에서 배운 단어로 대화</span><i>›</i></button><button id="hmXp"><span>저장한 표현 복습${(S.xp || []).length ? ' · ' + S.xp.length + '개' : ''}</span><i>›</i></button></div>
     <div class="hmN" id="hmLeft">${esc(tkOn() ? tkLeftText() : '로그인한 회원이 쓸 수 있어요')}</div></div>`;
-  $('#hmD').onclick = fja ? openJa : homeDiary; $('#hmT').onclick = () => { openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
+  $('#hmD').onclick = homeDiary; $('#hmT').onclick = () => { openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
   if ($('#hmLast')) $('#hmLast').onclick = () => homeTalkGo(lt);
   if ($('#hmOther')) $('#hmOther').onclick = () => homeOpen(other, true);
-  $('#hmL1').onclick = () => homeList('continuous'); if ($('#hmL2')) $('#hmL2').onclick = () => homeList('adv');
-  $('#hmVoc').onclick = () => $('#bVoc').click();
+  if ($('#hmL1')) $('#hmL1').onclick = () => homeList('continuous'); if ($('#hmL2')) $('#hmL2').onclick = () => homeList('adv');
+  if ($('#hmVoc')) $('#hmVoc').onclick = () => $('#bVoc').click();
+  if ($('#hmJaL')) { $('#hmJaL').onclick = () => openJa('list'); $('#hmJaW').onclick = () => openJa('words'); }   // 1.61.0
   if ($('#hmTrk')) $('#hmTrk').onclick = () => { openSet(); setTimeout(() => { const e = $('#trkField'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); };
   $('#hmMine').onclick = () => { openTalk(); if (MODE === 'talk') tkListOpen(); };
   if ($('#hmIt')) $('#hmIt').onclick = itOpen; planTipBind($('#homeMain'));   // 1.44.0
@@ -4838,12 +4892,15 @@ function trkUI() {
   if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리·상급·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
   const fl = () => FLD.find(f => f[0] === trk.fld) || FLD[0];
   const soon = () => { if (trk.fld === 'con') $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
-  const chips = () => {   // 1.26.0: 분야 › 자리 › 세부
+  const chips = () => {   // 1.26.0: 분야 › 자리 › 세부 · 1.61.0 (오너: "건설엔지니어링을 선택할 때만 자리와 세부가 보이게 · 확장 메뉴로"): 자리·세부 = 건설 단추 바로 밑에 펼쳐지는 판
+    const X = $('#trkX'); $('#trkSet').appendChild(X);
     $('#trkField').innerHTML = FLD.map(([k, n]) => `<button data-f="${k}" class="${trk.fld === k ? 'on' : ''}${k === 'con' || FLD_LAUNCH.some(x => x.indexOf(k + '_') === 0) ? '' : ' soon'}">${n}</button>`).join('');
     const f = fl(), con = trk.fld === 'con';
     $('#trkRole').innerHTML = con ? TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('')
       : f[2].map(([k, n]) => `<button data-r="${k}" class="${trk.role === trk.fld && trk.disc[0] === k ? 'on' : ''}${FLD_LAUNCH.includes(trk.fld + '_' + k) ? '' : ' soon'}">${n}</button>`).join('');
     $('#trkDiscBox').style.display = con ? '' : 'none';
+    const cb = $('#trkField').querySelector('[data-f=con]'); cb.classList.add('xp'); cb.setAttribute('aria-expanded', con && !trk.xc ? 'true' : 'false');
+    X.style.display = con && !trk.xc ? '' : 'none'; cb.after(X);
     if (con) $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
     const j = !con && f[2].find(x => trk.role === trk.fld && x[0] === trk.disc[0]);
     $('#trkSub').style.display = con ? 'none' : '';
@@ -4851,7 +4908,7 @@ function trkUI() {
     soon();
   };
   chips();
-  $('#trkField').onclick = e => { const b = e.target.closest('[data-f]'); if (!b || b.dataset.f === trk.fld) return; trk.fld = b.dataset.f;
+  $('#trkField').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === trk.fld) { if (trk.fld === 'con') { trk.xc = !trk.xc; chips(); } return; } trk.fld = b.dataset.f; trk.xc = false;
     const me0 = LIB && LIB.me, f = fl();
     if (trk.fld === 'con') { trk.role = me0 && fldOf(me0.role) === 'con' && me0.role ? me0.role : 'pmc'; trk.disc = me0 && fldOf(me0.role) === 'con' && me0.disc && me0.disc.length ? me0.disc.slice() : ['arch']; }
     else if (me0 && me0.role === trk.fld) { trk.role = me0.role; trk.disc = (me0.disc || []).slice(0, 1); }
@@ -4878,7 +4935,7 @@ function trkUI() {
   $('#trkSet').querySelectorAll('.chips button').forEach(b => b.tabIndex = paid ? 0 : -1);
   const tn = (me.tries || []).length, tm = me.triesMax || 0, now = (LIB && LIB.track) || null;
   $('#trkNote').textContent = paid ? (now ? '지금 트랙: ' + now.label + (LIB.trackNote ? ' (준비 중 · 지금은 ' + trkName(now.served) + ' 이야기)' : '') + '\n' : '') +
-      '트랙을 바꾸면 오늘 에피소드부터 그 입장의 주인공 이야기가 나옵니다. 이전 에피소드는 그대로 남고 진도도 그대로입니다. 매일 메일은 다음 날부터 바뀝니다.\n' +
+      '트랙을 바꾸면 오늘 에피소드부터 그 입장의 주인공 이야기가 나옵니다. 이전 에피소드는 그대로 남고 진도도 그대로입니다.\n' +
       '바로 시작: 발주자대리인·건축, 시공자·건축, 감리자·건축, 시공자·MEP, 시공자·비행장, 운영자·공항시스템 (점선 = 준비 중, 차례로 열림 · 그동안은 발주자대리인·건축 이야기)' +
       (tm ? `\n하루에 ${tm}가지까지 바꿔 볼 수 있습니다 (아침 트랙 포함) · 오늘 ${Math.max(1, tn)}/${tm}` : '')
     : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독자 전용' : '분야·자리는 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
@@ -4886,7 +4943,7 @@ function trkUI() {
 $('#trkSave').onclick = async () => {
   if (trk.fld && trk.fld !== 'con' && !FLD_LAUNCH.includes(trk.role + '_' + (trk.disc[0] || ''))) { toast(trkName(trk.role + '_' + (trk.disc[0] || '')) + ' 이야기는 준비 중입니다 · 12월 28일부터 차례로 열립니다', 3500); return; }
   $('#trkSave').disabled = true;
-  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 에피소드부터 새 이야기, 메일은 내일부터'); await sync(true); trkUI(); }
+  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('트랙을 저장했습니다 · 오늘 에피소드부터 새 이야기가 나와요'); await sync(true); trkUI(); if (MODE === 'home') homeRender(); }
   catch (e) { toast('저장 실패: ' + (e.message || e)); }
   finally { $('#trkSave').disabled = false; }
 };
@@ -4953,7 +5010,7 @@ async function heroSave(clear) {
   $('#heroSave').disabled = $('#heroClr').disabled = true;
   try {
     const me = await gs('setHero', f, l, g); if (LIB) { LIB.me = me; await DB.put('kv', 'lib', LIB); }
-    heroUI(); fillSpeakers();
+    heroUI(); fillSpeakers(); if (MODE === 'home') homeRender();   // 1.61.0: 성별 → 처음 화면 캐릭터
     if (cur) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
     toast(clear ? '원래 주인공으로 되돌렸습니다' : '저장했습니다 · 내일 아침 새 화부터 내 이름으로 들려 드려요', 4000);
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
@@ -4971,7 +5028,7 @@ $('#heroClr').onclick = () => heroSave(true);
 /* ---------- 단어장: the vocabulary app (../vocab/) inside the player; same login, the server gives each tier its share ---------- */
 const VOC_URL = new URL(location.pathname.includes('/me-') ? '../vocab/' : 'vocab/', location.href).href;
 function openVoc() {
-  if (flSel() === 'ja') { openJa('words'); return; }   // 1.60.2 (오너: "일본어를 택했는데 영단어가 나오고 메뉴도 영어 뜻이 나오네"): 일본어면 맛보기 표현장 30개 (무료·로그인 없이)
+  if (flSel() === 'ja') { openJa('words'); return; }   // 1.60.2~1.61.0 (오너: "일본어를 택했는데 영단어가 나오고 메뉴도 영어 뜻이 나오네"): 일본어면 맛보기 표현장 30개 (무료·로그인 없이)
   if (AUTH.req && !AUTH.t) { showGate(); return; }
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
   if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독자 전용입니다\n매일 단어 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
@@ -4984,14 +5041,17 @@ window.addEventListener('message', e => { if (e.origin === location.origin && e.
 $('#bVoc').onclick = openVoc;
 /* 1.59.0 일본어 맛보기 (../ja/): 다온의 2주 출장 10화 – 소리·글은 저장소의 정적 파일, 서버·로그인 없이 누구나. 매일 새로 만들지 않음 */
 const JA_URL = new URL(location.pathname.includes('/me-') ? '../ja/' : 'ja/', location.href).href;
-function openJa(v) {   // 1.60.2: v 'words' = 일본어 표현장 (ja/#words)
-  v = v === 'words' ? 'words' : ''; closeAll(); const f = $('#jaFrame');
-  if (!f.getAttribute('src')) f.src = JA_URL + (v ? '#words' : '');
-  else if (v || f.dataset.v) { try { f.contentWindow.location.hash = v; } catch (e) { f.src = JA_URL + (v ? '#words' : ''); } }
-  f.dataset.v = v; $('#jaWrap').classList.add('show');
+function openJa(v) {   // 1.60.2~1.61.0: v 'list' | 'words' (표현·단어장) | 'ep3' (Day 3) → ja/#… (일본어 쪽이 화면을 바꿀 때마다 #도 맞춰 둠)
+  v = typeof v === 'string' && /^(list|words|ep\d+)$/.test(v) ? v : 'list'; closeAll(); const f = $('#jaFrame');
+  if (!f.getAttribute('src')) f.src = JA_URL + '#' + v;
+  else { try { if (f.contentWindow.location.hash !== '#' + v) f.contentWindow.location.hash = v; } catch (e) { f.src = JA_URL + '#' + v; } }
+  $('#jaWrap').classList.add('show');
 }
-function closeJa() { $('#jaWrap').classList.remove('show'); }
+function jaSt() { try { return JSON.parse(localStorage.getItem('kdj') || '{}'); } catch (e) { return {}; } }   // 일본어 쪽 기록 (같은 주소라 같이 읽힘)
+function jaNext() { const s = jaSt(), d = s.done || {}, N = s.n || 10; if (s.last && !d[s.last]) return { n: s.last, done: 1 }; for (let i = 1; i <= N; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: N, done: 1 }; }
+function closeJa() { $('#jaWrap').classList.remove('show'); if (MODE === 'home') homeRender(); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'close') closeJa(); });
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'act' && /^[dr]$/.test(e.data.k)) actAdd(e.data.k, Math.max(0, Math.min(120, +e.data.n || 0))); });   // 1.61.0 일본어 듣기·복습도 오늘의 목표에
 
 /* ---------- settings UI ---------- */
 function loadSetUI() {
@@ -5054,7 +5114,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.60.4';
+const VER = '1.61.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
