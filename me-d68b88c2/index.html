@@ -1334,6 +1334,12 @@ html body .hmFl button[data-v=ja]{font-family:'Hiragino Maru Gothic ProN','Hirag
 html body .hmFl button.on{background:var(--coral);color:#fff}
 html body .tm .tb ruby rt{font-size:.5em;color:var(--mute);font-weight:400;letter-spacing:0}
 html body .tm .tb span[lang=ja]{line-height:2}
+html body .tm .tb .tkU.h,html body .tm .tb .ko.h,html body .tm .tb .tkDots.h{display:none}
+html body .tm .tb .tkU:not(.h){animation:tkUin .3s ease}
+html body .tm .tb .tkDots{color:var(--mute);letter-spacing:3px;animation:tkDot 1s ease-in-out infinite}
+@keyframes tkUin{from{opacity:0}}
+@keyframes tkDot{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){html body .tm .tb .tkU:not(.h),html body .tm .tb .tkDots{animation:none}}
 html body.flja #hmWd,html body.flja #tkWords{display:none!important}
 /* 1.58.4 (오너: "플레이버튼을 줄이면 하단이 줄거 같은데 · 그리드존에 숫자 없앤건 아이콘 옆에" → "버튼옆에 숫자조절 옮기면 될듯"):
    ▶ 68→54px, 옆 단추도 낮게 · [더보기] 없이 한 줄: [반복][− ×3 +] [한글][− ×1 +] [크게][− 1.0 +] (단추 오른쪽에 작은 이름 + 숫자 조절) */
@@ -1501,7 +1507,7 @@ body{letter-spacing:-.2px}
       <div class="tkh tkIntro">한국어로 말해도 영어로 바꿔 주고, 영어로 말하면 고칠 곳을 알려 줘요.</div>
       <div class="aiNote"></div>
     </div>
-    <div id="tkChat" style="display:none"><div id="tkStage"><span id="tkFace" aria-hidden="true"></span><div class="tw"><b id="tkWho"></b><div id="tkTop" class="tkh"></div></div><button type="button" id="tkNew">✏️ 새 대화</button></div><div id="tkLog"></div><div id="tkWait"></div></div>
+    <div id="tkChat" style="display:none"><div id="tkStage"><span id="tkFace" aria-hidden="true"></span><div class="tw"><b id="tkWho"></b><div id="tkTop" class="tkh"></div></div><button type="button" id="tkNew">✏️ 다른 상황</button></div><div id="tkLog"></div><div id="tkWait"></div></div>
     <div id="tkList" style="display:none"></div>
     <div id="tkView" style="display:none"></div>
   </div>
@@ -3741,10 +3747,59 @@ function furi(ja, kana) {
   const g = re.exec(rd); if (!g) return esc(src);
   let n = 0; return seg.map(x => { if (!x.k) return esc(x.t); const r = g[++n]; return r && r.length <= x.t.length * 5 ? `<ruby>${esc(x.t)}<rt>${esc(r)}</rt></ruby>` : esc(x.t); }).join('');
 }
+/* 1.59.4 (오너: "AI도 문장이 한꺼번에 나오고 한꺼번에 읽는 게 아니라 읽어 가면서 문장이 나와야 딜레이가 없지"):
+   AI 목소리를 틀 때 글을 한 문장씩, 지금 읽는 문장까지만 보여 줌 (해석은 다 읽은 뒤).
+   서버(v5.10.1+)가 문장 조각마다 목소리를 만들어 0.1초 무음(값 0)으로 이어 붙이므로, 그 무음 자리 = 조각이 바뀌는 때.
+   못 찾으면 글자 수 비율로 나눔. 조각 나누기는 서버 saySplit_과 똑같이 */
+function tkPieces(text) {
+  let out = []; (String(text).match(/[^.!?。！？]+[.!?。！？]+["'」』)]*\s*|[^.!?。！？]+$/g) || [text]).forEach(x => { x = x.trim(); if (!x) return; if (out.length && (out[out.length - 1].length < 14 || x.length < 6)) out[out.length - 1] += ' ' + x; else out.push(x); });
+  const o2 = []; out.forEach(x => { let best = -1; if (x.length > 70) { const re = /[,、，]\s*/g; let m; while ((m = re.exec(x))) { const at = m.index + m[0].length; if (at > 20 && x.length - at > 20 && (best < 0 || Math.abs(at - x.length / 2) < Math.abs(best - x.length / 2))) best = at; } }
+    if (best > 0) { o2.push(x.slice(0, best).trim()); o2.push(x.slice(best).trim()); } else o2.push(x); });
+  out = o2; while (out.length > 5) { const m = out.pop(); out[out.length - 1] += ' ' + m; } return out.length ? out : [String(text)];
+}
+function tkUnits(s) {   // 화면에 보일 문장 단위 (원문 그대로 자름)
+  s = String(s || ''); const re = /[^.!?。！？]+[.!?。！？]+["'」』)]*\s*/g, out = []; let m, a = 0;
+  while ((m = re.exec(s))) { const c = m.index + m[0].length; if (c > a) { out.push(s.slice(a, c)); a = c; } }
+  if (a < s.length) { if (out.length && !s.slice(a).trim()) out[out.length - 1] += s.slice(a); else out.push(s.slice(a)); }
+  return out.length ? out : [s];
+}
+const nsp = t => String(t).replace(/\s+/g, '').length;
+async function tkRvPlan(url, text) {   // 문장 단위마다 보일 때(초) · 못 구하면 null (그때는 글자 수 비율)
+  const P = tkPieces(text), U = tkUnits(text); let c = 0; const ps = P.map(x => { const v = c; c += nsp(x); return v; }), tot = Math.max(1, c);
+  c = 0; const us = U.map(x => { const v = c; c += nsp(x); return v; }), up = us.map(v => { let k = 0; ps.forEach((p, j) => { if (p <= v) k = j; }); return k; });
+  const plan = { fr: us.map(v => v / tot), at: null };
+  try {
+    const ab = await (await fetch(url)).arrayBuffer(), dv = new DataView(ab), n = (ab.byteLength - 44) >> 1, rate = dv.getUint32(24, true) || 24000, runs = []; let z = 0;
+    for (let i = 0; i < n; i++) { if (dv.getInt16(44 + i * 2, true) === 0) z++; else { if (z >= 2300) runs.push(i); z = 0; } }
+    if (P.length > 1 && runs.length === P.length - 1) { const st = [0, ...runs.map(i => i / rate)]; plan.at = up.map(k => st[k]); }
+    else if (P.length === 1) plan.at = null;
+  } catch (e) { }
+  return plan;
+}
+function tkRvStart() { const i = TK.turns.length - 1; TK.rv = ((TK.p && TK.p.auto) || tkHandsOn()) && TK.turns[i] && TK.turns[i].who === 'ai' ? { i, n: 0 } : null; }
+function tkRvApply() {
+  const rv = TK.rv, b = $('#tkLog .tb[data-rv]'); if (!rv || !b) return;
+  b.querySelectorAll('.tkU').forEach(e => e.classList.toggle('h', +e.dataset.u >= rv.n)); const d = b.querySelector('.tkDots'); if (d) d.classList.toggle('h', rv.n > 0);
+  const bd = $('#tkBd'); if (bd) bd.scrollTop = bd.scrollHeight;
+}
+function tkRvDone() { clearInterval(TK.ri); TK.ri = 0; if (!TK.rv) return; TK.rv = null; if ($('#tkChat').style.display !== 'none') tkShow(); }
+function tkRvRun(rv) {
+  clearInterval(TK.ri); const U = rv.U || [];
+  const tick = () => {
+    if (TK.rv !== rv) { clearInterval(TK.ri); return; }
+    if (tkAu.paused || tkAu.ended) { tkRvDone(); return; }
+    const t = tkAu.currentTime + 0.08, du = tkAu.duration, at = rv.plan && rv.plan.at ? rv.plan.at : (rv.plan && isFinite(du) && du > 0 ? rv.plan.fr.map(f => f * du) : null);
+    let n = 1; if (at) at.forEach((s, j) => { if (s <= t) n = Math.max(n, j + 1); }); else n = U.length;
+    if (n > rv.n) { rv.n = n; tkRvApply(); }
+  };
+  tick(); TK.ri = setInterval(tick, 80);
+}
 function tkRender(box, turns, set, sum) {
   const nmA = (set.ai && set.ai.role) || 'AI', nmM = '나';
   let h = turns.map((t, i) => t.who === 'ai'
-    ? `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(nmA)}</div>${t.kana ? `<span lang="ja">${furi(t.en, t.kana)}</span>` : esc(t.en)}<button class="sp" data-i="${i}" title="듣기">🔊</button>${t.ko ? `<div class="ko">${esc(t.ko)}</div>` : ''}</div></div>`
+    ? (TK.rv && TK.rv.i === i && turns === TK.turns ? (() => { const U = tkUnits(t.en), K = t.kana ? tkUnits(t.kana) : null, fk = K && K.length === U.length; TK.rv.U = U;   // 1.59.4 읽는 문장까지만
+        return `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb" data-rv="1"><div class="nm">${esc(nmA)}</div>${U.map((u, k) => `<span class="tkU${k >= TK.rv.n ? ' h' : ''}" data-u="${k}"${t.kana ? ' lang="ja"' : ''}>${fk ? furi(u, K[k]) : esc(u)}</span>`).join('')}<span class="tkDots${TK.rv.n ? ' h' : ''}" aria-label="말하는 중">•••</span>${t.ko ? `<div class="ko h">${esc(t.ko)}</div>` : ''}</div></div>`; })()
+      : `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(nmA)}</div>${t.kana ? `<span lang="ja">${furi(t.en, t.kana)}</span>` : esc(t.en)}<button class="sp" data-i="${i}" title="듣기">🔊</button>${t.ko ? `<div class="ko">${esc(t.ko)}</div>` : ''}</div></div>`)
     : `<div class="tm me"><div class="tb"><div class="nm">${nmM}</div>${t.said && t.said !== t.en ? `<div class="said">${esc(t.said)}</div>` : ''}${t.ok ? esc(t.en) : `<span class="to">${esc(t.en)}</span>`}<button class="sp" data-i="${i}" title="듣기">🔊</button>
       <div class="fx">${t.ok ? '<span class="ok">✓ 좋아요</span>' : ''}${t.note ? `<div>💡 ${esc(t.note)}</div>` : ''}${t.better && t.better !== t.en ? `<div class="bt"><span>👉 더 자연스럽게</span><b>${esc(t.better)}</b><button class="spb" data-i="${i}" title="듣기">🔊</button></div>` : ''}</div></div></div>`).join('');
   if (sum) h += `<div class="tsum"><b>📌 ${esc(sum.title || '오늘의 대화')}</b>${(sum.fixes || []).length ? '<b>고칠 점</b>' + sum.fixes.map(f => `<div>${esc(f.from)} → <span style="color:#174a8b;font-weight:700">${esc(f.to)}</span><br><span style="color:#666">${esc(f.why)}</span></div>`).join('') : ''}${(sum.phrases || []).length ? '<b>익힐 표현</b>' + sum.phrases.map(p => `<div>${esc(p.en)} · <span style="color:#666">${esc(p.ko)}</span></div>`).join('') : ''}</div>`;
@@ -3782,10 +3837,10 @@ $('#tkStart').onclick = async () => {
   $('#tkMicE').textContent = '🎤 ' + tkFN() + '로'; delete $('#tkMicE').dataset.lab; $('#tkIn').placeholder = tkFN() + ' 또는 한국어로 말해 보세요';   // 1.59.0
   TK.set.face = tkFaceFor(TK.pi >= 0 && TK_PRE[TK.pi] && TK_PRE[TK.pi][1] === sit ? TK.pi : -1, TK.set.ai.role, ag); tkStageSet();   // 1.33.0
   TK.lvl = S.tkLvB === lv && S.tkLv >= 0 ? Math.min(S.tkLv, tkLvMax()) : tkLvFrom(lv); tkLvShow();   // 1.36.0
-  TK.turns = []; TK.sum = null; TK.saved = '';
+  TK.turns = []; TK.sum = null; TK.saved = ''; TK.rv = null;
   tkPane('tkChat'); $('#tkTop').textContent = sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = '상대가 말을 거는 중…';
   $('#tkStart').disabled = true;
-  try { const r = await tkCall('', false); TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkShow(); tkAfterAi(r.reply_en); }
+  try { const r = await tkCall('', false); TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); tkAfterAi(r.reply_en); }
   catch (e) { $('#tkLog').innerHTML = `<div class="qa err"><div class="a">시작하지 못했습니다: ${esc(e.message || e)}</div></div>`; $('#tkFoot').style.display = 'none'; }
   finally { $('#tkStart').disabled = false; $('#tkWait').textContent = ''; }
 };
@@ -3795,7 +3850,7 @@ $('#tkSend').onclick = async () => {
   try {
     const r = await tkCall(said, false);
     TK.turns.push({ who: 'me', said, en: r.said_en || said, ok: !!r.ok, note: r.note || '', better: r.better || '' });
-    TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' });
+    TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart();
     $('#tkIn').value = ''; tkShow(); ok = r.reply_en;
   } catch (e) { toast(e.message || String(e), 5000); }
   finally { TK.busy = false; $('#tkSend').disabled = false; $('#tkWait').textContent = ''; }
@@ -3941,7 +3996,7 @@ async function tkVSend(blob) {
     if (wav.byteLength > 1000000) throw new Error('말이 너무 길어요 · 30초 안으로 말해 주세요');
     const r = await tkCall('', false, b64(wav)), said = r.heard || r.said || '';
     TK.turns.push({ who: 'me', said, en: r.said_en || said, ok: !!r.ok, note: r.note || '', better: r.better || '' });
-    TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkShow(); ok = r.reply_en;
+    TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); ok = r.reply_en;
   } catch (e) { if (/못 들었/.test(e.message || '')) miss = true; else toast(e.message || String(e), 5000); }
   finally { TK.busy = false; $('#tkSend').disabled = false; tkVBtn('idle'); $('#tkWait').textContent = ''; }
   if (ok) tkAfterAi(ok);
@@ -4193,7 +4248,8 @@ function pcmWav(b64s, rate) {
   for (let i = 0; i < n; i++) out.setUint8(44 + i, bin.charCodeAt(i));
   return new Blob([out.buffer], { type: 'audio/wav' });
 }
-function tkPhone(text) {
+function tkPhone(text) { return tkPhone0(text); }
+function tkPhone0(text) {
   return new Promise(res => {
     if (!window.speechSynthesis) { toast('이 휴대폰은 음성 읽기가 안 돼요'); res(); return; }
     const ja = /[\u3040-\u30ff\u4e00-\u9fff]/.test(text), u = new SpeechSynthesisUtterance(text); u.lang = ja ? 'ja-JP' : 'en-US'; u.rate = Math.min(1.1, Math.max(0.8, +S.rate || 1));   // 1.59.0: 일본어 글이면 일본어 음성
@@ -4203,7 +4259,9 @@ function tkPhone(text) {
   });
 }
 async function tkSay(text, who, g) {
-  if (!text) return; tkStop(); TK.spk = who === 'ai' && document.body.classList.contains('mtalk') && $('#tkChat').style.display !== 'none';
+  const rv = who === 'ai' && TK.rv && TK.turns[TK.rv.i] && TK.turns[TK.rv.i].en === text ? TK.rv : null; if (TK.rv && !rv) tkRvDone();   // 1.59.4
+  const tkPhone = t => { if (rv) tkRvDone(); return tkPhone0(t); };
+  if (!text) { if (rv) tkRvDone(); return; } tkStop(); TK.spk = who === 'ai' && document.body.classList.contains('mtalk') && $('#tkChat').style.display !== 'none';
   const k = who + g + ':' + text; let url = tkWav.get(k);
   if (!url) { try { const c = await caches.open(TK_SAYC), hit = await c.match(tkSayKey(k)); if (hit) { url = URL.createObjectURL(await hit.blob()); tkWav.set(k, url); } } catch (e) { } }   // 1.41.0
   if (!url && (!(LIB && LIB.me && LIB.me.voice) || tkSayOff === new Date().toDateString())) return tkPhone(text);   // 1.43.0: 저장된 드라마 목소리는 한도가 다 차도 그대로 들림
@@ -4211,9 +4269,10 @@ async function tkSay(text, who, g) {
     try { const r = await gsPost('say', { text, who, g }); const wb = pcmWav(r.pcm, r.rate || 24000); url = URL.createObjectURL(wb); tkWav.set(k, url); try { (await caches.open(TK_SAYC)).put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } })); } catch (e) { } }
     catch (e) { if (/다 썼/.test(e.message || '')) tkSayOff = new Date().toDateString(); toast((e.message || '목소리를 받지 못했어요') + '', 3000); return tkPhone(text); }   // 1.43.0: 한도가 차면 오늘은 휴대폰 음성으로만 (다시 묻지 않음)
   }
+  if (rv) { try { rv.plan = await tkRvPlan(url, text); } catch (e) { } if (TK.rv !== rv) return; }
   tkAu.src = url; tkAu.playbackRate = 1;
-  tkAu.onplaying = () => { if (TK.spk) { tkMouth(true); tkBarge(); } };
-  return new Promise(res => { tkAu.onended = tkAu.onerror = () => { tkMouth(false); tkSayEnd(); res(); }; tkAu.play().catch(() => { tkMouth(false); res(); }); });
+  tkAu.onplaying = () => { if (TK.spk) { tkMouth(true); tkBarge(); } if (rv && TK.rv === rv) tkRvRun(rv); };
+  return new Promise(res => { tkAu.onended = tkAu.onerror = () => { tkMouth(false); tkSayEnd(); if (rv && TK.rv === rv) tkRvDone(); res(); }; tkAu.play().catch(() => { tkMouth(false); if (rv && TK.rv === rv) tkRvDone(); res(); }); });
 }
 /* 내 대화: 저장한 대화 목록 · 다시 보기 · 전체 듣기 · 보관 · 지우기 */
 async function tkListOpen() {
@@ -4522,6 +4581,9 @@ function xrRender() {
   $('#xrIn').querySelectorAll('.xrAll .del').forEach(b => b.onclick = () => { S.xp.splice(+b.dataset.i, 1); saveS(); xrRender(); });
 }
 $('#tkNew').onclick = () => { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 새 대화를 할까요? (저장되지 않아요)')) return; TK.turns = []; TK.sum = null; tkStop(); openTalk(); };
+/* 1.59.4 (오너: "새 대화의 의미는 뭐지?" → "바꿔"): 대화 화면 위 단추 = [✏️ 다른 상황] → 상황·상대·수준을 다시 고르는 화면.
+   같은 id가 둘이라 $('#tkNew')는 옆 목록 단추만 잡음 → 대화 화면 단추는 따로 연결 */
+$('#tkStage #tkNew').onclick = () => { if (TK.turns.length && !TK.sum && !confirm('지금 대화를 그만두고 다른 상황을 고를까요? (지금 대화는 저장되지 않아요 · 남기려면 [끝내기])')) return; TK.turns = []; TK.sum = null; TK.rv = null; tkStop(); openTalk(); };
 let tkSideN = 0;
 async function tkSideLoad() {
   const box = $('#tkSideL'), n = ++tkSideN;
@@ -5059,7 +5121,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.59.3';
+const VER = '1.59.4';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
