@@ -8,11 +8,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Airport Diaries">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#25233a">
+<meta name="theme-color" content="#ffeadf">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{
   --fe:26px; --fk:15px;
@@ -844,6 +845,98 @@ html,body{background:var(--paper);color:var(--ink)}
 .hmSt .n{flex:none;white-space:nowrap}
 .obBd.fill>*{flex-shrink:0}.obBd.fill .obG{flex:1 0 auto}
 @media (max-height:700px){.obBd.fill .obNote,.obBd.fill .obNt{display:none}}
+/* 1.40.0 귀염 디자인 (오너: "앱 디자인도 좀더 많이 귀염귀염 했으면 좋겠어") – 파스텔 머리띠 · 둥근 카드 · 눌리는 단추 · C풍 캐릭터 그림 (img/ui/*.webp).
+   clean ui(맨 뒤) 보다 이기도록 html body … / html:root 로 씀 */
+html:root{--cute:'Jua',var(--sans);--cocoa:#5b4037;--cocoa2:#6d5046;--peach:#ffe7da;--peach2:#ffd6c2;--butter:#ffe08a;--mint:#c6ecd9;--sky:#d3e7fc;
+  --coral:#ff8a6b;--coral2:#ffb39b;--coralD:#e8694a;--dusk:#6a9de8;--duskD:#4f84d3;
+  --bg:#fff7f0;--paper:#fff7f0;--paper2:#ffffff;--line:#f3e3d7;--ink:#3d2c25;--mute:#9c8a80;
+  --menu:var(--cocoa);--night:var(--cocoa);--night2:var(--cocoa2);--cream:#fff3e8}
+html body{background:var(--bg)}
+/* 머리띠: 복숭아빛 · 둥근 글씨 · 아이콘은 파스텔 동그라미 */
+html body #top{background:linear-gradient(180deg,#ffeadf,#ffdccc);box-shadow:none;border-bottom:0}
+html body #tTitle{font-family:var(--cute);font-weight:400;font-size:21px;color:var(--cocoa);letter-spacing:0}
+html body #tSub{color:#b48b7b}
+html body #top .ic,html body #top #bList,html body #top #bVoc,html body #top #bAsk,html body #top #bPrint,html body #top #bSet{color:var(--cocoa);text-shadow:none}
+html body #top .ic span{opacity:1;font-weight:700;font-size:11px}
+html body #top #bVoc .i,html body #top #bAsk .i,html body #top #bPrint .i,html body #top #bSet .i{box-sizing:border-box;width:34px;height:34px;padding:5px;border-radius:50%;filter:none;box-shadow:0 2px 0 rgba(91,64,55,.14)}
+html body #top #bVoc .i{background:var(--butter)}
+html body #top #bAsk .i{background:var(--mint);color:#2f7a5a}
+html body #top #bPrint .i{background:var(--sky)}
+html body #top #bSet .i{background:#fff}
+html body #top .ic:active,html body #top #bVoc:active{background:rgba(255,255,255,.5)}
+html body #syncChip{background:rgba(255,255,255,.7);color:var(--cocoa)}
+html body #upd{color:var(--cocoa)}
+html body #modeBar{background:#ffdccc;box-shadow:0 10px 18px -14px rgba(190,100,70,.6);padding:2px 12px 10px}
+html body #modeBar button{font-family:var(--cute);font-weight:400;font-size:16px;color:#a57766}
+html body #modeBar button.on{background:#fff;color:var(--coralD);box-shadow:0 3px 0 #f2b8a2}
+/* 홈 */
+html body #homeMain{background:var(--bg)}
+html body .hmHi{position:relative;min-height:104px;padding-right:104px;word-break:keep-all;font-family:var(--cute);font-weight:400;font-size:26px;line-height:1.3;letter-spacing:0;color:var(--cocoa);
+  background:url(img/ui/hello.webp) right bottom/auto 112px no-repeat}
+html body .hmCard{border-radius:28px;border:2px solid #fbe6d9;box-shadow:0 6px 0 #f7dccc}
+html body .hmTop{align-items:center}
+html body .hmTop .e{width:80px;height:80px;border-radius:0;background:transparent center/contain no-repeat}
+html body .hmCard.d .hmTop .e{background-image:url(img/ui/diary.webp)}
+html body .hmCard.t .hmTop .e{background-image:url(img/ui/talk.webp)}
+html body .hmTop b{font-family:var(--cute);font-weight:400;font-size:24px;letter-spacing:0;color:var(--cocoa)}
+html body .hmBig{border-radius:20px;transition:transform .08s,box-shadow .08s}
+html body .hmBig.d{background:var(--dusk);box-shadow:0 5px 0 var(--duskD)}
+html body .hmBig.t{background:var(--coral);box-shadow:0 5px 0 var(--coralD)}
+html body .hmBig .v{font-family:var(--cute);font-weight:400;font-size:19px;letter-spacing:0}
+html body .hmBig:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.15);filter:none}
+html body .hmList button i{color:var(--coral2)}
+/* 처음 3단계 */
+html body #ob{background:var(--bg)}
+html body .obH h1{word-break:keep-all;font-family:var(--cute);font-weight:400;font-size:29px;letter-spacing:0;color:var(--cocoa)}
+html body .obBar{height:12px;border-radius:99px;background:#f6e4d8}
+html body .obBar i{border-radius:99px;background:linear-gradient(90deg,var(--coral2),var(--coral));box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+html body #obName{border:2px solid var(--line);border-radius:18px}
+html body #obName:focus{outline:0;border-color:var(--coral2);box-shadow:0 0 0 4px #ffe5da}
+html body .obG button,html body .obP button,html body .obRow{border:2px solid var(--line);border-radius:24px;box-shadow:0 5px 0 #f3e0d3;transition:transform .08s,box-shadow .08s}
+html body .obG button:active,html body .obP button:active{transform:translateY(3px);box-shadow:0 2px 0 #f3e0d3}
+html body .obG button.on,html body .obRow.on,html body .obP button.on{border-color:var(--coral);background:#fff2ec;box-shadow:0 5px 0 var(--coral2)}
+html body .obG button b,html body .obG button{font-family:var(--cute);font-weight:400}
+html body .obG button small{font-family:var(--sans)}
+html body .obNote{border-radius:22px;border:2px dashed #f3d9c9;background:#fffdfb}
+html body .obCh button{border:2.5px solid #fbe0d2;border-radius:32px;background:#fff3ec;box-shadow:0 7px 0 #f6cdb9;transition:transform .08s,box-shadow .08s}
+html body .obCh button.d{background:#eef5ff;border-color:#d6e6fb;box-shadow:0 7px 0 #c5dbf6}
+html body .obCh button:active{transform:translateY(5px);box-shadow:0 2px 0 #f6cdb9}
+html body .obCh button.d:active{box-shadow:0 2px 0 #c5dbf6}
+html body .obCh .e{width:clamp(84px,16vh,150px);height:clamp(84px,16vh,150px);border-radius:0;background:transparent center/contain no-repeat}
+html body .obCh .t .e{background-image:url(img/ui/talk.webp)}
+html body .obCh .d .e{background-image:url(img/ui/diary.webp)}
+html body .obCh b{font-family:var(--cute);font-weight:400;letter-spacing:0;color:var(--cocoa)}
+html body .obCh i{color:var(--coral2)}
+html body .obGo,html body #tkStart{border-radius:20px;background:var(--coral);font-family:var(--cute);font-weight:400;font-size:19px;box-shadow:0 5px 0 var(--coralD);transition:transform .08s,box-shadow .08s}
+html body .obGo:active,html body #tkStart:active{transform:translateY(4px);box-shadow:0 1px 0 var(--coralD)}
+html body .obGo:disabled{box-shadow:0 5px 0 #f0c9bb}
+html body .obAll button.on{box-shadow:0 0 0 4px var(--coral)}
+/* AI와 대화 고르기 */
+html body #talkMain{background:var(--bg)}
+html body #talkMain .tkbar{background:#fff7f0}
+html body #talkMain .tkbar b{font-family:var(--cute);font-weight:400;font-size:19px;color:var(--cocoa)}
+html body .tkStep{border-radius:26px;border:2px solid #fbe6d9;box-shadow:0 6px 0 #f7dccc}
+html body .tkQ{font-family:var(--cute);font-weight:400;font-size:20px;letter-spacing:0;color:var(--cocoa)}
+html body .tkQ span{background:var(--coral);font-family:var(--sans);font-weight:800;box-shadow:0 2px 0 var(--coralD)}
+html body #talkMain .tkG .seg button{border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 #f3e0d3}
+html body #talkMain .tkG .seg button.on{background:var(--coral);border-color:var(--coral);box-shadow:0 4px 0 var(--coralD)}
+html body .tkTiles{gap:10px}
+html body .tkTiles button{border:2px solid var(--line);border-radius:20px;box-shadow:0 4px 0 #f3e0d3;transition:transform .08s,box-shadow .08s}
+html body .tkTiles button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3e0d3}
+html body .tkTiles button:first-child{border-color:var(--coral2)}
+html body .tkTiles button em{background:var(--butter);color:var(--cocoa);border-radius:99px;box-shadow:0 2px 0 #e9c35a}
+html body #tkFace{box-shadow:0 0 0 3px #fff,0 4px 0 #f3d6c6}
+html body .obCh .t .e,html body .obCh .d .e,html body .hmCard.t .hmTop .e,html body .hmCard.d .hmTop .e{background-color:transparent}
+html body #ctl{background:linear-gradient(180deg,var(--cocoa2),var(--cocoa));box-shadow:0 -8px 20px -12px rgba(91,64,55,.5)}
+html body #tStat{background:var(--cocoa);color:#ffe3d3}
+/* 다이어리: 빈 화면 그림 */
+html body #lyr .empty::before{content:'';display:block;width:150px;height:150px;margin:0 auto 14px;background:url(img/ui/rest.webp) center/contain no-repeat}
+@media (prefers-reduced-motion:no-preference){
+  html body .hmHi{animation:cuteBob 3.2s ease-in-out infinite}
+  html body .obCh .e{animation:cuteHop 3.4s ease-in-out infinite}html body .obCh .d .e{animation-delay:-1.7s}
+}
+@keyframes cuteBob{0%,100%{background-position-y:100%}50%{background-position-y:94%}}
+@keyframes cuteHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -3962,7 +4055,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.39.0';
+const VER = '1.40.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
