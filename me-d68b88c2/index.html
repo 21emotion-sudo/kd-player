@@ -16,7 +16,7 @@
 
 <style>
 :root{
-  --fe:22px; --fk:14px;
+  --fe:18px; --fk:13px;
   --bg:#abc1d1; --panel:#ffffff; --ink:#1b1b1b; --mute:#6b7680;
   --me:#fae54b; --other:#ffffff; --accent:#3a6ea5; --line:#e3e8ec;
   --ctl:#f7f8fa; --sel:#ff7a45;
@@ -1258,6 +1258,9 @@ html body #tkWords:active{transform:translateY(3px);box-shadow:0 1px 0 #f0d99a}
 html body #tkWords b{font-size:15px}html body #tkWords small{font-size:12px;color:#8a6d3b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 html body #tkWords.hi{animation:tkWdHi 1s ease-in-out 2}
 @keyframes tkWdHi{50%{box-shadow:0 4px 0 #f0d99a,0 0 0 5px rgba(255,190,60,.45)}}
+/* 1.54.0 말풍선 글씨 작게 (오너: "플레이어일 때는 가사가 잘 보이게 크게 했는데, 이제는 영어 회화 앱이라 많이 줄여도 될 것 같아") */
+html body .bub{padding:9px 13px}
+html body .tm .tb{font-size:14.5px}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1626,10 +1629,11 @@ body{letter-spacing:-.2px}
    ========================================================= */
 const $ = s => document.querySelector(s);
 const au = $('#au');
-const DEF = { sv: true, desc: false, fe: 22, fk: 14, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: true, me: 'Joe', gx: 1, mode: 'each', flip: true,
+const DEF = { sv: true, desc: false, fe: 18, fk: 13, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: true, me: 'Joe', gx: 1, mode: 'each', flip: true,
   n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: false, compc: false, adv: false }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
-if (!S.fz153) { if (S.fe === 26) S.fe = 22; if (S.fk === 15) S.fk = 14; S.fz153 = 1; }   // 1.53.0 (테스터: "전반적으로 글씨가 좀 큰 것 같다"): 기본 글자 크기를 한 단계 작게 – 직접 바꾼 크기는 그대로
+if (!S.fz153) { if (S.fe === 26) S.fe = 22; if (S.fk === 15) S.fk = 14; S.fz153 = 1; }
+if (!S.fz154) { if (S.fe === 22 || S.fe === 26) S.fe = 18; if (S.fk === 14 || S.fk === 15) S.fk = 13; S.fz154 = 1; }   // 1.54.0 (오너: "이제는 영어 회화 앱이라 말풍선 글씨는 많이 줄여도 될 것 같아"): 말풍선 18px · 번역 13px – 직접 바꾼 크기는 그대로   // 1.53.0 (테스터: "전반적으로 글씨가 좀 큰 것 같다"): 기본 글자 크기를 한 단계 작게 – 직접 바꾼 크기는 그대로
 S.dl = Object.assign({}, DEF.dl, S.dl || {});
 if (!S.dl1) { S.dl = Object.assign({}, DEF.dl); S.dl1 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.21.0 (오너): 목록 먼저, 소리는 재생할 때 받기 – once for phones that had 자동 다운로드 on
 S.tmode = 'each';   // 1.17.2: several days play one after another; 1day/Aday on the repeat button do the rest
@@ -4879,7 +4883,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.53.0';
+const VER = '1.54.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
