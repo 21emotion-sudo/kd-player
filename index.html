@@ -987,6 +987,8 @@ html body #tkDice{flex:none;border:2px solid #fbe6d9;background:#fff6df;color:va
 html body #tkDice:active{transform:translateY(2px);box-shadow:0 1px 0 #f3e0d3}
 html body .tkDh{font-size:12.5px;color:var(--mute);margin:-2px 4px 8px}
 html body #tkOwn textarea::placeholder,html body #tkSet .tkRo input::placeholder{color:#a89a90;opacity:1}
+html body .rdMe .btn.ask,html body .tkin .btn.ask{background:var(--coral);color:#fff;animation:tkPulse 1s ease-in-out infinite;transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){html body .rdMe .btn.ask,html body .tkin .btn.ask{animation:none;transform:none}}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1135,7 +1137,7 @@ body{letter-spacing:-.2px}
   <div id="tkFoot" style="display:none">
     <div class="tkin"><textarea id="tkIn" rows="2" placeholder="영어 또는 한국어로 말해 보세요"></textarea><button class="btn" id="tkSend">보내기</button></div>
     <div class="tkin"><button class="btn g" id="tkMicE">🎤 영어로</button><button class="btn g" id="tkMicK">🎤 한국어로</button><button class="btn g" id="tkEnd">끝내기</button><span class="tkLvB"><button id="tkDn" aria-label="수준 더 낮게">－</button><b id="tkLvN"></b><button id="tkUp" aria-label="수준 더 높게">＋</button></span></div>
-    <div class="tkHf"><label><input type="checkbox" id="tkHands"> 🎤 자동 대화 <small>AI가 말한 뒤 마이크가 저절로 켜져요</small></label><a id="tkMicHelp" role="button">마이크가 안 돼요?</a></div>
+    <div class="tkHf"><label><input type="checkbox" id="tkHands"> 🎤 자동 대화 <small id="tkHandsS">AI가 말한 뒤 마이크가 저절로 켜져요</small></label><a id="tkMicHelp" role="button">마이크가 안 돼요?</a></div>
     <div id="tkLeft" class="tkh"></div>
   </div>
 </div>
@@ -3291,9 +3293,14 @@ $('#tkEnd').onclick = async () => {
 const TK_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let tkRec = null;
 function tkHandsOn() { return !!TK_SR && S.tkHands !== false; }
-function tkRecOff() { if (TK.redo && TK.redo.rec) { try { TK.redo.rec._off = true; TK.redo.rec.abort(); } catch (e) { } TK.redo.rec = null; } const r = tkRec; if (!r) return; r._off = true; try { r.abort(); } catch (e) { } }
+function tkRecOff() { try { tkAsk(false); } catch (e) { } if (TK.redo && TK.redo.rec) { try { TK.redo.rec._off = true; TK.redo.rec.abort(); } catch (e) { } TK.redo.rec = null; } const r = tkRec; if (!r) return; r._off = true; try { r.abort(); } catch (e) { } }
 function tkCanListen() { return tkHandsOn() && MODE === 'talk' && $('#tkChat').style.display !== 'none' && !TK.sum && !TK.busy && !tkRec && !document.hidden && TK.turns.length > 0 && !$('#tkIn').value.trim(); }
-function tkListen() { if (!tkCanListen()) return; const ko = (S.tkLang || 'en-US') === 'ko-KR'; tkMic(ko ? 'ko-KR' : 'en-US', ko ? $('#tkMicK') : $('#tkMicE'), true); }
+/* 1.41.2 (오너 아이폰 화면: 저절로 켜진 마이크가 '듣는 중'인데 받아쓰지 못함 → 눌러서 꺼짐): 아이폰 Safari는 손가락으로 누르지 않고 켠
+   음성 인식이 소리를 받지 못함 → 아이폰은 AI가 말한 뒤 [🎤 영어로] 단추를 크게 깜빡여 한 번 누르게 하고, 말을 멈추면 바로 보냄 */
+const TK_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function tkAsk(on) { ['#tkMicE', '#tkMicK'].forEach(q => $(q).classList.remove('ask')); if (!on) return; const ko = (S.tkLang || 'en-US') === 'ko-KR'; $(ko ? '#tkMicK' : '#tkMicE').classList.add('ask');
+  $('#tkWait').textContent = ko ? '👇 [🎤 한국어로]를 누르고 말하세요 · 멈추면 바로 보내요' : '👇 [🎤 영어로]를 누르고 말하세요 · 멈추면 바로 보내요'; }
+function tkListen() { if (!tkCanListen()) return; if (TK_IOS) { tkAsk(true); return; } const ko = (S.tkLang || 'en-US') === 'ko-KR'; tkMic(ko ? 'ko-KR' : 'en-US', ko ? $('#tkMicK') : $('#tkMicE'), true); }
 async function tkAfterAi(en) {
   TK.miss = 0; const n = TK.turns.length;
   if (TK.p.auto || tkHandsOn()) await tkSay(en, 'ai', TK.set.ai.g);
@@ -3301,13 +3308,15 @@ async function tkAfterAi(en) {
 }
 function tkMic(lang, btn, auto) {
   if (!TK_SR) { toast('이 브라우저는 음성 입력이 안 돼요 · 키보드의 🎤 버튼으로 말해 보세요', 4000); return; }
-  if (tkRec) { const same = tkRec._lang === lang; tkRecOff(); if (same) { $('#tkWait').textContent = tkHandsOn() ? '🎤 마이크를 껐어요 · 말하려면 [🎤 영어로] 또는 [🎤 한국어로]를 누르세요' : ''; return; } }
+  tkAsk(false);
+  if (tkRec) { const same = tkRec._lang === lang; if (same && tkRec._got) { try { tkRec.stop(); } catch (e) { } return; }   // 1.41.2: 말한 뒤 누르면 바로 끝내고 보냄
+    tkRecOff(); if (same) { $('#tkWait').textContent = tkHandsOn() ? '🎤 마이크를 껐어요 · 말하려면 [🎤 영어로] 또는 [🎤 한국어로]를 누르세요' : ''; return; } }
   if (!auto) { S.tkLang = lang; saveS(); TK.miss = 0; }
   tkStop(); micRelease();
   const r = new TK_SR(), base = $('#tkIn').value.trim(), lab = btn.dataset.lab || (btn.dataset.lab = btn.textContent); tkRec = r; r._lang = lang;
   let got = '';
   r.lang = lang; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t.trim(); $('#tkIn').value = (base ? base + ' ' : '') + got; };
+  r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t.trim(); r._got = got; $('#tkIn').value = (base ? base + ' ' : '') + got; };
   r.onerror = e => {
     r._err = e.error;
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { if (auto) { $('#tkWait').textContent = '🎤 [영어로]나 [한국어로]를 눌러 말하세요 · 저절로 켜지지 않으면 [마이크가 안 돼요?]'; } else micHelpOpen(); return; }
@@ -3329,6 +3338,7 @@ function tkMic(lang, btn, auto) {
   try { r.start(); } catch (e) { tkRec = null; btn.textContent = lab; btn.classList.remove('rec'); if (!auto) toast('음성 입력을 시작하지 못했어요'); }
 }
 $('#tkIn').addEventListener('input', () => { if (tkRec && document.activeElement === $('#tkIn')) { tkRecOff(); $('#tkWait').textContent = ''; } });
+if (TK_IOS) $('#tkHandsS').textContent = '🎤를 한 번 누르고 말하면 바로 보내요';
 $('#tkHands').onchange = () => { S.tkHands = $('#tkHands').checked; saveS(); if (S.tkHands) { TK.miss = 0; toast('자동 대화를 켰어요 · AI가 말한 뒤 마이크가 저절로 켜져요', 3000); tkListen(); } else { tkRecOff(); $('#tkWait').textContent = ''; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) tkRecOff(); });
 /* 1.41.0 마이크 허용 방법 (오너: "폰설정에서 허용하는방법을 안내해줘") */
@@ -3481,7 +3491,7 @@ function tkRedo(c, id) {
     const listen = () => {
       if (!TK_SR) { $('#rdRes').textContent = '이 브라우저는 음성 인식이 안 돼요 · 소리 내어 따라 말해 보세요'; return; }
       if (R.rec) { stop(); $('#rdMic').textContent = '🎤 말하기'; return; }
-      tkStop(); const r = new TK_SR(); R.rec = r; let got = '';
+      $('#rdMic').classList.remove('ask'); tkStop(); const r = new TK_SR(); R.rec = r; let got = '';
       r.lang = 'en-US'; r.interimResults = true; r.continuous = false;
       r.onresult = e => { let t = ''; for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; got = t.trim(); $('#rdRes').textContent = got; };
       r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') micHelpOpen(); };
@@ -3497,7 +3507,7 @@ function tkRedo(c, id) {
     };
     $('#rdMic').onclick = listen;
     if (st.ai) await tkSay(st.ai.en, 'ai', set.ai.g);
-    if (alive() && steps[R.i] === st && tkHandsOn() && !R.rec) listen();
+    if (alive() && steps[R.i] === st && tkHandsOn() && !R.rec) { if (TK_IOS) $('#rdMic').classList.add('ask'); else listen(); }   // 1.41.2: 아이폰은 눌러서
   };
   show();
 }
@@ -4143,7 +4153,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.41.1';
+const VER = '1.41.2';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
