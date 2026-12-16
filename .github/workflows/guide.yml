@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A index.html sw.js version.json guide
+          git add -A index.html sw.js version.json guide img
           if git diff --cached --quiet; then echo "공개판·설명서는 바뀐 것 없음 (main의 다른 변경 – 예: 단어 소리 – 은 아래에서 gh-pages로 보냄)"; else
           git commit -m "자동: 공개판·사용 설명서를 관리자판 $(python3 -c "import json;print(json.load(open('version.json'))['v'])") 화면으로 다시 만듦"
           git push origin HEAD:main; fi
