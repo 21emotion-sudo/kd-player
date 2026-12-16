@@ -693,7 +693,7 @@ html,body{background:var(--paper);color:var(--ink)}
 #gate{background:linear-gradient(180deg,#25233a 0%,#5d5480 45%,#e9cdb9 100%)}
 #gate .gbox{background:var(--paper2)}
 #gate h2{font-family:var(--serif)}
-#vocWrap{background:#f4ede3}
+#vocWrap{background:#fff4eb}
 /* 1.32.0 처음 3단계 (이름·성별 → 연습할 상황 → 대화 상대) · 시작 화면 그림 */
 #gate .gintro{display:block;width:calc(100% + 40px);max-width:none;margin:-24px -20px 14px;height:210px;object-fit:cover;object-position:center 55%;border-radius:18px 18px 0 0}
 #gate .gintro+.glogo{display:none}
@@ -1239,6 +1239,58 @@ html body #tkWords.hi{animation:tkWdHi 1s ease-in-out 2}
 /* 1.54.0 말풍선 글씨 작게 (오너: "플레이어일 때는 가사가 잘 보이게 크게 했는데, 이제는 영어 회화 앱이라 많이 줄여도 될 것 같아") */
 html body .bub{padding:9px 13px}
 html body .tm .tb{font-size:14.5px}
+/* 1.56.0 (오너: "이런화면이나 구석구석 예전 스타일이 남아있으니까 다 다꾸 스타일로 바꿔줘"): 남은 파란·회색 단추, 창, 로그인, 목록까지 다꾸
+   - 색 단추(.btn) = 산호 천 조각 + 흰 바느질 땀 / 연한 단추(.btn.g) = 리넨 + 갈색 땀
+   - 창(설정·AI 강사·출력·사용법…) = 크림 종이, 제목은 둥근 글씨, 위에 마스킹 테이프
+   - 체크·밀대 = 산호색, 로그인 바탕 = 복숭아 노을 */
+html:root{--accent:var(--coralD)}
+html body .btn{background-color:var(--coral);background-image:var(--weave);color:#fff;border:0;border-radius:14px;font-weight:700;
+  outline:1.6px dashed rgba(255,255,255,.62);outline-offset:-5px;box-shadow:0 3px 0 #d4573a}
+html body .btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #d4573a}
+html body .btn:disabled{opacity:.45;box-shadow:none}
+html body .btn.g{background-color:var(--linen);background-image:var(--weaveL);color:var(--cocoa);outline:1.6px dashed var(--stitchL);box-shadow:0 3px 0 #ead9c6}
+html body .btn.g:active:not(:disabled){box-shadow:0 1px 0 #ead9c6}
+html body input[type=checkbox],html body input[type=radio],html body input[type=range]{accent-color:var(--coral)}
+/* 창 */
+html body .sheet,html body #side{background:var(--paper)}
+html body .sheet .hd,html body #side .hd{position:relative;background:linear-gradient(180deg,#fff1e8,var(--paper));border-bottom:1.5px dashed #f0d6c8}
+html body .sheet .hd b,html body #side .hd b{font-family:var(--cute);font-weight:400;font-size:20px;color:var(--cocoa);letter-spacing:0}
+html body .sheet .hd::before{content:'';position:absolute;top:-6px;left:50%;width:58px;height:16px;transform:translateX(-50%) rotate(-3deg);border-radius:2px;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(255,179,155,.7) 0 5px,rgba(255,236,226,.7) 5px 10px)}
+html body .sheet .hd .btn.g{padding:7px 14px}
+html body .set{background:#fff;border-radius:16px}
+/* AI 강사 */
+html body .akctx{background:var(--linen) var(--weaveL);outline:1.5px dashed var(--stitchL);outline-offset:-5px;border-radius:16px}
+html body .akctx .nav button{background:#fff;color:var(--cocoa);border-radius:10px;box-shadow:0 2px 0 #ead9c6}
+html body #akQ{background:#fff;border:1.5px solid #ecd9c8;border-radius:14px}
+html body #akMic{background-color:#fffdf9;background-image:none;color:var(--coralD);border:2px solid var(--coral2);outline:1.5px dashed rgba(232,105,74,.35);outline-offset:-6px;box-shadow:0 3px 0 #f2c3ae}
+html body #akMic.rec{background:#e8694a;border-color:#e8694a;color:#fff}
+html body #akTalk{font-family:var(--cute);font-weight:400;font-size:16px;background-color:var(--peach);color:var(--coralD);outline-color:rgba(232,105,74,.45);box-shadow:0 3px 0 #f2b8a2}
+/* 재생목록 · 아래 칸 */
+html body .tabs button{background:var(--linen) var(--weaveL);color:var(--cocoa);border:0;border-radius:999px}
+html body .tabs button.on{background-color:var(--coral);background-image:var(--weave);color:#fff;outline:1.3px dashed rgba(255,255,255,.65);outline-offset:-4px}
+html body .pfoot,html body #porder{background:var(--linen) var(--weaveL)}
+html body .pfoot .tagline{color:var(--cocoa);font-family:var(--cute)}
+/* 고르기 칩 (분야·세부·대화 마치기·처음 설정·관리 탭) */
+html body #trkSet .chips button,html body .tkchips button,html body .dnX button,html body .obC button{background-color:var(--linen);background-image:var(--weaveL);color:var(--cocoa);border-color:#ecd9c8}
+html body #trkSet .chips button.on,html body .tkchips button.on,html body .dnX button.on,html body .obC button.on,html body #admTabs button.on,html body #acHd button.on{background-color:var(--coral);background-image:var(--weave);border-color:var(--coral);color:#fff;outline:1.3px dashed rgba(255,255,255,.65);outline-offset:-4px}
+/* 로그인 */
+html body #gate{background:linear-gradient(180deg,#ffd9c7 0%,#ffeadf 45%,#fff7f0 100%)}
+html body #gate .gbox{border-radius:22px;box-shadow:0 4px 0 #f1d6c6,0 18px 40px -16px rgba(160,90,60,.45)}
+html body #gate h2{font-family:var(--cute);font-weight:400;color:var(--cocoa)}
+html body #gate .gfield input{border:1.5px solid #ecd9c8;border-radius:12px;background:#fffdf9}
+/* 1.57.0 (오너: "말꾸라는 단어도 다꾸스타일로 바꿔줘"): 말꾸 = 글자마다 스티커 (흰 칼선 · 색 다름 · 살짝 기울어짐 · 마스킹 테이프 한 조각) */
+html body .mk{position:relative;display:inline-flex;gap:.12em;vertical-align:middle;margin:0 .1em;line-height:1;font-size:inherit}
+html body .mk i{display:inline-grid;place-items:center;width:1.32em;height:1.32em;box-sizing:border-box;border:.12em solid #fff;border-radius:.36em;font-style:normal;
+  font-family:var(--cute);font-weight:400;letter-spacing:0;box-shadow:0 .08em 0 rgba(160,90,60,.2),0 .2em .35em -.15em rgba(160,90,60,.55)}
+html body .mk i:nth-child(1){background-color:var(--coral);background-image:var(--weave);color:#fff;transform:rotate(-6deg)}
+html body .mk i:nth-child(2){background-color:#ffe08a;background-image:var(--weaveL);color:var(--cocoa);transform:rotate(5deg) translateY(.06em)}
+html body .mk::after{content:'';position:absolute;left:50%;top:-.3em;width:1.25em;height:.42em;transform:translateX(-50%) rotate(-8deg);border-radius:1px;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(150,200,240,.75) 0 3px,rgba(232,243,253,.8) 3px 6px)}
+html body #tTitle:has(.mk){overflow:visible;padding:3px 0 1px}
+html body #tTitle .mk{font-size:20px;margin-left:2px}
+html body #gate h2 .mk.big{font-size:1.15em;margin-right:.18em}
+html body .tagline .mk,html body .setfoot .mk{font-size:14px}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1338,14 +1390,14 @@ body{letter-spacing:-.2px}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline">드라마로 듣고 AI와 말하는<br>영어 다이어리 <b style="white-space:nowrap">말꾸</b></div>
+      <div class="tagline">드라마로 듣고 AI와 말하는<br>영어 다이어리 <span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span></div>
     </div>
   </aside>
   <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
   <main id="main">
     <header id="top">
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle">말꾸</div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
+      <div id="tt"><div id="tTitle"><span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어 복습 (드라마에 나온 단어 카드)"><svg class="i"><use href="#i-voc2"/></svg><span>단어 복습</span></button>
@@ -1537,7 +1589,7 @@ body{letter-spacing:-.2px}
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div class="setfoot"><div>말꾸 (Malkku) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
+    <div class="setfoot"><div><span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span> (Malkku) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
@@ -1548,7 +1600,7 @@ body{letter-spacing:-.2px}
   <div class="gbox">
     <img src="img/intro.jpg" alt="" class="gintro">
     <img src="icon-192.png" alt="" class="glogo">
-    <h2>말꾸에 오신 걸 환영해요</h2>
+    <h2><span class="mk big" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span>에 오신 걸 환영해요</h2>
     <div class="gsub">드라마로 듣고, AI와 영어로 말해요</div>
     <div id="gA2" class="a2" style="display:none"></div>
     <div id="gMsg"></div>
@@ -1588,6 +1640,7 @@ body{letter-spacing:-.2px}
 /* =========================================================
    말꾸 (Malkku, 옛 이름 Airport Diaries Player) – client
    ========================================================= */
+var MK_HTML = '<span class="mk" role="img" aria-label="말꾸"><i>말</i><i>꾸</i></span>';   // 1.57.0 (오너: "말꾸라는 단어도 다꾸스타일로"): 글자마다 스티커
 const $ = s => document.querySelector(s);
 const au = $('#au');
 const DEF = { sv: true, desc: false, fe: 18, fk: 13, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: false, me: 'Joe', gx: 1, mode: 'each', flip: true,
@@ -2903,7 +2956,7 @@ function trialToast(me) {
 async function endedNow(me) {
   try { if (loop) stopLoop(); if (cur) pause(); } catch (e) { }
   localStorage.removeItem('kdp.last');
-  $('#tTitle').textContent = '말꾸'; $('#tSub').textContent = '구독이 필요합니다'; $('#tCur').textContent = $('#tDur').textContent = '0:00'; $('#seek').value = 0;
+  $('#tTitle').innerHTML = MK_HTML; $('#tSub').textContent = '구독이 필요합니다'; $('#tCur').textContent = $('#tDur').textContent = '0:00'; $('#seek').value = 0;
   try { if (cur) { au.pause(); au.removeAttribute('src'); const id = cur.f.id; cur = null; if (HAVE[id]) await removeLocal(id); await DB.put('kv', 'have', HAVE); } } catch (e) { console.warn('ended', e); }
   try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); } catch (e) { }
   $('#lyrIn').innerHTML = `<div class="empty notice">🔒 ${noticeHTML(nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의'))}</div>`;
@@ -4083,7 +4136,7 @@ function tkRedo(c, id) {
 /* 1.27.2 (오너: "AI 대화가 메뉴에 드러나고, AI대화를 할건지 다이어리를 할건지 선택창이 있어야 될듯. 목록이 달라지잖아"):
    위쪽 [📖 드라마 다이어리 | 💬 AI 대화] 선택 – AI 대화면 가운데 = 대화 화면, 목록 = 내 대화 */
 var MODE = 'diary';
-function diaryTitle() { if (cur && cur.f) { const L = label(cur.f); $('#tTitle').textContent = L.t1; $('#tSub').textContent = [cur.f.flabel, L.t2].filter(Boolean).join(' · '); } else { $('#tTitle').textContent = '말꾸'; $('#tSub').textContent = '재생목록에서 날짜를 고르세요'; } }
+function diaryTitle() { if (cur && cur.f) { const L = label(cur.f); $('#tTitle').textContent = L.t1; $('#tSub').textContent = [cur.f.flabel, L.t2].filter(Boolean).join(' · '); } else { $('#tTitle').innerHTML = MK_HTML; $('#tSub').textContent = '재생목록에서 날짜를 고르세요'; } }
 function setMode(m) {
   if (m === MODE) { if (m === 'talk') tkSideLoad(); if (m === 'home') homeRender(); return; }
   const was = MODE; MODE = m; const t = m === 'talk', h = m === 'home';
@@ -4095,7 +4148,7 @@ function setMode(m) {
   if (was === 'talk') { tkStop(); try { if (tkRec) tkRec.abort(); } catch (e) { } tkVRelease(); }
   if ((t || h) && (!au.paused || gw)) pause();
   if (t) { $('#tTitle').textContent = 'AI와 대화'; $('#tSub').textContent = '상황을 골라 영어로 대화해요'; tkSideLoad(); }
-  else if (h) { $('#tTitle').textContent = '말꾸'; $('#tSub').textContent = '오늘은 무엇을 할까요?'; homeRender(); }
+  else if (h) { $('#tTitle').innerHTML = MK_HTML; $('#tSub').textContent = '오늘은 무엇을 할까요?'; homeRender(); }
   else diaryTitle();
 }
 document.querySelectorAll('#modeBar button').forEach(b => b.onclick = () => { const m = b.dataset.m; if (m === 'it') itOpen(); else if (m === 'talk') { if (MODE !== 'talk') openTalk(); } else if (m === 'diary') homeDiary(); else setMode(m); });
@@ -4672,7 +4725,7 @@ function openVoc() {
   $('#vocWrap').classList.add('show'); tutOn('voc');   // 1.23.0
 }
 function closeVoc() { $('#vocWrap').classList.remove('show'); }
-window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') closeVoc(); });
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) setMode('home'); } });   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말꾸 처음 화면
 $('#bVoc').onclick = openVoc;
 
 /* ---------- settings UI ---------- */
@@ -4736,7 +4789,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.55.0';
+const VER = '1.57.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {

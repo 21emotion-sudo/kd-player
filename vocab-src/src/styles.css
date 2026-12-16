@@ -2610,3 +2610,409 @@ p.gi {
 .dlabel:active {
   opacity: 0.6;
 }
+
+/* =====================================================================
+   2026-12-16 다꾸 (오너: "단어장도 다꾸처럼 다시 바꿔줘") — 말꾸 본 화면과 같은 꾸밈
+   - 밝은 화면: 복숭아 바탕 · 다이어리 종이 카드 · 리넨/색 천 단추(바느질 땀) · 스티커 탭 · 둥근 글씨(Jua)
+   - 어두운 화면은 색은 그대로, 꾸밈(땀·테이프)만 끔: 꾸밈 색은 아래 --dk-* 변수로만 씀
+   - 글꼴은 말꾸의 ../fonts/fonts.css (Pretendard · Jua, SIL OFL 1.1) — main.ts 에서 붙임
+   ===================================================================== */
+:root {
+  --cute: 'Jua', 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --cocoa: #5b4037;
+  --coral: #ff8a6b;
+  --coralD: #e8694a;
+  --dk-stitch: transparent;
+  --dk-stitchW: transparent;
+  --dk-paper: none;
+  --dk-tape1: transparent;
+  --dk-tape2: transparent;
+  --dk-weave: none;
+  --dk-weaveL: none;
+  --dk-tab: var(--bg-glass);
+}
+:root[data-theme='light'] {
+  --bg: #fff7f0;
+  --bg-glass: rgb(255 244 235 / 0.9);
+  --panel: #ffffff;
+  --panel-2: #fbf3e6;
+  --text: #3d2c25;
+  --sub: #8a7368;
+  --faint: #b9a69b;
+  --line: #f3e3d7;
+  --accent: #e8694a;
+  --accent-soft: #ffe7da;
+  --accent-text: #ffffff;
+  --chip: #fbf3e6;
+  --chip-line: #ecd9c8;
+  --mark: #ffe08a;
+  --shadow: 0 2px 0 #f3e1d4, 0 4px 12px -6px rgb(160 90 60 / 0.25);
+  --shadow-lg: 0 3px 0 #f1dccd, 0 12px 26px -10px rgb(160 90 60 / 0.3);
+  --dk-stitch: rgb(140 100 80 / 0.32);
+  --dk-stitchW: rgb(255 255 255 / 0.62);
+  --dk-tape1: repeating-linear-gradient(45deg, rgb(255 179 155 / 0.62) 0 5px, rgb(255 236 226 / 0.62) 5px 10px);
+  --dk-tape2: repeating-linear-gradient(-45deg, rgb(150 200 240 / 0.55) 0 5px, rgb(232 243 253 / 0.6) 5px 10px);
+  --dk-weave: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.09) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.045) 0 1px, transparent 1px 3px);
+  --dk-weaveL: repeating-linear-gradient(0deg, rgb(120 80 50 / 0.045) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(120 80 50 / 0.04) 0 1px, transparent 1px 3px);
+  --dk-tab: #fbf3e6;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='auto'] {
+    --bg: #fff7f0;
+    --bg-glass: rgb(255 244 235 / 0.9);
+    --panel: #ffffff;
+    --panel-2: #fbf3e6;
+    --text: #3d2c25;
+    --sub: #8a7368;
+    --faint: #b9a69b;
+    --line: #f3e3d7;
+    --accent: #e8694a;
+    --accent-soft: #ffe7da;
+    --accent-text: #ffffff;
+    --chip: #fbf3e6;
+    --chip-line: #ecd9c8;
+    --mark: #ffe08a;
+      --shadow: 0 2px 0 #f3e1d4, 0 4px 12px -6px rgb(160 90 60 / 0.25);
+    --shadow-lg: 0 3px 0 #f1dccd, 0 12px 26px -10px rgb(160 90 60 / 0.3);
+    --dk-stitch: rgb(140 100 80 / 0.32);
+    --dk-stitchW: rgb(255 255 255 / 0.62);
+    --dk-tape1: repeating-linear-gradient(45deg, rgb(255 179 155 / 0.62) 0 5px, rgb(255 236 226 / 0.62) 5px 10px);
+    --dk-tape2: repeating-linear-gradient(-45deg, rgb(150 200 240 / 0.55) 0 5px, rgb(232 243 253 / 0.6) 5px 10px);
+    --dk-weave: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.09) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.045) 0 1px, transparent 1px 3px);
+    --dk-weaveL: repeating-linear-gradient(0deg, rgb(120 80 50 / 0.045) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(120 80 50 / 0.04) 0 1px, transparent 1px 3px);
+    --dk-tab: #fbf3e6;
+  }
+}
+html body {
+  font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+}
+/* 둥근 글씨: 화면 제목 · 날짜 · 큰 단추 · 탭 이름 */
+html body .ptitle,
+html body .daybar .dlabel,
+html body .primary,
+html body .list .wkend b,
+html body .tabs button span,
+html body .stats b,
+html body .done h2 {
+  font-family: var(--cute);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html body .ptitle {
+  font-size: 1.5rem;
+  color: var(--cocoa);
+}
+:root[data-theme='dark'] body .ptitle {
+  color: var(--text);
+}
+/* 카드 = 다이어리 종이 (테두리 한 줄 + 아래로 한 장 더 겹친 듯) */
+html body .list,
+html body .panel,
+html body .stats {
+  border-radius: 18px;
+}
+/* 큰 단추 = 색 천 조각: 결 + 안쪽 흰 바느질 땀 */
+html body .primary {
+  background-image: var(--dk-weave);
+  outline: 1.6px dashed var(--dk-stitchW);
+  outline-offset: -5px;
+}
+html body .primary.big {
+  border-radius: 18px;
+  box-shadow: 0 3px 0 #d4573a, 0 10px 16px -10px rgb(190 100 70 / 0.6);
+  font-size: 1.08rem;
+}
+html body .primary.big:disabled {
+  box-shadow: none;
+  outline-color: transparent;
+}
+/* 나눔 단추(대상·방향·글자 크기 …) = 리넨 천, 고르면 색 천 */
+html body .segctl,
+html body .seg {
+  background-color: var(--chip);
+  background-image: var(--dk-weaveL);
+  border-radius: 14px;
+}
+html body .segctl button,
+html body .seg button {
+  border-radius: 11px;
+}
+html body .segctl button[aria-pressed='true'],
+html body .seg button[aria-pressed='true'] {
+  background-image: var(--dk-weave);
+  outline: 1.3px dashed var(--dk-stitchW);
+  outline-offset: -3.5px;
+}
+html body .chips button {
+  background-image: var(--dk-weaveL);
+}
+html body .chips button[aria-pressed='true'] {
+  background-image: var(--dk-weave);
+}
+/* 복습 화면 첫 카드(숫자 세 개)와 고르기 카드에 마스킹 테이프 */
+html body .stats,
+html body .panel.today {
+  position: relative;
+  overflow: visible;
+}
+html body .stats::after,
+html body .panel.today::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 26px;
+  width: 62px;
+  height: 18px;
+  border-radius: 2px;
+  transform: rotate(-5deg);
+  background: var(--dk-tape1);
+  pointer-events: none;
+  z-index: 2;
+}
+html body .panel.today::after {
+  left: auto;
+  right: 30px;
+  transform: rotate(4deg);
+  background: var(--dk-tape2);
+}
+html body .stats b {
+  color: var(--coralD);
+}
+:root[data-theme='dark'] body .stats b {
+  color: var(--text);
+}
+/* 날짜 줄: 날짜는 둥근 글씨, ‹ › 는 흰 단추 */
+html body .daybar .dlabel {
+  color: var(--cocoa);
+}
+:root[data-theme='dark'] body .daybar .dlabel {
+  color: var(--text);
+}
+/* 주말 카드: 리넨 종이 */
+html body .list .wkend {
+  background-color: var(--panel-2);
+  background-image: var(--dk-weaveL);
+  outline: 1.6px dashed var(--dk-stitch);
+  outline-offset: -8px;
+  border-radius: 18px;
+}
+html body .list .wkend b {
+  color: var(--cocoa);
+  font-size: calc(var(--fs) * 1.05);
+}
+:root[data-theme='dark'] body .list .wkend b {
+  color: var(--text);
+}
+html body .list .wkend .go-rev {
+  padding: 0.75em 1.5em;
+  box-shadow: 0 3px 0 #d4573a;
+}
+
+/* 아래 탭 = 리넨 띠 + 위쪽 바느질 땀, 고른 탭은 아이콘 뒤에 파스텔 스티커 */
+html body .tabbar {
+  background-color: var(--dk-tab);
+  background-image: var(--dk-weaveL);
+  border-top: 0;
+  box-shadow: 0 -1px 0 var(--line), 0 -6px 14px -10px rgb(160 90 60 / 0.35);
+}
+html body .tabbar::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 2px;
+  border-top: 1.5px dashed var(--dk-stitch);
+  pointer-events: none;
+}
+html body .tabs button {
+  color: var(--sub);
+  font-size: 12px;
+}
+html body .tabs button .ic {
+  box-sizing: content-box;
+  width: 21px;
+  height: 21px;
+  padding: 2px 10px;
+  border-radius: 14px;
+  transition: background-color 0.15s, transform 0.15s;
+}
+html body .tabs button[aria-selected='true'] {
+  color: var(--coralD);
+}
+html body .tabs button[aria-selected='true'] .ic {
+  background: #ffe7da;
+  box-shadow: 0 2px 0 #f2c3ae;
+  transform: rotate(-3deg);
+}
+html body .tabs button[data-view='today'][aria-selected='true'] .ic {
+  background: #ffe8a8;
+  box-shadow: 0 2px 0 #ecd08a;
+  transform: rotate(3deg);
+}
+html body .tabs button[data-view='settings'][aria-selected='true'] .ic {
+  background: #d3e7fc;
+  box-shadow: 0 2px 0 #b5cfe9;
+  transform: rotate(-2deg);
+  color: #3f6fae;
+}
+:root[data-theme='dark'] body .tabs button[aria-selected='true'] .ic {
+  background: var(--accent-soft);
+  box-shadow: none;
+  transform: none;
+}
+:root[data-theme='dark'] body .tabs button[aria-selected='true'] {
+  color: var(--accent);
+}
+/* 처음 화면(말꾸로 돌아가기) = 버터색 스티커: 흰 칼선 · 살짝 기울어짐 */
+html body .tabs .to-player {
+  color: var(--cocoa);
+  font-weight: 400;
+}
+html body .tabs .to-player .tp-tile {
+  width: 42px;
+  height: 30px;
+  border-radius: 12px;
+  background: #fff1c2;
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 0 rgb(160 90 60 / 0.18), 0 5px 9px -5px rgb(160 90 60 / 0.5);
+  transform: rotate(-3deg);
+}
+html body .tabs .to-player svg {
+  width: 21px;
+  height: 21px;
+}
+html body .tabs .to-player .tp-h {
+  fill: none;
+  stroke: var(--cocoa);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html body .tabs .to-player:active .tp-tile {
+  transform: rotate(0) scale(0.94);
+  filter: none;
+}
+:root[data-theme='dark'] body .tabs .to-player {
+  color: #ffe08a;
+}
+:root[data-theme='dark'] body .tabs .to-player .tp-tile {
+  border-color: #3a3a3a;
+}
+
+/* =====================================================================
+   2026-12-16 (오너: "밑에 메뉴 없애주고 다 위로 올려서 본문이 넓어보이게")
+   아래 탭 막대 → 맨 위 한 줄 (처음 화면 · 단어장 · 복습 · 설정). 아이콘 옆에 이름, 알약 모양
+   - --tabbar-h 를 0 으로 해서 아래쪽 여백(목록 끝 단추 · 알림 · 카드 높이)은 저절로 맞춤, 위는 --top-h 만큼
+   ===================================================================== */
+:root {
+  --tabbar-h: 0px;
+  --top-h: 46px;
+}
+html body .tabbar {
+  top: 0;
+  bottom: auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  box-shadow: 0 1px 0 var(--line), 0 6px 14px -12px rgb(160 90 60 / 0.4);
+}
+html body .tabbar::before {
+  top: auto;
+  bottom: 3px;
+}
+html body .tabs {
+  height: var(--top-h);
+  max-width: 34rem;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 4px;
+}
+html body .tabs button {
+  flex: 1 1 0;
+  flex-direction: row;
+  gap: 4px;
+  height: 34px;
+  min-width: 0;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+html body .tabs button .ic,
+html body .tabs button[aria-selected='true'] .ic {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+html body .tabs button[aria-selected='true'] {
+  background: #ffe7da;
+  box-shadow: 0 2px 0 #f2c3ae;
+}
+html body .tabs button[data-view='today'][aria-selected='true'] {
+  background: #ffe8a8;
+  box-shadow: 0 2px 0 #ecd08a;
+}
+html body .tabs button[data-view='settings'][aria-selected='true'] {
+  background: #d3e7fc;
+  box-shadow: 0 2px 0 #b5cfe9;
+}
+:root[data-theme='dark'] body .tabs button[aria-selected='true'] {
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+html body .tabs .to-player .tp-tile {
+  width: 26px;
+  height: 22px;
+  border-width: 2px;
+  border-radius: 8px;
+}
+html body .tabs .to-player svg {
+  width: 15px;
+  height: 15px;
+}
+html body .badge {
+  top: -5px;
+  left: auto;
+  right: -2px;
+  min-width: 19px;
+  height: 19px;
+  line-height: 19px;
+  font-size: 11px;
+}
+/* 본문은 위 줄 아래에서 시작 · 날짜 줄은 위 줄 바로 밑에 붙음 */
+html body main {
+  padding-top: calc(var(--top-h) + 0.5rem + env(safe-area-inset-top));
+}
+html body .daybar,
+html body #w-all-bar {
+  top: calc(var(--top-h) + env(safe-area-inset-top));
+  margin-top: -0.5rem;
+  padding-top: 0.3rem;
+}
+html body .update {
+  top: calc(var(--top-h) + env(safe-area-inset-top));
+  padding-top: 0.5rem;
+}
+html body #study {
+  --card-h: clamp(15rem, calc(100vh - var(--top-h) - 12rem), 44rem);
+  --card-h: clamp(15rem, calc(100dvh - var(--top-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12rem), 44rem);
+}
+@media (min-width: 700px) {
+  html body main {
+    padding-top: calc(var(--top-h) + 1rem + env(safe-area-inset-top));
+  }
+  html body .daybar,
+  html body #w-all-bar {
+    margin-top: -1rem;
+    padding-top: 0.8rem;
+  }
+}
+@media (max-width: 360px) {
+  html body .tabs button {
+    font-size: 12px;
+  }
+  html body .tabs button .ic {
+    display: none;
+  }
+}
