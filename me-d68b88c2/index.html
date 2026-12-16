@@ -1042,6 +1042,27 @@ html body .ptip{background:#fff6df;border:2px solid #f6e2b8;border-radius:18px;p
 html body .ptip b{font-size:15.5px}html body .ptip small{display:block;color:var(--mute);margin-top:4px}
 html body .ptip .ptX{float:right;border:0;background:none;font-size:18px;color:var(--mute);cursor:pointer;padding:0 0 4px 8px}
 @media (min-width:900px){html body #itp{padding-left:max(12px,calc(50vw - 380px));padding-right:max(12px,calc(50vw - 380px))}}
+/* 1.46.0 통역 큰 메뉴 · 귀여운 통역 단추 · 내 쪽 영어 (오너 12-16) */
+html:root{--mintD:#3fae86;--mint2:#5cc79f}
+html body #modeBar button[data-m=it]{flex:.75}
+html body .hmCard.it .hmTop .e{background:var(--mint2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10h16v12H13l-5 4v-4H6z'/%3E%3Cpath d='M26 22h16v12h-2v4l-5-4h-9z'/%3E%3Cpath d='M10 16h8M30 28h8'/%3E%3C/svg%3E") center/58% no-repeat;border-radius:18px}
+html body .hmBig.it{background:var(--mint2);box-shadow:0 5px 0 var(--mintD);color:#fff}
+html body #itMic{flex:1;min-height:62px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;background:linear-gradient(180deg,var(--coral2),var(--coral));box-shadow:0 5px 0 var(--coralD),0 10px 22px -10px rgba(232,105,74,.7);font-family:var(--cute);font-weight:400;font-size:21px;letter-spacing:0;transition:transform .08s,box-shadow .08s}
+html body #itMic .itE{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;font-size:22px;line-height:1;box-shadow:0 2px 0 rgba(0,0,0,.08);animation:itBob 1.8s ease-in-out infinite}
+html body #itMic:active{transform:translateY(4px);box-shadow:0 1px 0 var(--coralD)}
+html body #itMic.rec{background:linear-gradient(180deg,#ff9f86,#e8694a);box-shadow:0 0 0 calc(var(--lv,0) * 14px) rgba(255,138,107,.38),0 5px 0 #c4512f}
+html body #itMic.rec .itE{animation:itPulse 1s ease-in-out infinite}
+html body #itMic.busy,html body #itMic.say{background:linear-gradient(180deg,var(--mint2),var(--mintD));box-shadow:0 5px 0 #2f8f6c}
+html body #itMic.busy .itE{animation:itSpin 1.2s linear infinite}
+html body #itX{min-height:62px;min-width:62px;border-radius:50%;padding:0;font-size:20px}
+html body #itSt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+html body #itp .itEn2{font-size:16px;font-weight:700;line-height:1.35;color:var(--dusk);margin:0 0 4px;max-height:7.5em;overflow:auto;word-break:keep-all;overflow-wrap:anywhere}
+html body #itp .itEn2:empty{display:none}
+html body #itp .itSide.me .itBig{flex:0 1 auto;max-height:46%}html body #itp .itSide.me .itEn2{flex:1 1 auto;max-height:none}
+@keyframes itBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-3px) rotate(6deg)}}
+@keyframes itPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes itSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){html body #itMic .itE{animation:none}}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1156,7 +1177,7 @@ body{letter-spacing:-.2px}
       <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg><span>출력</span></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
     </header>
-    <div id="modeBar" role="tablist"><button data-m="home">처음으로</button><button data-m="diary" class="on">다이어리</button><button data-m="talk">AI와 대화</button></div>
+    <div id="modeBar" role="tablist"><button data-m="home">처음으로</button><button data-m="diary" class="on">다이어리</button><button data-m="talk">AI와 대화</button><button data-m="it" style="display:none">통역</button></div>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
 <div id="homeMain"></div>
 <div id="moreHint" aria-hidden="true"><button type="button" tabindex="-1">아래에 더 있어요 <i>⌄</i></button></div>
@@ -1196,9 +1217,9 @@ body{letter-spacing:-.2px}
 </div>
 <div id="itp" role="dialog" aria-modal="true" aria-label="통역">
   <div class="itSide you"><div class="itL"><span>English · for you</span><span id="itYouS"></span></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will say it in Korean.</div></div>
-  <div id="itMid"><button class="btn" id="itMic">🎤 통역 시작</button><button class="btn g" id="itX">닫기</button></div>
-  <div id="itSt" aria-live="polite">마주 앉은 사람과 번갈아 말하세요 · 한국어는 영어로, 영어는 한국어로 옮겨 읽어 줘요</div>
-  <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어로 읽어 줘요. 상대가 영어로 말하면 여기에 한국어로 보여요.</div><div id="itLog"></div></div>
+  <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn g" id="itX" aria-label="닫기">✕</button></div>
+  <div id="itSt" aria-live="polite">번갈아 말하면 한국어↔영어로 옮겨 읽어 줘요</div>
+  <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어로 읽어 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
   <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label><input type="checkbox" id="itRead" checked> 소리로 읽기</label></div>
   <div id="itLeft" class="tkh"></div>
 </div>
@@ -1424,7 +1445,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminCost: a => ({ fn: 'adminCost', ym: a[0] || '' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
+const API_FN = { setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminCost: a => ({ fn: 'adminCost', ym: a[0] || '' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
 /* owner lock: when the server has APP_KEY set, every call carries the access code (asked once, kept on this device) */
 let codeAsk = null;
 async function gs(fn, ...args) {
@@ -1667,6 +1688,10 @@ const DB = (() => {
     put: (st, k, v) => tx(st, 'readwrite', s => s.put(v, k)),
     del: (st, k) => tx(st, 'readwrite', s => s.delete(k)),
     keys: st => tx(st, 'readonly', s => s.getAllKeys()),
+    all: async st => { const d = await open(); return new Promise((res, rej) => {   // 1.46.0: 한 번에 모두 (시작 속도)
+      const out = [], t = d.transaction(st, 'readonly'), c = t.objectStore(st).openCursor();
+      c.onsuccess = () => { const r = c.result; if (r) { out.push([r.key, r.value]); r.continue(); } };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); },
     clear: st => tx(st, 'readwrite', s => s.clear())
   };
 })();
@@ -2574,10 +2599,10 @@ function setChip() {
   // 1.17.5: shown in the title's second line + a bar under the header
   let t = '', ic = '', pct = -1;
   if (n) { const id = Object.keys(INFL)[0]; pct = Math.round((PROG[id] || 0) * 100); ic = '⬇'; t = `${pct}%` + (syncLeft > 1 ? ` · ${syncLeft}개` : ''); }
-  else if (syncMsg === '⟳') { ic = ICON('sync'); t = '학습할 파일을 불러오는 중'; }
+  else if (syncMsg === '⟳') { ic = ICON('sync'); t = LIB && LIB.folders ? '새 에피소드 확인 중' : '학습할 파일을 불러오는 중'; }   // 1.46.0: 이미 받은 목록이 있으면 짧게
   else if (syncMsg === '🔒') { ic = '🔒'; t = '로그인 필요'; }
   else if (syncMsg) { ic = '⚠'; t = syncMsg.replace(/^⚠\s*/, ''); }
-  const mb = t && (n || syncMsg === '⟳') ? totalMB() : '', note = t && (n || syncMsg === '⟳') ? '학습 진행 정도에 따라 데이터 소모량이 많을 수 있습니다' + (mb ? ` (총 약 ${mb})` : '') : '';
+  const fst = n || (syncMsg === '⟳' && !(LIB && LIB.folders)), mb = t && fst ? totalMB() : '', note = t && fst ? '학습 진행 정도에 따라 데이터 소모량이 많을 수 있습니다' + (mb ? ` (총 약 ${mb})` : '') : '';
   $('#tStat').innerHTML = t ? `<span class="sMain"><span class="sIc">${ic}</span><span class="sTx">${esc(t)}</span></span>` + (note ? `<span class="sNote">${esc(note).replace('소모량이 ', '소모량이<br>')}</span>` : '') : '';
   $('#tStat').classList.toggle('note', !!note); $('#tStat').classList.toggle('on', !!t); $('#tStat').classList.toggle('warn', !!t && !n && syncMsg !== '⟳');
   const bar = $('#syncBar'); bar.className = n ? 'dl' : syncMsg === '⟳' ? 'run' : ''; bar.style.width = n ? Math.max(4, pct) + '%' : '';
@@ -2613,7 +2638,7 @@ let syncLeft = 0;
 async function sync(manual) {
   if (syncing) return; syncing = true; syncMsg = '⟳'; setChip();
   try {
-    const lib = await gs('listLibrary');
+    const lib = await gs('listLibrary', manual);   // 1.46.0: 손으로 새로 고침 = 서버 목록 캐시를 건너뜀
     LIB = lib; await DB.put('kv', 'lib', lib);
     // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
     // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
@@ -3526,7 +3551,9 @@ if (!TK_SR) { $('#tkMicE').style.display = 'none'; $('#tkMicK').style.display = 
    한 문장씩 옮기는 방식이라 말이 끝나고 2~5초 뒤에 나와요. 한도: 서버가 셈 (me.interp) */
 const IT = { on: false, ac: null, an: null, src: null, srcSt: null, mr: null, iv: 0, busy: false, miss: 0, idle: 0, log: [], say: null };
 function itOn() { return verGE(AUTH.v, '5.9.0') && !!(window.MediaRecorder && navigator.mediaDevices && (window.AudioContext || window.webkitAudioContext)); }
-function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 'rec'); b.disabled = st === 'busy'; b.textContent = st === 'rec' ? '● 듣는 중 · 누르면 멈춤' : st === 'busy' ? '옮기는 중…' : st === 'say' ? '🔊 읽는 중 · 누르면 건너뛰기' : '🎤 통역 시작'; if (st !== 'rec') b.style.removeProperty('--lv'); }
+function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 'rec'); b.disabled = st === 'busy'; b.classList.toggle('busy', st === 'busy'); b.classList.toggle('say', st === 'say');
+  b.querySelector('.itE').textContent = st === 'rec' ? '👂' : st === 'busy' ? '💭' : st === 'say' ? '🔊' : '🎙️';   // 1.46.0 (오너: "통역시작버튼 좀더 귀엽게")
+  b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중 · 누르면 멈춤' : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 누르면 건너뛰기' : '통역 시작'; if (st !== 'rec') b.style.removeProperty('--lv'); }
 function itSt(t) { $('#itSt').textContent = t; }
 function itLeftSet(r) {
   const me = (LIB && LIB.me) || {};
@@ -3562,7 +3589,7 @@ async function itPrep() {   // 손가락으로 누른 순간 (아이폰: 마이�
 async function itListen() {
   if (!IT.on || IT.mr || IT.busy || !$('#itp').classList.contains('on')) return;
   if (IT.ac && IT.ac.state !== 'running') { try { await IT.ac.resume(); } catch (e) { } }
-  if (!micLive() || !IT.an || IT.srcSt !== micSt) { IT.on = false; itBtn('idle'); itSt('👇 [🎤 통역 시작]을 누르세요'); return; }
+  if (!micLive() || !IT.an || IT.srcSt !== micSt) { IT.on = false; itBtn('idle'); itSt('👇 [통역 시작]을 누르세요'); return; }
   let mr; try { mr = new MediaRecorder(micSt); } catch (e) { IT.on = false; itBtn('idle'); toast('녹음을 시작하지 못했어요'); return; }
   const ch = [], t0 = Date.now(), buf = new Float32Array(IT.an.fftSize); let floor = 0, nf = 0, sp = 0, quiet = 0;
   IT.mr = mr;
@@ -3571,7 +3598,7 @@ async function itListen() {
   mr.onstop = () => {
     clearInterval(IT.iv); if (IT.mr === mr) IT.mr = null; if (mr._cancel) { itBtn('idle'); return; }
     if (sp < 300) {   // 아무도 말하지 않음 → 계속 듣기 (1분이면 쉼)
-      IT.idle++; if (IT.idle >= 6 || !IT.on) { IT.on = false; itBtn('idle'); itSt('1분 동안 말이 없어 마이크를 쉬게 했어요 · [🎤 통역 시작]을 누르세요'); return; }
+      IT.idle++; if (IT.idle >= 6 || !IT.on) { IT.on = false; itBtn('idle'); itSt('1분 동안 조용해서 쉬는 중 · 다시 누르세요'); return; }
       setTimeout(itListen, 100); return;
     }
     IT.idle = 0; itSend(new Blob(ch, { type: mr.mimeType || 'audio/mp4' }));
@@ -3586,9 +3613,9 @@ async function itListen() {
     if (v > th) { sp += 50; quiet = 0; } else if (sp >= 300) quiet += 50;
     if (sp >= 300 && quiet >= 1300) end(); else if (sp < 300 && el > 10000) end(); else if (el > 30000) end();
   }, 50);
-  IT.stop = () => { if (sp < 300) { IT.on = false; mr._cancel = true; end(); IT.mr = null; itBtn('idle'); itSt('멈췄어요 · [🎤 통역 시작]을 누르면 다시 들어요'); } else end(); };
+  IT.stop = () => { if (sp < 300) { IT.on = false; mr._cancel = true; end(); IT.mr = null; itBtn('idle'); itSt('멈췄어요 · 다시 누르면 들어요'); } else end(); };
   try { mr.start(250); } catch (e) { IT.mr = null; clearInterval(IT.iv); IT.on = false; itBtn('idle'); return; }
-  itBtn('rec'); itSt('🎤 듣고 있어요 · 한국어나 영어로 말하세요 · 말을 멈추면 옮겨요');
+  itBtn('rec'); itSt('듣고 있어요 · 말을 멈추면 옮겨요');
 }
 function itSpeak(text, lang) {
   return new Promise(res => {
@@ -3605,7 +3632,7 @@ function itSpeak(text, lang) {
 function itShow() {
   const L = IT.log, a = L[0];
   if (a) {
-    $('#itEn').textContent = a.en; $('#itKo').textContent = a.ko;
+    $('#itEn').textContent = a.en; $('#itKo').textContent = a.ko; $('#itKoEn').textContent = a.en;   // 1.46.0 (오너: "영어번역이 나에게도 같이 보여지면")
     $('#itYouS').textContent = a.lang === 'en' ? 'You said' : 'They said (translated)';
     $('#itMeS').textContent = a.lang === 'en' ? '상대가 한 말 (옮김)' : '내가 한 말';
   }
@@ -3624,7 +3651,7 @@ async function itSend(blob) {
     IT.miss = 0; const en = r.lang === 'en' ? r.heard : r.out, ko = r.lang === 'en' ? r.out : r.heard;
     IT.log.unshift({ lang: r.lang, en, ko }); IT.log = IT.log.slice(0, 60); itShow(); itLeftSet(r); itSt('');
     if ($('#itRead').checked && $('#itp').classList.contains('on')) { itBtn('say'); await itSpeak(r.out, r.lang === 'en' ? 'ko-KR' : 'en-US'); }
-  } else if (miss) { IT.miss++; itSt('말소리를 못 들었어요 · 다시 말해 주세요'); if (IT.miss >= 3) { IT.on = false; itSt('말소리를 못 들어 멈췄어요 · 휴대폰을 가까이 두고 [🎤 통역 시작]을 누르세요'); } }
+  } else if (miss) { IT.miss++; itSt('말소리를 못 들었어요 · 다시 말해 주세요'); if (IT.miss >= 3) { IT.on = false; itSt('못 들어서 멈췄어요 · 가까이 대고 다시 누르세요'); } }
   itBtn('idle');
   if (IT.on && $('#itp').classList.contains('on')) setTimeout(itListen, 250);
 }
@@ -3638,6 +3665,9 @@ $('#itMic').onclick = async () => {
 $('#itX').onclick = itClose;
 $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').checked);
 $('#tkIt').onclick = itOpen;
+/* 1.46.0 (오너: "통역을 큰 아이템으로 AI대화 옆에 넣어줘"): 위 메뉴 [통역] – 서버가 5.9.0 이상일 때만 보임 */
+function itNav() { const b = document.querySelector('#modeBar button[data-m=it]'); if (b) b.style.display = itOn() ? '' : 'none'; if (MODE === 'home') homeRender(); }
+itNav();
 
 /* 1.44.0 (오너: "유료 사용자한테도 … 이 요금제가 나아요를 제안해줘 위든 아래로든"): 이 휴대폰에서 쓴 양을 날마다 적어 두고 (서버에 보내지 않음)
    최근 2주를 보고 더 맞는 요금제를 권함 – 한도를 자주 다 쓰면 위로, 상급을 거의 안 쓰면 아래로. */
@@ -3850,7 +3880,7 @@ function setMode(m) {
   else if (h) { $('#tTitle').textContent = 'AD player'; $('#tSub').textContent = '오늘은 무엇을 할까요?'; homeRender(); }
   else diaryTitle();
 }
-document.querySelectorAll('#modeBar button').forEach(b => b.onclick = () => { const m = b.dataset.m; if (m === 'talk') { if (MODE !== 'talk') openTalk(); } else if (m === 'diary') homeDiary(); else setMode(m); });
+document.querySelectorAll('#modeBar button').forEach(b => b.onclick = () => { const m = b.dataset.m; if (m === 'it') itOpen(); else if (m === 'talk') { if (MODE !== 'talk') openTalk(); } else if (m === 'diary') homeDiary(); else setMode(m); });
 /* 1.28.0 (오너: "아예첫화면에 AI와 대화, 다이어리를 크게 버튼으로 두고 밑에 세부적으로 설정할수 있게" · "간단하게 버튼에 대한 설명 넣어주고") */
 function newestDay(key) { const fo = LIB && (LIB.folders || []).find(x => x.key === key); if (!fo || !fo.files.length) return null; const fs = fo.files.slice().sort((a, b) => ((dayRange(b.name) || [0])[0]) - ((dayRange(a.name) || [0])[0])); return fileById(fs[0].id); }
 function homeOpen(f, go) {
@@ -3900,8 +3930,10 @@ function homeRender() {
     ${trk ? `<div class="hmN">내 트랙: <b>${esc(trk)}</b> · <a id="hmTrk">바꾸기</a></div>` : ''}</div>
   <div class="hmCard t"><div class="hmTop"><span class="e"></span><div><b>AI와 대화</b><small>성별과 상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></div></div>
     <button class="hmBig t" id="hmT"><span class="v">성별 · 상황 고르고 시작</span><span class="go">›</span></button>
-    <div class="hmList">${lt >= 0 ? `<button id="hmLast"><span>지난 상황 바로 시작 · ${esc(TK_PRE[lt][0])}</span><i>›</i></button>` : ''}${itOn() ? '<button id="hmIt"><span>🗣 통역 · 마주 앉은 사람과 한국어↔영어</span><i>›</i></button>' : ''}<button id="hmMine"><span>내 대화 다시 보기</span><i>›</i></button><button id="hmXp"><span>저장한 표현 복습${(S.xp || []).length ? ' · ' + S.xp.length + '개' : ''}</span><i>›</i></button></div>
-    <div class="hmN" id="hmLeft">${esc(tkOn() ? tkLeftText() : '로그인한 회원이 쓸 수 있어요')}</div></div>`;
+    <div class="hmList">${lt >= 0 ? `<button id="hmLast"><span>지난 상황 바로 시작 · ${esc(TK_PRE[lt][0])}</span><i>›</i></button>` : ''}<button id="hmMine"><span>내 대화 다시 보기</span><i>›</i></button><button id="hmXp"><span>저장한 표현 복습${(S.xp || []).length ? ' · ' + S.xp.length + '개' : ''}</span><i>›</i></button></div>
+    <div class="hmN" id="hmLeft">${esc(tkOn() ? tkLeftText() : '로그인한 회원이 쓸 수 있어요')}</div></div>
+  ${itOn() ? `<div class="hmCard it"><div class="hmTop"><span class="e"></span><div><b>통역</b><small>마주 앉은 사람과 말하면 한국어↔영어로 바로 옮겨 읽어 줘요.</small></div></div>
+    <button class="hmBig it" id="hmIt"><span class="v">🎙️ 통역 시작</span><span class="go">›</span></button></div>` : ''}`;   // 1.46.0: 처음 화면 맨 아래 큰 통역 카드
   $('#hmD').onclick = homeDiary; $('#hmT').onclick = () => { openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
   if ($('#hmLast')) $('#hmLast').onclick = () => homeTalkGo(lt);
   if ($('#hmOther')) $('#hmOther').onclick = () => homeOpen(other, true);
@@ -4569,7 +4601,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.45.0';
+const VER = '1.46.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
@@ -4590,11 +4622,12 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
   applyStyle(); renderTabs(); setChip();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
   try {
-    LIB = await DB.get('kv', 'lib') || null; HAVE = await DB.get('kv', 'have') || {};
-    for (const k of await DB.keys('kv')) {
-      if (/^ko:\d+$/.test(k)) KO[+k.slice(3)] = await DB.get('kv', k);
-      else if (/^koa:\d+$/.test(k)) KO['a' + k.slice(4)] = await DB.get('kv', k);
-      else if (k.startsWith('face:')) FACE[k.slice(5)] = await DB.get('kv', k);
+    // 1.46.0 (오너: "앱을 실행시켰을때 약 5초정도 딜레이"): 저장된 것을 하나씩 꺼내지 않고 한 번에 읽음
+    for (const [k, v] of await DB.all('kv')) {
+      if (k === 'lib') LIB = v || null; else if (k === 'have') HAVE = v || {};
+      else if (/^ko:\d+$/.test(k)) KO[+k.slice(3)] = v;
+      else if (/^koa:\d+$/.test(k)) KO['a' + k.slice(4)] = v;
+      else if (String(k).startsWith('face:')) FACE[k.slice(5)] = v;
     }
     faceCSS();
   } catch (e) { console.warn('db', e); toast('이 브라우저는 기기 저장을 막고 있습니다'); }
@@ -4608,7 +4641,11 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
   else if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0, stay: true });
   if (!(LIB && LIB.me && LIB.me.ended)) setMode('home');   // 1.28.0: 첫 화면 = 다이어리 / AI와 대화
   checkUpdate();
-  authBoot().then(ok => { if (ok) sync(false); });
+  /* 1.46.0: 예전에는 서버 확인(cfg, 약 2초)이 끝난 뒤에야 목록(약 3초)을 받기 시작해 5초쯤 걸렸음.
+     로그인해 둔 사람은 둘을 함께 시작함 (목록이 로그인 문제로 실패하면 예전처럼 🔒) */
+  const early = !!AUTH.t && !authStale() && !(LIB && LIB.me && LIB.me.ended);
+  if (early) sync(false);
+  authBoot().then(ok => { itNav(); if (ok && !early) sync(false); });
   setInterval(() => { if (!document.hidden && !syncing) sync(false); }, 30 * 60 * 1000);
   /* 1.24.4 (owner 12-14: "비행기모드 켰다가 껐는데 오프라인모드가 안없어져"): the ⚠ 오프라인 chip only went away at the next 30-minute sync.
      Now: back online, back in the app, or tapping the chip → check again at once. */
