@@ -1430,6 +1430,13 @@ html body .hmMain .hmBig.d.flJa .tx .k{background:#fdecee;color:#c2414e}
 html body .hmMain .hmBig.d.flJa .tx small{color:var(--mute);opacity:1}
 html body .hmMain .hmBig.d.flJa .go{color:#e8606b;opacity:.9}
 
+/* 1.61.0 내 역할 생각 말풍선: 캐릭터 머리 왼쪽 위 구름 + 작은 동그라미 두 개 */
+html body .hmHi .hmRole .th{position:absolute;right:60px;top:6px;max-width:120px;padding:5px 10px;border-radius:16px;background:#fff;border:2px solid #f3d2c4;color:var(--ink);font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:-.3px;line-height:1.25;white-space:nowrap;box-shadow:0 2px 0 rgba(91,64,55,.1);animation:thIn .35s ease-out}
+html body .hmHi .hmRole .th::before,html body .hmHi .hmRole .th::after{content:'';position:absolute;border-radius:50%;background:#fff;border:2px solid #f3d2c4}
+html body .hmHi .hmRole .th::before{width:9px;height:9px;right:-6px;bottom:-9px}
+html body .hmHi .hmRole .th::after{width:5px;height:5px;right:-13px;bottom:-15px}
+@keyframes thIn{from{opacity:0;transform:scale(.8) translateY(4px)}to{opacity:1;transform:none}}
+
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -4515,6 +4522,9 @@ function heroPic() {
     return k + '_' + (g === 'F' ? 'f' : 'm');
   } catch (e) { return 'pmc_m'; }
 }
+/* 1.61.0 (오너: "내 역할 정하기 위 캐릭터에 생각 말풍선 띄워서 내 역할 적어 줘") */
+const HERO_LBL = { design: '설계자', contractor: '시공자', supervision: '감리자', pmc: '발주자대리인', operator: '운영자', biz: '비즈니스', it: 'IT·테크', fin: '금융·법률', travel: '여행·호텔', trade: '무역·물류', med: '의료·제약', sports: '스포츠·엔터', life: '유학·이민', haru: '덕후 여행자' };
+function heroRoleLabel() { return '나는 ' + (HERO_LBL[heroPic().replace(/_[mf]$/, '')] || '발주자대리인'); }
 function hmRoleGo() {
   if (!AUTH.t) { toast('로그인하면 내 역할(분야·자리)을 고를 수 있어요', 3500); return; }
   if (flSel() === 'ja') toast('일본어 드라마는 내가 하루가 되어 듣는 이야기예요 · 고른 역할은 영어 드라마에 적용돼요', 4000);
@@ -4539,7 +4549,7 @@ function homeRender() {
   /* 1.51.0 (테스터 의견: "메뉴 인터페이스가 위아래로 너무 넓다 · 메인이 되는 요소가 잘 안보임"): 큰 단추 3개(드라마 · AI와 대화 · 통역)를 맨 위로,
      오늘의 목표는 그 아래 작게, 목록·설정은 맨 아래 작은 카드로 */
   const itB = itOn(), fja = flSel() === 'ja';   // 1.59.0
-  $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
+  $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="th" aria-hidden="true">${esc(heroRoleLabel())}</span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
   <div class="hmMain">
     <button class="hmBig d ${fja ? 'flJa' : 'flEn'}" id="hmD"><span class="e"></span><span class="tx">${fja ? `<span class="k">日本語 · ${jaNext().done ? '이어 듣기' : '첫 Day'}</span><span class="v">Day ${jaNext().n} 바로 듣기</span><small>애니덕후 하루의 성지 여행 · 듣고 따라 말하기</small>` : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
     <div class="hmDNote">${fja ? '자주 쓰는 기본 표현부터 덕질 표현까지 순서대로 나와요' : '자주 쓰는 영어 표현·단어부터 순서대로 드라마에 나와요'}</div>
@@ -5251,7 +5261,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.60.5';
+const VER = '1.61.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
