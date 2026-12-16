@@ -1362,10 +1362,19 @@ html body #ctl#ctl{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
 html body.tkc #tkFoot#tkFoot{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
 /* 1.59.7 (오너: "목록 말꾸 우측이 비어 있는데 목록을 좀 더 키우면 비워진 데 조금 더 없어질 거 같애"): 처음 화면에서는 [목록]도 다른 단추처럼 동그란 그림 + '목록' 글씨 (일기 화면은 제목 자리가 좁아 그대로) */
 html body.mhome #top #bList{width:54px;height:52px;padding:3px 0 0;margin:0 2px 0 0;border-radius:12px;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}
-html body.mhome #top #bList span{display:inline}
+html body.mhome #top #bList span{display:inline;font-size:15px;font-weight:700}
 html body.mhome #top #bList .i{box-sizing:border-box;width:34px;height:34px;padding:6px;border-radius:50%;background:var(--sky);box-shadow:0 2px 0 rgba(91,64,55,.14)}
 html body.mhome #top #tt{border-radius:12px}
 @media (max-width:380px){html body.mhome #top #bList{width:48px;font-size:11px}}
+/* 1.59.8 (오너: "말꾸가 맨 왼쪽, 목록이 그다음으로 가서 조금 더 커지면 되겠네"): 처음 화면 맨 위 = [말꾸(크게)] … [목록][단어 복습][AI 강사][설정] */
+html body.mhome #top #tt{order:-1;padding-left:6px}
+html body.mhome #top #bList{margin:0}
+html body.mhome #top #tTitle .mk{font-size:28px;margin:4px 0 .25em 4px}
+html body.mhome #top #tSub{display:none}   /* 처음 화면 '오늘은 무엇을 할까요?'는 아래 인사말과 겹쳐서 숨김 → 말꾸를 크게 */
+/* 1.59.8 (오너: "목록 가로로 더 넓게"): 말꾸와 단어 복습 사이 빈 곳을 [목록]이 가로로 채움 (그림 + 글씨 옆으로) */
+html body.mhome #top #tt{flex:none}
+html body.mhome #top #bList{flex:1 1 auto;width:auto;min-width:96px;max-width:150px;flex-direction:row;gap:7px;padding:0 12px 0 8px;border-radius:26px;background:rgba(255,255,255,.6);box-shadow:0 2px 0 rgba(91,64,55,.1);font-size:15px;font-weight:700;margin-left:auto}
+@media (max-width:380px){html body.mhome #top #bList{width:auto;min-width:84px;font-size:14px;padding:0 10px 0 6px;gap:5px}}
 html body #ctl#ctl #bFlip .fc small{font-size:9px}
 html body #ctl#ctl .sc .cell{display:flex;flex:1;gap:1px}
 html body #ctl#ctl .sc .cap{font-size:9.5px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:100%}
@@ -5138,7 +5147,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.59.7';
+const VER = '1.59.8';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
