@@ -4514,7 +4514,7 @@ function lvChunk(pcm) {
   let s2 = 0; for (let i = 0; i < pcm.length; i += 4) s2 += pcm[i] * pcm[i];
   const v = Math.sqrt(s2 / (pcm.length / 4)) / 32768, th = 0.012 * itSensF(), g = IT_GAIN[itSensK() - 1];
   $('#itMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2)); itMeter(v, th);
-  D.pk = Math.max(D.pk * 0.98, v);
+  D.pk = Math.max(D.pk * 0.98, v); D.zr = v === 0 ? (D.zr || 0) + 1 : 0;   // 2.2.7: 0만 오면 마이크가 꺼진 것
   if (v > th) { LV.lastV = now; if (!D.fv) D.fv = now; }
   if (g > 1) for (let i = 0; i < pcm.length; i++) { const x = pcm[i] * g; pcm[i] = x > 32767 ? 32767 : x < -32768 ? -32768 : x; }
   const { F, K } = LV.ss, z = () => new Int16Array(pcm.length);
@@ -4545,6 +4545,7 @@ function lvPlay(s, b64s) {
   try {
     const ac = IT.ac, bf = ac.createBuffer(1, n, 24000); bf.copyToChannel ? bf.copyToChannel(f, 0) : bf.getChannelData(0).set(f);
     const src = ac.createBufferSource(); src.buffer = bf; src.connect(ac.destination);
+    if ((s.until || 0) - ac.currentTime > 6) { if (LV.dbg) LV.dbg.drop = (LV.dbg.drop || 0) + 1; return; }   // 2.2.7: 6초 넘게 밀린 소리는 버림 ('읽는 중'에 갇히지 않게)
     const t = Math.max(ac.currentTime + 0.04, s.until || 0); src.start(t); s.until = t + bf.duration; (s.srcs = s.srcs || []).push(src);
     src.onended = () => { s.srcs = (s.srcs || []).filter(x => x !== src); };
     itBtn('rec');
@@ -4620,7 +4621,7 @@ function lvClose(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k
 async function lvStart() {
   if (LV.on) return; LV.on = true; IT.on = true; itBtn('busy'); $('#itMic .itT').textContent = '연결 중…'; itSt('실시간 통역 연결 중…');
   try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // 2.1.4 아이폰: 무음 모드에서도 통역 소리
-  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, rF: 0, rK: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0; LV.seg = null;
+  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, rF: 0, rK: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0; LV.seg = null; LV.busyAt = 0; LV.fixing = false;
   try {
     if (!(await lvCapOpen())) throw new Error('마이크를 열지 못했어요');
     LV.ss = await lvConnect(); if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
@@ -4645,7 +4646,25 @@ function lvTick() {
   if (left < 8 && !LV.renew) lvRenew();
   const D = LV.dbg;
   if (D && LV.cap && LV.cap.kind === 'W' && !LV.capRetry && Date.now() - D.lastCh > 2500) { LV.capRetry = 1; lvCapClose(); lvCapOpen(true); }   // 아이폰에서 소리 조각이 안 오면 다른 방식으로
+  /* 2.2.7 (오너 화면: 최고 0.000 · '읽는 중'에 멈춤 · 마이크 표시 없음): 읽는 중이 15초 넘으면 끊고 다시 듣기 · 마이크가 꺼지면 다시 켬 */
+  const now = Date.now();
+  if (lvEchoBusy()) { if (!LV.busyAt) LV.busyAt = now; else if (now - LV.busyAt > 15000) { lvHush(LV.ss); LV.busyAt = 0; if (D) D.cut = (D.cut || 0) + 1; } } else LV.busyAt = 0;
+  const tr = micSt && micSt.getAudioTracks()[0];
+  if (D && !LV.fixing && (!tr || tr.readyState === 'ended' || tr.muted || (D.zr || 0) > 30)) lvMicFix();
   lvStatus();
+}
+async function lvMicFix() {   // 2.2.7 꺼진 마이크를 새로 열어 이어 붙임 (한 번 켤 때 3번까지)
+  const D = LV.dbg; LV.fixing = true; D.fix = (D.fix || 0) + 1;
+  if (D.fix > 3) { LV.fixing = false; lvStop('마이크가 꺼졌어요 · 다시 누르세요'); return; }
+  itSt('마이크를 다시 켜는 중…'); lvCapClose();
+  try { if (micSt) micSt.getTracks().forEach(t => t.stop()); } catch (e) { } micSt = null;
+  try {
+    if (!(await micOpen()) || !LV.on) throw 0;
+    try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.ac.createMediaStreamSource(micSt); IT.an = IT.ac.createAnalyser(); IT.an.fftSize = 1024; IT.src.connect(IT.an); IT.srcSt = micSt;
+    if (IT.ac.state !== 'running') await IT.ac.resume();
+    D.zr = 0; D.lastCh = Date.now(); LV.capRetry = 0; await lvCapOpen();
+  } catch (e) { if (LV.on) lvStop('마이크가 꺼졌어요 · 다시 누르세요'); }
+  LV.fixing = false;
 }
 /* 2.2.1 진단: Google 답에 어떤 칸이 오는지 (소리 data는 길이만) – 관리자·맘껏만 보는 진단 줄을 누르면 펼침 */
 function lvPeek(D, k, m) {
@@ -4669,7 +4688,7 @@ function lvStatus() {
   itSt(t);
   if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) {
     const ac = IT.ac, u = ['v1b-C', 'v1a-C', 'v1b'][ss.F.url] || '?';
-    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '') + ` · 소리 ${LV.talk.toFixed(1)}초` + (D.skip ? ` · 짧은 말 무시 ${D.skip}` : '') +
+    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '') + ` · 소리 ${LV.talk.toFixed(1)}초` + (D.skip ? ` · 짧은 말 무시 ${D.skip}` : '') + (D.drop ? ` · 밀린 소리 버림 ${D.drop}` : '') + (D.cut ? ` · 읽기 끊음 ${D.cut}` : '') + (D.fix ? ` · 마이크 다시 켬 ${D.fix}` : '') + (micSt && micSt.getAudioTracks()[0] ? ' · 마이크 ' + micSt.getAudioTracks()[0].readyState + (micSt.getAudioTracks()[0].muted ? ' muted' : '') : ' · 마이크 없음') +
       (LV.dbgOpen ? '\n칸: ' + [...D.paths].join(' ') + '\n' + D.samp.join('\n') : ' · (누르면 자세히)');
   }
 }
@@ -6006,7 +6025,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.2.6';
+const VER = '2.2.7';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
