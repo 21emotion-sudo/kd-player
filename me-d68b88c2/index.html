@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>말꾸</title>
+<title>말통</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="말꾸">
+<meta name="apple-mobile-web-app-title" content="말통">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffeadf">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -418,6 +418,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .adm{border:1px solid #e3e8ec;border-radius:12px;padding:9px 10px;margin:0 0 8px}
 .adm1{font-size:14px;word-break:break-all}.adm1 span{color:var(--mute);font-size:12px;margin-left:4px}
 .admc{font-style:normal;font-size:11px;background:#2e8b57;color:#fff;border-radius:8px;padding:1px 6px;margin-left:6px}
+.admc.admx{background:#c9502f}
 .admw{font-style:normal;font-size:11px;background:#d9822b;color:#fff;border-radius:8px;padding:1px 6px;margin-left:6px}
 .adm2{font-size:12px;color:var(--mute);margin:3px 0 6px}
 .adm3{display:flex;gap:6px;align-items:center}.set .adm3 select{flex:1;width:auto;font-size:15px;padding:6px}
@@ -1302,7 +1303,7 @@ html body #gate{background:linear-gradient(180deg,#ffd9c7 0%,#ffeadf 45%,#fff7f0
 html body #gate .gbox{border-radius:22px;box-shadow:0 4px 0 #f1d6c6,0 18px 40px -16px rgba(160,90,60,.45)}
 html body #gate h2{font-family:var(--cute);font-weight:400;color:var(--cocoa)}
 html body #gate .gfield input{border:1.5px solid #ecd9c8;border-radius:12px;background:#fffdf9}
-/* 1.57.0 (오너: "말꾸라는 단어도 다꾸스타일로 바꿔줘"): 말꾸 = 글자마다 스티커 (흰 칼선 · 색 다름 · 살짝 기울어짐 · 마스킹 테이프 한 조각) */
+/* 1.57.0 (오너: "말통라는 단어도 다꾸스타일로 바꿔줘"): 말통 = 글자마다 스티커 (흰 칼선 · 색 다름 · 살짝 기울어짐 · 마스킹 테이프 한 조각) */
 html body .mk{position:relative;display:inline-flex;gap:.12em;vertical-align:middle;margin:0 .1em;line-height:1;font-size:inherit}
 html body .mk i{display:inline-grid;place-items:center;width:1.32em;height:1.32em;box-sizing:border-box;border:.12em solid #fff;border-radius:.36em;font-style:normal;
   font-family:var(--cute);font-weight:400;letter-spacing:0;box-shadow:0 .08em 0 rgba(160,90,60,.2),0 .2em .35em -.15em rgba(160,90,60,.55)}
@@ -1360,13 +1361,13 @@ html body #ctl#ctl #bFlip .fc b{min-width:0;padding:2px 4px;font-size:11.5px;bor
    아이폰 아래 홈 막대 자리(약 34px)를 통째로 비우던 것을 줄임 – 막대가 있는 맨 아래 약 16px만 비우고(쓸어 올릴 때 단추가 눌리지 않게) 나머지는 화면으로 */
 html body #ctl#ctl{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
 html body.tkc #tkFoot#tkFoot{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
-/* 1.59.7~1.59.9 처음 화면 맨 위 (오너: "목록 말꾸 우측이 비어 있는데 목록을 좀 더 키우면…" · "말꾸가 맨 왼쪽, 목록이 그다음으로 가서 조금 더 커지면 되겠네" ·
+/* 1.59.7~1.59.9 처음 화면 맨 위 (오너: "목록 말통 우측이 비어 있는데 목록을 좀 더 키우면…" · "말통가 맨 왼쪽, 목록이 그다음으로 가서 조금 더 커지면 되겠네" ·
    "목록 가로로 더 넓게" · "목록을 아이콘만 길게만 할 게 아니라 목록이 보여야지"):
-   [말꾸(크게)] [☰ 목록 / 중급 3 · 상급 30 (가로로 넓은 단추)] [단어 복습][AI 강사][설정]. 일기 화면은 제목 자리가 좁아 그대로 */
+   [말통(크게)] [☰ 목록 / 중급 3 · 상급 30 (가로로 넓은 단추)] [단어 복습][AI 강사][설정]. 일기 화면은 제목 자리가 좁아 그대로 */
 #top #bList .bls{display:none}
 html body.mhome #top #tt{order:-1;flex:none;padding-left:6px;border-radius:12px}
 html body.mhome #top #tTitle .mk{font-size:28px;margin:4px 0 .25em 4px}
-html body.mhome #top #tSub{display:none}   /* '오늘은 무엇을 할까요?'는 아래 인사말과 겹쳐서 숨김 → 말꾸를 크게 */
+html body.mhome #top #tSub{display:none}   /* '오늘은 무엇을 할까요?'는 아래 인사말과 겹쳐서 숨김 → 말통를 크게 */
 html body.mhome #top #bList{display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto;column-gap:5px;row-gap:2px;align-content:center;justify-items:start;text-align:left;
   flex:1 1 auto;width:auto;min-width:96px;max-width:170px;height:52px;margin:0;padding:0 12px;border-radius:26px;background:rgba(255,255,255,.6);box-shadow:0 2px 0 rgba(91,64,55,.1)}
 html body.mhome #top #bList .i{grid-row:1;align-self:center;box-sizing:border-box;width:20px;height:20px;padding:0;background:none;box-shadow:none;border-radius:0}
@@ -1528,7 +1529,7 @@ html body.mhome #top #bList{outline:1.5px dashed var(--stitchL,rgba(140,100,80,.
 /* 1.64.4 (오너: 일본어 처음 화면 사진 + "이 버튼도 · 가장 큰 테두리 말하는 거야"): 인사말 큰 카드(내가 주인공인 … 드라마) 테두리 안쪽에 바느질 점선. 1.64.3의 작은 단추 점선은 되돌림 */
 html body .hmHero{outline:2px dashed var(--stitchL,rgba(140,100,80,.38));outline-offset:-9px}
 /* 2.0.0 새 화면 html.ui2 (테스터: "인터페이스 조잡 · 직관적이지 않음 · 메인에서 큰 분류를 고르고 들어가서 조작" · 오너: "현재 버전 저장하고 언제든 되돌릴 수 있게"):
-   처음 화면 = 오늘의 한 편 + 큰 칸 4개 · 위 줄은 말꾸 · [영어 ▾] · 설정만 · 다른 화면은 [‹ 처음] · 탭 줄 없음 · 장식(바느질 점선)은 오늘의 한 편 카드에만
+   처음 화면 = 오늘의 한 편 + 큰 칸 4개 · 위 줄은 말통 · [영어 ▾] · 설정만 · 다른 화면은 [‹ 처음] · 탭 줄 없음 · 장식(바느질 점선)은 오늘의 한 편 카드에만
    설정 → "새 화면 (2.0) 쓰기"를 끄면 html.ui2가 빠져서 1.64 화면 그대로 */
 :root{--u2bg:#fff8f3;--u2ink:#3d2c25;--u2p:#c9502f;--u2a:#b4432a;--u2m:#6b5a52;--u2l:#ead8cc;--u2s:#f1e2d8}
 #u2Back,#u2Lang,#u2LangP,#bWhy{display:none}
@@ -1621,6 +1622,17 @@ html.ui2 body #u2Why .wDots i{width:8px;height:8px;border-radius:4px;background:
 html.ui2 body #u2Why .wDots i.on{width:22px;background:var(--u2p)}
 html.ui2 body #u2Why .wGo{height:56px;border:0;border-radius:16px;background:var(--u2p);color:#fff;font:900 17px var(--sans);max-width:480px;width:100%;margin:0 auto}
 html.ui2 body #u2Why .wN{font-size:12.5px;color:var(--u2m);text-align:center;margin-top:10px}
+/* 2.1.2 통역 마이크 감도 · 소리 막대 · 진단 (오너: "리플라이코치처럼 마이크 감도조정 버튼 밑에") */
+html body #itSens{display:flex;align-items:center;gap:8px;margin:4px 6px 0;font-size:13px;color:var(--mute)}
+html body #itSens .isL{white-space:nowrap;font-weight:700}
+html body #itSensR{flex:0 0 104px;margin:0;accent-color:var(--coral)}
+html body #itSens .isM{position:relative;flex:1;height:10px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden}
+html body #itLvBar{position:absolute;left:0;top:0;bottom:0;width:0;background:#9bb8a5;border-radius:6px;transition:width .08s linear}
+html body #itLvBar.on{background:var(--coral)}
+html body #itThMk{position:absolute;top:0;bottom:0;left:30%;width:2px;background:currentColor;opacity:.6}
+html body #itSensV{white-space:nowrap;min-width:4.2em;text-align:right}
+html body #itDbg{font-size:10.5px;line-height:1.35;color:var(--mute);text-align:center;opacity:.85;padding:0 8px;word-break:break-all}
+html body #itDbg:empty{display:none}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1720,18 +1732,18 @@ body{letter-spacing:-.2px}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline">드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span></div>
+      <div class="tagline">드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mk" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span></div>
     </div>
   </aside>
   <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
   <div id="jaWrap"><iframe id="jaFrame" title="일본어 드라마"></iframe></div>
   <div id="topTint" aria-hidden="true"></div>
-  <div id="u2Why" role="dialog" aria-label="왜 말꾸?"></div>
+  <div id="u2Why" role="dialog" aria-label="왜 말통?"></div>
   <main id="main">
     <header id="top">
       <button class="ic" id="u2Back" type="button" title="처음 화면으로" aria-label="처음 화면으로"><b>‹</b>처음</button>
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle"><span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
+      <div id="tt"><div id="tTitle"><span class="mk" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어 복습 (드라마에 나온 단어 카드)"><svg class="i"><use href="#i-voc2"/></svg><span>단어 복습</span></button>
@@ -1785,8 +1797,9 @@ body{letter-spacing:-.2px}
   <div class="itSide you"><div class="itL"><span id="itYouL">English · for you</span><span id="itYouS"></span></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will say it in Korean.</div></div>
   <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button></div>
   <div id="itSt" aria-live="polite">번갈아 말하면 한국어↔영어로 옮겨 읽어 줘요</div>
+  <div id="itSens"><span class="isL">마이크 감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div><div id="itDbg"></div>
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어로 읽어 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
-  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label><input type="checkbox" id="itRead" checked> 소리로 읽기</label></div>
+  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label><input type="checkbox" id="itRead" checked> 소리로 읽기</label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간 (말하는 동안 옮김)</label></div>
   <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
 </div>
 <div id="micHelp" role="dialog" aria-modal="true" aria-labelledby="mhT"><div class="mhIn">
@@ -1871,7 +1884,7 @@ body{letter-spacing:-.2px}
     <!-- admin:end -->
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
     <button class="btn g" id="a2Link" style="display:none">📱 홈 화면에 추가하는 방법</button>
-    <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button><button class="btn g" id="bWhy">💡 왜 말꾸? 다시 보기</button>
+    <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button><button class="btn g" id="bWhy">💡 왜 말통? 다시 보기</button>
     <div class="set" id="u2Set"><label class="sw">새 화면 (2.0) 쓰기 <input type="checkbox" id="u2O"></label><div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 예전 화면(1.64)으로 돌아가요 · 언제든 다시 켤 수 있어요</div></div>
     <div class="set" id="paceBox" style="display:none"><div class="lb">내 진도</div>
       <div class="pl" id="paceL"></div>
@@ -1933,12 +1946,12 @@ body{letter-spacing:-.2px}
       <div id="admTabs"></div><div id="admList"></div>
       <details id="admAddBox"><summary style="font-size:14px;font-weight:600">사람 추가</summary>
         <div id="admNew"><input id="admEm" type="email" placeholder="메일 주소" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="admNm" placeholder="이름 (선택)">
-          <select id="admPl"><option>무료</option><option>유료</option><option>영구</option></select>
+          <select id="admPl"><option>무료</option><option>유료</option><option>영구</option><option>맘껏</option></select>
           <select id="admSd"><option value="">Day 1부터 (오늘 시작)</option><option value="전체">지금까지 나온 날 전부</option></select>
           <button class="btn" id="admAdd">추가</button></div>
         <div style="font-size:12px;color:var(--mute);margin-top:6px">추가하면 바로 '활성'입니다. 메일은 보내지 않습니다.</div>
       </details>
-      <div style="font-size:12px;color:var(--mute);margin-top:6px" id="admPlNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. 대기 → 활성으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</div>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px" id="admPlNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·드라마 목소리 모두 무제한 (서버 v5.12.0부터). 대기 → 활성으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</div>
     </div>
     <div class="set" id="acSet" style="display:none"><div class="lb"><div>API 요금 · 사용자별 <span>관리자만 보임</span></div></div>
       <div id="acHd"><button data-m="0" class="on">이번 달</button><button data-m="1">지난 달</button><button id="acR">새로 고침</button><span class="acLive" id="acLive"></span></div>
@@ -1955,7 +1968,7 @@ body{letter-spacing:-.2px}
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div class="setfoot"><div><span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span> (Malkku) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
+    <div class="setfoot"><div><span class="mk" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span> (Maltong) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
@@ -1966,7 +1979,7 @@ body{letter-spacing:-.2px}
   <div class="gbox">
     <img src="img/intro.jpg" alt="" class="gintro">
     <img src="icon-192.png" alt="" class="glogo">
-    <h2><span class="mk big" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span>에 오신 걸 환영해요</h2>
+    <h2><span class="mk big" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span>에 오신 걸 환영해요</h2>
     <div class="gsub">드라마로 듣고, AI와 영어로 말해요</div>
     <div id="gA2" class="a2" style="display:none"></div>
     <div id="gMsg"></div>
@@ -2004,9 +2017,9 @@ body{letter-spacing:-.2px}
 <script>
 'use strict';
 /* =========================================================
-   말꾸 (Malkku, 옛 이름 Airport Diaries Player) – client
+   말통 (Maltong, 옛 이름 Airport Diaries Player) – client
    ========================================================= */
-var MK_HTML = '<span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span>';   // 1.57.0 (오너: "말꾸라는 단어도 다꾸스타일로"): 글자마다 스티커
+var MK_HTML = '<span class="mk" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span>';   // 1.57.0 (오너: "말통라는 단어도 다꾸스타일로"): 글자마다 스티커
 const $ = s => document.querySelector(s);
 const au = $('#au');
 /* 1.63.0 (오너: "위 흐린 건 똑같아 · 난 사파리 아니고 크롬"): iOS 26 브라우저는 상태 표시줄 아래 약 40pt까지 흐리게 덮음 → iPhone·iPad 브라우저에서만
@@ -2593,7 +2606,7 @@ function spkColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(
 /* 1.25.0 내 이름으로 듣기 (오너 12-15: "본인 이름과 성별을 지정하면 동일한 목소리로 이름을 바꿔불러주면 좋겠고" – 유료·상급·영구).
    The server (v5.7.0) swaps a Day's file for the one recorded with the person's name (file.named === 1). Only on THOSE Days the
    Korean text and the name above the bubbles change too, so what you read matches what you hear; other Days keep the story's hero. */
-function heroNamedOk(me) { if (!me) return false; if (me.named !== undefined) return !!me.named; return me.plan === 'owner' || me.plan === 'comp' || ((me.plan === 'paid' || me.plan === 'adv') && !me.lapsed); }
+function heroNamedOk(me) { if (!me) return false; if (me.named !== undefined) return !!me.named; return me.plan === 'owner' || me.plan === 'max' || me.plan === 'comp' || ((me.plan === 'paid' || me.plan === 'adv') && !me.lapsed); }
 function hero() { const me = LIB && LIB.me; return heroNamedOk(me) && me.hero && me.hero.first && me.hero.last ? me.hero : null; }
 let namedMemo = { lib: null, set: null };
 function namedDay(d, adv) {
@@ -3045,7 +3058,7 @@ function status() {
 function setMediaMeta() {
   if (!('mediaSession' in navigator) || !cur) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: label(cur.f).t1 + ' · ' + (label(cur.f).t2 || ''), artist: '말꾸', album: cur.f.flabel || '' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: label(cur.f).t1 + ' · ' + (label(cur.f).t2 || ''), artist: '말통', album: cur.f.flabel || '' });
     const ms = navigator.mediaSession;
     ms.setActionHandler('play', () => play(true)); ms.setActionHandler('pause', pause);
     ms.setActionHandler('previoustrack', () => dayStep(-1)); ms.setActionHandler('nexttrack', () => dayStep(1));
@@ -3596,7 +3609,7 @@ function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 �
 function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 $('#bListClose').onclick = closeAll;   // 1.62.4 (오너: "둘 다 닫기가 안 눌러져"): 1.62.0에서 이 줄이 위 줄의 // 설명 안으로 들어가 꺼져 있었음
-/* 1.59.10 (오너: "말꾸를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말꾸 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
+/* 1.59.10 (오너: "말통를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말통 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
 $('#tt').onclick = () => { if (!$('#tTitle .mk')) { openList(); return; } if (MODE !== 'home') setMode('home'); else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
@@ -3775,7 +3788,7 @@ async function gsPost(fn, body) {
   if (!r.ok) throw new Error('서버 ' + r.status);
   let j; try { j = await r.json(); } catch (e) { throw new Error('서버 응답 오류'); }
   if (!j.ok) { if (/^auth:/.test(j.e || '')) authFail(j.e.slice(5)); if (/다 썼/.test(j.e || '')) useLog(/통역/.test(j.e) ? 'if' : /목소리/.test(j.e) ? 'sf' : 'af'); throw new Error(j.e || '서버 오류'); }
-  try { const x = j.r || {}; if (fn === 'say') useLog('s'); else if (x.max > 0 && typeof x.left === 'number' && !x.week) useLog(fn === 'interp' ? 'i' : 'a', x.max - x.left); } catch (e) { }   // 1.44.0 요금제 추천
+  try { const x = j.r || {}; if (fn === 'say') useLog('s'); else if (fn !== 'liveTok' && fn !== 'liveEnd' && x.max > 0 && typeof x.left === 'number' && !x.week) useLog(fn === 'interp' ? 'i' : 'a', x.max - x.left); } catch (e) { }   // 1.44.0 요금제 추천
   return j.r;
 }
 async function askGemini(q, ctx) {
@@ -4374,10 +4387,28 @@ const IT = { on: false, ac: null, an: null, src: null, srcSt: null, mr: null, iv
 function itOn() { return verGE(AUTH.v, '5.9.0') && !!(window.MediaRecorder && navigator.mediaDevices && (window.AudioContext || window.webkitAudioContext)); }
 function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 'rec'); b.disabled = st === 'busy'; b.classList.toggle('busy', st === 'busy'); b.classList.toggle('say', st === 'say');
   b.querySelector('.itE').textContent = st === 'rec' ? '👂' : st === 'busy' ? '💭' : st === 'say' ? '🔊' : '🎙️';   // 1.46.0 (오너: "통역시작버튼 좀더 귀엽게")
-  b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중 · 누르면 멈춤' : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 누르면 건너뛰기' : '통역 시작'; if (st !== 'rec') b.style.removeProperty('--lv'); }
+  b.querySelector('.itT').textContent = st === 'rec' ? (LV.on ? '실시간 켜짐 · 누르면 멈춤' : '듣는 중 · 누르면 멈춤') : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 누르면 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } }
 function itSt(t) { $('#itSt').textContent = t; }
+/* 2.1.2 마이크 감도 (1 아주 낮게 … 5 아주 높게): 말소리로 칠 기준선과, 실시간 통역에 보내는 소리 크기 */
+const IT_SENS = [2.2, 1.5, 1, 0.6, 0.35], IT_GAIN = [1, 1, 1.4, 2, 3], IT_SENS_T = ['아주 낮게', '낮게', '보통', '높게', '아주 높게'];
+function itSensK() { return Math.min(5, Math.max(1, Math.round(+S.itSens || 3))); }
+function itSensF() { return IT_SENS[itSensK() - 1]; }
+function itMx(v) { return Math.sqrt(Math.min(1, v / 0.12)); }
+function itMeter(v, th) {
+  const b = $('#itLvBar'); if (!b) return;
+  b.style.width = (itMx(v || 0) * 100).toFixed(1) + '%'; b.classList.toggle('on', !!th && v > th);
+  if (th) $('#itThMk').style.left = (itMx(th) * 100).toFixed(1) + '%';
+}
+function itSensUI() { const k = itSensK(); $('#itSensR').value = k; $('#itSensV').textContent = IT_SENS_T[k - 1]; itMeter(0, 0.012 * itSensF()); }
+$('#itSensR').oninput = () => { S.itSens = +$('#itSensR').value; saveS(); itSensUI(); };
 function itLeftSet(r) {
   const me = (LIB && LIB.me) || {};
+  if (lvAvail() && S.itLv !== false) {   // 2.1.0 실시간 통역 = 분
+    if (r && r.max > 0 && typeof r.left === 'number' && ('sec' in r || 'ok' in r)) $('#itLeft').textContent = `실시간 통역 ${r.week ? '이번 주' : '오늘'} 남은 시간 약 ${r.left}분 / ${r.max}분`;
+    else if (me.live > 0) $('#itLeft').textContent = `실시간 통역 ${me.liveWeek ? '한 주' : '하루'} ${me.live}분까지 · 말하는 동안 바로 옮겨요`;
+    else $('#itLeft').textContent = '';
+    return;
+  }
   if (r && r.max > 0) $('#itLeft').textContent = `통역 ${r.week ? '이번 주' : '오늘'} 남은 문장 ${r.left}/${r.max}`;
   else if (me.interp > 0) $('#itLeft').textContent = `통역 ${me.interpWeek ? '한 주' : '하루'} ${me.interp}문장까지 · 다시 보기는 무료`;
   else $('#itLeft').textContent = '';
@@ -4387,8 +4418,10 @@ function itOpen() {
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || ''), 6000); return; }
   try { tkVRelease(); tkStop(); } catch (e) { }
   $('#itp').classList.add('on'); $('#itp').classList.toggle('flip', $('#itFlip').checked);
-  IT.on = false; IT.miss = 0; itBtn('idle'); itLeftSet(); itFl(); itShow();
+  $('#itLvL').style.display = lvAvail() ? '' : 'none'; $('#itLv').checked = S.itLv !== false;
+  IT.on = false; IT.miss = 0; itBtn('idle'); itLeftSet(); itFl(); itShow(); itNote(); itSensUI(); $('#itDbg').textContent = '';
 }
+function itNote() { const e = $('#itp .aiNote'); if (e) e.textContent = lvAvail() && S.itLv !== false ? 'Google의 실시간 통역 모델 Gemini 4 Live Translate를 써요' : aiNoteText(); }
 /* 1.59.0 통역 한↔일: 처음 화면에서 日本語를 고르면 (서버 v5.10.0+) 상대 쪽이 일본어 */
 function itFl() {
   const ja = flJa(); if (flSel() === 'ja' && !ja) toast(FL_WAIT, 4000);
@@ -4397,10 +4430,12 @@ function itFl() {
   $('#itEn').textContent = ja ? 'こんにちは。日本語で話してください。韓国語に通訳します。' : 'Hi! Speak in English. I will say it in Korean.';
   $('#itKo').textContent = ja ? '한국어로 말하면 일본어로 읽어 줘요.' : '한국어로 말하면 영어로 읽어 줘요.';
   $('#itKoEn').textContent = ja ? '日本語もここに出ます。' : 'The English shows here too.'; $('#itYouS').textContent = ''; $('#itMeS').textContent = '';
-  itSt(ja ? '번갈아 말하면 한국어↔일본어로 옮겨 읽어 줘요' : '번갈아 말하면 한국어↔영어로 옮겨 읽어 줘요');
+  itSt(lvAvail() && S.itLv !== false ? (ja ? '말하는 동안 바로 한국어↔일본어로 옮겨 읽어 줘요 · 한국어 사이에 일본어가 섞여도 그 부분만 옮겨요' : '말하는 동안 바로 한국어↔영어로 옮겨 읽어 줘요 · 섞어 말해도 돼요')
+    : ja ? '번갈아 말하면 한국어↔일본어로 옮겨 읽어 줘요' : '번갈아 말하면 한국어↔영어로 옮겨 읽어 줘요');
 }
 function itCut() { clearInterval(IT.iv); if (IT.mr) { IT.mr._cancel = true; try { IT.mr.state !== 'inactive' && IT.mr.stop(); } catch (e) { } IT.mr = null; } }
 function itClose() {
+  if (LV.on || LV.ss) lvStop();   // 2.1.0
   IT.on = false; itCut(); try { speechSynthesis.cancel(); } catch (e) { } IT.say && IT.say();
   try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.an = null; IT.srcSt = null;
   if (micSt && !$('#sheetAsk').classList.contains('open')) micRelease();
@@ -4410,6 +4445,7 @@ async function itPrep() {   // 손가락으로 누른 순간 (아이폰: 마이�
   const AC = window.AudioContext || window.webkitAudioContext;
   try { if (!IT.ac || IT.ac.state === 'closed') IT.ac = new AC(); IT.ac.resume(); } catch (e) { }
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { }
+  if (micSt && micSt.getAudioTracks().some(t => t.muted)) { micSt.getTracks().forEach(t => t.stop()); micSt = null; }   // 2.1.2 아이폰: 끊긴 마이크는 새로
   if (!(await micOpen())) { micHelpOpen(); return false; }
   try {
     if (IT.srcSt !== micSt) { try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.ac.createMediaStreamSource(micSt); IT.an = IT.ac.createAnalyser(); IT.an.fftSize = 1024; IT.src.connect(IT.an); IT.srcSt = micSt; }
@@ -4439,8 +4475,8 @@ async function itListen() {
     IT.an.getFloatTimeDomainData(buf); let s2 = 0; for (let i = 0; i < buf.length; i++) s2 += buf[i] * buf[i];
     const v = Math.sqrt(s2 / buf.length), el = Date.now() - t0;
     if (el < 250) { floor += v; nf++; return; }
-    const th = Math.max(0.012, Math.min(0.03, floor / Math.max(1, nf)) * 2.5);
-    $('#itMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2));
+    const th = Math.max(0.012, Math.min(0.03, floor / Math.max(1, nf)) * 2.5) * itSensF();   // 2.1.2 감도
+    $('#itMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2)); itMeter(v, th);
     if (v > th) { sp += 50; quiet = 0; } else if (sp >= 300) quiet += 50;
     if (sp >= 300 && quiet >= 1300) end(); else if (sp < 300 && el > 10000) end(); else if (el > 30000) end();
   }, 50);
@@ -4487,14 +4523,210 @@ async function itSend(blob) {
   if (IT.on && $('#itp').classList.contains('on')) setTimeout(itListen, 250);
 }
 $('#itMic').onclick = async () => {
+  if (LV.on) { lvStop(); return; }   // 2.1.0 실시간 통역 멈춤
   if (IT.say) { try { speechSynthesis.cancel(); } catch (e) { } IT.say(); return; }
   if (IT.mr) { IT.stop && IT.stop(); return; }
   if (IT.busy) return;
   if (!(await itPrep())) return;
+  if (lvOk()) { lvStart(); return; }   // 2.1.0 실시간 통역
   IT.on = true; IT.miss = 0; IT.idle = 0; itListen();
 };
+$('#itLv').onchange = () => { S.itLv = $('#itLv').checked; saveS(); if (!S.itLv && (LV.on || LV.ss)) lvStop(); LV.bad = 0; itLeftSet(); itFl(); itNote(); };
 $('#itX').onclick = itClose;
 $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').checked);
+/* 2.1.0 실시간 통역 (오너: "통역용 api는 최신형 모델을 사용해서 일본어는 말하는 도중에라도 일본어로 음성 변환해 주고 그 반대도 마찬가지 ·
+   한국어 음성 중간에 일본어가 나오면 일어를 한국어로 통역하고") – 서버 v5.11.0+가 주는 1회용 열쇠로 Google 실시간 통역 모델(Gemini Live Translate)에 바로 붙음.
+   같은 마이크 소리를 세션 2개에 보냄: F = 외국어로 (내 한국어 → 일본어·영어) · K = 한국어로 (상대 말 → 한국어). 이미 그 말인 소리는 각 세션이 조용히 넘김
+   → 한국어 사이에 일본어가 섞여도 그 부분만 한국어로. 한쪽 통역 소리가 나오는 동안 그 소리가 다른 세션에 다시 들어가지 않게 그쪽엔 조용한 소리를 보냄.
+   연결이 안 되면 예전 문장 통역(fn interp)으로. 통역 화면 [실시간] 칸을 끄면 예전 방식. */
+const LV_WS = ['v1beta.GenerativeService.BidiGenerateContentConstrained', 'v1alpha.GenerativeService.BidiGenerateContentConstrained', 'v1beta.GenerativeService.BidiGenerateContent'];
+const LV = { on: false, bad: 0, ss: null, cap: null, sec: 0, t0: 0, talk: 0, id: '', iv: 0, lastV: 0, lastSend: 0, renew: false };
+const LV_CAP = `class C extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.b=new Int16Array(1600);this.n=0;this.a=0;this.c=0;this.t=0}
+process(i){const x=i[0]&&i[0][0];if(!x)return true;for(let k=0;k<x.length;k++){this.a+=x[k];this.c++;this.t+=1;if(this.t>=this.r){let v=this.a/this.c;v=v>1?1:v<-1?-1:v;this.b[this.n++]=v<0?v*32768:v*32767;this.a=0;this.c=0;this.t-=this.r;
+if(this.n===1600){this.port.postMessage(this.b.buffer,[this.b.buffer]);this.b=new Int16Array(1600);this.n=0}}}return true}}registerProcessor('lvcap',C);`;
+function lvAvail() { return !!(verGE(AUTH.v, '5.11.0') && window.WebSocket && LIB && LIB.me && typeof LIB.me.live === 'number'); }
+function lvOk() { return !LV.bad && S.itLv !== false && lvAvail() && !!(IT.ac && (window.AudioWorkletNode || IT.ac.createScriptProcessor)); }
+function lvTgt() { return IT.fl === 'ja' ? 'ja' : 'en'; }
+function lvB64(i16) { return b64(i16.buffer.byteLength === i16.byteLength ? i16.buffer : i16.slice().buffer); }
+/* 마이크 → 16 kHz 16-bit 100 ms 조각 */
+async function lvCapOpen(sp) {
+  if (LV.cap) return true;
+  const ac = IT.ac, src = IT.src; if (!ac || !src) return false;
+  if (ac.state !== 'running') { try { await ac.resume(); } catch (e) { } }
+  const got = buf => lvChunk(new Int16Array(buf));
+  try {
+    if (sp || !window.AudioWorkletNode) throw 0;
+    if (!ac._lv) { const u = URL.createObjectURL(new Blob([LV_CAP], { type: 'text/javascript' })); await ac.audioWorklet.addModule(u); ac._lv = 1; }
+    const n = new AudioWorkletNode(ac, 'lvcap'); n.port.onmessage = e => got(e.data);
+    const z = ac.createGain(); z.gain.value = 0; src.connect(n); n.connect(z); z.connect(ac.destination); LV.cap = { n, z, kind: 'W' };
+  } catch (e) {
+    const sq = ac.createScriptProcessor(4096, 1, 1), r = ac.sampleRate / 16000; let a = 0, c = 0, t = 0, b = new Int16Array(1600), k = 0;
+    sq.onaudioprocess = ev => { const x = ev.inputBuffer.getChannelData(0); for (let i = 0; i < x.length; i++) { a += x[i]; c++; t += 1; if (t >= r) { let v = a / c; v = v > 1 ? 1 : v < -1 ? -1 : v; b[k++] = v < 0 ? v * 32768 : v * 32767; a = 0; c = 0; t -= r; if (k === 1600) { got(b.buffer); b = new Int16Array(1600); k = 0; } } } };
+    const z = ac.createGain(); z.gain.value = 0; src.connect(sq); sq.connect(z); z.connect(ac.destination); LV.cap = { n: sq, z, kind: 'S' };
+  }
+  return true;
+}
+function lvCapClose() { const c = LV.cap; LV.cap = null; if (!c) return; try { IT.src && IT.src.disconnect(c.n); } catch (e) { } try { c.n.disconnect(); c.z.disconnect(); } catch (e) { } if (c.n.port) c.n.port.onmessage = null; else c.n.onaudioprocess = null; }
+function lvPlaying(s) { return s && IT.ac && s.until > IT.ac.currentTime - 0.35; }
+function lvChunk(pcm) {
+  const D = LV.dbg, now = Date.now(); if (D) { D.ch++; D.lastCh = now; }
+  if (!LV.on || !LV.ss) return;
+  let s2 = 0; for (let i = 0; i < pcm.length; i += 4) s2 += pcm[i] * pcm[i];
+  const v = Math.sqrt(s2 / (pcm.length / 4)) / 32768, th = 0.012 * itSensF(), g = IT_GAIN[itSensK() - 1];
+  $('#itMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2)); itMeter(v, th);
+  D.pk = Math.max(D.pk * 0.98, v);
+  if (v > th) { LV.lastV = now; if (!D.fv) D.fv = now; }
+  if (g > 1) for (let i = 0; i < pcm.length; i++) { const x = pcm[i] * g; pcm[i] = x > 32767 ? 32767 : x < -32768 ? -32768 : x; }
+  const { F, K } = LV.ss, z = () => new Int16Array(pcm.length);
+  if (now - LV.lastV > 60000 && now - LV.t0 > 60000 && !lvPlaying(F) && !lvPlaying(K)) { lvStop('1분 동안 조용해서 쉬는 중 · 다시 누르세요'); return; }
+  /* 2.1.2: 연결된 동안은 늘 보냄 (말 시작을 놓치지 않게 · 원가 추정 1분 60원에 이미 들어 있음) · 한쪽 통역 소리가 나오는 동안 다른 쪽엔 조용한 소리 */
+  LV.lastSend = now;
+  lvSend(F, lvPlaying(K) ? z() : pcm); lvSend(K, lvPlaying(F) ? z() : pcm);
+}
+function lvSend(s, pcm) { if (s && s.ready && s.ws.readyState === 1) try { s.ws.send(JSON.stringify({ realtimeInput: { audio: { data: lvB64(pcm), mimeType: 'audio/pcm;rate=16000' } } })); if (LV.dbg) LV.dbg['s' + s.k]++; } catch (e) { if (LV.dbg) LV.dbg.err = '보내기 ' + (e.message || e); } }
+/* 통역 소리 (24 kHz) – 세션마다 이어서 */
+function lvPlay(s, b64s) {
+  const bin = atob(b64s), n = bin.length >> 1; if (!n) return;
+  const f = new Float32Array(n); for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x > 32767) x -= 65536; f[i] = x / 32768; }
+  LV.talk += n / 24000;
+  if (!$('#itRead').checked || !IT.ac) return;
+  try {
+    const ac = IT.ac, bf = ac.createBuffer(1, n, 24000); bf.copyToChannel ? bf.copyToChannel(f, 0) : bf.getChannelData(0).set(f);
+    const src = ac.createBufferSource(); src.buffer = bf; src.connect(ac.destination);
+    const t = Math.max(ac.currentTime + 0.04, s.until || 0); src.start(t); s.until = t + bf.duration; (s.srcs = s.srcs || []).push(src);
+    src.onended = () => { s.srcs = (s.srcs || []).filter(x => x !== src); };
+    itBtn('rec');
+  } catch (e) { }
+}
+function lvHush(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]; if (!s) return; (s.srcs || []).forEach(x => { try { x.stop(); } catch (e) { } }); s.srcs = []; s.until = 0; }); }
+/* 글: F = (내 말 inT → 외국어 outT) · K = (상대 말 inT → 한국어 outT) */
+function lvText(s, sc) {
+  const it = sc.inputTranscription, ot = sc.outputTranscription;
+  if (it && it.text) { s.inT += it.text; if (LV.dbg) { LV.dbg.heard = s.inT; LV.dbg.heardAt = Date.now(); LV.dbg.tx++; } }
+  if (ot && ot.text) { s.outT += ot.text; s.last = Date.now(); if (LV.dbg) LV.dbg.tx++; }
+  if (s.outT) lvShowNow(s);
+  if (sc.turnComplete || sc.generationComplete) lvCommit(s);
+}
+function lvShowNow(s) {
+  const f = s.k === 'F', ja = IT.fl === 'ja';
+  $('#itEn').textContent = f ? s.outT : s.inT || '…'; $('#itKo').textContent = f ? s.inT || '…' : s.outT; $('#itKoEn').textContent = f ? s.outT : s.inT;
+  $('#itYouS').textContent = ja ? (f ? '相手の言葉（通訳）' : 'あなたの言葉') : f ? 'They said (translated)' : 'You said';
+  $('#itMeS').textContent = f ? '내가 한 말' : '상대가 한 말 (옮김)';
+}
+function lvCommit(s) {
+  if (!s.outT.trim()) return;
+  const f = s.k === 'F', o = LV.ss && LV.ss[f ? 'K' : 'F'];
+  IT.log.unshift(f ? { lang: 'ko', en: s.outT.trim(), ko: s.inT.trim() || '…' } : { lang: 'en', en: s.inT.trim() || '…', ko: s.outT.trim() }); IT.log = IT.log.slice(0, 60);
+  s.inT = ''; s.outT = ''; if (o && !o.outT) o.inT = '';   // 상대 세션이 들은 이 말은 지움 (그쪽이 옮기지 않은 말)
+  itShow();
+}
+/* 세션 하나 열기 – 주소 후보를 차례로 (setupComplete가 오면 성공) */
+function lvOpen(k, tok, model, tgt) {
+  const s = { k, tgt, ws: null, ready: false, inT: '', outT: '', last: 0, until: 0, srcs: [] };
+  const pref = +(localStorage.getItem('kdp.lvws') || 0), order = [pref, ...LV_WS.keys()].filter((x, i, a) => a.indexOf(x) === i);
+  const tryAt = j => new Promise((res, rej) => {
+    if (j >= order.length) return rej(new Error('실시간 통역에 연결하지 못했어요'));
+    let done = false; const w = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${LV_WS[order[j]]}?access_token=${encodeURIComponent(tok)}`);
+    const fail = why => { if (done) return; done = true; clearTimeout(tm); try { w.close(); } catch (e) { } LV.why = why; tryAt(j + 1).then(res, rej); };
+    const tm = setTimeout(() => fail('시간 초과'), 8000);
+    const tp = $('#itTopic').value.trim().slice(0, 200);
+    w.onopen = () => w.send(JSON.stringify({ setup: Object.assign({ model: 'models/' + model, inputAudioTranscription: {}, outputAudioTranscription: {},
+      generationConfig: { responseModalities: ['AUDIO'], translationConfig: { targetLanguageCode: tgt, echoTargetLanguage: false } } }, tp ? { systemInstruction: { parts: [{ text: '상황: ' + tp + ' – 이 상황에 맞는 말로 옮겨요.' }] } } : {}) }));
+    w.onerror = () => fail('연결 오류');
+    w.onclose = e => { if (!done) fail('닫힘 ' + e.code + ' ' + (e.reason || '')); else if (s.ws === w) { if (LV.dbg) LV.dbg.cl = k + ' ' + e.code + ' ' + String(e.reason || '').slice(0, 60); lvGone(s, e); } };
+    w.onmessage = async e => {
+      let m; try { m = JSON.parse(typeof e.data === 'string' ? e.data : e.data instanceof Blob ? await e.data.text() : new TextDecoder().decode(e.data)); } catch (x) { return; }
+      if (m.setupComplete && !done) { done = true; clearTimeout(tm); s.ws = w; s.ready = true; s.url = order[j]; localStorage.setItem('kdp.lvws', String(order[j])); res(s); return; }
+      if (m.error && !done) { fail(String(m.error.message || 'error')); return; }
+      if (s.ws !== w) return;
+      const D = LV.dbg; if (D) { D['r' + k]++; D.keys = Object.keys(m.serverContent || m).join(','); }
+      if (m.error) { if (D) D.err = String(m.error.message || m.error.status || 'error').slice(0, 80); return; }
+      if (m.goAway) { lvRenew(); return; }
+      const sc = m.serverContent; if (!sc) return;
+      ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => { if (p.inlineData && p.inlineData.data) { if (D) D.au++; lvPlay(s, p.inlineData.data); } });
+      lvText(s, sc);
+    };
+  });
+  return tryAt(0);
+}
+function lvGone(s, e) {   // 열려 있던 세션이 닫힘 (시간 끝 · 서버)
+  if (!LV.on || LV.renew || !LV.ss || LV.ss[s.k] !== s) return;
+  if (Date.now() - LV.t0 > (LV.sec - 20) * 1000) lvRenew(); else lvStop('실시간 통역 연결이 끊겼어요 (' + e.code + ') · 다시 누르세요');
+}
+async function lvConnect() {
+  const r = await gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) });
+  LV.id = r.id; LV.sec = r.sec; LV.t0 = Date.now(); LV.talk = 0; LV.lastV = Date.now(); LV.base = r.left; LV.max = r.max; LV.week = r.week; lvLeft();
+  LV.two = !!r.tokK;   // 2.1.4: 서버 v5.12.1+ = 세션마다 설정이 고정된 열쇠 (앱이 보낸 설정은 Google이 무시함)
+  try { const [F, K] = await Promise.all([lvOpen('F', r.tok, r.model, lvTgt()), lvOpen('K', r.tokK || r.tok, r.model, 'ko')]); return { F, K }; }
+  catch (e) { lvEnd(); throw e; }
+}
+function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은 돌려받음)
+  if (!LV.id) return; const id = LV.id, used = Math.ceil((Date.now() - LV.t0) / 1000), talk = Math.round(LV.talk); LV.id = '';
+  gsPost('liveEnd', { id, used, talk }).then(r => { if (r && r.ok) itLeftSet(r); }).catch(() => { });
+}
+function lvClose(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]; if (!s || !s.ws) return; s.ready = false; try { s.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch (e) { } try { s.ws.close(); } catch (e) { } }); }
+async function lvStart() {
+  if (LV.on) return; LV.on = true; IT.on = true; itBtn('busy'); $('#itMic .itT').textContent = '연결 중…'; itSt('실시간 통역 연결 중…');
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // 2.1.4 아이폰: 무음 모드에서도 통역 소리
+  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, rF: 0, rK: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0 }; LV.capRetry = 0;
+  try {
+    if (!(await lvCapOpen())) throw new Error('마이크를 열지 못했어요');
+    LV.ss = await lvConnect(); if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
+    itBtn('rec'); lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
+  } catch (e) {
+    LV.on = false; IT.on = false; lvCapClose(); itBtn('idle');
+    const m = e.message || String(e);
+    if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) $('#itDbg').textContent = '진단 · 연결 실패: ' + (LV.why || m) + ' · 마이크 ' + (LV.dbg ? LV.dbg.ch : 0) + '조각';
+    if (/연결하지 못했/.test(m)) { LV.bad = 1; itSt('실시간 연결이 안 돼서 문장 통역으로 해요 · 다시 누르세요'); toast('실시간 통역 연결 실패 (' + (LV.why || '') + ') · 이번에는 문장 통역으로 해요', 5000); }
+    else { itSt(''); toast(m, 5000); }
+  }
+}
+function lvLeft() {   // 남은 시간 = 이 열쇠 밖 남은 분 + 이 열쇠의 남은 시간
+  if (!(LV.max > 0)) return; const x = Math.max(0, LV.base + (LV.sec - (Date.now() - LV.t0) / 1000) / 60);
+  $('#itLeft').textContent = `실시간 통역 ${LV.week ? '이번 주' : '오늘'} 남은 시간 약 ${Math.floor(x * 10) / 10}분 / ${LV.max}분`;
+}
+function lvTick() {
+  lvLeft();
+  if (!LV.on || !LV.ss) return;
+  ['F', 'K'].forEach(k => { const s = LV.ss[k]; if (s.outT && Date.now() - s.last > 1800 && !lvPlaying(s)) lvCommit(s); });
+  const left = LV.sec - (Date.now() - LV.t0) / 1000;
+  if (left < 8 && !LV.renew) lvRenew();
+  const D = LV.dbg;
+  if (D && LV.cap && LV.cap.kind === 'W' && !LV.capRetry && Date.now() - D.lastCh > 2500) { LV.capRetry = 1; lvCapClose(); lvCapOpen(true); }   // 아이폰에서 소리 조각이 안 오면 다른 방식으로
+  lvStatus();
+}
+/* 2.1.2 (오너: "듣는중 옮기는 중이 상황에 안맞아"): 지금 정말 일어나는 일을 보여 줌 */
+function lvStatus() {
+  const D = LV.dbg, ss = LV.ss, now = Date.now(); if (!D || !ss) return;
+  let t;
+  if (lvPlaying(ss.F) || lvPlaying(ss.K)) t = '🔊 옮긴 말을 읽는 중';
+  else if (ss.F.outT || ss.K.outT) t = '옮기는 중…';
+  else if (now - D.lastCh > 2000) t = '⚠ 마이크 소리가 안 들어와요 · 멈췄다가 다시 눌러 주세요';
+  else if (D.err) t = '⚠ Google 오류: ' + D.err;
+  else if (D.heard && now - D.heardAt < 3000) t = '알아듣는 중: ' + D.heard.trim().slice(-28);
+  else if (now - LV.lastV < 1200) t = '🎤 말소리가 들려요';
+  else if (D.fv && !D.rF && !D.rK && now - D.fv > 7000) t = '⚠ 말소리를 보냈는데 Google 답이 없어요';
+  else t = '말해 보세요 · 막대가 표시선을 넘으면 들려요 (작으면 감도 ↑)';
+  itSt(t);
+  if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) {
+    const ac = IT.ac, u = ['v1b-C', 'v1a-C', 'v1b'][ss.F.url] || '?';
+    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '');
+  }
+}
+async function lvRenew() {   // 열쇠 시간이 끝나 감 → 새 열쇠로 이어서 (남은 한도 안에서)
+  if (LV.renew || !LV.on) return; LV.renew = true;
+  const old = LV.ss; ['F', 'K'].forEach(k => old && old[k].outT && lvCommit(old[k])); lvEnd();
+  try { const ss = await lvConnect(); if (!LV.on) { lvClose(ss); lvEnd(); } else { LV.ss = ss; setTimeout(() => lvClose(old), 2500); } }
+  catch (e) { LV.renew = false; lvClose(old); lvStop(e.message || String(e)); return; }
+  LV.renew = false;
+}
+function lvStop(msg) {
+  if (!LV.on && !LV.ss) return;
+  LV.on = false; IT.on = false; clearInterval(LV.iv); lvCapClose();
+  const ss = LV.ss; if (ss) ['F', 'K'].forEach(k => ss[k].outT && lvCommit(ss[k])); lvHush(ss); LV.ss = null; lvClose(ss); lvEnd();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { }
+  itBtn('idle'); itSt(msg || '멈췄어요 · 다시 누르면 들어요');
+}
 /* 1.47.0 (오너: "통역과 AI대화는 제미나이 최신버전 0000모델을 사용하고 있습니다라고 설명글을 흐리게"): 서버가 알려 준 실제 모델 이름
    (서버는 늘 최신 Flash를 가리키는 이름을 쓰고, 답에 온 실제 모델을 cfg.ai로 알려 줌 · 12-16 = gemini-3.8-flash) */
 function aiName() {
@@ -4521,7 +4753,7 @@ function useLog(k, v) {
 const PT_B = '기본 (월 9,900원 · 연 99,000원)', PT_A = '상급 (월 13,900원 · 연 139,000원)';
 const PT_BG = '다이어리 중급 전체 · 단어장 · AI 하루 20번 · 드라마 목소리 하루 40문장 · 통역 하루 50문장', PT_AG = '상급 에피소드 전체 · AI 하루 30번 · 드라마 목소리 하루 120문장 · 통역 하루 100문장';
 function planTip() {
-  const me = LIB && LIB.me; if (!me || me.plan === 'owner' || me.plan === 'comp' || me.cus || me.ended) return null;
+  const me = LIB && LIB.me; if (!me || me.plan === 'owner' || me.plan === 'max' || me.plan === 'comp' || me.cus || me.ended) return null;
   let U = {}; try { U = JSON.parse(localStorage.getItem('kdp.use') || '{}'); } catch (e) { }
   const ks = Object.keys(U).sort().slice(-14), D = ks.map(k => U[k] || {});
   const cap = D.filter(o => o.af || o.sf || o.if).length, adv = D.reduce((n, o) => n + (o.adv || 0), 0), act = D.filter(o => o.a || o.i || o.s || o.adv).length;
@@ -4991,7 +5223,7 @@ $('#u2Lang').onclick = e => { e.stopPropagation(); const P = $('#u2LangP'); if (
 document.addEventListener('click', e => { const P = $('#u2LangP'); if (P && P.classList.contains('on') && !e.target.closest('#u2LangP')) { P.classList.remove('on'); $('#u2Lang').setAttribute('aria-expanded', 'false'); } });
 $('#u2Back').onclick = () => { $('#jaWrap').classList.remove('show'); closeAll(); setMode('home'); };
 $('#u2O').onchange = () => { S.ui1 = $('#u2O').checked ? 0 : 1; saveS(); U2SUB = ''; ui2Apply(); if (MODE === 'home') homeRender(); toast($('#u2O').checked ? '새 화면 (2.0)으로 바꿨어요' : '예전 화면 (1.64)으로 바꿨어요 · 설정에서 언제든 다시 켤 수 있어요', 3500); };
-/* 왜 말꾸? 3장 – 새 화면을 처음 볼 때 한 번 (설정 → "왜 말꾸? 다시 보기") · 끝나면 처음 사용 안내(obMaybe)로 */
+/* 왜 말통? 3장 – 새 화면을 처음 볼 때 한 번 (설정 → "왜 말통? 다시 보기") · 끝나면 처음 사용 안내(obMaybe)로 */
 const U2WHY = [
   ['1 · 내 일터가 무대', '내가 주인공인\n현장 외국어 드라마', '내 분야와 자리를 고르면, 그 자리의 주인공 이야기가 평일마다 한 편씩 이어져요. 흔한 앱처럼 누구나 배우는 문장이 아니라 내 일터에서 쓸 말이에요.', 'd'],
   ['2 · 들은 말로 바로 말하기', '드라마에서 배운 말로\nAI와 대화해요', '상황을 고르거나 들은 Day의 단어로 AI와 말해 봐요. 한국어로 말해도 외국어로 바꿔 주고, 외국어로 말하면 고칠 곳을 알려 줘요.', 't'],
@@ -5248,7 +5480,7 @@ function printDay(f, bs) {
     const ko = b.ko ? `<div class="pko">${esc(heroize(b.ko))}</div>` : '';
     if (b.kind === 'title') {
       close(); const K = KO[koKey(b.day, b.adv)] || KO[b.day] || {};
-      out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}말꾸 드라마 다이어리</div>`;
+      out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}말통 드라마 다이어리</div>`;
       const fi = S.cut !== false && imgFile(b.day, !!b.adv), iu = fi && IMG['img:' + fi.id] && IMG['img:' + fi.id].url;
       if (iu) out += `<img class="pcut" src="${iu}" alt="">`;
       head = true; continue;
@@ -5264,8 +5496,8 @@ function printDay(f, bs) {
     else out += `<div class="pl pn">${enHTML(b.parts.join(' '))}${ko}</div>`;
   }
   close();
-  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말꾸 드라마 다이어리</div>` + out; }
-  return `<section class="pday">${out}<div class="pfoot">말꾸 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다.</div></section>`;
+  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말통 드라마 다이어리</div>` + out; }
+  return `<section class="pday">${out}<div class="pfoot">말통 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다.</div></section>`;
 }
 /* 1.63.0 (오너: "메뉴도 똑같이"): 일본어 Day 출력 – 일본어(후리가나) · 한글 발음 · 해석, 그날 그림, 오늘의 표현·단어 표 */
 function printJaDay(f, bs, pic) {
@@ -5278,7 +5510,7 @@ function printJaDay(f, bs, pic) {
   for (const b of bs) {
     const l = b.j || {}, ko = b.ko ? `<div class="pko">${esc(b.ko)}</div>` : '';
     if (b.kind === 'title') {
-      close(); out += `<h1>Day ${b.ja}${A ? ' · 상급' : ''} · ${jx(l)}</h1><div class="psub">${esc([b.ko, l.kr ? '[' + l.kr + ']' : ''].filter(Boolean).join(' '))} — 말꾸 일본어 드라마 다이어리</div>`;
+      close(); out += `<h1>Day ${b.ja}${A ? ' · 상급' : ''} · ${jx(l)}</h1><div class="psub">${esc([b.ko, l.kr ? '[' + l.kr + ']' : ''].filter(Boolean).join(' '))} — 말통 일본어 드라마 다이어리</div>`;
       if (pic && S.cut !== false) out += `<img class="pcut" src="${pic}" alt="">`;
       head = true; continue;
     }
@@ -5291,8 +5523,8 @@ function printJaDay(f, bs, pic) {
     else out += `<div class="pl pn">${jx(l)}${kr(l)}${ko}</div>`;
   }
   close();
-  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말꾸 일본어 드라마 다이어리</div>` + out; }
-  return `<section class="pday pja">${out}<div class="pfoot">말꾸 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다. 한글 발음은 읽기를 돕는 참고용이에요.</div></section>`;
+  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말통 일본어 드라마 다이어리</div>` + out; }
+  return `<section class="pday pja">${out}<div class="pfoot">말통 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다. 한글 발음은 읽기를 돕는 참고용이에요.</div></section>`;
 }
 /* 출력 (v1.13): choose PDF file or print. PDF = the same page, made on the phone (html2pdf, lib/ in this site, loaded on first use) */
 let PRT = null;   // { ids, html, name, blob }
@@ -5393,7 +5625,7 @@ function trkUI() {
   const paid = !!me.paid || (!!me.lite && !me.picked), nd = me.ndisc || (paid ? 1 : 0);   // 1.24.0: a 무료 회원 may pick a track once
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() }; trk.fld = fldOf(trk.role);
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = me.paid ? (me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급' : ' · 상급 Day 1–30')
+  $('#trkPlan').textContent = me.paid ? (me.plan === 'max' ? '맘껏 (가족 · 모두 무제한)' : me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급' : ' · 상급 Day 1–30')
     : me.ended ? nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의')
     : me.lite ? nl(me.endText || '') + '\n\n' + nl(me.liteText || '')
     : '무료 구독' + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
@@ -5535,7 +5767,7 @@ $('#heroClr').onclick = () => heroSave(true);
 
 /* admin:start – 구독자 관리: owner only (the server refuses anyone else); make_public.py removes this block */
 let ADM = null, admF = '';
-const ADM_K = { comp: '영구', adv: '상급', paid: '유료', free: '무료' };
+const ADM_K = { max: '맘껏', comp: '영구', adv: '상급', paid: '유료', free: '무료' };   // 2.1.1 맘껏 = 가족 · 모두 무제한 (서버 v5.12.0)
 const admWait = r => /대기|신청/.test(r.st);
 function admUI() {
   const me = LIB && LIB.me, on = !!(me && me.plan === 'owner' && AUTH.t);
@@ -5553,11 +5785,11 @@ function admRender() {
   if (!ADM) return;
   const rows = ADM.rows.filter(r => r.kind !== 'owner');
   const hit = (r, f) => !f || (f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st) : ADM_K[r.kind] === f && !admWait(r));
-  $('#admTabs').innerHTML = ['', '대기', '영구', '상급', '유료', '무료', '정지'].map(f => `<button data-f="${f}" class="${admF === f ? 'on' : ''}">${f || '전체'} ${rows.filter(r => hit(r, f)).length}</button>`).join('');
+  $('#admTabs').innerHTML = ['', '대기', '맘껏', '영구', '상급', '유료', '무료', '정지'].map(f => `<button data-f="${f}" class="${admF === f ? 'on' : ''}">${f || '전체'} ${rows.filter(r => hit(r, f)).length}</button>`).join('');
   const show = rows.filter(r => hit(r, admF)).sort((a, b) => (admWait(b) - admWait(a)) || (b.reg || '').localeCompare(a.reg || '') || a.email.localeCompare(b.email));
   const opt = (list, v) => list.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
   $('#admList').innerHTML = show.map(r => `<div class="adm" data-e="${esc(r.email)}">
-    <div class="adm1"><b>${esc(r.name || r.email.split('@')[0])}</b><span>${esc(r.email)}</span>${r.kind === 'comp' ? '<em class="admc">영구</em>' : ''}${admWait(r) ? '<em class="admw">승인 대기</em>' : ''}</div>
+    <div class="adm1"><b>${esc(r.name || r.email.split('@')[0])}</b><span>${esc(r.email)}</span>${r.kind === 'comp' ? '<em class="admc">영구</em>' : r.kind === 'max' ? '<em class="admc admx">맘껏</em>' : ''}${admWait(r) ? '<em class="admw">승인 대기</em>' : ''}</div>
     <div class="adm2">${esc([r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.disc ? '분야 ' + r.disc + (r.nd ? ' (' + r.nd + '개까지)' : '') : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · '))}</div>
     <div class="adm3"><select data-k="plan" aria-label="등급">${opt(ADM.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(ADM.states, r.st)}</select><button class="btn" data-save>저장</button></div>
     <details><summary>만료일 · 시작일 · 분야 수 · 메모</summary>
@@ -5577,6 +5809,7 @@ $('#admList').onclick = async e => {
   if (Object.keys(p).length < 2) { toast('바뀐 내용이 없습니다'); return; }
   if (p.st === '활성' && admWait(r) && !confirm(em + ' 님을 승인하고 승인 안내 메일을 보낼까요?')) return;
   if (p.plan === '영구' && !confirm(em + ' 님을 영구 무료(전체 이용, 만료 없음)로 바꿀까요?')) return;
+  if (p.plan === '맘껏' && !confirm(em + ' 님을 맘껏(가족 · AI·통역·실시간 통역·목소리 모두 무제한, 만료 없음)으로 바꿀까요?\n쓴 만큼 API 요금이 나오고, 관리자 요금 화면에 보입니다.')) return;
   b.disabled = true;
   try { const res = await gs('adminSet', p); ADM = res.list; admRender(); toast('저장했습니다' + (res.mailed ? ' · 승인 메일을 보냈습니다' : '')); }
   catch (e2) { toast('저장 실패: ' + (e2.message || e2)); b.disabled = false; }
@@ -5585,6 +5818,7 @@ $('#admAdd').onclick = async () => {
   const p = { add: 1, email: $('#admEm').value.trim().toLowerCase(), name: $('#admNm').value.trim(), plan: $('#admPl').value, start: $('#admSd').value };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { toast('메일 주소를 확인해 주세요'); return; }
   if (ADM && ADM.rows.some(r => r.email === p.email)) { toast('이미 명단에 있습니다'); return; }
+  if (p.plan === '맘껏' && !confirm(p.email + ' 님을 맘껏(가족 · 모두 무제한, 만료 없음)으로 추가할까요?')) return;
   $('#admAdd').disabled = true;
   try { const res = await gs('adminSet', p); ADM = res.list; admF = ''; admRender(); $('#admEm').value = $('#admNm').value = ''; toast(p.email + ' 추가했습니다'); }
   catch (e) { toast('추가 실패: ' + (e.message || e)); }
@@ -5594,7 +5828,7 @@ $('#admAdd').onclick = async () => {
    토큰 수 × 가격표로 그 사람의 이번 달 요금을 쌓음 → 여기서 1일~말일 합계 · 날마다 · 사용자별. 설정이 열려 있는 동안 30초마다 새로 고침 */
 let ACST = null, acM = 0, acT = 0, acBusy = false;
 const AC_NET = { paid: 6375, adv: 8951 };   // 한 달 순수입 (연간 기준 – 더 낮은 쪽, 부가세·수수료 뺀 값)
-const AC_PL = { owner: '관리자', comp: '영구', adv: '상급·맞춤', paid: '기본', free: '무료·체험' };
+const AC_PL = { owner: '관리자', max: '맘껏', comp: '영구', adv: '상급·맞춤', paid: '기본', free: '무료·체험' };
 const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
 function acYm(m) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - m); return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2); }
 async function acLoad(quiet) {
@@ -5617,7 +5851,7 @@ function acRender() {
     const n = Object.keys(r.n || {}).filter(k => r.n[k]).map(k => (K[k] || k) + ' ' + r.n[k]).join(' · ');
     return `<div class="acR${over ? ' over' : ''}"><b>${esc(r.name || r.e.split('@')[0])} <span style="font-weight:400;color:var(--mute);font-size:12px">${esc(r.e)} · ${esc(AC_PL[r.plan] || r.plan)}</span></b><span class="w">${won(r.w)}</span>
       <small>${esc(n || '–')}${r.at ? ' · 마지막 ' + esc(r.at) : ''}${net ? ` · 순수입의 ${Math.round(r.w / net * 100)}%` : ''}${over ? ' <span class="ov">⚠ 순수입보다 많음</span>' : ''}</small></div>`; }).join('') || '<div class="adm2">아직 기록이 없어요</div>';
-  $('#acNote').textContent = A.note || '';
+  $('#acNote').textContent = (A.note || '') + (A.note && !/실시간/.test(A.note) ? ' 실시간 통역은 연결된 1분에 약 60원으로 잡음 (Google 가격 기준 추정).' : '');   // 2.1.3
   $('#acLive').textContent = A.cur ? '30초마다 새로 고침 · ' + new Date().toTimeString().slice(0, 5) : '';
   $('#acHd').querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', +b.dataset.m === acM));
 }
@@ -5647,7 +5881,7 @@ function openJv() {
   $('#vocWrap').classList.add('show');
 }
 function closeVoc() { $('#vocWrap').classList.remove('show'); }
-window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) { $('#jaWrap').classList.remove('show'); setMode('home'); } } });   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말꾸 처음 화면
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) { $('#jaWrap').classList.remove('show'); setMode('home'); } } });   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말통 처음 화면
 $('#bVoc').onclick = openVoc;
 /* 1.59.0 일본어 맛보기 (../ja/): 다온의 2주 출장 10화 – 소리·글은 저장소의 정적 파일, 서버·로그인 없이 누구나. 매일 새로 만들지 않음 */
 const JA_URL = new URL(location.pathname.includes('/me-') ? '../ja/' : 'ja/', location.href).href;
@@ -5662,7 +5896,7 @@ function jaSt() { try { return JSON.parse(localStorage.getItem('kdj') || '{}'); 
    무료 체험·유료 구독: Day 1 ~ 내 진도 Day (me.maxDay, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독자 전용
    일본어 쪽(ja/)이 같은 주소의 localStorage 'kdj.acc' 로 읽음 */
 function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; return { lite: me.lite ? 1 : 0, max: +me.maxDay || 0, price: me.lite ? nl(me.price || '') : '', start: /^\d{4}-\d\d-\d\d$/.test(me.start || '') ? me.start : '',
-  adv: me.adv || /^(adv|owner|comp)$/.test(me.plan || '') || (me.trial && me.trial.on) ? 1 : 0, pr: nl(me.price || '') }; }   // 1.63.0 adv = 상급 전체 (영어 상급과 같은 사람: 상급 구독 · 영구 · 관리자 · 무료 체험)
+  adv: me.adv || /^(adv|owner|comp|max)$/.test(me.plan || '') || (me.trial && me.trial.on) ? 1 : 0, pr: nl(me.price || '') }; }   // 1.63.0 adv = 상급 전체 (영어 상급과 같은 사람: 상급 구독 · 영구 · 관리자 · 무료 체험)
 function jaAccSave() { try { const a = jaAcc(); if (a) localStorage.setItem('kdj.acc', JSON.stringify(a)); else if (!AUTH.t) localStorage.removeItem('kdj.acc'); } catch (e) { } }
 /* 1.63.0 상급(A)도 영어 상급과 같은 규칙: 상급 구독·영구·관리자·체험 = 내 진도까지 전부 · 기본 구독 = 상급 Day 1–30 · 무료 회원 = 상급 Day 하나 */
 const JA_ADV_FREE = 30;
@@ -5906,7 +6140,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.0.0';
+const VER = '2.2.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {

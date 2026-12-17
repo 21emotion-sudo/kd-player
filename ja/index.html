@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFF4EB">
-<title>일본어 드라마 · 말꾸</title>
+<title>일본어 드라마 · 말통</title>
 <link rel="icon" href="../favicon.png">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* 말꾸 일본어 드라마 (1.59.0 맛보기 → 1.61.0 '애니덕후 하루의 성지 여행' Day 1~10). 소리와 글은 이 폴더(data/)에 그대로 있고, 서버를 쓰지 않음.
-   주소 # = list | words | epN (말꾸가 정해서 열고, 여기서 화면을 바꾸면 replaceState로 #를 맞춰 둠) */
+/* 말통 일본어 드라마 (1.59.0 맛보기 → 1.61.0 '애니덕후 하루의 성지 여행' Day 1~10). 소리와 글은 이 폴더(data/)에 그대로 있고, 서버를 쓰지 않음.
+   주소 # = list | words | epN (말통가 정해서 열고, 여기서 화면을 바꾸면 replaceState로 #를 맞춰 둠) */
 :root{--bg:#fff4eb;--paper:#fffdf9;--ink:#3f352e;--cocoa:#5b4037;--sub:#8a7a70;--coral:#ff8a6b;--coralD:#e8694a;--mint:#c6ecd9;--mintD:#2f5d4a;--sky:#d3e7fc;--butter:#ffe08a;--peach:#ffe7da;--line:#f0e2d6;
   --cute:'Jua','Pretendard Variable',sans-serif;--sans:'Pretendard Variable',-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
   --jp:'Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP','Yu Gothic','Meiryo','Pretendard Variable',sans-serif;
@@ -69,7 +69,7 @@ body.noKana .kana,body.noKr .kr,body.noKo .ko{display:none}
 .cb.on{background:var(--mint);color:var(--mintD)}
 .cb small{display:block;font-size:10.5px;font-weight:700;margin-top:-2px}
 .hide{display:none!important}
-/* 1.60.2 표현장: 각 화의 '오늘의 표현' 30개 (오너: "메인 화면에서 일본어를 택했는데 영단어가 나오고…") – 말꾸 [단어 복습]이 일본어일 때 여기(#words)로 옴 */
+/* 1.60.2 표현장: 각 화의 '오늘의 표현' 30개 (오너: "메인 화면에서 일본어를 택했는데 영단어가 나오고…") – 말통 [단어 복습]이 일본어일 때 여기(#words)로 옴 */
 .wtop{position:sticky;top:calc(env(safe-area-inset-top) + 62px);z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 -14px 6px;padding:8px 14px;background:rgba(255,244,235,.96);backdrop-filter:blur(6px)}
 .wtop .cnt{font-family:var(--cute);font-size:18px;color:var(--cocoa);margin-right:auto}
 .seg{display:inline-flex;gap:2px;padding:3px;background:#fff;border-radius:13px;box-shadow:0 2px 0 rgba(91,64,55,.08)}
@@ -108,7 +108,7 @@ body.wHideK .w.k{display:none}
 </style>
 </head>
 <body>
-<div class="top"><button class="back" id="back">‹ 말꾸</button><div class="ttl" id="ttl"><span class="jp">日本語</span>드라마</div></div>
+<div class="top"><button class="back" id="back">‹ 말통</button><div class="ttl" id="ttl"><span class="jp">日本語</span>드라마</div></div>
 <main id="main"></main>
 <div class="bar hide" id="bar">
   <div class="pg"><i id="pg"></i></div>
@@ -129,16 +129,16 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const ST = Object.assign({ kana: 1, kr: 1, ko: 1, spd: 1, done: {} }, JSON.parse(localStorage.getItem('kdj') || '{}'));
 if (ST.ver !== 2) { ST.done = {}; ST.wk = {}; delete ST.last; ST.ver = 2; localStorage.setItem('kdj', JSON.stringify(ST)); }   // 1.61.0 새 이야기: 들은 기록·외움을 새로
 const setH = h => { try { history.replaceState(null, '', '#' + h); } catch (e) { } };
-const act = (k, n) => { if (EMB) parent.postMessage({ kdj: 'act', k, n }, location.origin); };   // 말꾸 오늘의 목표 (d = 듣기 초 · r = 복습 개수)
+const act = (k, n) => { if (EMB) parent.postMessage({ kdj: 'act', k, n }, location.origin); };   // 말통 오늘의 목표 (d = 듣기 초 · r = 복습 개수)
 const save = () => localStorage.setItem('kdj', JSON.stringify(ST));
 let IDX = null, EP = null, cur = -1, repOn = false;
-/* 1.61.5 (오너: "일본어 구독 개념도 영어와 동일하게"): 말꾸가 적어 둔 구독 상태 (localStorage 'kdj.acc' = { lite, max, price })
-   무료 체험·유료: Day 1 ~ 내 진도 Day (max, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독자 전용 · 말꾸 밖에서 로그인 없이 열면 안내 */
+/* 1.61.5 (오너: "일본어 구독 개념도 영어와 동일하게"): 말통가 적어 둔 구독 상태 (localStorage 'kdj.acc' = { lite, max, price })
+   무료 체험·유료: Day 1 ~ 내 진도 Day (max, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독자 전용 · 말통 밖에서 로그인 없이 열면 안내 */
 const ACC = (() => { try { return JSON.parse(localStorage.getItem('kdj.acc') || 'null'); } catch (e) { return null; } })();
 function rng() { const N = IDX ? IDX.eps.length : 10; if (!ACC) return EMB ? { lo: 1, hi: 1 } : { lo: 0, hi: 0 }; const hi = Math.max(1, ACC.max ? Math.min(ACC.max, N) : N); return ACC.lite ? { lo: hi, hi } : { lo: 1, hi }; }
 const okN = n => { const r = rng(); return n >= r.lo && n <= r.hi; };
 function lockTxt(n) {
-  if (!ACC && !EMB) return '말꾸 앱에서 로그인하면 들을 수 있어요.';
+  if (!ACC && !EMB) return '말통 앱에서 로그인하면 들을 수 있어요.';
   if (ACC && ACC.lite) return `무료 회원은 오늘 Day ${rng().hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (ACC.price ? '\n' + ACC.price : '');
   return `Day ${n}은 내 진도에 맞춰 평일마다 하루씩 열려요. 지금은 Day ${rng().hi}까지 들을 수 있어요.`;
 }
@@ -148,7 +148,7 @@ applyOpts();
 $('#back').onclick = () => { if (EP || WFROM === 'list') { WFROM = ''; showList(); return; } if (EMB) parent.postMessage({ kdj: 'close' }, location.origin); else location.href = '../'; };
 async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function showList() {
-  stop(); EP = null; WFROM = ''; $('#main').onclick = null; document.body.classList.remove('wNoJa', 'wNoKo', 'wHideK'); $('#bar').classList.add('hide'); $('#back').textContent = '‹ 말꾸';
+  stop(); EP = null; WFROM = ''; $('#main').onclick = null; document.body.classList.remove('wNoJa', 'wNoKo', 'wHideK'); $('#bar').classList.add('hide'); $('#back').textContent = '‹ 말통';
   $('#ttl').innerHTML = '<span class="jp">日本語</span>드라마'; setH('list');
   if (!IDX) try { IDX = await getJSON('data/index.json'); } catch (e) { $('#main').innerHTML = '<p class="note">불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; return; }
   if (ST.n !== IDX.eps.length) { ST.n = IDX.eps.length; save(); }
@@ -206,7 +206,7 @@ au.addEventListener('timeupdate', () => {
   mark(lineAt(t)); $('#pg').style.width = (au.duration ? t / au.duration * 100 : 0) + '%';
 });
 au.addEventListener('play', setPlay); au.addEventListener('pause', setPlay);
-au.addEventListener('ended', () => { if (EP) { ST.done[EP.n] = 1; save(); if (EMB) parent.postMessage({ kdj: 'done', n: EP.n }, location.origin); } setPlay(); });   // 1.61.4 진도 → 말꾸 → 서버
+au.addEventListener('ended', () => { if (EP) { ST.done[EP.n] = 1; save(); if (EMB) parent.postMessage({ kdj: 'done', n: EP.n }, location.origin); } setPlay(); });   // 1.61.4 진도 → 말통 → 서버
 function setPlay() { $('#play').textContent = au.paused ? '▶' : '⏸'; }
 function stop() { try { au.pause(); } catch (e) { } }
 $('#play').onclick = () => { if (au.paused) au.play(); else au.pause(); };
@@ -224,7 +224,7 @@ function seg(file, t0, t1) { stop(); const u = new URL('data/' + file, location.
 async function showWords(from) {
   if (!ACC || ACC.lite) { await showList(); lockShow(0); return; }   // 1.61.5 구독자 전용
   stop(); EP = null; WFROM = from || ''; $('#bar').classList.add('hide');
-  $('#back').textContent = WFROM === 'list' ? '‹ 목록' : '‹ 말꾸';
+  $('#back').textContent = WFROM === 'list' ? '‹ 목록' : '‹ 말통';
   $('#ttl').innerHTML = '<span class="jp">表現</span>표현·단어장'; setH('words');
   try { if (!WD) WD = await getJSON('data/words.json'); if (!IDX) IDX = await getJSON('data/index.json'); } catch (e) { $('#main').innerHTML = '<p class="note">불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; return; }
   ST.wk = ST.wk || {}; ST.wm = ST.wm || 'all';
@@ -236,7 +236,7 @@ async function showWords(from) {
     h += `<div class="w${ST.wk[w.id] ? ' k' : ''}" data-id="${w.id}"><button class="wp" data-p="w" aria-label="듣기">▶</button><div class="wt"><div class="ja" lang="ja">${esc(w.ja)}</div><div class="kana" lang="ja">${esc(w.kana)}</div><div class="kr">${esc(w.kr)}</div><div class="ko">${w.t === 'W' ? '<span class="wt2">단어</span>' : ''}${esc(w.ko)}</div>
       <div class="wx"><button class="wp" data-p="x" aria-label="예문 듣기">▶</button><div class="ja" lang="ja">${esc(w.ex.ja)}</div><div class="kana" lang="ja">${esc(w.ex.kana)}</div><div class="ko">${esc(w.ex.ko)}</div></div></div><button class="wc" aria-label="외움">${ST.wk[w.id] ? '✓' : ''}</button></div>`;
   });
-  h += '</div><p class="note">글을 누르면 드라마 속 예문이 나와요. 외움 체크는 말꾸 오늘의 목표 \'복습\'에도 들어가요. ▶는 드라마의 실제 목소리예요.<br>가리기 모드에서는 가려진 칸을 눌러 답을 확인하세요.</p>';
+  h += '</div><p class="note">글을 누르면 드라마 속 예문이 나와요. 외움 체크는 말통 오늘의 목표 \'복습\'에도 들어가요. ▶는 드라마의 실제 목소리예요.<br>가리기 모드에서는 가려진 칸을 눌러 답을 확인하세요.</p>';
   $('#main').innerHTML = h; scrollTo(0, 0);
   const byId = {}; WD.words.forEach(w => byId[w.id] = w);
   const cnt = () => $('#wCnt').textContent = '외움 ' + WD.words.filter(w => ST.wk[w.id]).length + '/' + WD.words.length;
