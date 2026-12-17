@@ -1,6 +1,6 @@
 import json,os,sys,base64,io,wave,urllib.request,difflib,re,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from build import parse
+from build import parse,ADV,PCM
 def wav(raw):
     b=io.BytesIO(); w=wave.open(b,'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(raw); w.close(); return b.getvalue()
 def ask(raw):
@@ -12,9 +12,9 @@ H=lambda s:''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in s)
 N=lambda s:re.sub(r'[\s、。！？!?,.「」『』…・〜ー\-"\'()]','',H(s))
 eps=parse(); res=[]
 for n in [int(a) for a in sys.argv[1:]] or sorted(eps):
-    cs=json.load(open(f'pcm/{n:02d}/chunks.json'))
+    cs=json.load(open(f'{PCM}/{n:02d}/chunks.json'))
     for k,c in enumerate(cs):
-        x=eps[n][c['i']]; raw=open(f'pcm/{n:02d}/c{k:03d}.pcm','rb').read()
+        x=eps[n][c['i']]; raw=open(f'{PCM}/{n:02d}/c{k:03d}.pcm','rb').read()
         for t in range(4):
             try: got=ask(raw); break
             except Exception as e: time.sleep(10); got='ERR '+str(e)
@@ -25,5 +25,5 @@ for n in [int(a) for a in sys.argv[1:]] or sorted(eps):
         r=difflib.SequenceMatcher(None,N(want),N(got)).ratio()
         res.append(dict(n=n,k=k,r=round(r,2),want=want,got=got.strip()))
         if r<0.85: print(n,k,'%.2f'%r,'| want',want,'| got',got.strip(),flush=True)
-json.dump(res,open('qa_'+'_'.join(sys.argv[1:])+'.json','w'),ensure_ascii=False,indent=0)
+json.dump(res,open('qa_'+('adv_' if ADV else '')+'_'.join(sys.argv[1:])+'.json','w'),ensure_ascii=False,indent=0)
 print('checked',len(res),'low',sum(1 for x in res if x['r']<0.85))

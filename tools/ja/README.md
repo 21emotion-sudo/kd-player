@@ -25,6 +25,24 @@
 6. 플레이어 판 올림 없이 `ja/` 만 바뀌면 main 에 올리면 끝 (공개판 자동 빌드는 관리자판 변경 때만 돎 – ja/는 그대로 서비스됨).
    커밋 메시지: `일본어 Day N: <제목>`.
 
+## 상급 (2026-12-17~)
+영어 드라마처럼 Day마다 **중급 + 상급** 두 판. 상급 = 같은 Day·같은 장면·같은 사람(그림 `img/epNN.webp` 그대로)을
+원어민 속도·말투로 다시 쓴 것 (친구끼리 반말, 점원·스태프 경어, 관용구·덕질 말, 긴 문장, 줄 수 중급의 1.3배쯤).
+앱은 상급에서 한국어 해석을 처음에 가린다.
+- 대본: `src/eps_adv.txt` (형식·블록 `@N` 은 eps.txt 와 같음). T → N/대사 → D(日記。+2줄) → E 3 → W 5.
+  E·W 는 N2~N1 수준, 그 Day 중급·앞 상급 Day와 겹치지 않게, **본문(대사·N·D)에 글자 그대로** 나와야 함 (gen_words 가 예문을 찾음).
+- 모든 도구는 `ADV=1` (또는 `--adv`) 로 상급: 대본 `src/eps_adv.txt`, 소리 `pcm_adv/NN/`, 결과 `<out>/adv/epNN.json·epNN.mp3·words.json`,
+  `index.json` 은 `"adv": [{n,ja,ko,dur}…]` 목록만 바꿈 (중급으로 다시 만들어도 `"adv"` 는 지켜짐).
+  상급 epNN.json 은 중급과 같은 모양 + `"adv":1`, `audio` 는 `adv/` 기준 이름. 상급 단어장은 `ja/data/adv/words.json` (id 앞에 `a`).
+- 상급 소리는 원래 속도 (atempo 1.0, 줄 사이 0.42초). TTS 읽기 고침은 `tts_ja.py` 의 `SUB_ADV` (중급 SUB 와 따로).
+
+### Day N 만들 때 (위 순서 1~5 를 중급 다음에 상급으로 한 번 더)
+1. `src/eps_adv.txt` 끝에 `@N` (중급 `@N` 과 같은 장면·인물).
+2. `ADV=1 python3 build.py` – kakasi 비교 + **furigana mismatch 0** 이어야 함 (한자 덩어리 → 가나 맞추기, 앱 후리가나와 같은 규칙).
+3. `ADV=1 python3 tts_ja.py N` → `ADV=1 python3 qa.py N` (0.85 아래 줄 중 일본어가 틀린 줄만 `pcm_adv/NN/cKKK.pcm` 지우고 다시, 읽기 틀리면 SUB_ADV 에).
+4. `ADV=1 python3 assemble_ja.py out N` → `ADV=1 python3 gen_words.py out` → `ja/data/adv/` 에 epNN.mp3·epNN.json·words.json, `ja/data/index.json` 복사.
+5. 커밋은 중급과 같이: `일본어 Day N: <제목>` (index.json 의 eps·adv 와 그 파일들을 같은 커밋에).
+
 ## 스토어 앱
 스토어 앱은 빌드할 때 ja/data를 앱 안에 넣지만, 1.61.4 스토어 빌드부터는 먼저 공개판 `ja/data/`에서 받고(5초 제한) 실패하면 앱 안 파일을 쓴다.
 소리도 JSON을 받은 곳에서 받는다.
