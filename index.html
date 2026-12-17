@@ -4592,9 +4592,10 @@ function lvGone(s, e) {   // 열려 있던 세션이 닫힘 (시간 끝 · 서�
   if (Date.now() - LV.t0 > (LV.sec - 20) * 1000) lvRenew(); else lvStop('실시간 통역 연결이 끊겼어요 (' + e.code + ') · 다시 누르세요');
 }
 async function lvConnect() {
-  const r = await gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en' });
+  const r = await gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) });
   LV.id = r.id; LV.sec = r.sec; LV.t0 = Date.now(); LV.talk = 0; LV.lastV = Date.now(); LV.base = r.left; LV.max = r.max; LV.week = r.week; lvLeft();
-  try { const [F, K] = await Promise.all([lvOpen('F', r.tok, r.model, lvTgt()), lvOpen('K', r.tok, r.model, 'ko')]); return { F, K }; }
+  LV.two = !!r.tokK;   // 2.1.4: 서버 v5.12.1+ = 세션마다 설정이 고정된 열쇠 (앱이 보낸 설정은 Google이 무시함)
+  try { const [F, K] = await Promise.all([lvOpen('F', r.tok, r.model, lvTgt()), lvOpen('K', r.tokK || r.tok, r.model, 'ko')]); return { F, K }; }
   catch (e) { lvEnd(); throw e; }
 }
 function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은 돌려받음)
@@ -4604,6 +4605,7 @@ function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은
 function lvClose(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]; if (!s || !s.ws) return; s.ready = false; try { s.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch (e) { } try { s.ws.close(); } catch (e) { } }); }
 async function lvStart() {
   if (LV.on) return; LV.on = true; IT.on = true; itBtn('busy'); $('#itMic .itT').textContent = '연결 중…'; itSt('실시간 통역 연결 중…');
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // 2.1.4 아이폰: 무음 모드에서도 통역 소리
   LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, rF: 0, rK: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0 }; LV.capRetry = 0;
   try {
     if (!(await lvCapOpen())) throw new Error('마이크를 열지 못했어요');
@@ -4646,7 +4648,7 @@ function lvStatus() {
   itSt(t);
   if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) {
     const ac = IT.ac, u = ['v1b-C', 'v1a-C', 'v1b'][ss.F.url] || '?';
-    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '');
+    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '');
   }
 }
 async function lvRenew() {   // 열쇠 시간이 끝나 감 → 새 열쇠로 이어서 (남은 한도 안에서)
@@ -4660,6 +4662,7 @@ function lvStop(msg) {
   if (!LV.on && !LV.ss) return;
   LV.on = false; IT.on = false; clearInterval(LV.iv); lvCapClose();
   const ss = LV.ss; if (ss) ['F', 'K'].forEach(k => ss[k].outT && lvCommit(ss[k])); lvHush(ss); LV.ss = null; lvClose(ss); lvEnd();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { }
   itBtn('idle'); itSt(msg || '멈췄어요 · 다시 누르면 들어요');
 }
 /* 1.47.0 (오너: "통역과 AI대화는 제미나이 최신버전 0000모델을 사용하고 있습니다라고 설명글을 흐리게"): 서버가 알려 준 실제 모델 이름
@@ -5981,7 +5984,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.1.3';
+const VER = '2.1.4';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
