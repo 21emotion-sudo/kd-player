@@ -4919,6 +4919,7 @@ function lvText(s, sc) {
   const it = sc.inputTranscription, ot = sc.outputTranscription;
   if (it && it.text) { s.inT += it.text; if (LV.dbg) { LV.dbg.heard = s.inT; LV.dbg.heardAt = Date.now(); LV.dbg.tx++; } }
   if (ot && ot.text) { s.outT += ot.text; s.last = Date.now(); if (LV.dbg) LV.dbg.tx++; }
+  if (lvTx()) { if (LV.tu && (s.k === 'F') === LV.tu.f) lvTxShow(); return; }   // 2.3.13 말풍선은 받아쓰기 세션 문장으로 (lvFlush)
   if (s.outT) lvShowNow(s);
   if (sc.turnComplete || sc.generationComplete) lvCommit(s);
 }
@@ -4951,6 +4952,7 @@ function lvShowNow(s) {
   $('#itMeS').textContent = f ? '내가 한 말' : '상대가 한 말 (옮김)';
 }
 function lvCommit(s) {
+  if (lvTx()) { lvFlush(); return; }
   if (!s.outT.trim()) return;
   const f = s.k === 'F', o = LV.ss && LV.ss[f ? 'K' : 'F'], tOn = lvTOn(), tt = LV.tt, src = tOn ? lvTSrc(f) : '', half = tOn && (!src || !!(tt && tt.int && lvKo(tt.int) === f));
   const heard = (src || s.inT).trim() || '…';
@@ -4963,6 +4965,55 @@ function lvCommit(s) {
   }
   s.inT = ''; s.outT = ''; if (o && !o.outT) o.inT = ''; if (IT.cur && IT.cur.k === s.k) IT.cur = null;   // 상대 세션이 들은 이 말은 지움 (그쪽이 옮기지 않은 말)
   itShow(); itFixTip();
+}
+/* 2.3.13 (오너 화면: 말풍선의 들은 말과 옮긴 말이 서로 다른 말 · '배고파요' 가 상대 말풍선에 · 'I Why are you hungry?' · "번역을 잘하는지 검토해줘"):
+   통역 모델 F·K 두 개가 모든 소리를 들어서 옮길 필요 없는 말도 되풀이하고 ('배고파요' → '배고파요.'), 들은 말(T)과 옮긴 말(F·K)의 때가 어긋나 짝이 틀렸음.
+   서버 v5.12.5+ 이고 받아쓰기 세션 T 가 열리면: 말풍선 하나 = T 가 적은 말 (0.8초 쉬면 끝 · 언어가 바뀌면 끝) · 옮긴 말 = 그 글을 서버가 옮김 (liveTr) → 늘 짝이 맞음.
+   F·K 가 옮긴 글은 말하는 동안 미리 보기로만 (옮길 쪽 언어일 때만) */
+const LV_TGAP = 800;
+function lvTx() { return lvTOn() && verGE(AUTH.v, '5.12.5'); }
+function lvPv(f) { const s = LV.ss && LV.ss[f ? 'F' : 'K'], o = s && s.outT.trim(); return o && lvKo(o) !== f ? o : ''; }
+function lvTxText(sc) {
+  const t = LV.tt || (LV.tt = { segs: [], int: '' }), it = sc.inputTranscription, im = sc.interimInputTranscription, D = LV.dbg, now = Date.now();
+  let x = '', fin = false;
+  if (it && it.text && it.text.trim()) { x = it.text.trim(); fin = true; } else if (im && im.text && im.text.trim()) x = im.text.trim(); else return;
+  const f = lvKo(x); if (D) { D.tx++; if (fin) D.tH = x.slice(-40); }
+  if (LV.tu && LV.tu.f !== f) lvFlush();
+  if (!LV.tu) { LV.tu = { f, text: '', st: now }; const ss = LV.ss; if (ss) ['F', 'K'].forEach(k => { if (ss[k]) { ss[k].inT = ''; ss[k].outT = ''; } }); }
+  const u = LV.tu; u.at = now;
+  if (fin) { u.text = lvJoin(u.text, x); t.int = ''; }
+  else { const a = t.int.split(/\s+/)[0]; t.int = !t.int || x.split(/\s+/)[0] === a || x.startsWith(t.int.slice(0, 2)) ? x : lvJoin(t.int, x); }
+  lvTxShow();
+}
+function lvTxShow() {
+  const u = LV.tu; if (!u) return; const f = u.f, h = lvJoin(u.text, (LV.tt && LV.tt.int) || ''), pv = lvPv(f), ja = IT.fl === 'ja';
+  itPut($('#itEn'), f ? pv : h || '…'); itPut($('#itKo'), f ? h || '…' : pv); itPut($('#itKoEn'), f ? pv : h);
+  IT.cur = { k: f ? 'F' : 'K', lang: f ? 'ko' : 'en', ko: f ? h : pv, en: f ? pv : h }; itMe();
+  $('#itYouS').textContent = ja ? (f ? '相手の言葉（通訳）' : 'あなたの言葉') : f ? 'They said (translated)' : 'You said';
+  $('#itMeS').textContent = f ? '내가 한 말' : '상대가 한 말 (옮김)';
+}
+function lvFlush() {
+  const u = LV.tu, t = LV.tt; if (!u) return; LV.tu = null;
+  const h = lvJoin(u.text, (t && t.int) || '').trim(), f = u.f, pv = lvPv(f), ss = LV.ss; if (t) t.int = '';
+  if (ss) ['F', 'K'].forEach(k => { if (ss[k]) { ss[k].inT = ''; ss[k].outT = ''; } });
+  IT.cur = null;
+  if (!h) { itShow(); return; }
+  const L = LV.tLast, hk = f ? 'ko' : 'en', tk = f ? 'en' : 'ko'; let tg, heard = h;
+  if (L && L.f === f && u.st - L.at < 1200 && IT.log[0] === L.o) { tg = L.o; heard = lvJoin(L.h, h); tg[hk] = heard; }   /* 잠깐 쉬었다 이어서 한 말 = 같은 말풍선 */
+  else {
+    const o2 = { lang: f ? 'ko' : 'en', [hk]: heard, [tk]: '…' }, fe = IT.fix && IT.fix.e; tg = o2;
+    if (IT.fix && IT.fix.k === (f ? 'F' : 'K') && itFixPut(o2)) tg = fe; else { IT.log.unshift(o2); IT.log = IT.log.slice(0, 60); }   // 2.3.9 고치는 중이면 그 말풍선을 바꿈
+  }
+  LV.tLast = { o: tg, f, h: heard, at: Date.now() };
+  itShow(); itFixTip(); lvTr(tg, f, heard, pv);
+}
+function lvTr(o, f, h, pv) {   // 들은 말 → 옮긴 말 (서버 liveTr · 앞 말 세 줄은 참고만)
+  const tk = f ? 'en' : 'ko', n = (o.trN = (o.trN || 0) + 1), D = LV.dbg;
+  const ctx = IT.log.filter(x => x !== o).slice(0, 3).reverse().map(x => x.lang === 'ko' ? 'A: ' + x.ko : 'B: ' + x.en).join('\n').slice(-400);
+  gsPost('liveTr', { id: LV.trId || '', tx: h, lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200), ctx })
+    .then(r => { if (o.trN !== n) return; o[tk] = ((r && r.out) || '').trim() || pv || '…'; if (D) D.tr = (D.tr || 0) + 1; })
+    .catch(e => { if (o.trN !== n) return; o[tk] = pv || '(옮기지 못했어요 · 다시 말해 주세요)'; if (D) D.trErr = String(e.message || e).slice(0, 60); })
+    .finally(() => itShow());
 }
 /* 세션 하나 열기 – 주소 후보를 차례로 (setupComplete가 오면 성공) */
 function lvOpen(k, tok, model, tgt) {
@@ -4987,7 +5038,7 @@ function lvOpen(k, tok, model, tgt) {
       if (m.error) { if (D) D.err = String(m.error.message || m.error.status || 'error').slice(0, 80); return; }
       if (m.goAway) { lvRenew(); return; }
       const sc = m.serverContent; if (!sc) return;
-      if (k === 'T') { lvTText(sc); return; }   // 2.3.12 받아쓰기 세션
+      if (k === 'T') { if (lvTx()) lvTxText(sc); else lvTText(sc); return; }   // 2.3.12 받아쓰기 세션 · 2.3.13 서버 v5.12.5+ = 문장마다 말풍선
       ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => { if (p.inlineData && p.inlineData.data) { if (D) D.au++; lvPlay(s, p.inlineData.data); } if (p.text && !p.thought) { s.outT += p.text; s.last = Date.now(); if (D) D.tx++; } });   // 2.2.1 글이 parts[].text로 올 때도
       lvText(s, sc);
     };
@@ -5000,7 +5051,7 @@ function lvGone(s, e) {   // 열려 있던 세션이 닫힘 (시간 끝 · 서�
 }
 async function lvConnect() {
   const r = await gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) });
-  LV.id = r.id; LV.sec = r.sec; LV.t0 = Date.now(); LV.talk = 0; LV.lastV = Date.now(); LV.base = r.left; LV.max = r.max; LV.week = r.week; lvLeft();
+  LV.id = r.id; LV.trId = r.id; LV.sec = r.sec; LV.t0 = Date.now(); LV.talk = 0; LV.lastV = Date.now(); LV.base = r.left; LV.max = r.max; LV.week = r.week; lvLeft();
   LV.two = !!r.tokK;   // 2.1.4: 서버 v5.12.1+ = 세션마다 설정이 고정된 열쇠 (앱이 보낸 설정은 Google이 무시함)
   /* 2.3.12: 서버 v5.12.4+ 는 받아쓰기 전용 세션 열쇠(tokT)도 줌 – 못 열어도 통역은 그대로 */
   const tP = r.tokT ? lvOpen('T', r.tokT, r.modelT || 'gemini-transcribe-live-1', '').catch(e => { if (LV.dbg) LV.dbg.tErr = String(e.message || e).slice(0, 60); return null; }) : Promise.resolve(null);
@@ -5015,7 +5066,7 @@ function lvClose(ss) { if (!ss) return; ['F', 'K', 'T'].forEach(k => { const s =
 async function lvStart() {
   if (LV.on) return; LV.on = true; IT.on = true; itBtn('busy'); $('#itMic .itT').textContent = '연결 중…'; itSt('실시간 통역 연결 중…');
   try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // 2.1.4 아이폰: 무음 모드에서도 통역 소리
-  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, sT: 0, rF: 0, rK: 0, rT: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0; LV.seg = null; LV.busyAt = 0; LV.fixing = false; LV.ph = 'lis'; LV.tt = null; LV.tLate = null; LV.nz = null; LV.nf = null; LV.tOn = false;
+  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, sT: 0, rF: 0, rK: 0, rT: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0; LV.seg = null; LV.busyAt = 0; LV.fixing = false; LV.ph = 'lis'; LV.tt = null; LV.tLate = null; LV.tu = null; LV.tLast = null; LV.nz = null; LV.nf = null; LV.tOn = false;
   try {
     if (!(await lvCapOpen())) throw new Error('마이크를 열지 못했어요');
     LV.ss = await lvConnect(); if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
@@ -5045,7 +5096,8 @@ function lvTick() {
   lvLeft();
   if (!LV.on || !LV.ss) return;
   lvWarm();
-  ['F', 'K'].forEach(k => { const s = LV.ss[k]; if (s.outT && Date.now() - s.last > 1800 && !lvPlaying(s)) lvCommit(s); });
+  if (lvTx()) { const u = LV.tu; if (u && Date.now() - u.at > (LV.tt && LV.tt.int ? 1800 : LV_TGAP)) lvFlush(); }   // 2.3.13 0.8초 쉬면 그 말풍선 끝 (끝맺지 않은 글은 1.8초)
+  else ['F', 'K'].forEach(k => { const s = LV.ss[k]; if (s.outT && Date.now() - s.last > 1800 && !lvPlaying(s)) lvCommit(s); });
   const left = LV.sec - (Date.now() - LV.t0) / 1000;
   if (left < 8 && !LV.renew) lvRenew();
   const D = LV.dbg;
@@ -5097,13 +5149,13 @@ function lvStatus() {
   itSt(t);
   if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) {
     const ac = IT.ac, u = ['v1b-C', 'v1a-C', 'v1b'][ss.F.url] || '?';
-    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK}${LV.tOn ? '/' + D.sT : ''} · 받음 ${D.rF}/${D.rK}${LV.tOn ? '/' + D.rT + ' (받아쓰기 세션)' : D.tErr ? ' · 받아쓰기 세션 못 엶 ' + D.tErr : ''} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '') + ` · 소리 ${LV.talk.toFixed(1)}초` + (D.skip ? ` · 짧은 말 무시 ${D.skip}` : '') + (D.drop ? ` · 밀린 소리 버림 ${D.drop}` : '') + (D.cut ? ` · 읽기 끊음 ${D.cut}` : '') + (D.fix ? ` · 마이크 다시 켬 ${D.fix}` : '') + (micSt && micSt.getAudioTracks()[0] ? ' · 마이크 ' + micSt.getAudioTracks()[0].readyState + (micSt.getAudioTracks()[0].muted ? ' muted' : '') : ' · 마이크 없음') +
+    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK}${LV.tOn ? '/' + D.sT : ''} · 받음 ${D.rF}/${D.rK}${LV.tOn ? '/' + D.rT + ' (받아쓰기 세션' + (lvTx() ? ' · 문장 옮김 ' + (D.tr || 0) + (D.trErr ? ' · 옮기기 오류 ' + D.trErr : '') : '') + ')' : D.tErr ? ' · 받아쓰기 세션 못 엶 ' + D.tErr : ''} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '') + ` · 소리 ${LV.talk.toFixed(1)}초` + (D.skip ? ` · 짧은 말 무시 ${D.skip}` : '') + (D.drop ? ` · 밀린 소리 버림 ${D.drop}` : '') + (D.cut ? ` · 읽기 끊음 ${D.cut}` : '') + (D.fix ? ` · 마이크 다시 켬 ${D.fix}` : '') + (micSt && micSt.getAudioTracks()[0] ? ' · 마이크 ' + micSt.getAudioTracks()[0].readyState + (micSt.getAudioTracks()[0].muted ? ' muted' : '') : ' · 마이크 없음') +
       (LV.dbgOpen ? '\n칸: ' + [...D.paths].join(' ') + '\n' + D.samp.join('\n') : ' · (누르면 자세히)');
   }
 }
 async function lvRenew() {   // 열쇠 시간이 끝나 감 → 새 열쇠로 이어서 (남은 한도 안에서)
   if (LV.renew || !LV.on) return; LV.renew = true;
-  const old = LV.ss; ['F', 'K'].forEach(k => old && old[k].outT && lvCommit(old[k])); lvEnd();
+  const old = LV.ss; if (old && lvTx()) lvFlush(); else ['F', 'K'].forEach(k => old && old[k].outT && lvCommit(old[k])); lvEnd();
   try { const ss = await lvConnect(); if (!LV.on) { lvClose(ss); lvEnd(); } else { LV.ss = ss; setTimeout(() => lvClose(old), 2500); } }
   catch (e) { LV.renew = false; lvClose(old); lvStop(e.message || String(e)); return; }
   LV.renew = false;
@@ -5111,7 +5163,7 @@ async function lvRenew() {   // 열쇠 시간이 끝나 감 → 새 열쇠로 �
 function lvStop(msg) {
   if (!LV.on && !LV.ss) return;
   LV.on = false; IT.on = false; LV.rdy = false; clearInterval(LV.iv); lvCapClose();
-  const ss = LV.ss; if (ss) ['F', 'K'].forEach(k => ss[k].outT && lvCommit(ss[k])); lvHush(ss); LV.ss = null; lvClose(ss); lvEnd();
+  const ss = LV.ss; if (ss && lvTx()) lvFlush(); else if (ss) ['F', 'K'].forEach(k => ss[k].outT && lvCommit(ss[k])); lvHush(ss); LV.ss = null; lvClose(ss); lvEnd();
   try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { }
   itBtn('idle'); itSt(msg || '멈췄어요 · 다시 누르면 들어요'); LV.ph = 'lis'; lvPhUI();
 }
@@ -6541,7 +6593,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.12';
+const VER = '2.3.13';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
