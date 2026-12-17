@@ -1644,8 +1644,11 @@ html body .flChip svg{width:18px;height:12px;border-radius:2px;flex:none}
 html body .flChip i{font-style:normal;font-size:10px;color:var(--u2m,#6b5a52)}
 html body #tkLang2{display:none}
 html body.tkc #tkLang2{display:inline-flex;align-self:center;padding:0 9px}
-html body #itp .itL #itLang{height:30px;font-size:13px;margin-left:auto}
-html body #itp .itL{align-items:center}
+/* 2.3.2 (오너: "영어 아이콘도 맨위로 다른 페이지와 비슷한 위치에"): 통역 화면 맨 위 줄 = 통역 · [국기 영어 ▾] (다른 화면 머리줄 오른쪽과 같은 자리) */
+html body #itp #itTop{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:0 2px}
+html body #itp #itTop b{font:900 19px var(--sans);color:var(--u2ink,#3d2c25);letter-spacing:-.4px}
+html body #itp #itTop #itLang{height:40px;padding:0 14px;border-radius:20px;font-size:15px}
+html body #itp #itTop #itLang svg{width:20px;height:14px}
 html body #itOpt #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -1813,11 +1816,12 @@ body{letter-spacing:-.2px}
   </div>
 </div>
 <div id="itp" role="dialog" aria-modal="true" aria-label="통역">
+  <div id="itTop"><b>통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
   <div class="itSide you"><div class="itL"><span id="itYouL">English · for you</span><span id="itYouS"></span></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will show it in Korean.</div></div>
   <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button></div>
   <div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div>
   <div id="itSens"><span class="isL">마이크 감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div><div id="itDbg"></div>
-  <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div><div class="itBig" id="itKo">한국어로 말하면 영어 글로 보여 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
+  <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어 글로 보여 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
   <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label id="itReadL"><input type="checkbox" id="itRead"> 🎧 이어폰으로 듣기 <small id="itEarS">(끼면 저절로)</small></label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간 (말하는 동안 옮김)</label></div>
   <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
 </div>
@@ -6278,7 +6282,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.1';
+const VER = '2.3.2';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
