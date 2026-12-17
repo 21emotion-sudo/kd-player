@@ -46,3 +46,4 @@
 - `LIB = lib; await DB.put('kv', 'lib', lib);` (추가 분야 요금을 me.price 에서 뺌)
 - `? '../vocab/' : 'vocab/', location.href)` · `? '../ja/voc/' : 'ja/voc/', location.href)` · `? '../ja/' : 'ja/', location.href)` (앱에서는 '…/index.html' 로 바꿈 – 앱 파일 서버가 폴더 주소를 맨 위 index.html 로 돌려보내기 때문)
 - 새로 iframe·새 창으로 여는 앱 안 주소는 폴더 말고 `…/index.html` 까지 쓸 것.
+- `const jaUrl = p => new URL('data/' + p, JA_URL).href;` (1번) + 일본어 Day 파일은 `fetch(jaUrl(` 형태로만 읽기 (지금 3곳: json·mp3·그림). 스토어 빌드는 이것을 jaFetch(공개판 ja/data 먼저, 6초·실패 시 앱 안 파일)로 바꿈. 다른 방식으로 읽게 되면 앱출시 세션에 알림 (1.62.0~)

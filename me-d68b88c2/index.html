@@ -1454,6 +1454,17 @@ html body #lyrIn .jk{color:var(--coralD)}
 html body #lyrIn .jr{color:var(--duskD)}
 html body #lyrIn .title .jk,html body #lyrIn .title .jr{font-weight:500}
 html body #lyrIn.nojk .jk,html body #lyrIn.nojr .jr{display:none}
+html body #lyrIn .jt ruby rt{font-size:.55em;color:var(--coralD);font-weight:500;letter-spacing:0;line-height:1.1}
+html body #lyrIn .jt{line-height:1.9}
+html body #lyrIn.nojk .jt ruby rt{display:none}
+/* 1.62.2 (오너: "문장이 넘어갈 땐 줄넘김을 해야지 · 각기 휴대폰 상황에 맞게"): 일본어는 띄어쓰기가 없어 keep-all이면 한 줄로 삐져나감 → 화면 폭에 맞춰 글자 사이에서 줄바꿈 (。、ゃ 같은 글자는 줄 맨 앞에 안 오게) */
+html body [lang=ja],html body [lang=ja] *{word-break:normal;line-break:strict;overflow-wrap:anywhere}
+html body .bub{max-width:100%;min-width:0}
+html body [lang=ja] ruby{ruby-align:center}
+/* 1.62.3 (오너: "웹앱은 메뉴 최상부가 흐리게 나오는 부분이 있는데"): iOS 26 사파리는 화면 맨 위에 고정된 칸이 없으면 맨 위를 흐리게(유리 효과) 덮음 → 맨 위에 고정된 메뉴 색 띠를 두어 흐림 대신 메뉴 색으로 채우게 함 */
+html body #topTint{position:fixed;top:0;left:0;right:0;height:max(2px,var(--safe-t));background:#ffeadf;z-index:4;pointer-events:none}
+html body #top{background-color:#ffeadf}
+@media print{html body #topTint{display:none}}
 html body #lyrIn .say.jc{margin-top:-8px}
 html body #lyrIn .say.jc .nm{display:none}
 html body #lyrIn .say.l.jc .av{visibility:hidden;height:0}
@@ -1577,6 +1588,7 @@ body{letter-spacing:-.2px}
   </aside>
   <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
   <div id="jaWrap"><iframe id="jaFrame" title="일본어 드라마"></iframe></div>
+  <div id="topTint" aria-hidden="true"></div>
   <main id="main">
     <header id="top">
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
@@ -3889,9 +3901,9 @@ function tkHist() { return TK.turns.map(t => ({ who: t.who, en: t.en })); }
 const KANJI = /[\u4e00-\u9fff\u3005\u3006\u30f6]+/g;
 function hira(t) { return String(t).replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)); }
 function furi(ja, kana) {
-  const src = String(ja || ''), rd = hira(String(kana || '').replace(/\s+/g, '')); if (!rd || !KANJI.test(src)) return esc(src); KANJI.lastIndex = 0;
+  const src = String(ja || ''), rd = hira(String(kana || '').replace(/[\s『』「」]+/g, '')); if (!rd || !KANJI.test(src)) return esc(src); KANJI.lastIndex = 0;
   const seg = []; let i = 0, m; while ((m = KANJI.exec(src))) { if (m.index > i) seg.push({ k: 0, t: src.slice(i, m.index) }); seg.push({ k: 1, t: m[0] }); i = m.index + m[0].length; } if (i < src.length) seg.push({ k: 0, t: src.slice(i) });
-  const re = new RegExp('^' + seg.map(x => x.k ? '(.+?)' : hira(x.t.replace(/\s+/g, '')).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('') + '$');
+  const re = new RegExp('^' + seg.map(x => x.k ? '(.+?)' : hira(x.t.replace(/[\s『』「」]+/g, '')).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('') + '$');
   const g = re.exec(rd); if (!g) return esc(src);
   let n = 0; return seg.map(x => { if (!x.k) return esc(x.t); const r = g[++n]; return r && r.length <= x.t.length * 5 ? `<ruby>${esc(x.t)}<rt>${esc(r)}</rt></ruby>` : esc(x.t); }).join('');
 }
@@ -5363,7 +5375,12 @@ function jaBubbles(ep, n) {
   out.forEach((b, i) => b.end = i + 1 < out.length ? out[i + 1].start : Infinity);
   return { bubbles: out, lines: out.map((b, i) => ({ start: b.start, end: b.end, bi: i })) };
 }
-function jaTx(l) { return `<span class="jt" lang="ja">${esc(l.ja)}</span>` + (l.kana ? `<span class="jk" lang="ja">${esc(l.kana)}</span>` : '') + (l.kr ? `<span class="jr">${esc(l.kr)}</span>` : ''); }
+/* 1.62.1 (오너: "일본어 밑에 일본어가 한 줄 더 있는 건 왜 그래?"): 히라가나는 한자 위에 작게(후리가나) – 따로 한 줄로 쓰지 않음.
+   한자가 없는 문장은 읽는 법 줄 없음. 한자와 읽는 법을 못 맞춘 문장만 예전처럼 아래 한 줄 */
+function jaTx(l) {
+  const ja = String(l.ja || ''), kj = !!l.kana && /[\u4e00-\u9fff\u3005\u3006\u30f6]/.test(ja), r = kj ? furi(ja, l.kana) : '', ok = r.includes('<ruby>');
+  return `<span class="jt" lang="ja">${ok ? r : esc(ja)}</span>` + (kj && !ok ? `<span class="jk" lang="ja">${esc(l.kana)}</span>` : '') + (l.kr ? `<span class="jr">${esc(l.kr)}</span>` : '');
+}
 function jaOptHTML() { return `<div class="jaOpt"><button type="button" data-jo="jaKana" class="${S.jaKana !== false ? 'on' : ''}">히라가나</button><button type="button" data-jo="jaKr" class="${S.jaKr !== false ? 'on' : ''}">한글 발음</button></div>`; }
 function jaOptSet(k, on) { S[k] = !!on; saveS(); applyStyle(); document.querySelectorAll(`#lyrIn [data-jo="${k}"]`).forEach(b => b.classList.toggle('on', !!on)); const c = $(k === 'jaKana' ? '#jaKanaO' : '#jaKrO'); if (c) c.checked = !!on; }
 function jaBubHTML(b, i, bs) {   // 영어 renderLyrics와 같은 틀 (한글/日本語 단추 = S.flip)
@@ -5478,7 +5495,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.62.0';
+const VER = '1.62.3';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
