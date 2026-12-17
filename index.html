@@ -1680,6 +1680,10 @@ html body #itMidR #itSensR{flex:0 0 64px;width:64px;min-width:0}
 html body #itMidR #itSens .isM{flex:1 1 0;min-width:20px}
 html body #itMic .itE{width:32px;height:32px;font-size:18px}
 html body #itMidR #itSensV{display:none}
+/* 2.3.7 마이크 도움 창: 맨 위 [지금 한 번만 마이크 켜기] */
+html body #micHelp #mhOnce{display:block;width:100%;min-height:52px;margin:8px 0 6px;font-size:17px;font-weight:800;border-radius:16px}
+html body #micHelp #mhOnceS{text-align:center;margin:0 0 6px}html body #micHelp #mhOnceS.bad{color:var(--red,#d9534f);font-weight:700}
+html body #micHelp .mhAlw{margin-top:16px;padding-top:12px;border-top:1px dashed #f0dccd;color:var(--mute)}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -1856,11 +1860,15 @@ body{letter-spacing:-.2px}
   <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
 </div>
 <div id="micHelp" role="dialog" aria-modal="true" aria-labelledby="mhT"><div class="mhIn">
-  <h2 id="mhT">마이크 허용 방법</h2>
+  <h2 id="mhT">마이크를 켤까요?</h2>
+  <button class="btn" id="mhOnce" type="button">🎤 지금 한 번만 마이크 켜기</button>
+  <p class="mhS" id="mhOnceS">설정을 바꾸지 않아도 돼요 · 휴대폰이 물어보면 <b>허용</b>을 누르세요</p>
+  <h3 class="mhAlw">늘 켜 두려면 (설정에서 한 번만)</h3>
   <p class="mhS">한 번만 허용해 두면 AI가 말한 뒤 바로 말할 수 있어요.</p>
   <section data-os="ios"><h3>아이폰</h3><ol>
-    <li><b>설정</b> 앱 → <b>앱</b> → <b>Safari</b> → 아래 <b>마이크</b> → <b>허용</b><br><small>iOS 17 이하: 설정 → Safari → 마이크</small></li>
-    <li>Safari에서 열었다면: 주소창 왼쪽 <b>가가</b> → <b>웹사이트 설정</b> → <b>마이크</b> → <b>허용</b></li>
+    <li>Chrome에서 열었다면: <b>설정</b> 앱 → <b>앱</b> → <b>Chrome</b> → <b>마이크</b> 켜기</li>
+    <li>Safari에서 열었다면: <b>설정</b> 앱 → <b>앱</b> → <b>Safari</b> → 아래 <b>마이크</b> → <b>허용</b><br><small>iOS 17 이하: 설정 → Safari → 마이크</small></li>
+    <li>Safari 주소창 왼쪽 <b>가가</b> → <b>웹사이트 설정</b> → <b>마이크</b> → <b>허용</b></li>
     <li>말을 받아쓰지 못하면: 설정 → <b>일반</b> → <b>키보드</b> → <b>받아쓰기 활성화</b> 켜기</li>
     <li>홈 화면에 추가한 앱은 처음 물어볼 때 <b>허용</b>을 누르세요.</li></ol></section>
   <section data-os="and"><h3>안드로이드 (삼성 갤럭시 등)</h3><ol>
@@ -4312,12 +4320,22 @@ $('#tkIn').addEventListener('input', () => { if ((tkRec || TKV.mr) && document.a
 $('#tkHands').onchange = () => { S.tkHands = $('#tkHands').checked; saveS(); if (S.tkHands) { TK.miss = 0; toast('자동 대화를 켰어요 · AI가 말한 뒤 마이크가 저절로 켜져요', 3000); tkListen(); } else { tkRecOff(); $('#tkWait').textContent = ''; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) tkRecOff(); });
 /* 1.41.0 마이크 허용 방법 (오너: "폰설정에서 허용하는방법을 안내해줘") */
-function micHelpOpen() {
+/* 2.3.7 (오너: "설정에서 꼭 바꾸게 하지말고 임시로 마이크를 켤까요라는 선택지도 있어야될듯"): 맨 위 [🎤 지금 한 번만 마이크 켜기] → 그 자리에서 마이크를 다시 물어보고, 켜지면 하던 일을 이어서 */
+let MH_RETRY = null;
+function micHelpOpen(retry, title) {
+  MH_RETRY = typeof retry === 'function' ? retry : null; $('#mhT').textContent = typeof title === 'string' && title ? title : '마이크를 켤까요?'; $('#mhOnceS').classList.remove('bad');
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const m = $('#micHelp'), sec = m.querySelectorAll('section'); m.querySelector('.mhIn').insertBefore(ios ? sec[0] : sec[1], m.querySelector('.mhIn section'));
+  const m = $('#micHelp'), sec = m.querySelectorAll('section'); m.querySelector('.mhIn').insertBefore(ios ? sec[0] : sec[1], m.querySelector('.mhIn section')); sec.forEach(x => x.style.display = x === (ios ? sec[0] : sec[1]) ? '' : 'none');
   m.classList.add('on');
 }
-$('#tkMicHelp').onclick = micHelpOpen; $('#mhX').onclick = () => $('#micHelp').classList.remove('on');
+$('#tkMicHelp').onclick = () => micHelpOpen(); $('#mhX').onclick = () => $('#micHelp').classList.remove('on');
+$('#mhOnce').onclick = () => {
+  try { if (micSt) micSt.getTracks().forEach(t => t.stop()); } catch (e) { } micSt = null;
+  const go = MH_RETRY; micOpen().then(ok => {
+    if (ok) { $('#micHelp').classList.remove('on'); MH_RETRY = null; toast('🎤 마이크가 켜졌어요'); if (go) setTimeout(go, 60); }
+    else { $('#mhOnceS').classList.add('bad'); $('#mhOnceS').textContent = '휴대폰이 마이크를 막고 있어요 · 아래 방법대로 한 번 허용해 주세요'; }
+  });
+};
 $('#micHelp').onclick = e => { if (e.target.id === 'micHelp') $('#micHelp').classList.remove('on'); };
 /* 1.42.0 (오너: "한국어로 영어로 빼고 그냥 자동으로 하면안되나?"): 단추 하나 [🎤 말하기]. 휴대폰이 내 목소리를 녹음해서
    서버(v5.8.4+)로 보내면 AI가 한국어·영어를 알아서 받아씀 → 고치기 → 대답. 말이 끝나면(1.3초 조용) 바로 보냄.
@@ -4335,7 +4353,7 @@ function tkVAsk(msg) { tkVBtn('idle'); $('#tkMic').classList.add('ask'); $('#tkW
 async function tkVPrep() {   // 손가락으로 누른 순간에 불러야 함 (아이폰)
   const AC = window.AudioContext || window.webkitAudioContext;
   try { if (!TKV.ac || TKV.ac.state === 'closed') TKV.ac = new AC(); TKV.ac.resume(); } catch (e) { }
-  if (!(await micOpen())) { micHelpOpen(); return false; }
+  if (!(await micOpen())) { micHelpOpen(() => $('#tkMic').click()); return false; }
   try {
     if (TKV.srcSt !== micSt) { try { TKV.src && TKV.src.disconnect(); } catch (e) { } TKV.src = TKV.ac.createMediaStreamSource(micSt); TKV.an = TKV.ac.createAnalyser(); TKV.an.fftSize = 1024; TKV.src.connect(TKV.an); TKV.srcSt = micSt; }
     if (TKV.ac.state !== 'running') await TKV.ac.resume();
@@ -4482,7 +4500,7 @@ async function itPrep() {   // 손가락으로 누른 순간 (아이폰: 마이�
   try { if (!IT.ac || IT.ac.state === 'closed') IT.ac = new AC(); IT.ac.resume(); } catch (e) { }
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { }
   if (micSt && micSt.getAudioTracks().some(t => t.muted)) { micSt.getTracks().forEach(t => t.stop()); micSt = null; }   // 2.1.2 아이폰: 끊긴 마이크는 새로
-  if (!(await micOpen())) { micHelpOpen(); return false; }
+  if (!(await micOpen())) { micHelpOpen(() => $('#itMic').click()); return false; }
   try {
     if (IT.srcSt !== micSt) { try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.ac.createMediaStreamSource(micSt); IT.an = IT.ac.createAnalyser(); IT.an.fftSize = 1024; IT.src.connect(IT.an); IT.srcSt = micSt; }
     if (IT.ac.state !== 'running') await IT.ac.resume();
@@ -4804,7 +4822,7 @@ function lvTick() {
 }
 async function lvMicFix() {   // 2.2.7 꺼진 마이크를 새로 열어 이어 붙임 (한 번 켤 때 3번까지)
   const D = LV.dbg; LV.fixing = true; D.fix = (D.fix || 0) + 1;
-  if (D.fix > 3) { LV.fixing = false; lvStop('마이크가 꺼졌어요 · 다시 누르세요'); return; }
+  if (D.fix > 3) { LV.fixing = false; lvStop('마이크가 꺼졌어요 · 다시 누르세요'); lvMicAsk(); return; }
   itSt('마이크를 다시 켜는 중…'); lvCapClose();
   try { if (micSt) micSt.getTracks().forEach(t => t.stop()); } catch (e) { } micSt = null;
   try {
@@ -4812,9 +4830,10 @@ async function lvMicFix() {   // 2.2.7 꺼진 마이크를 새로 열어 이어 
     try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.ac.createMediaStreamSource(micSt); IT.an = IT.ac.createAnalyser(); IT.an.fftSize = 1024; IT.src.connect(IT.an); IT.srcSt = micSt;
     if (IT.ac.state !== 'running') await IT.ac.resume();
     D.zr = 0; D.lastCh = Date.now(); LV.capRetry = 0; await lvCapOpen();
-  } catch (e) { if (LV.on) lvStop('마이크가 꺼졌어요 · 다시 누르세요'); }
+  } catch (e) { if (LV.on) { lvStop('마이크가 꺼졌어요 · 다시 누르세요'); lvMicAsk(); } }
   LV.fixing = false;
 }
+function lvMicAsk() { if ($('#itp').classList.contains('on')) micHelpOpen(() => $('#itMic').click(), '마이크가 꺼졌어요 · 다시 켤까요?'); }
 /* 2.2.1 진단: Google 답에 어떤 칸이 오는지 (소리 data는 길이만) – 관리자·맘껏만 보는 진단 줄을 누르면 펼침 */
 function lvPeek(D, k, m) {
   const walk = (o, pre, d) => { if (!o || typeof o !== 'object' || d > 4) return; for (const x of Object.keys(o)) { if (x === 'data') continue; const p = pre ? pre + '.' + x : x; if (Array.isArray(o[x])) o[x].forEach(v => walk(v, p + '[]', d + 1)); else if (o[x] && typeof o[x] === 'object') walk(o[x], p, d + 1); else D.paths.add(k + ':' + p.replace(/^serverContent\./, 'sc.')); } };
@@ -6207,7 +6226,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.6';
+const VER = '2.3.7';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
