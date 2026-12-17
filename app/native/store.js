@@ -299,13 +299,15 @@ const AI_OK = 'kdp.aiok';
 const openAsk0 = window.openAsk;
 function aiAgree(fn0) { return function (...a) {
   if (localStorage.getItem(AI_OK)) return fn0.apply(this, a);
-  if (confirm('AI 질문 안내\n\n답을 만들기 위해 질문한 글·녹음한 목소리와 지금 보고 있는 문장이 Google(Gemini)로 전송됩니다. 운영자는 답을 만든 뒤 질문 내용을 저장하지 않습니다 (AI 회화에서 직접 저장한 대화만 \'내 대화\'에 남고 언제든 지울 수 있습니다). (설정 › 개인정보처리방침)\n\n동의하고 AI 질문을 쓸까요?')) {
+  if (confirm('AI 기능 안내\n\nAI 질문·AI 대화·통역에서 답과 번역을 만들기 위해 입력한 글·녹음한 목소리와 지금 보고 있는 문장이 Google(Gemini)로 전송됩니다. 운영자는 답을 만든 뒤 질문 내용을 저장하지 않습니다 (AI 회화에서 직접 저장한 대화만 \'내 대화\'에 남고 언제든 지울 수 있습니다). (설정 › 개인정보처리방침)\n\n동의하고 AI 기능을 쓸까요?')) {
     localStorage.setItem(AI_OK, new Date().toISOString()); return fn0.apply(this, a);
   }
 }; }
 if (NATIVE && typeof openAsk0 === 'function') window.openAsk = aiAgree(openAsk0);
 const openTalk0 = window.openTalk;   // 1.27.0 AI 회화 연습 (말한 내용이 Gemini 로 감)
 if (NATIVE && typeof openTalk0 === 'function') { window.openTalk = aiAgree(openTalk0); const b = document.getElementById('akTalk'); if (b) b.onclick = () => window.openTalk(); }
+const itOpen0 = window.itOpen;   // 2.3.0 통역 (상대 말 녹음이 Gemini 로 감)
+if (NATIVE && typeof itOpen0 === 'function') { window.itOpen = aiAgree(itOpen0); const h = document.getElementById('hmIt'); if (h && h.onclick === itOpen0) h.onclick = () => window.itOpen(); }
 
 /* ------------------------------------------------------------ 1.32.0 처음 3단계 안내(AI와 대화): 스토어 무료 체험 중에는 대화가 막혀 있으므로 띄우지 않음 */
 let trialSeen = null, trialAt = 0;
