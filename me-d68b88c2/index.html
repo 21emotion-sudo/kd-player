@@ -1461,6 +1461,14 @@ html body #lyrIn.nojk .jt ruby rt{display:none}
 html body [lang=ja],html body [lang=ja] *{word-break:normal;line-break:strict;overflow-wrap:anywhere}
 html body .bub{max-width:100%;min-width:0}
 html body [lang=ja] ruby{ruby-align:center}
+/* 1.63.0 (오너: "선택 날짜 재생 위 글씨 다 지워 주고 버튼 일본어도 동일하게"): 이어 듣기·반복 단추 설명 줄 숨김 · 단추 4개는 좁은 폰에서도 한 줄 */
+html body #tmHint{display:none}
+/* 1.63.0 (오너: "관리자 모드 설정 맨 위에 제미나이 API 키 잔액 확인 바로가기") */
+html body #gemSet .gemL{display:flex;flex-wrap:wrap;gap:6px}
+html body #gemSet .gemL .btn{text-decoration:none}
+html body .l:has(> #bQueue){flex-wrap:nowrap;gap:6px}
+html body .l:has(> #bQueue) .btn{white-space:nowrap;padding-left:clamp(6px,2.2vw,10px);padding-right:clamp(6px,2.2vw,10px);min-width:0;font-size:clamp(13px,3.9vw,16px)}
+html body .l:has(> #bQueue) #bQueue{flex:1 1 auto}
 /* 1.62.3 (오너: "웹앱은 메뉴 최상부가 흐리게 나오는 부분이 있는데"): iOS 26 사파리는 화면 맨 위에 고정된 칸이 없으면 맨 위를 흐리게(유리 효과) 덮음 → 맨 위에 고정된 메뉴 색 띠를 두어 흐림 대신 메뉴 색으로 채우게 함 */
 html body #topTint{position:fixed;top:0;left:0;right:0;height:max(2px,var(--safe-t));background:#ffeadf;z-index:4;pointer-events:none}
 html body #top{background-color:#ffeadf}
@@ -1479,10 +1487,32 @@ html body #lyrIn .jaOpt button::before{content:'○ '}
 html body #lyrIn .jaOpt button.on{background:var(--peach);border-color:var(--coral2);color:var(--coralD);opacity:1}
 html body #lyrIn .jaOpt button.on::before{content:'✓ '}
 html body:not(.flja) #jaOpt{display:none}
-html body.lja #side .pfoot>.l:not(.sync),html body.lja #tmHint{display:none}
 html body #plist .row[data-ja] .ck.jd{background:var(--mint);border-color:var(--mint);color:var(--ink)}
 html body #plist .row[data-ja] .st.ok{color:var(--mute)}
 html body #plist .trkrow b{font-weight:800}
+
+/* 1.63.0 (오너: "일본어도 영어처럼 중 상급 구분해주고 메뉴도 똑같이해줘"): 일본어 목록 = 영어 목록 (체크 · Day · 제목 · ✓/☁ 크기) · 들은 Day는 작은 '들음' 표 */
+html body #plist .row .t1 .jdn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--mint);color:var(--ink);font-size:11px;font-weight:700;font-style:normal;vertical-align:2px;letter-spacing:0}
+html body.flja #sheetSet .enOnly{display:none}
+/* 1.63.0 일본어 Day 출력: 일본어(후리가나) · 한글 발음 · 해석 */
+html body #printArea .pj,html body #pdfArea .pj{font-size:12.5pt;line-height:2.05}
+html body #printArea .pj rt,html body #pdfArea .pj rt{font-size:.5em;color:#666;font-weight:400}
+html body #printArea .pjr,html body #pdfArea .pjr,html body #printArea .pjk,html body #pdfArea .pjk{color:#7a6a60;font-size:9.5pt;margin-top:0}
+html body #printArea .pja .pn,html body #pdfArea .pja .pn{font-style:normal;color:#333;background:#f6f3ef;padding:3pt 5pt;border-radius:3pt}
+html body #printArea .pja h1 .pj,html body #pdfArea .pja h1 .pj{font-size:inherit}
+html body #printArea .pjt td:first-child,html body #pdfArea .pjt td:first-child{width:55%}
+/* 1.63.0 (오너: "위 흐린 건 똑같아 · 난 사파리 아니고 크롬"): iOS 26 브라우저(사파리·크롬)는 상태 표시줄과 그 아래 약 40pt를 흐리게 덮음 →
+   iPhone 브라우저(스토어 앱 아님)에서만 위쪽 칸의 내용을 그만큼 아래로 (html.iosEdge · --edge-t, 늘어난 칸은 그 칸과 같은 색) */
+:root{--edge-t:0px}
+html.iosEdge{--edge-t:min(54px,calc(var(--safe-t) * .9))}
+html.iosEdge body #top{padding-top:calc(7px + var(--safe-t) + var(--edge-t))}
+html.iosEdge body #obIn,html.iosEdge body #dnIn,html.iosEdge body #xrIn{padding-top:calc(14px + var(--safe-t) + var(--edge-t))}
+html.iosEdge body #itp{padding-top:calc(8px + var(--safe-t) + var(--edge-t))}
+html.iosEdge body.tkc #tkStage{padding-top:calc(8px + var(--safe-t) + var(--edge-t))}
+html.iosEdge body #bFocusOut{top:calc(8px + var(--safe-t) + var(--edge-t))}
+html.iosEdge body #toast{top:calc(64px + var(--safe-t) + var(--edge-t))}
+html.iosEdge body #vocWrap,html.iosEdge body #jaWrap{padding-top:var(--edge-t);box-sizing:border-box}
+@media (max-width:899px){html.iosEdge body #side{height:min(92%,calc(100% - var(--safe-t) - var(--edge-t) - 16px))}html.iosEdge body .sheet{max-height:min(88%,calc(100% - var(--safe-t) - var(--edge-t) - 16px))}}
 
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
@@ -1583,7 +1613,7 @@ body{letter-spacing:-.2px}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline">드라마로 듣고 AI와 말하는<br>영어 다이어리 <span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span></div>
+      <div class="tagline">드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span></div>
     </div>
   </aside>
   <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
@@ -1723,6 +1753,12 @@ body{letter-spacing:-.2px}
 <div class="sheet" id="sheetSet">
   <div class="hd"><b>설정</b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
+    <!-- admin:start -->
+    <div class="set" id="gemSet"><div class="lb"><div>Gemini API 잔액 · 사용량 <span>관리자만 보임</span></div></div>
+      <div class="gemL"><a class="btn g" href="https://console.cloud.google.com/billing" target="_blank" rel="noopener">💳 결제 · 잔액(크레딧)</a><a class="btn g" href="https://aistudio.google.com/usage" target="_blank" rel="noopener">📊 사용량</a><a class="btn g" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 API 키</a></div>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px">구글 계정으로 열립니다. 잔액은 결제 계정의 크레딧·비용에서 봅니다 (Gemini는 API로 잔액을 알려 주지 않음).</div>
+    </div>
+    <!-- admin:end -->
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
     <button class="btn g" id="a2Link" style="display:none">📱 홈 화면에 추가하는 방법</button>
     <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button>
@@ -1730,15 +1766,15 @@ body{letter-spacing:-.2px}
       <div class="pl" id="paceL"></div>
       <div class="pr"><button class="btn" id="bCatch">⏩ 따라잡기 · 한 편 더 열기</button><select id="paceFrom" style="display:none"><option value="first">처음부터 (Day 1)</option><option value="season">이번 시즌 1화부터</option></select></div>
       <div class="pn" id="paceN"></div></div>
-    <div class="set"><div class="lb">영어 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
+    <div class="set"><div class="lb"><span id="feL">영어</span> 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
     <div class="set">
       <label class="sw">한글 번역 보이기 <input type="checkbox" id="ko"></label>
-      <label class="sw">상급에서도 한글 번역 보이기 <input type="checkbox" id="koA"></label>
-      <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">상급은 한글 번역을 기본으로 숨깁니다. 막힐 때만 켜 보세요.</div>
-      <label class="sw">주어·동사 색 표시 (<span class="lgS">주어</span> · <span class="lgV">동사</span>) <input type="checkbox" id="sv"></label>
-      <label class="sw">단어 뜻 (괄호 안 한글) 보이기 <input type="checkbox" id="gl"></label>
-      <div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 단어·숙어와 뜻을 한글 번역 아래에 모아서 보여 줍니다.</div>
+      <label class="sw" style="display:none">상급에서도 한글 번역 보이기 <input type="checkbox" id="koA"></label>
+      <div style="display:none;font-size:12px;color:var(--mute);margin:-2px 0 6px">상급은 한글 번역을 기본으로 숨깁니다. 막힐 때만 켜 보세요.</div>
+      <label class="sw enOnly">주어·동사 색 표시 (<span class="lgS">주어</span> · <span class="lgV">동사</span>) <input type="checkbox" id="sv"></label>
+      <label class="sw enOnly">단어 뜻 (괄호 안 한글) 보이기 <input type="checkbox" id="gl"></label>
+      <div class="enOnly" style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 단어·숙어와 뜻을 한글 번역 아래에 모아서 보여 줍니다.</div>
       <div id="jaOpt"><label class="sw">일본어 히라가나 보이기 <input type="checkbox" id="jaKanaO"></label><label class="sw">일본어 한글 발음 보이기 <input type="checkbox" id="jaKrO"></label></div>
       <label class="sw">인물 사진 보이기 <input type="checkbox" id="ph"></label>
       <label class="sw">그날의 한 컷(삽화) 보이기 <input type="checkbox" id="cutO"></label>
@@ -1862,6 +1898,20 @@ body{letter-spacing:-.2px}
 var MK_HTML = '<span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span>';   // 1.57.0 (오너: "말꾸라는 단어도 다꾸스타일로"): 글자마다 스티커
 const $ = s => document.querySelector(s);
 const au = $('#au');
+/* 1.63.0 (오너: "위 흐린 건 똑같아 · 난 사파리 아니고 크롬"): iOS 26 브라우저는 상태 표시줄 아래 약 40pt까지 흐리게 덮음 → iPhone·iPad 브라우저에서만
+   (스토어 앱 = Capacitor 아님 · 맨 위 안전 영역 40px 이상 = 노치·다이내믹 아일랜드 폰) html.iosEdge → CSS --edge-t 만큼 위쪽 칸 내용을 아래로 */
+function iosEdge() {
+  try {
+    const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    let on = false;
+    if (ios && typeof window.Capacitor === 'undefined') {
+      const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';
+      document.body.appendChild(p); on = parseFloat(getComputedStyle(p).paddingTop) >= 40; p.remove();
+    }
+    document.documentElement.classList.toggle('iosEdge', on);
+  } catch (e) { }
+}
+iosEdge(); addEventListener('resize', iosEdge); addEventListener('orientationchange', () => setTimeout(iosEdge, 300));
 const DEF = { sv: true, desc: false, fe: 18, fk: 13, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: true, me: 'Joe', gx: 1, mode: 'each', flip: true,
   n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: false, compc: false, adv: false }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
@@ -2168,7 +2218,7 @@ let toastT;
 function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms || 2500); }
 const HIDDEN_FOLDERS = { compc: 1 };   // 모음 tab removed (2026-12-07): saved playlists replace it
 function allFiles(lib) { const out = []; (lib && lib.folders || []).filter(fo => !HIDDEN_FOLDERS[fo.key]).forEach(fo => fo.files.forEach(f => out.push(Object.assign({ folder: fo.key, flabel: fo.label }, f)))); return out; }
-function fileById(id) { return allFiles(LIB).find(f => f.id === id); }
+function fileById(id) { if (/^jaA?:\d+$/.test(id || '')) return jaFileId(id); return allFiles(LIB).find(f => f.id === id); }   // 1.63.0 일본어 Day (ja:N 중급 · jaA:N 상급)도 같은 목록·재생목록·출력 길로
 /* 상급 (v1.12): file names with "_ADV_"; their translations are KO['a' + day] */
 const isAdv = name => /_ADV_/i.test(name || '');
 const koKey = (day, adv) => adv ? 'a' + day : day;
@@ -2211,7 +2261,7 @@ let HDAY = 0, HADV = false;   // the Day (and 상급 or not) whose protagonist h
 const SEASON_DAYS = 60;   // 1.23.4: weekdays a season (season 2 starts Day 61) – same as the server
 const ssn = d => d > 0 ? ' [S' + Math.ceil(d / SEASON_DAYS) + ']' : '';   // owner 12-13: "Day 1 [S1]"
 function label(f) {
-  if (f && f.ja) return jaLabel(f.ja);   // 1.62.0 (오너: "일본어 다이어리도 영어 다이어리와 동일하게"): 일본어 Day
+  if (f && f.ja) return jaLabel(f.ja, !!f.jaA);   // 1.62.0 (오너: "일본어 다이어리도 영어 다이어리와 동일하게"): 일본어 Day
   const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
   if (!r) return { t1: n, t2: '' };
   if (r[0] === r[1] && !/Weekly|Weeks|Monthly/i.test(n)) {
@@ -2234,7 +2284,8 @@ function applyStyle() {
   document.documentElement.style.setProperty('--fk', S.fk + 'px');
   document.documentElement.style.setProperty('--av', Math.round(Math.min(64, Math.max(40, S.fe * 1.7))) + 'px');
   const li = $('#lyrIn');
-  li.classList.toggle('noko', cur && isAdv(cur.f.name) ? !S.koA : !S.ko); li.classList.toggle('nogl', !S.gl); li.classList.toggle('sv', S.sv);
+  li.classList.toggle('noko', !S.ko);   // 1.63.0 (오너: "상급 다이어리도 UI 똑같이"): 상급도 중급과 같은 한글 번역 설정
+  li.classList.toggle('nogl', !S.gl); li.classList.toggle('sv', S.sv);
   li.classList.toggle('nojk', S.jaKana === false); li.classList.toggle('nojr', S.jaKr === false);   // 1.62.0 일본어 히라가나 · 한글 발음
   li.classList.toggle('dim', S.dim && !!cur && active >= 0);
   au.playbackRate = S.rate; try { au.preservesPitch = true; au.webkitPreservesPitch = true; } catch (e) { }
@@ -2493,7 +2544,7 @@ function renderLyrics() {
     if (b.j) return jaBubHTML(b, i, bs);   // 1.62.0 일본어 Day: 같은 말풍선 화면
     const cnt = '<div class="cnt"></div>'; HDAY = b.day || HDAY; HADV = !!b.adv; const me = meOf(b.day, !!b.adv);
     // 한영 반전: Korean big inside the bubble, English small underneath
-    const fl = S.flip && b.ko, en = fl ? esc(heroize(b.ko)) : bubbleHTML(b);
+    const hk = !S.ko, fl = S.flip && b.ko && !hk, en = fl ? esc(heroize(b.ko)) : bubbleHTML(b);   // 1.63.0: 한글 번역을 숨길 때(상급 기본)는 영어가 말풍선 안 – 전에는 한글/english 기본에서 상급이 한글만 보였음
     const ko = fl ? `<div class="ko sub">${bubbleHTML(b)}</div>` : b.ko ? `<div class="ko">${esc(heroize(b.ko))}</div>` : '';
     const voc = b.kind === 'expr' || b.kind === 'exhead' ? '' : vocHTML(b);
     if (b.kind === 'say') {
@@ -2504,7 +2555,7 @@ function renderLyrics() {
       return `<div class="b say l" data-i="${i}"><div class="av${fc ? ' ph f-' + fc : ''}" style="background-color:${spkColor(b.spk)}">${esc(heroize(b.spk).replace(/^Eng\. /, '')[0])}</div><div class="col"><div class="nm">${esc(heroize(b.spk))}</div><div class="bub">${en}</div>${ko}${voc}</div>${cnt}</div>`;
     }
     if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.day}${koDate(b.day) ? ' · ' + esc(koDate(b.day)) : ''}</div><div class="en">${en}</div>${ko}${voc}${cnt}</div>` + (S.cut && imgFile(b.day, !!b.adv) ? `<div class="cut" data-d="${b.day}" data-a="${b.adv ? 1 : 0}"><img alt="그날의 한 컷"></div>` : '');
-    if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '), f = S.flip && k; return `<div class="b expr" data-i="${i}"><div class="en">${esc(f ? k : e)}</div><div class="ko">${esc(f ? e : (k || ''))}</div>${cnt}</div>`; }
+    if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '), f = S.flip && k && S.ko; return `<div class="b expr" data-i="${i}"><div class="en">${esc(f ? k : e)}</div><div class="ko">${esc(f ? e : (k || ''))}</div>${cnt}</div>`; }
     return `<div class="b ${b.kind === 'exhead' ? 'exhead' : 'narr'}${b.kind === 'diary' ? ' diary' : ''}" data-i="${i}"><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
   }).join('');
   const st = $('#lyr').scrollTop;
@@ -2540,6 +2591,7 @@ async function toWav(buf) {
 const WAV_MAX = 7.5e6; // bytes of source audio (~15 min) – larger files play the mp3 directly
 
 async function openTrack(f, opt) {
+  if (f && f.ja) { if (!JIDX) await jaIdx(); if (!jaOk(f)) { toast('🔒 ' + jaLockTxt(f.ja, !!f.jaA), 6000); return; } }   // 1.63.0 잠긴 일본어 Day는 재생목록·이어 듣기로도 안 열림
   try { const sn = safeJSON(localStorage.getItem('kdp.seen')) || {}; if (f && !sn[f.id]) { sn[f.id] = 1; localStorage.setItem('kdp.seen', JSON.stringify(sn)); } } catch (e) { }   // 1.30.0
   if (!(opt && opt.stay) && typeof MODE !== 'undefined' && MODE !== 'diary') setMode('diary');   // 1.28.0
   opening++; try { return await openTrack1(f, opt); } finally { opening--; }
@@ -2554,7 +2606,7 @@ async function openTrack1(f, opt) {
   if (MODE === 'diary') { $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…'; }
   try {
     let rec, meta, J = null;
-    if (f.ja) { J = await jaLoad(f.ja); rec = J.rec; meta = { title: J.ep.ja || '' }; }   // 1.62.0 일본어 Day: ja/data/epNN.json + mp3 (기기에 저장)
+    if (f.ja) { J = await jaLoad(f.ja, !!f.jaA); rec = J.rec; meta = { title: J.ep.ja || '' }; }   // 1.62.0 일본어 Day: ja/data/epNN.json + mp3 (기기에 저장)
     else {
     if (!HAVE[f.id]) toast('내려받는 중…');
     await Promise.all([HAVE[f.id] ? null : download(f, true), koFor(f)]);   // 1.21.0: the sound is fetched now (not by sync), its translation first in line
@@ -2566,16 +2618,16 @@ async function openTrack1(f, opt) {
     if ((rec.buf.byteLength || 0) <= WAV_MAX) { try { blob = await toWav(rec.buf.slice(0)); } catch (e) { console.warn('wav', e); } }
     if (!blob) blob = new Blob([rec.buf], { type: f.mime || 'audio/mpeg' });
     if (cur && cur.url) URL.revokeObjectURL(cur.url);
-    const bl = J ? jaBubbles(J.ep, f.ja) : buildBubbles(meta.lyr || [], f);
+    const bl = J ? jaBubbles(J.ep, f.ja, !!f.jaA) : buildBubbles(meta.lyr || [], f);
     cur = { f, url: URL.createObjectURL(blob), bubbles: bl.bubbles, lines: bl.lines, title: meta.title || '' };
     au.src = cur.url; au.load();
     applyStyle();
     const L = label(f);
     if (MODE === 'diary') { $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · '); }
     flipUI(); renderLyrics(); fillSpeakers(); renderList(); setTimeout(() => tutStart(false), 900);   // 1.22.0 · 1.62.0 한글/日本語
-    if (!f.ja && S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
-    if (f.ja) jaStSet(s => { s.last = f.ja; }); else localStorage.setItem('kdp.last', f.id);
-    if ((f.folder || (fileById(f.id) || {}).folder) === 'adv') useLog('adv');   // 1.44.0
+    if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
+    if (f.ja) jaStSet(s => { if (f.jaA) s.lastA = f.ja; else s.last = f.ja; }); else localStorage.setItem('kdp.last', f.id);
+    if (f.jaA || (f.folder || (fileById(f.id) || {}).folder) === 'adv') useLog('adv');   // 1.44.0 · 1.63.0 일본어 상급도
     setMediaMeta();
     await new Promise(r => { if (au.readyState >= 1) r(); else au.addEventListener('loadedmetadata', r, { once: true }); });
     if (cur.bubbles.length) cur.bubbles[cur.bubbles.length - 1].end = au.duration || Infinity;
@@ -2680,7 +2732,7 @@ function stopLoop(done) {
   if (gw) { cancelGap(); if (!done) play(); }
   document.querySelectorAll('.cnt.show').forEach(e => e.classList.remove('show'));
   if (done) {
-    if (cur && cur.f.ja && L.whole && L.kind !== '1') jaDone(cur.f.ja);   // 1.62.0 하루 전체 반복이 끝나도 들음
+    if (cur && cur.f.ja && L.whole && L.kind !== '1') jaDone(cur.f.ja, !!cur.f.jaA);   // 1.62.0 하루 전체 반복이 끝나도 들음
     pause(); toast('반복 끝');
     // finished: back to the beginning – of the first day (AllDay), of the day ('1' too), or of the picked lines
     if (days) toStart(fileById(days[0]));
@@ -2744,6 +2796,7 @@ async function buildMulti(ids) {
   for (const id of ids) {
     const f = fileById(id); if (!f) continue;
     try {
+      if (f.ja) { if (!jaOk(f)) continue; const J = await jaLoad(f.ja, !!f.jaA); sec[id] = jaBubbles(J.ep, f.ja, !!f.jaA).bubbles; continue; }   // 1.63.0 일본어 Day
       if (!HAVE[id]) { toast('내려받는 중… ' + label(f).t1); await download(f, true); }
       const meta = await DB.get('kv', 'lyr:' + id) || { lyr: [] };
       sec[id] = buildBubbles(meta.lyr || [], f).bubbles;
@@ -2789,7 +2842,7 @@ function onEnded() {
   else if (f) openTrack(f, { play: true, keepQueue: true });
 }
 au.addEventListener('ended', onEnded);
-au.addEventListener('ended', () => { if (cur && cur.f.ja) jaDone(cur.f.ja); });   // 1.62.0 일본어 Day 끝까지 → 들음 (예전 ja/ 화면과 같이 'kdj' done + 서버 진도)
+au.addEventListener('ended', () => { if (cur && cur.f.ja) jaDone(cur.f.ja, !!cur.f.jaA); });   // 1.62.0 일본어 Day 끝까지 → 들음 (예전 ja/ 화면과 같이 'kdj' done + 서버 진도)
 au.addEventListener('play', () => { setPlayIcon(true); wake(true); raf(); if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; });
 au.addEventListener('pause', () => { if (!gw) { setPlayIcon(false); wake(false); } if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; });
 au.addEventListener('timeupdate', () => tick());
@@ -2907,14 +2960,14 @@ function dayStep(d) {
   const on = !au.paused || !!gw;
   if (loop) stopLoop();
   if (d < 0 && au.currentTime > 3) { cancelGap(); gapLine = -1; au.currentTime = 0; tick(true, true); if (on) play(); return; }
-  if (cur.f.ja) {   // 1.62.0 일본어: 앞뒤 Day (들을 수 있는 Day 안에서)
-    const n = cur.f.ja + d, R = jaRange(jaN());
-    if (n < R.lo || n > R.hi) { if (d < 0) { cancelGap(); au.currentTime = 0; tick(true, true); if (on) play(); } toast(n < 1 ? '첫 번째 날입니다' : n > jaN() ? '마지막 날입니다 · 다음 이야기도 점점 늘려 갈게요' : '🔒 ' + jaLockTxt(n), 5000); return; }
-    openTrack(jaFile(n), { play: on }); return;
-  }
   if (multi) {   // continuous view: move between the selected days, keep the view
     const k = multi.ids.indexOf(cur.f.id), id = multi.ids[k + d];
     if (k >= 0 && id) { if (queue) { queue.k = queue.ids.indexOf(id); queue.rep = 0; } openTrack(fileById(id), { play: on, keepQueue: !!queue, keepMulti: true }); return; }
+  }
+  if (cur.f.ja) {   // 1.62.0 일본어: 앞뒤 Day (들을 수 있는 Day 안에서) · 1.63.0 상급은 상급 안에서
+    const A = !!cur.f.jaA, n = cur.f.ja + d, R = jaRange(jaN(A), A);
+    if (n < R.lo || n > R.hi) { if (d < 0) { cancelGap(); au.currentTime = 0; tick(true, true); if (on) play(); } toast(n < 1 ? '첫 번째 날입니다' : n > jaN(A) ? '마지막 날입니다 · 다음 이야기도 점점 늘려 갈게요' : '🔒 ' + jaLockTxt(n, A), 5000); return; }
+    openTrack(jaFile(n, A), { play: on }); return;
   }
   const fs = folderFiles(cur.f); const k = fs.findIndex(x => x.id === cur.f.id); const nf = fs[k + d];
   if (!nf) { if (d < 0) { cancelGap(); au.currentTime = 0; tick(true, true); if (on) play(); } toast(d < 0 ? '첫 번째 날입니다' : '마지막 날입니다'); return; }
@@ -3149,29 +3202,34 @@ function syncInfo() {
   $('#syncInfo').textContent = t ? '마지막 동기화 ' + new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '동기화 전';
 }
 async function usage() {
-  let mb = 0; Object.values(HAVE).forEach(h => mb += (h.size || 0)); mb = mb / 1048576;
-  $('#useV').textContent = `${mb.toFixed(1)} MB · ${Object.keys(HAVE).length}개 파일`;
-  $('#store').textContent = `${Object.keys(HAVE).length}개 · ${mb.toFixed(0)}MB`;
+  let mb = 0; Object.values(HAVE).forEach(h => mb += (h.size || 0)); let J = {}; try { J = JHAVE || {}; } catch (e) { } Object.values(J).forEach(b => mb += (+b || 0)); mb = mb / 1048576;   // 1.63.0 일본어 Day 소리도
+  const nf = Object.keys(HAVE).length + Object.keys(J).length;
+  $('#useV').textContent = `${mb.toFixed(1)} MB · ${nf}개 파일`;
+  $('#store').textContent = `${nf}개 · ${mb.toFixed(0)}MB`;
 }
 
 /* =========================================================
    Playlist UI
    ========================================================= */
 function renderTabs() {
-  if (flSel() === 'ja') { $('#tabs').innerHTML = `<button data-k="ja" class="on">日本語 ${JIDX ? JIDX.eps.length : jaN()}</button>`; return; }   // 1.62.0 일본어: 日本語 탭 하나 (영어 탭·재생목록은 영어에서)
+  if (flSel() === 'ja') {   // 1.63.0 (오너: "일본어도 영어처럼 중 상급 구분해주고 메뉴도 똑같이"): [중급 N][상급 N][재생목록 N] – 영어와 같은 탭
+    const nA = jaEps(true).length; if (S.jtab === 'adv' && JIDX && !nA) S.jtab = 'continuous'; const t = lTab();
+    $('#tabs').innerHTML = `<button data-k="continuous" class="${t === 'continuous' ? 'on' : ''}">중급 ${JIDX ? JIDX.eps.length : jaN()}</button>` + (nA ? `<button data-k="adv" class="${t === 'adv' ? 'on' : ''}">상급 ${nA}</button>` : '') +
+      `<button data-k="pl" class="${t === 'pl' ? 'on' : ''}">재생목록 ${plsFor().length}</button>`;
+    return;
+  }
   const fs = ((LIB && LIB.folders) || [{ key: 'continuous', label: '중급' }]).filter(f => !HIDDEN_FOLDERS[f.key]);
   if (LIB && S.tab !== 'pl' && !fs.some(f => f.key === S.tab)) S.tab = 'continuous';
   $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(f.label)}${f.files ? ' ' + f.files.length : ''}</button>`).join('') +
-    `<button data-k="pl" class="${S.tab === 'pl' ? 'on' : ''}">재생목록 ${S.pls.length}</button>`;
+    `<button data-k="pl" class="${S.tab === 'pl' ? 'on' : ''}">재생목록 ${plsFor().length}</button>`;
 }
 function renderList() {
   if (typeof MODE !== 'undefined' && MODE === 'home') try { homeRender(); } catch (e) { }   // 1.28.0: new days / sign-in → refresh the first screen
   const pl = $('#plist');
-  document.body.classList.toggle('lja', flSel() === 'ja');   // 1.62.0 일본어 목록: 날짜 고르기·재생목록 단추 숨김
-  if (flSel() === 'ja') renderJaFiles(pl);
-  else if (S.tab === 'pl') renderPls(pl); else renderFiles(pl);
-  $('#pickN').textContent = '날짜 선택 ' + pick.length;
-  $('#plist').classList.toggle('choosing', pick.length > 0 && S.tab !== 'pl');
+  document.body.classList.toggle('lja', flSel() === 'ja');   // 1.62.0 일본어 목록 · 1.63.0 아래 단추(날짜 선택 · 재생목록 · 출력 · 동기화)는 영어와 같이 보임
+  if (lTab() === 'pl') renderPls(pl); else if (flSel() === 'ja') renderJaFiles(pl, lTab() === 'adv'); else renderFiles(pl);
+  $('#pickN').textContent = '날짜 선택 ' + pick.length; $('#tagL').textContent = flSel() === 'ja' ? '일본어' : '영어';
+  $('#plist').classList.toggle('choosing', pick.length > 0 && lTab() !== 'pl');
   renderOrder();
   $('#bQueue').disabled = !pick.length; $('#bPlSave').disabled = !pick.length; $('#bPickPrint').disabled = !pick.length;
   $('#bPlSave').textContent = editPl && S.pls.some(x => x.id === editPl) ? '저장(수정)' : '목록 저장';
@@ -3247,9 +3305,14 @@ function lockedDays() {
 /* ---- saved playlists (재생목록 tab) ---- */
 let editPl = null;   // id of the saved playlist loaded into the selection for editing
 function plDays(p) { return p.ids.map(id => fileById(id)).filter(Boolean); }
+/* 1.63.0: 재생목록은 말마다 따로 (일본어 Day가 든 목록 = 일본어 재생목록) · 탭 · 목록 저장도 지금 고른 말 것만 */
+const plJa = p => (p.ids || []).some(id => /^jaA?:/.test(id));
+function plsFor() { const j = flSel() === 'ja'; return S.pls.filter(p => plJa(p) === j); }
+function lTab() { return flSel() === 'ja' ? (S.jtab === 'adv' || S.jtab === 'pl' ? S.jtab : 'continuous') : S.tab; }
 function renderPls(pl) {
-  if (!S.pls.length) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px;line-height:1.7">저장한 재생목록이 없습니다.<br>[중급] 탭에서 날짜를 체크하고<br>아래 <b>목록 저장</b>을 누르면 여기에 모입니다.</div>'; return; }
-  pl.innerHTML = S.pls.map(p => {
+  const P = plsFor();
+  if (!P.length) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px;line-height:1.7">저장한 재생목록이 없습니다.<br>[중급] 탭에서 날짜를 체크하고<br>아래 <b>목록 저장</b>을 누르면 여기에 모입니다.</div>'; return; }
+  pl.innerHTML = P.map(p => {
     const fs = plDays(p), names = fs.map(f => label(f).t1);
     const playing = queue && queue.ids.join() === fs.map(f => f.id).join();
     return `<div class="row plr${playing ? ' cur' : ''}" data-p="${p.id}"><div class="pli">${ICON('plist')}</div><div class="tx"><div class="t1">${esc(p.name)}</div><div class="t2">${fs.length}개 · ${esc(names.join(', '))}</div></div><button class="pe" title="불러와서 고치기">편집</button><button class="pd" title="삭제">✕</button></div>`;
@@ -3268,7 +3331,7 @@ function savePl() {
   const name = prompt('재생목록 이름', ed ? ed.name : plAutoName(pick));
   if (name == null) return;
   const nm = name.trim() || plAutoName(pick);
-  let p = ed && ed.name === nm ? ed : S.pls.find(x => x.name === nm);
+  let p = ed && ed.name === nm ? ed : plsFor().find(x => x.name === nm);
   if (p && p !== ed && !confirm(`'${nm}' 재생목록이 이미 있습니다. 덮어쓸까요?`)) return;
   if (p) { p.ids = pick.slice(); p.at = Date.now(); if (ed && p !== ed && ed.name !== nm) { /* saved under another name: keep the old one */ } }
   else if (ed && ed.name !== nm && confirm(`'${ed.name}'의 이름을 '${nm}'(으)로 바꿀까요?\n[취소]를 누르면 새 재생목록으로 따로 저장합니다.`)) { ed.name = nm; ed.ids = pick.slice(); ed.at = Date.now(); p = ed; }
@@ -3283,22 +3346,23 @@ $('#plist').addEventListener('click', e => {
   const p = S.pls.find(x => x.id === r.dataset.p); if (!p) return;
   const ids = plDays(p).map(f => f.id);
   if (e.target.closest('.pd')) { if (confirm(`'${p.name}' 재생목록을 지울까요?`)) { S.pls = S.pls.filter(x => x !== p); if (editPl === p.id) editPl = null; saveS(); renderTabs(); renderList(); } return; }
-  if (e.target.closest('.pe')) { pick = ids; editPl = p.id; S.tab = 'continuous'; saveS(); renderTabs(); renderList(); toast(`'${p.name}' 편집 중 · 체크/순서를 바꾸고 [저장(수정)]`); return; }
+  if (e.target.closest('.pe')) { pick = ids; editPl = p.id; if (flSel() === 'ja') S.jtab = ids.length && ids.every(x => /^jaA:/.test(x)) ? 'adv' : 'continuous'; else S.tab = 'continuous'; saveS(); renderTabs(); renderList(); toast(`'${p.name}' 편집 중 · 체크/순서를 바꾸고 [저장(수정)]`); return; }
   if (!ids.length) { toast('이 재생목록의 파일이 없습니다'); return; }
   pick = ids; editPl = null; startQueue(ids);
 }, true);
 function renderRowState(id) {
   const el = document.getElementById('st_' + id); if (!el) return;
+  if (/^jaA?:/.test(id)) { jaRowState(id, el); return; }   // 1.63.0 일본어 Day
   const sm = n => ICON(n).replace('class="i"', 'class="i s"');
   if (id in PROG) { el.textContent = Math.round(PROG[id] * 100) + '%'; el.className = 'st'; }
   else if (HAVE[id]) { const f = fileById(id); const sz = (HAVE[id].size / 1048576).toFixed(1); el.innerHTML = sm(f && HAVE[id].mod !== f.mod ? 'sync' : 'check') + sz + 'MB'; el.className = 'st ok'; }
   else { const f = fileById(id); el.innerHTML = sm('cloud') + (f ? (f.size / 1048576).toFixed(1) + 'MB' : ''); el.className = 'st'; }
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.k === 'ja') return; S.tab = b.dataset.k; saveS(); renderTabs(); renderList(); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (flSel() === 'ja') S.jtab = b.dataset.k; else S.tab = b.dataset.k; saveS(); renderTabs(); renderList(); });   // 1.63.0 일본어 탭은 S.jtab
 $('#plist').addEventListener('click', e => {
   if (e.target.closest('[data-jv]')) { openJv(); return; }   // 1.62.0 일본어 목록의 단어장 단추
   const row = e.target.closest('.row'); if (!row) return;
-  if (row.dataset.ja) { const n = +row.dataset.ja; if (row.classList.contains('locked')) { toast('🔒 ' + jaLockTxt(n), 6000); return; } pause(); openTrack(jaFile(n), {}).then(readyHint); return; }   // 1.62.0 일본어 Day
+  if (row.dataset.ja && row.classList.contains('locked')) { toast('🔒 ' + jaLockTxt(+row.dataset.ja, !!row.dataset.jaa), 6000); return; }   // 1.62.0 일본어 Day · 1.63.0 열린 Day는 아래 영어와 같은 길 (체크 · 바로 열기)
   if (row.classList.contains('locked')) { toast(row.dataset.why || '아직 열리지 않은 날입니다'); return; }   // not a file: never picked, opened or downloaded
   const id = row.dataset.id; if (!id) return;
   // tick = the box, the left part of the row, or anywhere on the row once a day is ticked (choosing mode)
@@ -3379,7 +3443,7 @@ $('#dmode').addEventListener('click', e => {
 });
 /* EachDay / AllDay only matters when several days are picked or playing */
 function dmShow() { const r = $('#dmRow'); if (r) r.classList.remove('show'); }   // 1.17.2: EachDay/AllDay -> repeat button 1day/Aday
-$('#bSyncNow').onclick = () => sync(true);
+$('#bSyncNow').onclick = () => { if (flSel() === 'ja') { jaIdxP = null; jaIdx().then(() => { renderTabs(); renderList(); }); } sync(true); };   // 1.63.0 일본어 목록도 새로
 
 /* ---------- sheets ---------- */
 function openList() { if (MODE !== 'talk') tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('#plist .row.cur'), pl = $('#plist');
@@ -3399,7 +3463,8 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => setTi
 addEventListener('orientationchange', () => setTimeout(pageFix, 300)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(pageFix, 50); });
 function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
-$('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면 $('#bListClose').onclick = closeAll;
+$('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
+$('#bListClose').onclick = closeAll;   // 1.62.4 (오너: "둘 다 닫기가 안 눌러져"): 1.62.0에서 이 줄이 위 줄의 // 설명 안으로 들어가 꺼져 있었음
 /* 1.59.10 (오너: "말꾸를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말꾸 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
 $('#tt').onclick = () => { if (!$('#tTitle .mk')) { openList(); return; } if (MODE !== 'home') setMode('home'); else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
 /* ---------- ask AI about a line ---------- */
@@ -3521,8 +3586,8 @@ function akShow() {
   $('#akEn').textContent = bubText(b); $('#akKo').textContent = b.ko || '';
 }
 function akCtx() {
-  const B = cur.bubbles, b = B[akI], L = label(cur.f), line = x => `${akWhoOf(x)}: ${bubText(x)}`;
-  return [`${L.t1} · ${L.t2 || ''}`, akI > 0 ? '앞 문장 – ' + line(B[akI - 1]) : '', '이 문장 – ' + line(b), b.ko ? '  (한국어: ' + b.ko + ')' : '',
+  const B = cur.bubbles, b = B[akI], L = label(cur.f), jl = x => x.j ? [x.j.kana && x.j.kana !== x.j.ja ? '읽기: ' + x.j.kana : '', x.j.kr ? '한글 발음: ' + x.j.kr : ''].filter(Boolean).join(' · ') : '', line = x => `${akWhoOf(x)}: ${bubText(x)}` + (jl(x) ? ` (${jl(x)})` : '');
+  return [cur.f.ja ? '[일본어 공부] 학습자는 지금 일본어 드라마(애니덕후 하루의 성지 여행)로 일본어를 공부합니다. 아래 일본어 문장에 대해 한국어로 답해 주세요 (일본어 예문에는 읽는 법도).' : '', `${L.t1} · ${L.t2 || ''}`, akI > 0 ? '앞 문장 – ' + line(B[akI - 1]) : '', '이 문장 – ' + line(b), b.ko ? '  (한국어: ' + b.ko + ')' : '',
     akI + 1 < B.length ? '뒤 문장 – ' + line(B[akI + 1]) : ''].filter(Boolean).join('\n');
 }
 $('#akPrev').onclick = () => { if (akI > 0) { akI--; akShow(); } };
@@ -3530,6 +3595,8 @@ $('#akNext').onclick = () => { if (akI + 1 < cur.bubbles.length) { akI++; akShow
 /* the owner's own Gemini key, kept only on this phone; the app asks Gemini directly (without one: the server, see askAI) */
 const ASK_MODEL = 'gemini-flash-latest';
 const ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 영어 회화 선생님이다. 학습자는 'Airport Diaries'(공항 건설 현장의 PMC 건축가 이야기) 오디오로 영어를 공부한다. [문맥]에 나온 문장에 대한 학습자의 [질문]에 한국어로 답하라.\n- 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있거나 잘못 받아 적혀 있을 수 있다. [문맥]의 영어 문장과 비교해서 학습자가 말하려던 영어 문장을 추측하고, 맨 먼저 \"말씀하신 문장: <영어 문장>\"을 적어라 (영어 문장을 바꿔 묻는 질문이 아니면 이 줄은 생략).\n- 이어서 ① 그렇게 말해도 되는지 결론 한 줄 (⭕ 자연스러움 / 🔺 문법은 맞지만 어색함·뜻이 달라짐 / ❌ 틀림) ② 원래 문장과의 차이(문법·뉘앙스·상황)를 2~4줄 ③ 필요하면 더 자연스러운 영어 표현 1~2개와 한국어 뜻.\n- 다른 종류의 질문(단어 뜻, 발음, 문법 등)이면 그 질문에 맞게 바로 답한다.\n- 전체 12줄 이내. 제목·표·마크다운 기호(**, #) 없이 짧은 줄로. 영어 문장은 영어로 그대로 쓴다.";
+/* 1.63.0 일본어 Day에서 AI 강사 = 일본어 선생님 (서버로 물을 때는 [문맥] 맨 위 줄이 일본어 공부라고 알려 줌) */
+const JA_ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 일본어 회화 선생님이다. 학습자는 애니메이션 덕후 '하루'가 온라인 친구를 만나러 가는 일본어 드라마 오디오로 일본어를 공부한다. [문맥]에 나온 일본어 문장에 대한 학습자의 [질문]에 한국어로 답하라.\n- 질문은 음성 입력이라 일본어가 한글 소리대로 적혀 있을 수 있다. [문맥]의 문장과 비교해 학습자가 말하려던 일본어 문장을 추측하고, 바꿔 묻는 질문이면 맨 먼저 \"말씀하신 문장: <일본어 (읽는 법)>\"을 적어라.\n- 이어서 ① 그렇게 말해도 되는지 결론 한 줄 (⭕ 자연스러움 / 🔺 어색함·뜻이 달라짐 / ❌ 틀림) ② 원래 문장과의 차이(문법·존댓말·뉘앙스)를 2~4줄 ③ 필요하면 더 자연스러운 표현 1~2개 (일본어 · 읽는 법 · 뜻).\n- 한자에는 히라가나 읽는 법을 괄호로 붙이고, 짧고 쉽게 답하라. 마크다운 표·제목은 쓰지 마라.";
 /* v1.15: subscribers ask through the server (the owner's key stays on the server): 유료 30 / 무료 3 a day; an own key is used first */
 const srvAI = () => !!(LIB && LIB.ask && LIB.me && !LIB.me.ended && typeof LIB.me.ai === 'number');
 let aiLeft = null;   // from the last server answer: {left, max}
@@ -3581,7 +3648,7 @@ async function gsPost(fn, body) {
 }
 async function askGemini(q, ctx) {
   const key = localStorage.getItem('kdp.gk'); if (!key) throw new Error('Gemini 키가 없습니다');
-  const body = { systemInstruction: { parts: [{ text: ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: '[문맥]\n' + ctx + '\n\n[질문]\n' + q }] }],
+  const body = { systemInstruction: { parts: [{ text: cur && cur.f.ja ? JA_ASK_SYS : ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: '[문맥]\n' + ctx + '\n\n[질문]\n' + q }] }],
     generationConfig: { maxOutputTokens: 4096, temperature: 0.4 } };
   return gemCall(key, body);
 }
@@ -3736,6 +3803,7 @@ function flUI() {
 }
 function flSet(v) {
   S.fl = v === 'ja' ? 'ja' : 'en'; saveS();
+  const pj = id => /^jaA?:/.test(id); if (pick.some(id => pj(id) !== (S.fl === 'ja'))) { pick = []; editPl = null; }   // 1.63.0 체크한 날짜는 고른 말 것만
   if (S.fl === 'ja' && !verGE(AUTH.v, '5.10.0')) toast('일본어 드라마는 바로 들을 수 있어요 · ' + FL_WAIT, 5000);
   flUI(); try { renderTabs(); flipUI(); } catch (e) { }
   renderList();   // 1.62.0 목록도 고른 말로 (처음 화면이면 renderList가 처음 화면도 다시 그림)
@@ -4572,7 +4640,7 @@ function tkFav() {
 function homeTalkGo(i) { openTalk(); if (MODE === 'talk' && $('#tkSet').style.display !== 'none') tkPick(i, true); }
 function homeDiary() { if (flSel() === 'ja') { jaOpen(jaNext().n, true); return; }   // 1.62.0 영어와 같은 다이어리 화면   // 1.61.0 일본어: 다이어리 탭 · 처음 화면 드라마 · 오늘의 목표 → 일본어 드라마 다음 Day
   const p = homePick(); if (p.f) homeOpen(p.f, true); else { setMode('diary'); openList(); } }
-function homeList(key) { setMode('diary'); if (key) { S.tab = key; saveS(); } renderTabs(); renderList(); openList(); }
+function homeList(key) { setMode('diary'); if (key) { if (flSel() === 'ja') S.jtab = key; else S.tab = key; saveS(); } renderTabs(); renderList(); openList(); }
 function homeTalk(i) { openTalk(); if (MODE !== 'talk') return; tkPick(i, false); }
 /* 다른 상황 순서: 많이 한 것부터, 그다음 원래 순서 (큰 단추 것은 빼고) */
 function tkOrder(skip) { const u = S.tkUse || {}; return TK_PRE.map((p, i) => i).filter(i => i !== skip).sort((a, b) => (u[b] || 0) - (u[a] || 0) || a - b); }
@@ -4610,7 +4678,7 @@ function hmRoleGo() {
 /* 1.59.9 (오너: "목록을 아이콘만 길게만 할 게 아니라 목록이 보여야지"): 처음 화면 [목록] 단추 안에 목록 내용 한 줄 (예: 중급 3 · 상급 30) */
 function bListSub() {
   const b = $('#bList'); if (!b) return; let sm = b.querySelector('.bls'); if (!sm) { sm = document.createElement('small'); sm.className = 'bls'; b.appendChild(sm); }
-  if (flSel() === 'ja') { const n = jaSt().n || 10; sm.textContent = '日本語 Day ' + n; b.title = '일본어 드라마 Day 1–' + n; return; }   // 1.61.0
+  if (flSel() === 'ja') { const n = jaN(), nA = jaN(true); sm.textContent = '중급 ' + n + (nA ? ' · 상급 ' + nA : ''); b.title = '재생목록 · 일본어 중급 ' + n + '편' + (nA ? ' · 상급 ' + nA + '편' : ''); return; }   // 1.61.0 · 1.63.0 영어처럼 중급 · 상급
   const fs = ((LIB && LIB.folders) || []).filter(f => !HIDDEN_FOLDERS[f.key] && f.files && f.files.length);
   sm.textContent = fs.length ? fs.map(f => f.label + ' ' + f.files.length).join(' · ') : '에피소드 고르기';
   b.title = fs.length ? '재생목록 · ' + fs.map(f => f.label + ' ' + f.files.length + '편').join(' · ') : '재생목록';
@@ -4627,6 +4695,8 @@ function homeRender() {
   /* 1.51.0 (테스터 의견: "메뉴 인터페이스가 위아래로 너무 넓다 · 메인이 되는 요소가 잘 안보임"): 큰 단추 3개(드라마 · AI와 대화 · 통역)를 맨 위로,
      오늘의 목표는 그 아래 작게, 목록·설정은 맨 아래 작은 카드로 */
   const itB = itOn(), fja = flSel() === 'ja';   // 1.59.0
+  if (fja && !JIDX) jaIdx().then(x => { if (x && MODE === 'home' && flSel() === 'ja') homeRender(); });   // 1.63.0 상급 목록 단추는 목록을 받은 뒤
+  const jaO = fja && (() => { const s = jaSt(), n = +s.lastA, R = jaRange(jaN(true), true); return n && !(s.doneA || {})[n] && n >= R.lo && n <= R.hi ? n : 0; })();   // 1.63.0 듣던 상급 Day (영어 '이어 듣기' 줄처럼)
   $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="th" aria-hidden="true">${esc(heroRoleLabel())}</span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
   <div class="hmMain">
     <button class="hmBig d ${fja ? 'flJa' : 'flEn'}" id="hmD"><span class="e"></span><span class="tx">${fja ? `<span class="k">日本語 · ${jaNext().done ? '이어 듣기' : '첫 Day'}</span><span class="v">Day ${jaNext().n} 바로 듣기</span><small>하루의 성지 여행 · 듣고 따라 말하기</small>` : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
@@ -4642,7 +4712,7 @@ function homeRender() {
   ${planTipHTML(1)}
   ${hmGoals()}
   <div class="hmCard d sub"><div class="hmH"><span class="e"></span><b>드라마 다이어리</b></div>
-    <div class="hmList">${fja ? `<button id="hmJaL"><span>일본어 Day 목록 · 애니덕후 하루</span><i>›</i></button><button id="hmJaW"><span>일본어 단어장 · 매일 20 + 드라마 10</span><i>›</i></button>` : ''}${fja ? '' : other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}${fja ? '' : `<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어 복습</span><i>›</i></button>`}</div>
+    <div class="hmList">${fja ? `${jaO ? `<button id="hmJaO"><span>이어 듣기 · ${esc(jaLabel(jaO, true).t1)}</span><i>›</i></button>` : ''}<button id="hmJaL"><span>중급 목록 · 애니덕후 하루</span><i>›</i></button>${jaN(true) ? '<button id="hmJaL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmJaW"><span>일본어 단어장 · 매일 20 + 드라마 10</span><i>›</i></button>` : ''}${fja ? '' : other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}${fja ? '' : `<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어 복습</span><i>›</i></button>`}</div>
     ${fja ? '<div class="hmN">내 이야기: <b>애니덕후 · 하루의 성지 여행</b></div>' : trk ? `<div class="hmN">내 트랙: <b>${esc(trk)}</b> · <a id="hmTrk">바꾸기</a></div>` : ''}</div>
   <div class="hmCard t sub"><div class="hmH"><span class="e"></span><b>AI와 대화</b></div>
     <div class="hmList">${lt >= 0 ? `<button id="hmLast"><span>지난 상황 바로 시작 · ${esc(TK_PRE[lt][0])}</span><i>›</i></button>` : ''}<button id="hmMine"><span>내 대화 다시 보기</span><i>›</i></button><button id="hmWd"><span>드라마에서 배운 단어로 대화</span><i>›</i></button><button id="hmXp"><span>저장한 표현 복습${(S.xp || []).length ? ' · ' + S.xp.length + '개' : ''}</span><i>›</i></button></div>
@@ -4652,7 +4722,9 @@ function homeRender() {
   if ($('#hmOther')) $('#hmOther').onclick = () => homeOpen(other, true);
   if ($('#hmL1')) $('#hmL1').onclick = () => homeList('continuous'); if ($('#hmL2')) $('#hmL2').onclick = () => homeList('adv');
   if ($('#hmVoc')) $('#hmVoc').onclick = () => $('#bVoc').click();
-  if ($('#hmJaL')) { $('#hmJaL').onclick = () => jaList(true); $('#hmJaW').onclick = () => openJa('words'); }   // 1.61.0
+  if ($('#hmJaL')) { $('#hmJaL').onclick = () => { S.jtab = 'continuous'; jaList(true); }; $('#hmJaW').onclick = () => openJa('words'); }   // 1.61.0
+  if ($('#hmJaL2')) $('#hmJaL2').onclick = () => { S.jtab = 'adv'; saveS(); jaList(true); };   // 1.63.0 상급 목록
+  if ($('#hmJaO')) $('#hmJaO').onclick = () => { pause(); setMode('diary'); const f = jaFile(jaO, true), pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id ? pos[1] : 0 }); };
   if ($('#hmTrk')) $('#hmTrk').onclick = () => { openSet(); setTimeout(() => { const e = $('#trkField'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); };
   $('#hmMine').onclick = () => { openTalk(); if (MODE === 'talk') tkListOpen(); };
   if ($('#hmIt')) $('#hmIt').onclick = itOpen; planTipBind($('#homeMain'));   // 1.44.0
@@ -4886,7 +4958,7 @@ async function micDone(ch, type) {
 })();
 $('#akClaude').onclick = () => {
   const q = $('#akQ').value.trim(); if (!q) { toast('질문을 입력하세요'); return; }
-  const txt = `영어 공부 중 질문이에요 (Airport Diaries 오디오). 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 영어 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;
+  const FN = cur && cur.f.ja ? '일본어' : '영어', txt = `${FN} 공부 중 질문이에요 (${cur && cur.f.ja ? '일본어 드라마' : 'Airport Diaries'} 오디오). 질문은 음성 입력이라 ${FN}가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 ${FN} 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;   // 1.63.0 일본어 Day면 일본어
   window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
 };
 /* ---------- 출력: the open day (or the days ticked in the list) as a clean page – English, Korean, words.
@@ -4919,22 +4991,49 @@ function printDay(f, bs) {
   if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말꾸 드라마 다이어리</div>` + out; }
   return `<section class="pday">${out}<div class="pfoot">말꾸 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다.</div></section>`;
 }
+/* 1.63.0 (오너: "메뉴도 똑같이"): 일본어 Day 출력 – 일본어(후리가나) · 한글 발음 · 해석, 그날 그림, 오늘의 표현·단어 표 */
+function printJaDay(f, bs, pic) {
+  if (!f || !bs || !bs.length) return '';
+  const A = !!f.jaA, jx = l => { const ja = String(l.ja || ''), kj = !!l.kana && /[\u4e00-\u9fff\u3005\u3006\u30f6]/.test(ja), r = kj ? furi(ja, l.kana) : '';
+    return `<span class="pj" lang="ja">${r.includes('<ruby>') ? r : esc(ja)}</span>` + (kj && !r.includes('<ruby>') ? `<div class="pjk" lang="ja">${esc(l.kana)}</div>` : ''); };
+  const kr = l => l.kr ? `<div class="pjr">${esc(l.kr)}</div>` : '';
+  let out = '', tbl = '', head = false;
+  const close = () => { if (tbl) { out += '</table>'; tbl = ''; } };
+  for (const b of bs) {
+    const l = b.j || {}, ko = b.ko ? `<div class="pko">${esc(b.ko)}</div>` : '';
+    if (b.kind === 'title') {
+      close(); out += `<h1>Day ${b.ja}${A ? ' · 상급' : ''} · ${jx(l)}</h1><div class="psub">${esc([b.ko, l.kr ? '[' + l.kr + ']' : ''].filter(Boolean).join(' '))} — 말꾸 일본어 드라마 다이어리</div>`;
+      if (pic && S.cut !== false) out += `<img class="pcut" src="${pic}" alt="">`;
+      head = true; continue;
+    }
+    if (b.kind === 'expr') {
+      if (tbl !== b.jk) { close(); out += `<h3>${b.jk === 'E' ? '今日の表現 · 오늘의 표현' : '今日の単語 · 오늘의 단어'}</h3><table class="pjt">`; tbl = b.jk; }
+      out += `<tr><td>${jx(l)}${kr(l)}</td><td>${esc(b.ko || '')}</td></tr>`; continue;
+    }
+    close();
+    if (b.kind === 'say') out += `<div class="pl"><span class="ps">${esc(b.spk)}:</span>${jx(l)}${kr(l)}${ko}</div>`;
+    else out += `<div class="pl pn">${jx(l)}${kr(l)}${ko}</div>`;
+  }
+  close();
+  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말꾸 일본어 드라마 다이어리</div>` + out; }
+  return `<section class="pday pja">${out}<div class="pfoot">말꾸 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다. 한글 발음은 읽기를 돕는 참고용이에요.</div></section>`;
+}
 /* 출력 (v1.13): choose PDF file or print. PDF = the same page, made on the phone (html2pdf, lib/ in this site, loaded on first use) */
 let PRT = null;   // { ids, html, name, blob }
 function prtIds(ids) { return (ids && ids.length ? ids : multi && multi.ids && multi.ids.length ? multi.ids : cur ? [cur.f.id] : []).slice(); }
 async function prtBuild(ids) {
   const m = await buildMulti(ids);
   if (S.cut !== false) for (const id of m.ids) { const b0 = (m.sec[id] || [])[0], fi = b0 && imgFile(b0.day, !!b0.adv); if (fi) try { await imgGet(fi); } catch (e) { } }
-  const html = m.ids.map(id => printDay(fileById(id), m.sec[id])).join('');
-  const ds = m.ids.map(id => { const f = fileById(id), r = f && dayRange(f.name); return r ? r[0] : 0; }).filter(Boolean);
-  const adv = m.ids.some(id => { const f = fileById(id); return f && isAdv(f.name); });
-  const p3 = n => String(n).padStart(3, '0');
-  const name = 'Airport_Diaries' + (adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
+  const jp = {}; for (const id of m.ids) { const f = fileById(id); if (f && f.ja && S.cut !== false) try { const u = await jaPic('ep' + jaNN(f.ja)); if (u) jp[id] = await new Promise(async (ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(await (await fetch(u)).blob()); }); } catch (e) { } }   // 1.63.0 일본어 Day 그림 (PDF 도구는 data: 주소로)
+  const html = m.ids.map(id => { const f = fileById(id); return f && f.ja ? printJaDay(f, m.sec[id], jp[id]) : printDay(f, m.sec[id]); }).join('');
+  const ds = m.ids.map(id => { const f = fileById(id), r = f && (f.ja ? [f.ja] : dayRange(f.name)); return r ? r[0] : 0; }).filter(Boolean);
+  const adv = m.ids.some(id => { const f = fileById(id); return f && isAdv(f.name); }), ja = m.ids.some(id => /^jaA?:/.test(id));
+  const p3 = n => String(n).padStart(ja ? 2 : 3, '0');
+  const name = (ja ? 'Japanese_Drama' : 'Airport_Diaries') + (adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
   return { ids, html, name, blob: null };
 }
 function printDays(ids) {
   ids = prtIds(ids);
-  if (ids.some(id => /^ja:/.test(id))) { toast('일본어 Day는 아직 출력할 수 없어요'); return; }   // 1.62.0
   if (!ids.length) { toast('출력할 날짜를 여세요 (여러 날은 목록에서 체크)'); openList(); return; }
   closeAll(); PRT = { ids, html: '', name: '', blob: null };
   const L = ids.length === 1 && fileById(ids[0]) ? label(fileById(ids[0])).t1 : ids.length + '일';
@@ -5286,9 +5385,12 @@ function jaSt() { try { return JSON.parse(localStorage.getItem('kdj') || '{}'); 
 /* 1.61.5 (오너: "일본어 구독 개념도 영어와 동일하게 · 영어 따로 일본어 따로 구독하는 게 아니니까"): 일본어 Day도 영어와 같은 규칙
    무료 체험·유료 구독: Day 1 ~ 내 진도 Day (me.maxDay, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독자 전용
    일본어 쪽(ja/)이 같은 주소의 localStorage 'kdj.acc' 로 읽음 */
-function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; return { lite: me.lite ? 1 : 0, max: +me.maxDay || 0, price: me.lite ? nl(me.price || '') : '', start: /^\d{4}-\d\d-\d\d$/.test(me.start || '') ? me.start : '' }; }
+function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; return { lite: me.lite ? 1 : 0, max: +me.maxDay || 0, price: me.lite ? nl(me.price || '') : '', start: /^\d{4}-\d\d-\d\d$/.test(me.start || '') ? me.start : '',
+  adv: me.adv || /^(adv|owner|comp)$/.test(me.plan || '') || (me.trial && me.trial.on) ? 1 : 0, pr: nl(me.price || '') }; }   // 1.63.0 adv = 상급 전체 (영어 상급과 같은 사람: 상급 구독 · 영구 · 관리자 · 무료 체험)
 function jaAccSave() { try { const a = jaAcc(); if (a) localStorage.setItem('kdj.acc', JSON.stringify(a)); else if (!AUTH.t) localStorage.removeItem('kdj.acc'); } catch (e) { } }
-function jaRange(N) { const a = jaAcc(); if (!a) return { lo: 1, hi: N }; const hi = Math.max(1, a.max ? Math.min(a.max, N) : N); return a.lite ? { lo: hi, hi } : { lo: 1, hi }; }
+/* 1.63.0 상급(A)도 영어 상급과 같은 규칙: 상급 구독·영구·관리자·체험 = 내 진도까지 전부 · 기본 구독 = 상급 Day 1–30 · 무료 회원 = 상급 Day 하나 */
+const JA_ADV_FREE = 30;
+function jaRange(N, A) { const a = jaAcc(); if (!N && A) return { lo: 1, hi: 0 }; if (!a) return { lo: 1, hi: N }; let hi = Math.max(1, a.max ? Math.min(a.max, N) : N); if (A && !a.adv && !a.lite) hi = Math.min(hi, JA_ADV_FREE); return a.lite ? { lo: hi, hi } : { lo: 1, hi }; }
 function jaNext() { const s = jaSt(), d = s.done || {}, R = jaRange(s.n || 10); if (s.last && !d[s.last] && s.last >= R.lo && s.last <= R.hi) return { n: s.last, done: 1 }; for (let i = R.lo; i <= R.hi; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: R.hi, done: 1 }; }
 function jaWordsLock() { const a = jaAcc(); if (!a || !a.lite) return false; toast('🔒 일본어 단어장은 구독자 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 읽는 법 · 예문 · 복습\n영어·일본어 모두 구독 하나로 열려요\n' + a.price, 6000); return true; }
 function closeJa() { $('#jaWrap').classList.remove('show'); if (MODE === 'home') homeRender(); }
@@ -5315,16 +5417,22 @@ let JIDX = null, jaIdxP = null;
 const JFACE = {}, JPIC = {}, JEP = {};
 const jaNN = n => String(n).padStart(2, '0');
 const jaUrl = p => new URL('data/' + p, JA_URL).href;   // 스토어 앱이 JA_URL을 …/index.html 로 바꿔도 ja/data/…
-function jaN() { return (JIDX && JIDX.eps.length) || jaSt().n || 10; }
+function jaN(A) { if (A) return jaEps(true).length; return (JIDX && JIDX.eps.length) || jaSt().n || 10; }
+function jaEps(A) { return (JIDX && (A ? JIDX.adv : JIDX.eps)) || []; }   // 1.63.0 상급 = index.json "adv" (없으면 빈 목록 · 상급 탭 안 보임)
 function jaShown() { return cur && cur.f ? !!cur.f.ja : flSel() === 'ja'; }
 function jaStSet(fn) { const s = jaSt(); if (s.ver !== 2) { s.done = {}; s.wk = {}; delete s.last; s.ver = 2; } s.done = s.done || {}; fn(s); try { localStorage.setItem('kdj', JSON.stringify(s)); } catch (e) { } }
-function jaDone(n) { const was = !!(jaSt().done || {})[n]; jaStSet(s => { s.done[n] = 1; }); jaProgSend(); if (!was) try { renderList(); } catch (e) { } }
-function jaFile(n) { return { id: 'ja:' + n, ja: n, name: 'ja_ep' + jaNN(n), folder: 'ja', flabel: '日本語', size: 0, mod: 0 }; }
-function jaLabel(n) { const e = (JIDX && JIDX.eps.find(x => x.n === n)) || JEP[n] || {}; return { t1: 'Day ' + n, t2: [e.ko, e.ja].filter(Boolean).join(' · ') }; }
-function jaLockTxt(n) {
-  const a = jaAcc(), R = jaRange(jaN());
+function jaDoneOf(A) { const s = jaSt(); return (A ? s.doneA : s.done) || {}; }   // 1.63.0 상급 들은 기록 = 'kdj' doneA (중급 done · 서버 진도는 그대로)
+function jaDone(n, A) { const was = !!jaDoneOf(A)[n]; jaStSet(s => { if (A) (s.doneA = s.doneA || {})[n] = 1; else s.done[n] = 1; }); if (!A) jaProgSend(); if (!was) try { renderList(); } catch (e) { } }
+function jaFile(n, A) { return A ? { id: 'jaA:' + n, ja: n, jaA: 1, name: 'ja_ADV_ep' + jaNN(n), folder: 'jaA', flabel: '日本語', size: 0, mod: 0 } : { id: 'ja:' + n, ja: n, name: 'ja_ep' + jaNN(n), folder: 'ja', flabel: '日本語', size: 0, mod: 0 }; }   // 1.63.0 이름의 _ADV_ = 영어 상급처럼 isAdv (한글 번역 숨김 · S.koA)
+function jaFileId(id) { const m = /^ja(A?):(\d+)$/.exec(id || ''); return m ? jaFile(+m[2], !!m[1]) : null; }
+function jaLabel(n, A) { const e = jaEps(A).find(x => x.n === n) || JEP[(A ? 'A' : '') + n] || {}; return { t1: 'Day ' + n + (A ? ' · 상급' : ''), t2: [e.ko, e.ja].filter(Boolean).join(' · ') }; }
+function jaOk(f) { const R = jaRange(jaN(!!f.jaA), !!f.jaA); return f.ja >= R.lo && f.ja <= R.hi; }
+function jaLockTxt(n, A) {
+  const a = jaAcc(), R = jaRange(jaN(A), A);
+  if (A && a && a.lite) return `무료 회원은 상급 Day ${R.hi} 하나만 들을 수 있어요. 다른 상급 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
+  if (A && a && !a.adv && n > JA_ADV_FREE) return `상급 Day ${JA_ADV_FREE + 1}부터는 상급 구독 전용이에요. 기본 구독은 상급 Day 1–${JA_ADV_FREE}을 들을 수 있어요.` + (a.pr ? '\n' + a.pr : '');
   if (a && a.lite) return `무료 회원은 오늘 Day ${R.hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
-  return `Day ${n}은 내 진도에 맞춰 평일마다 하루씩 열려요. 지금은 Day ${R.hi}까지 들을 수 있어요.`;
+  return `${A ? '상급 ' : ''}Day ${n}은 내 진도에 맞춰 평일마다 하루씩 열려요. 지금은 ${A ? '상급 ' : ''}Day ${R.hi}까지 들을 수 있어요.`;
 }
 async function jaJSON(p) { const r = await fetch(jaUrl(p), { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
 function jaIdx() {   // Day 목록: 인터넷 → 기기에도 저장 · 안 되면 저장해 둔 것
@@ -5335,22 +5443,45 @@ function jaIdx() {   // Day 목록: 인터넷 → 기기에도 저장 · 안 되
     return JIDX;
   })();
 }
-async function jaLoad(n) {   // 글 + 소리 (기기에 있으면 그것, 글이 바뀌었으면 소리도 새로)
+async function jaLoad(n, A, quiet) {   // 글 + 소리 (기기에 있으면 그것, 글이 바뀌었으면 소리도 새로) · 1.63.0 A = 상급 (ja/data/adv/epNN.json · mp3, 'jaepA:N' · 'jaA:N')
   if (!JIDX) await jaIdx();
-  let ep = null;
-  try { ep = await jaJSON('ep' + jaNN(n) + '.json'); DB.put('kv', 'jaep:' + n, ep).catch(() => { }); }
-  catch (e) { ep = await DB.get('kv', 'jaep:' + n); if (!ep) throw new Error('인터넷 연결을 확인해 주세요'); }
-  JEP[n] = ep;
-  const id = 'ja:' + n, L = ep.lines || [], sig = [ep.audio, ep.dur, L.length, L.length ? L[L.length - 1].t1 : 0].join('|');
+  let ep = null; const dir = A ? 'adv/' : '', K = (A ? 'A' : '') + n;
+  try { ep = await jaJSON(dir + 'ep' + jaNN(n) + '.json'); DB.put('kv', (A ? 'jaepA:' : 'jaep:') + n, ep).catch(() => { }); }
+  catch (e) { ep = await DB.get('kv', (A ? 'jaepA:' : 'jaep:') + n); if (!ep) throw new Error('인터넷 연결을 확인해 주세요'); }
+  JEP[K] = ep;
+  const id = (A ? 'jaA:' : 'ja:') + n, L = ep.lines || [], sig = [ep.audio, ep.dur, L.length, L.length ? L[L.length - 1].t1 : 0].join('|');
   let rec = await DB.get('files', id);
   if (!rec || rec.sig !== sig) {
     try {
-      toast('내려받는 중…');
-      const r = await fetch(jaUrl(ep.audio || 'ep' + jaNN(n) + '.mp3'), { cache: rec ? 'no-cache' : 'default' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!quiet) toast('내려받는 중…');
+      const r = await fetch(jaUrl(dir + String(ep.audio || 'ep' + jaNN(n) + '.mp3').replace(/^adv\//, '')), { cache: rec ? 'no-cache' : 'default' }); if (!r.ok) throw new Error('HTTP ' + r.status);
       rec = { buf: await r.arrayBuffer(), mime: 'audio/mpeg', name: ep.audio || '', sig }; await DB.put('files', id, rec);
     } catch (e) { if (!rec) throw e; }
   }
+  jaHaveSet(id, rec.buf.byteLength || 0);
   return { ep, rec };
+}
+/* 1.63.0 기기에 받은 일본어 Day (목록의 ✓ 크기 · 받기 전엔 ☁ 크기) – kv 'jahave' {id: bytes} · 처음 한 번은 저장된 소리에서 셈 */
+let JHAVE = null, jaHaveP = null;
+function jaHave() {
+  return jaHaveP = jaHaveP || (async () => {
+    let h = null; try { h = await DB.get('kv', 'jahave'); } catch (e) { }
+    if (!h) { h = {}; try { for (const k of await DB.keys('files')) if (/^jaA?:\d+$/.test(k)) { const r = await DB.get('files', k); if (r && r.buf) h[k] = r.buf.byteLength; } DB.put('kv', 'jahave', h).catch(() => { }); } catch (e) { } }
+    JHAVE = Object.assign(h, JHAVE || {}); usage(); return JHAVE;
+  })();
+}
+function jaHaveSet(id, b) { JHAVE = JHAVE || {}; if (b) JHAVE[id] = b; else delete JHAVE[id]; DB.put('kv', 'jahave', JHAVE).catch(() => { }); renderRowState(id); usage(); }
+/* 1.63.0 미리 받아 두기 (설정 '새 다이어리를 저절로 받기')가 켜져 있으면 일본어 목록을 볼 때 열린 Day를 조용히 받아 둠 (중급 → 상급) */
+let jaPreBusy = false;
+async function jaPrefetch() {
+  if (jaPreBusy || !S.dl.continuous || flSel() !== 'ja') return; jaPreBusy = true;
+  try { await jaIdx(); await jaHave(); for (const A of [false, true]) { const R = jaRange(jaN(A), A); for (let n = R.lo; n <= R.hi; n++) if (!JHAVE[(A ? 'jaA:' : 'ja:') + n]) try { await jaLoad(n, A, true); } catch (e) { return; } } }
+  finally { jaPreBusy = false; }
+}
+function jaRowState(id, el) {   // 영어 renderRowState와 같은 모양: ✓ 0.5MB (받음) · ☁ 0.5MB (아직)
+  const sm = n => ICON(n).replace('class="i"', 'class="i s"'), f = jaFileId(id), e = f && jaEps(!!f.jaA).find(x => x.n === f.ja), hv = JHAVE && JHAVE[id];
+  const b = hv || (e && (e.bytes || e.size)) || (e && e.dur ? e.dur * 5300 : 0), mb = b ? (b / 1048576).toFixed(1) + 'MB' : '';
+  el.innerHTML = sm(hv ? 'check' : 'cloud') + mb; el.className = 'st' + (hv ? ' ok' : '');
 }
 function jaPic(name) {   // 'ep03' | 'face_mio' → 그림 주소 ('' = 아직 없음) · 인터넷이 안 되면 기기에 저장해 둔 것
   return JPIC[name] = JPIC[name] || (async () => {
@@ -5364,12 +5495,12 @@ function jaPic(name) {   // 'ep03' | 'face_mio' → 그림 주소 ('' = 아직 �
   })();
 }
 /* 한 줄 = 말풍선 하나 (s: T 제목 · N 해설 · D 일기 · E 오늘의 표현 · W 오늘의 단어 · 그 밖 = 인물 키) */
-function jaBubbles(ep, n) {
+function jaBubbles(ep, n, A) {
   const C = ep.chars || {}, out = [];
   (ep.lines || []).forEach(l => {
     if (!l || !l.ja) return;
     const s = String(l.s || ''), c = C[s] || {}, kind = s === 'T' ? 'title' : s === 'N' ? 'narr' : s === 'D' ? 'diary' : s === 'E' || s === 'W' ? 'expr' : 'say';
-    out.push({ kind, j: l, jk: s, ja: n, spk: kind === 'say' ? [c.ko, c.ja].filter(Boolean).join(' · ') || s : '', ini: String(c.ko || s || '?')[0], start: Math.max(0, +l.t0 || 0), parts: [l.ja], ko: l.ko || '' });
+    out.push({ kind, j: l, jk: s, ja: n, jaA: A ? 1 : 0, spk: kind === 'say' ? [c.ko, c.ja].filter(Boolean).join(' · ') || s : '', ini: String(c.ko || s || '?')[0], start: Math.max(0, +l.t0 || 0), parts: [l.ja], ko: l.ko || '' });
   });
   out.sort((a, b) => a.start - b.start);
   out.forEach((b, i) => b.end = i + 1 < out.length ? out[i + 1].start : Infinity);
@@ -5384,7 +5515,7 @@ function jaTx(l) {
 function jaOptHTML() { return `<div class="jaOpt"><button type="button" data-jo="jaKana" class="${S.jaKana !== false ? 'on' : ''}">히라가나</button><button type="button" data-jo="jaKr" class="${S.jaKr !== false ? 'on' : ''}">한글 발음</button></div>`; }
 function jaOptSet(k, on) { S[k] = !!on; saveS(); applyStyle(); document.querySelectorAll(`#lyrIn [data-jo="${k}"]`).forEach(b => b.classList.toggle('on', !!on)); const c = $(k === 'jaKana' ? '#jaKanaO' : '#jaKrO'); if (c) c.checked = !!on; }
 function jaBubHTML(b, i, bs) {   // 영어 renderLyrics와 같은 틀 (한글/日本語 단추 = S.flip)
-  const cnt = '<div class="cnt"></div>', jx = jaTx(b.j), fl = S.flip && b.ko, p = bs[i - 1];
+  const cnt = '<div class="cnt"></div>', jx = jaTx(b.j), fl = S.flip && b.ko && S.ko, p = bs[i - 1];   // 1.63.0 한글 번역을 숨길 때(상급 기본)는 일본어가 말풍선 안
   const en = fl ? esc(b.ko) : jx, ko = fl ? `<div class="ko sub">${jx}</div>` : b.ko ? `<div class="ko">${esc(b.ko)}</div>` : '';
   if (b.kind === 'title') return `<div class="b title" data-i="${i}"><div class="d">Day ${b.ja}</div><div class="en">${en}</div>${ko}${cnt}</div>` + jaOptHTML() + (S.cut ? `<div class="cut" data-jimg="ep${jaNN(b.ja)}"><img alt="그날의 한 컷"></div>` : '');
   if (b.kind === 'say') {
@@ -5405,18 +5536,22 @@ function jaFaceFill() {   // 얼굴 그림 (face_<key>.webp) – 있으면 동�
     jaPic('face_' + k).then(u => { JFACE[k] = u; if (u) document.querySelectorAll(`#lyrIn .av[data-jf="${CSS.escape(k)}"]`).forEach(e => { e.style.backgroundImage = `url('${u}')`; e.classList.add('ph'); e.classList.remove('jno'); }); });
   });
 }
-function renderJaFiles(pl) {   // 영어 목록과 같은 줄 · 잠긴 Day는 🔒 + 짧은 안내 (jaRange)
+function renderJaFiles(pl, A) {   // 영어 목록과 같은 줄 (체크 · Day · 제목 · ✓/☁ 크기) · 잠긴 Day는 🔒 + 짧은 안내 (jaRange) · 1.63.0 A = 상급 탭
   if (!JIDX) {
     pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px">일본어 Day 목록을 불러오는 중…</div>';
     jaIdx().then(x => { if (flSel() !== 'ja') return; if (x) { renderTabs(); renderList(); } else pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px">일본어 Day 목록을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'; });
     return;
   }
-  const N = JIDX.eps.length, R = jaRange(N), a = jaAcc(), d = jaSt().done || {};
-  const eps = JIDX.eps.slice().sort((x, y) => x.n - y.n); if (S.desc) eps.reverse();
-  pl.innerHTML = `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b> · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
-    if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}</div><div class="t2">${a && a.lite ? '구독자 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
-    return `<div class="row${cur && cur.f.id === 'ja:' + e.n ? ' cur' : ''}" data-ja="${e.n}"><div class="ck${d[e.n] ? ' jd' : ''}">${d[e.n] ? '✓' : ''}</div><div class="tx"><div class="t1">Day ${e.n}</div><div class="t2">${esc([e.ko, e.ja].filter(Boolean).join(' · '))}</div></div><div class="st${d[e.n] ? ' ok' : ''}">${d[e.n] ? '들음' : ''}</div></div>`;
-  }).join('') + (a && a.lite ? `<div class="lockrow">🔒 ${esc(jaLockTxt(R.hi))}</div>` : '') + `<div class="trkrow">하루(나)의 이야기는 Day ${N}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요. 한글 발음은 읽기를 돕는 참고용이에요.</div>`;
+  if (!JHAVE) jaHave().then(() => { if (flSel() === 'ja') renderList(); }); else if (S.dl.continuous) jaPrefetch();
+  const all = jaEps(A), N = all.length, R = jaRange(N, A), a = jaAcc(), d = jaDoneOf(A), P = A ? 'jaA:' : 'ja:';
+  const eps = all.slice().sort((x, y) => x.n - y.n); if (S.desc) eps.reverse();
+  pl.innerHTML = `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b>${A ? ' · <b>상급</b>: 더 길고 자연스러운 일본어' : ''} · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
+    const id = P + e.n, t2 = esc([e.ko, e.ja].filter(Boolean).join(' · ')), dn = d[e.n] ? '<em class="jdn">들음</em>' : '';
+    if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"${A ? ' data-jaa="1"' : ''}><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · 상급' : ''}</div><div class="t2">${a && a.lite ? '구독자 전용' : A && a && !a.adv && e.n > JA_ADV_FREE ? '상급 구독 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
+    const on = pick.includes(id);
+    return `<div class="row${cur && cur.f.id === id ? ' cur' : ''}" data-id="${id}" data-ja="${e.n}"${A ? ' data-jaa="1"' : ''}><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(id) + 1 : ''}</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · 상급' : ''}${dn}</div><div class="t2">${t2}</div></div><div class="st" id="st_${id}"></div></div>`;
+  }).join('') + (a && a.lite ? `<div class="lockrow">🔒 ${esc(jaLockTxt(R.hi, A))}</div>` : A && a && !a.adv && N > JA_ADV_FREE ? `<div class="lockrow">🔒 ${esc(jaLockTxt(JA_ADV_FREE + 1, A))}</div>` : '') + `<div class="trkrow">하루(나)의 이야기는 ${A ? '상급 ' : ''}Day ${N}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요. 한글 발음은 읽기를 돕는 참고용이에요.</div>`;
+  eps.forEach(e => renderRowState(P + e.n));
 }
 function jaList(go) {   // go = 다이어리 화면으로 가서 목록 (처음 화면의 '일본어 Day 목록')
   $('#jaWrap').classList.remove('show');
@@ -5435,7 +5570,7 @@ function jaOpen(n, go) {   // 다이어리 탭 · 처음 화면 드라마 단추
 /* ---------- settings UI ---------- */
 function loadSetUI() {
   akKeyUI(); trkUI(); heroUI(); mailUI(); /* admin:start */admUI(); /* admin:end */
-  $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px';
+  $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px'; $('#feL').textContent = flSel() === 'ja' ? '일본어' : '영어';   // 1.63.0
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
   $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#cutO').checked = S.cut !== false; $('#jaKanaO').checked = S.jaKana !== false; $('#jaKrO').checked = S.jaKr !== false; $('#cutBgO').checked = S.cutBg !== false; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
   $('#gx').value = S.gx; $('#gxV').textContent = '×' + S.gx; $('#rate').value = S.rate; $('#rateV').textContent = S.rate.toFixed(1) + '×';
@@ -5444,8 +5579,8 @@ function loadSetUI() {
 }
 $('#fe').oninput = e => { S.fe = +e.target.value; $('#feV').textContent = S.fe + 'px'; saveS(); applyStyle(); };
 $('#fk').oninput = e => { S.fk = +e.target.value; $('#fkV').textContent = S.fk + 'px'; saveS(); applyStyle(); };
-$('#ko').onchange = e => { S.ko = e.target.checked; saveS(); applyStyle(); };
-$('#koA').onchange = e => { S.koA = e.target.checked; saveS(); applyStyle(); };
+$('#ko').onchange = e => { S.ko = e.target.checked; saveS(); applyStyle(); if (cur) renderLyrics(); };
+$('#koA').onchange = e => { S.koA = e.target.checked; saveS(); applyStyle(); if (cur) renderLyrics(); };   // 1.63.0 일본어 Day: 한글을 숨기면 일본어를 말풍선 안으로
 $('#gl').onchange = e => { S.gl = e.target.checked; saveS(); applyStyle(); };
 $('#sv').onchange = e => { S.sv = e.target.checked; saveS(); applyStyle(); };
 $('#ph').onchange = e => { S.ph = e.target.checked; saveS(); renderLyrics(); };
@@ -5460,11 +5595,11 @@ $('#gM').onclick = () => { S.gx = Math.max(0, S.gx - 0.5); saveS(); applyStyle()
 $('#gP').onclick = () => { S.gx = Math.min(2, S.gx + 0.5); saveS(); applyStyle(); };
 function cancelGapAndGo() { if (gw && !loop) { cancelGap(); play(); } }
 $('#rate').oninput = e => { setRate(+e.target.value); $('#rateV').textContent = S.rate.toFixed(1) + '×'; };
-document.querySelectorAll('[data-dl]').forEach(c => c.onchange = () => { S.dl[c.dataset.dl] = c.checked; saveS(); if (c.checked) sync(); });
+document.querySelectorAll('[data-dl]').forEach(c => c.onchange = () => { S.dl[c.dataset.dl] = c.checked; saveS(); if (c.checked) { sync(); jaPrefetch(); } });   // 1.63.0 일본어 Day도
 $('#bWipe').onclick = async () => {
   if (!confirm('기기에 받은 오디오를 모두 지울까요? (드라이브 파일은 그대로)')) return;
   au.pause(); au.removeAttribute('src'); cur = null;
-  await DB.clear('files'); for (const id of Object.keys(HAVE)) await DB.del('kv', 'lyr:' + id); HAVE = {}; await DB.put('kv', 'have', HAVE);
+  await DB.clear('files'); for (const id of Object.keys(HAVE)) await DB.del('kv', 'lyr:' + id); HAVE = {}; await DB.put('kv', 'have', HAVE); JHAVE = {}; jaHaveP = Promise.resolve(JHAVE); await DB.put('kv', 'jahave', JHAVE);   // 1.63.0 일본어 Day 소리도
   $('#lyrIn').innerHTML = '<div class="empty">지웠습니다.</div>'; renderList(); usage(); toast('지웠습니다');
 };
 
@@ -5495,7 +5630,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.62.3';
+const VER = '1.63.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
