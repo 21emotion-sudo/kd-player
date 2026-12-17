@@ -43,8 +43,18 @@ const SECTIONS = [
       { s: '#gEmail', p: 'bl', t: '<b>메일 주소</b>: 승인받은(또는 새로 신청할) 메일 주소.' },
       { s: '#gSend', p: 'tr', t: '<b>{L:#gSend}</b>: 이 주소로 6자리 인증코드를 보냅니다. 메일(스팸함 포함)의 코드를 넣으면 로그인됩니다. 한 번 로그인하면 그 아이콘(브라우저)에서 <b>180일</b> 동안 유지됩니다.' },
       { s: '#gate .gnote', p: 'bl', t: '<b>처음이신가요?</b> 코드를 넣으면 이용 신청이 됩니다. 승인되면 메일로 알려 드립니다.' }] }] },
+  { id: 'home', h: '처음 화면 (2.0)', how: '앱을 열면 나오는 화면입니다. <b>오늘의 한 편</b>을 바로 듣거나, 큰 칸 4개 중 하나를 눌러 그 안에서 더 고릅니다. 예전 화면이 편하면 설정 → <b>새 화면 (2.0) 쓰기</b>를 끄세요.',
+    shots: [{ name: '00b_home', prep: 'home', items: [
+      { s: '#u2Lang', p: 'bl', t: '<b>공부할 외국어</b>: 영어 · 일본어를 고릅니다.' },
+      { s: '#u2D', p: 'tr', t: '<b>오늘의 한 편</b>: 새 Day나 듣던 Day를 바로 재생합니다.' },
+      { s: '#u2Td', p: 'tr', t: '<b>드라마 다이어리</b>: 중급 · 상급을 고르고, 수준 · 이어 듣기 · 모든 Day 목록 · 단어 복습이 있습니다.' },
+      { s: '#hmT', p: 'tr', t: '<b>AI와 대화</b>: 상황을 골라 외국어로 말하기 연습.' },
+      { s: '#hmIt', p: 'tr', t: '<b>통역</b>: 마주 보고 말하면 한국어 ↔ 외국어로 바꿔 줍니다.' },
+      { s: '#u2Tw', p: 'tr', t: '<b>단어 · 표현</b>: 단어 카드 · AI 대화에서 저장한 표현 · 드라마 단어로 대화.' },
+      { s: '#u2St', p: 'tr', t: '<b>연속 공부</b>: 누르면 오늘의 목표 3가지가 펼쳐집니다.' }] }] },
   { id: 'main', h: '기본 화면', how: '앱을 열면 보이는 화면입니다. 위에는 메뉴, 가운데는 대화 말풍선, 아래는 재생 단추가 있습니다.',
     shots: [{ name: '01_main', prep: 'main', items: [
+      { s: '#u2Back', p: 'bl', t: '<b>‹ 처음</b>: 처음 화면으로 돌아갑니다.' },
       { s: '#bList', p: 'bl', t: '<b>{L:#bList}</b>: 날짜(Day)를 고르는 목록을 엽니다.' },
       { s: '#tt', p: 'bc', t: '<b>제목</b>: 지금 듣는 날짜와 제목입니다. 눌러도 목록이 열립니다.' },
       { s: '#bVoc', p: 'bl', t: '<b>{L:#bVoc}</b>: 오늘의 단어를 외우고 복습합니다. (아래 <a href="#voc">단어장</a>)' },
@@ -233,7 +243,15 @@ const PREP = {
     await pg.waitForTimeout(300);
   },
   async ctlOpen(pg) { await PREP.main(pg); await pg.evaluate(() => { S.stO = true; stUI(); }); await pg.waitForTimeout(200); },
+  async home(pg) {
+    await pg.evaluate(() => { hideGate(); Object.defineProperty(navigator, 'webdriver', { get: () => true, configurable: true }); A2.ios = false; syncMsg = ''; syncBytes = 0; setChip();
+      closeAll(); S.why2 = 1; if (typeof U2SUB !== 'undefined') U2SUB = ''; setMode('home'); $('#homeMain').scrollTop = 0; clearTimeout(toastT); $('#toast').style.display = 'none'; });
+    await pg.waitForTimeout(300);
+  },
   async main(pg) {
+    await pg.evaluate(() => { if (MODE !== 'diary') { setMode('diary'); openTrack(fileById('D1'), { play: false }); } });
+    await pg.waitForFunction(() => document.querySelectorAll('#lyrIn .b').length > 3, null, { timeout: 15000 });
+
     await pg.evaluate(() => { if (typeof stUI === 'function') { S.stO = false; stUI(); } });
     await pg.evaluate(() => { hideGate(); Object.defineProperty(navigator, 'webdriver', { get: () => true, configurable: true }); A2.ios = false;
       syncMsg = ''; syncBytes = 0; setChip(); });
