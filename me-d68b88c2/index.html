@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="말통">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffeadf">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=mt1">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=mt1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="fonts/fonts.css"><!-- 1.50.0: 글꼴을 앱 안에 넣음 (Pretendard · Jua, 둘 다 SIL OFL 1.1 – fonts/OFL-*.txt) -->
 
@@ -1707,6 +1707,53 @@ html body #itMidR #itSensV{display:none}
 html body #micHelp #mhOnce{display:block;width:100%;min-height:52px;margin:8px 0 6px;font-size:17px;font-weight:800;border-radius:16px}
 html body #micHelp #mhOnceS{text-align:center;margin:0 0 6px}html body #micHelp #mhOnceS.bad{color:var(--red,#d9534f);font-weight:700}
 html body #micHelp .mhAlw{margin-top:16px;padding-top:12px;border-top:1px dashed #f0dccd;color:var(--mute)}
+/* 2.3.9 통역 단추: 준비 중(회색) → 🎤와 '듣는 중'이 함께 숨 쉼 · 옆에 따로 [멈춤] */
+@keyframes itRdy{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.1);opacity:1}}
+html body #itMic.warm{background-image:var(--weave),linear-gradient(180deg,#d8d1ca,#bab1a7);box-shadow:0 5px 0 #9f968c;opacity:1}
+html body #itMic.warm .itE{animation:none;opacity:.55}
+html body #itMic.rec.rdy:not(.spk) .itE,html body #itMic.rec.rdy:not(.spk) .itT{animation:itRdy 2.2s ease-in-out infinite;transform-origin:center}
+html body #itStop{flex:0 0 auto;min-width:56px;padding:0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;background:#fff;color:#c73e3a;border:2px solid #f0c9c4;font-family:var(--cute);font-weight:400;font-size:14px;line-height:1;box-shadow:0 3px 0 #ecd6d2}
+html body #itStop .itSq{width:14px;height:14px;border-radius:4px;background:#e0554f}
+html body #itStop:active{transform:translateY(2px);box-shadow:0 1px 0 #ecd6d2}
+html body #itStop[hidden]{display:none}
+html body #itMid:has(#itStop:not([hidden])) #itMic{flex-basis:calc(50% - 32px)}
+@media (prefers-reduced-motion:reduce){html body #itMic.rec.rdy .itE,html body #itMic.rec.rdy .itT{animation:none}}
+/* 2.3.9 (오너: "말통 바탕화면 이모티콘도 반영해줘" · "기존 말통은 없어지는거야 새로운 이모티콘 밑에 말통이라고써"): 로고 = 아이콘 속 두 친구(지구·태극 공 악수) + 말통 글자 */
+html body .mtl{display:inline-flex;align-items:center;gap:.18em;vertical-align:middle;line-height:1;margin:0 .12em;white-space:nowrap}
+html body .mtl i{display:block;flex:none;width:1.6em;height:1.46em;background:url(img/ui/maltong.webp) center/contain no-repeat;font-style:normal}
+html body .mtl b{font-family:var(--cute);font-weight:400;color:#25306a;letter-spacing:.03em;text-shadow:0 1px 0 #fff,0 0 2px #fff}
+html body #tTitle:has(.mtl){overflow:visible;padding:2px 0 0}
+html body #tTitle .mtl{flex-direction:column;gap:0;font-size:13px;margin:0 0 0 2px}
+html body #tTitle .mtl i{width:46px;height:42px}
+html body.mhome #top #tTitle .mtl{font-size:18px;margin:2px 0 2px 2px}
+html body.mhome #top #tTitle .mtl i{width:62px;height:57px;margin-bottom:-2px}
+html body #gate h2 .mtl.big{font-size:1.05em}
+html body .tagline .mtl,html body .setfoot .mtl{font-size:14px}
+/* 2.3.9 (오너: "말풍선우측은 내가한말 좌측은 상대방이한말 색깔다르게 , 꾹눌러서 수정은 내가 한말만"): 오른쪽(내 말) 살구 · 왼쪽(상대 말) 민트 · 꾹 누르면 고치기 */
+html body #itp .itB .itBb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
+html body #itp .itB.l .itBb{background:#e3f5ec;border:1.5px solid #c4e8d6}
+html body #itp .itB.l .itBb .s{color:#3f8a69}
+html body #itp .itB.r .itBb{background:#ffe1d0;border:1.5px solid #f8c9b1}
+html body #itp .itB.r .itBb{cursor:pointer}
+html body #itp .itB.r.press .itBb{transform:scale(.97)}
+@keyframes itFixP{0%,100%{outline-color:rgba(226,120,92,.35)}50%{outline-color:rgba(226,120,92,1)}}
+html body #itp .itB.fix .itBb{outline:3px dashed #e2785c;outline-offset:-3px;animation:itFixP 1.4s ease-in-out infinite}
+html body #itp .itB.fixed .itBb .m::after{content:' ✎';font-size:.75em;color:#c96f55;font-weight:400}
+html body #itp .itSide{position:relative}
+html body #itp.itStream:not(.fixKnown) #itLog::after,html body #itp.itStream:not(.fixKnown) #itLogY::after{content:attr(data-tip);display:block;text-align:center;font-size:12px;color:var(--mute);padding:2px 0 4px;flex:none}
+html body #itp .itFixM{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(60,40,30,.32);border-radius:20px;padding:8px;box-sizing:border-box}
+html body #itp .itFixM .ifIn{width:100%;max-width:420px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:#fff;border-radius:18px;padding:10px;box-sizing:border-box;box-shadow:0 10px 30px -10px rgba(60,40,30,.5);display:flex;flex-direction:column;gap:6px}
+html body #itp .itFixM .ifQ{flex:none;font-size:14px;color:var(--cocoa);line-height:1.4;max-height:3.2em;overflow:hidden;background:#fff4ec;border-radius:10px;padding:6px 10px}
+html body #itp .itFixM button{flex:none;min-height:42px;border-radius:14px;border:0;background:#fff0e7;color:var(--cocoa);font-family:var(--cute);font-size:16px;text-align:left;padding:0 14px}
+html body #itp .itFixM button.a1{background:linear-gradient(180deg,var(--coral2),var(--coral));color:#fff}
+html body #itp .itFixM button.g{background:#f3eeea;text-align:center}
+html body #itp .itFixM .ifH{flex:none;margin:0;font-size:12px;color:var(--mute);line-height:1.4}
+html body #itp .itSide.you .itFixM button{min-height:36px;font-size:15px}
+html body #itp .itSide.you .itFixM .ifQ{display:none}
+html body #itp .itFixBan{position:absolute;left:10px;right:10px;top:8px;z-index:4;display:flex;align-items:center;gap:8px;background:#fff;border:2px dashed #e2785c;border-radius:14px;padding:6px 6px 6px 12px;font-size:13.5px;color:#b35a40;box-shadow:0 6px 16px -8px rgba(90,65,40,.4)}
+html body #itp .itFixBan span{flex:1;min-width:0}
+html body #itp .itFixBan button{flex:none;min-height:34px;border-radius:10px;border:0;background:#f3eeea;color:var(--cocoa);font-size:13px;padding:0 10px}
+@media (prefers-reduced-motion:reduce){html body #itp .itB.fix .itBb{animation:none}}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -1812,7 +1859,7 @@ body{letter-spacing:-.2px}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline">드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mk" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span></div>
+      <div class="tagline">드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mtl" role="img" aria-label="말통"><i aria-hidden="true"></i><b>말통</b></span></div>
     </div>
   </aside>
   <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
@@ -1823,7 +1870,7 @@ body{letter-spacing:-.2px}
     <header id="top">
       <button class="ic" id="u2Back" type="button" title="처음 화면으로" aria-label="처음 화면으로"><b>‹</b>처음</button>
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle"><span class="mk" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
+      <div id="tt"><div id="tTitle"><span class="mtl" role="img" aria-label="말통"><i aria-hidden="true"></i><b>말통</b></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어 복습 (드라마에 나온 단어 카드)"><svg class="i"><use href="#i-voc2"/></svg><span>단어 복습</span></button>
@@ -1876,7 +1923,7 @@ body{letter-spacing:-.2px}
 <div id="itp" role="dialog" aria-modal="true" aria-label="통역">
   <div id="itTop"><button id="itBack" type="button" title="처음 화면으로" aria-label="처음 화면으로"><b>‹</b>처음</button><b class="itTt">통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
   <div class="itSide you"><div class="itL"><span id="itYouL">English · for you</span><span id="itYouS"></span></div><div id="itLogY"></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will show it in Korean.</div></div>
-  <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button><div id="itMidR"><div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div><div id="itSens"><span class="isL">감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div></div></div>
+  <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn" id="itStop" type="button" hidden aria-label="통역 멈춤"><span class="itSq" aria-hidden="true"></span><span>멈춤</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button><div id="itMidR"><div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div><div id="itSens"><span class="isL">감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div></div></div>
   <div id="itDbg"></div>
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어 글로 보여 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
   <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label id="itReadL"><input type="checkbox" id="itRead"> 🎧 이어폰<small id="itEarS"></small></label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간</label></div>
@@ -2052,7 +2099,7 @@ body{letter-spacing:-.2px}
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div class="setfoot"><div><span class="mk" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span> (Maltong) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
+    <div class="setfoot"><div><span class="mtl" role="img" aria-label="말통"><i aria-hidden="true"></i><b>말통</b></span> (Maltong) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
@@ -2063,7 +2110,7 @@ body{letter-spacing:-.2px}
   <div class="gbox">
     <img src="img/intro.jpg" alt="" class="gintro">
     <img src="icon-192.png" alt="" class="glogo">
-    <h2><span class="mk big" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span>에 오신 걸 환영해요</h2>
+    <h2><span class="mtl big" role="img" aria-label="말통"><i aria-hidden="true"></i><b>말통</b></span>에 오신 걸 환영해요</h2>
     <div class="gsub">드라마로 듣고, AI와 영어로 말해요</div>
     <div id="gA2" class="a2" style="display:none"></div>
     <div id="gMsg"></div>
@@ -2103,7 +2150,7 @@ body{letter-spacing:-.2px}
 /* =========================================================
    말통 (Maltong, 옛 이름 Airport Diaries Player) – client
    ========================================================= */
-var MK_HTML = '<span class="mk" role="img" aria-label="말통"><i><b>말</b></i><i><b>통</b></i></span>';   // 1.57.0 (오너: "말통라는 단어도 다꾸스타일로"): 글자마다 스티커
+var MK_HTML = '<span class="mtl" role="img" aria-label="말통"><i aria-hidden="true"></i><b>말통</b></span>';   // 1.57.0 글자 스티커 → 2.3.9 (오너: "기존 말통은 없어지는거야 새로운 이모티콘 밑에 말통이라고써"): 이모티콘 + 말통
 const $ = s => document.querySelector(s);
 const au = $('#au');
 /* 1.63.0 (오너: "위 흐린 건 똑같아 · 난 사파리 아니고 크롬"): iOS 26 브라우저는 상태 표시줄 아래 약 40pt까지 흐리게 덮음 → iPhone·iPad 브라우저에서만
@@ -3694,7 +3741,7 @@ function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); 
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 $('#bListClose').onclick = closeAll;   // 1.62.4 (오너: "둘 다 닫기가 안 눌러져"): 1.62.0에서 이 줄이 위 줄의 // 설명 안으로 들어가 꺼져 있었음
 /* 1.59.10 (오너: "말통를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말통 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
-$('#tt').onclick = () => { if (!$('#tTitle .mk')) { openList(); return; } if (MODE !== 'home') setMode('home'); else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
+$('#tt').onclick = () => { if (!$('#tTitle .mtl')) { openList(); return; } if (MODE !== 'home') setMode('home'); else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
 function bubText(b) { return b.parts.join(' ').replace(/\s*\([^)]*[ㄱ-ㆎ가-힣][^)]*\)/g, '').replace(/\s+/g, ' ').trim(); }
@@ -4489,9 +4536,13 @@ if (!TK_SR) { $('#tkMicE').style.display = 'none'; $('#tkMicK').style.display = 
    한 문장씩 옮기는 방식이라 말이 끝나고 2~5초 뒤에 나와요. 한도: 서버가 셈 (me.interp) */
 const IT = { on: false, ac: null, an: null, src: null, srcSt: null, mr: null, iv: 0, busy: false, miss: 0, idle: 0, log: [], say: null };
 function itOn() { return verGE(AUTH.v, '5.9.0') && !!(window.MediaRecorder && navigator.mediaDevices && (window.AudioContext || window.webkitAudioContext)); }
-function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 'rec'); b.disabled = st === 'busy'; b.classList.toggle('busy', st === 'busy'); b.classList.toggle('say', st === 'say');
+/* 2.3.9 (오너: "마이크가 준비 안된상태에서 준비된것처럼떠서 앞말이 잘려나와 조금 여유있게 준비됐다고 뜨면 좋겠고 준비되면 마이크하고 듣는중이 같이 숨쉬면좋겠어 멈춤은 옆에 분리된버튼으로"):
+   warm = 준비 중 (회색, 누를 수 없음) → rec + rdy = 🎤와 '듣는 중'이 함께 숨 쉼 · 멈춤은 옆 #itStop */
+function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 'rec'); b.disabled = st === 'busy' || st === 'warm'; b.classList.toggle('busy', st === 'busy'); b.classList.toggle('say', st === 'say'); b.classList.toggle('warm', st === 'warm');
+  b.classList.toggle('rdy', st === 'rec' && (!LV.on || !!LV.rdy));
   b.querySelector('.itE').textContent = st === 'rec' ? '👂' : st === 'busy' ? '💭' : st === 'say' ? '🔊' : '🎙️';   // 1.46.0 (오너: "통역시작버튼 좀더 귀엽게")
-  b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중 · 멈춤' : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } try { lvPhUI(); } catch (e) { } }
+  b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중' : st === 'busy' ? '옮기는 중…' : st === 'warm' ? '준비 중…' : st === 'say' ? '읽는 중 · 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } try { lvPhUI(); } catch (e) { } itStopUI(); }
+function itStopUI() { const x = $('#itStop'); if (x) x.hidden = !(IT.on || LV.on || IT.mr || IT.say); }
 function itSt(t) { $('#itSt').textContent = t; }
 /* 2.1.2 마이크 감도 (1 아주 낮게 … 5 아주 높게): 말소리로 칠 기준선과, 실시간 통역에 보내는 소리 크기 */
 const IT_SENS = [2.2, 1.5, 1, 0.6, 0.35], IT_GAIN = [1, 1, 1.4, 2, 3], IT_SENS_T = ['아주 낮게', '낮게', '보통', '높게', '아주 높게'];
@@ -4561,7 +4612,7 @@ function itFl() {
 function itCut() { clearInterval(IT.iv); if (IT.mr) { IT.mr._cancel = true; try { IT.mr.state !== 'inactive' && IT.mr.stop(); } catch (e) { } IT.mr = null; } }
 function itClose() {
   if (LV.on || LV.ss) lvStop();   // 2.1.0
-  IT.on = false; IT.cur = null; itCut(); try { speechSynthesis.cancel(); } catch (e) { } IT.say && IT.say();
+  IT.on = false; IT.cur = null; itCut(); try { speechSynthesis.cancel(); } catch (e) { } IT.say && IT.say(); itFixClose(); if (IT.fix) itFixEnd();
   try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.an = null; IT.srcSt = null;
   if (micSt && !$('#sheetAsk').classList.contains('open')) micRelease();
   $('#itp').classList.remove('on');
@@ -4616,7 +4667,7 @@ function itSpeak(text, lang) {
     const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = lang === 'en-US' ? 0.95 : 1;
     try { const v = speechSynthesis.getVoices().find(x => String(x.lang || '').replace('_', '-').toLowerCase().indexOf(lang.slice(0, 2).toLowerCase()) === 0); if (v) u.voice = v; } catch (e) { }
     let done = false; const t = setTimeout(() => fin(), 2500 + text.length * 120);
-    const fin = () => { if (done) return; done = true; clearTimeout(t); IT.say = null; res(); };
+    const fin = () => { if (done) return; done = true; clearTimeout(t); IT.say = null; IT.sayEnd = Date.now(); itStopUI(); res(); };
     u.onend = u.onerror = fin; IT.say = fin;
     try { speechSynthesis.speak(u); } catch (e) { fin(); }
   });
@@ -4650,13 +4701,68 @@ function itMe() {
   /* 2.3.5 (오너: "상대도 나랑 똑같이 화면 나오면 되겠네 다만 다이어리처럼 말풍선이 되면 좋겠어 · 말풍선에 한국어 내가 한말 이런건 다 필요없고"):
      두 칸 모두 말풍선 대화 · 보는 사람 말은 오른쪽, 상대 말은 왼쪽 · 큰 줄 = 보는 사람 말(나는 한국어 · 상대는 외국어), 작은 줄 = 다른 쪽 말 · 이름표 없음 */
   const E = $('#itLog'), Y = $('#itLogY'); if (!E) return;
-  const L = IT.log.slice(0, 40).reverse(), c = IT.cur, fl = IT.fl === 'ja' ? 'ja' : 'en';
-  const bub = (x, cur, you) => { const mine = you ? x.lang === 'en' : x.lang === 'ko', a = you ? x.en : x.ko, b = you ? x.ko : x.en;
-    return `<div class="itB ${mine ? 'r' : 'l'}${cur ? ' cur' : ''}"><div class="itBb"><div class="m" lang="${you ? fl : 'ko'}">${esc(a || '…')}</div><div class="s" lang="${you ? 'ko' : fl}">${esc(b || '…')}</div></div></div>`; };
+  const L = IT.log.slice(0, 40).map((x, i) => [x, i]).reverse(), c = IT.cur, fl = IT.fl === 'ja' ? 'ja' : 'en', F = IT.fix && IT.log.includes(IT.fix.e) ? IT.fix : null;
+  const inFix = !!(F && c && c.k === F.k);   // 2.3.9 고치는 중에 다시 말하는 글은 그 말풍선 자리에
+  const bub = (x, cur, you, i, fx) => { const mine = you ? x.lang === 'en' : x.lang === 'ko', a = you ? x.en : x.ko, b = you ? x.ko : x.en;
+    return `<div class="itB ${mine ? 'r' : 'l'}${cur ? ' cur' : ''}${fx ? ' fix' : ''}${x.fixed ? ' fixed' : ''}"${i >= 0 ? ` data-i="${i}"` : ''}><div class="itBb"><div class="m" lang="${you ? fl : 'ko'}">${esc(a || '…')}</div><div class="s" lang="${you ? 'ko' : fl}">${esc(b || '…')}</div></div></div>`; };
   [[E, 0], [Y, 1]].forEach(([el, you]) => { if (!el) return; const near = el.scrollHeight - el.clientHeight - el.scrollTop < 80;
-    el.innerHTML = L.map(x => bub(x, 0, you)).join('') + (c ? bub(c, 1, you) : ''); if (near || c) el.scrollTop = el.scrollHeight; });
-  $('#itp').classList.toggle('itStream', L.length > 0 || !!c);
+    el.innerHTML = L.map(([x, i]) => F && F.e === x ? bub(inFix ? c : x, inFix, you, i, 1) : bub(x, 0, you, i)).join('') + (c && !inFix ? bub(c, 1, you, -1) : ''); if ((near || c) && !F) el.scrollTop = el.scrollHeight; });
+  Y.dataset.tip = IT_FIX_T[fl].tip; E.dataset.tip = IT_FIX_T.ko.tip;
+  $('#itp').classList.toggle('itStream', L.length > 0 || !!c); $('#itp').classList.toggle('fixKnown', !!localStorage.getItem('kdp.tip.itFix'));
 }
+/* 2.3.9 (오너: "말풍선선택하면 다시 문장전체듣고 수정하는 기능넣어줘 기능안내도해주고" · "영한 양쪽다 마찬가지야. 대화상대도 그렇게 할 수 있게 해주고" · "꾹눌러서 수정은 내가 한말만"):
+   내 칸(아래) = 내 말풍선(오른쪽)만 · 상대 칸(위) = 상대 말풍선(그쪽에서 보면 오른쪽)만 꾹 누르면 → [다시 말해서 고치기 · 옮긴 말 소리로 듣기 · 지우기]
+   다시 말하면 (F = 내 말 · K = 상대 말) 다음에 끝난 그쪽 말이 새 말풍선 대신 그 말풍선을 바꿈 · 상대 칸 글은 상대 말(영어/일본어)로 */
+var IT_FIX_T = {
+  ko: { again: '🎤 다시 말해서 고치기', hear: '🔊 옮긴 말 소리로 듣기', del: '🗑 이 말풍선 지우기', x: '닫기', h: '문장 전체를 처음부터 다시 말하면 이 말풍선이 새 말로 바뀌어요.', ban: '✏️ 고치는 중 · 문장 전체를 처음부터 다시 말해 주세요', cancel: '취소', done: '✏️ 말풍선을 고쳤어요', tip: '💡 내 말풍선을 꾹 누르면 다시 말해서 고칠 수 있어요' },
+  en: { again: '🎤 Say it again to fix', hear: '🔊 Listen to the translation', del: '🗑 Delete this bubble', x: 'Close', h: 'Say the whole sentence again from the start. This bubble will be replaced.', ban: '✏️ Fixing · say the whole sentence again', cancel: 'Cancel', done: '✏️ Fixed', tip: '💡 Press and hold your own bubble to say it again' },
+  ja: { again: '🎤 もう一度話して直す', hear: '🔊 訳を音声で聞く', del: '🗑 この吹き出しを消す', x: '閉じる', h: '文全体を最初からもう一度話してください。この吹き出しが新しい言葉に替わります。', ban: '✏️ 修正中 · 文全体をもう一度話してください', cancel: 'やめる', done: '✏️ 直しました', tip: '💡 自分の吹き出しを長押しすると、言い直せます' }
+};
+function itFixTip() { if (localStorage.getItem('kdp.tip.itFix1') || !IT.log.some(x => x.lang === 'ko')) return; localStorage.setItem('kdp.tip.itFix1', '1'); toast(IT_FIX_T.ko.tip, 5000); }
+function itFixL(you) { return you ? IT_FIX_T[IT.fl === 'ja' ? 'ja' : 'en'] : IT_FIX_T.ko; }
+function itFixClose() { document.querySelectorAll('#itp .itFixM').forEach(m => m.remove()); }
+function itFixOpen(i, you) {
+  const x = IT.log[i]; if (!x || (you ? x.lang !== 'en' : x.lang !== 'ko')) return;   // 내가 한 말만
+  itFixClose(); const T = itFixL(you), side = $(you ? '#itLogY' : '#itLog').closest('.itSide'); if (!side) return;
+  try { navigator.vibrate && navigator.vibrate(15); } catch (e) { }
+  const m = document.createElement('div'); m.className = 'itFixM'; m.setAttribute('role', 'dialog');
+  m.innerHTML = `<div class="ifIn"><div class="ifQ" lang="${you ? IT.fl : 'ko'}">“${esc(you ? x.en : x.ko)}”</div><button type="button" class="a1" data-a="again">${T.again}</button><button type="button" data-a="hear">${T.hear}</button><button type="button" data-a="del">${T.del}</button><button type="button" class="g" data-a="x">${T.x}</button><p class="ifH">${T.h}</p></div>`;
+  m.onclick = e => { const a = e.target.closest('button') ? e.target.closest('button').dataset.a : e.target === m ? 'x' : ''; if (!a) return; itFixClose();
+    if (a === 'again') itFixGo(x, you);
+    else if (a === 'hear') itSpeak(you ? x.ko : x.en, you ? 'ko-KR' : IT.fl === 'ja' ? 'ja-JP' : 'en-US');
+    else if (a === 'del') { const k = IT.log.indexOf(x); if (k >= 0) IT.log.splice(k, 1); if (IT.fix && IT.fix.e === x) itFixEnd(); itShow(); } };
+  side.appendChild(m);
+}
+function itFixGo(x, you) {
+  IT.fix = { e: x, k: you ? 'K' : 'F', you, t0: Date.now() }; localStorage.setItem('kdp.tip.itFix', '1');
+  clearTimeout(IT.fixT); IT.fixT = setTimeout(() => { if (IT.fix && IT.fix.e === x) itFixEnd(); }, 45000);
+  itFixBan(); itMe();
+  if (!LV.on && !IT.on && !IT.busy) $('#itMic').click(); else if (LV.on) lvStatus(); else itSt(IT_FIX_T.ko.ban);
+}
+function itFixBan() {
+  document.querySelectorAll('#itp .itFixBan').forEach(b => b.remove()); if (!IT.fix) return;
+  const T = itFixL(IT.fix.you), side = $(IT.fix.you ? '#itLogY' : '#itLog').closest('.itSide'); if (!side) return;
+  const b = document.createElement('div'); b.className = 'itFixBan'; b.innerHTML = `<span>${T.ban}</span><button type="button">${T.cancel}</button>`;
+  b.querySelector('button').onclick = () => itFixEnd(); side.appendChild(b);
+}
+function itFixEnd(done) {
+  const F = IT.fix; IT.fix = null; clearTimeout(IT.fixT); itFixBan(); itMe();
+  if (done && F) { toast(itFixL(F.you).done); try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) { } }
+}
+function itFixPut(o) {   // 새 말을 고치는 말풍선에 넣음 → true (아니면 false = 새 말풍선)
+  const F = IT.fix; if (!F || !IT.log.includes(F.e)) return false;
+  Object.assign(F.e, o, { fixed: 1 }); itFixEnd(true); return true;
+}
+function itLP(el, you) {   // 꾹 누르기 (0.55초)
+  if (!el) return; let t = 0, sx = 0, sy = 0, tg = null;
+  const clr = () => { clearTimeout(t); t = 0; if (tg) tg.classList.remove('press'); tg = null; };
+  el.addEventListener('pointerdown', e => { const b = e.target.closest('.itB.r[data-i]'); if (!b || b.classList.contains('cur')) return; clr(); tg = b; b.classList.add('press'); sx = e.clientX; sy = e.clientY;
+    const i = +b.dataset.i; t = setTimeout(() => { clr(); itFixOpen(i, you); }, 550); });
+  el.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 12) clr(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, clr));
+  el.addEventListener('contextmenu', e => { if (e.target.closest('.itB')) e.preventDefault(); });
+}
+itLP($('#itLog'), 0); itLP($('#itLogY'), 1);
 async function itSend(blob) {
   IT.busy = true; itBtn('busy'); itSt('옮기는 중… (2~5초)');
   let r = null, miss = false;
@@ -4668,14 +4774,14 @@ async function itSend(blob) {
   IT.busy = false;
   if (r && r.out) {
     IT.miss = 0; const en = r.lang === 'en' ? r.heard : r.out, ko = r.lang === 'en' ? r.out : r.heard;
-    IT.log.unshift({ lang: r.lang, en, ko }); IT.log = IT.log.slice(0, 60); itShow(); itLeftSet(r); itSt('');
+    if (!itFixPut({ lang: r.lang, en, ko })) { IT.log.unshift({ lang: r.lang, en, ko }); IT.log = IT.log.slice(0, 60); } itShow(); itLeftSet(r); itSt(''); itFixTip();
     if ($('#itRead').checked && (!IT.ear || r.lang === 'en') && $('#itp').classList.contains('on')) { itBtn('say'); await itSpeak(r.out, r.lang === 'en' ? 'ko-KR' : r.fl === 'ja' ? 'ja-JP' : 'en-US'); }
   } else if (miss) { IT.miss++; itSt('말소리를 못 들었어요 · 다시 말해 주세요'); if (IT.miss >= 3) { IT.on = false; itSt('못 들어서 멈췄어요 · 가까이 대고 다시 누르세요'); } }
   itBtn('idle');
   if (IT.on && $('#itp').classList.contains('on')) setTimeout(itListen, 250);
 }
 $('#itMic').onclick = async () => {
-  if (LV.on) { if (LV.ph === 'spk' && LV.ss) { lvHush(LV.ss); if (LV.dbg) LV.dbg.cut = (LV.dbg.cut || 0) + 1; return; } lvStop(); return; }   // 2.1.0 실시간 통역 멈춤 · 2.2.8 통역 중엔 건너뛰기
+  if (LV.on) { if (LV.ph === 'spk' && LV.ss) { lvHush(LV.ss); if (LV.dbg) LV.dbg.cut = (LV.dbg.cut || 0) + 1; return; } itSt('멈추려면 옆의 [멈춤]을 누르세요'); return; }   // 2.2.8 통역 중엔 건너뛰기 · 2.3.9 멈춤은 옆 단추
   if (IT.say) { try { speechSynthesis.cancel(); } catch (e) { } IT.say(); return; }
   if (IT.mr) { IT.stop && IT.stop(); return; }
   if (IT.busy) return;
@@ -4684,6 +4790,14 @@ $('#itMic').onclick = async () => {
   IT.on = true; IT.miss = 0; IT.idle = 0; itListen();
 };
 $('#itLv').onchange = () => { S.itLv = $('#itLv').checked; saveS(); if (!S.itLv && (LV.on || LV.ss)) lvStop(); LV.bad = 0; itLeftSet(); itFl(); itNote(); };
+$('#itStop').onclick = itStopAll;
+function itStopAll() {   // 2.3.9 옆 [멈춤]: 실시간 통역 · 문장 통역 · 읽기 모두 멈춤
+  if (LV.on || LV.ss) { lvStop(); return; }
+  IT.on = false;
+  if (IT.say) { try { speechSynthesis.cancel(); } catch (e) { } IT.say(); }
+  if (IT.mr) { IT.mr._cancel = true; try { IT.mr.stop(); } catch (e) { } IT.mr = null; clearInterval(IT.iv); }
+  itBtn(IT.busy ? 'busy' : 'idle'); itSt('멈췄어요 · 다시 누르면 들어요');
+}
 $('#itX').onclick = itClose; $('#itBack').onclick = itClose;   // 2.3.6 닫기(X) 대신 위 줄 ‹ 처음
 $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').checked);
 /* 2.1.0 실시간 통역 (오너: "통역용 api는 최신형 모델을 사용해서 일본어는 말하는 도중에라도 일본어로 음성 변환해 주고 그 반대도 마찬가지 ·
@@ -4747,7 +4861,8 @@ function lvChunk(pcm) {
   } else { send(pcm); if (loud) sg.q = 0; else if (++sg.q >= 12) sg.st = 'idle'; }
 }
 const LV_MINV = 5;   // 말소리 조각(0.1초) 5개 = 0.5초 넘게 말해야 통역
-function lvEchoBusy() { const ss = LV.ss; if (!ss || !IT.ac || !$('#itRead').checked || IT.ear) return false; const t = IT.ac.currentTime; return ['F', 'K'].some(k => ss[k] && ss[k].until > t - 0.8); }
+function lvEchoBusy() { const ss = LV.ss; if (ss && (IT.say || Date.now() - (IT.sayEnd || 0) < 800)) return true;   // 2.3.9 말풍선 소리로 듣기 중엔 마이크 닫음
+  if (!ss || !IT.ac || !$('#itRead').checked || IT.ear) return false; const t = IT.ac.currentTime; return ['F', 'K'].some(k => ss[k] && ss[k].until > t - 0.8); }
 function lvSend(s, pcm) { if (s && s.ready && s.ws.readyState === 1) try { s.ws.send(JSON.stringify({ realtimeInput: { audio: { data: lvB64(pcm), mimeType: 'audio/pcm;rate=16000' } } })); if (LV.dbg) LV.dbg['s' + s.k]++; } catch (e) { if (LV.dbg) LV.dbg.err = '보내기 ' + (e.message || e); } }
 /* 통역 소리 (24 kHz) – 세션마다 이어서 */
 function lvPlay(s, b64s) {
@@ -4785,8 +4900,9 @@ function lvPhUI() {   // 큰 통역 단추: 🎤 듣는 중 (마이크 열림 ·
   const b = $('#itMic'), ss = LV.ss, spk = LV.on && LV.ph === 'spk'; b.classList.toggle('spk', spk);
   if (!LV.on || !b.classList.contains('rec')) return;
   const pend = ss && ['F', 'K'].some(k => ss[k] && ss[k].pend && ss[k].pend.length);
+  b.classList.toggle('rdy', !!LV.rdy && !spk);
   b.querySelector('.itE').textContent = spk ? '🔊' : '🎤';
-  b.querySelector('.itT').textContent = spk ? '통역 중 · 건너뛰기' : pend ? '듣는 중 · 끝나면 통역' : '듣는 중 · 멈춤';
+  b.querySelector('.itT').textContent = spk ? '통역 중 · 건너뛰기' : pend ? '듣는 중 · 끝나면 통역' : '듣는 중';
 }
 function lvHush(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]; if (!s) return; (s.srcs || []).forEach(x => { try { x.stop(); } catch (e) { } }); s.srcs = []; s.until = 0; s.pend = []; }); if (LV.ph === 'spk') { LV.ph = 'lis'; lvPhUI(); } }
 /* 글: F = (내 말 inT → 외국어 outT) · K = (상대 말 inT → 한국어 outT) */
@@ -4807,9 +4923,10 @@ function lvShowNow(s) {
 function lvCommit(s) {
   if (!s.outT.trim()) return;
   const f = s.k === 'F', o = LV.ss && LV.ss[f ? 'K' : 'F'];
-  IT.log.unshift(f ? { lang: 'ko', en: s.outT.trim(), ko: s.inT.trim() || '…' } : { lang: 'en', en: s.inT.trim() || '…', ko: s.outT.trim() }); IT.log = IT.log.slice(0, 60);
+  const o2 = f ? { lang: 'ko', en: s.outT.trim(), ko: s.inT.trim() || '…' } : { lang: 'en', en: s.inT.trim() || '…', ko: s.outT.trim() };
+  if (!(IT.fix && IT.fix.k === s.k && itFixPut(o2))) { IT.log.unshift(o2); IT.log = IT.log.slice(0, 60); }   // 2.3.9 고치는 중이면 그 말풍선을 바꿈
   s.inT = ''; s.outT = ''; if (o && !o.outT) o.inT = ''; if (IT.cur && IT.cur.k === s.k) IT.cur = null;   // 상대 세션이 들은 이 말은 지움 (그쪽이 옮기지 않은 말)
-  itShow();
+  itShow(); itFixTip();
 }
 /* 세션 하나 열기 – 주소 후보를 차례로 (setupComplete가 오면 성공) */
 function lvOpen(k, tok, model, tgt) {
@@ -4863,7 +4980,7 @@ async function lvStart() {
   try {
     if (!(await lvCapOpen())) throw new Error('마이크를 열지 못했어요');
     LV.ss = await lvConnect(); if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
-    itBtn('rec'); lvPhUI(); lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
+    lvWarmGo(); lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
   } catch (e) {
     LV.on = false; IT.on = false; lvCapClose(); itBtn('idle');
     const m = e.message || String(e);
@@ -4872,6 +4989,15 @@ async function lvStart() {
     else { itSt(''); toast(m, 5000); }
   }
 }
+/* 2.3.9 준비 중: 두 세션이 열리고 마이크 소리가 0.6초 넘게 실제로 흘러가고, 연결 뒤 1.2초가 지나야 '듣는 중' (앞말 잘림 방지 여유) */
+const LV_WARM_CH = 6, LV_WARM_MS = 1200;
+function lvWarmGo() { LV.rdy = false; LV.rdyT = Date.now(); LV.rdyCh = LV.dbg ? LV.dbg.ch : 0; LV.rdyAt = 0; itBtn('warm'); }
+function lvWarm() {
+  const D = LV.dbg; if (LV.rdy || !D || !LV.on || !LV.ss || LV.fixing) return;
+  if (D.ch - LV.rdyCh < LV_WARM_CH || Date.now() - LV.rdyT < LV_WARM_MS) return;
+  LV.rdy = true; LV.rdyAt = Date.now(); itBtn('rec'); lvPhUI();
+  try { navigator.vibrate && navigator.vibrate(30); } catch (e) { }
+}
 function lvLeft() {   // 남은 시간 = 이 열쇠 밖 남은 분 + 이 열쇠의 남은 시간
   if (!(LV.max > 0)) return; const x = Math.max(0, LV.base + (LV.sec - (Date.now() - LV.t0) / 1000) / 60);
   $('#itLeft').textContent = `실시간 통역 ${LV.week ? '이번 주' : '오늘'} 남은 시간 약 ${Math.floor(x * 10) / 10}분 / ${LV.max}분`;
@@ -4879,6 +5005,7 @@ function lvLeft() {   // 남은 시간 = 이 열쇠 밖 남은 분 + 이 열쇠�
 function lvTick() {
   lvLeft();
   if (!LV.on || !LV.ss) return;
+  lvWarm();
   ['F', 'K'].forEach(k => { const s = LV.ss[k]; if (s.outT && Date.now() - s.last > 1800 && !lvPlaying(s)) lvCommit(s); });
   const left = LV.sec - (Date.now() - LV.t0) / 1000;
   if (left < 8 && !LV.renew) lvRenew();
@@ -4894,13 +5021,13 @@ function lvTick() {
 async function lvMicFix() {   // 2.2.7 꺼진 마이크를 새로 열어 이어 붙임 (한 번 켤 때 3번까지)
   const D = LV.dbg; LV.fixing = true; D.fix = (D.fix || 0) + 1;
   if (D.fix > 3) { LV.fixing = false; lvStop('마이크가 꺼졌어요 · 다시 누르세요'); lvMicAsk(); return; }
-  itSt('마이크를 다시 켜는 중…'); lvCapClose();
+  itSt('마이크를 다시 켜는 중…'); lvCapClose(); lvWarmGo();
   try { if (micSt) micSt.getTracks().forEach(t => t.stop()); } catch (e) { } micSt = null;
   try {
     if (!(await micOpen()) || !LV.on) throw 0;
     try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.ac.createMediaStreamSource(micSt); IT.an = IT.ac.createAnalyser(); IT.an.fftSize = 1024; IT.src.connect(IT.an); IT.srcSt = micSt;
     if (IT.ac.state !== 'running') await IT.ac.resume();
-    D.zr = 0; D.lastCh = Date.now(); LV.capRetry = 0; await lvCapOpen();
+    D.zr = 0; D.lastCh = Date.now(); LV.capRetry = 0; await lvCapOpen(); LV.rdyT = Date.now(); LV.rdyCh = D.ch;
   } catch (e) { if (LV.on) { lvStop('마이크가 꺼졌어요 · 다시 누르세요'); lvMicAsk(); } }
   LV.fixing = false;
 }
@@ -4915,7 +5042,10 @@ function lvPeek(D, k, m) {
 function lvStatus() {
   const D = LV.dbg, ss = LV.ss, now = Date.now(); if (!D || !ss) return;
   let t;
-  if (!IT.ear && (lvPlaying(ss.F) || lvPlaying(ss.K))) t = '🔊 옮긴 말을 읽는 중 · 끝나면 말하세요';
+  if (!LV.rdy) t = now - D.lastCh > 2000 && now - (LV.rdyT || now) > 2500 ? '⚠ 마이크 소리가 안 들어와요 · 멈췄다가 다시 눌러 주세요' : '마이크 준비 중… 🎤가 숨 쉬면 말하세요';
+  else if (!IT.ear && (lvPlaying(ss.F) || lvPlaying(ss.K))) t = '🔊 옮긴 말을 읽는 중 · 끝나면 말하세요';
+  else if (IT.fix) t = IT.fix.k === 'F' ? IT_FIX_T.ko.ban : '✏️ 상대가 문장 전체를 다시 말하면 그 말풍선을 고쳐요';
+  else if (now - LV.rdyAt < 2500 && !D.heard && now - LV.lastV > 600) t = '🎤 준비됐어요 · 이제 말하세요';
   else if (lvEchoBusy()) t = '곧 다시 들어요…';
   else if (['F', 'K'].some(k => ss[k].pend && ss[k].pend.length)) t = '말을 다 하면 (잠깐 쉬면) 옮겨서 들려줘요';
   else if (ss.F.outT || ss.K.outT) t = '옮기는 중…';
@@ -4941,7 +5071,7 @@ async function lvRenew() {   // 열쇠 시간이 끝나 감 → 새 열쇠로 �
 }
 function lvStop(msg) {
   if (!LV.on && !LV.ss) return;
-  LV.on = false; IT.on = false; clearInterval(LV.iv); lvCapClose();
+  LV.on = false; IT.on = false; LV.rdy = false; clearInterval(LV.iv); lvCapClose();
   const ss = LV.ss; if (ss) ['F', 'K'].forEach(k => ss[k].outT && lvCommit(ss[k])); lvHush(ss); LV.ss = null; lvClose(ss); lvEnd();
   try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { }
   itBtn('idle'); itSt(msg || '멈췄어요 · 다시 누르면 들어요'); LV.ph = 'lis'; lvPhUI();
@@ -6391,7 +6521,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.8';
+const VER = '2.3.9';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
