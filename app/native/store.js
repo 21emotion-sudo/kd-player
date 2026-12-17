@@ -280,7 +280,10 @@ function mount() {
   });
   const del = document.createElement('button'); del.className = 'btn g'; del.id = 'acctDel'; del.textContent = '계정 삭제';
   del.onclick = delAccount; acct.appendChild(del);
-  document.getElementById('bSet').addEventListener('click', () => { render(); if (AUTH.t) refreshQuiet(); });
+  // 설정이 열릴 때마다 멤버십 칸을 새로 그림. 2.0 처음 화면은 위 줄 단추(#bSet) 말고 큰 칸·다른 길로도 openSet()을 부르므로 openSet 자체를 감쌈
+  const onSet = () => { render(); if (AUTH.t) refreshQuiet(); };
+  if (typeof window.openSet === 'function') { const o = window.openSet; window.openSet = function () { const r = o.apply(this, arguments); try { onSet(); } catch (e) { } return r; }; }
+  else document.getElementById('bSet').addEventListener('click', onSet);
   render();
 }
 let lastQuiet = 0;
