@@ -1514,6 +1514,15 @@ html.iosEdge body #toast{top:calc(64px + var(--safe-t) + var(--edge-t))}
 html.iosEdge body #vocWrap,html.iosEdge body #jaWrap{padding-top:var(--edge-t);box-sizing:border-box}
 @media (max-width:899px){html.iosEdge body #side{height:min(92%,calc(100% - var(--safe-t) - var(--edge-t) - 16px))}html.iosEdge body .sheet{max-height:min(88%,calc(100% - var(--safe-t) - var(--edge-t) - 16px))}}
 
+/* 1.64.0 수준 표시 줄 (눌러서 근거 펼치기) */
+html body #plist details.lvrow{white-space:normal}
+html body #plist details.lvrow summary{cursor:pointer;list-style:none}
+html body #plist details.lvrow summary::-webkit-details-marker{display:none}
+html body #plist details.lvrow .lvq{margin-left:6px;padding:1px 8px;border-radius:10px;border:1px solid var(--line,#cfd6e4);font-size:12px;opacity:.85}
+html body #plist details.lvrow[open] .lvq{opacity:.5}
+html body #plist details.lvrow ul{margin:6px 0 4px;padding-left:18px}
+html body #plist details.lvrow li{margin:2px 0}
+html body #plist details.lvrow small{opacity:.7;font-size:11.5px}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -3235,6 +3244,22 @@ function renderList() {
   $('#bQueue').disabled = !pick.length; $('#bPlSave').disabled = !pick.length; $('#bPickPrint').disabled = !pick.length;
   $('#bPlSave').textContent = editPl && S.pls.some(x => x.id === editPl) ? '저장(수정)' : '목록 저장';
 }
+/* 1.64.0 (오너: "중급 상급이 객관적으로 어느수준인지를 표시") – 실제 대본으로 잰 값 (자체 분석 · 공식 시험 등급 아님).
+   영어: CEFR-J 단어 목록(도쿄외대 Tono Lab) 어휘 · 문장 길이 · 말 속도 · 제미나이 판정 / 일본어: JLPT 단어 목록(tanos, CC BY) · 문장 길이 · 말 속도 · 제미나이 판정 */
+const LVL = {
+  en: {
+    continuous: ['CEFR B1 정도', 'A2~B1', ['한 문장 평균 4.8단어 · 말 속도 약 120~130단어/분', '낱말의 95%가 CEFR B1 이하 일상 단어 (CEFR-J 목록)', '현장 전문 용어는 한글 뜻을 함께 보여 줘요', 'AI(제미나이) 판정: 표본 5편 모두 B1']],
+    adv: ['CEFR B2 정도', 'B1~B2', ['한 문장 평균 11.5단어 · 말 속도 약 160단어/분 (원어민 대화 빠르기)', '낱말의 97%가 CEFR B1 이하 – 어려운 건 단어보다 긴 문장 · 빠른 속도 · 문서 읽기', 'AI(제미나이) 판정: 표본 3편 모두 B2']]
+  },
+  ja: {
+    continuous: ['JLPT N4~N3 정도', 'CEFR A2~B1', ['한 문장 평균 10.6자 · 정중한 です/ます 말투', 'JLPT 목록에 있는 낱말의 80%가 N4 이하, 92%가 N3 이하', '애니 · 덕질 말(推し · 聖地 등)은 목록 밖 단어라 따로 익혀요', 'AI(제미나이) 판정: Day 1 N4 · Day 5 N3 · Day 10 N4']],
+    adv: ['JLPT N3~N2 정도', 'CEFR B2 가까이', ['한 문장 평균 14.9자 · 반말 · 구어체가 많아요', 'JLPT 목록에 있는 낱말의 85%가 N3 이하, 92%가 N2 이하', '말 속도는 중급의 약 1.4배', 'AI(제미나이) 판정: Day 1 · 5 · 10 모두 N2']]
+  }
+};
+function lvlRow(lang, key) {
+  const v = (LVL[lang] || {})[key]; if (!v) return '';
+  return `<details class="trkrow lvrow"><summary>📏 수준 <b>${v[0]}</b> (${v[1]}) <span class="lvq">근거</span></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>`;
+}
 function renderFiles(pl) {
   const fo = LIB && LIB.folders.find(x => x.key === S.tab);
   if (!fo) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px">아직 목록이 없습니다.<br>⟳ 동기화를 눌러 주세요.</div>'; return; }
@@ -3254,6 +3279,7 @@ function renderFiles(pl) {
   else if (LIB && LIB.advNote && fo.key === 'adv') pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.advNote)}</div>`);
   else if (LIB && LIB.me && LIB.me.picked === false && LIB.me.paid && !S.trkHint && fo.key === 'continuous')
     pl.insertAdjacentHTML('afterbegin', `<div class="trkrow" id="trkHint">지금은 <b>발주자대리인 · 건축</b>(Joe) 이야기입니다. 내 역할·분야를 고르면 그 입장의 주인공 이야기로 바뀝니다.<button data-hint="go">고르기</button><button data-hint="no">닫기</button></div>`);
+  pl.insertAdjacentHTML('afterbegin', lvlRow('en', fo.key));   // 1.64.0 수준 표시
   if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.lock))}</div>`);
   if (LIB && LIB.me && LIB.me.advLock && fo.key === 'adv') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.advLock))}</div>`);
 }
@@ -5546,7 +5572,7 @@ function renderJaFiles(pl, A) {   // 영어 목록과 같은 줄 (체크 · Day 
   if (!JHAVE) jaHave().then(() => { if (flSel() === 'ja') renderList(); }); else if (S.dl.continuous) jaPrefetch();
   const all = jaEps(A), N = all.length, R = jaRange(N, A), a = jaAcc(), d = jaDoneOf(A), P = A ? 'jaA:' : 'ja:';
   const eps = all.slice().sort((x, y) => x.n - y.n); if (S.desc) eps.reverse();
-  pl.innerHTML = `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b>${A ? ' · <b>상급</b>: 더 길고 자연스러운 일본어' : ''} · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
+  pl.innerHTML = lvlRow('ja', A ? 'adv' : 'continuous') + `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b>${A ? ' · <b>상급</b>: 더 길고 자연스러운 일본어' : ''} · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
     const id = P + e.n, t2 = esc([e.ko, e.ja].filter(Boolean).join(' · ')), dn = d[e.n] ? '<em class="jdn">들음</em>' : '';
     if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"${A ? ' data-jaa="1"' : ''}><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · 상급' : ''}</div><div class="t2">${a && a.lite ? '구독자 전용' : A && a && !a.adv && e.n > JA_ADV_FREE ? '상급 구독 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
     const on = pick.includes(id);
@@ -5631,7 +5657,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.63.1';
+const VER = '1.64.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
