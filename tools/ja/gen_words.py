@@ -1,7 +1,7 @@
 import json,sys,glob,re,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from build import ADV
-out=sys.argv[1]+('/adv' if ADV else ''); W=[]   # 상급: ja/data/adv/words.json (id 앞에 'a', au 는 adv/ 기준)
+from build import ADV,SER
+out=sys.argv[1]+('/'+SER if SER else '')+('/adv' if ADV else ''); W=[]   # 상급: ja/data/adv/words.json (id 앞에 'a', au 는 adv/ 기준)
 for f in sorted(glob.glob(f'{out}/ep[0-9][0-9]*.json')):
   i=int(re.search(r'ep(\d+)\.json$',f).group(1))
   d=json.load(open(f,encoding='utf-8')); L=d['lines']
@@ -24,5 +24,5 @@ for f in sorted(glob.glob(f'{out}/ep[0-9][0-9]*.json')):
     m=L[ex]
     W.append({'id':('a' if ADV else '')+f'{i}-{j}','n':i,'t':l['s'],'au':d['audio'],'ja':l['ja'],'kana':l['kana'],'kr':l.get('kr',''),'ko':l['ko'],'t0':l['t0'],'t1':l['t1'],
       'ex':{'ja':m['ja'],'kana':m['kana'],'kr':m.get('kr',''),'ko':m['ko'],'t0':m['t0'],'t1':m['t1']}})
-json.dump({'title':'애니덕후 하루 · '+('상급 ' if ADV else '')+'표현·단어장','words':W},open(f'{out}/words.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+json.dump({'title':('다온의 출장' if SER=='trip' else '애니덕후 하루')+' · '+('상급 ' if ADV else '')+'표현·단어장','words':W},open(f'{out}/words.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(len(W))

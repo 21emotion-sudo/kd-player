@@ -20,6 +20,7 @@ const offline = (ja: boolean): Plugin => {
       if (ja) {
         // 일본어 단어장: public/ 의 영어 소리(audio)는 빼고 아이콘만, 앱 이름·범위가 다른 manifest
         cpSync('public/icons', join(outDir, 'icons'), { recursive: true })
+        cpSync('public/maltong.webp', join(outDir, 'maltong.webp'))   // 2026-12-17 맨 위 말통 로고
         writeFileSync(join(outDir, 'manifest.webmanifest'), JSON.stringify(JA_MANIFEST, null, 2) + '\n')
       }
       const files: string[] = []

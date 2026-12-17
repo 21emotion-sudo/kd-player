@@ -1,9 +1,14 @@
 import json,os,sys,subprocess,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from build import parse,ADV,PCM
+from build import parse,ADV,PCM,SER
 from hangul import conv
 SR=24000
-CH={'haru':{'ja':'ハル','ko':'하루'},'mio':{'ja':'ミオ','ko':'미오'},'kenta':{'ja':'ケンタ','ko':'켄타'},'clerk':{'ja':'店員','ko':'점원'},'staff':{'ja':'スタッフ','ko':'스태프'},'guide':{'ja':'町のおじいさん','ko':'동네 할아버지'},'seiyu':{'ja':'声優','ko':'성우'},'artist':{'ja':'作家さん','ko':'작가님'},'passer':{'ja':'カメラの人','ko':'카메라 든 사람'}}
+CH={'haru':{'ja':'ハル','ko':'하루'},'mio':{'ja':'ミオ','ko':'미오'},'kenta':{'ja':'ケンタ','ko':'켄타'},'clerk':{'ja':'店員','ko':'점원'},'staff':{'ja':'スタッフ','ko':'스태프'},'guide':{'ja':'町のおじいさん','ko':'동네 할아버지'},'seiyu':{'ja':'声優','ko':'성우'},'artist':{'ja':'作家さん','ko':'작가님'},'passer':{'ja':'カメラの人','ko':'카메라 든 사람'},
+    # 2.3.12 출장 시리즈 (SER=trip)
+    'daon':{'ja':'ダオン','ko':'다온'},'driver':{'ja':'運転手さん','ko':'택시 기사'},'front':{'ja':'フロント','ko':'호텔 프런트'},'uketsuke':{'ja':'受付の人','ko':'안내 직원'},'mori':{'ja':'森川さん','ko':'모리카와'},'takagi':{'ja':'高木課長','ko':'다카기 과장'},'hayase':{'ja':'早瀬くん','ko':'하야세'},'tenin':{'ja':'店員','ko':'점원'}}
+# 시리즈마다 제목·소개·주인공 (index.json 에 들어감 – 앱의 일본어 '내 역할 선택')
+SERIES={'':dict(title='애니덕후 하루의 성지 여행',ja='アニオタ・ハルの聖地の旅',hero='haru',desc='애니 『きらめき坂のソラ』를 사랑하는 내가(하루) 온라인 친구 미오를 만나러 떠나요. 굿즈 쇼핑, 성지순례, 콜라보 카페, 성우 이벤트, 애니송 노래방, 동인 이벤트, 코스프레까지 덕질하며 바로 쓰는 일본어를 들어 보세요. 일본어 · 히라가나 · 한글 발음 · 해석을 같이 볼 수 있어요.'),
+        'trip':dict(title='첫 일본 출장 · 다온의 비즈니스 일본어',ja='ダオンの初めての出張',hero='daon',desc='회사원인 내가(다온) 처음으로 일본 거래처에 출장을 가요. 택시·호텔 체크인, 명함 교환, 제품 설명 회의, 공장 견학, 이자카야 환영회까지 일하면서 바로 쓰는 비즈니스 일본어를 들어 보세요. 일본어 · 히라가나 · 한글 발음 · 해석을 같이 볼 수 있어요.')}
 TEMPO={'Achird':0.95}
 def trim(a,th=300):
     idx=np.where(np.abs(a)>th)[0]
@@ -19,7 +24,7 @@ def marimba(f,ms,tau=.12,amp=6000):
     tt=np.arange(int(SR*ms/1000))/SR; x=(np.sin(2*np.pi*f*tt)+0.25*np.sin(2*np.pi*4*f*tt)*np.exp(-tt/.02))*np.exp(-tt/tau)*amp
     n=int(SR*.003); x[:n]*=np.linspace(0,1,n); return x
 chime=np.concatenate([marimba(784,130)[:int(SR*.11)],marimba(1175,350)]).astype(np.int16)
-root=sys.argv[1]; out=f'{root}/adv' if ADV else root; os.makedirs(out,exist_ok=True)   # 상급은 ja/data/adv/ 에
+root=sys.argv[1]+('/'+SER if SER else ''); out=f'{root}/adv' if ADV else root; os.makedirs(out,exist_ok=True)   # 상급은 ja/data/adv/ 에
 ONLY=[int(x) for x in sys.argv[2:]]   # 매일 제작: 새 Day만 만들고, 목록(index.json)은 out에 있는 epNN.json 전부로
 eps=parse(); idx=[]
 for n,ls in eps.items():
@@ -57,6 +62,6 @@ if ADV:   # 상급: index.json 의 "adv" 목록만 바꾸고 나머지는 그대
     assert old,'상급은 중급 index.json 이 있는 out 에 만든다'
     old['adv']=idx; J=old
 else:     # 중급: eps 를 다시 쓰되, 상급 목록("adv")은 지키기
-    J=dict(title='애니덕후 하루의 성지 여행',ja='アニオタ・ハルの聖地の旅',desc='애니 『きらめき坂のソラ』를 사랑하는 내가(하루) 온라인 친구 미오를 만나러 떠나요. 굿즈 쇼핑, 성지순례, 콜라보 카페, 성우 이벤트, 애니송 노래방, 동인 이벤트, 코스프레까지 덕질하며 바로 쓰는 일본어를 들어 보세요. 일본어 · 히라가나 · 한글 발음 · 해석을 같이 볼 수 있어요.',eps=idx)
+    J=dict(SERIES[SER],eps=idx)
     if 'adv' in old: J['adv']=old['adv']
 json.dump(J,open(IP,'w'),ensure_ascii=False,indent=0)
