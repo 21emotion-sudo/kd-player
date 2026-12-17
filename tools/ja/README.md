@@ -78,5 +78,5 @@
   → 그림 `cd img && python3 trip.py N` (인물 설정 `cast_trip.png`, 얼굴 `python3 trip.py faces`)
 - 출장 이야기의 단어장(ja/voc) 연결(add_day.py)은 아직 안 함 – 애니덕후 Day 번호와 겹치기 때문. 단어장에 넣으려면 add_day.py 에 이야기 구분부터.
 - 새 이야기를 더하려면: `assemble_ja.py` SERIES · CH, `tts_ja.py` VOICE, 앱 `JA_SER` (관리자판 index.html) 에 한 줄씩. 처음 화면 그림은 `img/ui/role/<pic>.webp`.
-- 앱 기기 저장: 이야기마다 따로 (kv·files 키 앞에 `trip|`, 들은 기록 'kdj' ↔ 'kdj@haru'·'kdj@trip'). 서버 진도(jaProg)는 애니덕후만.
+- 앱 기기 저장: 이야기마다 따로 (kv·files 키 앞에 `trip|`, 들은 기록 'kdj' ↔ 'kdj@haru'·'kdj@trip'). 서버 진도(jaProg)는 2.3.14·서버 5.13.0부터 이야기마다 (s=trip → 출장, Y열 "h n 날짜; t n 날짜", cfg jm·jt).
 - 스토어 빌드: 일본어 파일은 여전히 `fetch(jaUrl(` 3곳으로만 읽음 – 경로 앞에 `jaSD()` (예: 'trip/') 가 붙음. 앱 안에 넣는 ja/data 에 trip/ 도 같이.
