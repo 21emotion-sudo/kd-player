@@ -340,4 +340,16 @@ function endBar() {
 setInterval(endBar, 1500);
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+/* ------------------------------------------------------------ 2.3.7 마이크 도움 창: 앱 안에서는 브라우저(Chrome·Safari) 대신 말통 앱 권한 안내 */
+function micHelpApp() {
+  const ios = document.querySelector('#micHelp section[data-os="ios"] ol'), and = document.querySelector('#micHelp section[data-os="and"] ol');
+  if (ios) ios.innerHTML = '<li><b>설정</b> 앱 → <b>앱</b> → <b>말통</b> → <b>마이크</b> 켜기<br><small>iOS 17 이하: 설정 → 아래로 내려 <b>말통</b> → 마이크</small></li>'
+    + '<li>말을 받아쓰지 못하면: 같은 화면에서 <b>음성 인식</b>도 켜기</li>'
+    + '<li>그래도 안 되면: 설정 → <b>일반</b> → <b>키보드</b> → <b>받아쓰기 활성화</b> 켜기</li>';
+  if (and) and.innerHTML = '<li><b>말통</b> 아이콘을 길게 누름 → <b>ⓘ 앱 정보</b> → <b>권한</b> → <b>마이크</b> → <b>앱 사용 중에만 허용</b></li>'
+    + '<li>또는 <b>설정</b> → <b>애플리케이션</b> → <b>말통</b> → <b>권한</b> → <b>마이크</b></li>'
+    + '<li>말을 받아쓰지 못하면: Play 스토어에서 <b>Google</b> 앱을 업데이트하세요.</li>';
+}
+if (NATIVE) micHelpApp();
+
 if (NATIVE) init().catch(() => { });     // 가격을 미리 받아 둠

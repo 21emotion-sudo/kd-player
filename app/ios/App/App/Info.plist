@@ -35,6 +35,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>AI 대화에서 말한 영어를 글로 받아쓰는 데 음성 인식을 씁니다. 받아쓴 뒤 녹음은 저장하지 않습니다.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>AI 질문·AI 대화에서 말로 묻고 답할 때와 통역에서 상대 말을 글로 옮길 때 마이크를 씁니다. 녹음은 처리한 뒤 저장하지 않습니다.</string>
 	<key>UIApplicationSceneManifest</key>
