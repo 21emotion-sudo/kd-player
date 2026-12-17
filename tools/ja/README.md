@@ -54,7 +54,7 @@
 
 ## 일본어 단어장 (ja/voc/, 2026-12-17~)
 영어 단어장과 같은 앱(vocab-src)의 일본어판 – `cd vocab-src && npm run ja` 로 만들어 `ja/voc/` 에 넣음 (data/·audio/ 는 그대로 둠).
-- 단어: 평일마다 20개 (자주 쓰는 순 5,000개) + 그날 드라마 Day의 표현 10개. 구독자 전용 (무료 회원 잠금, 말꾸가 'kdj.acc' 로 상태를 넘김).
+- 단어: 평일마다 20개 (자주 쓰는 순 5,000개) + 그날 드라마 Day의 표현 10개. 구독자 전용 (무료 회원 잠금, 말통가 'kdj.acc' 로 상태를 넘김).
 - 자료 만들기 (한 번, `tools/ja/vocab/`): `pick.py SRC` (JLPT csv – open-anki-jlpt-decks, MIT · 원자료 tanos.co.uk CC BY) → `enrich.py` (Gemini: 뜻·품사·예문)
   → `kd.py ../../../ja/data` (Day마다 10개) → `build.py` → `cp out/vocab.json ../../../ja/voc/data/` → `audio.py out/tts.json ../../../ja/voc/audio` → `qa_audio.py out/tts.json ../../../ja/voc/audio 40`.
 - out/ 은 커밋하지 않음 (.gitignore). 매일 새 Day는 위 5-1 (add_day.py) 만.

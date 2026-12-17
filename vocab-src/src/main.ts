@@ -24,7 +24,7 @@ function applyLook(): void {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#12161C' : '#FFF4EB')
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyLook)
-// 2026-12-16 다꾸: 말꾸 본 화면의 글꼴(Pretendard · Jua)을 같이 씀 (빌드에 넣지 않고 ../fonts/ 를 그대로)
+// 2026-12-16 다꾸: 말통 본 화면의 글꼴(Pretendard · Jua)을 같이 씀 (빌드에 넣지 않고 ../fonts/ 를 그대로)
 if (!document.querySelector('link[data-kdfont]')) {
   const l = document.createElement('link')
   l.rel = 'stylesheet'
@@ -1205,8 +1205,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 
 /* =====================================================================
-   말꾸 안의 단어장
-   - 말꾸의 [단어 복습] 단추로 열림 (같은 주소라 로그인도 같이 씀). 아래 탭의 '처음 화면'으로 말꾸 처음 화면에 돌아감
+   말통 안의 단어장
+   - 말통의 [단어 복습] 단추로 열림 (같은 주소라 로그인도 같이 씀). 아래 탭의 '처음 화면'으로 말통 처음 화면에 돌아감
    - 무료 구독: 다이어리 Day 1~30 단어만. 유료 기능(목표·범위·품사, 업무·일상 단어)은 숨기지 않고 🔒 로 잠가 보여 줌 / 유료: 목표·범위 마음대로
    ===================================================================== */
 {
@@ -1214,11 +1214,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   document.body.classList.toggle('embedded', embedded)
   const tabs = document.querySelector('.tabs')!
   const back = document.createElement('button')
-  // 2026-12-16 (오너: "AD플레이어도 없애주고 … 처음화면으로 바꿔줘"): 말꾸 처음 화면으로 돌아가는 스티커 단추
-  //  home:1 → 새 말꾸는 처음 화면으로 넘어감 (옛 말꾸는 kdv:'close' 만 보고 단어장만 닫음)
+  // 2026-12-16 (오너: "AD플레이어도 없애주고 … 처음화면으로 바꿔줘"): 말통 처음 화면으로 돌아가는 스티커 단추
+  //  home:1 → 새 말통는 처음 화면으로 넘어감 (옛 말통는 kdv:'close' 만 보고 단어장만 닫음)
   back.className = 'to-player'
   back.innerHTML = '<i class="tp-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tp-h" d="M3.5 11.2 12 4l8.5 7.2"/><path class="tp-h" d="M6 9.6V20h4.4v-5.6h3.2V20H18V9.6"/></svg></i><span>처음 화면</span>'
-  back.title = '말꾸 처음 화면으로'
+  back.title = '말통 처음 화면으로'
   back.addEventListener('click', () => (embedded ? parent.postMessage({ kdv: 'close', home: 1 }, location.origin) : (location.href = '../')))
   tabs.insertBefore(back, tabs.firstChild)
   // 새 구독자: 단어장 1일차 = 다이어리 Day 1 (구독 시작일). 아직 외운 기록이 없을 때만 (기록이 있으면 그대로)
@@ -1257,7 +1257,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   if (ACCESS.err) {
     const msg: Record<string, string> = {
-      login: '단어장은 말꾸 구독자 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
+      login: '단어장은 말통 구독자 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
       lite: `🔒 일본어 단어장은 구독자 전용입니다<br>영어·일본어 구독 하나로 모두 열려요${ACCESS.price ? `<br><b class="kdv-price">${esc(ACCESS.price)}</b>` : ''}`,
       denied: '구독 명단에 없는 계정이에요.<br>플레이어에서 구독 상태를 확인해 주세요.',
       expired: '구독 기간이 끝났어요.<br>외운 기록은 이 기기에 그대로 남아 있어요.',
