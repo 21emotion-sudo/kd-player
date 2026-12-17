@@ -1649,7 +1649,12 @@ html body #itp #itTop{display:flex;flex:none;align-items:center;justify-content:
 html body #itp #itTop b{font:900 19px var(--sans);color:var(--u2ink,#3d2c25);letter-spacing:-.4px}
 html body #itp #itTop #itLang{height:40px;padding:0 14px;border-radius:20px;font-size:15px}
 html body #itp #itTop #itLang svg{width:20px;height:14px}
-html body #itOpt #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
+/* 2.3.3 통역 칸: 길면 글자 작게 · 넘치면 끝이 보이게 */
+html body #itp .itBig.itM{font-size:20px}html body #itp .itBig.itS{font-size:17px;line-height:1.4}
+html body #itp .itEn2.itM{font-size:15px}html body #itp .itEn2.itS{font-size:14px}
+html body #itp .itBig,html body #itp .itEn2{overscroll-behavior:contain}
+html body #itp [lang=ja]{word-break:normal;line-break:strict}
+html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
 html body #flPop button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:11px 12px;border-radius:11px;font:700 16px var(--sans);color:var(--u2ink,#3d2c25);text-align:left;box-shadow:none;min-height:0;width:auto}
@@ -4541,10 +4546,24 @@ function itSpeak(text, lang) {
     try { speechSynthesis.speak(u); } catch (e) { fin(); }
   });
 }
+/* 2.3.3 (오너 화면: 긴 말이 칸 밖으로 · "텍스트가 너무 커서 그런지 밑에가 아예 그냥 안 보여 버리는 경우가 있네"):
+   칸에는 마지막 두 문장만 (90자 넘으면 끝 90자 · 앞은 …) · 길수록 글자 작게 · 늘 맨 끝 줄이 보이게 (전체는 아래 기록에) */
+function itTail(t, max) {
+  t = String(t || '').replace(/\s+/g, ' ').trim(); max = max || 90;
+  const ss = t.match(/[^.!?。！？]+[.!?。！？]*\s*/g) || [t]; let o = ss.slice(-2).join('').trim();
+  if ([...o].length > max) { o = [...o].slice(-max).join(''); const k = o.search(/[\s、，,]/); if (k > 0 && k < 20) o = o.slice(k + 1); o = '…' + o.trim(); }
+  else if (o.length < t.length) o = '…' + o;
+  return o;
+}
+function itPut(el, t) {
+  if (!el) return; const o = itTail(t), n = [...o].length;
+  el.textContent = o; el.classList.toggle('itM', n > 28 && n <= 55); el.classList.toggle('itS', n > 55);
+  el.scrollTop = el.scrollHeight;
+}
 function itShow() {
   const L = IT.log, a = L[0];
   if (a) {
-    $('#itEn').textContent = a.en; $('#itKo').textContent = a.ko; $('#itKoEn').textContent = a.en;   // 1.46.0 (오너: "영어번역이 나에게도 같이 보여지면")
+    itPut($('#itEn'), a.en); itPut($('#itKo'), a.ko); itPut($('#itKoEn'), a.en);   // 1.46.0 (오너: "영어번역이 나에게도 같이 보여지면")
     $('#itYouS').textContent = IT.fl === 'ja' ? (a.lang === 'en' ? 'あなたの言葉' : '相手の言葉（通訳）') : a.lang === 'en' ? 'You said' : 'They said (translated)';
     $('#itMeS').textContent = a.lang === 'en' ? '상대가 한 말 (옮김)' : '내가 한 말';
   }
@@ -4692,7 +4711,7 @@ function lvText(s, sc) {
 }
 function lvShowNow(s) {
   const f = s.k === 'F', ja = IT.fl === 'ja';
-  $('#itEn').textContent = f ? s.outT : s.inT || '…'; $('#itKo').textContent = f ? s.inT || '…' : s.outT; $('#itKoEn').textContent = f ? s.outT : s.inT;
+  itPut($('#itEn'), f ? s.outT : s.inT || '…'); itPut($('#itKo'), f ? s.inT || '…' : s.outT); itPut($('#itKoEn'), f ? s.outT : s.inT);
   $('#itYouS').textContent = ja ? (f ? '相手の言葉（通訳）' : 'あなたの言葉') : f ? 'They said (translated)' : 'You said';
   $('#itMeS').textContent = f ? '내가 한 말' : '상대가 한 말 (옮김)';
 }
@@ -6282,7 +6301,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.2';
+const VER = '2.3.3';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
