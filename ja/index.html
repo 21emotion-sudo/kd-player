@@ -19,6 +19,10 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:linear-gradient(#ffeadf,#ffdccc);border-bottom:2px dashed rgba(255,255,255,.9)}
+.lgHome{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:50px;height:50px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lgHome i{display:block;width:44px;height:40px;background:url(../img/ui/maltong.webp) center/contain no-repeat}
+.lgHome small{display:block;font-family:var(--cute);font-size:11.5px;line-height:1;color:#25306a;margin-top:-1px}
+.lgHome:active{transform:scale(.94)}
 .back{display:flex;align-items:center;gap:4px;background:#fff;border:3px solid #fff;border-radius:14px;padding:6px 11px;font-family:var(--cute);font-size:15px;box-shadow:0 2px 0 rgba(91,64,55,.15);transform:rotate(-2deg)}
 .ttl{flex:1;min-width:0;font-family:var(--cute);font-size:19px;color:var(--cocoa);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ttl .jp{font-family:var(--jp);font-weight:800;color:var(--coralD);margin-right:6px}
@@ -108,7 +112,7 @@ body.wHideK .w.k{display:none}
 </style>
 </head>
 <body>
-<div class="top"><button class="back" id="back">‹ 말통</button><div class="ttl" id="ttl"><span class="jp">日本語</span>드라마</div></div>
+<div class="top"><button type="button" class="lgHome" id="home" title="말통 처음 화면으로" aria-label="말통 처음 화면으로"><i aria-hidden="true"></i><small>말통</small></button><button class="back" id="back" style="display:none">‹ 목록</button><div class="ttl" id="ttl"><span class="jp">日本語</span>드라마</div></div>
 <main id="main"></main>
 <div class="bar hide" id="bar">
   <div class="pg"><i id="pg"></i></div>
@@ -145,10 +149,13 @@ function lockTxt(n) {
 function lockShow(n) { const el = $('#lockNt'); if (el) { el.textContent = '🔒 ' + lockTxt(n); el.hidden = false; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } else alert(lockTxt(n)); }
 function applyOpts() { document.body.classList.toggle('noKana', !ST.kana); document.body.classList.toggle('noKr', !ST.kr); document.body.classList.toggle('noKo', !ST.ko); }
 applyOpts();
+/* 2.3.11 (오너: "말통아이콘은 모든 페이지마다 다 있어야되고 누르면 맨 초기화면으로 이동"): 왼쪽 위 말통 로고 = 앱 처음 화면 · ‹ 목록은 회차·단어 안에서만 */
+$('#home').onclick = () => { stop(); if (EMB) parent.postMessage({ kdj: 'close', home: 1 }, location.origin); else location.href = '../'; };
+function bk(t) { const b = $('#back'); b.textContent = t; b.style.display = t === '‹ 말통' ? 'none' : ''; }
 $('#back').onclick = () => { if (EP || WFROM === 'list') { WFROM = ''; showList(); return; } if (EMB) parent.postMessage({ kdj: 'close' }, location.origin); else location.href = '../'; };
 async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function showList() {
-  stop(); EP = null; WFROM = ''; $('#main').onclick = null; document.body.classList.remove('wNoJa', 'wNoKo', 'wHideK'); $('#bar').classList.add('hide'); $('#back').textContent = '‹ 말통';
+  stop(); EP = null; WFROM = ''; $('#main').onclick = null; document.body.classList.remove('wNoJa', 'wNoKo', 'wHideK'); $('#bar').classList.add('hide'); bk('‹ 말통');
   $('#ttl').innerHTML = '<span class="jp">日本語</span>드라마'; setH('list');
   if (!IDX) try { IDX = await getJSON('data/index.json'); } catch (e) { $('#main').innerHTML = '<p class="note">불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; return; }
   if (ST.n !== IDX.eps.length) { ST.n = IDX.eps.length; save(); }
@@ -168,7 +175,7 @@ async function openEp(n) {
   if (!IDX) try { IDX = await getJSON('data/index.json'); } catch (e) { }
   if (!okN(n)) { await showList(); lockShow(n); return; }   // 1.61.5
   try { EP = await getJSON(`data/ep${String(n).padStart(2, '0')}.json`); } catch (e) { alert('이 화를 불러오지 못했어요'); return; }
-  ST.last = n; save(); setH('ep' + n); cur = -1; WFROM = ''; $('#main').onclick = null; document.body.classList.remove('wNoJa', 'wNoKo', 'wHideK'); $('#back').textContent = '‹ 목록';
+  ST.last = n; save(); setH('ep' + n); cur = -1; WFROM = ''; $('#main').onclick = null; document.body.classList.remove('wNoJa', 'wNoKo', 'wHideK'); bk('‹ 목록');
   $('#ttl').innerHTML = `<span class="jp">Day ${n}</span>${esc(EP.ko)}`;
   const C = EP.chars || {};
   let html = `<div class="opts"><button class="chip" data-o="kana">히라가나</button><button class="chip" data-o="kr">한글 발음</button><button class="chip" data-o="ko">해석</button></div>
@@ -224,7 +231,7 @@ function seg(file, t0, t1) { stop(); const u = new URL('data/' + file, location.
 async function showWords(from) {
   if (!ACC || ACC.lite) { await showList(); lockShow(0); return; }   // 1.61.5 구독자 전용
   stop(); EP = null; WFROM = from || ''; $('#bar').classList.add('hide');
-  $('#back').textContent = WFROM === 'list' ? '‹ 목록' : '‹ 말통';
+  bk(WFROM === 'list' ? '‹ 목록' : '‹ 말통');
   $('#ttl').innerHTML = '<span class="jp">表現</span>표현·단어장'; setH('words');
   try { if (!WD) WD = await getJSON('data/words.json'); if (!IDX) IDX = await getJSON('data/index.json'); } catch (e) { $('#main').innerHTML = '<p class="note">불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; return; }
   ST.wk = ST.wk || {}; ST.wm = ST.wm || 'all';

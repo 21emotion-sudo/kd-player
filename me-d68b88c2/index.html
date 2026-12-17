@@ -1759,6 +1759,19 @@ html body #trkField button.trkTg{flex:none;align-self:center;min-width:0;width:3
 html body #trkField button.trkTg i{font-style:normal;display:block;transition:transform .2s}
 html body #trkField button.trkTg[aria-expanded=true]{background:#fff0e7;border-color:var(--coral)}
 html body #trkField button.trkTg[aria-expanded=true] i{transform:rotate(180deg)}
+/* 2.3.11 말통 로고 단추 (모든 화면 왼쪽 위 · 누르면 처음 화면) */
+html body .lgHome{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:0;width:50px;height:52px;padding:0;margin:0;border:0;border-radius:12px;background:none;box-shadow:none;min-width:0;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body .lgHome i{display:block;width:44px;height:40px;background:url(img/ui/maltong.webp) center/contain no-repeat;font-style:normal}
+html body .lgHome small{display:block;font-family:var(--cute);font-size:11.5px;line-height:1;color:#25306a;margin-top:-1px;letter-spacing:.03em}
+html body .lgHome:active{transform:scale(.94)}
+html.ui2 body:not(.mhome) #top #u2Back.lgHome{display:flex;width:42px;height:54px;background:none;border:0;margin-right:-4px}
+html.ui2 body:not(.mhome) #top #u2Back.lgHome i{width:40px;height:37px}
+html body #itp #itBack.lgHome{width:50px;height:52px}
+html body #vocWrap.show{display:flex;flex-direction:column}
+html body #vocWrap .wrapTop{flex:none;display:flex;align-items:center;gap:8px;height:56px;padding:0 12px 0 8px;background:#fff4eb;border-bottom:1px solid #f3dccd}
+html body #vocWrap .wrapTop b{font-family:var(--cute);font-weight:400;font-size:18px;color:var(--cocoa)}
+html body #vocWrap #vocFrame{flex:1 1 auto;height:auto;min-height:0}
+html body #itp .itNew{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;min-height:34px;padding:0 14px;border-radius:999px;border:0;background:#25306a;color:#fff;font-size:13px;font-weight:700;box-shadow:0 6px 16px -6px rgba(37,48,106,.6)}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -1867,13 +1880,13 @@ body{letter-spacing:-.2px}
       <div class="tagline">드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mtl" role="img" aria-label="말통"><i aria-hidden="true"></i><b>말통</b></span></div>
     </div>
   </aside>
-  <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
+  <div id="vocWrap"><div class="wrapTop"><button type="button" class="lgHome" id="vocHome" title="말통 처음 화면으로" aria-label="말통 처음 화면으로"><i aria-hidden="true"></i><small>말통</small></button><b id="vocTt">단어장</b></div><iframe id="vocFrame" title="단어장"></iframe></div>
   <div id="jaWrap"><iframe id="jaFrame" title="일본어 드라마"></iframe></div>
   <div id="topTint" aria-hidden="true"></div>
   <div id="u2Why" role="dialog" aria-label="왜 말통?"></div>
   <main id="main">
     <header id="top">
-      <button class="ic" id="u2Back" type="button" title="처음 화면으로" aria-label="처음 화면으로"><b>‹</b>처음</button>
+      <button class="ic lgHome" id="u2Back" type="button" title="말통 처음 화면으로" aria-label="말통 처음 화면으로"><i aria-hidden="true"></i><small>말통</small></button>
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
       <div id="tt"><div id="tTitle"><span class="mtl" role="img" aria-label="말통"><i aria-hidden="true"></i><b>말통</b></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
@@ -1926,7 +1939,7 @@ body{letter-spacing:-.2px}
   </div>
 </div>
 <div id="itp" role="dialog" aria-modal="true" aria-label="통역">
-  <div id="itTop"><button id="itBack" type="button" title="처음 화면으로" aria-label="처음 화면으로"><b>‹</b>처음</button><b class="itTt">통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
+  <div id="itTop"><button id="itBack" class="lgHome" type="button" title="말통 처음 화면으로" aria-label="말통 처음 화면으로"><i aria-hidden="true"></i><small>말통</small></button><b class="itTt">통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
   <div class="itSide you"><div class="itL"><span id="itYouL">English · for you</span><span id="itYouS"></span></div><div id="itLogY"></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will show it in Korean.</div></div>
   <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn" id="itStop" type="button" hidden aria-label="통역 멈춤"><span class="itSq" aria-hidden="true"></span><span>멈춤</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button><div id="itMidR"><div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div><div id="itSens"><span class="isL">감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div></div></div>
   <div id="itDbg"></div>
@@ -4707,12 +4720,16 @@ function itMe() {
   /* 2.3.5 (오너: "상대도 나랑 똑같이 화면 나오면 되겠네 다만 다이어리처럼 말풍선이 되면 좋겠어 · 말풍선에 한국어 내가 한말 이런건 다 필요없고"):
      두 칸 모두 말풍선 대화 · 보는 사람 말은 오른쪽, 상대 말은 왼쪽 · 큰 줄 = 보는 사람 말(나는 한국어 · 상대는 외국어), 작은 줄 = 다른 쪽 말 · 이름표 없음 */
   const E = $('#itLog'), Y = $('#itLogY'); if (!E) return;
-  const L = IT.log.slice(0, 40).map((x, i) => [x, i]).reverse(), c = IT.cur, fl = IT.fl === 'ja' ? 'ja' : 'en', F = IT.fix && IT.log.includes(IT.fix.e) ? IT.fix : null;
+  const L = IT.log.slice(0, 60).map((x, i) => [x, i]).reverse(), c = IT.cur, fl = IT.fl === 'ja' ? 'ja' : 'en', F = IT.fix && IT.log.includes(IT.fix.e) ? IT.fix : null;
   const inFix = !!(F && c && c.k === F.k);   // 2.3.9 고치는 중에 다시 말하는 글은 그 말풍선 자리에
   const bub = (x, cur, you, i, fx) => { const mine = you ? x.lang === 'en' : x.lang === 'ko', a = you ? x.en : x.ko, b = you ? x.ko : x.en;
     return `<div class="itB ${mine ? 'r' : 'l'}${cur ? ' cur' : ''}${fx ? ' fix' : ''}${x.fixed ? ' fixed' : ''}"${i >= 0 ? ` data-i="${i}"` : ''}><div class="itBb"><div class="m" lang="${you ? fl : 'ko'}">${esc(a || '…')}</div><div class="s" lang="${you ? 'ko' : fl}">${esc(b || '…')}</div></div></div>`; };
-  [[E, 0], [Y, 1]].forEach(([el, you]) => { if (!el) return; const near = el.scrollHeight - el.clientHeight - el.scrollTop < 80;
-    el.innerHTML = L.map(([x, i]) => F && F.e === x ? bub(inFix ? c : x, inFix, you, i, 1) : bub(x, 0, you, i)).join('') + (c && !inFix ? bub(c, 1, you, -1) : ''); if ((near || c) && !F) el.scrollTop = el.scrollHeight; });
+  /* 2.3.11 (오너: "통역에서는 먼저한대화가 위에 나중에한대화가 밑에 대화가 지나가면 스크롤 가능하게"): 먼저 한 말 위 · 새 말 아래 ·
+     손으로 위로 올려 지난 말을 보는 동안에는 새 글이 와도 끌어내리지 않음 → [↓ 최근 말] 단추 */
+  $('#itp').classList.toggle('itStream', L.length > 0 || !!c);
+  [[E, 0], [Y, 1]].forEach(([el, you]) => { if (!el) return; itScrollWire(el, you); const n0 = el.childElementCount;
+    el.innerHTML = L.map(([x, i]) => F && F.e === x ? bub(inFix ? c : x, inFix, you, i, 1) : bub(x, 0, you, i)).join('') + (c && !inFix ? bub(c, 1, you, -1) : '');
+    if (F) return; if (!el._up) el.scrollTop = el.scrollHeight; else if (el.childElementCount >= n0) itNewBtn(el, you, 1); });
   Y.dataset.tip = IT_FIX_T[fl].tip; E.dataset.tip = IT_FIX_T.ko.tip;
   $('#itp').classList.toggle('itStream', L.length > 0 || !!c); $('#itp').classList.toggle('fixKnown', !!localStorage.getItem('kdp.tip.itFix'));
 }
@@ -4725,6 +4742,18 @@ var IT_FIX_T = {
   ja: { again: '🎤 もう一度話して直す', hear: '🔊 訳を音声で聞く', del: '🗑 この吹き出しを消す', x: '閉じる', h: '文全体を最初からもう一度話してください。この吹き出しが新しい言葉に替わります。', ban: '✏️ 修正中 · 文全体をもう一度話してください', cancel: 'やめる', done: '✏️ 直しました', tip: '💡 自分の吹き出しを長押しすると、言い直せます' }
 };
 function itFixTip() { if (localStorage.getItem('kdp.tip.itFix1') || !IT.log.some(x => x.lang === 'ko')) return; localStorage.setItem('kdp.tip.itFix1', '1'); toast(IT_FIX_T.ko.tip, 5000); }
+function itScrollWire(el, you) {
+  if (el._sw) return; el._sw = 1;
+  ['touchstart', 'touchmove', 'wheel', 'pointerdown', 'keydown'].forEach(n => el.addEventListener(n, () => { el._ui = Date.now(); }, { passive: true }));   // 손으로 움직였을 때만 '위로 올려 보는 중'
+  el.addEventListener('scroll', () => { const gap = el.scrollHeight - el.clientHeight - el.scrollTop; if (Date.now() - (el._ui || 0) < 1500) el._up = gap > 60; else if (gap <= 60) el._up = false; if (!el._up) itNewBtn(el, you, 0); }, { passive: true });
+}
+function itNewBtn(el, you, on) {   // 위로 올려 보는 중에 새 말이 오면 칸 아래에 [↓ 최근 말]
+  const side = el.closest('.itSide'); if (!side) return; let b = side.querySelector('.itNew');
+  if (!on) { if (b) b.remove(); return; }
+  if (b) return; b = document.createElement('button'); b.type = 'button'; b.className = 'itNew';
+  b.textContent = you ? (IT.fl === 'ja' ? '↓ 最新の言葉' : '↓ Latest') : '↓ 최근 말';
+  b.onclick = () => { el._up = false; el.scrollTop = el.scrollHeight; b.remove(); }; side.appendChild(b);
+}
 function itFixL(you) { return you ? IT_FIX_T[IT.fl === 'ja' ? 'ja' : 'en'] : IT_FIX_T.ko; }
 function itFixClose() { document.querySelectorAll('#itp .itFixM').forEach(m => m.remove()); }
 function itFixOpen(i, you) {
@@ -4804,7 +4833,7 @@ function itStopAll() {   // 2.3.9 옆 [멈춤]: 실시간 통역 · 문장 통�
   if (IT.mr) { IT.mr._cancel = true; try { IT.mr.stop(); } catch (e) { } IT.mr = null; clearInterval(IT.iv); }
   itBtn(IT.busy ? 'busy' : 'idle'); itSt('멈췄어요 · 다시 누르면 들어요');
 }
-$('#itX').onclick = itClose; $('#itBack').onclick = itClose;   // 2.3.6 닫기(X) 대신 위 줄 ‹ 처음
+$('#itX').onclick = itClose; $('#itBack').onclick = goHome;   // 2.3.6 닫기(X) 대신 위 줄 ‹ 처음 · 2.3.11 말통 로고 = 처음 화면
 $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').checked);
 /* 2.1.0 실시간 통역 (오너: "통역용 api는 최신형 모델을 사용해서 일본어는 말하는 도중에라도 일본어로 음성 변환해 주고 그 반대도 마찬가지 ·
    한국어 음성 중간에 일본어가 나오면 일어를 한국어로 통역하고") – 서버 v5.11.0+가 주는 1회용 열쇠로 Google 실시간 통역 모델(Gemini Live Translate)에 바로 붙음.
@@ -5314,7 +5343,7 @@ function tkRedo(c, id) {
 /* 1.27.2 (오너: "AI 대화가 메뉴에 드러나고, AI대화를 할건지 다이어리를 할건지 선택창이 있어야 될듯. 목록이 달라지잖아"):
    위쪽 [📖 드라마 다이어리 | 💬 AI 대화] 선택 – AI 대화면 가운데 = 대화 화면, 목록 = 내 대화 */
 var MODE = 'diary';
-function diaryTitle() { if (cur && cur.f) { const L = label(cur.f); $('#tTitle').textContent = L.t1; $('#tSub').textContent = [cur.f.flabel, L.t2].filter(Boolean).join(' · '); } else { $('#tTitle').innerHTML = MK_HTML; $('#tSub').textContent = '재생목록에서 날짜를 고르세요'; } }
+function diaryTitle() { if (cur && cur.f) { const L = label(cur.f); $('#tTitle').textContent = L.t1; $('#tSub').textContent = [cur.f.flabel, L.t2].filter(Boolean).join(' · '); } else { if (MODE === 'home') $('#tTitle').innerHTML = MK_HTML; else $('#tTitle').textContent = '다이어리'; $('#tSub').textContent = '재생목록에서 날짜를 고르세요'; } }   // 2.3.11 처음 화면이 아니면 로고는 왼쪽 위에
 function setMode(m) {
   if (m === MODE) { if (m === 'talk') tkSideLoad(); if (m === 'home') homeRender(); return; }
   const was = MODE; MODE = m; const t = m === 'talk', h = m === 'home';
@@ -5608,7 +5637,13 @@ document.querySelectorAll('.flChip').forEach(b => b.onclick = e => { e.stopPropa
 document.addEventListener('click', e => { const P = $('#flPop'); if (P && P.classList.contains('on') && !e.target.closest('#flPop')) flPopClose(); });
 addEventListener('resize', () => flPopClose());
 flChipUI();
-$('#u2Back').onclick = () => { $('#jaWrap').classList.remove('show'); closeAll(); setMode('home'); };
+/* 2.3.11 (오너: "말통아이콘은 모든 페이지마다 다 있어야되고 누르면 맨 초기화면으로 이동"): 어느 화면이든 왼쪽 위 말통 로고 = 처음 화면 (통역·단어장·일본어 드라마·창 모두 닫음) */
+function goHome() {
+  try { if ($('#itp').classList.contains('on')) itClose(); } catch (e) { }
+  try { closeVoc(); } catch (e) { } $('#jaWrap').classList.remove('show'); closeAll(); setMode('home');
+  const h = $('#homeMain'); if (h) h.scrollTo({ top: 0 });
+}
+$('#u2Back').onclick = goHome; $('#vocHome').onclick = goHome;
 $('#u2O').onchange = () => { S.ui1 = $('#u2O').checked ? 0 : 1; saveS(); U2SUB = ''; ui2Apply(); if (MODE === 'home') homeRender(); toast($('#u2O').checked ? '새 화면 (2.0)으로 바꿨어요' : '예전 화면 (1.64)으로 바꿨어요 · 설정에서 언제든 다시 켤 수 있어요', 3500); };
 /* 왜 말통? 3장 – 새 화면을 처음 볼 때 한 번 (설정 → "왜 말통? 다시 보기") · 끝나면 처음 사용 안내(obMaybe)로 */
 const U2WHY = [
@@ -6262,7 +6297,7 @@ function openVoc() {
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
   if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독자 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
   closeAll();
-  const f = $('#vocFrame'); if (f.getAttribute('src') !== VOC_URL) f.src = VOC_URL;
+  $('#vocTt').textContent = '영어 단어장'; const f = $('#vocFrame'); if (f.getAttribute('src') !== VOC_URL) f.src = VOC_URL;
   $('#vocWrap').classList.add('show'); tutOn('voc');   // 1.23.0
 }
 /* 1.61.6 (오너: "매일 단어 20+10 · 일본어도 마찬가지로 · 자주 쓰는 단어 5000개"): 일본어 단어장 (ja/voc/) – 영어 단어장과 같은 앱의 일본어판
@@ -6272,7 +6307,7 @@ function openJv() {
   if (AUTH.req && !AUTH.t) { showGate(); return; }
   if (jaWordsLock()) return;
   jaAccSave(); closeAll();
-  const f = $('#vocFrame'); if (f.getAttribute('src') !== JV_URL) f.src = JV_URL;
+  $('#vocTt').textContent = '일본어 단어장'; const f = $('#vocFrame'); if (f.getAttribute('src') !== JV_URL) f.src = JV_URL;
   $('#vocWrap').classList.add('show');
 }
 function closeVoc() { $('#vocWrap').classList.remove('show'); }
@@ -6299,7 +6334,7 @@ function jaRange(N, A) { const a = jaAcc(); if (!N && A) return { lo: 1, hi: 0 }
 function jaNext() { const s = jaSt(), d = s.done || {}, R = jaRange(s.n || 10); if (s.last && !d[s.last] && s.last >= R.lo && s.last <= R.hi) return { n: s.last, done: 1 }; for (let i = R.lo; i <= R.hi; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: R.hi, done: 1 }; }
 function jaWordsLock() { const a = jaAcc(); if (!a || !a.lite) return false; toast('🔒 일본어 단어장은 구독자 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 읽는 법 · 예문 · 복습\n영어·일본어 모두 구독 하나로 열려요\n' + a.price, 6000); return true; }
 function closeJa() { $('#jaWrap').classList.remove('show'); if (MODE === 'home') homeRender(); }
-window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'close') closeJa(); });
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'close') { closeJa(); if (e.data.home) goHome(); } });   // 2.3.11 일본어 쪽 말통 로고 = 처음 화면
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'voc') openJv(); });   // 1.61.6 일본어 목록의 단어장 단추
 /* 1.61.4 (오너: "Day 8까지 다 들은 사람이 있다면 11 이후로도 하루하루 만들어 줘"): 일본어에서 다 들은 가장 큰 Day → 서버 (v5.10.4 fn jaProg, 같은 값은 다시 안 보냄) */
 function jaProgSend() {
@@ -6535,7 +6570,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.10';
+const VER = '2.3.11';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
