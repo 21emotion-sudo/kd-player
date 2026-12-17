@@ -51,6 +51,8 @@ const PATCHES = [
   // 1.62.0 일본어 Day 를 플레이어가 직접 재생: ja/data/(json·mp3·img) 를 공개판 먼저(응답 6초) → 안 되면 앱 안 파일. 새 Day 가 앱 업데이트 없이 보임
   ['index.html', "const jaUrl = p => new URL('data/' + p, JA_URL).href;", "const jaUrl = p => new URL('data/' + p, JA_URL).href; const jaFetch = (p, o) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 6000); return fetch('" + WEB + "ja/data/' + p, Object.assign({}, o, { signal: c.signal })).then(r => { clearTimeout(t); if (!r.ok) throw 0; return r; }).catch(() => { clearTimeout(t); return fetch(new URL('data/' + p, JA_URL).href, o); }); };", 1],
   ['index.html', 'fetch(jaUrl(', 'jaFetch((', -1],
+  // 1.62.3 iOS 사파리용 맨 위 색 띠: 앱(웹뷰)은 상태 표시줄을 따로 그리므로 숨김. 1.62.3+
+  ['index.html', '<div id="topTint" aria-hidden="true">', '<div id="topTint" aria-hidden="true" style="display:none">', 0],
   // 앱 가입은 승인 없이 바로 시작 (서버 Store.gs appEnter_)
   ['index.html', '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.',
     '처음이신가요? 메일 주소로 인증코드를 받아 입력하면 바로 <b>무료 체험</b>이 시작됩니다.', -1],
