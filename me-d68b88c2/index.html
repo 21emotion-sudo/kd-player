@@ -1634,6 +1634,10 @@ html body #itSensV{white-space:nowrap;min-width:4.2em;text-align:right}
 html body #itDbg{font-size:10.5px;line-height:1.35;color:var(--mute);text-align:center;opacity:.85;padding:0 8px;word-break:break-all}
 html body #itDbg:empty{display:none}
 html body #itDbg{white-space:pre-wrap;cursor:pointer;user-select:text;-webkit-user-select:text}
+/* 2.2.8 통역 차례를 큰 통역 단추에 (오너: "저게 따로 있을게 아니라 버튼에 그렇게 하면되잖아"): 듣는 중 = 코랄 · 통역 중 = 민트 */
+html body #itMic.rec.spk{background:linear-gradient(180deg,var(--mint2),var(--mintD));box-shadow:0 5px 0 #2f8f6c}
+html body #itMic.rec.spk .itE{animation:itBreath 1.2s ease-in-out infinite}
+html body #setVer{font-size:12px;font-weight:400;opacity:.6;margin-left:4px;letter-spacing:0}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1800,7 +1804,7 @@ body{letter-spacing:-.2px}
   <div id="itSt" aria-live="polite">번갈아 말하면 한국어↔영어로 옮겨 읽어 줘요</div>
   <div id="itSens"><span class="isL">마이크 감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div><div id="itDbg"></div>
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어로 읽어 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
-  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label><input type="checkbox" id="itRead" checked> 소리로 읽기</label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간 (말하는 동안 옮김)</label></div>
+  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label><input type="checkbox" id="itRead" checked> 소리로 읽기 (끄면 글로만)</label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간 (말하는 동안 옮김)</label></div>
   <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
 </div>
 <div id="micHelp" role="dialog" aria-modal="true" aria-labelledby="mhT"><div class="mhIn">
@@ -1875,7 +1879,7 @@ body{letter-spacing:-.2px}
   </div>
 </div>
 <div class="sheet" id="sheetSet">
-  <div class="hd"><b>설정</b><button class="btn g" data-close>닫기</button></div>
+  <div class="hd"><b>설정 <small id="setVer"></small></b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
     <!-- admin:start -->
     <div class="set" id="gemSet"><div class="lb"><div>Gemini API 잔액 · 사용량 <span>관리자만 보임</span></div></div>
@@ -4388,7 +4392,7 @@ const IT = { on: false, ac: null, an: null, src: null, srcSt: null, mr: null, iv
 function itOn() { return verGE(AUTH.v, '5.9.0') && !!(window.MediaRecorder && navigator.mediaDevices && (window.AudioContext || window.webkitAudioContext)); }
 function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 'rec'); b.disabled = st === 'busy'; b.classList.toggle('busy', st === 'busy'); b.classList.toggle('say', st === 'say');
   b.querySelector('.itE').textContent = st === 'rec' ? '👂' : st === 'busy' ? '💭' : st === 'say' ? '🔊' : '🎙️';   // 1.46.0 (오너: "통역시작버튼 좀더 귀엽게")
-  b.querySelector('.itT').textContent = st === 'rec' ? (LV.on ? '실시간 켜짐 · 누르면 멈춤' : '듣는 중 · 누르면 멈춤') : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 누르면 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } }
+  b.querySelector('.itT').textContent = st === 'rec' ? (LV.on ? '실시간 켜짐 · 누르면 멈춤' : '듣는 중 · 누르면 멈춤') : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 누르면 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } try { lvPhUI(); } catch (e) { } }
 function itSt(t) { $('#itSt').textContent = t; }
 /* 2.1.2 마이크 감도 (1 아주 낮게 … 5 아주 높게): 말소리로 칠 기준선과, 실시간 통역에 보내는 소리 크기 */
 const IT_SENS = [2.2, 1.5, 1, 0.6, 0.35], IT_GAIN = [1, 1, 1.4, 2, 3], IT_SENS_T = ['아주 낮게', '낮게', '보통', '높게', '아주 높게'];
@@ -4525,7 +4529,7 @@ async function itSend(blob) {
   if (IT.on && $('#itp').classList.contains('on')) setTimeout(itListen, 250);
 }
 $('#itMic').onclick = async () => {
-  if (LV.on) { lvStop(); return; }   // 2.1.0 실시간 통역 멈춤
+  if (LV.on) { if (LV.ph === 'spk' && LV.ss) { lvHush(LV.ss); if (LV.dbg) LV.dbg.cut = (LV.dbg.cut || 0) + 1; return; } lvStop(); return; }   // 2.1.0 실시간 통역 멈춤 · 2.2.8 통역 중엔 건너뛰기
   if (IT.say) { try { speechSynthesis.cancel(); } catch (e) { } IT.say(); return; }
   if (IT.mr) { IT.stop && IT.stop(); return; }
   if (IT.busy) return;
@@ -4576,15 +4580,28 @@ function lvChunk(pcm) {
   let s2 = 0; for (let i = 0; i < pcm.length; i += 4) s2 += pcm[i] * pcm[i];
   const v = Math.sqrt(s2 / (pcm.length / 4)) / 32768, th = 0.012 * itSensF(), g = IT_GAIN[itSensK() - 1];
   $('#itMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2)); itMeter(v, th);
-  D.pk = Math.max(D.pk * 0.98, v);
+  D.pk = Math.max(D.pk * 0.98, v); D.zr = v === 0 ? (D.zr || 0) + 1 : 0;   // 2.2.7: 0만 오면 마이크가 꺼진 것
   if (v > th) { LV.lastV = now; if (!D.fv) D.fv = now; }
   if (g > 1) for (let i = 0; i < pcm.length; i++) { const x = pcm[i] * g; pcm[i] = x > 32767 ? 32767 : x < -32768 ? -32768 : x; }
   const { F, K } = LV.ss, z = () => new Int16Array(pcm.length);
   if (now - LV.lastV > 60000 && now - LV.t0 > 60000 && !lvPlaying(F) && !lvPlaying(K)) { lvStop('1분 동안 조용해서 쉬는 중 · 다시 누르세요'); return; }
-  /* 2.1.2: 연결된 동안은 늘 보냄 (말 시작을 놓치지 않게 · 원가 추정 1분 60원에 이미 들어 있음) · 한쪽 통역 소리가 나오는 동안 다른 쪽엔 조용한 소리 */
+  /* 2.2.6 (오너: "내가 말을한걸 통역하면 그 음성이 마이크로 들어가는거같으니까 … 진짜 통역하는것처럼 듣고 전하고 듣고 전하고"):
+     통역 소리가 나오는 동안 (+ 끝나고 0.8초) 은 두 세션 모두에 조용한 소리 = 통역사처럼 듣고 → 전하고. 소리로 읽기를 끄면 글로만 (메아리 없음).
+     (오너: "너무짧게 끼어드는 말은 무시해야될거 같고"): 말소리가 0.5초 넘게 이어질 때만 그 말을 (앞부분까지) 보냄 · 짧은 "네·어" 는 버림 */
   LV.lastSend = now;
-  lvSend(F, lvPlaying(K) ? z() : pcm); lvSend(K, lvPlaying(F) ? z() : pcm);
+  const send = b => { lvSend(F, b); lvSend(K, b); };
+  lvPhase();
+  if (LV.ph === 'spk' || lvEchoBusy()) { LV.seg = null; send(z()); return; }   // 2.2.8 전하는 동안 마이크 닫힘
+  const loud = v > th, sg = LV.seg || (LV.seg = { st: 'idle', buf: [], vo: 0, q: 0 });
+  if (sg.st === 'idle') { if (loud) { sg.st = 'wait'; sg.buf = [pcm]; sg.vo = 1; sg.q = 0; } else send(pcm); }
+  else if (sg.st === 'wait') {
+    sg.buf.push(pcm); if (loud) { sg.vo++; sg.q = 0; } else sg.q++;
+    if (sg.vo >= LV_MINV) { sg.st = 'talk'; sg.q = 0; sg.buf.forEach(send); sg.buf = []; }
+    else if (sg.q >= 4 || sg.buf.length > 20) { sg.st = 'idle'; sg.buf = []; if (D) D.skip = (D.skip || 0) + 1; send(z()); }
+  } else { send(pcm); if (loud) sg.q = 0; else if (++sg.q >= 12) sg.st = 'idle'; }
 }
+const LV_MINV = 5;   // 말소리 조각(0.1초) 5개 = 0.5초 넘게 말해야 통역
+function lvEchoBusy() { const ss = LV.ss; if (!ss || !IT.ac || !$('#itRead').checked) return false; const t = IT.ac.currentTime; return ['F', 'K'].some(k => ss[k] && ss[k].until > t - 0.8); }
 function lvSend(s, pcm) { if (s && s.ready && s.ws.readyState === 1) try { s.ws.send(JSON.stringify({ realtimeInput: { audio: { data: lvB64(pcm), mimeType: 'audio/pcm;rate=16000' } } })); if (LV.dbg) LV.dbg['s' + s.k]++; } catch (e) { if (LV.dbg) LV.dbg.err = '보내기 ' + (e.message || e); } }
 /* 통역 소리 (24 kHz) – 세션마다 이어서 */
 function lvPlay(s, b64s) {
@@ -4594,13 +4611,37 @@ function lvPlay(s, b64s) {
   if (!$('#itRead').checked || !IT.ac) return;
   try {
     const ac = IT.ac, bf = ac.createBuffer(1, n, 24000); bf.copyToChannel ? bf.copyToChannel(f, 0) : bf.getChannelData(0).set(f);
-    const src = ac.createBufferSource(); src.buffer = bf; src.connect(ac.destination);
-    const t = Math.max(ac.currentTime + 0.04, s.until || 0); src.start(t); s.until = t + bf.duration; (s.srcs = s.srcs || []).push(src);
-    src.onended = () => { s.srcs = (s.srcs || []).filter(x => x !== src); };
-    itBtn('rec');
+    /* 2.2.8: 말하는 동안은 스피커 닫힘 → 통역 소리를 모아 두었다가 말이 끝나면 (0.7초 조용) 한꺼번에 들려줌 */
+    if (LV.ph !== 'spk') { const pd = (s.pend = s.pend || []).reduce((a, x) => a + x.duration, 0); if (pd > 20) { if (LV.dbg) LV.dbg.drop = (LV.dbg.drop || 0) + 1; } else s.pend.push(bf); lvPhUI(); return; }
+    lvSched(s, bf);
   } catch (e) { }
 }
-function lvHush(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]; if (!s) return; (s.srcs || []).forEach(x => { try { x.stop(); } catch (e) { } }); s.srcs = []; s.until = 0; }); }
+function lvSched(s, bf, all) {
+  const ac = IT.ac; if (!all && (s.until || 0) - ac.currentTime > 6) { if (LV.dbg) LV.dbg.drop = (LV.dbg.drop || 0) + 1; return; }   // 2.2.7: 6초 넘게 밀린 소리는 버림
+  const src = ac.createBufferSource(); src.buffer = bf; src.connect(ac.destination);
+  const t = Math.max(ac.currentTime + 0.04, s.until || 0); src.start(t); s.until = t + bf.duration; (s.srcs = s.srcs || []).push(src);
+  src.onended = () => { s.srcs = (s.srcs || []).filter(x => x !== src); };
+}
+/* 2.2.8 차례: 'lis' 듣는 중 (마이크 열림 · 스피커 닫힘) ↔ 'spk' 전하는 중 (스피커 열림 · 마이크 닫힘) */
+function lvPhase() {
+  const ss = LV.ss; if (!LV.on || !ss) return;
+  const now = Date.now(), pend = ['F', 'K'].some(k => ss[k] && ss[k].pend && ss[k].pend.length);
+  if (LV.ph !== 'spk') {
+    if (pend && (!LV.seg || LV.seg.st === 'idle') && now - LV.lastV > 700) {
+      LV.ph = 'spk'; LV.phAt = now; let end = IT.ac.currentTime;
+      ['F', 'K'].forEach(k => { const s = ss[k]; if (!s || !s.pend || !s.pend.length) return; s.until = Math.max(s.until || 0, end); s.pend.forEach(b => lvSched(s, b, 1)); s.pend = []; end = Math.max(end, s.until || 0); });
+      lvPhUI();
+    }
+  } else if (!lvEchoBusy() && now - (LV.phAt || 0) > 400) { LV.ph = 'lis'; lvPhUI(); }
+}
+function lvPhUI() {   // 큰 통역 단추: 🎤 듣는 중 (마이크 열림 · 스피커 닫힘) ↔ 🔊 통역 중 (스피커 열림 · 마이크 닫힘)
+  const b = $('#itMic'), ss = LV.ss, spk = LV.on && LV.ph === 'spk'; b.classList.toggle('spk', spk);
+  if (!LV.on || !b.classList.contains('rec')) return;
+  const pend = ss && ['F', 'K'].some(k => ss[k] && ss[k].pend && ss[k].pend.length);
+  b.querySelector('.itE').textContent = spk ? '🔊' : '🎤';
+  b.querySelector('.itT').textContent = spk ? '통역 중 · 누르면 건너뛰기' : pend ? '듣는 중 · 말 끝나면 통역' : '듣는 중 · 누르면 멈춤';
+}
+function lvHush(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]; if (!s) return; (s.srcs || []).forEach(x => { try { x.stop(); } catch (e) { } }); s.srcs = []; s.until = 0; s.pend = []; }); if (LV.ph === 'spk') { LV.ph = 'lis'; lvPhUI(); } }
 /* 글: F = (내 말 inT → 외국어 outT) · K = (상대 말 inT → 한국어 outT) */
 function lvText(s, sc) {
   const it = sc.inputTranscription, ot = sc.outputTranscription;
@@ -4670,11 +4711,11 @@ function lvClose(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k
 async function lvStart() {
   if (LV.on) return; LV.on = true; IT.on = true; itBtn('busy'); $('#itMic .itT').textContent = '연결 중…'; itSt('실시간 통역 연결 중…');
   try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // 2.1.4 아이폰: 무음 모드에서도 통역 소리
-  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, rF: 0, rK: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0;
+  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, rF: 0, rK: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0; LV.seg = null; LV.busyAt = 0; LV.fixing = false; LV.ph = 'lis';
   try {
     if (!(await lvCapOpen())) throw new Error('마이크를 열지 못했어요');
     LV.ss = await lvConnect(); if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
-    itBtn('rec'); lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
+    itBtn('rec'); lvPhUI(); lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
   } catch (e) {
     LV.on = false; IT.on = false; lvCapClose(); itBtn('idle');
     const m = e.message || String(e);
@@ -4695,7 +4736,25 @@ function lvTick() {
   if (left < 8 && !LV.renew) lvRenew();
   const D = LV.dbg;
   if (D && LV.cap && LV.cap.kind === 'W' && !LV.capRetry && Date.now() - D.lastCh > 2500) { LV.capRetry = 1; lvCapClose(); lvCapOpen(true); }   // 아이폰에서 소리 조각이 안 오면 다른 방식으로
+  /* 2.2.7 (오너 화면: 최고 0.000 · '읽는 중'에 멈춤 · 마이크 표시 없음): 읽는 중이 15초 넘으면 끊고 다시 듣기 · 마이크가 꺼지면 다시 켬 */
+  const now = Date.now(); lvPhase();
+  if (lvEchoBusy()) { if (!LV.busyAt) LV.busyAt = now; else if (now - LV.busyAt > 15000) { lvHush(LV.ss); LV.busyAt = 0; if (D) D.cut = (D.cut || 0) + 1; } } else LV.busyAt = 0;
+  const tr = micSt && micSt.getAudioTracks()[0];
+  if (D && !LV.fixing && (!tr || tr.readyState === 'ended' || tr.muted || (D.zr || 0) > 30)) lvMicFix();
   lvStatus();
+}
+async function lvMicFix() {   // 2.2.7 꺼진 마이크를 새로 열어 이어 붙임 (한 번 켤 때 3번까지)
+  const D = LV.dbg; LV.fixing = true; D.fix = (D.fix || 0) + 1;
+  if (D.fix > 3) { LV.fixing = false; lvStop('마이크가 꺼졌어요 · 다시 누르세요'); return; }
+  itSt('마이크를 다시 켜는 중…'); lvCapClose();
+  try { if (micSt) micSt.getTracks().forEach(t => t.stop()); } catch (e) { } micSt = null;
+  try {
+    if (!(await micOpen()) || !LV.on) throw 0;
+    try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.ac.createMediaStreamSource(micSt); IT.an = IT.ac.createAnalyser(); IT.an.fftSize = 1024; IT.src.connect(IT.an); IT.srcSt = micSt;
+    if (IT.ac.state !== 'running') await IT.ac.resume();
+    D.zr = 0; D.lastCh = Date.now(); LV.capRetry = 0; await lvCapOpen();
+  } catch (e) { if (LV.on) lvStop('마이크가 꺼졌어요 · 다시 누르세요'); }
+  LV.fixing = false;
 }
 /* 2.2.1 진단: Google 답에 어떤 칸이 오는지 (소리 data는 길이만) – 관리자·맘껏만 보는 진단 줄을 누르면 펼침 */
 function lvPeek(D, k, m) {
@@ -4707,7 +4766,9 @@ function lvPeek(D, k, m) {
 function lvStatus() {
   const D = LV.dbg, ss = LV.ss, now = Date.now(); if (!D || !ss) return;
   let t;
-  if (lvPlaying(ss.F) || lvPlaying(ss.K)) t = '🔊 옮긴 말을 읽는 중';
+  if (lvPlaying(ss.F) || lvPlaying(ss.K)) t = '🔊 옮긴 말을 읽는 중 · 끝나면 말하세요';
+  else if (lvEchoBusy()) t = '곧 다시 들어요…';
+  else if (['F', 'K'].some(k => ss[k].pend && ss[k].pend.length)) t = '말을 다 하면 (잠깐 쉬면) 옮겨서 들려줘요';
   else if (ss.F.outT || ss.K.outT) t = '옮기는 중…';
   else if (now - D.lastCh > 2000) t = '⚠ 마이크 소리가 안 들어와요 · 멈췄다가 다시 눌러 주세요';
   else if (D.err) t = '⚠ Google 오류: ' + D.err;
@@ -4718,7 +4779,7 @@ function lvStatus() {
   itSt(t);
   if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) {
     const ac = IT.ac, u = ['v1b-C', 'v1a-C', 'v1b'][ss.F.url] || '?';
-    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '') + ` · 소리 ${LV.talk.toFixed(1)}초` +
+    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '') + ` · 소리 ${LV.talk.toFixed(1)}초` + (D.skip ? ` · 짧은 말 무시 ${D.skip}` : '') + (D.drop ? ` · 밀린 소리 버림 ${D.drop}` : '') + (D.cut ? ` · 읽기 끊음 ${D.cut}` : '') + (D.fix ? ` · 마이크 다시 켬 ${D.fix}` : '') + (micSt && micSt.getAudioTracks()[0] ? ' · 마이크 ' + micSt.getAudioTracks()[0].readyState + (micSt.getAudioTracks()[0].muted ? ' muted' : '') : ' · 마이크 없음') +
       (LV.dbgOpen ? '\n칸: ' + [...D.paths].join(' ') + '\n' + D.samp.join('\n') : ' · (누르면 자세히)');
   }
 }
@@ -4734,7 +4795,7 @@ function lvStop(msg) {
   LV.on = false; IT.on = false; clearInterval(LV.iv); lvCapClose();
   const ss = LV.ss; if (ss) ['F', 'K'].forEach(k => ss[k].outT && lvCommit(ss[k])); lvHush(ss); LV.ss = null; lvClose(ss); lvEnd();
   try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { }
-  itBtn('idle'); itSt(msg || '멈췄어요 · 다시 누르면 들어요');
+  itBtn('idle'); itSt(msg || '멈췄어요 · 다시 누르면 들어요'); LV.ph = 'lis'; lvPhUI();
 }
 /* 1.47.0 (오너: "통역과 AI대화는 제미나이 최신버전 0000모델을 사용하고 있습니다라고 설명글을 흐리게"): 서버가 알려 준 실제 모델 이름
    (서버는 늘 최신 Flash를 가리키는 이름을 쓰고, 답에 온 실제 모델을 cfg.ai로 알려 줌 · 12-16 = gemini-3.8-flash) */
@@ -6149,7 +6210,8 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.2.5';
+const VER = '2.2.8';
+$('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
