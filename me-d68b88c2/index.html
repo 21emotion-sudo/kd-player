@@ -6512,7 +6512,8 @@ function jaSt() { try { return JSON.parse(localStorage.getItem('kdj') || '{}'); 
    일본어 쪽(ja/)이 같은 주소의 localStorage 'kdj.acc' 로 읽음 */
 function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; return { lite: me.lite ? 1 : 0, max: me.ja && typeof me.ja === 'object' ? +(jaSerK() === 'trip' ? me.ja.t : me.ja.h) || 0 : +me.maxDay || 0,   // 2.3.14 서버 v5.13.0: 이야기마다 들은 Day + 1
    price: me.lite ? nl(me.price || '') : '', start: /^\d{4}-\d\d-\d\d$/.test(me.start || '') ? me.start : '',
-  adv: me.adv || /^(adv|owner|comp|max)$/.test(me.plan || '') || (me.trial && me.trial.on) ? 1 : 0, pr: nl(me.price || '') }; }   // 1.63.0 adv = 상급 전체 (영어 상급과 같은 사람: 상급 구독 · 영구 · 관리자 · 무료 체험)
+  adv: me.adv || /^(adv|owner|comp|max)$/.test(me.plan || '') || (me.trial && me.trial.on) ? 1 : 0, pr: nl(me.price || ''),
+  pp: me.ja && typeof me.ja === 'object' ? 1 : 0 }; }   // 2.3.16 pp = 서버 5.13.0 들은 Day 기준 (일본어 쪽 잠금 문구)   // 1.63.0 adv = 상급 전체 (영어 상급과 같은 사람: 상급 구독 · 영구 · 관리자 · 무료 체험)
 function jaAccSave() { try { const a = jaAcc(); if (a) localStorage.setItem('kdj.acc', JSON.stringify(a)); else if (!AUTH.t) localStorage.removeItem('kdj.acc'); } catch (e) { } }
 /* 1.63.0 상급(A)도 영어 상급과 같은 규칙: 상급 구독·영구·관리자·체험 = 내 진도까지 전부 · 기본 구독 = 상급 Day 1–30 · 무료 회원 = 상급 Day 하나 */
 const JA_ADV_FREE = 30;
@@ -6783,7 +6784,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.15';
+const VER = '2.3.16';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
