@@ -1,6 +1,6 @@
 import json,os,sys,subprocess,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from build import parse
+from build import parse,ADV,PCM
 from hangul import conv
 SR=24000
 CH={'haru':{'ja':'ハル','ko':'하루'},'mio':{'ja':'ミオ','ko':'미오'},'kenta':{'ja':'ケンタ','ko':'켄타'},'clerk':{'ja':'店員','ko':'점원'},'staff':{'ja':'スタッフ','ko':'스태프'},'guide':{'ja':'町のおじいさん','ko':'동네 할아버지'},'seiyu':{'ja':'声優','ko':'성우'},'artist':{'ja':'作家さん','ko':'작가님'},'passer':{'ja':'カメラの人','ko':'카메라 든 사람'}}
@@ -19,20 +19,20 @@ def marimba(f,ms,tau=.12,amp=6000):
     tt=np.arange(int(SR*ms/1000))/SR; x=(np.sin(2*np.pi*f*tt)+0.25*np.sin(2*np.pi*4*f*tt)*np.exp(-tt/.02))*np.exp(-tt/tau)*amp
     n=int(SR*.003); x[:n]*=np.linspace(0,1,n); return x
 chime=np.concatenate([marimba(784,130)[:int(SR*.11)],marimba(1175,350)]).astype(np.int16)
-out=sys.argv[1]; os.makedirs(out,exist_ok=True)
+root=sys.argv[1]; out=f'{root}/adv' if ADV else root; os.makedirs(out,exist_ok=True)   # 상급은 ja/data/adv/ 에
 ONLY=[int(x) for x in sys.argv[2:]]   # 매일 제작: 새 Day만 만들고, 목록(index.json)은 out에 있는 epNN.json 전부로
 eps=parse(); idx=[]
 for n,ls in eps.items():
     if ONLY and n not in ONLY: continue
-    d=f'pcm/{n:02d}'; cs=json.load(open(f'{d}/chunks.json'))
+    d=f'{PCM}/{n:02d}'; cs=json.load(open(f'{d}/chunks.json'))
     parts=[z(.3)]; pos=lambda: sum(len(p) for p in parts)/SR
     lines=[]; prev=None
     for k,c in enumerate(cs):
         x=ls[c['i']]; raw=open(f'{d}/c{k:03d}.pcm','rb').read()
-        tp=TEMPO.get(c['v'],0.92) if x['s'] not in ('E','W') else 0.95
+        tp=(1.0 if ADV else TEMPO.get(c['v'],0.92)) if x['s'] not in ('E','W') else 0.95   # 상급은 원래 속도
         a=trim(np.frombuffer(tempo(raw[:len(raw)//2*2],c['v'],tp),np.int16))
         if prev is not None:
-            gap=0.55
+            gap=0.42 if ADV else 0.55
             if prev in ('T',) : gap=0.9
             if (x['s']=='D' and prev!='D') or (x['s']=='E' and prev!='E') or (x['s']=='W' and prev!='W'): parts.append(z(.5)); parts.append(chime); gap=0.6
             elif x['s'] in ('E','W'): gap=0.9
@@ -45,10 +45,18 @@ for n,ls in eps.items():
     subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-af','highpass=f=60,volume=0.92,alimiter=limit=0.90:level=false','-c:a','libmp3lame','-q:a','5',f'{out}/{name}'],input=raw,check=True)
     T=ls[0]; used={x['s'] for x in ls}
     ep=dict(n=n,ja=T['ja'],kana=T['kana'],ko=T['ko'],audio=name,dur=round(len(raw)/2/SR,1),chars={k:v for k,v in CH.items() if k in used},lines=lines)
+    if ADV: ep['adv']=1
     json.dump(ep,open(f'{out}/ep{n:02d}.json','w'),ensure_ascii=False,separators=(',',':'))
     print(name,'%.1fs'%ep['dur'],os.path.getsize(f'{out}/{name}')//1024,'KB')
 import glob
 for f in sorted(glob.glob(f'{out}/ep[0-9][0-9]*.json')):
     e=json.load(open(f,encoding='utf-8')); idx.append(dict(n=e['n'],ja=e['ja'],ko=e['ko'],dur=e['dur']))
 idx.sort(key=lambda x:x['n'])
-json.dump(dict(title='애니덕후 하루의 성지 여행',ja='アニオタ・ハルの聖地の旅',desc='애니 『きらめき坂のソラ』를 사랑하는 내가(하루) 온라인 친구 미오를 만나러 떠나요. 굿즈 쇼핑, 성지순례, 콜라보 카페, 성우 이벤트, 애니송 노래방, 동인 이벤트, 코스프레까지 덕질하며 바로 쓰는 일본어를 들어 보세요. 일본어 · 히라가나 · 한글 발음 · 해석을 같이 볼 수 있어요.',eps=idx),open(f'{out}/index.json','w'),ensure_ascii=False,indent=0)
+IP=f'{root}/index.json'; old=json.load(open(IP,encoding='utf-8')) if os.path.exists(IP) else {}
+if ADV:   # 상급: index.json 의 "adv" 목록만 바꾸고 나머지는 그대로
+    assert old,'상급은 중급 index.json 이 있는 out 에 만든다'
+    old['adv']=idx; J=old
+else:     # 중급: eps 를 다시 쓰되, 상급 목록("adv")은 지키기
+    J=dict(title='애니덕후 하루의 성지 여행',ja='アニオタ・ハルの聖地の旅',desc='애니 『きらめき坂のソラ』를 사랑하는 내가(하루) 온라인 친구 미오를 만나러 떠나요. 굿즈 쇼핑, 성지순례, 콜라보 카페, 성우 이벤트, 애니송 노래방, 동인 이벤트, 코스프레까지 덕질하며 바로 쓰는 일본어를 들어 보세요. 일본어 · 히라가나 · 한글 발음 · 해석을 같이 볼 수 있어요.',eps=idx)
+    if 'adv' in old: J['adv']=old['adv']
+json.dump(J,open(IP,'w'),ensure_ascii=False,indent=0)

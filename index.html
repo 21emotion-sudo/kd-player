@@ -1492,6 +1492,113 @@ html.iosEdge body #toast{top:calc(64px + var(--safe-t) + var(--edge-t))}
 html.iosEdge body #vocWrap,html.iosEdge body #jaWrap{padding-top:var(--edge-t);box-sizing:border-box}
 @media (max-width:899px){html.iosEdge body #side{height:min(92%,calc(100% - var(--safe-t) - var(--edge-t) - 16px))}html.iosEdge body .sheet{max-height:min(88%,calc(100% - var(--safe-t) - var(--edge-t) - 16px))}}
 
+/* 1.64.0 수준 표시 줄 (눌러서 근거 펼치기) */
+html body #plist details.lvrow{white-space:normal}
+html body #plist details.lvrow summary{cursor:pointer;list-style:none}
+html body #plist details.lvrow summary::-webkit-details-marker{display:none}
+html body #plist details.lvrow .lvq{margin-left:6px;padding:1px 8px;border-radius:10px;border:1px solid var(--line,#cfd6e4);font-size:12px;opacity:.85}
+html body #plist details.lvrow[open] .lvq{opacity:.5}
+html body #plist details.lvrow ul{margin:6px 0 4px;padding-left:18px}
+html body #plist details.lvrow li{margin:2px 0}
+html body #plist details.lvrow small{opacity:.7;font-size:11.5px}
+/* 1.64.2 (오너: "크게 묶은 그 버튼에도 스티치 자국이 있으면 좋을 것 같아"): 처음 화면 위 [목록 · 중급 N · 상급 N] 단추에 다른 카드와 같은 바느질 점선 */
+html body.mhome #top #bList{outline:1.5px dashed var(--stitchL,rgba(140,100,80,.38));outline-offset:-5px}
+/* 1.64.4 (오너: 일본어 처음 화면 사진 + "이 버튼도 · 가장 큰 테두리 말하는 거야"): 인사말 큰 카드(내가 주인공인 … 드라마) 테두리 안쪽에 바느질 점선. 1.64.3의 작은 단추 점선은 되돌림 */
+html body .hmHero{outline:2px dashed var(--stitchL,rgba(140,100,80,.38));outline-offset:-9px}
+/* 2.0.0 새 화면 html.ui2 (테스터: "인터페이스 조잡 · 직관적이지 않음 · 메인에서 큰 분류를 고르고 들어가서 조작" · 오너: "현재 버전 저장하고 언제든 되돌릴 수 있게"):
+   처음 화면 = 오늘의 한 편 + 큰 칸 4개 · 위 줄은 말꾸 · [영어 ▾] · 설정만 · 다른 화면은 [‹ 처음] · 탭 줄 없음 · 장식(바느질 점선)은 오늘의 한 편 카드에만
+   설정 → "새 화면 (2.0) 쓰기"를 끄면 html.ui2가 빠져서 1.64 화면 그대로 */
+:root{--u2bg:#fff8f3;--u2ink:#3d2c25;--u2p:#c9502f;--u2a:#b4432a;--u2m:#6b5a52;--u2l:#ead8cc;--u2s:#f1e2d8}
+#u2Back,#u2Lang,#u2LangP,#bWhy{display:none}
+html body #top #u2Back,html body #top #u2Lang{display:none}
+html.ui2 body #bWhy{display:block}
+html.ui2 body #bHTut{display:none}
+html.ui2 body #modeBar{display:none}
+html.ui2 body #top,html.ui2 body #topTint{background:var(--u2bg)}
+html.ui2 body #top{box-shadow:none;border-bottom:1px solid var(--u2s)}
+html.ui2 body.mhome #top #bList,html.ui2 body.mhome #top #bVoc,html.ui2 body.mhome #top #bAsk,html.ui2 body.mhome #top #bPrint{display:none}
+html.ui2 body.mhome #top #bList{outline:0}
+html.ui2 body:not(.mhome) #top{gap:3px}
+html.ui2 body:not(.mhome) #top>.ic:not(#u2Back):not(#bList){width:50px;min-width:50px;padding-left:0;padding-right:0}
+html.ui2 body:not(.mhome) #top #u2Back{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:32px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--u2m);font:700 11px var(--sans);white-space:nowrap}
+html.ui2 body:not(.mhome) #top #u2Back b{color:var(--u2p);font-size:26px;line-height:.9}
+html.ui2 body.mhome #top #u2Lang{display:flex;flex:none;align-items:center;gap:6px;margin-left:auto;height:40px;padding:0 14px;border:1.5px solid var(--u2l);border-radius:20px;background:#fff;color:var(--u2ink);font:700 15px var(--sans);white-space:nowrap}
+html.ui2 body.mhome #top #u2Lang i{font-style:normal;font-size:11px;color:var(--u2m)}
+html.ui2 body.mhome #top #u2Lang svg{width:20px;height:14px;border-radius:3px;flex:none}
+html.ui2 body.mhome #u2LangP.on{display:flex;flex-direction:column;position:absolute;right:62px;top:calc(100% - 4px);z-index:30;background:#fff;border:1.5px solid var(--u2l);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:150px}
+html.ui2 body #u2LangP button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:11px 12px;border-radius:11px;font:700 16px var(--sans);color:var(--u2ink);text-align:left}
+html.ui2 body #u2LangP button svg{width:24px;height:16px;border-radius:3px;flex:none}
+html.ui2 body #u2LangP button.on{background:#fde3d6;color:var(--u2a)}
+html.ui2 body #homeMain{background:var(--u2bg);padding:14px 18px calc(28px + var(--safe-b))}
+html.ui2 body #homeMain .u2{max-width:560px;margin:0 auto;color:var(--u2ink)}
+html.ui2 body #homeMain .u2Lead{margin:2px 2px 14px}
+html.ui2 body #homeMain .u2Lead b{display:block;font-size:21px;font-weight:900;line-height:1.4;letter-spacing:-.6px;word-break:keep-all}
+html.ui2 body #homeMain .u2Lead span{display:block;font-size:14px;color:var(--u2m);margin-top:2px}
+html.ui2 body #homeMain .u2Today{display:flex;flex-direction:column;gap:12px;width:100%;box-sizing:border-box;text-align:left;background:#fff;border:0;border-radius:22px;padding:18px;color:var(--u2ink);box-shadow:0 3px 0 #f1ddd1;outline:1.5px dashed rgba(140,100,80,.35);outline-offset:-7px}
+html.ui2 body #homeMain .u2Tr{display:flex;align-items:center;gap:12px;min-width:0}
+html.ui2 body #homeMain .u2Pic{flex:none;width:60px;height:60px;border-radius:16px;background:#fde3d6 center/cover no-repeat}
+html.ui2 body #homeMain .u2Tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+html.ui2 body #homeMain .u2K{font-size:13px;font-weight:700;color:var(--u2a)}
+html.ui2 body #homeMain .u2V{font-size:18px;font-weight:900;line-height:1.3;word-break:keep-all}
+html.ui2 body #homeMain .u2T2{font-size:13px;color:var(--u2m);line-height:1.4;word-break:keep-all;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.ui2 body #homeMain .u2Play{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;background:var(--u2p);color:#fff;font-size:17px;font-weight:900}
+html.ui2 body #homeMain .u2Play svg{width:18px;height:18px}
+html.ui2 body #homeMain .u2Role{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 4px 0;font-size:13px;color:var(--u2m)}
+html.ui2 body #homeMain .u2Role button{border:0;background:none;padding:6px 2px;font:700 13px var(--sans);color:var(--u2a);text-decoration:underline;text-underline-offset:3px}
+html.ui2 body #homeMain .u2Q{padding:20px 2px 10px;font-size:15px;font-weight:900}
+html.ui2 body #homeMain .u2Grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html.ui2 body #homeMain .u2Tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;box-sizing:border-box;padding:16px;border:0;border-radius:18px;background:#fff;color:var(--u2ink);text-align:left;word-break:keep-all;box-shadow:0 2px 0 var(--u2s)}
+html.ui2 body #homeMain .u2Tile svg{flex:none;width:28px;height:28px;stroke:var(--u2p)}
+html.ui2 body #homeMain .u2Tile b{font-size:17px;font-weight:900;line-height:1.3}
+html.ui2 body #homeMain .u2Tile small{font-size:13px;color:var(--u2m);line-height:1.4}
+html.ui2 body #homeMain .u2Tile:active,html.ui2 body #homeMain .u2Today:active,html.ui2 body #homeMain .u2Row:active{transform:scale(.98)}
+html.ui2 body #homeMain .u2Ai{margin:10px 4px 0;font-size:12.5px;color:var(--u2m);text-align:center}
+html.ui2 body #homeMain .u2St{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:16px 0 0;padding:14px 16px;border:0;border-radius:16px;background:#fff;color:var(--u2ink);text-align:left;box-shadow:0 2px 0 var(--u2s)}
+html.ui2 body #homeMain .u2St .n{flex:none;white-space:nowrap;font-size:26px;font-weight:900;color:var(--u2p);line-height:1}
+html.ui2 body #homeMain .u2St .l{flex:1;font-size:14px;line-height:1.45;color:var(--u2m);word-break:keep-all}
+html.ui2 body #homeMain .u2St .l b{color:var(--u2ink)}
+html.ui2 body #homeMain .u2St i{flex:none;font-style:normal;color:var(--u2m);font-size:14px}
+html.ui2 body #homeMain .u2Gl{margin-top:12px}
+html.ui2 body #homeMain .u2Gl .hmCard{margin:0}
+html.ui2 body #homeMain .u2Gl .hmCard::before,html.ui2 body #homeMain .u2Gl .hmCard::after{display:none}
+html.ui2 body #homeMain .u2 .ptip{margin:16px 0 0}
+html.ui2 body #homeMain .u2Bk{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px 0 8px;margin:0 0 8px -4px;border:0;background:none;font:700 15px var(--sans);color:var(--u2m)}
+html.ui2 body #homeMain .u2Bk b{color:var(--u2p);font-size:22px;line-height:1}
+html.ui2 body #homeMain .u2H{font-size:22px;font-weight:900;letter-spacing:-.6px;margin:0 2px 2px}
+html.ui2 body #homeMain .u2Hs{font-size:14px;color:var(--u2m);margin:0 2px 14px;word-break:keep-all}
+html.ui2 body #homeMain .u2Seg{display:flex;gap:4px;padding:4px;margin:0 0 10px;border-radius:14px;background:#f6e9e0}
+html.ui2 body #homeMain .u2Seg button{flex:1;height:42px;border:0;border-radius:11px;background:none;font:700 16px var(--sans);color:var(--u2m)}
+html.ui2 body #homeMain .u2Seg button.on{background:#fff;color:var(--u2a);box-shadow:0 1px 4px rgba(60,30,20,.15)}
+html.ui2 body #homeMain details.u2Lv{margin:0 2px 14px;font-size:14px;color:var(--u2m)}
+html.ui2 body #homeMain details.u2Lv summary{cursor:pointer;list-style:none}
+html.ui2 body #homeMain details.u2Lv summary::-webkit-details-marker{display:none}
+html.ui2 body #homeMain details.u2Lv summary b{color:var(--u2ink)}
+html.ui2 body #homeMain details.u2Lv summary i{font-style:normal;margin-left:6px;padding:1px 8px;border-radius:10px;border:1px solid var(--u2l);font-size:12px}
+html.ui2 body #homeMain details.u2Lv ul{margin:6px 0 4px;padding-left:18px;line-height:1.5}
+html.ui2 body #homeMain details.u2Lv small{font-size:11.5px;opacity:.8}
+html.ui2 body #homeMain .u2Rows{margin-top:16px;background:#fff;border-radius:18px;box-shadow:0 2px 0 var(--u2s);overflow:hidden}
+html.ui2 body #homeMain .u2Row{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;box-sizing:border-box;padding:12px 16px;border:0;border-top:1px solid #f6ebe4;background:none;text-align:left;font:700 16px var(--sans);color:var(--u2ink)}
+html.ui2 body #homeMain .u2Row:first-child{border-top:0}
+html.ui2 body #homeMain .u2Row span{flex:1;min-width:0}
+html.ui2 body #homeMain .u2Row small{display:block;font-size:12.5px;font-weight:500;color:var(--u2m);margin-top:2px}
+html.ui2 body #homeMain .u2Row i{font-style:normal;color:var(--u2m);font-size:20px}
+html.ui2 body #homeMain .u2Row svg{flex:none;width:24px;height:24px;stroke:var(--u2p)}
+html.ui2 body #homeMain .u2Note{margin:12px 4px 0;font-size:13px;color:var(--u2m);line-height:1.5;word-break:keep-all}
+#u2Why{display:none}
+html.ui2 body #u2Why.on{display:flex;position:fixed;inset:0;z-index:300;flex-direction:column;background:var(--u2bg);color:var(--u2ink);padding:calc(14px + var(--safe-t)) 22px calc(22px + var(--safe-b));box-sizing:border-box}
+html.ui2 body #u2Why .wTop{display:flex;align-items:center;justify-content:space-between;height:44px}
+html.ui2 body #u2Why .wTop button{border:0;background:none;font:700 15px var(--sans);color:var(--u2m);padding:10px 4px}
+html.ui2 body #u2Why .wIn{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:480px;width:100%;margin:0 auto}
+html.ui2 body #u2Why .wPic{width:120px;height:120px;border-radius:32px;background:#fde3d6;display:flex;align-items:center;justify-content:center;margin:0 0 26px}
+html.ui2 body #u2Why .wPic svg{width:60px;height:60px;stroke:var(--u2p)}
+html.ui2 body #u2Why .wK{font-size:14px;font-weight:700;color:var(--u2a)}
+html.ui2 body #u2Why .wT{font-size:27px;font-weight:900;line-height:1.35;letter-spacing:-.8px;margin:8px 0 14px;white-space:pre-line;word-break:keep-all}
+html.ui2 body #u2Why .wB{font-size:16px;line-height:1.65;color:var(--u2m);word-break:keep-all}
+html.ui2 body #u2Why .wDots{display:flex;gap:6px;justify-content:center;margin:18px 0}
+html.ui2 body #u2Why .wDots i{width:8px;height:8px;border-radius:4px;background:var(--u2l)}
+html.ui2 body #u2Why .wDots i.on{width:22px;background:var(--u2p)}
+html.ui2 body #u2Why .wGo{height:56px;border:0;border-radius:16px;background:var(--u2p);color:#fff;font:900 17px var(--sans);max-width:480px;width:100%;margin:0 auto}
+html.ui2 body #u2Why .wN{font-size:12.5px;color:var(--u2m);text-align:center;margin-top:10px}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1597,8 +1704,10 @@ body{letter-spacing:-.2px}
   <div id="vocWrap"><iframe id="vocFrame" title="단어장"></iframe></div>
   <div id="jaWrap"><iframe id="jaFrame" title="일본어 드라마"></iframe></div>
   <div id="topTint" aria-hidden="true"></div>
+  <div id="u2Why" role="dialog" aria-label="왜 말꾸?"></div>
   <main id="main">
     <header id="top">
+      <button class="ic" id="u2Back" type="button" title="처음 화면으로" aria-label="처음 화면으로"><b>‹</b>처음</button>
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
       <div id="tt"><div id="tTitle"><span class="mk" role="img" aria-label="말꾸"><i><b>말</b></i><i><b>꾸</b></i></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
@@ -1606,6 +1715,7 @@ body{letter-spacing:-.2px}
       <button class="ic" id="bVoc" title="단어 복습 (드라마에 나온 단어 카드)"><svg class="i"><use href="#i-voc2"/></svg><span>단어 복습</span></button>
       <button class="ic" id="bAsk" title="AI 강사에게 질문"><svg class="i"><use href="#i-ai"/></svg><span>AI 강사</span></button>
       <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg><span>출력</span></button>
+      <button id="u2Lang" type="button" title="공부할 외국어" aria-haspopup="true" aria-expanded="false"></button><div id="u2LangP" role="menu"></div>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
     </header>
     <div id="modeBar" role="tablist"><button data-m="home">처음으로</button><button data-m="diary" class="on">다이어리</button><button data-m="talk">AI와 대화</button><button data-m="it" style="display:none">통역</button></div>
@@ -1733,7 +1843,8 @@ body{letter-spacing:-.2px}
   <div class="bd">
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
     <button class="btn g" id="a2Link" style="display:none">📱 홈 화면에 추가하는 방법</button>
-    <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button>
+    <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button><button class="btn g" id="bWhy">💡 왜 말꾸? 다시 보기</button>
+    <div class="set" id="u2Set"><label class="sw">새 화면 (2.0) 쓰기 <input type="checkbox" id="u2O"></label><div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 예전 화면(1.64)으로 돌아가요 · 언제든 다시 켤 수 있어요</div></div>
     <div class="set" id="paceBox" style="display:none"><div class="lb">내 진도</div>
       <div class="pl" id="paceL"></div>
       <div class="pr"><button class="btn" id="bCatch">⏩ 따라잡기 · 한 편 더 열기</button><select id="paceFrom" style="display:none"><option value="first">처음부터 (Day 1)</option><option value="season">이번 시즌 1화부터</option></select></div>
@@ -1862,6 +1973,7 @@ function iosEdge() {
     if (ios && typeof window.Capacitor === 'undefined') {
       const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';
       document.body.appendChild(p); on = parseFloat(getComputedStyle(p).paddingTop) >= 40; p.remove();
+      // 1.64.3 (오너: "위쪽 아래로 내리는 건 아닌 것 같아 · 이전대로 그대로"): 1.64.1의 홈 화면 앱 내림은 되돌림
     }
     document.documentElement.classList.toggle('iosEdge', on);
   } catch (e) { }
@@ -1876,12 +1988,14 @@ S.dl = Object.assign({}, DEF.dl, S.dl || {});
 if (!S.dl1) { S.dl = Object.assign({}, DEF.dl); S.dl1 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.21.0 (오너): 목록 먼저, 소리는 재생할 때 받기 – once for phones that had 자동 다운로드 on
 S.tmode = 'each';   // 1.17.2: several days play one after another; 1day/Aday on the repeat button do the rest
 if (!S.flip0) { S.flip = true; S.flip0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.24.7 (오너 12-15: "대화는 한글/english 창을 기본으로"): 한글 in the bubble, English small – once for existing phones too
+if (!S.ko1) { S.ko = true; S.koA = true; S.jaKr = true; S.jaKana = true; S.ko1 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.63.1 (오너: "설정에서 영어·일어 모두 한글 보이는 게 기본 설정으로"): 한글 번역·일본어 한글 발음·히라가나를 켬 – 기존 폰도 한 번
 if (!S.dim0) { S.dim = false; S.dim0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.16.3: not dimming is the default, once for existing phones too
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
 if (S.tab !== 'continuous' && S.tab !== 'adv' && S.tab !== 'pl') S.tab = 'continuous';
 if (!Array.isArray(S.pls)) S.pls = [];   // saved playlists [{id, name, ids:[file ids], at}] (this device)
 S.rate = Math.round(Math.min(1.2, Math.max(0.8, +S.rate || 1)) * 10) / 10;
 function safeJSON(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+ui2Apply();   // 2.0.0 새 화면 (설정에서 끄면 예전 화면)
 function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
@@ -3173,6 +3287,22 @@ function renderList() {
   $('#bQueue').disabled = !pick.length; $('#bPlSave').disabled = !pick.length; $('#bPickPrint').disabled = !pick.length;
   $('#bPlSave').textContent = editPl && S.pls.some(x => x.id === editPl) ? '저장(수정)' : '목록 저장';
 }
+/* 1.64.0 (오너: "중급 상급이 객관적으로 어느수준인지를 표시") – 실제 대본으로 잰 값 (자체 분석 · 공식 시험 등급 아님).
+   영어: CEFR-J 단어 목록(도쿄외대 Tono Lab) 어휘 · 문장 길이 · 말 속도 · 제미나이 판정 / 일본어: JLPT 단어 목록(tanos, CC BY) · 문장 길이 · 말 속도 · 제미나이 판정 */
+const LVL = {
+  en: {
+    continuous: ['CEFR B1 정도', 'A2~B1', ['한 문장 평균 4.8단어 · 말 속도 약 120~130단어/분', '낱말의 95%가 CEFR B1 이하 일상 단어 (CEFR-J 목록)', '현장 전문 용어는 한글 뜻을 함께 보여 줘요', 'AI(제미나이) 판정: 표본 5편 모두 B1']],
+    adv: ['CEFR B2 정도', 'B1~B2', ['한 문장 평균 11.5단어 · 말 속도 약 160단어/분 (원어민 대화 빠르기)', '낱말의 97%가 CEFR B1 이하 – 어려운 건 단어보다 긴 문장 · 빠른 속도 · 문서 읽기', 'AI(제미나이) 판정: 표본 3편 모두 B2']]
+  },
+  ja: {
+    continuous: ['JLPT N4~N3 정도', 'CEFR A2~B1', ['한 문장 평균 10.6자 · 정중한 です/ます 말투', 'JLPT 목록에 있는 낱말의 80%가 N4 이하, 92%가 N3 이하', '애니 · 덕질 말(推し · 聖地 등)은 목록 밖 단어라 따로 익혀요', 'AI(제미나이) 판정: Day 1 N4 · Day 5 N3 · Day 10 N4']],
+    adv: ['JLPT N3~N2 정도', 'CEFR B2 가까이', ['한 문장 평균 14.9자 · 반말 · 구어체가 많아요', 'JLPT 목록에 있는 낱말의 85%가 N3 이하, 92%가 N2 이하', '말 속도는 중급의 약 1.4배', 'AI(제미나이) 판정: Day 1 · 5 · 10 모두 N2']]
+  }
+};
+function lvlRow(lang, key) {
+  const v = (LVL[lang] || {})[key]; if (!v) return '';
+  return `<details class="trkrow lvrow"><summary>📏 수준 <b>${v[0]}</b> (${v[1]}) <span class="lvq">근거</span></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>`;
+}
 function renderFiles(pl) {
   const fo = LIB && LIB.folders.find(x => x.key === S.tab);
   if (!fo) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px">아직 목록이 없습니다.<br>⟳ 동기화를 눌러 주세요.</div>'; return; }
@@ -3192,6 +3322,7 @@ function renderFiles(pl) {
   else if (LIB && LIB.advNote && fo.key === 'adv') pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.advNote)}</div>`);
   else if (LIB && LIB.me && LIB.me.picked === false && LIB.me.paid && !S.trkHint && fo.key === 'continuous')
     pl.insertAdjacentHTML('afterbegin', `<div class="trkrow" id="trkHint">지금은 <b>발주자대리인 · 건축</b>(Joe) 이야기입니다. 내 역할·분야를 고르면 그 입장의 주인공 이야기로 바뀝니다.<button data-hint="go">고르기</button><button data-hint="no">닫기</button></div>`);
+  pl.insertAdjacentHTML('afterbegin', lvlRow('en', fo.key));   // 1.64.0 수준 표시
   if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.lock))}</div>`);
   if (LIB && LIB.me && LIB.me.advLock && fo.key === 'adv') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.advLock))}</div>`);
 }
@@ -3503,6 +3634,7 @@ function htShow() {
   $('#coach').classList.add('on'); htPlace();
 }
 function htStart(force) {
+  if (ui2()) return;   // 2.0.0 새 화면에는 예전 처음 화면 둘러보기가 맞지 않음
   if (!force && (localStorage.getItem('kdp.htut') || navigator.webdriver || !S.ob || TUT.k >= 0 || HT.k >= 0 || $('#ob').classList.contains('on') || MODE !== 'home')) return;
   if (MODE !== 'home') setMode('home'); closeAll(); HT.L = htSteps(); if (!HT.L.length) return; HT.k = 0; $('#coachNx').style.display = ''; $('#homeMain').scrollTop = 0;
   htShow(); clearInterval(HT.iv); HT.iv = setInterval(htPlace, 250);
@@ -4625,6 +4757,7 @@ function bListSub() {
 function homeRender() {
   jaProgSend();   // 1.61.4
   if (MODE !== 'home') return; try { bListSub(); } catch (e) { }
+  if (ui2()) { u2Render(); return; }   // 2.0.0 새 처음 화면
   const me = (LIB && LIB.me) || null, last = localStorage.getItem('kdp.last'), lf = last && fileById(last);
   const adv = LIB && (LIB.folders || []).some(x => x.key === 'adv' && x.files.length), nf = newestDay('continuous');
   const nmF = (me && me.hero && me.hero.first) || S.myName || '', nm = nmF ? nmF + '님, ' : '';   // 1.34.0: 처음 3단계 이름도
@@ -4674,6 +4807,149 @@ function homeRender() {
   setTimeout(obMaybe, 300);   // 1.32.0
   setTimeout(() => htStart(false), 1200);   // 1.53.0
 }
+/* 2.0.0 새 화면 (html.ui2) – 처음 화면 = 오늘의 한 편 + 큰 칸 4개 (드라마 다이어리 · AI와 대화 · 통역 · 단어·표현), 칸을 누르면 그 안에서 더 고르기
+   설정 → "새 화면 (2.0) 쓰기"를 끄면 S.ui1 = 1 → 1.64 화면 그대로 (htStart · 탭 줄 · 예전 처음 화면) */
+function ui2() { return !S.ui1; }
+function ui2Apply() { document.documentElement.classList.toggle('ui2', ui2()); const c = document.getElementById('u2O'); if (c) c.checked = ui2(); }
+let U2SUB = '';   // '' 처음 화면 · 'drama' 드라마 다이어리 안 · 'words' 단어·표현 안
+const U2I = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  d: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg>',
+  t: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  it: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  w: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  st: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+  pr: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>',
+  me: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
+};
+/* 드라마 다이어리 안의 중급 · 상급: 지금 고른 쪽 */
+function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return k === 'adv' && u2HasAdv() ? 'adv' : 'continuous'; }
+function u2HasAdv() { return flSel() === 'ja' ? !!jaN(true) : !!(LIB && (LIB.folders || []).some(x => x.key === 'adv' && x.files.length)); }
+/* 이어 들을 Day: { t1, t2, how, go } */
+function u2Pick(key) {
+  const fja = flSel() === 'ja';
+  if (fja && key !== 'adv') { const x = jaNext(), L = jaLabel(x.n); return { t1: L.t1, t2: L.t2, how: x.done ? '이어 듣기' : '첫 Day', go: () => jaOpen(x.n, true) }; }
+  if (fja) {
+    const s = jaSt(), R = jaRange(jaN(true), true), dA = s.doneA || {}; let n = +s.lastA && !dA[s.lastA] && s.lastA >= R.lo && s.lastA <= R.hi ? +s.lastA : 0, how = '이어 듣기';
+    if (!n) { for (let i = R.lo; i <= R.hi; i++) if (!dA[i]) { n = i; break; } how = n > 1 ? '다음 Day' : '첫 Day'; if (!n) { n = R.hi || 1; how = '다시 듣기'; } }
+    const L = jaLabel(n, true);
+    return { t1: L.t1, t2: L.t2, how, go: () => { pause(); setMode('diary'); const f = jaFile(n, true), pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id ? pos[1] : 0 }); } };
+  }
+  let p;
+  if (key === 'adv') {
+    const last = localStorage.getItem('kdp.last'), lf = last && fileById(last), fo = (LIB.folders || []).find(x => x.key === 'adv'), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
+    const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [];
+    p = lf && isAdv(lf.name) ? { f: lf, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: '상급' };
+  } else p = homePick();
+  if (!p.f) return { t1: '에피소드 고르기', t2: '목록에서 Day를 골라 주세요', how: '드라마 다이어리', go: () => homeList(key) };
+  const L = label(p.f); return { t1: L.t1, t2: L.t2 || '', how: p.how, go: () => homeOpen(p.f, true) };
+}
+function u2Render() {
+  const fja = flSel() === 'ja', H = $('#homeMain'), itB = itOn();
+  if (fja && !JIDX) jaIdx().then(x => { if (x && MODE === 'home' && flSel() === 'ja') homeRender(); });
+  u2LangUI();
+  if (U2SUB === 'drama') return u2Drama();
+  if (U2SUB === 'words') return u2Words();
+  const key = 'continuous', p = u2Pick(key), st = streak(), G = goalsNow(), dn = G.filter(g => g.ok).length;
+  const trk = !fja && LIB && LIB.me && LIB.me.track ? trkName(LIB.me.track) : '';
+  H.innerHTML = `<div class="u2">
+    <div class="u2Lead"><b>${fja ? '덕질 여행이 무대인 일본어 드라마' : '내 일터가 무대인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></div>
+    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</span></button>
+    <div class="u2Role"><span>${fja ? '내 이야기: 애니덕후 · 하루의 성지 여행' : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</span>${fja ? '' : '<button type="button" id="u2R">역할 바꾸기</button>'}</div>
+    <div class="u2Q">무엇을 할까요?</div>
+    <div class="u2Grid">
+      <button class="u2Tile" id="u2Td" type="button">${U2I.d}<b>드라마 다이어리</b><small>${fja ? '중급 · 상급 Day 목록' : '매일 한 편 · 내 현장 이야기'}</small></button>
+      <button class="u2Tile" id="hmT" type="button">${U2I.t}<b>AI와 대화</b><small>상황 골라 ${fja ? '일본어' : '영어'}로 말하기</small></button>
+      <button class="u2Tile" id="hmIt" type="button">${U2I.it}<b>통역</b><small>마주 보고 한↔${fja ? '일' : '영'}</small></button>
+      <button class="u2Tile" id="u2Tw" type="button">${U2I.w}<b>단어 · 표현</b><small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 말 복습'}</small></button>
+    </div>
+    <div class="u2Ai">${esc(aiNoteText())}</div>
+    <button class="u2St" id="u2St" type="button" aria-expanded="false"><span class="n">${st}일</span><span class="l">${st ? '<b>연속 공부 중</b>' : '연속 공부'} · 오늘 목표 <b>${dn} / 3</b><br>3분 듣기나 대화 1번이면 1일</span><i>⌄</i></button>
+    <div class="u2Gl" id="u2Gl" style="display:none"></div>
+    ${planTipHTML(1)}
+  </div>`;
+  $('#u2D').onclick = () => { U2SUB = ''; p.go(); };
+  if ($('#u2R')) $('#u2R').onclick = hmRoleGo;
+  $('#u2Td').onclick = () => { U2SUB = 'drama'; homeRender(); $('#homeMain').scrollTop = 0; };
+  $('#hmT').onclick = () => { U2SUB = ''; openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
+  $('#hmIt').onclick = () => { if (!itB) { toast('통역은 이 휴대폰(브라우저)에서는 아직 쓸 수 없어요 · 앱을 새로 고친 뒤 다시', 4000); return; } itOpen(); };
+  $('#u2Tw').onclick = () => { U2SUB = 'words'; homeRender(); $('#homeMain').scrollTop = 0; };
+  $('#u2St').onclick = () => { const g = $('#u2Gl'), on = g.style.display === 'none'; if (on && !g.innerHTML) { g.innerHTML = hmGoals(); hmGoalsBind(); } g.style.display = on ? '' : 'none'; $('#u2St').setAttribute('aria-expanded', on); $('#u2St i').textContent = on ? '⌃' : '⌄'; };
+  planTipBind(H);
+  setTimeout(u2WhyMaybe, 300);
+}
+function u2Drama() {
+  const fja = flSel() === 'ja', H = $('#homeMain'), key = u2Key(), adv = u2HasAdv(), p = u2Pick(key), v = (LVL[fja ? 'ja' : 'en'] || {})[key];
+  const trk = !fja && LIB && LIB.me && LIB.me.track ? trkName(LIB.me.track) : '';
+  H.innerHTML = `<div class="u2">
+    <button class="u2Bk" id="u2Bk" type="button"><b>‹</b> 처음으로</button>
+    <div class="u2H">드라마 다이어리</div>
+    <div class="u2Hs">${fja ? '내 이야기: 애니덕후 · 하루의 성지 여행' : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>
+    ${adv ? `<div class="u2Seg" role="tablist"><button type="button" data-k="continuous" class="${key === 'continuous' ? 'on' : ''}">중급</button><button type="button" data-k="adv" class="${key === 'adv' ? 'on' : ''}">상급</button></div>` : ''}
+    ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
+    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key === 'adv' ? ' · 상급' : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
+    <div class="u2Rows">
+      <button class="u2Row" id="u2L" type="button">${U2I.list}<span>모든 Day 목록<small>날짜 고르기 · 재생목록 만들기 · 여러 날 출력</small></span><i>›</i></button>
+      <button class="u2Row" id="u2W" type="button">${U2I.w}<span>${fja ? '일본어 단어장' : '단어 복습'}<small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 단어 카드'}</small></span><i>›</i></button>
+      ${fja ? '' : `<button class="u2Row" id="u2Me" type="button">${U2I.me}<span>내 역할 · 분야 바꾸기<small>고른 자리의 주인공 이야기로 바뀌어요</small></span><i>›</i></button>`}
+    </div>
+    <div class="u2Note">Day를 듣는 화면 위쪽 단추: <b>AI 강사</b>(모르는 문장 묻기) · <b>출력</b>(PDF · 인쇄) · <b>단어 복습</b></div>
+  </div>`;
+  $('#u2Bk').onclick = () => { U2SUB = ''; homeRender(); };
+  H.querySelectorAll('.u2Seg button').forEach(b => b.onclick = () => { if (fja) S.jtab = b.dataset.k; else S.tab = b.dataset.k; saveS(); homeRender(); });
+  $('#u2D').onclick = p.go;
+  $('#u2L').onclick = () => fja ? (S.jtab = key, saveS(), jaList(true)) : homeList(key);
+  $('#u2W').onclick = () => fja ? openJa('words') : $('#bVoc').click();
+  if ($('#u2Me')) $('#u2Me').onclick = hmRoleGo;
+}
+function u2Words() {
+  const fja = flSel() === 'ja', H = $('#homeMain'), nx = (S.xp || []).length;
+  H.innerHTML = `<div class="u2">
+    <button class="u2Bk" id="u2Bk" type="button"><b>‹</b> 처음으로</button>
+    <div class="u2H">단어 · 표현</div>
+    <div class="u2Hs">드라마와 AI 대화에서 나온 말을 다시 봐요</div>
+    <div class="u2Rows">
+      <button class="u2Row" id="u2W" type="button">${U2I.w}<span>${fja ? '일본어 단어장' : '단어 카드 복습'}<small>${fja ? '매일 20 + 드라마 표현 10' : '드라마 Day에 나온 단어'}</small></span><i>›</i></button>
+      <button class="u2Row" id="u2X" type="button">${U2I.st}<span>저장한 표현 복습${nx ? ' · ' + nx + '개' : ''}<small>AI와 대화를 끝내면 고친 표현이 저장돼요</small></span><i>›</i></button>
+      <button class="u2Row" id="u2Wd" type="button">${U2I.t}<span>드라마에서 배운 단어로 대화<small>들은 Day의 단어를 AI와 써 봐요</small></span><i>›</i></button>
+    </div>
+  </div>`;
+  $('#u2Bk').onclick = () => { U2SUB = ''; homeRender(); };
+  $('#u2W').onclick = () => fja ? openJa('words') : $('#bVoc').click();
+  $('#u2X').onclick = xrOpen;
+  $('#u2Wd').onclick = () => { openTalk(); if (MODE !== 'talk') return; $('#tkBd').scrollTop = 0; (TK.wdP || Promise.resolve()).then(() => { if ($('#tkWords').style.display !== 'none') $('#tkWords').scrollIntoView({ block: 'center' }), $('#tkWords').classList.add('hi'); else toast('먼저 드라마 다이어리에서 Day를 하나 들어 보세요 · 그 Day의 단어로 대화해요', 3500); }); };
+}
+/* 위 줄 [영어 ▾] · [‹ 처음] */
+function u2LangUI() {
+  const b = $('#u2Lang'); if (!b) return; const ja = flSel() === 'ja';
+  b.innerHTML = `${flagSvg(ja ? 'ja' : 'en')}${ja ? '일본어' : '영어'} <i aria-hidden="true">▼</i>`;
+  document.querySelectorAll('#u2LangP button').forEach(x => x.classList.toggle('on', x.dataset.v === flSel()));
+}
+$('#u2Lang').onclick = e => { e.stopPropagation(); const P = $('#u2LangP'); if (!P.innerHTML) { P.innerHTML = `<button type="button" data-v="en">${flagSvg('en')}English · 영어</button><button type="button" data-v="ja">${flagSvg('ja')}日本語 · 일본어</button>`; P.querySelectorAll('button').forEach(x => x.onclick = () => { P.classList.remove('on'); $('#u2Lang').setAttribute('aria-expanded', 'false'); if (x.dataset.v !== flSel()) flSet(x.dataset.v); else homeRender(); }); } u2LangUI(); const on = !P.classList.contains('on'); P.classList.toggle('on', on); $('#u2Lang').setAttribute('aria-expanded', on); };
+document.addEventListener('click', e => { const P = $('#u2LangP'); if (P && P.classList.contains('on') && !e.target.closest('#u2LangP')) { P.classList.remove('on'); $('#u2Lang').setAttribute('aria-expanded', 'false'); } });
+$('#u2Back').onclick = () => { $('#jaWrap').classList.remove('show'); closeAll(); setMode('home'); };
+$('#u2O').onchange = () => { S.ui1 = $('#u2O').checked ? 0 : 1; saveS(); U2SUB = ''; ui2Apply(); if (MODE === 'home') homeRender(); toast($('#u2O').checked ? '새 화면 (2.0)으로 바꿨어요' : '예전 화면 (1.64)으로 바꿨어요 · 설정에서 언제든 다시 켤 수 있어요', 3500); };
+/* 왜 말꾸? 3장 – 새 화면을 처음 볼 때 한 번 (설정 → "왜 말꾸? 다시 보기") · 끝나면 처음 사용 안내(obMaybe)로 */
+const U2WHY = [
+  ['1 · 내 일터가 무대', '내가 주인공인\n현장 외국어 드라마', '내 분야와 자리를 고르면, 그 자리의 주인공 이야기가 평일마다 한 편씩 이어져요. 흔한 앱처럼 누구나 배우는 문장이 아니라 내 일터에서 쓸 말이에요.', 'd'],
+  ['2 · 들은 말로 바로 말하기', '드라마에서 배운 말로\nAI와 대화해요', '상황을 고르거나 들은 Day의 단어로 AI와 말해 봐요. 한국어로 말해도 외국어로 바꿔 주고, 외국어로 말하면 고칠 곳을 알려 줘요.', 't'],
+  ['3 · 현장에서 바로', '회의 자리에서는\n통역으로', '마주 보고 말하면 한국어와 영어(일본어)로 바꿔 줘요. 회의 전에는 오늘 Day를 출력해서 한 번 더 볼 수 있어요.', 'it']
+];
+let U2W = 0;
+function u2WhyMaybe() { if (!ui2() || S.why2 || MODE !== 'home' || navigator.webdriver || $('#gate').classList.contains('show') || $('#ob').classList.contains('on')) { obMaybe(); return; } u2WhyOpen(); }
+function u2WhyOpen() { U2W = 0; u2WhyShow(); $('#u2Why').classList.add('on'); }
+function u2WhyShow() {
+  const w = U2WHY[U2W], last = U2W === U2WHY.length - 1;
+  $('#u2Why').innerHTML = `<div class="wTop"><span>${MK_HTML}</span><button type="button" id="u2WSk">${last ? '' : '건너뛰기'}</button></div>
+    <div class="wIn"><div class="wPic">${U2I[w[3]]}</div><div class="wK">${w[0]}</div><div class="wT">${esc(w[1])}</div><div class="wB">${esc(w[2])}</div></div>
+    <div class="wDots">${U2WHY.map((x, i) => `<i class="${i === U2W ? 'on' : ''}"></i>`).join('')}</div>
+    <button class="wGo" type="button" id="u2WGo">${last ? '시작하기' : '다음'}</button>${last ? '<div class="wN">예전 화면이 편하면 설정 → "새 화면 (2.0) 쓰기"를 끄세요</div>' : ''}`;
+  $('#u2WGo').onclick = () => { if (last) u2WhyEnd(); else { U2W++; u2WhyShow(); } };
+  $('#u2WSk').onclick = u2WhyEnd;
+}
+function u2WhyEnd() { $('#u2Why').classList.remove('on'); S.why2 = 1; saveS(); setTimeout(obMaybe, 300); }
+$('#bWhy').onclick = () => { closeAll(); if (MODE !== 'home') setMode('home'); u2WhyOpen(); };
 /* 1.34.0 오늘의 기록 (이 휴대폰에만 저장): S.act[날짜] = { d: 드라마 들은 초, t: 끝낸 AI 대화 수, r: 복습한 표현 수 } · 연속 공부 · 오늘의 목표 3가지 */
 const GOAL = [['d', '드라마 3분 듣기', 180], ['t', 'AI와 대화 1번', 1], ['r', '표현 3개 복습', 3]];
 function dKey(t) { const d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -5393,7 +5669,7 @@ function renderJaFiles(pl, A) {   // 영어 목록과 같은 줄 (체크 · Day 
   if (!JHAVE) jaHave().then(() => { if (flSel() === 'ja') renderList(); }); else if (S.dl.continuous) jaPrefetch();
   const all = jaEps(A), N = all.length, R = jaRange(N, A), a = jaAcc(), d = jaDoneOf(A), P = A ? 'jaA:' : 'ja:';
   const eps = all.slice().sort((x, y) => x.n - y.n); if (S.desc) eps.reverse();
-  pl.innerHTML = `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b>${A ? ' · <b>상급</b>: 더 길고 자연스러운 일본어' : ''} · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
+  pl.innerHTML = lvlRow('ja', A ? 'adv' : 'continuous') + `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b>${A ? ' · <b>상급</b>: 더 길고 자연스러운 일본어' : ''} · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
     const id = P + e.n, t2 = esc([e.ko, e.ja].filter(Boolean).join(' · ')), dn = d[e.n] ? '<em class="jdn">들음</em>' : '';
     if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"${A ? ' data-jaa="1"' : ''}><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · 상급' : ''}</div><div class="t2">${a && a.lite ? '구독자 전용' : A && a && !a.adv && e.n > JA_ADV_FREE ? '상급 구독 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
     const on = pick.includes(id);
@@ -5477,7 +5753,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.63.0';
+const VER = '2.0.0';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
