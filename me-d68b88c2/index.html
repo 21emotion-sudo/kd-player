@@ -1921,6 +1921,7 @@ S.dl = Object.assign({}, DEF.dl, S.dl || {});
 if (!S.dl1) { S.dl = Object.assign({}, DEF.dl); S.dl1 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.21.0 (오너): 목록 먼저, 소리는 재생할 때 받기 – once for phones that had 자동 다운로드 on
 S.tmode = 'each';   // 1.17.2: several days play one after another; 1day/Aday on the repeat button do the rest
 if (!S.flip0) { S.flip = true; S.flip0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.24.7 (오너 12-15: "대화는 한글/english 창을 기본으로"): 한글 in the bubble, English small – once for existing phones too
+if (!S.ko1) { S.ko = true; S.koA = true; S.jaKr = true; S.jaKana = true; S.ko1 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.63.1 (오너: "설정에서 영어·일어 모두 한글 보이는 게 기본 설정으로"): 한글 번역·일본어 한글 발음·히라가나를 켬 – 기존 폰도 한 번
 if (!S.dim0) { S.dim = false; S.dim0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.16.3: not dimming is the default, once for existing phones too
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
 if (S.tab !== 'continuous' && S.tab !== 'adv' && S.tab !== 'pl') S.tab = 'continuous';
@@ -5630,7 +5631,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.63.0';
+const VER = '1.63.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
