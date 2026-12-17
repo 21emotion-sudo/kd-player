@@ -1505,6 +1505,7 @@ html body #printArea .pjt td:first-child,html body #pdfArea .pjt td:first-child{
    iPhone 브라우저(스토어 앱 아님)에서만 위쪽 칸의 내용을 그만큼 아래로 (html.iosEdge · --edge-t, 늘어난 칸은 그 칸과 같은 색) */
 :root{--edge-t:0px}
 html.iosEdge{--edge-t:min(54px,calc(var(--safe-t) * .9))}
+html.iosEdge.iosPwa{--edge-t:32px}
 html.iosEdge body #top{padding-top:calc(7px + var(--safe-t) + var(--edge-t))}
 html.iosEdge body #obIn,html.iosEdge body #dnIn,html.iosEdge body #xrIn{padding-top:calc(14px + var(--safe-t) + var(--edge-t))}
 html.iosEdge body #itp{padding-top:calc(8px + var(--safe-t) + var(--edge-t))}
@@ -1912,12 +1913,16 @@ const au = $('#au');
 function iosEdge() {
   try {
     const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    let on = false;
+    let on = false, pwa = false;
     if (ios && typeof window.Capacitor === 'undefined') {
       const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';
       document.body.appendChild(p); on = parseFloat(getComputedStyle(p).paddingTop) >= 40; p.remove();
+      // 1.64.1 (오너: "1번(홈 화면 앱)으로 하고 있는데도 위가 흐리게 나와"): 홈 화면 앱은 상태 표시줄 칸을 따로 두어 안전 영역이 0 → 위 조건에 안 걸렸음.
+      // 그 아래 약 30pt를 iOS가 흐리게 덮으므로, 홈 화면 앱(standalone)이면 iosPwa 로 그만큼만 내림
+      pwa = !on && (navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+      if (pwa) on = true;
     }
-    document.documentElement.classList.toggle('iosEdge', on);
+    document.documentElement.classList.toggle('iosEdge', on); document.documentElement.classList.toggle('iosPwa', pwa);
   } catch (e) { }
 }
 iosEdge(); addEventListener('resize', iosEdge); addEventListener('orientationchange', () => setTimeout(iosEdge, 300));
@@ -5657,7 +5662,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.64.0';
+const VER = '1.64.1';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
