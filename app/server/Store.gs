@@ -1,5 +1,5 @@
 /**
- * 말꾸 – 스토어 앱 추가 기능 (Store.gs)
+ * 말통 – 스토어 앱 추가 기능 (Store.gs)
  *
  * Code.gs 와 같은 Apps Script 프로젝트에 "새 파일"로 넣습니다 (파일 ＋ → 스크립트 → 이름 Store).
  * Code.gs 쪽에는 app/server/apply-store-hooks.py 가 넣는 몇 줄(“// [store]” 표시)만 있으면 됩니다.
@@ -225,7 +225,7 @@ function appEnter_(email, extra) {
       if (!nm) throw new Error('need:name');
       var via = (extra && extra.via) || '';
       sh.appendRow([email, nm, '활성', '', '스토어 앱 가입', today_(), '', via ? '소개: ' + via : '', '', refCode_(email), '무료', '', '', today_()]);
-      try { mail_({ to: OWNER, name: '말꾸', subject: '[말꾸] 스토어 앱 새 가입: ' + nm + (via ? ' · 소개 ' + via : '') + ' (' + email + ')',
+      try { mail_({ to: OWNER, name: '말통', subject: '[말통] 스토어 앱 새 가입: ' + nm + (via ? ' · 소개 ' + via : '') + ' (' + email + ')',
         body: '실명: ' + nm + '\n소개해 준 분: ' + (via || '(안 적음)') + '\n로그인 주소: ' + email + '\n\n스토어 앱에서 가입했습니다 (무료로 바로 시작).' }); } catch (x) { }
     } else if (/대기|신청/.test(r.st)) {
       sh.getRange(r.row, 3).setValue('활성'); sh.getRange(r.row, 14).setValue(today_());
@@ -263,7 +263,7 @@ function delAcct_(email) {
     CacheService.getScriptCache().remove('roster');
     try { if (typeof convDir_ === 'function') { var cd = convDir_(email, false); if (cd) cd.setTrashed(true); } } catch (x) { }   // v5.8.0 '내 대화' 저장 폴더
     var sp = PropertiesService.getScriptProperties(); ['RCT_', 'ADD_'].forEach(function (k) { sp.deleteProperty(k + email); });   // 체험 끝 날짜 · 광고로 연 Day
-    try { mail_({ to: OWNER, name: '말꾸', subject: '[말꾸] 계정 삭제: ' + email, body: email + ' 님이 앱에서 계정을 삭제했습니다. 명단에서 지웠습니다.' }); } catch (x) { }
+    try { mail_({ to: OWNER, name: '말통', subject: '[말통] 계정 삭제: ' + email, body: email + ' 님이 앱에서 계정을 삭제했습니다. 명단에서 지웠습니다.' }); } catch (x) { }
   } finally { lock.releaseLock(); }
   return { deleted: true };
 }

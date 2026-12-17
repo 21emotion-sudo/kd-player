@@ -36,7 +36,7 @@ const PATCHES = [
   ['index.html', '계속 들으려면 관리자에게 문의', '계속 들으려면 설정 › 멤버십 · 후원에서 구독', -1],
   ['index.html', '구독은 관리자에게 문의', '구독은 설정 › 멤버십 · 후원에서', -1],
   ['index.html', "'(관리자에게 문의)'", "''", -1],
-  // 앱 이름: 플레이어 1.55.0부터 '말꾸'를 그대로 씀 (예전 AD플레이어 바꾸기 패치 6개 뺌)
+  // 앱 이름: 플레이어 1.55.0부터 '말통'를 그대로 씀 (예전 AD플레이어 바꾸기 패치 6개 뺌)
   // 1.59.0 일본어 맛보기: 앱 안 파일 서버는 폴더 주소에 index.html 을 붙여 주지 않으므로 파일 이름까지
   ['index.html', "? '../ja/' : 'ja/', location.href)", "? '../ja/' : 'ja/index.html', location.href)", 1],
   // ja 화면: 새 Day 가 앱 업데이트 없이 보이게 data/ 는 공개판에서 먼저 받고(5초), 안 되면 앱 안 파일. 소리도 글을 받은 곳에서
@@ -45,7 +45,7 @@ const PATCHES = [
   ['ja/index.html', "const u = new URL('data/' + file, location.href).href;", "const u = new URL(((WD && WD._b) || '') + 'data/' + file, location.href).href;", 1],
   // 앱에서 팔지 않는 '추가 분야' 요금은 요금 안내(me.price)에서 뺌 – 영어 잠금 안내·멤버십 줄·일본어 잠금(kdj.acc) 모두 여기서 읽음
   ['index.html', "LIB = lib; await DB.put('kv', 'lib', lib);", "if (lib && lib.me && lib.me.price) lib.me.price = String(lib.me.price).replace(/ · 추가 분야[^·]*/g, ''); LIB = lib; await DB.put('kv', 'lib', lib);", 1],
-  // 앱 안 파일 서버(안드로이드·iOS)는 점 없는 주소('vocab/')를 맨 위 index.html 로 보냄 → 단어장 iframe 에 말꾸가 다시 뜸. 파일 이름까지 적음
+  // 앱 안 파일 서버(안드로이드·iOS)는 점 없는 주소('vocab/')를 맨 위 index.html 로 보냄 → 단어장 iframe 에 말통이 다시 뜸. 파일 이름까지 적음
   ['index.html', "? '../vocab/' : 'vocab/', location.href)", "? '../vocab/' : 'vocab/index.html', location.href)", 1],
   ['index.html', "? '../ja/voc/' : 'ja/voc/', location.href)", "? '../ja/voc/' : 'ja/voc/index.html', location.href)", 1],
   // 1.62.0 일본어 Day 를 플레이어가 직접 재생: ja/data/(json·mp3·img) 를 공개판 먼저(응답 6초) → 안 되면 앱 안 파일. 새 Day 가 앱 업데이트 없이 보임
