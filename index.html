@@ -1644,6 +1644,42 @@ html body #itp .itBb .s{font-size:14px;line-height:1.4;color:var(--dusk,#4a7fd0)
 html body #itp #itLogY .itBb .m{font-size:19px}
 html body #itp .itBb [lang=ja]{word-break:normal;line-break:strict}
 html body #itp #itLog [lang=ja]{word-break:normal;line-break:strict}
+/* 2.3.6 (오너: "중앙글자가 세칸됐다 두칸됐다 정신이 없어 · 가운데 버튼도 칸을 너무 많이 차지 · 밑에 옵션 선택 사항들도 칸을 너무 많이 차지 … 더 밑으로"):
+   가운데 안내·진단 줄은 늘 한 줄 (진단은 누르면 펼침) · 가운데 단추 낮게 · 아래 옵션은 작게 한 덩어리로 맨 아래 → 대화 칸이 넓어짐 */
+html body #itp{gap:6px}
+html body #itMid{gap:8px}
+html body #itMic{min-height:48px;font-size:16px;gap:8px}
+html body #itMic .itE{width:34px;height:34px;font-size:19px}
+html body #itX{min-height:48px;min-width:48px;font-size:20px}
+html body #itX .itBtn{width:36px;height:36px}
+html body #itSt{height:17px;min-height:0;line-height:17px;font-size:12.5px;margin:-2px 0 0}
+html body #itSens{margin:0 6px;font-size:12px}
+html body #itDbg{height:14px;line-height:14px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;flex:none}
+html body #itDbg.open{height:auto;max-height:30vh;overflow:auto;white-space:pre-wrap;word-break:break-all}
+html body #itp .itSide.me{flex:1.15}
+html body #itOpt{flex:none;gap:4px 10px;font-size:12.5px;color:var(--mute);margin-top:auto}
+html body #itOpt{flex-wrap:nowrap}html body #itOpt input[type=text]{flex:1 1 60px;min-width:0;min-height:32px;height:32px;border-radius:10px;font-size:13px;padding:0 9px}
+html body #itOpt label{gap:3px}html body #itOpt input[type=checkbox]{width:15px;height:15px;margin:0}
+html body #itOpt #itEarS{color:var(--mintD,#2f8f6c);font-weight:700}
+html body #itp #itLeft{font-size:11px;margin:0;line-height:1.3}html body #itp #itLeft:empty{display:none}
+html body #itp .aiNote{font-size:10.5px;line-height:1.3;opacity:.75}
+/* 2.3.6-2 (오너: "말해 보세요 · 마이크 감도도 가운데 버튼 줄이면 다 들어갈 거 같애 · x버튼도 빼고 다른 페이지처럼 처음으로 … 화면 상단에"):
+   가운데 줄 = [통역 단추] + 오른쪽에 (안내 두 줄 · 감도) · X 없앰 → 맨 위 줄 ‹ 처음 · 통역 · [국기 ▾] */
+html body #itX{display:none}
+html body #itp #itTop{justify-content:flex-start;gap:4px}
+html body #itp #itTop #itLang{margin-left:auto}
+html body #itp #itBack{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:34px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--u2m,#6b5a52);font:700 11px var(--sans);white-space:nowrap;box-shadow:none;min-height:0}
+html body #itp #itBack b{color:var(--u2p,#c9502f);font-size:26px;line-height:.9}
+html body #itMid{align-items:stretch}
+html body #itMic{flex:0 0 50%;min-width:0;padding:0 10px;font-size:15px;white-space:nowrap;overflow:hidden}
+html body #itMic .itT{overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body #itMidR{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+html body #itMidR #itSt{height:30px;line-height:15px;font-size:11.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left;margin:0}
+html body #itMidR #itSens{margin:0;gap:5px;font-size:11.5px}
+html body #itMidR #itSensR{flex:0 0 64px;width:64px;min-width:0}
+html body #itMidR #itSens .isM{flex:1 1 0;min-width:20px}
+html body #itMic .itE{width:32px;height:32px;font-size:18px}
+html body #itMidR #itSensV{display:none}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -1811,13 +1847,12 @@ body{letter-spacing:-.2px}
   </div>
 </div>
 <div id="itp" role="dialog" aria-modal="true" aria-label="통역">
-  <div id="itTop"><b>통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
+  <div id="itTop"><button id="itBack" type="button" title="처음 화면으로" aria-label="처음 화면으로"><b>‹</b>처음</button><b class="itTt">통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
   <div class="itSide you"><div class="itL"><span id="itYouL">English · for you</span><span id="itYouS"></span></div><div id="itLogY"></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will show it in Korean.</div></div>
-  <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button></div>
-  <div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div>
-  <div id="itSens"><span class="isL">마이크 감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div><div id="itDbg"></div>
+  <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button><div id="itMidR"><div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div><div id="itSens"><span class="isL">감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div></div></div>
+  <div id="itDbg"></div>
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어 글로 보여 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
-  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label id="itReadL"><input type="checkbox" id="itRead"> 🎧 이어폰으로 듣기 <small id="itEarS">(끼면 저절로)</small></label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간 (말하는 동안 옮김)</label></div>
+  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label id="itReadL"><input type="checkbox" id="itRead"> 🎧 이어폰<small id="itEarS"></small></label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간</label></div>
   <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
 </div>
 <div id="micHelp" role="dialog" aria-modal="true" aria-labelledby="mhT"><div class="mhIn">
@@ -4367,7 +4402,7 @@ const IT = { on: false, ac: null, an: null, src: null, srcSt: null, mr: null, iv
 function itOn() { return verGE(AUTH.v, '5.9.0') && !!(window.MediaRecorder && navigator.mediaDevices && (window.AudioContext || window.webkitAudioContext)); }
 function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 'rec'); b.disabled = st === 'busy'; b.classList.toggle('busy', st === 'busy'); b.classList.toggle('say', st === 'say');
   b.querySelector('.itE').textContent = st === 'rec' ? '👂' : st === 'busy' ? '💭' : st === 'say' ? '🔊' : '🎙️';   // 1.46.0 (오너: "통역시작버튼 좀더 귀엽게")
-  b.querySelector('.itT').textContent = st === 'rec' ? (LV.on ? '실시간 켜짐 · 누르면 멈춤' : '듣는 중 · 누르면 멈춤') : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 누르면 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } try { lvPhUI(); } catch (e) { } }
+  b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중 · 멈춤' : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } try { lvPhUI(); } catch (e) { } }
 function itSt(t) { $('#itSt').textContent = t; }
 /* 2.1.2 마이크 감도 (1 아주 낮게 … 5 아주 높게): 말소리로 칠 기준선과, 실시간 통역에 보내는 소리 크기 */
 const IT_SENS = [2.2, 1.5, 1, 0.6, 0.35], IT_GAIN = [1, 1, 1.4, 2, 3], IT_SENS_T = ['아주 낮게', '낮게', '보통', '높게', '아주 높게'];
@@ -4380,7 +4415,7 @@ function itMeter(v, th) {
   if (th) $('#itThMk').style.left = (itMx(th) * 100).toFixed(1) + '%';
 }
 function itSensUI() { const k = itSensK(); $('#itSensR').value = k; $('#itSensV').textContent = IT_SENS_T[k - 1]; itMeter(0, 0.012 * itSensF()); }
-$('#itDbg').onclick = () => { LV.dbgOpen = !LV.dbgOpen; lvStatus(); };
+$('#itDbg').onclick = () => { LV.dbgOpen = !LV.dbgOpen; $('#itDbg').classList.toggle('open', LV.dbgOpen); lvStatus(); };
 $('#itSensR').oninput = () => { S.itSens = +$('#itSensR').value; saveS(); itSensUI(); };
 function itLeftSet(r) {
   const me = (LIB && LIB.me) || {};
@@ -4414,7 +4449,7 @@ async function itEarFind() {
 }
 async function itEarCheck() {
   const nm = await itEarFind(), ear = !!nm, was = !!IT.ear; IT.ear = ear; IT.earNm = nm;
-  const S2 = $('#itEarS'); if (S2) S2.textContent = ear ? '(연결됨 · 상대 말을 한국어로)' : '(끼면 저절로)';
+  const S2 = $('#itEarS'); if (S2) S2.textContent = ear ? ' 연결됨' : '';
   if (IT.earMan) return;
   if ($('#itRead').checked !== ear) { $('#itRead').checked = ear; if (!ear && LV.ss) lvHush(LV.ss); }
   if (ear && !was && $('#itp').classList.contains('on')) toast('🎧 이어폰이 연결돼서 상대 말을 한국어 소리로도 들려줘요', 4000);
@@ -4560,7 +4595,7 @@ $('#itMic').onclick = async () => {
   IT.on = true; IT.miss = 0; IT.idle = 0; itListen();
 };
 $('#itLv').onchange = () => { S.itLv = $('#itLv').checked; saveS(); if (!S.itLv && (LV.on || LV.ss)) lvStop(); LV.bad = 0; itLeftSet(); itFl(); itNote(); };
-$('#itX').onclick = itClose;
+$('#itX').onclick = itClose; $('#itBack').onclick = itClose;   // 2.3.6 닫기(X) 대신 위 줄 ‹ 처음
 $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').checked);
 /* 2.1.0 실시간 통역 (오너: "통역용 api는 최신형 모델을 사용해서 일본어는 말하는 도중에라도 일본어로 음성 변환해 주고 그 반대도 마찬가지 ·
    한국어 음성 중간에 일본어가 나오면 일어를 한국어로 통역하고") – 서버 v5.11.0+가 주는 1회용 열쇠로 Google 실시간 통역 모델(Gemini Live Translate)에 바로 붙음.
@@ -4662,7 +4697,7 @@ function lvPhUI() {   // 큰 통역 단추: 🎤 듣는 중 (마이크 열림 ·
   if (!LV.on || !b.classList.contains('rec')) return;
   const pend = ss && ['F', 'K'].some(k => ss[k] && ss[k].pend && ss[k].pend.length);
   b.querySelector('.itE').textContent = spk ? '🔊' : '🎤';
-  b.querySelector('.itT').textContent = spk ? '통역 중 · 누르면 건너뛰기' : pend ? '듣는 중 · 말 끝나면 통역' : '듣는 중 · 누르면 멈춤';
+  b.querySelector('.itT').textContent = spk ? '통역 중 · 건너뛰기' : pend ? '듣는 중 · 끝나면 통역' : '듣는 중 · 멈춤';
 }
 function lvHush(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]; if (!s) return; (s.srcs || []).forEach(x => { try { x.stop(); } catch (e) { } }); s.srcs = []; s.until = 0; s.pend = []; }); if (LV.ph === 'spk') { LV.ph = 'lis'; lvPhUI(); } }
 /* 글: F = (내 말 inT → 외국어 outT) · K = (상대 말 inT → 한국어 outT) */
@@ -6172,7 +6207,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.5';
+const VER = '2.3.6';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
