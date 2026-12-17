@@ -4436,6 +4436,8 @@ $('#micHelp').onclick = e => { if (e.target.id === 'micHelp') $('#micHelp').clas
    마이크는 대화를 시작할 때 누른 손가락으로 열어 두고 대화 동안 켜 둠 → AI가 말한 뒤 저절로 다시 들음 (아이폰도). 서버가 옛 버전이면 예전 방식 */
 var TKV = { ac: null, an: null, src: null, srcSt: null, mr: null, iv: 0 };
 function verGE(v, w) { const a = String(v || '').split('.').map(Number), b = w.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; } return true; }
+/* 2.3.15 숫자 뒤 조사: 한자어로 읽은 끝소리 (0 십·1 일·3 삼·6 육·7 칠·8 팔 = 받침) → jo(5,'은','는') = '는' */
+function jo(n, a, b) { return /[013678]$/.test(String(n)) ? a : b; }
 function tkVOn() { return verGE(AUTH.v, '5.8.4') && !!(navigator.mediaDevices && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext)); }
 function tkMicUI() {
   const v = tkVOn(); $('#tkMic').style.display = v ? '' : 'none'; $('#tkMicE').style.display = $('#tkMicK').style.display = v || !TK_SR ? 'none' : '';
@@ -6238,7 +6240,7 @@ function paceUI() {
   $('#paceBox').style.display = show ? '' : 'none'; if (!show) return;
   if (verGE(AUTH.v, '5.13.0')) {   /* 2.3.14 들은 Day + 1 이 다음 평일에 · 따라잡기 = 만들어 둔 Day 가 더 있을 때 */
     const mx = +me.maxDay, ahead = (+me.top || 0) > mx, md = s => { const m = /^\d{4}-(\d\d)-(\d\d)$/.exec(s || ''); return m ? +m[1] + '/' + +m[2] : ''; };
-    $('#paceL').textContent = '지금 Day ' + mx + '까지 열림' + (me.from > 1 ? ' (Day ' + me.from + '부터 시작)' : '') + ' · ' + (me.next ? md(me.next) + '에 Day ' + (mx + 1) + '이(가) 열려요' : 'Day ' + mx + '을(를) 들으면 다음 평일에 Day ' + (mx + 1) + '이(가) 열려요');
+    $('#paceL').textContent = '지금 Day ' + mx + '까지 열림' + (me.from > 1 ? ' (Day ' + me.from + '부터 시작)' : '') + ' · ' + (me.next ? md(me.next) + '에 Day ' + (mx + 1) + jo(mx + 1, '이', '가') + ' 열려요' : 'Day ' + mx + jo(mx, '을', '를') + ' 들으면 다음 평일에 Day ' + (mx + 1) + jo(mx + 1, '이', '가') + ' 열려요');
     $('#bCatch').style.display = ahead ? '' : 'none'; $('#bCatch').disabled = !me.catchLeft;
     $('#bCatch').textContent = '⏩ 따라잡기 · 한 편 더 열기' + (ahead ? ' (오늘 ' + (me.catchLeft || 0) + '번 남음)' : '');
     const ss = me.season > 1; $('#paceFrom').style.display = ss ? '' : 'none';
@@ -6256,7 +6258,7 @@ function paceUI() {
 }
 $('#bCatch').onclick = async () => {
   $('#bCatch').disabled = true;
-  try { const r = await gs('catchup'); if (LIB && r.me) LIB.me = r.me; paceUI(); toast('Day ' + r.me.maxDay + '이(가) 열렸습니다'); await sync(true); paceUI(); }
+  try { const r = await gs('catchup'); if (LIB && r.me) LIB.me = r.me; paceUI(); toast('Day ' + r.me.maxDay + jo(r.me.maxDay, '이', '가') + ' 열렸습니다'); await sync(true); paceUI(); }
   catch (e) { toast(e.message || String(e), 4000); paceUI(); }
 };
 $('#paceFrom').onchange = async e => {
@@ -6428,7 +6430,7 @@ function jaLockTxt(n, A) {
   if (A && a && a.lite) return `무료 회원은 상급 Day ${R.hi} 하나만 들을 수 있어요. 다른 상급 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
   if (A && a && !a.adv && n > JA_ADV_FREE) return `상급 Day ${JA_ADV_FREE + 1}부터는 상급 구독 전용이에요. 기본 구독은 상급 Day 1–${JA_ADV_FREE}을 들을 수 있어요.` + (a.pr ? '\n' + a.pr : '');
   if (a && a.lite) return `무료 회원은 오늘 Day ${R.hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
-  return `${A ? '상급 ' : ''}Day ${n}은 내 진도에 맞춰 평일마다 하루씩 열려요. 지금은 ${A ? '상급 ' : ''}Day ${R.hi}까지 들을 수 있어요.`;
+  return `${A ? '상급 ' : ''}Day ${n}${jo(n, '은', '는')} ` + (verGE(AUTH.v, '5.13.0') ? '앞 Day를 들은 다음 평일에 하나씩 열려요' : '내 진도에 맞춰 평일마다 하루씩 열려요') + `. 지금은 ${A ? '상급 ' : ''}Day ${R.hi}까지 들을 수 있어요.`;
 }
 async function jaJSON(p) { const r = await fetch(jaUrl(jaSD() + p), { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
 function jaIdx() {   // Day 목록: 인터넷 → 기기에도 저장 · 안 되면 저장해 둔 것
@@ -6625,7 +6627,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.14';
+const VER = '2.3.15';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
