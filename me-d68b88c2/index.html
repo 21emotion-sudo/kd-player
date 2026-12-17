@@ -1646,7 +1646,7 @@ html body #tkLang2{display:none}
 html body.tkc #tkLang2{display:inline-flex;align-self:center;padding:0 9px}
 html body #itp .itL #itLang{height:30px;font-size:13px;margin-left:auto}
 html body #itp .itL{align-items:center}
-html body #itOpt #itReadL{display:none}
+html body #itOpt #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
 html body #flPop button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:11px 12px;border-radius:11px;font:700 16px var(--sans);color:var(--u2ink,#3d2c25);text-align:left;box-shadow:none;min-height:0;width:auto}
@@ -1818,7 +1818,7 @@ body{letter-spacing:-.2px}
   <div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div>
   <div id="itSens"><span class="isL">마이크 감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div><div id="itDbg"></div>
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div><div class="itBig" id="itKo">한국어로 말하면 영어 글로 보여 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
-  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label id="itReadL"><input type="checkbox" id="itRead"> 소리로 읽기 (끄면 글로만)</label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간 (말하는 동안 옮김)</label></div>
+  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label id="itReadL"><input type="checkbox" id="itRead"> 🎧 이어폰으로 듣기 <small id="itEarS">(끼면 저절로)</small></label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간 (말하는 동안 옮김)</label></div>
   <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
 </div>
 <div id="micHelp" role="dialog" aria-modal="true" aria-labelledby="mhT"><div class="mhIn">
@@ -4441,7 +4441,26 @@ function itOpen() {
   $('#itp').classList.add('on'); $('#itp').classList.toggle('flip', $('#itFlip').checked);
   $('#itLvL').style.display = lvAvail() ? '' : 'none'; $('#itLv').checked = S.itLv !== false;
   IT.on = false; IT.miss = 0; itBtn('idle'); itLeftSet(); itFl(); itShow(); itNote(); itSensUI(); $('#itDbg').textContent = '';
+  IT.earMan = false; itEarCheck();
 }
+/* 2.3.1 (오너: "이어폰은 지원하면 되겠다 이어폰 꼈을때는 음성을 읽어주는걸로"): 이어폰(블루투스·유선)을 끼면 저절로 소리 켬
+   · 이어폰은 내 귀 → 상대 말을 한국어로 옮긴 소리만 바로 들려줌 (내 말의 외국어는 상대가 화면 글로) · 스피커가 아니라 메아리 걱정 없음 → 마이크 계속 열림
+   · 알아보기: 마이크/출력 장치 이름 (AirPods·Buds·Headset·이어폰 …) · 못 알아보면 [🎧 이어폰으로 듣기]를 직접 눌러도 됨 */
+const EAR_RE = /airpods|buds|beats|head ?phone|head ?set|ear ?phone|ear ?bud|hands-?free|bluetooth|이어폰|헤드폰|헤드셋|블루투스|핸즈프리/i;
+async function itEarFind() {
+  try { const tr = micSt && micSt.getAudioTracks && micSt.getAudioTracks()[0]; if (tr && EAR_RE.test(tr.label || '')) return tr.label; } catch (e) { }
+  try { const ds = await navigator.mediaDevices.enumerateDevices(); const d = ds.find(d => (d.kind === 'audiooutput' || d.kind === 'audioinput') && EAR_RE.test(d.label || '')); if (d) return d.label; } catch (e) { }
+  return '';
+}
+async function itEarCheck() {
+  const nm = await itEarFind(), ear = !!nm, was = !!IT.ear; IT.ear = ear; IT.earNm = nm;
+  const S2 = $('#itEarS'); if (S2) S2.textContent = ear ? '(연결됨 · 상대 말을 한국어로)' : '(끼면 저절로)';
+  if (IT.earMan) return;
+  if ($('#itRead').checked !== ear) { $('#itRead').checked = ear; if (!ear && LV.ss) lvHush(LV.ss); }
+  if (ear && !was && $('#itp').classList.contains('on')) toast('🎧 이어폰이 연결돼서 상대 말을 한국어 소리로도 들려줘요', 4000);
+}
+$('#itRead').addEventListener('change', () => { IT.earMan = true; if (!$('#itRead').checked && LV.ss) lvHush(LV.ss); });
+try { navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', () => { if ($('#itp').classList.contains('on')) { IT.earMan = false; itEarCheck(); } }); } catch (e) { }
 function itNote() { const e = $('#itp .aiNote'); if (e) e.textContent = lvAvail() && S.itLv !== false ? 'Google의 실시간 통역 모델 Gemini 4 Live Translate를 써요' : aiNoteText(); }
 /* 1.59.0 통역 한↔일: 처음 화면에서 日本語를 고르면 (서버 v5.10.0+) 상대 쪽이 일본어 */
 function itFl() {
@@ -4539,7 +4558,7 @@ async function itSend(blob) {
   if (r && r.out) {
     IT.miss = 0; const en = r.lang === 'en' ? r.heard : r.out, ko = r.lang === 'en' ? r.out : r.heard;
     IT.log.unshift({ lang: r.lang, en, ko }); IT.log = IT.log.slice(0, 60); itShow(); itLeftSet(r); itSt('');
-    if ($('#itRead').checked && $('#itp').classList.contains('on')) { itBtn('say'); await itSpeak(r.out, r.lang === 'en' ? 'ko-KR' : r.fl === 'ja' ? 'ja-JP' : 'en-US'); }
+    if ($('#itRead').checked && (!IT.ear || r.lang === 'en') && $('#itp').classList.contains('on')) { itBtn('say'); await itSpeak(r.out, r.lang === 'en' ? 'ko-KR' : r.fl === 'ja' ? 'ja-JP' : 'en-US'); }
   } else if (miss) { IT.miss++; itSt('말소리를 못 들었어요 · 다시 말해 주세요'); if (IT.miss >= 3) { IT.on = false; itSt('못 들어서 멈췄어요 · 가까이 대고 다시 누르세요'); } }
   itBtn('idle');
   if (IT.on && $('#itp').classList.contains('on')) setTimeout(itListen, 250);
@@ -4617,7 +4636,7 @@ function lvChunk(pcm) {
   } else { send(pcm); if (loud) sg.q = 0; else if (++sg.q >= 12) sg.st = 'idle'; }
 }
 const LV_MINV = 5;   // 말소리 조각(0.1초) 5개 = 0.5초 넘게 말해야 통역
-function lvEchoBusy() { const ss = LV.ss; if (!ss || !IT.ac || !$('#itRead').checked) return false; const t = IT.ac.currentTime; return ['F', 'K'].some(k => ss[k] && ss[k].until > t - 0.8); }
+function lvEchoBusy() { const ss = LV.ss; if (!ss || !IT.ac || !$('#itRead').checked || IT.ear) return false; const t = IT.ac.currentTime; return ['F', 'K'].some(k => ss[k] && ss[k].until > t - 0.8); }
 function lvSend(s, pcm) { if (s && s.ready && s.ws.readyState === 1) try { s.ws.send(JSON.stringify({ realtimeInput: { audio: { data: lvB64(pcm), mimeType: 'audio/pcm;rate=16000' } } })); if (LV.dbg) LV.dbg['s' + s.k]++; } catch (e) { if (LV.dbg) LV.dbg.err = '보내기 ' + (e.message || e); } }
 /* 통역 소리 (24 kHz) – 세션마다 이어서 */
 function lvPlay(s, b64s) {
@@ -4625,6 +4644,7 @@ function lvPlay(s, b64s) {
   const f = new Float32Array(n); for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x > 32767) x -= 65536; f[i] = x / 32768; }
   LV.talk += n / 24000;
   if (!$('#itRead').checked || !IT.ac) return;
+  if (IT.ear) { if (s.k !== 'K') return; try { const bf = IT.ac.createBuffer(1, n, 24000); bf.copyToChannel ? bf.copyToChannel(f, 0) : bf.getChannelData(0).set(f); lvSched(s, bf); } catch (e) { } return; }   // 2.3.1 이어폰: 상대 말(→한국어)만 바로 귀로
   try {
     const ac = IT.ac, bf = ac.createBuffer(1, n, 24000); bf.copyToChannel ? bf.copyToChannel(f, 0) : bf.getChannelData(0).set(f);
     /* 2.2.8: 말하는 동안은 스피커 닫힘 → 통역 소리를 모아 두었다가 말이 끝나면 (0.7초 조용) 한꺼번에 들려줌 */
@@ -4782,7 +4802,7 @@ function lvPeek(D, k, m) {
 function lvStatus() {
   const D = LV.dbg, ss = LV.ss, now = Date.now(); if (!D || !ss) return;
   let t;
-  if (lvPlaying(ss.F) || lvPlaying(ss.K)) t = '🔊 옮긴 말을 읽는 중 · 끝나면 말하세요';
+  if (!IT.ear && (lvPlaying(ss.F) || lvPlaying(ss.K))) t = '🔊 옮긴 말을 읽는 중 · 끝나면 말하세요';
   else if (lvEchoBusy()) t = '곧 다시 들어요…';
   else if (['F', 'K'].some(k => ss[k].pend && ss[k].pend.length)) t = '말을 다 하면 (잠깐 쉬면) 옮겨서 들려줘요';
   else if (ss.F.outT || ss.K.outT) t = '옮기는 중…';
@@ -5524,7 +5544,7 @@ function micT(t) { $('#akMicT').textContent = t; }
 function micLive() { return micSt && micSt.getTracks().some(t => t.readyState === 'live'); }
 function micOpen() {   // one getUserMedia at a time; resolves to true when the mic is open
   if (micLive()) return Promise.resolve(true);
-  if (!micAsk) micAsk = navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { micSt = s; return true; }, () => { micSt = null; return false; }).finally(() => { micAsk = null; });
+  if (!micAsk) micAsk = navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { micSt = s; try { $('#itp').classList.contains('on') && itEarCheck(); } catch (e) { } return true; }, () => { micSt = null; return false; }).finally(() => { micAsk = null; });
   return micAsk;
 }
 function micWarm() {
@@ -6258,7 +6278,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.0';
+const VER = '2.3.1';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
