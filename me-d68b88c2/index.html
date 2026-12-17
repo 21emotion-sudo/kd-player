@@ -1622,6 +1622,17 @@ html.ui2 body #u2Why .wDots i{width:8px;height:8px;border-radius:4px;background:
 html.ui2 body #u2Why .wDots i.on{width:22px;background:var(--u2p)}
 html.ui2 body #u2Why .wGo{height:56px;border:0;border-radius:16px;background:var(--u2p);color:#fff;font:900 17px var(--sans);max-width:480px;width:100%;margin:0 auto}
 html.ui2 body #u2Why .wN{font-size:12.5px;color:var(--u2m);text-align:center;margin-top:10px}
+/* 2.1.2 통역 마이크 감도 · 소리 막대 · 진단 (오너: "리플라이코치처럼 마이크 감도조정 버튼 밑에") */
+html body #itSens{display:flex;align-items:center;gap:8px;margin:4px 6px 0;font-size:13px;color:var(--mute)}
+html body #itSens .isL{white-space:nowrap;font-weight:700}
+html body #itSensR{flex:0 0 104px;margin:0;accent-color:var(--coral)}
+html body #itSens .isM{position:relative;flex:1;height:10px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden}
+html body #itLvBar{position:absolute;left:0;top:0;bottom:0;width:0;background:#9bb8a5;border-radius:6px;transition:width .08s linear}
+html body #itLvBar.on{background:var(--coral)}
+html body #itThMk{position:absolute;top:0;bottom:0;left:30%;width:2px;background:currentColor;opacity:.6}
+html body #itSensV{white-space:nowrap;min-width:4.2em;text-align:right}
+html body #itDbg{font-size:10.5px;line-height:1.35;color:var(--mute);text-align:center;opacity:.85;padding:0 8px;word-break:break-all}
+html body #itDbg:empty{display:none}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1786,6 +1797,7 @@ body{letter-spacing:-.2px}
   <div class="itSide you"><div class="itL"><span id="itYouL">English · for you</span><span id="itYouS"></span></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will say it in Korean.</div></div>
   <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button></div>
   <div id="itSt" aria-live="polite">번갈아 말하면 한국어↔영어로 옮겨 읽어 줘요</div>
+  <div id="itSens"><span class="isL">마이크 감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div><div id="itDbg"></div>
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어로 읽어 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div></div>
   <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의, 호텔 체크인"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label><input type="checkbox" id="itRead" checked> 소리로 읽기</label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간 (말하는 동안 옮김)</label></div>
   <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
@@ -4375,8 +4387,20 @@ const IT = { on: false, ac: null, an: null, src: null, srcSt: null, mr: null, iv
 function itOn() { return verGE(AUTH.v, '5.9.0') && !!(window.MediaRecorder && navigator.mediaDevices && (window.AudioContext || window.webkitAudioContext)); }
 function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 'rec'); b.disabled = st === 'busy'; b.classList.toggle('busy', st === 'busy'); b.classList.toggle('say', st === 'say');
   b.querySelector('.itE').textContent = st === 'rec' ? '👂' : st === 'busy' ? '💭' : st === 'say' ? '🔊' : '🎙️';   // 1.46.0 (오너: "통역시작버튼 좀더 귀엽게")
-  b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중 · 누르면 멈춤' : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 누르면 건너뛰기' : '통역 시작'; if (st !== 'rec') b.style.removeProperty('--lv'); }
+  b.querySelector('.itT').textContent = st === 'rec' ? (LV.on ? '실시간 켜짐 · 누르면 멈춤' : '듣는 중 · 누르면 멈춤') : st === 'busy' ? '옮기는 중…' : st === 'say' ? '읽는 중 · 누르면 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } }
 function itSt(t) { $('#itSt').textContent = t; }
+/* 2.1.2 마이크 감도 (1 아주 낮게 … 5 아주 높게): 말소리로 칠 기준선과, 실시간 통역에 보내는 소리 크기 */
+const IT_SENS = [2.2, 1.5, 1, 0.6, 0.35], IT_GAIN = [1, 1, 1.4, 2, 3], IT_SENS_T = ['아주 낮게', '낮게', '보통', '높게', '아주 높게'];
+function itSensK() { return Math.min(5, Math.max(1, Math.round(+S.itSens || 3))); }
+function itSensF() { return IT_SENS[itSensK() - 1]; }
+function itMx(v) { return Math.sqrt(Math.min(1, v / 0.12)); }
+function itMeter(v, th) {
+  const b = $('#itLvBar'); if (!b) return;
+  b.style.width = (itMx(v || 0) * 100).toFixed(1) + '%'; b.classList.toggle('on', !!th && v > th);
+  if (th) $('#itThMk').style.left = (itMx(th) * 100).toFixed(1) + '%';
+}
+function itSensUI() { const k = itSensK(); $('#itSensR').value = k; $('#itSensV').textContent = IT_SENS_T[k - 1]; itMeter(0, 0.012 * itSensF()); }
+$('#itSensR').oninput = () => { S.itSens = +$('#itSensR').value; saveS(); itSensUI(); };
 function itLeftSet(r) {
   const me = (LIB && LIB.me) || {};
   if (lvAvail() && S.itLv !== false) {   // 2.1.0 실시간 통역 = 분
@@ -4395,7 +4419,7 @@ function itOpen() {
   try { tkVRelease(); tkStop(); } catch (e) { }
   $('#itp').classList.add('on'); $('#itp').classList.toggle('flip', $('#itFlip').checked);
   $('#itLvL').style.display = lvAvail() ? '' : 'none'; $('#itLv').checked = S.itLv !== false;
-  IT.on = false; IT.miss = 0; itBtn('idle'); itLeftSet(); itFl(); itShow(); itNote();
+  IT.on = false; IT.miss = 0; itBtn('idle'); itLeftSet(); itFl(); itShow(); itNote(); itSensUI(); $('#itDbg').textContent = '';
 }
 function itNote() { const e = $('#itp .aiNote'); if (e) e.textContent = lvAvail() && S.itLv !== false ? 'Google의 실시간 통역 모델 Gemini 4 Live Translate를 써요' : aiNoteText(); }
 /* 1.59.0 통역 한↔일: 처음 화면에서 日本語를 고르면 (서버 v5.10.0+) 상대 쪽이 일본어 */
@@ -4421,6 +4445,7 @@ async function itPrep() {   // 손가락으로 누른 순간 (아이폰: 마이�
   const AC = window.AudioContext || window.webkitAudioContext;
   try { if (!IT.ac || IT.ac.state === 'closed') IT.ac = new AC(); IT.ac.resume(); } catch (e) { }
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { }
+  if (micSt && micSt.getAudioTracks().some(t => t.muted)) { micSt.getTracks().forEach(t => t.stop()); micSt = null; }   // 2.1.2 아이폰: 끊긴 마이크는 새로
   if (!(await micOpen())) { micHelpOpen(); return false; }
   try {
     if (IT.srcSt !== micSt) { try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.ac.createMediaStreamSource(micSt); IT.an = IT.ac.createAnalyser(); IT.an.fftSize = 1024; IT.src.connect(IT.an); IT.srcSt = micSt; }
@@ -4450,8 +4475,8 @@ async function itListen() {
     IT.an.getFloatTimeDomainData(buf); let s2 = 0; for (let i = 0; i < buf.length; i++) s2 += buf[i] * buf[i];
     const v = Math.sqrt(s2 / buf.length), el = Date.now() - t0;
     if (el < 250) { floor += v; nf++; return; }
-    const th = Math.max(0.012, Math.min(0.03, floor / Math.max(1, nf)) * 2.5);
-    $('#itMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2));
+    const th = Math.max(0.012, Math.min(0.03, floor / Math.max(1, nf)) * 2.5) * itSensF();   // 2.1.2 감도
+    $('#itMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2)); itMeter(v, th);
     if (v > th) { sp += 50; quiet = 0; } else if (sp >= 300) quiet += 50;
     if (sp >= 300 && quiet >= 1300) end(); else if (sp < 300 && el > 10000) end(); else if (el > 30000) end();
   }, 50);
@@ -4524,39 +4549,41 @@ function lvOk() { return !LV.bad && S.itLv !== false && lvAvail() && !!(IT.ac &&
 function lvTgt() { return IT.fl === 'ja' ? 'ja' : 'en'; }
 function lvB64(i16) { return b64(i16.buffer.byteLength === i16.byteLength ? i16.buffer : i16.slice().buffer); }
 /* 마이크 → 16 kHz 16-bit 100 ms 조각 */
-async function lvCapOpen() {
+async function lvCapOpen(sp) {
   if (LV.cap) return true;
   const ac = IT.ac, src = IT.src; if (!ac || !src) return false;
+  if (ac.state !== 'running') { try { await ac.resume(); } catch (e) { } }
   const got = buf => lvChunk(new Int16Array(buf));
   try {
-    if (!window.AudioWorkletNode) throw 0;
+    if (sp || !window.AudioWorkletNode) throw 0;
     if (!ac._lv) { const u = URL.createObjectURL(new Blob([LV_CAP], { type: 'text/javascript' })); await ac.audioWorklet.addModule(u); ac._lv = 1; }
     const n = new AudioWorkletNode(ac, 'lvcap'); n.port.onmessage = e => got(e.data);
-    const z = ac.createGain(); z.gain.value = 0; src.connect(n); n.connect(z); z.connect(ac.destination); LV.cap = { n, z };
+    const z = ac.createGain(); z.gain.value = 0; src.connect(n); n.connect(z); z.connect(ac.destination); LV.cap = { n, z, kind: 'W' };
   } catch (e) {
-    const sp = ac.createScriptProcessor(4096, 1, 1), r = ac.sampleRate / 16000; let a = 0, c = 0, t = 0, b = new Int16Array(1600), k = 0;
-    sp.onaudioprocess = ev => { const x = ev.inputBuffer.getChannelData(0); for (let i = 0; i < x.length; i++) { a += x[i]; c++; t += 1; if (t >= r) { let v = a / c; v = v > 1 ? 1 : v < -1 ? -1 : v; b[k++] = v < 0 ? v * 32768 : v * 32767; a = 0; c = 0; t -= r; if (k === 1600) { got(b.buffer); b = new Int16Array(1600); k = 0; } } } };
-    const z = ac.createGain(); z.gain.value = 0; src.connect(sp); sp.connect(z); z.connect(ac.destination); LV.cap = { n: sp, z };
+    const sq = ac.createScriptProcessor(4096, 1, 1), r = ac.sampleRate / 16000; let a = 0, c = 0, t = 0, b = new Int16Array(1600), k = 0;
+    sq.onaudioprocess = ev => { const x = ev.inputBuffer.getChannelData(0); for (let i = 0; i < x.length; i++) { a += x[i]; c++; t += 1; if (t >= r) { let v = a / c; v = v > 1 ? 1 : v < -1 ? -1 : v; b[k++] = v < 0 ? v * 32768 : v * 32767; a = 0; c = 0; t -= r; if (k === 1600) { got(b.buffer); b = new Int16Array(1600); k = 0; } } } };
+    const z = ac.createGain(); z.gain.value = 0; src.connect(sq); sq.connect(z); z.connect(ac.destination); LV.cap = { n: sq, z, kind: 'S' };
   }
   return true;
 }
 function lvCapClose() { const c = LV.cap; LV.cap = null; if (!c) return; try { IT.src && IT.src.disconnect(c.n); } catch (e) { } try { c.n.disconnect(); c.z.disconnect(); } catch (e) { } if (c.n.port) c.n.port.onmessage = null; else c.n.onaudioprocess = null; }
 function lvPlaying(s) { return s && IT.ac && s.until > IT.ac.currentTime - 0.35; }
 function lvChunk(pcm) {
+  const D = LV.dbg, now = Date.now(); if (D) { D.ch++; D.lastCh = now; }
   if (!LV.on || !LV.ss) return;
-  let s2 = 0; for (let i = 0; i < pcm.length; i += 4) s2 += pcm[i] * pcm[i]; const v = Math.sqrt(s2 / (pcm.length / 4)) / 32768, now = Date.now();
-  $('#itMic').style.setProperty('--lv', Math.min(1, v / 0.06).toFixed(2));
-  if (v > 0.015) LV.lastV = now;
-  const { F, K } = LV.ss, voice = now - LV.lastV < 4000, z = () => new Int16Array(pcm.length);
-  if (!voice && !lvPlaying(F) && !lvPlaying(K)) {   // 조용할 때는 보내지 않음 (원가) · 가끔 조용한 소리로 연결 유지
-    if (now - LV.lastSend > 15000) { lvSend(F, z()); lvSend(K, z()); LV.lastSend = now; }
-    if (now - LV.lastV > 60000 && now - LV.t0 > 60000) { lvStop('1분 동안 조용해서 쉬는 중 · 다시 누르세요'); }
-    return;
-  }
+  let s2 = 0; for (let i = 0; i < pcm.length; i += 4) s2 += pcm[i] * pcm[i];
+  const v = Math.sqrt(s2 / (pcm.length / 4)) / 32768, th = 0.012 * itSensF(), g = IT_GAIN[itSensK() - 1];
+  $('#itMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2)); itMeter(v, th);
+  D.pk = Math.max(D.pk * 0.98, v);
+  if (v > th) { LV.lastV = now; if (!D.fv) D.fv = now; }
+  if (g > 1) for (let i = 0; i < pcm.length; i++) { const x = pcm[i] * g; pcm[i] = x > 32767 ? 32767 : x < -32768 ? -32768 : x; }
+  const { F, K } = LV.ss, z = () => new Int16Array(pcm.length);
+  if (now - LV.lastV > 60000 && now - LV.t0 > 60000 && !lvPlaying(F) && !lvPlaying(K)) { lvStop('1분 동안 조용해서 쉬는 중 · 다시 누르세요'); return; }
+  /* 2.1.2: 연결된 동안은 늘 보냄 (말 시작을 놓치지 않게 · 원가 추정 1분 60원에 이미 들어 있음) · 한쪽 통역 소리가 나오는 동안 다른 쪽엔 조용한 소리 */
   LV.lastSend = now;
   lvSend(F, lvPlaying(K) ? z() : pcm); lvSend(K, lvPlaying(F) ? z() : pcm);
 }
-function lvSend(s, pcm) { if (s && s.ready && s.ws.readyState === 1) try { s.ws.send(JSON.stringify({ realtimeInput: { audio: { data: lvB64(pcm), mimeType: 'audio/pcm;rate=16000' } } })); } catch (e) { } }
+function lvSend(s, pcm) { if (s && s.ready && s.ws.readyState === 1) try { s.ws.send(JSON.stringify({ realtimeInput: { audio: { data: lvB64(pcm), mimeType: 'audio/pcm;rate=16000' } } })); if (LV.dbg) LV.dbg['s' + s.k]++; } catch (e) { if (LV.dbg) LV.dbg.err = '보내기 ' + (e.message || e); } }
 /* 통역 소리 (24 kHz) – 세션마다 이어서 */
 function lvPlay(s, b64s) {
   const bin = atob(b64s), n = bin.length >> 1; if (!n) return;
@@ -4575,8 +4602,8 @@ function lvHush(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]
 /* 글: F = (내 말 inT → 외국어 outT) · K = (상대 말 inT → 한국어 outT) */
 function lvText(s, sc) {
   const it = sc.inputTranscription, ot = sc.outputTranscription;
-  if (it && it.text) s.inT += it.text;
-  if (ot && ot.text) { s.outT += ot.text; s.last = Date.now(); }
+  if (it && it.text) { s.inT += it.text; if (LV.dbg) { LV.dbg.heard = s.inT; LV.dbg.heardAt = Date.now(); LV.dbg.tx++; } }
+  if (ot && ot.text) { s.outT += ot.text; s.last = Date.now(); if (LV.dbg) LV.dbg.tx++; }
   if (s.outT) lvShowNow(s);
   if (sc.turnComplete || sc.generationComplete) lvCommit(s);
 }
@@ -4606,15 +4633,17 @@ function lvOpen(k, tok, model, tgt) {
     w.onopen = () => w.send(JSON.stringify({ setup: Object.assign({ model: 'models/' + model, inputAudioTranscription: {}, outputAudioTranscription: {},
       generationConfig: { responseModalities: ['AUDIO'], translationConfig: { targetLanguageCode: tgt, echoTargetLanguage: false } } }, tp ? { systemInstruction: { parts: [{ text: '상황: ' + tp + ' – 이 상황에 맞는 말로 옮겨요.' }] } } : {}) }));
     w.onerror = () => fail('연결 오류');
-    w.onclose = e => { if (!done) fail('닫힘 ' + e.code + ' ' + (e.reason || '')); else if (s.ws === w) lvGone(s, e); };
+    w.onclose = e => { if (!done) fail('닫힘 ' + e.code + ' ' + (e.reason || '')); else if (s.ws === w) { if (LV.dbg) LV.dbg.cl = k + ' ' + e.code + ' ' + String(e.reason || '').slice(0, 60); lvGone(s, e); } };
     w.onmessage = async e => {
       let m; try { m = JSON.parse(typeof e.data === 'string' ? e.data : e.data instanceof Blob ? await e.data.text() : new TextDecoder().decode(e.data)); } catch (x) { return; }
-      if (m.setupComplete && !done) { done = true; clearTimeout(tm); s.ws = w; s.ready = true; localStorage.setItem('kdp.lvws', String(order[j])); res(s); return; }
+      if (m.setupComplete && !done) { done = true; clearTimeout(tm); s.ws = w; s.ready = true; s.url = order[j]; localStorage.setItem('kdp.lvws', String(order[j])); res(s); return; }
       if (m.error && !done) { fail(String(m.error.message || 'error')); return; }
       if (s.ws !== w) return;
+      const D = LV.dbg; if (D) { D['r' + k]++; D.keys = Object.keys(m.serverContent || m).join(','); }
+      if (m.error) { if (D) D.err = String(m.error.message || m.error.status || 'error').slice(0, 80); return; }
       if (m.goAway) { lvRenew(); return; }
       const sc = m.serverContent; if (!sc) return;
-      ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => { if (p.inlineData && p.inlineData.data) lvPlay(s, p.inlineData.data); });
+      ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => { if (p.inlineData && p.inlineData.data) { if (D) D.au++; lvPlay(s, p.inlineData.data); } });
       lvText(s, sc);
     };
   });
@@ -4636,14 +4665,16 @@ function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은
 }
 function lvClose(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]; if (!s || !s.ws) return; s.ready = false; try { s.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch (e) { } try { s.ws.close(); } catch (e) { } }); }
 async function lvStart() {
-  if (LV.on) return; LV.on = true; IT.on = true; itBtn('busy'); itSt('실시간 통역 연결 중…');
+  if (LV.on) return; LV.on = true; IT.on = true; itBtn('busy'); $('#itMic .itT').textContent = '연결 중…'; itSt('실시간 통역 연결 중…');
+  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, rF: 0, rK: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0 }; LV.capRetry = 0;
   try {
     if (!(await lvCapOpen())) throw new Error('마이크를 열지 못했어요');
     LV.ss = await lvConnect(); if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
-    itBtn('rec'); itSt('듣고 있어요 · 말하는 동안 바로 옮겨요'); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
+    itBtn('rec'); lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
   } catch (e) {
     LV.on = false; IT.on = false; lvCapClose(); itBtn('idle');
     const m = e.message || String(e);
+    if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) $('#itDbg').textContent = '진단 · 연결 실패: ' + (LV.why || m) + ' · 마이크 ' + (LV.dbg ? LV.dbg.ch : 0) + '조각';
     if (/연결하지 못했/.test(m)) { LV.bad = 1; itSt('실시간 연결이 안 돼서 문장 통역으로 해요 · 다시 누르세요'); toast('실시간 통역 연결 실패 (' + (LV.why || '') + ') · 이번에는 문장 통역으로 해요', 5000); }
     else { itSt(''); toast(m, 5000); }
   }
@@ -4658,7 +4689,27 @@ function lvTick() {
   ['F', 'K'].forEach(k => { const s = LV.ss[k]; if (s.outT && Date.now() - s.last > 1800 && !lvPlaying(s)) lvCommit(s); });
   const left = LV.sec - (Date.now() - LV.t0) / 1000;
   if (left < 8 && !LV.renew) lvRenew();
-  if (!lvPlaying(LV.ss.F) && !lvPlaying(LV.ss.K) && $('#itMic').classList.contains('rec')) itSt('듣고 있어요 · 말하는 동안 바로 옮겨요');
+  const D = LV.dbg;
+  if (D && LV.cap && LV.cap.kind === 'W' && !LV.capRetry && Date.now() - D.lastCh > 2500) { LV.capRetry = 1; lvCapClose(); lvCapOpen(true); }   // 아이폰에서 소리 조각이 안 오면 다른 방식으로
+  lvStatus();
+}
+/* 2.1.2 (오너: "듣는중 옮기는 중이 상황에 안맞아"): 지금 정말 일어나는 일을 보여 줌 */
+function lvStatus() {
+  const D = LV.dbg, ss = LV.ss, now = Date.now(); if (!D || !ss) return;
+  let t;
+  if (lvPlaying(ss.F) || lvPlaying(ss.K)) t = '🔊 옮긴 말을 읽는 중';
+  else if (ss.F.outT || ss.K.outT) t = '옮기는 중…';
+  else if (now - D.lastCh > 2000) t = '⚠ 마이크 소리가 안 들어와요 · 멈췄다가 다시 눌러 주세요';
+  else if (D.err) t = '⚠ Google 오류: ' + D.err;
+  else if (D.heard && now - D.heardAt < 3000) t = '알아듣는 중: ' + D.heard.trim().slice(-28);
+  else if (now - LV.lastV < 1200) t = '🎤 말소리가 들려요';
+  else if (D.fv && !D.rF && !D.rK && now - D.fv > 7000) t = '⚠ 말소리를 보냈는데 Google 답이 없어요';
+  else t = '말해 보세요 · 막대가 표시선을 넘으면 들려요 (작으면 감도 ↑)';
+  itSt(t);
+  if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) {
+    const ac = IT.ac, u = ['v1b-C', 'v1a-C', 'v1b'][ss.F.url] || '?';
+    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '');
+  }
 }
 async function lvRenew() {   // 열쇠 시간이 끝나 감 → 새 열쇠로 이어서 (남은 한도 안에서)
   if (LV.renew || !LV.on) return; LV.renew = true;
@@ -6086,7 +6137,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.1.1';
+const VER = '2.1.2';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
