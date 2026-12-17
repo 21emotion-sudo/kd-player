@@ -1654,6 +1654,13 @@ html body #itp .itBig.itM{font-size:20px}html body #itp .itBig.itS{font-size:17p
 html body #itp .itEn2.itM{font-size:15px}html body #itp .itEn2.itS{font-size:14px}
 html body #itp .itBig,html body #itp .itEn2{overscroll-behavior:contain}
 html body #itp [lang=ja]{word-break:normal;line-break:strict}
+/* 2.3.4 내 쪽 = 작은 글씨가 계속 올라가는 대화 기록 */
+html body #itp.itStream .itSide.me .itBig,html body #itp.itStream .itSide.me .itEn2{display:none}
+html body #itp.itStream #itLog{flex:1 1 auto;max-height:none;min-height:0;border-top:0;margin-top:4px;padding-top:0;overscroll-behavior:contain}
+html body #itp.itStream #itLog div{font-size:16px;line-height:1.45;margin:0 0 10px;word-break:keep-all;overflow-wrap:anywhere}
+html body #itp.itStream #itLog div .itSm{font-size:15px;color:var(--dusk);font-weight:600}
+html body #itp.itStream #itLog div.cur{background:#fff4ec;border-radius:12px;padding:6px 8px;margin:0 -8px 4px}
+html body #itp #itLog [lang=ja]{word-break:normal;line-break:strict}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -4474,7 +4481,7 @@ function itNote() { const e = $('#itp .aiNote'); if (e) e.textContent = lvAvail(
 /* 1.59.0 통역 한↔일: 처음 화면에서 日本語를 고르면 (서버 v5.10.0+) 상대 쪽이 일본어 */
 function itFl() {
   const ja = flJa(); if (flSel() === 'ja' && !ja) toast(FL_WAIT, 4000);
-  if (IT.fl !== (ja ? 'ja' : 'en')) IT.log = []; IT.fl = ja ? 'ja' : 'en';
+  if (IT.fl !== (ja ? 'ja' : 'en')) { IT.log = []; IT.cur = null; } IT.fl = ja ? 'ja' : 'en';
   $('#itYouL').textContent = ja ? '日本語 · あなた' : 'English · for you'; $('#itEn').lang = $('#itKoEn').lang = ja ? 'ja' : 'en';
   $('#itEn').textContent = ja ? 'こんにちは。日本語で話してください。韓国語に訳して表示します。' : 'Hi! Speak in English. I will show it in Korean.';
   $('#itKo').textContent = ja ? '한국어로 말하면 일본어 글로 보여 줘요.' : '한국어로 말하면 영어 글로 보여 줘요.';
@@ -4486,7 +4493,7 @@ function itFl() {
 function itCut() { clearInterval(IT.iv); if (IT.mr) { IT.mr._cancel = true; try { IT.mr.state !== 'inactive' && IT.mr.stop(); } catch (e) { } IT.mr = null; } }
 function itClose() {
   if (LV.on || LV.ss) lvStop();   // 2.1.0
-  IT.on = false; itCut(); try { speechSynthesis.cancel(); } catch (e) { } IT.say && IT.say();
+  IT.on = false; IT.cur = null; itCut(); try { speechSynthesis.cancel(); } catch (e) { } IT.say && IT.say();
   try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.an = null; IT.srcSt = null;
   if (micSt && !$('#sheetAsk').classList.contains('open')) micRelease();
   $('#itp').classList.remove('on');
@@ -4567,7 +4574,17 @@ function itShow() {
     $('#itYouS').textContent = IT.fl === 'ja' ? (a.lang === 'en' ? 'あなたの言葉' : '相手の言葉（通訳）') : a.lang === 'en' ? 'You said' : 'They said (translated)';
     $('#itMeS').textContent = a.lang === 'en' ? '상대가 한 말 (옮김)' : '내가 한 말';
   }
-  $('#itLog').innerHTML = L.slice(1, 30).map(x => `<div><b>${x.lang === 'en' ? '상대' : '나'}</b> ${esc(x.ko)}<br><span class="itSm" lang="en">${esc(x.en)}</span></div>`).join('');
+  itMe();
+}
+/* 2.3.4 (오너: "밑에 작은글씨가 계속 올라가면 될거 같은데? 상대방은 휴대폰이 멀테니 큰글씨로 유지하고"):
+   내 쪽(아래) = 작은 글씨 대화 기록이 아래로 쌓이며 위로 올라감 (지금 말하는 줄이 맨 아래) · 상대 쪽(위) = 큰 글씨 그대로 */
+function itMe() {
+  const E = $('#itLog'); if (!E) return;
+  const L = IT.log.slice(0, 40).reverse(), c = IT.cur, near = E.scrollHeight - E.clientHeight - E.scrollTop < 80, fl = IT.fl === 'ja' ? 'ja' : 'en';
+  const row = (x, cur) => `<div class="${cur ? 'cur' : ''}"><b>${x.lang === 'en' ? '상대' : '나'}</b> ${esc(x.ko || '…')}<br><span class="itSm" lang="${fl}">${esc(x.en || '…')}</span></div>`;
+  E.innerHTML = L.map(x => row(x)).join('') + (c ? row(c, 1) : '');
+  $('#itp').classList.toggle('itStream', L.length > 0 || !!c);
+  if (near || c) E.scrollTop = E.scrollHeight;
 }
 async function itSend(blob) {
   IT.busy = true; itBtn('busy'); itSt('옮기는 중… (2~5초)');
@@ -4712,6 +4729,7 @@ function lvText(s, sc) {
 function lvShowNow(s) {
   const f = s.k === 'F', ja = IT.fl === 'ja';
   itPut($('#itEn'), f ? s.outT : s.inT || '…'); itPut($('#itKo'), f ? s.inT || '…' : s.outT); itPut($('#itKoEn'), f ? s.outT : s.inT);
+  IT.cur = { k: s.k, lang: f ? 'ko' : 'en', ko: (f ? s.inT : s.outT).trim(), en: (f ? s.outT : s.inT).trim() }; itMe();
   $('#itYouS').textContent = ja ? (f ? '相手の言葉（通訳）' : 'あなたの言葉') : f ? 'They said (translated)' : 'You said';
   $('#itMeS').textContent = f ? '내가 한 말' : '상대가 한 말 (옮김)';
 }
@@ -4719,7 +4737,7 @@ function lvCommit(s) {
   if (!s.outT.trim()) return;
   const f = s.k === 'F', o = LV.ss && LV.ss[f ? 'K' : 'F'];
   IT.log.unshift(f ? { lang: 'ko', en: s.outT.trim(), ko: s.inT.trim() || '…' } : { lang: 'en', en: s.inT.trim() || '…', ko: s.outT.trim() }); IT.log = IT.log.slice(0, 60);
-  s.inT = ''; s.outT = ''; if (o && !o.outT) o.inT = '';   // 상대 세션이 들은 이 말은 지움 (그쪽이 옮기지 않은 말)
+  s.inT = ''; s.outT = ''; if (o && !o.outT) o.inT = ''; if (IT.cur && IT.cur.k === s.k) IT.cur = null;   // 상대 세션이 들은 이 말은 지움 (그쪽이 옮기지 않은 말)
   itShow();
 }
 /* 세션 하나 열기 – 주소 후보를 차례로 (setupComplete가 오면 성공) */
@@ -6301,7 +6319,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.3';
+const VER = '2.3.4';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
