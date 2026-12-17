@@ -1610,6 +1610,7 @@ html body #itThMk{position:absolute;top:0;bottom:0;left:30%;width:2px;background
 html body #itSensV{white-space:nowrap;min-width:4.2em;text-align:right}
 html body #itDbg{font-size:10.5px;line-height:1.35;color:var(--mute);text-align:center;opacity:.85;padding:0 8px;word-break:break-all}
 html body #itDbg:empty{display:none}
+html body #itDbg{white-space:pre-wrap;cursor:pointer;user-select:text;-webkit-user-select:text}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -4338,6 +4339,7 @@ function itMeter(v, th) {
   if (th) $('#itThMk').style.left = (itMx(th) * 100).toFixed(1) + '%';
 }
 function itSensUI() { const k = itSensK(); $('#itSensR').value = k; $('#itSensV').textContent = IT_SENS_T[k - 1]; itMeter(0, 0.012 * itSensF()); }
+$('#itDbg').onclick = () => { LV.dbgOpen = !LV.dbgOpen; lvStatus(); };
 $('#itSensR').oninput = () => { S.itSens = +$('#itSensR').value; saveS(); itSensUI(); };
 function itLeftSet(r) {
   const me = (LIB && LIB.me) || {};
@@ -4577,11 +4579,11 @@ function lvOpen(k, tok, model, tgt) {
       if (m.setupComplete && !done) { done = true; clearTimeout(tm); s.ws = w; s.ready = true; s.url = order[j]; localStorage.setItem('kdp.lvws', String(order[j])); res(s); return; }
       if (m.error && !done) { fail(String(m.error.message || 'error')); return; }
       if (s.ws !== w) return;
-      const D = LV.dbg; if (D) { D['r' + k]++; D.keys = Object.keys(m.serverContent || m).join(','); }
+      const D = LV.dbg; if (D) { D['r' + k]++; D.keys = Object.keys(m.serverContent || m).join(','); lvPeek(D, k, m); }
       if (m.error) { if (D) D.err = String(m.error.message || m.error.status || 'error').slice(0, 80); return; }
       if (m.goAway) { lvRenew(); return; }
       const sc = m.serverContent; if (!sc) return;
-      ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => { if (p.inlineData && p.inlineData.data) { if (D) D.au++; lvPlay(s, p.inlineData.data); } });
+      ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => { if (p.inlineData && p.inlineData.data) { if (D) D.au++; lvPlay(s, p.inlineData.data); } if (p.text && !p.thought) { s.outT += p.text; s.last = Date.now(); if (D) D.tx++; } });   // 2.2.1 글이 parts[].text로 올 때도
       lvText(s, sc);
     };
   });
@@ -4606,7 +4608,7 @@ function lvClose(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k
 async function lvStart() {
   if (LV.on) return; LV.on = true; IT.on = true; itBtn('busy'); $('#itMic .itT').textContent = '연결 중…'; itSt('실시간 통역 연결 중…');
   try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // 2.1.4 아이폰: 무음 모드에서도 통역 소리
-  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, rF: 0, rK: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0 }; LV.capRetry = 0;
+  LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, rF: 0, rK: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0;
   try {
     if (!(await lvCapOpen())) throw new Error('마이크를 열지 못했어요');
     LV.ss = await lvConnect(); if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
@@ -4633,6 +4635,12 @@ function lvTick() {
   if (D && LV.cap && LV.cap.kind === 'W' && !LV.capRetry && Date.now() - D.lastCh > 2500) { LV.capRetry = 1; lvCapClose(); lvCapOpen(true); }   // 아이폰에서 소리 조각이 안 오면 다른 방식으로
   lvStatus();
 }
+/* 2.2.1 진단: Google 답에 어떤 칸이 오는지 (소리 data는 길이만) – 관리자·맘껏만 보는 진단 줄을 누르면 펼침 */
+function lvPeek(D, k, m) {
+  const walk = (o, pre, d) => { if (!o || typeof o !== 'object' || d > 4) return; for (const x of Object.keys(o)) { if (x === 'data') continue; const p = pre ? pre + '.' + x : x; if (Array.isArray(o[x])) o[x].forEach(v => walk(v, p + '[]', d + 1)); else if (o[x] && typeof o[x] === 'object') walk(o[x], p, d + 1); else D.paths.add(k + ':' + p.replace(/^serverContent\./, 'sc.')); } };
+  walk(m, '', 0);
+  if (D.samp.length < 6) { const t = JSON.stringify(m, (x, v) => x === 'data' && typeof v === 'string' ? '<' + v.length + '>' : v); if (!D.samp.some(z => z.slice(2) === t.slice(0, 260))) D.samp.push(k + ' ' + t.slice(0, 260)); }
+}
 /* 2.1.2 (오너: "듣는중 옮기는 중이 상황에 안맞아"): 지금 정말 일어나는 일을 보여 줌 */
 function lvStatus() {
   const D = LV.dbg, ss = LV.ss, now = Date.now(); if (!D || !ss) return;
@@ -4648,7 +4656,8 @@ function lvStatus() {
   itSt(t);
   if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) {
     const ac = IT.ac, u = ['v1b-C', 'v1a-C', 'v1b'][ss.F.url] || '?';
-    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '');
+    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK} · 받음 ${D.rF}/${D.rK} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '') + ` · 소리 ${LV.talk.toFixed(1)}초` +
+      (LV.dbgOpen ? '\n칸: ' + [...D.paths].join(' ') + '\n' + D.samp.join('\n') : ' · (누르면 자세히)');
   }
 }
 async function lvRenew() {   // 열쇠 시간이 끝나 감 → 새 열쇠로 이어서 (남은 한도 안에서)
@@ -5984,7 +5993,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.2.0';
+const VER = '2.2.3';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
