@@ -65,3 +65,18 @@
 - `? '../vocab/' : 'vocab/', location.href)` · `? '../ja/voc/' : 'ja/voc/', location.href)` · `? '../ja/' : 'ja/', location.href)` (앱에서는 '…/index.html' 로 바꿈 – 앱 파일 서버가 폴더 주소를 맨 위 index.html 로 돌려보내기 때문)
 - 새로 iframe·새 창으로 여는 앱 안 주소는 폴더 말고 `…/index.html` 까지 쓸 것.
 - `const jaUrl = p => new URL('data/' + p, JA_URL).href;` (1번) + 일본어 Day 파일은 `fetch(jaUrl(` 형태로만 읽기 (지금 3곳: json·mp3·그림). 스토어 빌드는 이것을 jaFetch(공개판 ja/data 먼저, 6초·실패 시 앱 안 파일)로 바꿈. 다른 방식으로 읽게 되면 앱출시 세션에 알림 (1.62.0~)
+
+## 이야기(역할)가 여럿 (2026-12-17~, 앱 2.3.12)
+오너: "일본어도 역할 바꾸기 넣어줘 영어와 똑같이 · 역할도 하나 더 만들어줘". 앱 설정 '내 역할 선택'에서 이야기를 고른다.
+- `''` = 애니덕후 하루 (지금까지 그대로: `src/eps.txt` · `pcm/` · `ja/data/`)
+- `trip` = **첫 일본 출장 · 다온** (회사원인 내가 일본 거래처로 첫 출장 – 택시·호텔, 명함 교환, 제품 설명 회의, 공장 견학, 이자카야 환영회 …)
+  - 대본 `src/eps_trip.txt` · 소리 `pcm_trip/` · 결과 `ja/data/trip/` (index.json · epNN.json·mp3 · words.json · img/epNN.webp · img/face_<key>.webp)
+  - 인물: daon(나, 다온) mori(森川さん, 거래처 담당) takagi(高木課長) hayase(早瀬くん, 기술부) driver front uketsuke tenin
+  - 가상: 내 회사 ミノリ電子 · 거래처 白波工業 · 도시 白波市. 실제 회사·도시·사람 이름 없음.
+- 모든 도구에 `SER=trip` 을 붙이면 그 이야기로 돈다 (`ADV=1` 과 같이 쓸 수 있음 → `src/eps_trip_adv.txt` · `pcm_trip_adv/` · `ja/data/trip/adv/`):
+  `SER=trip python3 build.py` → `SER=trip python3 tts_ja.py N` → `SER=trip python3 qa.py N` → `SER=trip python3 assemble_ja.py ../../ja/data N` → `SER=trip python3 gen_words.py ../../ja/data`
+  → 그림 `cd img && python3 trip.py N` (인물 설정 `cast_trip.png`, 얼굴 `python3 trip.py faces`)
+- 출장 이야기의 단어장(ja/voc) 연결(add_day.py)은 아직 안 함 – 애니덕후 Day 번호와 겹치기 때문. 단어장에 넣으려면 add_day.py 에 이야기 구분부터.
+- 새 이야기를 더하려면: `assemble_ja.py` SERIES · CH, `tts_ja.py` VOICE, 앱 `JA_SER` (관리자판 index.html) 에 한 줄씩. 처음 화면 그림은 `img/ui/role/<pic>.webp`.
+- 앱 기기 저장: 이야기마다 따로 (kv·files 키 앞에 `trip|`, 들은 기록 'kdj' ↔ 'kdj@haru'·'kdj@trip'). 서버 진도(jaProg)는 애니덕후만.
+- 스토어 빌드: 일본어 파일은 여전히 `fetch(jaUrl(` 3곳으로만 읽음 – 경로 앞에 `jaSD()` (예: 'trip/') 가 붙음. 앱 안에 넣는 ja/data 에 trip/ 도 같이.

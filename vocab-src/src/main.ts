@@ -1217,8 +1217,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   // 2026-12-16 (오너: "AD플레이어도 없애주고 … 처음화면으로 바꿔줘"): 말통 처음 화면으로 돌아가는 스티커 단추
   //  home:1 → 새 말통는 처음 화면으로 넘어감 (옛 말통는 kdv:'close' 만 보고 단어장만 닫음)
   back.className = 'to-player'
-  back.innerHTML = '<i class="tp-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tp-h" d="M3.5 11.2 12 4l8.5 7.2"/><path class="tp-h" d="M6 9.6V20h4.4v-5.6h3.2V20H18V9.6"/></svg></i><span>처음 화면</span>'
+  // 2026-12-17 (오너: "처음화면이 남아있으면 안 되는 거지 말통 아이콘이 와야지"): '처음 화면' 글자 → 말통 로고 (누르면 말통 처음 화면)
+  back.innerHTML = '<img class="mt-logo" src="maltong.webp" alt="" aria-hidden="true"><span>말통</span>'
   back.title = '말통 처음 화면으로'
+  back.setAttribute('aria-label', '말통 처음 화면으로')
   back.addEventListener('click', () => (embedded ? parent.postMessage({ kdv: 'close', home: 1 }, location.origin) : (location.href = '../')))
   tabs.insertBefore(back, tabs.firstChild)
   // 새 구독자: 단어장 1일차 = 다이어리 Day 1 (구독 시작일). 아직 외운 기록이 없을 때만 (기록이 있으면 그대로)

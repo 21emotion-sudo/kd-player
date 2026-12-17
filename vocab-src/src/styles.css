@@ -3203,3 +3203,34 @@ html.ja .kdv-gate p {
 html.ja .cardrow .c-a > * {
   flex-shrink: 0;
 }
+
+/* 2026-12-17 (오너: "처음화면이 남아있으면 안 되는 거지 말통 아이콘이 와야지"): 맨 위 첫 칸 = 말통 로고 + 작은 '말통' (말통 앱의 로고 단추와 같은 모양) */
+html body .tabs button.to-player {
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0;
+  width: 52px;
+  height: 42px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  line-height: 1;
+}
+html body .tabs .to-player .mt-logo {
+  width: 32px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+}
+html body .tabs .to-player span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #25306a;
+  margin-top: 1px;
+}
+html body .tabs .to-player:active .mt-logo {
+  transform: scale(0.92);
+}
+:root[data-theme='dark'] body .tabs .to-player span {
+  color: #c9d2ff;
+}

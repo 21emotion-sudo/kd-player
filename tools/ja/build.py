@@ -2,8 +2,10 @@ import json,re,sys,os
 # 상급: ADV=1 환경변수 또는 --adv  →  src/eps_adv.txt · pcm_adv/ · ja/data/adv/
 ADV=os.environ.get('ADV','')=='1' or '--adv' in sys.argv
 while '--adv' in sys.argv: sys.argv.remove('--adv')
-SRC='src/eps_adv.txt' if ADV else 'src/eps.txt'
-PCM='pcm_adv' if ADV else 'pcm'
+# 2.3.12 시리즈: SER=trip 환경변수  →  src/eps_trip.txt · pcm_trip/ · ja/data/trip/  (빈 값 = 애니덕후 하루, 예전 그대로)
+SER=os.environ.get('SER','').strip()
+SRC=('src/eps_%s%s.txt'%(SER,'_adv' if ADV else '')) if SER else 'src/eps_adv.txt' if ADV else 'src/eps.txt'
+PCM=('pcm_%s%s'%(SER,'_adv' if ADV else '')) if SER else 'pcm_adv' if ADV else 'pcm'
 import pykakasi
 K=pykakasi.kakasi()
 def h(s): return ''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in s)
