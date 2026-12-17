@@ -1505,7 +1505,6 @@ html body #printArea .pjt td:first-child,html body #pdfArea .pjt td:first-child{
    iPhone 브라우저(스토어 앱 아님)에서만 위쪽 칸의 내용을 그만큼 아래로 (html.iosEdge · --edge-t, 늘어난 칸은 그 칸과 같은 색) */
 :root{--edge-t:0px}
 html.iosEdge{--edge-t:min(54px,calc(var(--safe-t) * .9))}
-html.iosEdge.iosPwa{--edge-t:32px}
 html.iosEdge body #top{padding-top:calc(7px + var(--safe-t) + var(--edge-t))}
 html.iosEdge body #obIn,html.iosEdge body #dnIn,html.iosEdge body #xrIn{padding-top:calc(14px + var(--safe-t) + var(--edge-t))}
 html.iosEdge body #itp{padding-top:calc(8px + var(--safe-t) + var(--edge-t))}
@@ -1526,6 +1525,10 @@ html body #plist details.lvrow li{margin:2px 0}
 html body #plist details.lvrow small{opacity:.7;font-size:11.5px}
 /* 1.64.2 (오너: "크게 묶은 그 버튼에도 스티치 자국이 있으면 좋을 것 같아"): 처음 화면 위 [목록 · 중급 N · 상급 N] 단추에 다른 카드와 같은 바느질 점선 */
 html body.mhome #top #bList{outline:1.5px dashed var(--stitchL,rgba(140,100,80,.38));outline-offset:-5px}
+/* 1.64.3 (오너: 일본어 처음 화면 사진 + "이 버튼도"): 인사말 칸의 단추에도 바느질 점선 – [English | 日本語] 고르는 단추 (고른 쪽 안에 흰 점선 · 바깥 틀 점선) · [내 역할 정하기] */
+html body .hmHero .hmFl{outline:1.5px dashed var(--stitchL,rgba(140,100,80,.38));outline-offset:2px}
+html body .hmFl button.on{outline:1.3px dashed rgba(255,255,255,.7);outline-offset:-4px}
+html body .hmHi .hmRole .l{outline:1.3px dashed rgba(226,120,92,.5);outline-offset:-3px}
 /* clean ui 1.31.0: 반듯한 고딕 · 흰 카드 · 단색 단추 (오너: "이런 폰트와 디자인… 깔끔하게") */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;--serif:var(--sans);
   --bg:#f3f1ee;--paper:#f3f1ee;--paper2:#ffffff;--line:#e7e3de;--ink:#1f1d1b;--mute:#86807a}
@@ -1915,16 +1918,13 @@ const au = $('#au');
 function iosEdge() {
   try {
     const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    let on = false, pwa = false;
+    let on = false;
     if (ios && typeof window.Capacitor === 'undefined') {
       const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';
       document.body.appendChild(p); on = parseFloat(getComputedStyle(p).paddingTop) >= 40; p.remove();
-      // 1.64.1 (오너: "1번(홈 화면 앱)으로 하고 있는데도 위가 흐리게 나와"): 홈 화면 앱은 상태 표시줄 칸을 따로 두어 안전 영역이 0 → 위 조건에 안 걸렸음.
-      // 그 아래 약 30pt를 iOS가 흐리게 덮으므로, 홈 화면 앱(standalone)이면 iosPwa 로 그만큼만 내림
-      pwa = !on && (navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
-      if (pwa) on = true;
+      // 1.64.3 (오너: "위쪽 아래로 내리는 건 아닌 것 같아 · 이전대로 그대로"): 1.64.1의 홈 화면 앱 내림은 되돌림
     }
-    document.documentElement.classList.toggle('iosEdge', on); document.documentElement.classList.toggle('iosPwa', pwa);
+    document.documentElement.classList.toggle('iosEdge', on);
   } catch (e) { }
 }
 iosEdge(); addEventListener('resize', iosEdge); addEventListener('orientationchange', () => setTimeout(iosEdge, 300));
@@ -5664,7 +5664,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '1.64.2';
+const VER = '1.64.3';
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
 async function checkUpdate() {
