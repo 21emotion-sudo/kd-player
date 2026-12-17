@@ -1866,8 +1866,8 @@ body{letter-spacing:-.2px}
   <h3 class="mhAlw">늘 켜 두려면 (설정에서 한 번만)</h3>
   <p class="mhS">한 번만 허용해 두면 AI가 말한 뒤 바로 말할 수 있어요.</p>
   <section data-os="ios"><h3>아이폰</h3><ol>
-    <li>Chrome에서 열었다면: <b>설정</b> 앱 → <b>앱</b> → <b>Chrome</b> → <b>마이크</b> 켜기</li>
-    <li>Safari에서 열었다면: <b>설정</b> 앱 → <b>앱</b> → <b>Safari</b> → 아래 <b>마이크</b> → <b>허용</b><br><small>iOS 17 이하: 설정 → Safari → 마이크</small></li>
+    <li class="mhSa"><b>홈 화면에 추가한 말통</b>·Safari: <b>설정</b> 앱 → <b>앱</b> → <b>Safari</b> → 아래 <b>마이크</b> → <b>허용</b> (또는 <b>묻기</b>)<br><small>Chrome에서 홈 화면에 추가했어도 홈 화면 앱은 <b>Safari</b> 설정을 따라요 · iOS 17 이하: 설정 → Safari → 마이크</small></li>
+    <li class="mhCr">Chrome 브라우저 안에서 열었다면: <b>설정</b> 앱 → <b>앱</b> → <b>Chrome</b> → <b>마이크</b> 켜기</li>
     <li>Safari 주소창 왼쪽 <b>가가</b> → <b>웹사이트 설정</b> → <b>마이크</b> → <b>허용</b></li>
     <li>말을 받아쓰지 못하면: 설정 → <b>일반</b> → <b>키보드</b> → <b>받아쓰기 활성화</b> 켜기</li>
     <li>홈 화면에 추가한 앱은 처음 물어볼 때 <b>허용</b>을 누르세요.</li></ol></section>
@@ -4322,10 +4322,19 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) tkRec
 /* 1.41.0 마이크 허용 방법 (오너: "폰설정에서 허용하는방법을 안내해줘") */
 /* 2.3.7 (오너: "설정에서 꼭 바꾸게 하지말고 임시로 마이크를 켤까요라는 선택지도 있어야될듯"): 맨 위 [🎤 지금 한 번만 마이크 켜기] → 그 자리에서 마이크를 다시 물어보고, 켜지면 하던 일을 이어서 */
 let MH_RETRY = null;
+function micBlockedMsg() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), sa = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  if (ios && sa) return '휴대폰이 마이크를 막고 있어요 · 설정 → 앱 → Safari → 마이크를 "허용"이나 "묻기"로 바꿔 주세요 (홈 화면 앱은 Chrome이 아니라 Safari 설정을 따라요)';
+  if (ios && /CriOS/.test(navigator.userAgent)) return '휴대폰이 마이크를 막고 있어요 · 설정 → 앱 → Chrome → 마이크를 켜 주세요';
+  return '휴대폰이 마이크를 막고 있어요 · 아래 방법대로 한 번 허용해 주세요';
+}
 function micHelpOpen(retry, title) {
   MH_RETRY = typeof retry === 'function' ? retry : null; $('#mhT').textContent = typeof title === 'string' && title ? title : '마이크를 켤까요?'; $('#mhOnceS').classList.remove('bad');
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const m = $('#micHelp'), sec = m.querySelectorAll('section'); m.querySelector('.mhIn').insertBefore(ios ? sec[0] : sec[1], m.querySelector('.mhIn section')); sec.forEach(x => x.style.display = x === (ios ? sec[0] : sec[1]) ? '' : 'none');
+  /* 2.3.8 (오너: "크롬사용자도 사파리에서 켜줘야되나본데? 크롬은 켜있었고 사파리는 꺼있었는데 저 설정하라는 창이 계속 떴어"): 아이폰 홈 화면 앱은 Chrome에서 추가해도 Safari 마이크 설정을 따름 → 홈 화면 앱이면 Safari 줄만 · Chrome 탭이면 Chrome 줄 먼저 */
+  const sa = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)), cr = /CriOS/.test(navigator.userAgent), ol = sec[0].querySelector('ol'), lS = ol && ol.querySelector('.mhSa'), lC = ol && ol.querySelector('.mhCr');
+  if (lS && lC) { lC.style.display = ios && sa ? 'none' : ''; if (cr && !sa) ol.insertBefore(lC, lS); else ol.insertBefore(lS, ol.firstChild); }
   m.classList.add('on');
 }
 $('#tkMicHelp').onclick = () => micHelpOpen(); $('#mhX').onclick = () => $('#micHelp').classList.remove('on');
@@ -4333,7 +4342,7 @@ $('#mhOnce').onclick = () => {
   try { if (micSt) micSt.getTracks().forEach(t => t.stop()); } catch (e) { } micSt = null;
   const go = MH_RETRY; micOpen().then(ok => {
     if (ok) { $('#micHelp').classList.remove('on'); MH_RETRY = null; toast('🎤 마이크가 켜졌어요'); if (go) setTimeout(go, 60); }
-    else { $('#mhOnceS').classList.add('bad'); $('#mhOnceS').textContent = '휴대폰이 마이크를 막고 있어요 · 아래 방법대로 한 번 허용해 주세요'; }
+    else { $('#mhOnceS').classList.add('bad'); $('#mhOnceS').textContent = micBlockedMsg(); }
   });
 };
 $('#micHelp').onclick = e => { if (e.target.id === 'micHelp') $('#micHelp').classList.remove('on'); };
@@ -6226,7 +6235,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.7';
+const VER = '2.3.8';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
