@@ -1731,6 +1731,11 @@ html body #itp .itFixBan{position:absolute;left:10px;right:10px;top:8px;z-index:
 html body #itp .itFixBan span{flex:1;min-width:0}
 html body #itp .itFixBan button{flex:none;min-height:34px;border-radius:10px;border:0;background:#f3eeea;color:var(--cocoa);font-size:13px;padding:0 10px}
 @media (prefers-reduced-motion:reduce){html body #itp .itB.fix .itBb{animation:none}}
+/* 2.3.9 분야 단추 오른쪽 ▼ (자리·세부 펼치기) */
+html body #trkField button.trkTg{flex:none;align-self:center;min-width:0;width:38px;height:38px;padding:0;margin:0 4px 0 -4px;border-radius:50%;display:inline-grid;place-items:center;background:#fff;background-image:none;border:2px solid #f6cdbb;outline:0;color:var(--coralD);font-size:14px;line-height:1;box-shadow:0 2px 0 #f3dccd}
+html body #trkField button.trkTg i{font-style:normal;display:block;transition:transform .2s}
+html body #trkField button.trkTg[aria-expanded=true]{background:#fff0e7;border-color:var(--coral)}
+html body #trkField button.trkTg[aria-expanded=true] i{transform:rotate(180deg)}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2442,6 +2447,7 @@ const FLD = [
   ['sports', '스포츠·엔터', [['club', '구단 운영', '축구 / 야구 / 골프 / e스포츠'], ['player', '선수·코치', '축구 / 야구 / 골프 / e스포츠'], ['mkt', '스포츠 마케팅·에이전트'], ['show', '공연·방송']]],
   ['life', '일상·유학·이민', [['study', '유학 생활'], ['settle', '해외 정착'], ['trip', '여행자']]]];
 const FLD_LAUNCH = [];
+function trkHasSub(k) { return k === 'con' || FLD_LAUNCH.some(x => x.indexOf(k + '_') === 0); }   // 2.3.9 자리·세부가 있는 분야 = ▼로 펼침
 const fldOf = role => FLD.some(f => f[0] === role && f[2]) ? role : 'con';
 const HERO_DEF = { pmc_arch: ['Joe', 'Joe Lee', 'Mr. Lee'] };
 function trkName(k) { const p = String(k || 'pmc_arch').split('_'), f = FLD.find(x => x[0] === p[0] && x[2]); if (f) { const j = f[2].find(x => x[0] === p[1]); return f[1] + ' · ' + (j ? j[1] : p[1] || ''); } return (TRK_NAME_R[p[0]] || p[0]) + ' · ' + (TRK_NAME_D[p[1]] || p[1] || ''); }
@@ -5954,26 +5960,34 @@ function trkUI() {
   const soon = () => { if (trk.fld === 'con') $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
   const chips = () => {   // 1.26.0: 분야 › 자리 › 세부 · 1.61.0 (오너: "건설엔지니어링을 선택할 때만 자리와 세부가 보이게 · 확장 메뉴로"): 자리·세부 = 건설 단추 바로 밑에 펼쳐지는 판
     const X = $('#trkX'); $('#trkSet').appendChild(X);
-    $('#trkField').innerHTML = FLD.map(([k, n]) => `<button data-f="${k}" class="${trk.fld === k ? 'on' : ''}${k === 'con' || FLD_LAUNCH.some(x => x.indexOf(k + '_') === 0) ? '' : ' soon'}">${n}</button>`).join('');
+    /* 2.3.9 (오너: "건설엔지니어링 선택시 나타나는 서브는 기본적으로 건설엔지니어링 우측 '아래 삼각형 아이콘'을 눌러야 나오는 접힌 메뉴로 · 다른 역할들도 세부 역할이 나오면 그때는 그렇게"):
+       자리·세부가 있는 분야(건설 · 이야기가 열린 분야) = 단추 오른쪽 ▼ · 처음엔 접힘 · ▼를 눌러야 펼침 (분야 단추는 고르기만) */
+    $('#trkField').innerHTML = FLD.map(([k, n]) => `<button data-f="${k}" class="${trk.fld === k ? 'on' : ''}${trkHasSub(k) ? '' : ' soon'}">${n}</button>` +
+      (trkHasSub(k) ? `<button type="button" class="trkTg" data-t="${k}" aria-label="${n} 자리·세부 ${trk.fld === k && trk.xo ? '접기' : '펼치기'}" aria-expanded="${trk.fld === k && trk.xo ? 'true' : 'false'}"><i aria-hidden="true">▼</i></button>` : '')).join('');
     const f = fl(), con = trk.fld === 'con';
     $('#trkRole').innerHTML = con ? TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('')
       : f[2].map(([k, n]) => `<button data-r="${k}" class="${trk.role === trk.fld && trk.disc[0] === k ? 'on' : ''}${FLD_LAUNCH.includes(trk.fld + '_' + k) ? '' : ' soon'}">${n}</button>`).join('');
     $('#trkDiscBox').style.display = con ? '' : 'none';
-    const cb = $('#trkField').querySelector('[data-f=con]'); cb.classList.add('xp'); cb.setAttribute('aria-expanded', con && !trk.xc ? 'true' : 'false');
-    X.style.display = con && !trk.xc ? '' : 'none'; cb.after(X);
+    const tg = $('#trkField').querySelector(`[data-t="${trk.fld}"]`), open = !!tg && !!trk.xo;
+    X.style.display = open ? '' : 'none'; if (tg) tg.after(X);
     if (con) $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
     const j = !con && f[2].find(x => trk.role === trk.fld && x[0] === trk.disc[0]);
-    $('#trkSub').style.display = con ? 'none' : '';
-    $('#trkSub').textContent = con ? '' : (j && j[2] ? '세부: ' + j[2] + ' – ' : '') + (FLD_LAUNCH.some(x => x.indexOf(trk.fld + '_') === 0) ? '점선 = 준비 중' : '이 분야 매일 드라마는 12월 28일부터 차례로 열립니다 (점선 = 준비 중)');
+    const rn = (TRK_ROLES.find(x => x[0] === trk.role) || [])[1] || '', dn = trk.disc.map(k => TRK_NAME_D[k] || k).join(', ');
+    $('#trkSub').style.display = con && open ? 'none' : '';
+    $('#trkSub').textContent = con ? (open ? '' : '자리·세부: ' + rn + ' · ' + dn + ' – 바꾸려면 ▼를 누르세요')
+      : (j && j[2] ? '세부: ' + j[2] + ' – ' : '') + (FLD_LAUNCH.some(x => x.indexOf(trk.fld + '_') === 0) ? '점선 = 준비 중' : '이 분야 매일 드라마는 12월 28일부터 차례로 열립니다 (점선 = 준비 중)');
     soon();
   };
   chips();
-  $('#trkField').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === trk.fld) { if (trk.fld === 'con') { trk.xc = !trk.xc; chips(); } return; } trk.fld = b.dataset.f; trk.xc = false;
+  $('#trkField').onclick = e => { const t = e.target.closest('[data-t]');
+    if (t) { if (t.dataset.t === trk.fld) trk.xo = !trk.xo; else { trkPickF(t.dataset.t); trk.xo = true; } chips(); return; }   // 2.3.9 ▼ = 펼치기/접기
+    const b = e.target.closest('[data-f]'); if (!b || b.dataset.f === trk.fld) return; trkPickF(b.dataset.f); trk.xo = false; chips(); };
+  const trkPickF = k => { trk.fld = k;
     const me0 = LIB && LIB.me, f = fl();
     if (trk.fld === 'con') { trk.role = me0 && fldOf(me0.role) === 'con' && me0.role ? me0.role : 'pmc'; trk.disc = me0 && fldOf(me0.role) === 'con' && me0.disc && me0.disc.length ? me0.disc.slice() : ['arch']; }
     else if (me0 && me0.role === trk.fld) { trk.role = me0.role; trk.disc = (me0.disc || []).slice(0, 1); }
     else { trk.role = trk.fld; trk.disc = [f[2][0][0]]; }
-    chips(); };
+  };
   $('#trkRole').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return;
     if (trk.fld === 'con') trk.role = b.dataset.r; else { trk.role = trk.fld; trk.disc = [b.dataset.r]; }
     chips(); };
@@ -6365,7 +6379,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.9';
+const VER = '2.3.10';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
