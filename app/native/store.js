@@ -1,7 +1,7 @@
 // 말통 스토어 앱 전용: 멤버십(월간·연간 구독) · 일시 후원 · ☕ 커피 N잔 응원 · 보상형 광고(무료 회원) · 계정 삭제
 // 웹판(index.html)의 전역 함수·변수(AUTH, LIB, API_FN, gs, toast, sync, purgeAll, showGate, $)를 그대로 씁니다.
 // 이 파일은 스토어 앱 빌드(app/scripts/build-www.mjs)에만 들어가고 GitHub Pages 웹판에는 들어가지 않습니다.
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Purchases, PRODUCT_CATEGORY } from '@revenuecat/purchases-capacitor';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
@@ -263,6 +263,16 @@ function mount() {
 #memSet .mad{font-size:13px;color:#2d6a3e;background:#eaf6ee;border-radius:10px;padding:6px 10px;margin:6px 0}
 #memSet .mlinks{font-size:13px;margin-top:10px}#memSet .mlinks a{color:var(--accent)}
 .mcele{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:28px;background:#fff;padding:18px 26px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:9999;animation:mcele 2.2s ease forwards}
+/* 2.4.0 어두운 화면 (html.dark) – 말통의 자동 변환은 이 스타일을 모르므로 직접 */
+html.dark #memSet .mcup{color:#f3c98b;background:#3a2b1d;border-color:#6b4f2a}
+html.dark #memSet .mper button{background:#241d19}
+html.dark #memSet .mbtn{background:#241d19;color:#ece4dc}
+html.dark #memSet .mbtn.on{background:var(--accent);color:#fff}
+html.dark #memSet .mbtn.t{border-color:#8a6a3c}
+html.dark #memSet .mbtn.a{border-color:#4f7d5b}
+html.dark #memSet .mad{color:#a8dcb5;background:#1e3226}
+html.dark .mcele{background:#2a221d;color:#ece4dc}
+html.dark #memEnd{background:#3a2f12!important;border-color:#6b5a24!important;color:#f0d98a!important}
 @keyframes mcele{0%{opacity:0;transform:translate(-50%,-40%)}15%{opacity:1;transform:translate(-50%,-50%)}80%{opacity:1}100%{opacity:0}}
 #acctDel{margin-top:10px}`;
   document.head.appendChild(st);
@@ -366,6 +376,10 @@ function backStep() {
   if (!home) { if (typeof W.navBack === 'function') W.navBack(); else if (typeof W.goHome === 'function') W.goHome(); return; }
   App.minimizeApp().catch(() => { });
 }
+/* ------------------------------------------------------------ 2.4.0 어두운 화면: 휴대폰 위·아래 막대 글자색을 앱 화면에 맞춤 (휴대폰은 밝은데 앱만 어두울 때 시계·배터리가 안 보이지 않게) */
+function barsSync() { const d = document.documentElement.classList.contains('dark'); SystemBars.setStyle({ style: d ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => { }); }
+if (NATIVE) { try { barsSync(); new MutationObserver(barsSync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch (e) { } }
+
 window.__kdpBack = backStep;   // 시험용
 if (NATIVE && Capacitor.getPlatform() === 'android') App.addListener('backButton', () => { try { backStep(); } catch (e) { } }).catch(() => { });
 

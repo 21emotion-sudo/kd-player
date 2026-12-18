@@ -24,7 +24,7 @@ cpSync(join(ROOT, 'vocab'), join(OUT, 'vocab'), { recursive: true, filter: s => 
 
 // 2. 고칠 곳: [파일, 기준 문장, 바꿀 문장, 나와야 하는 횟수]
 const PATCHES = [
-  ['index.html', '<head>', '<head>\n<script>window.KDP_NATIVE = 1;</script>', 1],
+  ['index.html', '\n<head>\n', '\n<head>\n<script>window.KDP_NATIVE = 1;</script>\n', 1],   // 2.4.0: 주석 안에도 <head> 글자가 생겨 줄 단위로 찾음
   ['index.html', '</body>', '<script src="native/store.js"></script>\n</body>', 1],
   // 앱 안에서는 Google 로그인 버튼을 쓰지 않음 (앱 내장 화면에서 Google 이 막고, 애플은 Google 로그인이 있으면 Apple 로그인도 요구)
   ['index.html', "if (!AUTH.gid) { box.style.display = 'none'; return; }", "if (!AUTH.gid || window.KDP_NATIVE) { box.style.display = 'none'; return; }", 1],
