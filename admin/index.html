@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>말통 관리 현황</title>
+<title>말통 요금 · 이용자 관리</title>
 <link rel="icon" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
@@ -12,16 +12,17 @@
 .viz-root {
   color-scheme: light;
   --page: #f4f4f2; --surface-1: #ffffff; --surface-2: #f7f7f5; --line: #e4e4e0; --grid: #ececea;
-  --text-primary: #191919; --text-secondary: #666666; --text-tertiary: #8a8a8a;
+  --text-primary: #191919; --text-secondary: #555555; --text-tertiary: #6e6e6e;
   --accent: #257de0; --accent-ink: #1757ac; --danger: #c62f30; --good-ink: #006c10; --warn-bg: #fff4d6; --warn-ink: #6b4a00;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
   --neutral: #bdbdb8; --seq: #257de0;
+  --sel: #1d66bd;   /* 고른 탭·칩 바탕 (흰 글씨 대비 5:1 이상) */
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
     --page: #111111; --surface-1: #191919; --surface-2: #212121; --line: #303030; --grid: #2a2a2a;
-    --text-primary: #efefef; --text-secondary: #9c9c9c; --text-tertiary: #7a7a7a;
+    --text-primary: #efefef; --text-secondary: #b4b4b4; --text-tertiary: #969696;
     --accent: #338ced; --accent-ink: #84b9f3; --danger: #eb6263; --good-ink: #0aac23; --warn-bg: #3a2f10; --warn-ink: #f5d27a;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
     --neutral: #4d4d4d; --seq: #338ced;
@@ -38,9 +39,23 @@ header.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 56
 header.top h1 { font-size: 18px; margin: 0; font-weight: 700; }
 header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .sp { flex: 1; }
-.tabs { display: flex; gap: 4px; }
-.tab { border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text-secondary); font-weight: 600; }
-.tab[aria-selected="true"] { background: var(--surface-2); color: var(--text-primary); }
+/* 탭: 고른 쪽은 파랗게 채움 – 눌렸는지 한눈에 */
+.tabs { display: flex; gap: 0; border: 1.5px solid var(--sel); border-radius: 10px; overflow: hidden; }
+.tab { border: 0; background: var(--surface-1); padding: 0 18px; min-height: 40px; cursor: pointer; color: var(--accent-ink); font-weight: 700; font-size: 15px; }
+.tab + .tab { border-left: 1.5px solid var(--sel); }
+.tab[aria-selected="true"] { background: var(--sel); color: #fff; }
+.tab:focus-visible, .chips button:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+html.embed header.top h1 { display: none; }   /* 앱 안 창: 제목은 앱 위쪽 줄이 보여 줌 */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  header.top .wrap { gap: 8px; padding-bottom: 10px; padding-top: max(env(safe-area-inset-top), 10px); }
+  header.top h1 { flex: 1 0 100%; padding-top: 10px; }
+  .tabs { flex: 1 0 100%; order: 1; }
+  .tab { flex: 1; min-height: 46px; font-size: 16px; }
+  header.top .sp { display: none; }
+  #upd { order: 2; flex: 1; }
+  #reload, #logout { order: 3; min-height: 36px; }
+}
 .btn { border: 1px solid var(--line); background: var(--surface-1); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
 .btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -57,7 +72,9 @@ header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 @media (max-width: 520px) { .tile .v { font-size: 21px; } .tile { padding: 12px; } }
 .tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.tile .k { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+.tile .k { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tile .k .btn { white-space: nowrap; }
+.nw { white-space: nowrap; }
 .tile .v { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .tile .s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
 .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
@@ -104,6 +121,34 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .addf { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end; }
 .addf label { font-size: 12px; color: var(--text-secondary); display: block; }
 .addf input, .addf select { width: 100%; border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 7px 9px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-secondary); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; font-weight: 600; }
+.chips button span { font-weight: 400; color: var(--text-tertiary); }
+.chips button[aria-pressed="true"] { background: var(--sel); border-color: var(--sel); color: #fff; }
+.chips button[aria-pressed="true"] span { color: inherit; opacity: .75; }
+#uSearch { flex: 1 1 200px; max-width: 320px; }
+@media (max-width: 600px) { #uSearch { max-width: none; } }
+.ulist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 10px; }
+.uc { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; transition: box-shadow .3s; }
+.uc1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.uc1 span.muted { font-size: 13px; overflow-wrap: anywhere; }
+.uc2 { margin: 4px 0 8px; }
+.uc3 { display: flex; gap: 6px; align-items: center; }
+.uc3 select { flex: 1; min-width: 0; }
+.uc select, .uc input { border: 1px solid var(--line); background: var(--surface-1); color: inherit; border-radius: 8px; padding: 7px 9px; font-size: 15px; }
+.uc details { margin-top: 8px; font-size: 13px; }
+.uc summary { cursor: pointer; color: var(--text-secondary); }
+.uc label { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--text-secondary); }
+.uc label input { flex: 1; min-width: 0; color: var(--text-primary); }
+.bd { font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.bd-comp { color: var(--good-ink); border: 1px solid currentColor; }
+.bd-max { color: var(--warn-ink); background: var(--warn-bg); }
+.bd-wait { color: var(--danger); border: 1px solid currentColor; }
+.lnk { border: 0; background: none; color: var(--accent-ink); cursor: pointer; font-size: 13px; padding: 2px 0; text-decoration: underline; text-underline-offset: 2px; }
+#userTbl tr[data-e] { cursor: pointer; }
+#userTbl tr[data-e]:hover td { background: var(--surface-2); }
+.uc.flash { box-shadow: 0 0 0 3px var(--accent); }
+tr.flash { outline: 3px solid var(--accent); outline-offset: -3px; }
 .hide { display: none !important; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 30; }
 </style>
@@ -111,7 +156,7 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 <body>
 <div class="viz-root" id="root">
   <div id="loginBox" class="login hide">
-    <h1>말통 관리 현황</h1>
+    <h1>말통 요금 · 이용자 관리</h1>
     <div class="note">관리자 메일로 로그인합니다. 인증코드가 메일로 갑니다.</div>
     <input id="lEmail" type="email" placeholder="관리자 메일" autocomplete="email">
     <button class="btn pri" id="lSend" style="width:100%">인증코드 받기</button>
@@ -124,10 +169,10 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 
   <div id="app" class="hide">
     <header class="top"><div class="wrap">
-      <h1>말통 관리 현황</h1>
+      <h1>말통 요금 · 이용자 관리</h1>
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="cost" aria-selected="true">이용요금</button>
-        <button class="tab" role="tab" data-tab="users" aria-selected="false">사용자 · 권한</button>
+        <button class="tab" role="tab" data-tab="users" aria-selected="false">이용자 관리</button>
       </div>
       <div class="sp"></div>
       <span class="sub" id="upd"></span>
@@ -148,7 +193,7 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
         </div>
 
         <div class="tiles">
-          <div class="tile"><div class="k">현재 잔액 (추정) <button class="btn sm" id="balEdit">입력</button></div><div class="v" id="tBal">–</div><div class="s" id="tBalS"></div></div>
+          <div class="tile"><div class="k"><span>현재 잔액 <span class="nw">(추정)</span></span> <button class="btn sm" id="balEdit">입력</button></div><div class="v" id="tBal">–</div><div class="s" id="tBalS"></div></div>
           <div class="tile"><div class="k" id="tTodayK">오늘</div><div class="v" id="tToday">–</div><div class="s" id="tTodayS"></div></div>
           <div class="tile"><div class="k">이번 달 합계</div><div class="v" id="tMonth">–</div><div class="s" id="tMonthS"></div></div>
           <div class="tile"><div class="k">말일까지 예상</div><div class="v" id="tFc">–</div><div class="s" id="tFcS"></div></div>
@@ -188,28 +233,23 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
       <!-- ===================== 사용자 · 권한 ===================== -->
       <section id="tab-users" class="hide">
         <div class="filters">
-          <input class="search" id="uSearch" placeholder="이름 · 메일 찾기">
-          <select class="btn" id="uSt"><option value="">상태 모두</option></select>
-          <select class="btn" id="uPlan"><option value="">등급 모두</option></select>
+          <div class="chips" id="uTabs" role="group" aria-label="걸러 보기"></div>
           <div class="sp"></div>
-          <span class="note" id="uCount"></span>
-          <button class="btn pri" id="uSaveAll" disabled>바꾼 것 저장</button>
+          <input class="search" id="uSearch" type="search" placeholder="이름 · 메일 찾기" aria-label="이름 · 메일 찾기">
         </div>
-        <div class="card" style="margin-top:0">
-          <div class="tscroll"><table id="uTbl"></table></div>
-          <p class="note">상태를 '대기' → '활성'으로 바꾸면 승인 메일이 갑니다. 관리자 줄은 바꿀 수 없어요. 요금은 이번 달 추정.</p>
-        </div>
+        <div id="uList" class="ulist"></div>
         <div class="card">
           <div class="hd"><h2>사람 추가</h2></div>
           <div class="addf">
-            <div><label>메일</label><input id="aEmail" type="email"></div>
-            <div><label>이름</label><input id="aName"></div>
-            <div><label>등급</label><select id="aPlan"></select></div>
-            <div><label>상태</label><select id="aSt"></select></div>
-            <div><label>만료일 (비우면 없음)</label><input id="aExp" type="date"></div>
+            <div><label for="aEmail">메일</label><input id="aEmail" type="email" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+            <div><label for="aName">이름 (선택)</label><input id="aName"></div>
+            <div><label for="aPlan">등급</label><select id="aPlan"><option>무료</option><option>유료</option><option>영구</option><option>맘껏</option></select></div>
+            <div><label for="aStart">시작</label><select id="aStart"><option value="">Day 1부터 (오늘 시작)</option><option value="전체">지금까지 나온 날 전부</option></select></div>
             <div><button class="btn pri" id="aAdd" style="width:100%">추가</button></div>
           </div>
+          <p class="note">추가하면 바로 '활성'입니다. 메일은 보내지 않습니다.</p>
         </div>
+        <p class="note" id="plNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·드라마 목소리 모두 무제한 (서버 v5.12.0부터). <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
       </section>
     </main>
   </div>
@@ -218,6 +258,7 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 
 <script>
 'use strict';
+try { if (window.self !== window.top) document.documentElement.classList.add('embed'); } catch (e) { document.documentElement.classList.add('embed'); }
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -484,7 +525,7 @@ function userTable(c, sel) {
   rows.forEach(r => {
     const n = r.n || {}, top = ORDER.concat(['l']).filter((k, i, a) => a.indexOf(k) === i && n[k]).concat(Object.keys(n).filter(k => n[k] && !KIND[k])).sort((a, b) => n[b] - n[a]).map(k => (KIND[k] || k) + ' ' + n[k]).join(' · ');
     const net = AC_NET[r.plan], over = !st.day && net && r.w > net;
-    h += `<tr${over ? ' class="over"' : ''}><td>${esc(r.name) || '<span class="muted">–</span>'}</td><td>${esc(r.e)}</td><td><span class="pill">${PLAN_LAB[r.plan] || esc(r.plan) || '–'}</span></td>` +
+    h += `<tr data-e="${esc(r.e)}" title="눌러서 이 사람 관리"${over ? ' class="over"' : ''}><td>${esc(r.name) || '<span class="muted">–</span>'}</td><td>${esc(r.e)}</td><td><span class="pill">${PLAN_LAB[r.plan] || esc(r.plan) || '–'}</span></td>` +
       `<td class="num">${won1(r.w)}</td><td><span class="mini" style="width:${Math.max(2, 100 * r.w / max)}%"></span></td><td class="num muted">${Math.round(100 * r.w / tot)}%</td>` +
       (st.day ? '' : `<td>${net ? Math.round(r.w / net * 100) + '%' : '<span class="muted">–</span>'}${over ? ' <span class="ov">⚠ 순수입보다 많음</span>' : ''}</td><td class="muted wrap">${esc(top) || '–'}</td><td class="muted">${esc(r.at)}</td>`) + '</tr>';
   });
@@ -492,63 +533,82 @@ function userTable(c, sel) {
   $('#userTbl').innerHTML = h + '</tbody>';
 }
 
-/* ===================== 사용자 · 권한 ===================== */
-async function loadUsers() {
+/* ===================== 이용자 관리 (앱 설정창 '구독자 관리'를 옮김 · 서버 admin / adminSet 그대로) ===================== */
+const ADM_K = { max: '맘껏', comp: '영구', adv: '상급', paid: '유료', free: '무료' };
+const admWait = r => /대기|신청/.test(r.st || '');
+const admHit = (r, f) => !f || (f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st || '') : ADM_K[r.kind] === f && !admWait(r));
+st.uf = '';
+function loadUsers() { return st.uLoad || (st.uLoad = loadUsers1().finally(() => { st.uLoad = null; })); }   // 탭 단추와 요금 줄이 같이 불러도 한 번만
+async function loadUsers1() {
   $('#upd').textContent = '불러오는 중…';
-  try { const r = await call('admin'); st.users = r; st.edits = {}; fillUserFilters(); renderUsers(); $('#upd').textContent = '명단 ' + r.today + ' 기준'; }
+  try { const r = await call('admin'); st.users = r; renderUsers(); $('#upd').textContent = '명단 ' + r.today + ' 기준'; }
   catch (e) { if (e.auth) showLogin('관리자 메일로 로그인해 주세요.'); else { setMsg(esc(e.message)); $('#upd').textContent = ''; } }
 }
-function fillUserFilters() {
-  const u = st.users, opt = (a, v) => a.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
-  $('#uSt').innerHTML = '<option value="">상태 모두</option>' + opt(u.states); $('#uPlan').innerHTML = '<option value="">등급 모두</option>' + opt(u.plans);
-  $('#aPlan').innerHTML = opt(u.plans, '무료'); $('#aSt').innerHTML = opt(u.states, '활성');
-}
-['#uSearch', '#uSt', '#uPlan'].forEach(s => $(s).addEventListener('input', () => renderUsers()));
 function costByEmail() { const o = {}; ((st.dash && st.dash.cost && st.dash.cost.cur && st.dash.cost.rows) || []).forEach(r => o[r.e] = (o[r.e] || 0) + r.w); return o; }
 function renderUsers() {
   const u = st.users; if (!u) return;
-  const q = $('#uSearch').value.trim().toLowerCase(), fs = $('#uSt').value, fp = $('#uPlan').value, W = costByEmail();
-  const list = u.rows.filter(r => (!q || (r.name + ' ' + r.email).toLowerCase().includes(q)) && (!fs || r.st === fs) && (!fp || r.plan === fp));
-  $('#uCount').textContent = list.length + ' / ' + u.rows.length + '명';
-  const sel = (arr, v, f, em) => `<select data-e="${esc(em)}" data-f="${f}">${(arr.indexOf(v) < 0 && v ? [v] : []).concat(arr).map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
-  let h = '<thead><tr><th>이름</th><th>메일</th><th>상태</th><th>등급</th><th>만료일</th><th>분야 수</th><th>최근 접속</th><th>가입</th><th class="num">이번 달 요금</th><th></th></tr></thead><tbody>';
-  list.forEach(r => {
-    const own = r.kind === 'owner', e = st.edits[r.email] || {}, v = f => f in e ? e[f] : r[f];
-    h += `<tr class="${Object.keys(e).length ? 'dirty' : ''}"><td>${esc(r.name) || '<span class="muted">–</span>'}</td><td>${esc(r.email)}</td>` +
-      (own ? `<td><span class="pill">${esc(r.st)}</span></td><td><span class="pill">관리자</span></td><td></td><td></td>` :
-        `<td>${sel(u.states, v('st'), 'st', r.email)}</td><td>${sel(u.plans, v('plan'), 'plan', r.email)}</td>` +
-        `<td><input type="date" data-e="${esc(r.email)}" data-f="exp" value="${esc(v('exp'))}"></td>` +
-        `<td><select data-e="${esc(r.email)}" data-f="nd">${['', '1', '2', '3', '4', '5', '6'].map(x => `<option value="${x}"${String(v('nd')) === x ? ' selected' : ''}>${x || '기본'}</option>`).join('')}</select></td>`) +
-      `<td class="muted">${esc(r.seen)}</td><td class="muted">${esc(r.reg)}</td><td class="num">${W[r.email] ? won1(W[r.email]) : '<span class="muted">–</span>'}</td>` +
-      `<td>${own ? '' : `<button class="btn sm" data-save="${esc(r.email)}"${Object.keys(e).length ? '' : ' disabled'}>저장</button>`}</td></tr>`;
-  });
-  $('#uTbl').innerHTML = h + '</tbody>';
-  $('#uTbl').querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', () => {
-    const em = el.dataset.e, f = el.dataset.f, row = u.rows.find(x => x.email === em), e = st.edits[em] = st.edits[em] || {};
-    if (String(el.value) === String(row[f] || '')) delete e[f]; else e[f] = el.value;
-    if (!Object.keys(e).length) delete st.edits[em];
-    renderUsers();
-  }));
-  $('#uTbl').querySelectorAll('[data-save]').forEach(b => b.onclick = () => saveUsers([b.dataset.save]));
-  $('#uSaveAll').disabled = !Object.keys(st.edits).length;
-  $('#uSaveAll').textContent = Object.keys(st.edits).length ? `바꾼 것 저장 (${Object.keys(st.edits).length}명)` : '바꾼 것 저장';
+  const rows = u.rows.filter(r => r.kind !== 'owner'), q = $('#uSearch').value.trim().toLowerCase(), W = costByEmail();
+  $('#uTabs').innerHTML = ['', '대기', '맘껏', '영구', '상급', '유료', '무료', '정지'].map(f =>
+    `<button type="button" data-f="${f}" aria-pressed="${st.uf === f}">${f || '전체'} <span>${rows.filter(r => admHit(r, f)).length}</span></button>`).join('');
+  const show = rows.filter(r => admHit(r, st.uf) && (!q || ((r.name || '') + ' ' + r.email).toLowerCase().includes(q)))
+    .sort((a, b) => (admWait(b) - admWait(a)) || (b.reg || '').localeCompare(a.reg || '') || a.email.localeCompare(b.email));
+  const opt = (list, v) => (v && list.indexOf(v) < 0 ? [v] : []).concat(list).map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  $('#uList').innerHTML = show.map(r => {
+    const info = [r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.disc ? '분야 ' + r.disc + (r.nd ? ' (' + r.nd + '개까지)' : '') : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · ');
+    return `<div class="uc" data-e="${esc(r.email)}">
+      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? '<em class="bd bd-comp">영구</em>' : r.kind === 'max' ? '<em class="bd bd-max">맘껏</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}
+        <span class="sp"></span>${W[r.email] ? `<button type="button" class="lnk" data-cost="${esc(r.email)}" title="이용요금 표에서 보기">이번 달 ${won1(W[r.email])}</button>` : ''}</div>
+      <div class="uc2 note">${esc(info)}</div>
+      <div class="uc3"><select data-k="plan" aria-label="등급">${opt(u.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(u.states, r.st)}</select><button type="button" class="btn pri sm" data-save>저장</button></div>
+      <details><summary>만료일 · 시작일 · 분야 수 · 메모</summary>
+        <label>만료일 <input data-k="exp" type="date" value="${esc(r.exp)}"></label>
+        <label>시작일 <input data-k="start" value="${esc(r.start)}" placeholder="2026-12-14 또는 전체"></label>
+        <label>분야 수 <input data-k="nd" type="number" min="1" max="6" inputmode="numeric" value="${esc(r.nd || '')}" placeholder="1 (추가 분야마다 +1)"></label>
+        <label>메모 <input data-k="memo" value="${esc(r.memo)}"></label>
+      </details></div>`;
+  }).join('') || '<div class="card note">해당하는 사람이 없습니다</div>';
 }
-$('#uSaveAll').onclick = () => saveUsers(Object.keys(st.edits));
-async function saveUsers(emails) {
-  const approve = emails.filter(em => { const r = st.users.rows.find(x => x.email === em); return st.edits[em].st === '활성' && /대기|신청/.test(r.st); });
-  if (approve.length && !confirm(approve.join(', ') + '\n\n대기 → 활성으로 바꾸면 승인 메일이 갑니다. 저장할까요?')) return;
-  for (const em of emails) {
-    try { const r = await call('adminSet', Object.assign({ email: em }, st.edits[em])); delete st.edits[em]; if (r.list) st.users = r.list; toast(em + ' 저장' + (r.mailed ? ' · 승인 메일 보냄' : '')); }
-    catch (e) { toast(em + ': ' + e.message); }
-  }
-  renderUsers();
-}
-$('#aAdd').onclick = async () => {
-  const p = { add: 1, email: $('#aEmail').value.trim(), name: $('#aName').value.trim(), plan: $('#aPlan').value, st: $('#aSt').value, exp: $('#aExp').value };
-  if (!p.exp) delete p.exp;
-  try { const r = await call('adminSet', p); if (r.list) st.users = r.list; renderUsers(); toast(p.email + ' 추가했습니다'); $('#aEmail').value = ''; $('#aName').value = ''; $('#aExp').value = ''; }
-  catch (e) { toast(e.message); }
+$('#uSearch').addEventListener('input', renderUsers);
+$('#uTabs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; st.uf = b.dataset.f; renderUsers(); };
+$('#uList').onclick = async e => {
+  const c = e.target.closest('[data-cost]'); if (c) { goCost(c.dataset.cost); return; }
+  const b = e.target.closest('[data-save]'); if (!b) return;
+  const card = b.closest('.uc'), em = card.dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
+  const p = { email: em };
+  card.querySelectorAll('[data-k]').forEach(x => { const k = x.dataset.k, v = x.value.trim(); if (v !== String(r[k] || '')) p[k] = v; });
+  if (Object.keys(p).length < 2) { toast('바뀐 내용이 없습니다'); return; }
+  if (p.st === '활성' && admWait(r) && !confirm(em + ' 님을 승인하고 승인 안내 메일을 보낼까요?')) return;
+  if (p.plan === '영구' && !confirm(em + ' 님을 영구 무료(전체 이용, 만료 없음)로 바꿀까요?')) return;
+  if (p.plan === '맘껏' && !confirm(em + ' 님을 맘껏(가족 · AI·통역·실시간 통역·목소리 모두 무제한, 만료 없음)으로 바꿀까요?\n쓴 만큼 API 요금이 나오고, 관리자 요금 화면에 보입니다.')) return;
+  b.disabled = true;
+  try { const res = await call('adminSet', p); if (res.list) st.users = res.list; renderUsers(); toast('저장했습니다' + (res.mailed ? ' · 승인 메일을 보냈습니다' : '')); }
+  catch (e2) { toast('저장 실패: ' + e2.message); b.disabled = false; }
 };
+$('#aAdd').onclick = async () => {
+  const p = { add: 1, email: $('#aEmail').value.trim().toLowerCase(), name: $('#aName').value.trim(), plan: $('#aPlan').value, start: $('#aStart').value };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { toast('메일 주소를 확인해 주세요'); return; }
+  if (st.users && st.users.rows.some(r => r.email === p.email)) { toast('이미 명단에 있습니다'); return; }
+  if (p.plan === '맘껏' && !confirm(p.email + ' 님을 맘껏(가족 · 모두 무제한, 만료 없음)으로 추가할까요?')) return;
+  $('#aAdd').disabled = true;
+  try { const res = await call('adminSet', p); if (res.list) st.users = res.list; st.uf = ''; renderUsers(); $('#aEmail').value = $('#aName').value = ''; toast(p.email + ' 추가했습니다'); }
+  catch (e) { toast('추가 실패: ' + e.message); }
+  finally { $('#aAdd').disabled = false; }
+};
+/* 요금 줄 ↔ 관리 카드 */
+function setTab(t) { const b = document.querySelector(`.tab[data-tab="${t}"]`); if (b && st.tab !== t) b.click(); }
+function flash(el) { if (!el) return; el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); }
+async function goUser(em) {
+  setTab('users'); if (!st.users || st.uLoad) await loadUsers();
+  const r = st.users && st.users.rows.find(x => x.email === em);
+  if (!r || r.kind === 'owner') { toast(r ? '관리자 줄은 여기서 바꾸지 않아요' : '명단에 없는 메일입니다'); return; }
+  st.uf = ''; $('#uSearch').value = ''; renderUsers();
+  flash([...document.querySelectorAll('#uList .uc')].find(x => x.dataset.e === em));
+}
+function goCost(em) {
+  setTab('cost'); if (st.day) { st.day = ''; renderCost(); }
+  flash([...document.querySelectorAll('#userTbl tr[data-e]')].find(x => x.dataset.e === em));
+}
+$('#userTbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-e]'); if (tr) goUser(tr.dataset.e); });
 
 /* ---------- 시작 ---------- */
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (st.dash && st.tab === 'cost') renderCost(); }, 150); });
