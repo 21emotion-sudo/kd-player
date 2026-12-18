@@ -1274,7 +1274,7 @@ html body .pfoot,html body #porder{background:var(--linen) var(--weaveL)}
 html body .pfoot .tagline{color:var(--cocoa);font-family:var(--cute)}
 /* 고르기 칩 (분야·세부·대화 마치기·처음 설정·관리 탭) */
 html body #trkSet .chips button,html body .tkchips button,html body .dnX button,html body .obC button{background-color:var(--linen);background-image:var(--weaveL);color:var(--cocoa);border-color:#ecd9c8}
-html body #trkSet .chips button.on,html body .tkchips button.on,html body .dnX button.on,html body .obC button.on,html body #admTabs button.on,html body #acHd button.on{background-color:var(--coral);background-image:var(--weave);border-color:var(--coral);color:#fff;outline:1.3px dashed rgba(255,255,255,.65);outline-offset:-4px}
+html body #trkSet .chips button.on,html body .tkchips button.on,html body .dnX button.on,html body .obC button.on,html body #admTabs button.on{background-color:var(--coral);background-image:var(--weave);border-color:var(--coral);color:#fff;outline:1.3px dashed rgba(255,255,255,.65);outline-offset:-4px}
 /* 로그인 */
 html body #gate{background:linear-gradient(180deg,#ffd9c7 0%,#ffeadf 45%,#fff7f0 100%)}
 html body #gate .gbox{border-radius:22px;box-shadow:0 4px 0 #f1d6c6,0 18px 40px -16px rgba(160,90,60,.45)}
@@ -6657,7 +6657,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.19';
+const VER = '2.3.21';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
