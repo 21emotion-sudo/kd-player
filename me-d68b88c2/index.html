@@ -413,7 +413,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #printArea .pfoot,#pdfArea .pfoot{color:#999;font-size:8.5pt;margin-top:12pt;background:none;border:0;padding:0;box-shadow:none}
 /* admin:start */
 /* 2.3.20 (오너: "관리자 설정창을 열면 닫기버튼이 있는데 옆에 대시보드 바로가기를 만들어줘(요금/이용자 관리)"): 설정 맨 위 📊 → 관리 현황(admin/)을 앱 안 창으로 (같은 로그인 · 닫으면 설정으로) */
-html body .sheet .hd #admDash{margin-right:6px;white-space:nowrap}
+html body .sheet .hd #admDash{display:inline-flex;align-items:center;gap:6px;height:36px;margin-right:8px;padding:0 13px 0 5px;border:2px solid #fff;border-radius:18px;background:linear-gradient(180deg,#fff,#fff5ef);box-shadow:0 2px 0 rgba(91,64,55,.13),0 6px 12px -6px rgba(232,105,74,.55);font:400 15px var(--cute,var(--sans));color:var(--cocoa,#5b4037);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body .sheet .hd #admDash i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#ffb39b,#ff8a6b 55%,#e8694a);box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+html body .sheet .hd #admDash svg{width:15px;height:15px;fill:#fff}
+html body .sheet .hd #admDash:active{transform:translateY(1px) scale(.97);box-shadow:0 1px 0 rgba(91,64,55,.13)}
 #admWrap{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:#fff}
 #admWrap.show{display:flex}
 #admWrap .wt{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid #e3e8ec;background:#fff8f3}
@@ -2032,7 +2035,7 @@ body{letter-spacing:-.2px}
   </div>
 </div>
 <div class="sheet" id="sheetSet">
-  <div class="hd"><b>설정 <small id="setVer"></small></b><!-- admin:start --><button class="btn g" id="admDash" type="button" style="display:none" title="요금 · 이용자 관리 (구독자 명단 · 등급 · 승인 · API 요금)">📊 요금·이용자</button><!-- admin:end --><button class="btn g" data-close>닫기</button></div>
+  <div class="hd"><b>설정 <small id="setVer"></small></b><!-- admin:start --><button id="admDash" type="button" style="display:none" title="요금 · 이용자 관리 (구독자 명단 · 등급 · 승인 · API 요금)"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="2"/><rect x="10" y="8" width="4" height="12" rx="2"/><rect x="16" y="4" width="4" height="16" rx="2"/></svg></i><span>요금·이용자</span></button><!-- admin:end --><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
     <!-- 2.3.12 (오너: "설정의 가장 맨 앞에 내 이름으로 듣기 · 내 역할 선택은 설정 두 번째"): 내 이름 → 내 역할 선택 (영어 트랙 · 일본어 이야기) → 직접 적는 역할 → 나머지 -->
     <div class="set" id="heroSet" style="display:none"><div class="lb"><div>내 이름으로 듣기<em class="lockb">🔒 유료·상급</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
@@ -6703,7 +6706,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.22';
+const VER = '2.3.23';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
