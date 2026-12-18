@@ -92,6 +92,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tscroll td.wrap { white-space: normal; min-width: 200px; }
 .mini { height: 8px; background: var(--seq); border-radius: 0 4px 4px 0; display: inline-block; vertical-align: middle; }
 .muted { color: var(--text-tertiary); }
+tr.over td { background: var(--warn-bg); }
+.ov { color: var(--warn-ink); font-weight: 600; white-space: nowrap; }
 .pill { font-size: 12px; border-radius: 999px; padding: 1px 8px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
 tr.dirty td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 td select, td input { border: 1px solid var(--line); background: var(--surface-1); border-radius: 6px; padding: 4px 6px; font-size: 13px; max-width: 130px; }
@@ -224,11 +226,18 @@ const won1 = v => (v || 0) < 10 && (v || 0) > 0 ? '₩' + (Math.round(v * 10) / 
 const KIND = { t: '회화', h: '말소리 받아쓰기', i: '통역', a: 'AI 강사 질문', d: '발음 받아쓰기', s: '드라마 목소리', l: '실시간 통역' };
 const ORDER = ['t', 'h', 'i', 'a', 'd', 's', 'l'];          // 색은 이 순서대로 고정 (s1…s7)
 const COL = k => `var(--s${ORDER.indexOf(k) + 1})`;
-const PLAN_LAB = { owner: '관리자', free: '무료', paid: '유료', adv: '상급', comp: '영구', max: '맘껏' };
+const PLAN_LAB = { owner: '관리자', max: '맘껏', comp: '영구', adv: '상급·맞춤', paid: '기본', free: '무료·체험' };   // 앱 설정창 'API 요금 · 사용자별'과 같은 이름
+const AC_NET = { paid: 6375, adv: 8951 };   // 한 달 순수입 (연간 기준 – 더 낮은 쪽, 부가세·수수료 뺀 값) – 앱 설정창과 같은 값
 
 /* ---------- 로그인: 같은 주소의 말통 앱에 로그인돼 있으면 그 열쇠를 씀 ---------- */
-let TOK = localStorage.getItem('kdp.dash.tok') || localStorage.getItem('kdp.tok') || '';
+// 앱 안 창(iframe)으로 열려도 같은 주소라 앱의 'kdp.tok'로 그대로 들어옴. 한 열쇠가 안 되면 다른 열쇠로 한 번 더
+const tokList = () => [localStorage.getItem('kdp.dash.tok'), localStorage.getItem('kdp.tok')].filter((v, i, a) => v && a.indexOf(v) === i);
+let TOK = tokList()[0] || '';
 async function call(fn, params = {}, open = false) {
+  try { return await call1(fn, params, open); }
+  catch (e) { const alt = !open && e.auth && tokList().find(t => t !== TOK); if (!alt) throw e; TOK = alt; return call1(fn, params, open); }
+}
+async function call1(fn, params, open) {
   const q = new URLSearchParams(Object.assign({ fn }, params));
   if (!open && TOK) q.set('t', TOK);
   let r; try { r = await fetch(API + '?' + q, { cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
@@ -360,7 +369,8 @@ function renderCost() {
   const M = sumObj(sel, 'm');
   hbars('#modelBars', Object.keys(M).sort((a, b) => M[b] - M[a]).map(m => ({ lab: m, v: M[m], col: 'var(--seq)' })), st.legacy ? 'v5.13.3 배포 뒤부터 나와요' : '이 기간에는 모델별 기록이 없어요');
   userTable(c, sel);
-  $('#costNote').textContent = (c.note || '') + (days.some(x => x.live) ? ' 오늘 것은 실시간 (다음 날 시트 \'API요금_일별\' 탭으로 옮겨짐).' : '');
+  $('#costNote').textContent = (c.note || '') + (c.note && !/실시간/.test(c.note) ? ' 실시간 통역은 연결된 1분에 약 60원으로 잡음 (Google 가격 기준 추정).' : '') +
+    ' 순수입 대비 = 기본 한 달 순수입 6,375원 · 상급·맞춤 8,951원 (연간 기준 – 더 낮은 쪽, 부가세·수수료 뺀 값)에 견준 비율.' + (days.some(x => x.live) ? ' 오늘 것은 실시간 (다음 날 시트 \'API요금_일별\' 탭으로 옮겨짐).' : '');
   $('#srcNote').textContent = '말통 서버 추정 요금 (귀뜸 · 개발 작업은 들어 있지 않음)';
 }
 function prevDay(s) { if (!s) return ''; const t = new Date(s + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
@@ -470,14 +480,15 @@ function userTable(c, sel) {
   } else { rows = (c.rows || []).slice(); $('#userTitle').textContent = '사용자별 이용금액 · ' + ymLab(st.ym); $('#userNote').textContent = '한 달 합계'; }
   rows.sort((a, b) => b.w - a.w);
   const max = Math.max(1, ...rows.map(r => r.w)), tot = rows.reduce((a, r) => a + r.w, 0) || 1;
-  let h = '<thead><tr><th>이름</th><th>메일</th><th>등급</th><th class="num">이용금액</th><th style="width:18%"></th><th class="num">비중</th>' + (st.day ? '' : '<th>많이 쓴 기능 (부른 수)</th><th>마지막</th>') + '</tr></thead><tbody>';
+  let h = '<thead><tr><th>이름</th><th>메일</th><th>등급</th><th class="num">이용금액</th><th style="width:18%"></th><th class="num">비중</th>' + (st.day ? '' : '<th>순수입 대비</th><th>쓴 기능 (부른 수)</th><th>마지막</th>') + '</tr></thead><tbody>';
   rows.forEach(r => {
-    const n = r.n || {}, top = ORDER.concat(['l']).filter((k, i, a) => a.indexOf(k) === i && n[k]).sort((a, b) => n[b] - n[a]).slice(0, 3).map(k => KIND[k] + ' ' + n[k]).join(' · ');
-    h += `<tr><td>${esc(r.name) || '<span class="muted">–</span>'}</td><td>${esc(r.e)}</td><td><span class="pill">${PLAN_LAB[r.plan] || esc(r.plan) || '–'}</span></td>` +
+    const n = r.n || {}, top = ORDER.concat(['l']).filter((k, i, a) => a.indexOf(k) === i && n[k]).concat(Object.keys(n).filter(k => n[k] && !KIND[k])).sort((a, b) => n[b] - n[a]).map(k => (KIND[k] || k) + ' ' + n[k]).join(' · ');
+    const net = AC_NET[r.plan], over = !st.day && net && r.w > net;
+    h += `<tr${over ? ' class="over"' : ''}><td>${esc(r.name) || '<span class="muted">–</span>'}</td><td>${esc(r.e)}</td><td><span class="pill">${PLAN_LAB[r.plan] || esc(r.plan) || '–'}</span></td>` +
       `<td class="num">${won1(r.w)}</td><td><span class="mini" style="width:${Math.max(2, 100 * r.w / max)}%"></span></td><td class="num muted">${Math.round(100 * r.w / tot)}%</td>` +
-      (st.day ? '' : `<td class="muted wrap">${esc(top) || '–'}</td><td class="muted">${esc(r.at)}</td>`) + '</tr>';
+      (st.day ? '' : `<td>${net ? Math.round(r.w / net * 100) + '%' : '<span class="muted">–</span>'}${over ? ' <span class="ov">⚠ 순수입보다 많음</span>' : ''}</td><td class="muted wrap">${esc(top) || '–'}</td><td class="muted">${esc(r.at)}</td>`) + '</tr>';
   });
-  if (!rows.length) h += `<tr><td colspan="8" class="muted">아직 없어요</td></tr>`;
+  if (!rows.length) h += `<tr><td colspan="9" class="muted">아직 없어요</td></tr>`;
   $('#userTbl').innerHTML = h + '</tbody>';
 }
 
@@ -541,7 +552,7 @@ $('#aAdd').onclick = async () => {
 
 /* ---------- 시작 ---------- */
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (st.dash && st.tab === 'cost') renderCost(); }, 150); });
-setInterval(() => { if (!document.hidden && st.tab === 'cost' && st.dash && st.dash.cost.cur && !$('#app').classList.contains('hide')) loadDash().catch(() => { }); }, 60000);
+setInterval(() => { if (!document.hidden && st.tab === 'cost' && st.dash && st.dash.cost.cur && !$('#app').classList.contains('hide')) loadDash().catch(() => { }); }, 30000);   // 이번 달은 30초마다 (앱 설정창과 같게)
 if (TOK) start(); else showLogin();
 </script>
 </body>
