@@ -2,7 +2,7 @@
   "appId": "com.airportdiaries.app",
   "appName": "Maltong",
   "webDir": "www",
-  "backgroundColor": "#abc1d1",
+  "backgroundColor": "#fae6d9",
   "android": {
     "allowMixedContent": false
   },
