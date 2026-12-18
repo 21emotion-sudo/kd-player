@@ -425,12 +425,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .adm details{margin-top:6px;font-size:13px}.adm label{display:flex;align-items:center;gap:6px;margin:5px 0}
 .adm label input,#admNew input,#admNew select{flex:1;min-width:0;padding:6px 8px;border:1px solid #cfd6dc;border-radius:8px;font-size:15px;background:#fff}
 #admNew{display:grid;gap:6px;margin-top:6px}
-/* 1.45.0 사용자별 API 요금 */
-#acHd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}#acHd button{padding:6px 11px;border-radius:16px;border:1.5px solid #c5cdd4;font-size:13px;background:#fff;color:#334}
-#acHd button.on{background:var(--accent);border-color:var(--accent);color:#fff}#acHd .acLive{font-size:12px;color:var(--mute);margin-left:auto}
-#acSum{font-size:14px;line-height:1.5;margin:0 0 6px}#acSum b{font-size:18px}
-#acDay{display:flex;align-items:flex-end;gap:2px;height:46px;margin:4px 0 2px;border-bottom:1px solid #e3e8ec}#acDay i{flex:1;background:var(--accent);opacity:.75;border-radius:2px 2px 0 0;min-height:1px}#acDay i.f{background:#e3e8ec;opacity:1}
-#acDayL{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:8px}
 /* 2.3.20 (오너: "관리자 설정창을 열면 닫기버튼이 있는데 옆에 대시보드 바로가기를 만들어줘(요금/이용자 관리)"): 설정 맨 위 📊 → 관리 현황(admin/)을 앱 안 창으로 (같은 로그인 · 닫으면 설정으로) */
 html body .sheet .hd #admDash{margin-right:6px;white-space:nowrap}
 #admWrap{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:#fff}
@@ -438,8 +432,6 @@ html body .sheet .hd #admDash{margin-right:6px;white-space:nowrap}
 #admWrap .wt{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid #e3e8ec;background:#fff8f3}
 #admWrap .wt b{font-size:16px}
 #admWrap iframe{flex:1;width:100%;border:0}
-.acR{display:grid;grid-template-columns:1fr auto;gap:2px 8px;border:1px solid #e3e8ec;border-radius:12px;padding:8px 10px;margin:0 0 6px;font-size:13.5px}
-.acR b{word-break:break-all}.acR .w{font-weight:700;text-align:right;white-space:nowrap}.acR small{grid-column:1/3;color:var(--mute);font-size:12px}.acR.over{border-color:#d9822b;background:#fff7ee}.acR .ov{color:#c0392b;font-weight:700}
 /* admin:end */
 #trkSet .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 #trkSet .chips button{padding:7px 11px;border-radius:16px;border:1.5px solid #c5cdd4;font-size:14px;background:#fff;color:#334}
@@ -1304,7 +1296,7 @@ html body .pfoot,html body #porder{background:var(--linen) var(--weaveL)}
 html body .pfoot .tagline{color:var(--cocoa);font-family:var(--cute)}
 /* 고르기 칩 (분야·세부·대화 마치기·처음 설정·관리 탭) */
 html body #trkSet .chips button,html body .tkchips button,html body .dnX button,html body .obC button{background-color:var(--linen);background-image:var(--weaveL);color:var(--cocoa);border-color:#ecd9c8}
-html body #trkSet .chips button.on,html body .tkchips button.on,html body .dnX button.on,html body .obC button.on,html body #admTabs button.on,html body #acHd button.on{background-color:var(--coral);background-image:var(--weave);border-color:var(--coral);color:#fff;outline:1.3px dashed rgba(255,255,255,.65);outline-offset:-4px}
+html body #trkSet .chips button.on,html body .tkchips button.on,html body .dnX button.on,html body .obC button.on,html body #admTabs button.on{background-color:var(--coral);background-image:var(--weave);border-color:var(--coral);color:#fff;outline:1.3px dashed rgba(255,255,255,.65);outline-offset:-4px}
 /* 로그인 */
 html body #gate{background:linear-gradient(180deg,#ffd9c7 0%,#ffeadf 45%,#fff7f0 100%)}
 html body #gate .gbox{border-radius:22px;box-shadow:0 4px 0 #f1d6c6,0 18px 40px -16px rgba(160,90,60,.45)}
@@ -2137,10 +2129,6 @@ body{letter-spacing:-.2px}
         <div style="font-size:12px;color:var(--mute);margin-top:6px">추가하면 바로 '활성'입니다. 메일은 보내지 않습니다.</div>
       </details>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="admPlNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·드라마 목소리 모두 무제한 (서버 v5.12.0부터). 대기 → 활성으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</div>
-    </div>
-    <div class="set" id="acSet" style="display:none"><div class="lb"><div>API 요금 · 사용자별 <span>관리자만 보임</span></div></div>
-      <div id="acHd"><button data-m="0" class="on">이번 달</button><button data-m="1">지난 달</button><button id="acR">새로 고침</button><span class="acLive" id="acLive"></span></div>
-      <div id="acSum"></div><div id="acDay"></div><div id="acDayL"></div><div id="acList"></div><div class="adm2" id="acNote"></div>
     </div>
     <!-- admin:end -->
     <div class="set" id="acctSet" style="display:none"><div class="lb">구독 계정</div>
@@ -6428,10 +6416,9 @@ $('#admDash').onclick = () => { const f = $('#admFrame'); if (f.getAttribute('sr
 $('#admWrapX').onclick = () => $('#admWrap').classList.remove('show');
 function admUI() {
   const me = LIB && LIB.me, on = !!(me && me.plan === 'owner' && AUTH.t);
-  $('#admSet').style.display = on ? '' : 'none'; $('#acSet').style.display = on ? '' : 'none';   // 1.45.0
+  $('#admSet').style.display = on ? '' : 'none';
   $('#admDash').style.display = on ? '' : 'none';   // 2.3.20
   if (on && !ADM) admLoad();
-  if (on) acLoad();
 }
 async function admLoad() {
   $('#admLoad').disabled = true;
@@ -6482,39 +6469,7 @@ $('#admAdd').onclick = async () => {
   catch (e) { toast('추가 실패: ' + (e.message || e)); }
   finally { $('#admAdd').disabled = false; }
 };
-/* 1.45.0 (오너: "사용자별로 api이용요금을 실시간으로 관리자 모드에서 볼수있게 해줘 1일부터 말일기준으로"): 서버 v5.9.1+가 Gemini를 부를 때마다
-   토큰 수 × 가격표로 그 사람의 이번 달 요금을 쌓음 → 여기서 1일~말일 합계 · 날마다 · 사용자별. 설정이 열려 있는 동안 30초마다 새로 고침 */
-let ACST = null, acM = 0, acT = 0, acBusy = false;
-const AC_NET = { paid: 6375, adv: 8951 };   // 한 달 순수입 (연간 기준 – 더 낮은 쪽, 부가세·수수료 뺀 값)
-const AC_PL = { owner: '관리자', max: '맘껏', comp: '영구', adv: '상급·맞춤', paid: '기본', free: '무료·체험' };
-const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
-function acYm(m) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - m); return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2); }
-async function acLoad(quiet) {
-  if (acBusy) return; acBusy = true;
-  if (!quiet) $('#acSum').textContent = '불러오는 중…';
-  try { ACST = await gs('adminCost', acYm(acM)); acRender(); }
-  catch (e) { $('#acSum').textContent = '불러오기 실패: ' + (e.message || e) + (/n\/a|bad|unknown|관리자/.test(e.message || '') ? '' : ' (서버 v5.9.1 배포 필요)'); }
-  finally { acBusy = false; }
-  clearTimeout(acT); if (acM === 0) acT = setTimeout(() => { if ($('#sheetSet').classList.contains('open') && $('#acSet').style.display !== 'none') acLoad(true); else acT = 0; }, 30000);
-}
-function acRender() {
-  const A = ACST; if (!A) return; const K = A.kinds || {};
-  const m = +A.ym.slice(4), proj = A.cur && A.today ? A.total / A.today * A.days : A.total;
-  $('#acSum').innerHTML = `${m}월 1일 ~ ${A.days}일${A.cur ? ` (오늘 ${A.today}일까지)` : ''} · 합계 <b>${won(A.total)}</b> · ${A.rows.length}명` +
-    (A.cur && A.today < A.days ? `<br>이 속도면 말일까지 약 <b>${won(proj)}</b>` : '');
-  const D = A.daily || {}, mx = Math.max(1, ...Object.values(D));
-  $('#acDay').innerHTML = A.cur ? Array.from({ length: A.days }, (_, i) => { const v = D[('0' + (i + 1)).slice(-2)] || 0; return `<i class="${i + 1 > A.today ? 'f' : ''}" style="height:${Math.max(2, v / mx * 100)}%" title="${i + 1}일 ${won(v)}"></i>`; }).join('') : '';
-  $('#acDayL').innerHTML = A.cur ? `<span>1일</span><span>하루 최고 ${won(mx)}</span><span>${A.days}일</span>` : '';
-  $('#acList').innerHTML = A.rows.map(r => { const net = AC_NET[r.plan], over = net && r.w > net;
-    const n = Object.keys(r.n || {}).filter(k => r.n[k]).map(k => (K[k] || k) + ' ' + r.n[k]).join(' · ');
-    return `<div class="acR${over ? ' over' : ''}"><b>${esc(r.name || r.e.split('@')[0])} <span style="font-weight:400;color:var(--mute);font-size:12px">${esc(r.e)} · ${esc(AC_PL[r.plan] || r.plan)}</span></b><span class="w">${won(r.w)}</span>
-      <small>${esc(n || '–')}${r.at ? ' · 마지막 ' + esc(r.at) : ''}${net ? ` · 순수입의 ${Math.round(r.w / net * 100)}%` : ''}${over ? ' <span class="ov">⚠ 순수입보다 많음</span>' : ''}</small></div>`; }).join('') || '<div class="adm2">아직 기록이 없어요</div>';
-  $('#acNote').textContent = (A.note || '') + (A.note && !/실시간/.test(A.note) ? ' 실시간 통역은 연결된 1분에 약 60원으로 잡음 (Google 가격 기준 추정).' : '');   // 2.1.3
-  $('#acLive').textContent = A.cur ? '30초마다 새로 고침 · ' + new Date().toTimeString().slice(0, 5) : '';
-  $('#acHd').querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', +b.dataset.m === acM));
-}
-$('#acHd').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { acM = +b.dataset.m; acLoad(); } };
-$('#acR').onclick = () => acLoad();
+/* 1.45.0 사용자별 API 요금 칸 → 2.3.21 관리 현황 대시보드(📊 요금·이용자)로 옮김 */
 /* admin:end */
 
 /* ---------- 단어장: the vocabulary app (../vocab/) inside the player; same login, the server gives each tier its share ---------- */
@@ -6827,7 +6782,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.20';
+const VER = '2.3.21';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
