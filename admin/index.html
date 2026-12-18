@@ -287,10 +287,22 @@ async function loadDash() {
     try { const c = await call('adminCost', st.ym ? { ym: st.ym } : {}); d = legacyDash(c); st.legacy = true; }
     catch (e2) { if (e2.auth) { showLogin('관리자 메일로 로그인해 주세요.'); throw e2; } $('#upd').textContent = ''; setMsg(esc(e2.message)); throw e2; }
   }
+  addRest(d);
   st.dash = d; st.ym = d.cost.ym; if (!st.cur || d.cost.cur) st.cur = d.cost.cur ? d.cost.ym : st.cur || d.cost.ym;
   $('#upd').textContent = (d.now ? d.now.slice(5) : new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + ' 기준';
   setMsg(st.legacy ? '서버가 아직 v5.13.3 전이라 <b>일별 합계 · 사용자별 월 합계</b>만 보입니다. Code_v5.13.3 을 배포하면 기능별 · 시간대별 · 잔액이 함께 나옵니다.' : '');
   renderCost();
+}
+// 배포한 날처럼 기능별 기록이 하루 중간부터 있는 날: 서버의 하루 합계(cost.daily)와 차이를 '기능 구분 전'으로 채움
+function addRest(d) {
+  const c = d.cost || {}, ym = String(c.ym || ''), by = {};
+  (d.days || []).forEach(x => { by[x.d] = x; const s = Object.values(x.k || {}).reduce((a, b) => a + (+b || 0), 0); x.rest = x.old && !s ? x.tot : 0; });
+  for (const dd in c.daily || {}) {
+    const ds = ym.slice(0, 4) + '-' + ym.slice(4) + '-' + String(dd).padStart(2, '0'), v = +c.daily[dd] || 0, x = by[ds];
+    if (!x) { const n = { d: ds, tot: v, k: {}, n: {}, m: {}, h: {}, u: {}, old: 1, rest: v }; d.days.push(n); by[ds] = n; continue; }
+    const gap = v - x.tot; if (gap > 0.5) { x.rest = (x.rest || 0) + gap; x.tot = v; x.old = 1; }
+  }
+  d.days.sort((a, b) => a.d < b.d ? -1 : 1);
 }
 function legacyDash(c) {
   const days = Object.keys(c.daily || {}).sort().map(dd => ({ d: c.ym.slice(0, 4) + '-' + c.ym.slice(4) + '-' + String(dd).padStart(2, '0'), tot: +c.daily[dd] || 0, k: {}, n: {}, m: {}, h: {}, u: {}, old: 1 }));
@@ -317,7 +329,11 @@ function renderCost() {
   } else { $('#tTodayK').textContent = '하루 평균'; $('#tToday').textContent = won(total / (c.days || 30)); $('#tTodayS').textContent = ''; }
   $('#tMonth').textContent = won(total);
   $('#tMonthS').textContent = c.cur ? '1일 ~ ' + c.today + '일' : '1일 ~ ' + c.days + '일';
-  if (c.cur) { const fc = total / Math.max(1, c.today) * c.days; $('#tFc').textContent = won(fc); $('#tFcS').textContent = '지금 속도 (하루 ' + won(total / Math.max(1, c.today)) + ')'; }
+  if (c.cur) {   // 기록이 시작된 날부터의 하루 평균으로 남은 날을 채움
+    const first = Math.min(c.today, ...days.filter(x => x.tot > 0).map(x => +x.d.slice(8))), nd = Math.max(1, c.today - first + 1), rate = total / nd;
+    $('#tFc').textContent = won(total + rate * Math.max(0, c.days - c.today));
+    $('#tFcS').textContent = '지금 속도 (하루 ' + won(rate) + (first > 1 ? ' · ' + first + '일부터' : '') + ')';
+  }
   else { $('#tFc').textContent = '–'; $('#tFcS').textContent = '지난달'; }
   const nUsers = new Set((c.rows || []).filter(r => r.w > 0).map(r => r.e)).size;
   $('#tUsers').textContent = nUsers + '명'; $('#tUsersS').textContent = '이번 달 요금이 생긴 사람';
@@ -385,7 +401,8 @@ function drawDays(days, kinds, c) {
     const x0 = L + (dd - 1) * bw + gap / 2, row = by[dd];
     if (dd === 1 || dd % 5 === 0 || (dd === n && n % 5 >= 3)) s += `<text x="${x0 + w / 2}" y="${T + H + 17}" text-anchor="middle">${dd}</text>`;
     if (!row || !(row.tot > 0)) continue;
-    const segs = row.old && !Object.keys(row.k || {}).length ? [{ k: '_', v: row.tot }] : kinds.filter(k => (row.k || {})[k] > 0).map(k => ({ k, v: row.k[k] }));
+    const segs = kinds.filter(k => (row.k || {})[k] > 0).map(k => ({ k, v: row.k[k] }));
+    if (row.rest > 0) segs.push({ k: '_', v: row.rest });
     let y = T + H; const sel = !st.day || st.day === row.d;
     segs.forEach((g, i) => {
       const h = H * g.v / max, top = i === segs.length - 1, hh = Math.max(top ? 1 : 0, h - (top ? 0 : 2));
@@ -406,7 +423,8 @@ function drawDays(days, kinds, c) {
 function dayTip(row) {
   const ks = ORDER.filter(k => (row.k || {})[k] > 0);
   return `<div class="t">${+row.d.slice(5, 7)}월 ${+row.d.slice(8)}일 · ${won(row.tot)}${row.live ? ' <span class="muted">(실시간)</span>' : ''}</div>` +
-    (ks.length ? ks.map(k => `<div class="r"><span><i style="background:${COL(k)}"></i>${KIND[k]}</span><span>${won1(row.k[k])}</span></div>`).join('') : '<div class="muted">기능 구분 전 (합계만)</div>');
+    ks.map(k => `<div class="r"><span><i style="background:${COL(k)}"></i>${KIND[k]}</span><span>${won1(row.k[k])}</span></div>`).join('') +
+    (row.rest > 0 ? (ks.length ? `<div class="r"><span><i style="background:var(--neutral)"></i>기능 구분 전</span><span>${won1(row.rest)}</span></div>` : '<div class="muted">기능 구분 전 (합계만)</div>') : '');
 }
 function dayTable(days, kinds) {
   const ks = kinds.length ? kinds : [];
