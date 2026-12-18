@@ -12,16 +12,17 @@
 .viz-root {
   color-scheme: light;
   --page: #f4f4f2; --surface-1: #ffffff; --surface-2: #f7f7f5; --line: #e4e4e0; --grid: #ececea;
-  --text-primary: #191919; --text-secondary: #666666; --text-tertiary: #8a8a8a;
+  --text-primary: #191919; --text-secondary: #555555; --text-tertiary: #6e6e6e;
   --accent: #257de0; --accent-ink: #1757ac; --danger: #c62f30; --good-ink: #006c10; --warn-bg: #fff4d6; --warn-ink: #6b4a00;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
   --neutral: #bdbdb8; --seq: #257de0;
+  --sel: #1d66bd;   /* 고른 탭·칩 바탕 (흰 글씨 대비 5:1 이상) */
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
     --page: #111111; --surface-1: #191919; --surface-2: #212121; --line: #303030; --grid: #2a2a2a;
-    --text-primary: #efefef; --text-secondary: #9c9c9c; --text-tertiary: #7a7a7a;
+    --text-primary: #efefef; --text-secondary: #b4b4b4; --text-tertiary: #969696;
     --accent: #338ced; --accent-ink: #84b9f3; --danger: #eb6263; --good-ink: #0aac23; --warn-bg: #3a2f10; --warn-ink: #f5d27a;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
     --neutral: #4d4d4d; --seq: #338ced;
@@ -38,9 +39,23 @@ header.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 56
 header.top h1 { font-size: 18px; margin: 0; font-weight: 700; }
 header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .sp { flex: 1; }
-.tabs { display: flex; gap: 4px; }
-.tab { border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text-secondary); font-weight: 600; }
-.tab[aria-selected="true"] { background: var(--surface-2); color: var(--text-primary); }
+/* 탭: 고른 쪽은 파랗게 채움 – 눌렸는지 한눈에 */
+.tabs { display: flex; gap: 0; border: 1.5px solid var(--sel); border-radius: 10px; overflow: hidden; }
+.tab { border: 0; background: var(--surface-1); padding: 0 18px; min-height: 40px; cursor: pointer; color: var(--accent-ink); font-weight: 700; font-size: 15px; }
+.tab + .tab { border-left: 1.5px solid var(--sel); }
+.tab[aria-selected="true"] { background: var(--sel); color: #fff; }
+.tab:focus-visible, .chips button:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+html.embed header.top h1 { display: none; }   /* 앱 안 창: 제목은 앱 위쪽 줄이 보여 줌 */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  header.top .wrap { gap: 8px; padding-bottom: 10px; padding-top: max(env(safe-area-inset-top), 10px); }
+  header.top h1 { flex: 1 0 100%; padding-top: 10px; }
+  .tabs { flex: 1 0 100%; order: 1; }
+  .tab { flex: 1; min-height: 46px; font-size: 16px; }
+  header.top .sp { display: none; }
+  #upd { order: 2; flex: 1; }
+  #reload, #logout { order: 3; min-height: 36px; }
+}
 .btn { border: 1px solid var(--line); background: var(--surface-1); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
 .btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -57,7 +72,9 @@ header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 @media (max-width: 520px) { .tile .v { font-size: 21px; } .tile { padding: 12px; } }
 .tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.tile .k { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+.tile .k { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tile .k .btn { white-space: nowrap; }
+.nw { white-space: nowrap; }
 .tile .v { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .tile .s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
 .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
@@ -107,7 +124,7 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-secondary); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; font-weight: 600; }
 .chips button span { font-weight: 400; color: var(--text-tertiary); }
-.chips button[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--surface-1); }
+.chips button[aria-pressed="true"] { background: var(--sel); border-color: var(--sel); color: #fff; }
 .chips button[aria-pressed="true"] span { color: inherit; opacity: .75; }
 #uSearch { flex: 1 1 200px; max-width: 320px; }
 @media (max-width: 600px) { #uSearch { max-width: none; } }
@@ -176,7 +193,7 @@ tr.flash { outline: 3px solid var(--accent); outline-offset: -3px; }
         </div>
 
         <div class="tiles">
-          <div class="tile"><div class="k">현재 잔액 (추정) <button class="btn sm" id="balEdit">입력</button></div><div class="v" id="tBal">–</div><div class="s" id="tBalS"></div></div>
+          <div class="tile"><div class="k"><span>현재 잔액 <span class="nw">(추정)</span></span> <button class="btn sm" id="balEdit">입력</button></div><div class="v" id="tBal">–</div><div class="s" id="tBalS"></div></div>
           <div class="tile"><div class="k" id="tTodayK">오늘</div><div class="v" id="tToday">–</div><div class="s" id="tTodayS"></div></div>
           <div class="tile"><div class="k">이번 달 합계</div><div class="v" id="tMonth">–</div><div class="s" id="tMonthS"></div></div>
           <div class="tile"><div class="k">말일까지 예상</div><div class="v" id="tFc">–</div><div class="s" id="tFcS"></div></div>
@@ -241,6 +258,7 @@ tr.flash { outline: 3px solid var(--accent); outline-offset: -3px; }
 
 <script>
 'use strict';
+try { if (window.self !== window.top) document.documentElement.classList.add('embed'); } catch (e) { document.documentElement.classList.add('embed'); }
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
