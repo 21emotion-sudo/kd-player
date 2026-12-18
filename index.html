@@ -1540,7 +1540,11 @@ html.ui2 body #u2LangP button svg{width:24px;height:16px;border-radius:3px;flex:
 html.ui2 body #u2LangP button.on{background:#fde3d6;color:var(--u2a)}
 html.ui2 body #homeMain{background:var(--u2bg);padding:14px 18px calc(28px + var(--safe-b))}
 /* 2.4.5 (오너: "바탕색은 흰색빗금좀 쳐줘 뭔지알지? 패브릭느낌"): 처음 화면 바탕에 흰 빗금 천 무늬 */
-html.ui2 body,html.ui2 body #homeMain{background-image:repeating-linear-gradient(-45deg,rgba(255,240,236,.85) 0 2px,rgba(255,240,236,0) 2px 9px)}
+html.ui2{--u2tex:repeating-linear-gradient(-45deg,rgba(255,240,236,.85) 0 2px,rgba(255,240,236,0) 2px 9px)}
+html.dark.ui2{--u2tex:repeating-linear-gradient(-45deg,rgba(255,236,226,.045) 0 2px,rgba(255,236,226,0) 2px 9px)}
+/* 2.4.9 (오너: "모든페이지에 적용해줘 메인페이지만 적용된거 같애"): 같은 / 빗금을 모든 화면 바탕에 (위 줄·창 머리줄·아래 단추 줄은 민무늬) */
+html.ui2 body,html.ui2 body #homeMain,html.ui2 body #lyr,html.ui2 body #talkMain,html.ui2 body .sheet,html.ui2 body #side,html.ui2 body #itp,html.ui2 body #ob,html.ui2 body #dn,html.ui2 body #xr,html.ui2 body #u2Why.on,html.ui2 body #vocWrap,html.ui2 body #jaWrap{background-image:var(--u2tex)}
+html.ui2 body #itp{background-color:var(--u2bg)}
 /* 2.4.7 (오너: "헤드는 빗금 하지말고 아래바탕에는 x자 빗금 말고 /자 빗금으로 완전 흰색말고 핑크섞인 흰색으로 선은 조금더 굵어도됨"): 위 줄은 민무늬 · 아래 바탕만 / 한 방향 · 분홍빛 흰색 · 2px */
 html.ui2 body #homeMain .u2{max-width:560px;margin:0 auto;color:var(--u2ink)}
 html.ui2 body #homeMain .u2Lead{margin:2px 2px 14px}
@@ -2269,7 +2273,9 @@ function dkBuild(D) {
 const DK_FIX = `html.dark{color-scheme:dark}
 html.dark,html.dark body{background-color:#1b1613}
 html.dark img:not([src$=".svg"]),html.dark .u2Pic{filter:brightness(.9)}
-html.dark #lyr{--lyrOv:rgba(27,22,19,.88)}`;
+html.dark #lyr{--lyrOv:rgba(27,22,19,.88)}
+html.dark.ui2 body #main #lyr{background-image:var(--u2tex)}
+html.dark.ui2 body,html.dark.ui2 body #homeMain,html.dark.ui2 body #talkMain,html.dark.ui2 body .sheet,html.dark.ui2 body #side,html.dark.ui2 body #itp,html.dark.ui2 body #ob,html.dark.ui2 body #dn,html.dark.ui2 body #xr,html.dark.ui2 body #u2Why.on,html.dark.ui2 body #vocWrap,html.dark.ui2 body #jaWrap{background-image:var(--u2tex)!important}`;   // 2.4.9 다크는 아주 옅은 빗금
 let DK_ON = false;
 function themeDark() { const t = S.theme || 'auto'; return t === 'dark' || (t === 'auto' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)); }
 function themeApply() {
@@ -2289,6 +2295,12 @@ function dkFrames() {
   try { const d = $('#jaFrame').contentDocument; if (!d || !d.body) return; const H = d.documentElement; let el = d.getElementById('dkCss');
     if (DK_ON && !el) { H.classList.remove('dark'); el = d.createElement('style'); el.id = 'dkCss'; el.textContent = dkBuild(d); d.head.appendChild(el); }
     H.classList.toggle('dark', DK_ON); } catch (e) { }
+  texFrames();
+}
+function texFrames() {   // 2.4.9 단어장·일본어 드라마 창 안에도 같은 빗금 바탕
+  const t = document.documentElement.classList.contains('ui2') ? getComputedStyle(document.documentElement).getPropertyValue('--u2tex').trim() : '';
+  ['#vocFrame', '#jaFrame'].forEach(q => { try { const d = $(q).contentDocument; if (!d || !d.head) return; let el = d.getElementById('u2Tex');
+    if (!el) { el = d.createElement('style'); el.id = 'u2Tex'; d.head.appendChild(el); } el.textContent = t ? `html body{${DK_ON ? '' : 'background-color:#fae6d9;'}background-image:${t}}` : ''; } catch (e) { } });
 }
 ['#vocFrame', '#jaFrame'].forEach(q => { const f = $(q); if (f) f.addEventListener('load', dkFrames); });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if ((S.theme || 'auto') === 'auto') themeApply(); }); } catch (e) { }
@@ -2819,7 +2831,7 @@ async function cutFill() {
   if (cur && cur.f.ja) { jaFaceFill(); if (S.cutBg) u0 = await jaPic('ep' + jaNN(cur.f.ja)); }   // 1.62.0
   if (my !== cutSeq) return;
   lyr.classList.toggle('bgimg', !!u0);
-  lyr.style.backgroundImage = u0 ? `linear-gradient(var(--lyrOv),var(--lyrOv)),url("${u0}")` : '';
+  lyr.style.backgroundImage = u0 ? `var(--u2tex,none),linear-gradient(var(--lyrOv),var(--lyrOv)),url("${u0}")` : '';   // 2.4.9 빗금을 삽화 위에
 }
 $('#cutView').onclick = () => $('#cutView').classList.remove('open');
 function faceCSS() {
@@ -6821,7 +6833,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.8';
+const VER = '2.4.9';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
