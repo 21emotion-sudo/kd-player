@@ -30,7 +30,7 @@ const PATCHES = [
   ['index.html', "if (!AUTH.gid) { box.style.display = 'none'; return; }", "if (!AUTH.gid || window.KDP_NATIVE) { box.style.display = 'none'; return; }", 1],
   // 모든 서버 요청에 app=1 → 서버가 승인 없이 가입시키고, 잠금 안내를 앱용 문구로
   ['index.html', 'const q = new URLSearchParams(API_FN[fn](args));', "const q = new URLSearchParams(API_FN[fn](args)); if (window.KDP_NATIVE) q.set('app', '1');", 1],
-  ['index.html', 'body: JSON.stringify(Object.assign({ fn, t: AUTH.t || \'\' }, body))', "body: JSON.stringify(Object.assign({ fn, t: AUTH.t || '', app: window.KDP_NATIVE ? 1 : 0 }, body))", 1],
+  ['index.html', "body: JSON.stringify(Object.assign({}, body, { fn, t: AUTH.t || '' }))", "body: JSON.stringify(Object.assign({}, body, { fn, t: AUTH.t || '', app: window.KDP_NATIVE ? 1 : 0 }))", 1],   // 2.3.17: 열쇠가 언제나 마지막
   // 앱 안에서 다른 결제 방법 안내 금지 (애플 3.1.1). 횟수 -1 = 1번 이상. 마지막에 '관리자에게' 가 하나라도 남으면 멈춤
   ['index.html', ' · 추가 분야 월 3,000원 · 관리자에게 문의', '', -1],
   ['index.html', '계속 들으려면 관리자에게 문의', '계속 들으려면 설정 › 멤버십 · 후원에서 구독', -1],
