@@ -173,14 +173,16 @@ details.dl[open] > summary::before { content: '▾'; }
 details.dl > summary b { font-size: 15px; }
 details.dl > summary .tot { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
 details.dl .tscroll { padding: 0 16px 12px; }
-details.dl .tscroll table { min-width: 640px; }
+details.dl .tscroll table { min-width: 820px; }
 details.dl td.ttl { white-space: normal; min-width: 180px; }
 details.dl tr.sum td { font-weight: 700; border-bottom: 0; }
+details.dl > summary .split { flex: 1 0 100%; font-size: 13px; padding-left: 22px; }
 details.dl.flash { box-shadow: 0 0 0 3px var(--accent); }
 .lang { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid currentColor; color: var(--text-secondary); }
 details.dl td.c-m { display: none; }
 @media (max-width: 600px) {
-  #dSer.hbar, #g2Models.hbar, #modelBars.hbar { grid-template-columns: 1fr auto; } #dSer .lab, #g2Models .lab, #modelBars .lab { grid-column: 1 / -1; white-space: normal; }
+  #dSer.hbar, #dItems.hbar, #g2Models.hbar, #modelBars.hbar { grid-template-columns: 1fr auto; } #dSer .lab, #dItems .lab, #g2Models .lab, #modelBars .lab { grid-column: 1 / -1; white-space: normal; }
+  #dItems .val, #dSer .val { white-space: normal; }
   /* 휴대폰: 한 편 = 두 줄 (Day · 제목 · 합계 / 날짜 · 길이 · 목소리 · 그림) */
   details.dl .tscroll { overflow: visible; padding: 0 14px 8px; }
   details.dl .tscroll table { min-width: 0; }
@@ -207,7 +209,7 @@ details.dl td.c-m { display: none; }
       <div class="tabs" role="tablist" id="mtTabs" aria-label="말통 메뉴">
         <button class="tab" role="tab" data-tab="cost" aria-selected="true">이용요금</button>
         <button class="tab" role="tab" data-tab="users" aria-selected="false">이용자 관리</button>
-        <button class="tab" role="tab" data-tab="drama" aria-selected="false">드라마</button>
+        <button class="tab" role="tab" data-tab="drama" aria-selected="false">제작비</button>
       </div>
       <div class="sp"></div>
       <span class="sub" id="upd"></span>
@@ -344,6 +346,11 @@ details.dl td.c-m { display: none; }
           <div class="tile"><div class="k">총 제작비 <span class="nw">(추정)</span></div><div class="v" id="dTot">–</div><div class="s" id="dTotS"></div></div>
           <div class="tile"><div class="k" id="dMonK">이번 달 만든 것</div><div class="v" id="dMon">–</div><div class="s" id="dMonS"></div></div>
           <div class="tile"><div class="k">한 편 평균</div><div class="v" id="dAvg">–</div><div class="s" id="dAvgS"></div></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>항목별 제작비</h2><span class="note">무엇에 얼마가 들었나</span></div>
+          <div id="dItems" class="hbar"></div>
+          <p class="note" style="margin:10px 0 0">금액에 없는 것: 대본 쓰기 (Claude 요금으로 따로) · 다시 만든 목소리·그림 · 단어장 소리 · '내 이름으로 듣기' 판</p>
         </div>
         <div class="card">
           <div class="hd"><h2>목록(시리즈)별 제작비</h2><span class="note">목소리 + 그림 · 이름을 누르면 그 목록으로</span></div>
@@ -761,13 +768,13 @@ async function loadDrama1(fresh) {
   ja.forEach(x => list.push(x));
   st.drama = { list, enErr: en.e ? (/unknown fn/.test(en.e.message) ? 'old' : en.e.message) : '', at: en.r && en.r.at, cached: en.r && en.r.cached };
   renderDrama();
-  $('#upd').textContent = '드라마 ' + new Date().toTimeString().slice(0, 5);
+  updFor('mt', '제작비 ' + new Date().toTimeString().slice(0, 5));
 }
 function enSeries(t) {
   const eps = (t.days || []).map(d => {
     const made = seoulDay(Math.max(d.at || 0, d.vat || 0)), sec = d.a ? d.a / D_BPS : 0, adv = d.v ? d.v / D_BPS : 0, img = d.i || 0, r = D_EN_TTS(made);
-    const vw = vWon(sec + adv, r), iw = img * D_EN_IMG * D_FX;
-    return { n: d.n, dt: d.dt || made, made, t: d.t || '', sec, adv, img, vw, iw, w: vw + iw };
+    const vb = vWon(sec, r), va = vWon(adv, r), ib = img * D_EN_IMG * D_FX;
+    return { n: d.n, dt: d.dt || made, made, t: d.t || '', sec, adv, img, scene: img, faces: 0, vb, va, ib, ifc: 0, vw: vb + va, iw: ib, w: vb + va + ib };
   });
   return sumSer({ lang: 'en', key: t.key, name: t.label || t.key, launch: t.launch, eps });
 }
@@ -778,12 +785,24 @@ async function loadJaSer(s) {
   const seen = new Set();
   const eps = (idx.eps || []).map((e, i) => {
     const faces = chars[i].filter(c => !seen.has(c)); faces.forEach(c => seen.add(c));   // 얼굴 그림은 처음 나오는 편에 붙임
-    const sec = +e.dur || 0, adv = +advDur[e.n] || 0, img = 1 + faces.length, vw = vWon(sec + adv, D_JA_TTS()), iw = img * D_JA_IMG * D_FX;
-    return { n: e.n, dt: '', made: '', t: (e.ko || '') + (e.ja ? ' · ' + e.ja : ''), sec, adv, img, faces: faces.length, vw, iw, w: vw + iw };
+    const sec = +e.dur || 0, adv = +advDur[e.n] || 0, img = 1 + faces.length, vb = vWon(sec, D_JA_TTS()), va = vWon(adv, D_JA_TTS()), ib = D_JA_IMG * D_FX, ifc = faces.length * D_JA_IMG * D_FX;
+    return { n: e.n, dt: '', made: '', t: (e.ko || '') + (e.ja ? ' · ' + e.ja : ''), sec, adv, img, scene: 1, faces: faces.length, vb, va, ib, ifc, vw: vb + va, iw: ib + ifc, w: vb + va + ib + ifc };
   });
   return sumSer({ lang: 'ja', key: 'ja_' + s.k, name: idx.title || s.k, eps });
 }
-function sumSer(s) { s.vw = s.eps.reduce((a, e) => a + e.vw, 0); s.iw = s.eps.reduce((a, e) => a + e.iw, 0); s.w = s.vw + s.iw; s.nAdv = s.eps.filter(e => e.adv).length; return s; }
+function sumSer(s) { const S = f => s.eps.reduce((a, e) => a + (e[f] || 0), 0); ['vb', 'va', 'ib', 'ifc', 'vw', 'iw', 'sec', 'adv', 'scene', 'faces'].forEach(f => s[f] = S(f)); s.w = s.vw + s.iw; s.nAdv = s.eps.filter(e => e.adv).length; return s; }
+// 항목별 제작비 (2026-12-19 사용자: "제작비로 이름을 바꿔주고 항목별 제작비를 모두 보여줘")
+function itemBars(L) {
+  const T = (f, l) => L.filter(s => !l || s.lang === l).reduce((a, s) => a + (s[f] || 0), 0), both = !st.dlang;
+  const sub = (f, extra) => (both ? `영어 ${won(T(f, 'en'))} · 일본어 ${won(T(f, 'ja'))} · ` : '') + extra;
+  const min = x => Math.round(x / 60).toLocaleString('ko-KR') + '분';
+  const items = [
+    { lab: '목소리 · 기본편', v: T('vb'), sub: sub('vb', `${L.reduce((a, s) => a + s.eps.filter(e => e.sec).length, 0)}편 · ${min(T('sec'))}`) },
+    { lab: '목소리 · 상급편', v: T('va'), sub: sub('va', `${L.reduce((a, s) => a + s.nAdv, 0)}편 · ${min(T('adv'))}`) },
+    { lab: '그림 · 장면', v: T('ib'), sub: sub('ib', `${T('scene')}장`) },
+    { lab: '그림 · 등장인물 얼굴', v: T('ifc'), sub: sub('ifc', `${T('faces')}장`) }];
+  hbars('#dItems', items.filter(x => x.v > 0).map(x => Object.assign(x, { col: 'var(--seq)' })), '아직 만든 것이 없어요');
+}
 
 const D_LANG = { en: '영어', ja: '일본어' };
 function renderDrama() {
@@ -806,30 +825,32 @@ function renderDrama() {
   $('#dAvg').textContent = eps.length ? won(tot / eps.length) : '–';
   const avg = l => { const e = all.filter(s => s.lang === l).flatMap(s => s.eps); return e.length ? won(e.reduce((a, x) => a + x.w, 0) / e.length) : '–'; };
   $('#dAvgS').textContent = st.dlang ? '기본편 + 상급편 + 그림' : `영어 ${avg('en')} · 일본어 ${avg('ja')}`;
+  itemBars(L);
   const S = L.slice().sort((a, b) => b.w - a.w);
   hbars('#dSer', S.map(s => ({ lab: D_LANG[s.lang] + ' · ' + s.name, v: s.w, col: 'var(--seq)', sub: s.eps.length + '편' })), '아직 만든 드라마가 없어요');
   $('#dSer').querySelectorAll('.lab').forEach((el, i) => { el.innerHTML = `<button type="button" class="dser" data-k="${esc(S[i].key)}">${el.innerHTML}</button>`; });
-  $('#dList').innerHTML = L.map((s, i) => serCard(s, i === 0)).join('') || '';
+  $('#dList').innerHTML = L.map(s => serCard(s, true)).join('') || '';
   $('#dSrc').textContent = D.at ? `영어: 드라이브 ${D.at.slice(5)} 기준${D.cached ? ' (10분 기억)' : ''}` : '';
   $('#dNote').innerHTML = '제작비는 <b>추정</b>입니다: 목소리 = 소리 길이 × 1초 25토큰 × 공식 단가, 그림 = 장수 × 1장 값, 1달러 ' + D_FX.toLocaleString() + '원. ' +
     '영어 = gemini-3.8-flash-tts (100만 토큰당 $9, 2027년부터 $18) · gemini-3-pro-image (1장 $0.134), 소리 길이는 mp3 크기로 어림. ' +
     '일본어 = gemini-3.8-flash-lite-tts (약 $6) · gemini-3.1-flash-image (1장 $0.067), 등장인물 얼굴 그림은 처음 나온 편에 넣음. ' +
     '다시 만든 목소리·그림, 대본 쓰기(Claude, 별도 요금), 단어장 소리, \'내 이름으로 듣기\' 판은 빠져 있어요. 정확한 값은 제작 도구가 쓴 토큰을 기록해야 나옵니다.';
 }
+const dash = v => v > 0 ? won1(v) : '<span class="muted">–</span>';
 function serCard(s, open) {
   const ds = s.eps.map(e => e.dt).filter(Boolean).sort(), range = ds.length ? ' · ' + ds[0].slice(5).replace('-', '/') + (ds.length > 1 ? ' ~ ' + ds[ds.length - 1].slice(5).replace('-', '/') : '') : '';
-  let h = `<details class="dl" data-k="${esc(s.key)}"${open ? ' open' : ''}><summary><span class="lang">${D_LANG[s.lang]}</span><b>${esc(s.name)}</b><span class="muted">${s.eps.length}편${range}</span><span class="tot">${won(s.w)}</span></summary>`;
-  h += '<div class="tscroll"><table><thead><tr><th>Day</th><th>날짜</th><th>제목</th><th class="num">길이 (기본 · 상급)</th><th class="num">목소리</th><th class="num">그림</th><th class="num">합계</th></tr></thead><tbody>';
+  let h = `<details class="dl" data-k="${esc(s.key)}"${open ? ' open' : ''}><summary><span class="lang">${D_LANG[s.lang]}</span><b>${esc(s.name)}</b><span class="muted">${s.eps.length}편${range}</span><span class="tot">${won(s.w)}</span><span class="split muted">목소리 기본 ${won(s.vb)}${s.va ? ' · 상급 ' + won(s.va) : ''} · 그림 장면 ${won(s.ib)}${s.ifc ? ' · 얼굴 ' + won(s.ifc) : ''}</span></summary>`;
+  h += '<div class="tscroll"><table><thead><tr><th>Day</th><th>날짜</th><th>제목</th><th class="num">길이 (기본 · 상급)</th><th class="num">목소리 기본</th><th class="num">목소리 상급</th><th class="num">그림 장면</th><th class="num">그림 얼굴</th><th class="num">합계</th></tr></thead><tbody>';
   s.eps.forEach(e => {
     const dt = e.dt ? esc(e.dt.slice(5).replace('-', '/')) : '', len = (e.sec ? mmss(e.sec) : '–') + (e.adv ? ' · ' + mmss(e.adv) : ''), im = e.img ? e.img + '장' + (e.faces ? ' (얼굴 ' + e.faces + ')' : '') : '';
     h += `<tr><td class="c-n">${e.n}</td><td class="c-dt muted">${dt || '–'}</td><td class="c-t ttl">${esc(e.t) || '<span class="muted">–</span>'}</td>` +
-      `<td class="c-len num">${len}</td><td class="c-v num">${won1(e.vw)}</td>` +
-      `<td class="c-i num">${e.img ? won1(e.iw) + ` <span class="muted">${im}</span>` : '<span class="muted">–</span>'}</td><td class="c-w num"><b>${won1(e.w)}</b></td>` +
-      `<td class="c-m">${[dt, (e.sec ? mmss(e.sec) : '') + (e.adv ? ' + 상급 ' + mmss(e.adv) : ''), '목소리 ' + won1(e.vw), e.img ? '그림 ' + won1(e.iw) + ' · ' + im : ''].filter(Boolean).join(' · ')}</td></tr>`;
+      `<td class="c-len num">${len}</td><td class="c-v num">${dash(e.vb)}</td><td class="c-v num">${dash(e.va)}</td>` +
+      `<td class="c-i num">${e.scene ? won1(e.ib) + ` <span class="muted">${e.scene}장</span>` : '<span class="muted">–</span>'}</td><td class="c-i num">${e.faces ? won1(e.ifc) + ` <span class="muted">${e.faces}장</span>` : '<span class="muted">–</span>'}</td><td class="c-w num"><b>${won1(e.w)}</b></td>` +
+      `<td class="c-m">${[dt, e.sec ? '기본 ' + mmss(e.sec) + ' ' + won1(e.vb) : '', e.adv ? '상급 ' + mmss(e.adv) + ' ' + won1(e.va) : '', e.scene ? '장면 ' + e.scene + '장 ' + won1(e.ib) : '', e.faces ? '얼굴 ' + e.faces + '장 ' + won1(e.ifc) : ''].filter(Boolean).join(' · ')}</td></tr>`;
   });
   const sl = mmss(s.eps.reduce((a, e) => a + e.sec + e.adv, 0));
-  h += `<tr class="sum"><td class="c-n"></td><td class="c-dt"></td><td class="c-t">합계 · ${s.eps.length}편</td><td class="c-len num">${sl}</td><td class="c-v num">${won(s.vw)}</td><td class="c-i num">${won(s.iw)}</td><td class="c-w num">${won(s.w)}</td>` +
-    `<td class="c-m">소리 ${sl} · 목소리 ${won(s.vw)} · 그림 ${won(s.iw)}</td></tr>`;
+  h += `<tr class="sum"><td class="c-n"></td><td class="c-dt"></td><td class="c-t">합계 · ${s.eps.length}편</td><td class="c-len num">${sl}</td><td class="c-v num">${won(s.vb)}</td><td class="c-v num">${won(s.va)}</td><td class="c-i num">${won(s.ib)}</td><td class="c-i num">${won(s.ifc)}</td><td class="c-w num">${won(s.w)}</td>` +
+    `<td class="c-m">목소리 기본 ${won(s.vb)}${s.va ? ' · 상급 ' + won(s.va) : ''} · 그림 장면 ${won(s.ib)}${s.ifc ? ' · 얼굴 ' + won(s.ifc) : ''}</td></tr>`;
   return h + '</tbody></table></div></details>';
 }
 $('#dTabs').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; st.dlang = b.dataset.l; renderDrama(); });
@@ -977,7 +998,7 @@ setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(tru
 addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') renderG2(); }, 150); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19b';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19c';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
