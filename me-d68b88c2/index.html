@@ -110,6 +110,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cut{margin:2px auto 14px;max-width:640px;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.22);cursor:zoom-in;background:#fff}
 .cut img{display:block;width:100%;height:auto}
 .cut:not(.ok){display:none}
+#lyr{--lyrOv:rgba(171,193,209,.86)}
 #lyr.bgimg{background-size:cover;background-position:center;background-repeat:no-repeat}
 #cutView{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;z-index:9999;padding:10px;cursor:zoom-out}
 #cutView.open{display:flex}
@@ -1780,6 +1781,12 @@ html.ui2 body:not(.mhome) #top #u2Prev.on b{color:var(--u2p);font-size:34px;line
 html.ui2 body:not(.mhome) #top #u2Prev.on small{font-size:11px;line-height:1.2}
 html.ui2 body.nvp:not(.mhome) #top>.ic:not(#u2Back):not(#bList):not(#u2Prev){width:44px;min-width:44px}
 html.ui2 body.nvp:not(.mhome) #top>.ic:not(#u2Back):not(#bList):not(#u2Prev) span{font-size:10.5px;letter-spacing:-.3px}
+/* 2.4.0 설정 › 화면 밝기 */
+html body .thSeg{display:flex;gap:6px;margin-top:6px}
+html body .thSeg button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px;padding:6px 4px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:400 15px var(--cute,var(--sans));color:var(--cocoa,#5b4037)}
+html body .thSeg button small{font:400 11px var(--sans);color:var(--mute);margin-top:1px}
+html body .thSeg button.on{background:var(--coral);border-color:var(--coral);color:#fff}
+html body .thSeg button.on small{color:#fff}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -1841,6 +1848,9 @@ body{letter-spacing:-.2px}
 .tkOpt .tkG .lb{width:58px}
 .tkIntro{text-align:center;margin:4px 8px 10px}
 </style>
+<script>/* 2.4.0 다크모드: 지난번 어둡게였으면 저장해 둔 어두운 규칙을 먼저 붙임 (하얗게 번쩍이지 않게) */
+try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.getItem('kdp.dk') || 'null'); document.documentElement.classList.add('dark'); if (dk0 && dk0.css) { var st0 = document.createElement('style'); st0.id = 'dkCss'; st0.setAttribute('data-v', dk0.v); st0.textContent = dk0.css; document.head.appendChild(st0); } } } catch (e) { }
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2077,6 +2087,7 @@ body{letter-spacing:-.2px}
       <div class="pl" id="paceL"></div>
       <div class="pr"><button class="btn" id="bCatch">⏩ 따라잡기 · 한 편 더 열기</button><select id="paceFrom" style="display:none"><option value="first">처음부터 (Day 1)</option><option value="season">이번 시즌 1화부터</option></select></div>
       <div class="pn" id="paceN"></div></div>
+    <div class="set" id="thSet"><div class="lb">화면 밝기 <span style="font-weight:400;font-size:12px;color:var(--mute)">어두운 화면 (다크모드)</span></div><div class="thSeg" id="thSeg"><button type="button" data-t="auto">자동<small>휴대폰 따라</small></button><button type="button" data-t="light">밝게</button><button type="button" data-t="dark">어둡게</button></div></div>
     <div class="set"><div class="lb"><span id="feL">영어</span> 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
     <div class="set">
@@ -2205,6 +2216,85 @@ S.rate = Math.round(Math.min(1.2, Math.max(0.8, +S.rate || 1)) * 10) / 10;
 function safeJSON(s) { try { return JSON.parse(s); } catch (e) { return null; } }
 ui2Apply();   // 2.0.0 새 화면 (설정에서 끄면 예전 화면)
 function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
+/* 2.4.0 다크모드 (오너 12-17: "앱이 어느정도 정리되면 다크모드만들어줘") – 설정 › 화면 밝기: 자동(휴대폰 따라) · 밝게 · 어둡게
+   밝은 화면의 스타일 규칙을 모두 읽어서 색만 어둡게 바꾼 규칙을 html.dark 아래에 만들어 붙임 (CSS를 따로 두 벌 관리하지 않음)
+   바탕: 밝은 색 → 어두운 갈색 (색 기운은 남김) · 글자: 어두운 색 → 밝은 색 · 산호·민트 같은 진한 색과 흰 글자·그림은 그대로
+   만든 규칙은 이 기기에 저장해 두고 (kdp.dk) 다음에 열 때 <head>에서 먼저 붙여 하얗게 번쩍이지 않게 함 */
+function dkHsl(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0;
+  if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; } return [h, s, l, d]; }
+function dkRgb(h, s, l) { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2; let [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [r, g, b].map(v => Math.round((v + m) * 255)); }
+function dkCol(r, g, b, a, k) {   // k: bg 바탕 · fg 글자 · bd 테두리 · sh 그림자
+  let [h, s, l, c] = dkHsl(r, g, b);
+  if (k === 'sh') return l > .6 ? [0, 0, 0, Math.min(1, a * .5)] : [r, g, b, Math.min(1, a * 1.4)];
+  if (c < .26 || l > .86) {   // 흰색·종이색·옅은 파스텔·글자 잉크 (색 기운이 약한 색)
+    if (k === 'fg') { if (l > .8) return [r, g, b, a]; l = Math.max(.6, Math.min(.93, 1.02 - l * .8)); s = Math.min(s, .35); }
+    else if (k === 'bd') { l = l > .5 ? .13 + (1 - l) * 1.1 : Math.max(l, .42); s = Math.min(s * .6, .3); }
+    else { if (l < .42) return [r, g, b, a]; l = l >= .995 ? .165 : .11 + (1 - l) * .75; s = Math.min(s * .55, .32); }
+  } else {   // 산호·민트·하늘 같은 진한 색
+    if (k === 'fg') { if (l < .5) l = Math.min(.74, l + .3); }
+    else if (k === 'bg') { if (l > .62) l = .62 + (l - .62) * .5; }
+  }
+  return [...dkRgb(h, Math.min(1, s), Math.max(0, Math.min(1, l))), a];
+}
+const DK_RE = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)|#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(white|black)\b/gi;
+function dkVal(v, k) {
+  return v.replace(DK_RE, (m, r, g, b, a, hx, nm) => {
+    let R, G, B, A = 1;
+    if (nm) { R = G = B = /white/i.test(nm) ? 255 : 0; }
+    else if (hx) { const x = hx.length < 5 ? hx.split('').map(c => c + c).join('') : hx; R = parseInt(x.slice(0, 2), 16); G = parseInt(x.slice(2, 4), 16); B = parseInt(x.slice(4, 6), 16); if (x.length === 8) A = parseInt(x.slice(6, 8), 16) / 255; }
+    else { R = +r; G = +g; B = +b; if (a != null) A = /%$/.test(a) ? parseFloat(a) / 100 : +a; }
+    if (A === 0) return m;
+    const o = dkCol(R, G, B, A, k); return o[3] >= 1 ? `rgb(${o[0]}, ${o[1]}, ${o[2]})` : `rgba(${o[0]}, ${o[1]}, ${o[2]}, ${+o[3].toFixed(3)})`;
+  });
+}
+const DK_SH = ['background', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-color', 'outline', 'box-shadow', 'text-shadow', 'color', 'fill', 'stroke'];
+function dkKind(p) { return /^(background|--)/.test(p) ? 'bg' : /(^color$|fill-color|^fill$|^stroke$|caret)/.test(p) ? 'fg' : /shadow/.test(p) ? 'sh' : /(border|outline|decoration|column-rule).*color|^border-(top|right|bottom|left)$/.test(p) ? 'bd' : ''; }
+function dkSel(sel) { return sel.split(/,(?![^(]*\))/).map(x => { x = x.trim(); if (!x) return x; if (/^html\b/.test(x)) return x.replace(/^html/, 'html.dark'); if (/^:root\b/.test(x)) return x.replace(/^:root/, ':root.dark'); return 'html.dark ' + x; }).join(','); }
+function dkVars(D) { const cs = D.defaultView.getComputedStyle(D.documentElement), o = {}; for (const sh of D.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } (function w(L) { for (const r of L) { if (r.cssRules && !r.selectorText) { w(r.cssRules); continue; } if (!r.style) continue; for (let i = 0; i < r.style.length; i++) { const p = r.style[i]; if (p.startsWith('--') && !(p in o)) o[p] = cs.getPropertyValue(p).trim(); } } })(rs); } return o; }
+function dkBuild(D) {
+  D = D || document; const V = dkVars(D), sub = v => { for (let i = 0; i < 4 && /var\(/.test(v); i++) v = v.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g, (m, n, fb) => V[n] || fb || m); return v; };
+  const out = [];
+  const walk = (L, acc) => { for (const r of L) {
+    if (r.type === 1) { const d = []; const st = r.style;
+      for (let i = 0; i < st.length; i++) { const p = st[i]; if (p.startsWith('--')) continue; const k = dkKind(p); if (!k) continue; const v0 = st.getPropertyValue(p); if (!v0 || !/(#|rgb|white|black|var\()/i.test(v0)) continue;
+        const v1 = dkVal(sub(v0), k); d.push(`${p}:${v1}${st.getPropertyPriority(p) ? ' !important' : ''}`); }   // 안 바뀐 색도 다시 적음 (어두운 규칙끼리 우선순위가 밝을 때와 같게)
+      for (const p of DK_SH) { const v0 = st.getPropertyValue(p); if (!v0 || !/var\(/.test(v0)) continue; const v1 = dkVal(sub(v0), dkKind(p) || 'bd'); d.push(`${p}:${v1}${st.getPropertyPriority(p) ? ' !important' : ''}`); }   // var() 가 든 묶음 표기는 낱개로 안 풀림
+      if (d.length) acc.push(`${dkSel(r.selectorText)}{${d.join(';')}}`); }
+    else if (r.type === 4 || r.type === 12) { const a2 = []; walk(r.cssRules, a2); if (a2.length) acc.push(`@${r.type === 4 ? 'media ' + r.conditionText : 'supports ' + r.conditionText}{${a2.join('\n')}}`); }
+  } };
+  for (const sh of D.styleSheets) { if (sh.ownerNode && sh.ownerNode.id === 'dkCss') continue; let rs; try { rs = sh.cssRules; } catch (e) { continue; } walk(rs, out); }
+  return DK_FIX + '\n' + out.join('\n');
+}
+/* 손으로 맞춘 몇 가지 (자동 변환 뒤에 둠) */
+const DK_FIX = `html.dark{color-scheme:dark}
+html.dark,html.dark body{background-color:#1b1613}
+html.dark img:not([src$=".svg"]),html.dark .u2Pic{filter:brightness(.9)}
+html.dark #lyr{--lyrOv:rgba(27,22,19,.88)}`;
+let DK_ON = false;
+function themeDark() { const t = S.theme || 'auto'; return t === 'dark' || (t === 'auto' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)); }
+function themeApply() {
+  const on = themeDark(), H = document.documentElement;
+  if (on) { let el = document.getElementById('dkCss'); const c = (() => { try { return JSON.parse(localStorage.getItem('kdp.dk') || 'null'); } catch (e) { return null; } })();
+    if (!el || el.dataset.v !== VER) { if (el) el.remove(); H.classList.remove('dark');
+      const css = c && c.v === VER ? c.css : dkBuild(); el = document.createElement('style'); el.id = 'dkCss'; el.dataset.v = VER; el.textContent = css; document.head.appendChild(el);
+      if (!c || c.v !== VER) try { localStorage.setItem('kdp.dk', JSON.stringify({ v: VER, css })); } catch (e) { } } }
+  H.classList.toggle('dark', on); DK_ON = on;
+  try { localStorage.setItem('kdp.dkon', on ? '1' : ''); } catch (e) { }
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#1b1613' : '#ffeadf';
+  dkFrames();
+}
+/* 안에 든 화면: 단어장은 자기 어두운 화면을 말통 설정에 맞춤 · 일본어 드라마 쪽은 같은 변환을 그 문서에 */
+function dkFrames() {
+  try { const d = $('#vocFrame').contentDocument; if (d && d.documentElement && d.body) d.documentElement.dataset.theme = DK_ON ? 'dark' : 'light'; } catch (e) { }
+  try { const d = $('#jaFrame').contentDocument; if (!d || !d.body) return; const H = d.documentElement; let el = d.getElementById('dkCss');
+    if (DK_ON && !el) { H.classList.remove('dark'); el = d.createElement('style'); el.id = 'dkCss'; el.textContent = dkBuild(d); d.head.appendChild(el); }
+    H.classList.toggle('dark', DK_ON); } catch (e) { }
+}
+['#vocFrame', '#jaFrame'].forEach(q => { const f = $(q); if (f) f.addEventListener('load', dkFrames); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if ((S.theme || 'auto') === 'auto') themeApply(); }); } catch (e) { }
+function thUI() { const t = S.theme || 'auto'; document.querySelectorAll('#thSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#thSeg button'); if (!b) return; S.theme = b.dataset.t; saveS(); themeApply(); thUI(); });
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
@@ -2746,7 +2836,7 @@ async function cutFill() {
   if (cur && cur.f.ja) { jaFaceFill(); if (S.cutBg) u0 = await jaPic('ep' + jaNN(cur.f.ja)); }   // 1.62.0
   if (my !== cutSeq) return;
   lyr.classList.toggle('bgimg', !!u0);
-  lyr.style.backgroundImage = u0 ? `linear-gradient(rgba(171,193,209,.86),rgba(171,193,209,.86)),url("${u0}")` : '';
+  lyr.style.backgroundImage = u0 ? `linear-gradient(var(--lyrOv),var(--lyrOv)),url("${u0}")` : '';
 }
 $('#cutView').onclick = () => $('#cutView').classList.remove('open');
 function faceCSS() {
@@ -6706,7 +6796,8 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.24';
+const VER = '2.4.0';
+try { themeApply(); thUI(); } catch (e) { }   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;

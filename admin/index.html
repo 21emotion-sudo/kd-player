@@ -8,11 +8,12 @@
 <link rel="icon" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
-/* 말통 관리 현황 (관리자 전용) – 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 */
+/* 말통 관리 현황 (관리자 전용) – 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 · 드라마 탭은 v5.13.4 fn adminDrama */
 .viz-root {
   color-scheme: light;
-  --page: #f4f4f2; --surface-1: #ffffff; --surface-2: #f7f7f5; --line: #e4e4e0; --grid: #ececea;
-  --text-primary: #191919; --text-secondary: #555555; --text-tertiary: #6e6e6e;
+  --page: #e3e8ef; --surface-1: #ffffff; --surface-2: #f4f6f9; --line: #d5dce5; --grid: #eceff3;
+  --tab-off: #eef2f7; --shadow: 0 1px 2px rgba(20, 35, 60, .08), 0 2px 8px rgba(20, 35, 60, .05);
+  --text-primary: #191919; --text-secondary: #505050; --text-tertiary: #636363;
   --accent: #257de0; --accent-ink: #1757ac; --danger: #c62f30; --good-ink: #006c10; --warn-bg: #fff4d6; --warn-ink: #6b4a00;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
   --neutral: #bdbdb8; --seq: #257de0;
@@ -21,7 +22,8 @@
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
-    --page: #111111; --surface-1: #191919; --surface-2: #212121; --line: #303030; --grid: #2a2a2a;
+    --page: #050505; --surface-1: #1d1d1f; --surface-2: #26262a; --line: #34343a; --grid: #2c2c30;
+    --tab-off: #26262a; --shadow: none;
     --text-primary: #efefef; --text-secondary: #b4b4b4; --text-tertiary: #969696;
     --accent: #338ced; --accent-ink: #84b9f3; --danger: #eb6263; --good-ink: #0aac23; --warn-bg: #3a2f10; --warn-ink: #f5d27a;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
@@ -34,16 +36,17 @@ body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", 
 .viz-root { min-height: 100vh; background: var(--page); color: var(--text-primary); padding: 0 0 40px; }
 button, input, select { font: inherit; color: inherit; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
-header.top { position: sticky; top: 0; z-index: 5; background: var(--surface-1); border-bottom: 1px solid var(--line); }
+header.top { position: sticky; top: 0; z-index: 5; background: var(--surface-1); border-bottom: 1px solid var(--line); box-shadow: 0 1px 6px rgba(20, 35, 60, .08); }
 header.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 56px; flex-wrap: wrap; padding-top: env(safe-area-inset-top); }
 header.top h1 { font-size: 18px; margin: 0; font-weight: 700; }
 header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .sp { flex: 1; }
 /* 탭: 고른 쪽은 파랗게 채움 – 눌렸는지 한눈에 */
 .tabs { display: flex; gap: 0; border: 1.5px solid var(--sel); border-radius: 10px; overflow: hidden; }
-.tab { border: 0; background: var(--surface-1); padding: 0 18px; min-height: 40px; cursor: pointer; color: var(--accent-ink); font-weight: 700; font-size: 15px; }
+.tab { border: 0; background: var(--tab-off); padding: 0 18px; min-height: 40px; cursor: pointer; color: var(--text-secondary); font-weight: 600; font-size: 15px; }
+.tab:hover { color: var(--text-primary); }
 .tab + .tab { border-left: 1.5px solid var(--sel); }
-.tab[aria-selected="true"] { background: var(--sel); color: #fff; }
+.tab[aria-selected="true"] { background: var(--sel); color: #fff; font-weight: 800; }
 .tab:focus-visible, .chips button:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 html.embed header.top h1 { display: none; }   /* 앱 안 창: 제목은 앱 위쪽 줄이 보여 줌 */
 @media (max-width: 600px) {
@@ -51,7 +54,7 @@ html.embed header.top h1 { display: none; }   /* 앱 안 창: 제목은 앱 위�
   header.top .wrap { gap: 8px; padding-bottom: 10px; padding-top: max(env(safe-area-inset-top), 10px); }
   header.top h1 { flex: 1 0 100%; padding-top: 10px; }
   .tabs { flex: 1 0 100%; order: 1; }
-  .tab { flex: 1; min-height: 46px; font-size: 16px; }
+  .tab { flex: 1; min-height: 46px; font-size: 16px; padding: 0 4px; white-space: nowrap; }
   header.top .sp { display: none; }
   #upd { order: 2; flex: 1; }
   #reload, #logout { order: 3; min-height: 36px; }
@@ -71,7 +74,7 @@ html.embed header.top h1 { display: none; }   /* 앱 안 창: 제목은 앱 위�
 .err { color: var(--danger); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 @media (max-width: 520px) { .tile .v { font-size: 21px; } .tile { padding: 12px; } }
-.tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
 .tile .k { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .tile .k .btn { white-space: nowrap; }
 .nw { white-space: nowrap; }
@@ -79,7 +82,7 @@ html.embed header.top h1 { display: none; }   /* 앱 안 창: 제목은 앱 위�
 .tile .s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
 .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
 @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
-.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 12px; min-width: 0; }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 12px; min-width: 0; box-shadow: var(--shadow); }
 .grid2 > .card { margin-top: 0; }
 .card h2 { font-size: 15px; margin: 0; font-weight: 700; }
 .card .hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -129,7 +132,7 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 #uSearch { flex: 1 1 200px; max-width: 320px; }
 @media (max-width: 600px) { #uSearch { max-width: none; } }
 .ulist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 10px; }
-.uc { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; transition: box-shadow .3s; }
+.uc { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; transition: box-shadow .3s; box-shadow: var(--shadow); }
 .uc1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .uc1 span.muted { font-size: 13px; overflow-wrap: anywhere; }
 .uc2 { margin: 4px 0 8px; }
@@ -149,6 +152,33 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 #userTbl tr[data-e]:hover td { background: var(--surface-2); }
 .uc.flash { box-shadow: 0 0 0 3px var(--accent); }
 tr.flash { outline: 3px solid var(--accent); outline-offset: -3px; }
+.dser { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; font: inherit; white-space: normal; }
+details.dl { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; min-width: 0; transition: box-shadow .3s; box-shadow: var(--shadow); }
+details.dl > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 48px; }
+details.dl > summary::-webkit-details-marker { display: none; }
+details.dl > summary::before { content: '▸'; color: var(--text-secondary); width: 12px; }
+details.dl[open] > summary::before { content: '▾'; }
+details.dl > summary b { font-size: 15px; }
+details.dl > summary .tot { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+details.dl .tscroll { padding: 0 16px 12px; }
+details.dl .tscroll table { min-width: 640px; }
+details.dl td.ttl { white-space: normal; min-width: 180px; }
+details.dl tr.sum td { font-weight: 700; border-bottom: 0; }
+details.dl.flash { box-shadow: 0 0 0 3px var(--accent); }
+.lang { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid currentColor; color: var(--text-secondary); }
+details.dl td.c-m { display: none; }
+@media (max-width: 600px) {
+  #dSer.hbar { grid-template-columns: 1fr auto; } #dSer .lab { grid-column: 1 / -1; white-space: normal; }
+  /* 휴대폰: 한 편 = 두 줄 (Day · 제목 · 합계 / 날짜 · 길이 · 목소리 · 그림) */
+  details.dl .tscroll { overflow: visible; padding: 0 14px 8px; }
+  details.dl .tscroll table { min-width: 0; }
+  details.dl thead, details.dl td.c-dt, details.dl td.c-len, details.dl td.c-v, details.dl td.c-i { display: none; }
+  details.dl tr { display: grid; grid-template-columns: 30px 1fr auto; gap: 2px 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  details.dl tr.sum { border-bottom: 0; }
+  details.dl td { border: 0; padding: 0; white-space: normal !important; min-width: 0 !important; }
+  details.dl td.c-m { display: block; grid-column: 2 / -1; font-size: 13px; color: var(--text-secondary); }
+  details.dl tr.sum td.c-m { font-weight: 400; }
+}
 .hide { display: none !important; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 30; }
 </style>
@@ -173,6 +203,7 @@ tr.flash { outline: 3px solid var(--accent); outline-offset: -3px; }
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="cost" aria-selected="true">이용요금</button>
         <button class="tab" role="tab" data-tab="users" aria-selected="false">이용자 관리</button>
+        <button class="tab" role="tab" data-tab="drama" aria-selected="false">드라마</button>
       </div>
       <div class="sp"></div>
       <span class="sub" id="upd"></span>
@@ -251,6 +282,28 @@ tr.flash { outline: 3px solid var(--accent); outline-offset: -3px; }
         </div>
         <p class="note" id="plNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·드라마 목소리 모두 무제한 (서버 v5.12.0부터). <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
       </section>
+
+      <!-- ===================== 드라마 목록 · 제작비 ===================== -->
+      <section id="tab-drama" class="hide">
+        <div class="filters">
+          <div class="chips" id="dTabs" role="group" aria-label="언어 걸러 보기"></div>
+          <div class="sp"></div>
+          <span class="note" id="dSrc"></span>
+        </div>
+        <div id="dMsg"></div>
+        <div class="tiles">
+          <div class="tile"><div class="k">만든 드라마</div><div class="v" id="dN">–</div><div class="s" id="dNS"></div></div>
+          <div class="tile"><div class="k">총 제작비 <span class="nw">(추정)</span></div><div class="v" id="dTot">–</div><div class="s" id="dTotS"></div></div>
+          <div class="tile"><div class="k" id="dMonK">이번 달 만든 것</div><div class="v" id="dMon">–</div><div class="s" id="dMonS"></div></div>
+          <div class="tile"><div class="k">한 편 평균</div><div class="v" id="dAvg">–</div><div class="s" id="dAvgS"></div></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>목록(시리즈)별 제작비</h2><span class="note">목소리 + 그림 · 이름을 누르면 그 목록으로</span></div>
+          <div id="dSer" class="hbar"></div>
+        </div>
+        <div id="dList"></div>
+        <p class="note" id="dNote"></p>
+      </section>
     </main>
   </div>
   <div class="tip" id="tip"></div>
@@ -313,12 +366,13 @@ function setMsg(html) { $('#msg').innerHTML = html ? '<div class="warn">' + html
 
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   st.tab = b.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
-  $('#tab-cost').classList.toggle('hide', st.tab !== 'cost'); $('#tab-users').classList.toggle('hide', st.tab !== 'users');
+  ['cost', 'users', 'drama'].forEach(t => $('#tab-' + t).classList.toggle('hide', st.tab !== t));
   if (st.tab === 'users' && !st.users) loadUsers();
+  if (st.tab === 'drama' && !st.drama) loadDrama();
 });
 $('#mPrev').onclick = () => { st.ym = ymAdd(st.ym, -1); st.day = ''; loadDash(); };
 $('#mNext').onclick = () => { if (st.ym < st.cur) { st.ym = ymAdd(st.ym, 1); st.day = ''; loadDash(); } };
-$('#reload').onclick = () => { st.tab === 'users' ? loadUsers() : loadDash(); };
+$('#reload').onclick = () => { st.tab === 'users' ? loadUsers() : st.tab === 'drama' ? loadDrama(true) : loadDash(); };
 $('#dayTblBtn').onclick = () => { const h = $('#dayTbl').classList.toggle('hide'); $('#dayChart').classList.toggle('hide', !h); $('#dayTblBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 
 async function start() {
@@ -609,6 +663,131 @@ function goCost(em) {
   flash([...document.querySelectorAll('#userTbl tr[data-e]')].find(x => x.dataset.e === em));
 }
 $('#userTbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-e]'); if (tr) goUser(tr.dataset.e); });
+
+/* ===================== 드라마 목록 · 제작비 (추정) ===================== */
+// 영어: 서버 v5.13.4 fn adminDrama (드라이브 english/tracks/<트랙>: Day 별 기본편·상급 mp3 크기·만든 때 · 그림 장수 · days.md 날짜·제목)
+// 일본어: 같은 주소의 ja/data/…/index.json (편마다 길이 dur) + epNN.json (등장인물 → 얼굴 그림)
+// 단가: ai.google.dev/gemini-api/docs/pricing (2026-12 확인) · 오디오 1초 = 25 토큰
+const D_FX = 1450;                         // 서버 USD_KRW 와 같게
+const D_BPS = 1231124 / 148.8;             // 영어 mp3 1초 ≈ 8.3KB (실측: day0005 148.8초 · 1,231,124 바이트)
+const D_EN_TTS = d => (d && d >= '2027-01-01') ? 18 : 9;   // gemini-3.8-flash-tts: 100만 오디오 토큰당 $9 (2026-12-31까지) → $18
+const D_JA_TTS = () => 6;                  // gemini-3.8-flash-lite-tts: 100만 오디오 토큰당 약 $6 (분당 약 $0.009)
+const D_EN_IMG = 0.134, D_JA_IMG = 0.067;  // gemini-3-pro-image 1장 (1K·2K) · gemini-3.1-flash-image 1장 (1K)
+const vWon = (sec, usdM) => (sec || 0) * 25 * usdM / 1e6 * D_FX;
+const D_JA = [{ k: 'haru', p: '../ja/data/' }, { k: 'trip', p: '../ja/data/trip/' }];   // 앱의 JA_SER 와 같게 – 일본어 이야기가 늘면 여기에도 한 줄
+const seoulDay = ms => ms ? new Date(+ms + 9 * 3600e3).toISOString().slice(0, 10) : '';
+const mmss = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const nn2 = n => String(n).padStart(2, '0');
+st.dlang = '';
+
+function loadDrama(fresh) { return st.dLoad || (st.dLoad = loadDrama1(fresh).finally(() => { st.dLoad = null; })); }
+async function loadDrama1(fresh) {
+  $('#upd').textContent = '불러오는 중…';
+  const [en, ja] = await Promise.all([
+    call('adminDrama', fresh ? { fresh: 1 } : {}).then(r => ({ r }), e => ({ e })),
+    Promise.all(D_JA.map(loadJaSer)).then(r => r.filter(Boolean))]);
+  if (en.e && en.e.auth) { showLogin(/관리자 전용/.test(en.e.message) ? '관리자 메일로 로그인해 주세요.' : '다시 로그인해 주세요.'); return; }
+  const list = [];
+  ((en.r && en.r.tracks) || []).forEach(t => list.push(enSeries(t)));
+  ja.forEach(x => list.push(x));
+  st.drama = { list, enErr: en.e ? (/unknown fn/.test(en.e.message) ? 'old' : en.e.message) : '', at: en.r && en.r.at, cached: en.r && en.r.cached };
+  renderDrama();
+  $('#upd').textContent = '드라마 ' + new Date().toTimeString().slice(0, 5);
+}
+function enSeries(t) {
+  const eps = (t.days || []).map(d => {
+    const made = seoulDay(Math.max(d.at || 0, d.vat || 0)), sec = d.a ? d.a / D_BPS : 0, adv = d.v ? d.v / D_BPS : 0, img = d.i || 0, r = D_EN_TTS(made);
+    const vw = vWon(sec + adv, r), iw = img * D_EN_IMG * D_FX;
+    return { n: d.n, dt: d.dt || made, made, t: d.t || '', sec, adv, img, vw, iw, w: vw + iw };
+  });
+  return sumSer({ lang: 'en', key: t.key, name: t.label || t.key, launch: t.launch, eps });
+}
+async function loadJaSer(s) {
+  let idx; try { const r = await fetch(s.p + 'index.json', { cache: 'no-cache' }); if (!r.ok) return null; idx = await r.json(); } catch (e) { return null; }
+  const advDur = {}; (idx.adv || []).forEach(a => advDur[a.n] = a.dur || 0);
+  const chars = await Promise.all((idx.eps || []).map(e => fetch(s.p + 'ep' + nn2(e.n) + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => Object.keys((j && j.chars) || {}), () => [])));
+  const seen = new Set();
+  const eps = (idx.eps || []).map((e, i) => {
+    const faces = chars[i].filter(c => !seen.has(c)); faces.forEach(c => seen.add(c));   // 얼굴 그림은 처음 나오는 편에 붙임
+    const sec = +e.dur || 0, adv = +advDur[e.n] || 0, img = 1 + faces.length, vw = vWon(sec + adv, D_JA_TTS()), iw = img * D_JA_IMG * D_FX;
+    return { n: e.n, dt: '', made: '', t: (e.ko || '') + (e.ja ? ' · ' + e.ja : ''), sec, adv, img, faces: faces.length, vw, iw, w: vw + iw };
+  });
+  return sumSer({ lang: 'ja', key: 'ja_' + s.k, name: idx.title || s.k, eps });
+}
+function sumSer(s) { s.vw = s.eps.reduce((a, e) => a + e.vw, 0); s.iw = s.eps.reduce((a, e) => a + e.iw, 0); s.w = s.vw + s.iw; s.nAdv = s.eps.filter(e => e.adv).length; return s; }
+
+const D_LANG = { en: '영어', ja: '일본어' };
+function renderDrama() {
+  const D = st.drama; if (!D) return;
+  const all = D.list, cnt = l => all.filter(s => !l || s.lang === l).reduce((a, s) => a + s.eps.length, 0);
+  $('#dTabs').innerHTML = [['', '전체'], ['en', '영어'], ['ja', '일본어']].map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${st.dlang === k}">${l} <span>${cnt(k)}</span></button>`).join('');
+  const L = all.filter(s => !st.dlang || s.lang === st.dlang), eps = L.flatMap(s => s.eps);
+  const vw = L.reduce((a, s) => a + s.vw, 0), iw = L.reduce((a, s) => a + s.iw, 0), tot = vw + iw;
+  // 경고: 서버가 아직 v5.13.4 전
+  $('#dMsg').innerHTML = D.enErr === 'old' && st.dlang !== 'ja' ? '<div class="warn">영어 드라마 목록은 <b>서버 v5.13.4</b>를 배포하면 보입니다. 지금은 일본어만 보여요.</div>'
+    : D.enErr && st.dlang !== 'ja' ? '<div class="warn">영어 드라마 목록을 못 불러왔어요: ' + esc(D.enErr) + '</div>' : '';
+  $('#dN').textContent = eps.length + '편';
+  $('#dNS').textContent = st.dlang ? `목록 ${L.length}개 · 상급편 ${L.reduce((a, s) => a + s.nAdv, 0)}개 포함` : `영어 ${cnt('en')}편 · 일본어 ${cnt('ja')}편 (상급편 따로 세지 않음)`;
+  $('#dTot').textContent = won(tot);
+  $('#dTotS').textContent = `목소리 ${won(vw)} · 그림 ${won(iw)}`;
+  const ym = seoulDay(Date.now()).slice(0, 7), mon = eps.filter(e => e.made && e.made.slice(0, 7) === ym), mw = mon.reduce((a, e) => a + e.w, 0);
+  $('#dMonK').textContent = (+ym.slice(5)) + '월에 만든 것';
+  $('#dMon').textContent = st.dlang === 'ja' ? '–' : won(mw);
+  $('#dMonS').textContent = (st.dlang === 'ja' ? '' : mon.length + '편 · ') + (st.dlang === 'en' ? '파일 만든 날 기준' : '일본어는 만든 날짜 기록이 없어 빠짐');
+  $('#dAvg').textContent = eps.length ? won(tot / eps.length) : '–';
+  const avg = l => { const e = all.filter(s => s.lang === l).flatMap(s => s.eps); return e.length ? won(e.reduce((a, x) => a + x.w, 0) / e.length) : '–'; };
+  $('#dAvgS').textContent = st.dlang ? '기본편 + 상급편 + 그림' : `영어 ${avg('en')} · 일본어 ${avg('ja')}`;
+  const S = L.slice().sort((a, b) => b.w - a.w);
+  hbars('#dSer', S.map(s => ({ lab: D_LANG[s.lang] + ' · ' + s.name, v: s.w, col: 'var(--seq)', sub: s.eps.length + '편' })), '아직 만든 드라마가 없어요');
+  $('#dSer').querySelectorAll('.lab').forEach((el, i) => { el.innerHTML = `<button type="button" class="dser" data-k="${esc(S[i].key)}">${el.innerHTML}</button>`; });
+  $('#dList').innerHTML = L.map((s, i) => serCard(s, i === 0)).join('') || '';
+  $('#dSrc').textContent = D.at ? `영어: 드라이브 ${D.at.slice(5)} 기준${D.cached ? ' (10분 기억)' : ''}` : '';
+  $('#dNote').innerHTML = '제작비는 <b>추정</b>입니다: 목소리 = 소리 길이 × 1초 25토큰 × 공식 단가, 그림 = 장수 × 1장 값, 1달러 ' + D_FX.toLocaleString() + '원. ' +
+    '영어 = gemini-3.8-flash-tts (100만 토큰당 $9, 2027년부터 $18) · gemini-3-pro-image (1장 $0.134), 소리 길이는 mp3 크기로 어림. ' +
+    '일본어 = gemini-3.8-flash-lite-tts (약 $6) · gemini-3.1-flash-image (1장 $0.067), 등장인물 얼굴 그림은 처음 나온 편에 넣음. ' +
+    '다시 만든 목소리·그림, 대본 쓰기(Claude, 별도 요금), 단어장 소리, \'내 이름으로 듣기\' 판은 빠져 있어요. 정확한 값은 제작 도구가 쓴 토큰을 기록해야 나옵니다.';
+}
+function serCard(s, open) {
+  const ds = s.eps.map(e => e.dt).filter(Boolean).sort(), range = ds.length ? ' · ' + ds[0].slice(5).replace('-', '/') + (ds.length > 1 ? ' ~ ' + ds[ds.length - 1].slice(5).replace('-', '/') : '') : '';
+  let h = `<details class="dl" data-k="${esc(s.key)}"${open ? ' open' : ''}><summary><span class="lang">${D_LANG[s.lang]}</span><b>${esc(s.name)}</b><span class="muted">${s.eps.length}편${range}</span><span class="tot">${won(s.w)}</span></summary>`;
+  h += '<div class="tscroll"><table><thead><tr><th>Day</th><th>날짜</th><th>제목</th><th class="num">길이 (기본 · 상급)</th><th class="num">목소리</th><th class="num">그림</th><th class="num">합계</th></tr></thead><tbody>';
+  s.eps.forEach(e => {
+    const dt = e.dt ? esc(e.dt.slice(5).replace('-', '/')) : '', len = (e.sec ? mmss(e.sec) : '–') + (e.adv ? ' · ' + mmss(e.adv) : ''), im = e.img ? e.img + '장' + (e.faces ? ' (얼굴 ' + e.faces + ')' : '') : '';
+    h += `<tr><td class="c-n">${e.n}</td><td class="c-dt muted">${dt || '–'}</td><td class="c-t ttl">${esc(e.t) || '<span class="muted">–</span>'}</td>` +
+      `<td class="c-len num">${len}</td><td class="c-v num">${won1(e.vw)}</td>` +
+      `<td class="c-i num">${e.img ? won1(e.iw) + ` <span class="muted">${im}</span>` : '<span class="muted">–</span>'}</td><td class="c-w num"><b>${won1(e.w)}</b></td>` +
+      `<td class="c-m">${[dt, (e.sec ? mmss(e.sec) : '') + (e.adv ? ' + 상급 ' + mmss(e.adv) : ''), '목소리 ' + won1(e.vw), e.img ? '그림 ' + won1(e.iw) + ' · ' + im : ''].filter(Boolean).join(' · ')}</td></tr>`;
+  });
+  const sl = mmss(s.eps.reduce((a, e) => a + e.sec + e.adv, 0));
+  h += `<tr class="sum"><td class="c-n"></td><td class="c-dt"></td><td class="c-t">합계 · ${s.eps.length}편</td><td class="c-len num">${sl}</td><td class="c-v num">${won(s.vw)}</td><td class="c-i num">${won(s.iw)}</td><td class="c-w num">${won(s.w)}</td>` +
+    `<td class="c-m">소리 ${sl} · 목소리 ${won(s.vw)} · 그림 ${won(s.iw)}</td></tr>`;
+  return h + '</tbody></table></div></details>';
+}
+$('#dTabs').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; st.dlang = b.dataset.l; renderDrama(); });
+$('#dSer').addEventListener('click', e => {
+  const b = e.target.closest('.dser'); if (!b) return;
+  const d = [...document.querySelectorAll('details.dl')].find(x => x.dataset.k === b.dataset.k); if (d) { d.open = true; flash(d); }
+});
+
+/* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
+const DASH_V = '2026-12-19a';   // 이 파일을 고칠 때마다 바꿈
+function dashBusy() {
+  const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
+  return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
+}
+async function checkNew() {
+  try {
+    const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(), m = /const DASH_V = '([^']+)'/.exec(t);
+    if (!m || m[1] === DASH_V) return;
+    if (!dashBusy()) {   // 새 주소(?v=)로 열어 기기에 남은 예전 파일을 건너뜀 · 한 버전에 한 번만 (되풀이 막기)
+      if (sessionStorage.getItem('kdp.dash.rl') === m[1]) return;
+      sessionStorage.setItem('kdp.dash.rl', m[1]); location.replace(location.pathname + '?v=' + encodeURIComponent(m[1])); return;
+    }
+    if (!$('#newV')) { const d = document.createElement('div'); d.id = 'newV'; d.className = 'warn'; d.innerHTML = '새 화면이 나왔어요. 하던 것을 저장한 뒤 <button class="btn sm" type="button">새로 열기</button>'; d.querySelector('button').onclick = () => location.reload(); $('#msg').before(d); }
+  } catch (e) { }
+}
+checkNew(); setInterval(() => { if (!document.hidden) checkNew(); }, 5 * 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); });
 
 /* ---------- 시작 ---------- */
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (st.dash && st.tab === 'cost') renderCost(); }, 150); });
