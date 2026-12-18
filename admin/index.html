@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>말통 관리 현황</title>
+<link rel="icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+/* 말통 관리 현황 (관리자 전용) – 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 */
+.viz-root {
+  color-scheme: light;
+  --page: #f4f4f2; --surface-1: #ffffff; --surface-2: #f7f7f5; --line: #e4e4e0; --grid: #ececea;
+  --text-primary: #191919; --text-secondary: #666666; --text-tertiary: #8a8a8a;
+  --accent: #257de0; --accent-ink: #1757ac; --danger: #c62f30; --good-ink: #006c10; --warn-bg: #fff4d6; --warn-ink: #6b4a00;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
+  --neutral: #bdbdb8; --seq: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #111111; --surface-1: #191919; --surface-2: #212121; --line: #303030; --grid: #2a2a2a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --text-tertiary: #7a7a7a;
+    --accent: #338ced; --accent-ink: #84b9f3; --danger: #eb6263; --good-ink: #0aac23; --warn-bg: #3a2f10; --warn-ink: #f5d27a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+    --neutral: #4d4d4d; --seq: #338ced;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+.viz-root { min-height: 100vh; background: var(--page); color: var(--text-primary); padding: 0 0 40px; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+header.top { position: sticky; top: 0; z-index: 5; background: var(--surface-1); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 56px; flex-wrap: wrap; padding-top: env(safe-area-inset-top); }
+header.top h1 { font-size: 18px; margin: 0; font-weight: 700; }
+header.top .sub { color: var(--text-secondary); font-size: 13px; }
+.sp { flex: 1; }
+.tabs { display: flex; gap: 4px; }
+.tab { border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text-secondary); font-weight: 600; }
+.tab[aria-selected="true"] { background: var(--surface-2); color: var(--text-primary); }
+.btn { border: 1px solid var(--line); background: var(--surface-1); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.pri:disabled { opacity: .45; cursor: default; }
+.btn.sm { padding: 4px 9px; font-size: 13px; }
+.month { display: flex; align-items: center; gap: 6px; }
+.month b { min-width: 104px; text-align: center; }
+.filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 16px 0 12px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface-1); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.chip button { border: 0; background: none; cursor: pointer; padding: 0 0 0 4px; color: var(--text-secondary); }
+.note { font-size: 13px; color: var(--text-secondary); }
+.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 12px 0; }
+.err { color: var(--danger); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .tile .v { font-size: 21px; } .tile { padding: 12px; } }
+.tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.tile .k { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+.tile .v { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tile .s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 12px; min-width: 0; }
+.grid2 > .card { margin-top: 0; }
+.card h2 { font-size: 15px; margin: 0; font-weight: 700; }
+.card .hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--text-secondary); margin: 4px 0 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+svg .axis { stroke: var(--line); }
+svg .gridl { stroke: var(--grid); }
+.hit { fill: transparent; cursor: pointer; }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.14);
+  padding: 9px 11px; font-size: 13px; min-width: 170px; display: none; }
+.tip .t { font-weight: 700; margin-bottom: 4px; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.tip .r i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.hbar { display: grid; grid-template-columns: minmax(96px, auto) 1fr auto; gap: 6px 10px; align-items: center; font-size: 14px; }
+.hbar .bar { height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.hbar .val { font-variant-numeric: tabular-nums; text-align: right; color: var(--text-primary); }
+.hbar .lab { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.hbar .lab i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 12px; color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tscroll table { min-width: 760px; }
+.tscroll td, .tscroll th { white-space: nowrap; }
+.tscroll td.wrap { white-space: normal; min-width: 200px; }
+.mini { height: 8px; background: var(--seq); border-radius: 0 4px 4px 0; display: inline-block; vertical-align: middle; }
+.muted { color: var(--text-tertiary); }
+.pill { font-size: 12px; border-radius: 999px; padding: 1px 8px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
+tr.dirty td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+td select, td input { border: 1px solid var(--line); background: var(--surface-1); border-radius: 6px; padding: 4px 6px; font-size: 13px; max-width: 130px; }
+.search { border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 7px 10px; min-width: 200px; }
+.login { max-width: 380px; margin: 60px auto; background: var(--surface-1); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+.login h1 { font-size: 20px; margin: 0 0 6px; }
+.login input { width: 100%; border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.addf { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end; }
+.addf label { font-size: 12px; color: var(--text-secondary); display: block; }
+.addf input, .addf select { width: 100%; border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 7px 9px; }
+.hide { display: none !important; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 30; }
+</style>
+</head>
+<body>
+<div class="viz-root" id="root">
+  <div id="loginBox" class="login hide">
+    <h1>말통 관리 현황</h1>
+    <div class="note">관리자 메일로 로그인합니다. 인증코드가 메일로 갑니다.</div>
+    <input id="lEmail" type="email" placeholder="관리자 메일" autocomplete="email">
+    <button class="btn pri" id="lSend" style="width:100%">인증코드 받기</button>
+    <div id="lCodeRow" class="hide">
+      <input id="lCode" inputmode="numeric" placeholder="6자리 인증코드" autocomplete="one-time-code">
+      <button class="btn pri" id="lOk" style="width:100%">로그인</button>
+    </div>
+    <div id="lMsg" class="note" style="margin-top:10px;white-space:pre-line"></div>
+  </div>
+
+  <div id="app" class="hide">
+    <header class="top"><div class="wrap">
+      <h1>말통 관리 현황</h1>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="cost" aria-selected="true">이용요금</button>
+        <button class="tab" role="tab" data-tab="users" aria-selected="false">사용자 · 권한</button>
+      </div>
+      <div class="sp"></div>
+      <span class="sub" id="upd"></span>
+      <button class="btn sm" id="reload" title="새로 고침">↻ 새로 고침</button>
+      <button class="btn sm" id="logout">로그아웃</button>
+    </div></header>
+
+    <main class="wrap">
+      <div id="msg"></div>
+
+      <!-- ===================== 이용요금 ===================== -->
+      <section id="tab-cost">
+        <div class="filters">
+          <div class="month"><button class="btn sm" id="mPrev" aria-label="지난달">‹</button><b id="mLab"></b><button class="btn sm" id="mNext" aria-label="다음 달">›</button></div>
+          <span id="dayChip"></span>
+          <div class="sp"></div>
+          <span class="note" id="srcNote"></span>
+        </div>
+
+        <div class="tiles">
+          <div class="tile"><div class="k">현재 잔액 (추정) <button class="btn sm" id="balEdit">입력</button></div><div class="v" id="tBal">–</div><div class="s" id="tBalS"></div></div>
+          <div class="tile"><div class="k" id="tTodayK">오늘</div><div class="v" id="tToday">–</div><div class="s" id="tTodayS"></div></div>
+          <div class="tile"><div class="k">이번 달 합계</div><div class="v" id="tMonth">–</div><div class="s" id="tMonthS"></div></div>
+          <div class="tile"><div class="k">말일까지 예상</div><div class="v" id="tFc">–</div><div class="s" id="tFcS"></div></div>
+          <div class="tile"><div class="k">쓴 사람</div><div class="v" id="tUsers">–</div><div class="s" id="tUsersS"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><h2>일별 이용금액</h2><span class="note">막대를 누르면 그날만 봅니다</span><div class="sp"></div><button class="btn sm" id="dayTblBtn">표로 보기</button></div>
+          <div class="legend" id="kindLegend"></div>
+          <div id="dayChart"></div>
+          <div id="dayTbl" class="tscroll hide"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="hd"><h2 id="hourTitle">시간대별 이용금액</h2><span class="note" id="hourNote"></span></div>
+            <div id="hourChart"></div>
+          </div>
+          <div class="card">
+            <div class="hd"><h2 id="kindTitle">기능별 합계</h2></div>
+            <div id="kindBars" class="hbar"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><h2 id="userTitle">사용자별 이용금액</h2><span class="note" id="userNote"></span></div>
+          <div class="tscroll"><table id="userTbl"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><h2 id="modelTitle">모델별 합계</h2><span class="note">결제 보고서 (API 키: 말통 · 그룹화: 모델 이름) 와 맞춰 볼 수 있어요</span></div>
+          <div id="modelBars" class="hbar"></div>
+        </div>
+        <p class="note" id="costNote"></p>
+      </section>
+
+      <!-- ===================== 사용자 · 권한 ===================== -->
+      <section id="tab-users" class="hide">
+        <div class="filters">
+          <input class="search" id="uSearch" placeholder="이름 · 메일 찾기">
+          <select class="btn" id="uSt"><option value="">상태 모두</option></select>
+          <select class="btn" id="uPlan"><option value="">등급 모두</option></select>
+          <div class="sp"></div>
+          <span class="note" id="uCount"></span>
+          <button class="btn pri" id="uSaveAll" disabled>바꾼 것 저장</button>
+        </div>
+        <div class="card" style="margin-top:0">
+          <div class="tscroll"><table id="uTbl"></table></div>
+          <p class="note">상태를 '대기' → '활성'으로 바꾸면 승인 메일이 갑니다. 관리자 줄은 바꿀 수 없어요. 요금은 이번 달 추정.</p>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>사람 추가</h2></div>
+          <div class="addf">
+            <div><label>메일</label><input id="aEmail" type="email"></div>
+            <div><label>이름</label><input id="aName"></div>
+            <div><label>등급</label><select id="aPlan"></select></div>
+            <div><label>상태</label><select id="aSt"></select></div>
+            <div><label>만료일 (비우면 없음)</label><input id="aExp" type="date"></div>
+            <div><button class="btn pri" id="aAdd" style="width:100%">추가</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="tip" id="tip"></div>
+</div>
+
+<script>
+'use strict';
+const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = v => '₩' + Math.round(v || 0).toLocaleString('ko-KR');
+const won1 = v => (v || 0) < 10 && (v || 0) > 0 ? '₩' + (Math.round(v * 10) / 10).toLocaleString('ko-KR') : won(v);
+const KIND = { t: '회화', h: '말소리 받아쓰기', i: '통역', a: 'AI 강사 질문', d: '발음 받아쓰기', s: '드라마 목소리', l: '실시간 통역' };
+const ORDER = ['t', 'h', 'i', 'a', 'd', 's', 'l'];          // 색은 이 순서대로 고정 (s1…s7)
+const COL = k => `var(--s${ORDER.indexOf(k) + 1})`;
+const PLAN_LAB = { owner: '관리자', free: '무료', paid: '유료', adv: '상급', comp: '영구', max: '맘껏' };
+
+/* ---------- 로그인: 같은 주소의 말통 앱에 로그인돼 있으면 그 열쇠를 씀 ---------- */
+let TOK = localStorage.getItem('kdp.dash.tok') || localStorage.getItem('kdp.tok') || '';
+async function call(fn, params = {}, open = false) {
+  const q = new URLSearchParams(Object.assign({ fn }, params));
+  if (!open && TOK) q.set('t', TOK);
+  let r; try { r = await fetch(API + '?' + q, { cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
+  if (!r.ok) throw new Error('서버 ' + r.status);
+  const j = await r.json();
+  if (!j.ok) { const e = new Error(j.e || '서버 오류'); e.auth = /^auth:|관리자 전용/.test(j.e || ''); throw e; }
+  return j.r;
+}
+function showLogin(msg) { $('#app').classList.add('hide'); $('#loginBox').classList.remove('hide'); $('#lMsg').textContent = msg || ''; }
+$('#lSend').onclick = async () => {
+  const em = $('#lEmail').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('#lMsg').textContent = '메일 주소를 확인해 주세요.'; return; }
+  $('#lMsg').textContent = '보내는 중…';
+  try { await call('code', { email: em }, true); $('#lCodeRow').classList.remove('hide'); $('#lMsg').textContent = em + ' 로 인증코드를 보냈습니다. (스팸함도 확인)'; $('#lCode').focus(); }
+  catch (e) { $('#lMsg').textContent = e.message; }
+};
+$('#lOk').onclick = async () => {
+  $('#lMsg').textContent = '확인 중…';
+  try {
+    const r = await call('login', { type: 'code', email: $('#lEmail').value.trim(), code: $('#lCode').value.trim() }, true);
+    TOK = r.t; localStorage.setItem('kdp.dash.tok', TOK); $('#loginBox').classList.add('hide'); start();
+  } catch (e) { $('#lMsg').textContent = e.message; }
+};
+$('#lCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lOk').click(); });
+$('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''; showLogin('로그아웃했습니다.'); };
+
+/* ---------- 상태 ---------- */
+const st = { tab: 'cost', ym: '', cur: '', dash: null, day: '', users: null, edits: {}, legacy: false };
+function ymLab(ym) { return ym.slice(0, 4) + '년 ' + (+ym.slice(4)) + '월'; }
+function ymAdd(ym, n) { let y = +ym.slice(0, 4), m = +ym.slice(4) + n; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + String(m).padStart(2, '0'); }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function setMsg(html) { $('#msg').innerHTML = html ? '<div class="warn">' + html + '</div>' : ''; }
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  st.tab = b.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
+  $('#tab-cost').classList.toggle('hide', st.tab !== 'cost'); $('#tab-users').classList.toggle('hide', st.tab !== 'users');
+  if (st.tab === 'users' && !st.users) loadUsers();
+});
+$('#mPrev').onclick = () => { st.ym = ymAdd(st.ym, -1); st.day = ''; loadDash(); };
+$('#mNext').onclick = () => { if (st.ym < st.cur) { st.ym = ymAdd(st.ym, 1); st.day = ''; loadDash(); } };
+$('#reload').onclick = () => { st.tab === 'users' ? loadUsers() : loadDash(); };
+$('#dayTblBtn').onclick = () => { const h = $('#dayTbl').classList.toggle('hide'); $('#dayChart').classList.toggle('hide', !h); $('#dayTblBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
+
+async function start() {
+  $('#app').classList.remove('hide');
+  try { await loadDash(); } catch (e) { }
+}
+
+/* ---------- 데이터 ---------- */
+async function loadDash() {
+  $('#upd').textContent = '불러오는 중…';
+  let d;
+  try { d = await call('adminDash', st.ym ? { ym: st.ym } : {}); st.legacy = false; }
+  catch (e) {
+    if (e.auth) { showLogin(/관리자 전용/.test(e.message) ? '관리자 메일로 로그인해 주세요.' : '다시 로그인해 주세요.'); throw e; }
+    // 서버가 아직 v5.13.3 전이면 예전 관리자 요금(adminCost)만으로 보여 줌
+    try { const c = await call('adminCost', st.ym ? { ym: st.ym } : {}); d = legacyDash(c); st.legacy = true; }
+    catch (e2) { if (e2.auth) { showLogin('관리자 메일로 로그인해 주세요.'); throw e2; } $('#upd').textContent = ''; setMsg(esc(e2.message)); throw e2; }
+  }
+  st.dash = d; st.ym = d.cost.ym; if (!st.cur || d.cost.cur) st.cur = d.cost.cur ? d.cost.ym : st.cur || d.cost.ym;
+  $('#upd').textContent = (d.now ? d.now.slice(5) : new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + ' 기준';
+  setMsg(st.legacy ? '서버가 아직 v5.13.3 전이라 <b>일별 합계 · 사용자별 월 합계</b>만 보입니다. Code_v5.13.3 을 배포하면 기능별 · 시간대별 · 잔액이 함께 나옵니다.' : '');
+  renderCost();
+}
+function legacyDash(c) {
+  const days = Object.keys(c.daily || {}).sort().map(dd => ({ d: c.ym.slice(0, 4) + '-' + c.ym.slice(4) + '-' + String(dd).padStart(2, '0'), tot: +c.daily[dd] || 0, k: {}, n: {}, m: {}, h: {}, u: {}, old: 1 }));
+  return { cost: c, days, bal: null, kinds: KIND, order: ORDER };
+}
+
+/* ---------- 이용요금 화면 ---------- */
+function sumObj(list, f) { const o = {}; list.forEach(x => { for (const k in x[f] || {}) o[k] = (o[k] || 0) + x[f][k]; }); return o; }
+function renderCost() {
+  const d = st.dash, c = d.cost, days = d.days || [];
+  $('#mLab').textContent = ymLab(st.ym); $('#mNext').disabled = st.ym >= st.cur;
+  const sel = st.day ? days.filter(x => x.d === st.day) : days;
+  $('#dayChip').innerHTML = st.day ? `<span class="chip">${+st.day.slice(5, 7)}월 ${+st.day.slice(8)}일만 보는 중<button aria-label="전체 보기" id="dayClr">✕</button></span>` : '';
+  if (st.day) $('#dayClr').onclick = () => { st.day = ''; renderCost(); };
+
+  // 요약 숫자
+  const total = days.reduce((a, x) => a + x.tot, 0) || c.total || 0;
+  const todayStr = c.cur ? st.ym.slice(0, 4) + '-' + st.ym.slice(4) + '-' + String(c.today).padStart(2, '0') : '';
+  const todayRow = days.find(x => x.d === todayStr), yRow = days.find(x => x.d === prevDay(todayStr));
+  if (c.cur) {
+    $('#tTodayK').textContent = '오늘 (' + (+todayStr.slice(5, 7)) + '/' + (+todayStr.slice(8)) + ')';
+    $('#tToday').textContent = won(todayRow ? todayRow.tot : 0);
+    $('#tTodayS').textContent = '어제 ' + won(yRow ? yRow.tot : 0);
+  } else { $('#tTodayK').textContent = '하루 평균'; $('#tToday').textContent = won(total / (c.days || 30)); $('#tTodayS').textContent = ''; }
+  $('#tMonth').textContent = won(total);
+  $('#tMonthS').textContent = c.cur ? '1일 ~ ' + c.today + '일' : '1일 ~ ' + c.days + '일';
+  if (c.cur) { const fc = total / Math.max(1, c.today) * c.days; $('#tFc').textContent = won(fc); $('#tFcS').textContent = '지금 속도 (하루 ' + won(total / Math.max(1, c.today)) + ')'; }
+  else { $('#tFc').textContent = '–'; $('#tFcS').textContent = '지난달'; }
+  const nUsers = new Set((c.rows || []).filter(r => r.w > 0).map(r => r.e)).size;
+  $('#tUsers').textContent = nUsers + '명'; $('#tUsersS').textContent = '이번 달 요금이 생긴 사람';
+  renderBal(d.bal, d.balNote);
+
+  // 범례 (기능 색)
+  const kinds = ORDER.filter(k => days.some(x => (x.k || {})[k] > 0));
+  const hasOld = days.some(x => x.old);
+  $('#kindLegend').innerHTML = kinds.map(k => `<span><i style="background:${COL(k)}"></i>${KIND[k]}</span>`).join('') + (hasOld ? '<span><i style="background:var(--neutral)"></i>기능 구분 전 (합계만)</span>' : '');
+  drawDays(days, kinds, c);
+  dayTable(days, kinds);
+
+  // 시간대별 · 기능별 · 사용자별 · 모델별 (고른 날 또는 이번 달)
+  const lab = st.day ? (+st.day.slice(5, 7)) + '/' + (+st.day.slice(8)) : '이번 달';
+  $('#hourTitle').textContent = '시간대별 이용금액 · ' + lab;
+  const H = sumObj(sel, 'h'); const hasH = Object.keys(H).length > 0;
+  $('#hourNote').textContent = hasH ? '서울 시각' : (st.legacy ? 'v5.13.3 배포 뒤부터' : '이 기간에는 시간대 기록이 없어요');
+  drawHours(H);
+  $('#kindTitle').textContent = '기능별 합계 · ' + lab;
+  const K = sumObj(sel, 'k'), N = sumObj(sel, 'n');
+  hbars('#kindBars', ORDER.filter(k => K[k] > 0).sort((a, b) => K[b] - K[a]).map(k => ({ lab: KIND[k], v: K[k], col: COL(k), sub: N[k] ? N[k] + '번' : '' })),
+    st.legacy ? 'v5.13.3 배포 뒤부터 나와요' : '이 기간에는 기능별 기록이 없어요');
+  $('#modelTitle').textContent = '모델별 합계 · ' + lab;
+  const M = sumObj(sel, 'm');
+  hbars('#modelBars', Object.keys(M).sort((a, b) => M[b] - M[a]).map(m => ({ lab: m, v: M[m], col: 'var(--seq)' })), st.legacy ? 'v5.13.3 배포 뒤부터 나와요' : '이 기간에는 모델별 기록이 없어요');
+  userTable(c, sel);
+  $('#costNote').textContent = (c.note || '') + (days.some(x => x.live) ? ' 오늘 것은 실시간 (다음 날 시트 \'API요금_일별\' 탭으로 옮겨짐).' : '');
+  $('#srcNote').textContent = '말통 서버 추정 요금 (귀뜸 · 개발 작업은 들어 있지 않음)';
+}
+function prevDay(s) { if (!s) return ''; const t = new Date(s + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
+
+function renderBal(b, note) {
+  if (!b) { $('#tBal').textContent = '–'; $('#tBalS').textContent = 'v5.13.3 배포 뒤 입력할 수 있어요'; $('#balEdit').disabled = true; return; }
+  $('#balEdit').disabled = false;
+  if (!b.set) { $('#tBal').textContent = '입력 필요'; $('#tBalS').innerHTML = 'AI Studio › 결제에서 본 잔액을 넣어 주세요'; return; }
+  $('#tBal').innerHTML = b.left < 3000 ? `<span class="err">${won(b.left)}</span>` : won(b.left);
+  $('#tBalS').textContent = b.at.slice(5) + ' 입력 ' + won(b.krw) + ' − 그 뒤 ' + won(b.used) + (b.left < 8000 ? ' · ₩8,000 아래라 자동 충전됐을 수 있어요' : '');
+  $('#tBalS').title = note || '';
+}
+$('#balEdit').onclick = async () => {
+  const v = prompt('AI Studio › 결제 화면의 현재 잔액(원)을 넣어 주세요\n(같은 결제 계정을 쓰는 귀뜸 사용분과 자동 충전은 빠지지 않으니 가끔 다시 넣어 주세요)', '');
+  if (v == null || !v.trim()) return;
+  try { st.dash.bal = await call('adminBal', { krw: v.replace(/[^\d]/g, '') }); renderBal(st.dash.bal, st.dash.balNote); toast('잔액을 저장했습니다'); }
+  catch (e) { toast(e.message); }
+};
+
+/* ---------- 그래프: 일별 (기능별로 쌓은 막대) ---------- */
+const tip = $('#tip');
+function showTip(ev, html) { tip.innerHTML = html; tip.style.display = 'block'; const r = tip.getBoundingClientRect(); let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+function niceMax(v) { if (!(v > 0)) return 100; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function topRound(x, y, w, h, r) { r = Math.min(r, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function axisY(svg, W, H, L, T, max) {
+  let s = ''; for (let i = 0; i <= 4; i++) { const v = max * i / 4, y = T + H - H * i / 4;
+    s += `<line class="${i ? 'gridl' : 'axis'}" x1="${L}" x2="${L + W}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${v >= 1000 ? (v / 1000).toLocaleString('ko-KR') + '천' : v.toLocaleString('ko-KR')}</text>`; }
+  return s;
+}
+function drawDays(days, kinds, c) {
+  const box = $('#dayChart'), Wt = Math.max(320, box.clientWidth || 700), Ht = 240, L = 46, R = 8, T = 10, B = 26, W = Wt - L - R, H = Ht - T - B;
+  const n = c.days || 31, by = {}; days.forEach(x => by[+x.d.slice(8)] = x);
+  const max = niceMax(Math.max(1, ...days.map(x => x.tot))), bw = W / n, gap = Math.max(2, bw * 0.28), w = Math.max(2, bw - gap);
+  let s = `<svg width="${Wt}" height="${Ht}" role="img" aria-label="일별 이용금액">` + axisY(null, W, H, L, T, max);
+  for (let dd = 1; dd <= n; dd++) {
+    const x0 = L + (dd - 1) * bw + gap / 2, row = by[dd];
+    if (dd === 1 || dd % 5 === 0 || (dd === n && n % 5 >= 3)) s += `<text x="${x0 + w / 2}" y="${T + H + 17}" text-anchor="middle">${dd}</text>`;
+    if (!row || !(row.tot > 0)) continue;
+    const segs = row.old && !Object.keys(row.k || {}).length ? [{ k: '_', v: row.tot }] : kinds.filter(k => (row.k || {})[k] > 0).map(k => ({ k, v: row.k[k] }));
+    let y = T + H; const sel = !st.day || st.day === row.d;
+    segs.forEach((g, i) => {
+      const h = H * g.v / max, top = i === segs.length - 1, hh = Math.max(top ? 1 : 0, h - (top ? 0 : 2));
+      const fill = g.k === '_' ? 'var(--neutral)' : COL(g.k);
+      if (h > 0.4) s += top ? `<path d="${topRound(x0, y - h, w, hh, 4)}" fill="${fill}" opacity="${sel ? 1 : .3}"/>` : `<rect x="${x0}" y="${y - h + 2}" width="${w}" height="${Math.max(0, h - 2)}" fill="${fill}" opacity="${sel ? 1 : .3}"/>`;
+      y -= h;
+    });
+    s += `<rect class="hit" data-d="${row.d}" x="${L + (dd - 1) * bw}" y="${T}" width="${bw}" height="${H}"/>`;
+  }
+  box.innerHTML = s + '</svg>';
+  box.querySelectorAll('.hit').forEach(h => {
+    const row = days.find(x => x.d === h.dataset.d);
+    h.addEventListener('mousemove', ev => showTip(ev, dayTip(row)));
+    h.addEventListener('mouseleave', hideTip);
+    h.addEventListener('click', () => { hideTip(); st.day = st.day === row.d ? '' : row.d; renderCost(); });
+  });
+}
+function dayTip(row) {
+  const ks = ORDER.filter(k => (row.k || {})[k] > 0);
+  return `<div class="t">${+row.d.slice(5, 7)}월 ${+row.d.slice(8)}일 · ${won(row.tot)}${row.live ? ' <span class="muted">(실시간)</span>' : ''}</div>` +
+    (ks.length ? ks.map(k => `<div class="r"><span><i style="background:${COL(k)}"></i>${KIND[k]}</span><span>${won1(row.k[k])}</span></div>`).join('') : '<div class="muted">기능 구분 전 (합계만)</div>');
+}
+function dayTable(days, kinds) {
+  const ks = kinds.length ? kinds : [];
+  let h = `<table><thead><tr><th>날짜</th><th class="num">합계</th>${ks.map(k => `<th class="num">${KIND[k]}</th>`).join('')}</tr></thead><tbody>`;
+  days.slice().reverse().forEach(x => { h += `<tr><td>${x.d.slice(5)}${x.live ? ' <span class="pill">실시간</span>' : ''}</td><td class="num">${won1(x.tot)}</td>${ks.map(k => `<td class="num">${(x.k || {})[k] ? won1(x.k[k]) : '<span class="muted">–</span>'}</td>`).join('')}</tr>`; });
+  $('#dayTbl').innerHTML = h + '</tbody></table>';
+}
+
+/* ---------- 그래프: 시간대별 (0~23시) ---------- */
+function drawHours(Hs) {
+  const box = $('#hourChart'), Wt = Math.max(300, box.clientWidth || 520), Ht = 200, L = 46, R = 8, T = 10, B = 24, W = Wt - L - R, H = Ht - T - B;
+  const vals = Array.from({ length: 24 }, (_, i) => Hs[String(i).padStart(2, '0')] || 0), max = niceMax(Math.max(1, ...vals)), bw = W / 24, w = Math.max(2, bw - Math.max(2, bw * .25));
+  let s = `<svg width="${Wt}" height="${Ht}" role="img" aria-label="시간대별 이용금액">` + axisY(null, W, H, L, T, max);
+  vals.forEach((v, i) => {
+    const x0 = L + i * bw + (bw - w) / 2, h = H * v / max;
+    if (i % 3 === 0) s += `<text x="${x0 + w / 2}" y="${T + H + 16}" text-anchor="middle">${i}시</text>`;
+    if (v > 0) s += `<path d="${topRound(x0, T + H - h, w, Math.max(1, h), 4)}" fill="var(--seq)"/>`;
+    s += `<rect class="hit" data-i="${i}" x="${L + i * bw}" y="${T}" width="${bw}" height="${H}"/>`;
+  });
+  box.innerHTML = s + '</svg>';
+  box.querySelectorAll('.hit').forEach(h => { const i = +h.dataset.i;
+    h.addEventListener('mousemove', ev => showTip(ev, `<div class="t">${i}시 ~ ${i + 1}시</div><div class="r"><span>이용금액</span><span>${won1(vals[i])}</span></div>`));
+    h.addEventListener('mouseleave', hideTip); });
+}
+
+/* ---------- 가로 막대 (기능별 · 모델별) ---------- */
+function hbars(sel, items, empty) {
+  const el = $(sel); if (!items.length) { el.innerHTML = `<div class="note" style="grid-column:1/-1">${empty}</div>`; return; }
+  const max = Math.max(...items.map(x => x.v)), tot = items.reduce((a, x) => a + x.v, 0);
+  el.innerHTML = items.map(x => `<div class="lab">${x.col !== 'var(--seq)' ? `<i style="background:${x.col}"></i>` : ''}${esc(x.lab)}</div>` +
+    `<div><div class="bar" style="width:${Math.max(1, 100 * x.v / max)}%;background:${x.col}"></div></div>` +
+    `<div class="val">${won1(x.v)} <span class="muted">${Math.round(100 * x.v / tot)}%${x.sub ? ' · ' + x.sub : ''}</span></div>`).join('');
+}
+
+/* ---------- 사용자별 표 ---------- */
+function userTable(c, sel) {
+  let rows;
+  if (st.day) {   // 고른 날: 그날의 사용자별 (v5.13.3 기록)
+    const U = sumObj(sel, 'u'), info = {}; (c.rows || []).forEach(r => info[r.e] = r);
+    rows = Object.keys(U).map(e => ({ e, name: (info[e] || {}).name || '', plan: (info[e] || {}).plan || '', w: U[e], n: null, at: '' }));
+    $('#userTitle').textContent = '사용자별 이용금액 · ' + (+st.day.slice(5, 7)) + '/' + (+st.day.slice(8));
+    $('#userNote').textContent = rows.length ? '' : '이 날은 사용자별 기록이 없어요';
+  } else { rows = (c.rows || []).slice(); $('#userTitle').textContent = '사용자별 이용금액 · ' + ymLab(st.ym); $('#userNote').textContent = '한 달 합계'; }
+  rows.sort((a, b) => b.w - a.w);
+  const max = Math.max(1, ...rows.map(r => r.w)), tot = rows.reduce((a, r) => a + r.w, 0) || 1;
+  let h = '<thead><tr><th>이름</th><th>메일</th><th>등급</th><th class="num">이용금액</th><th style="width:18%"></th><th class="num">비중</th>' + (st.day ? '' : '<th>많이 쓴 기능 (부른 수)</th><th>마지막</th>') + '</tr></thead><tbody>';
+  rows.forEach(r => {
+    const n = r.n || {}, top = ORDER.concat(['l']).filter((k, i, a) => a.indexOf(k) === i && n[k]).sort((a, b) => n[b] - n[a]).slice(0, 3).map(k => KIND[k] + ' ' + n[k]).join(' · ');
+    h += `<tr><td>${esc(r.name) || '<span class="muted">–</span>'}</td><td>${esc(r.e)}</td><td><span class="pill">${PLAN_LAB[r.plan] || esc(r.plan) || '–'}</span></td>` +
+      `<td class="num">${won1(r.w)}</td><td><span class="mini" style="width:${Math.max(2, 100 * r.w / max)}%"></span></td><td class="num muted">${Math.round(100 * r.w / tot)}%</td>` +
+      (st.day ? '' : `<td class="muted wrap">${esc(top) || '–'}</td><td class="muted">${esc(r.at)}</td>`) + '</tr>';
+  });
+  if (!rows.length) h += `<tr><td colspan="8" class="muted">아직 없어요</td></tr>`;
+  $('#userTbl').innerHTML = h + '</tbody>';
+}
+
+/* ===================== 사용자 · 권한 ===================== */
+async function loadUsers() {
+  $('#upd').textContent = '불러오는 중…';
+  try { const r = await call('admin'); st.users = r; st.edits = {}; fillUserFilters(); renderUsers(); $('#upd').textContent = '명단 ' + r.today + ' 기준'; }
+  catch (e) { if (e.auth) showLogin('관리자 메일로 로그인해 주세요.'); else { setMsg(esc(e.message)); $('#upd').textContent = ''; } }
+}
+function fillUserFilters() {
+  const u = st.users, opt = (a, v) => a.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  $('#uSt').innerHTML = '<option value="">상태 모두</option>' + opt(u.states); $('#uPlan').innerHTML = '<option value="">등급 모두</option>' + opt(u.plans);
+  $('#aPlan').innerHTML = opt(u.plans, '무료'); $('#aSt').innerHTML = opt(u.states, '활성');
+}
+['#uSearch', '#uSt', '#uPlan'].forEach(s => $(s).addEventListener('input', () => renderUsers()));
+function costByEmail() { const o = {}; ((st.dash && st.dash.cost && st.dash.cost.cur && st.dash.cost.rows) || []).forEach(r => o[r.e] = (o[r.e] || 0) + r.w); return o; }
+function renderUsers() {
+  const u = st.users; if (!u) return;
+  const q = $('#uSearch').value.trim().toLowerCase(), fs = $('#uSt').value, fp = $('#uPlan').value, W = costByEmail();
+  const list = u.rows.filter(r => (!q || (r.name + ' ' + r.email).toLowerCase().includes(q)) && (!fs || r.st === fs) && (!fp || r.plan === fp));
+  $('#uCount').textContent = list.length + ' / ' + u.rows.length + '명';
+  const sel = (arr, v, f, em) => `<select data-e="${esc(em)}" data-f="${f}">${(arr.indexOf(v) < 0 && v ? [v] : []).concat(arr).map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  let h = '<thead><tr><th>이름</th><th>메일</th><th>상태</th><th>등급</th><th>만료일</th><th>분야 수</th><th>최근 접속</th><th>가입</th><th class="num">이번 달 요금</th><th></th></tr></thead><tbody>';
+  list.forEach(r => {
+    const own = r.kind === 'owner', e = st.edits[r.email] || {}, v = f => f in e ? e[f] : r[f];
+    h += `<tr class="${Object.keys(e).length ? 'dirty' : ''}"><td>${esc(r.name) || '<span class="muted">–</span>'}</td><td>${esc(r.email)}</td>` +
+      (own ? `<td><span class="pill">${esc(r.st)}</span></td><td><span class="pill">관리자</span></td><td></td><td></td>` :
+        `<td>${sel(u.states, v('st'), 'st', r.email)}</td><td>${sel(u.plans, v('plan'), 'plan', r.email)}</td>` +
+        `<td><input type="date" data-e="${esc(r.email)}" data-f="exp" value="${esc(v('exp'))}"></td>` +
+        `<td><select data-e="${esc(r.email)}" data-f="nd">${['', '1', '2', '3', '4', '5', '6'].map(x => `<option value="${x}"${String(v('nd')) === x ? ' selected' : ''}>${x || '기본'}</option>`).join('')}</select></td>`) +
+      `<td class="muted">${esc(r.seen)}</td><td class="muted">${esc(r.reg)}</td><td class="num">${W[r.email] ? won1(W[r.email]) : '<span class="muted">–</span>'}</td>` +
+      `<td>${own ? '' : `<button class="btn sm" data-save="${esc(r.email)}"${Object.keys(e).length ? '' : ' disabled'}>저장</button>`}</td></tr>`;
+  });
+  $('#uTbl').innerHTML = h + '</tbody>';
+  $('#uTbl').querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', () => {
+    const em = el.dataset.e, f = el.dataset.f, row = u.rows.find(x => x.email === em), e = st.edits[em] = st.edits[em] || {};
+    if (String(el.value) === String(row[f] || '')) delete e[f]; else e[f] = el.value;
+    if (!Object.keys(e).length) delete st.edits[em];
+    renderUsers();
+  }));
+  $('#uTbl').querySelectorAll('[data-save]').forEach(b => b.onclick = () => saveUsers([b.dataset.save]));
+  $('#uSaveAll').disabled = !Object.keys(st.edits).length;
+  $('#uSaveAll').textContent = Object.keys(st.edits).length ? `바꾼 것 저장 (${Object.keys(st.edits).length}명)` : '바꾼 것 저장';
+}
+$('#uSaveAll').onclick = () => saveUsers(Object.keys(st.edits));
+async function saveUsers(emails) {
+  const approve = emails.filter(em => { const r = st.users.rows.find(x => x.email === em); return st.edits[em].st === '활성' && /대기|신청/.test(r.st); });
+  if (approve.length && !confirm(approve.join(', ') + '\n\n대기 → 활성으로 바꾸면 승인 메일이 갑니다. 저장할까요?')) return;
+  for (const em of emails) {
+    try { const r = await call('adminSet', Object.assign({ email: em }, st.edits[em])); delete st.edits[em]; if (r.list) st.users = r.list; toast(em + ' 저장' + (r.mailed ? ' · 승인 메일 보냄' : '')); }
+    catch (e) { toast(em + ': ' + e.message); }
+  }
+  renderUsers();
+}
+$('#aAdd').onclick = async () => {
+  const p = { add: 1, email: $('#aEmail').value.trim(), name: $('#aName').value.trim(), plan: $('#aPlan').value, st: $('#aSt').value, exp: $('#aExp').value };
+  if (!p.exp) delete p.exp;
+  try { const r = await call('adminSet', p); if (r.list) st.users = r.list; renderUsers(); toast(p.email + ' 추가했습니다'); $('#aEmail').value = ''; $('#aName').value = ''; $('#aExp').value = ''; }
+  catch (e) { toast(e.message); }
+};
+
+/* ---------- 시작 ---------- */
+let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (st.dash && st.tab === 'cost') renderCost(); }, 150); });
+setInterval(() => { if (!document.hidden && st.tab === 'cost' && st.dash && st.dash.cost.cur && !$('#app').classList.contains('hide')) loadDash().catch(() => { }); }, 60000);
+if (TOK) start(); else showLogin();
+</script>
+</body>
+</html>
