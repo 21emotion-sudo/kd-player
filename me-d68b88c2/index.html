@@ -431,6 +431,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #acSum{font-size:14px;line-height:1.5;margin:0 0 6px}#acSum b{font-size:18px}
 #acDay{display:flex;align-items:flex-end;gap:2px;height:46px;margin:4px 0 2px;border-bottom:1px solid #e3e8ec}#acDay i{flex:1;background:var(--accent);opacity:.75;border-radius:2px 2px 0 0;min-height:1px}#acDay i.f{background:#e3e8ec;opacity:1}
 #acDayL{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:8px}
+/* 2.3.20 (오너: "관리자 설정창을 열면 닫기버튼이 있는데 옆에 대시보드 바로가기를 만들어줘(요금/이용자 관리)"): 설정 맨 위 📊 → 관리 현황(admin/)을 앱 안 창으로 (같은 로그인 · 닫으면 설정으로) */
+html body .sheet .hd #admDash{margin-right:6px;white-space:nowrap}
+#admWrap{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:#fff}
+#admWrap.show{display:flex}
+#admWrap .wt{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid #e3e8ec;background:#fff8f3}
+#admWrap .wt b{font-size:16px}
+#admWrap iframe{flex:1;width:100%;border:0}
 .acR{display:grid;grid-template-columns:1fr auto;gap:2px 8px;border:1px solid #e3e8ec;border-radius:12px;padding:8px 10px;margin:0 0 6px;font-size:13.5px}
 .acR b{word-break:break-all}.acR .w{font-weight:700;text-align:right;white-space:nowrap}.acR small{grid-column:1/3;color:var(--mute);font-size:12px}.acR.over{border-color:#d9822b;background:#fff7ee}.acR .ov{color:#c0392b;font-weight:700}
 /* admin:end */
@@ -1901,6 +1908,9 @@ body{letter-spacing:-.2px}
   </aside>
   <div id="vocWrap"><div class="wrapTop"><button type="button" class="lgHome" id="vocHome" title="말통 처음 화면으로" aria-label="말통 처음 화면으로"><i aria-hidden="true"></i><small>말통</small></button><b id="vocTt">단어장</b></div><iframe id="vocFrame" title="단어장"></iframe></div>
   <div id="jaWrap"><iframe id="jaFrame" title="일본어 드라마"></iframe></div>
+  <!-- admin:start -->
+  <div id="admWrap"><div class="wt"><button class="btn g" id="admWrapX" type="button">‹ 설정으로</button><b>관리 현황</b></div><iframe id="admFrame" title="관리 현황"></iframe></div>
+  <!-- admin:end -->
   <div id="topTint" aria-hidden="true"></div>
   <div id="u2Why" role="dialog" aria-label="왜 말통?"></div>
   <main id="main">
@@ -2043,7 +2053,7 @@ body{letter-spacing:-.2px}
   </div>
 </div>
 <div class="sheet" id="sheetSet">
-  <div class="hd"><b>설정 <small id="setVer"></small></b><button class="btn g" data-close>닫기</button></div>
+  <div class="hd"><b>설정 <small id="setVer"></small></b><!-- admin:start --><button class="btn g" id="admDash" type="button" style="display:none" title="관리 현황 대시보드 (요금 · 이용자 관리)">📊 요금·이용자</button><!-- admin:end --><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
     <!-- 2.3.12 (오너: "설정의 가장 맨 앞에 내 이름으로 듣기 · 내 역할 선택은 설정 두 번째"): 내 이름 → 내 역할 선택 (영어 트랙 · 일본어 이야기) → 직접 적는 역할 → 나머지 -->
     <div class="set" id="heroSet" style="display:none"><div class="lb"><div>내 이름으로 듣기<em class="lockb">🔒 유료·상급</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
@@ -6413,9 +6423,13 @@ $('#heroClr').onclick = () => heroSave(true);
 let ADM = null, admF = '';
 const ADM_K = { max: '맘껏', comp: '영구', adv: '상급', paid: '유료', free: '무료' };   // 2.1.1 맘껏 = 가족 · 모두 무제한 (서버 v5.12.0)
 const admWait = r => /대기|신청/.test(r.st);
+const ADM_URL = new URL('../admin/', location.href).href;   // 2.3.20 관리 현황 대시보드 (같은 주소라 로그인 그대로)
+$('#admDash').onclick = () => { const f = $('#admFrame'); if (f.getAttribute('src') !== ADM_URL) f.src = ADM_URL; else try { f.contentWindow.location.reload(); } catch (e) { } $('#admWrap').classList.add('show'); };
+$('#admWrapX').onclick = () => $('#admWrap').classList.remove('show');
 function admUI() {
   const me = LIB && LIB.me, on = !!(me && me.plan === 'owner' && AUTH.t);
   $('#admSet').style.display = on ? '' : 'none'; $('#acSet').style.display = on ? '' : 'none';   // 1.45.0
+  $('#admDash').style.display = on ? '' : 'none';   // 2.3.20
   if (on && !ADM) admLoad();
   if (on) acLoad();
 }
@@ -6813,7 +6827,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.19';
+const VER = '2.3.20';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
