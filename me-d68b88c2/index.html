@@ -2102,7 +2102,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div class="pr"><button class="btn" id="bCatch">⏩ 따라잡기 · 한 편 더 열기</button><select id="paceFrom" style="display:none"><option value="first">처음부터 (Day 1)</option><option value="season">이번 시즌 1화부터</option></select></div>
       <div class="pn" id="paceN"></div></div>
     <div class="set" id="thSet"><div class="lb">화면 밝기 <span style="font-weight:400;font-size:12px;color:var(--mute)">어두운 화면 (다크모드)</span></div><div class="thSeg" id="thSeg"><button type="button" data-t="auto">자동<small>휴대폰 따라</small></button><button type="button" data-t="light">밝게</button><button type="button" data-t="dark">어둡게</button></div></div>
-    <div class="set" id="msSet"><div class="lb">마이크 알림음 <span style="font-size:12px;color:var(--mute);font-weight:400">마이크가 켜지고 꺼질 때 · 누르면 들려줘요</span></div><div class="thSeg" id="msSeg"><button data-k="a">A<small>도미솔</small></button><button data-k="b">B<small>딩동</small></button><button data-k="c">C<small>통통</small></button><button data-k="d">D<small>유리종</small></button><button data-k="off">끔</button></div></div>
+    <div class="set" id="msSet"><div class="lb">마이크 알림음 <span style="font-size:12px;color:var(--mute);font-weight:400">마이크가 켜지고 꺼질 때 · 누르면 들려줘요</span></div><div class="thSeg" id="msSeg"><button data-k="d">D<small>유리종</small></button><button data-k="c">C<small>통통</small></button><button data-k="a">A<small>도미솔</small></button><button data-k="b">B<small>딩동</small></button><button data-k="off">끔</button></div></div>
     <div class="set"><div class="lb"><span id="feL">영어</span> 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
     <div class="set">
@@ -4697,13 +4697,13 @@ function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 're
   b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중' : st === 'busy' ? '옮기는 중…' : st === 'warm' ? '준비 중…' : st === 'say' ? '읽는 중 · 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } try { lvPhUI(); } catch (e) { } itStopUI(); }
 function itStopUI() { const x = $('#itStop'); if (x) x.hidden = !(IT.on || LV.on || IT.mr || IT.say); }
 function itSt(t) { $('#itSt').textContent = t; }
-/* 2.4.3 (오너: "모든앱에서 마이크가 준비되면 알림소리를 줘 꺼지면 그것도 알림소리를 줘"): 마이크 켜짐·꺼짐 알림음 4가지 (설정 › 마이크 알림음 · 기본 A)
+/* 2.4.3 (오너: "모든앱에서 마이크가 준비되면 알림소리를 줘 꺼지면 그것도 알림소리를 줘"): 마이크 켜짐·꺼짐 알림음 4가지 (설정 › 마이크 알림음 · 기본 D · 2.4.4)
    A 도·미·솔 / B 딩동 (마림바) / C 통통 (미끄러지는 한 음) / D 유리 종. 2.4.2 통역 시작음(도·미·솔)을 이것으로 바꿈 */
 const MIC_SND = {
   a: { on: [[1047, 0], [1319, .09], [1568, .18]], off: [[1568, 0], [1319, .09], [1047, .18]], w: 'sine', d: .28, g: .22 },
   b: { on: [[784, 0], [1175, .13]], off: [[1175, 0], [784, .13]], w: 'mar', d: .5, g: .3 },
-  c: { on: [[620, 0, 1500]], off: [[1400, 0, 520]], w: 'sine', d: .2, g: .26 },
-  d: { on: [[1319, 0], [1976, .06]], off: [[988, 0], [740, .1]], w: 'triangle', d: .55, g: .2 }
+  c: { on: [[620, 0, 1500]], off: [[1400, 0, 520]], w: 'sine', d: .2, g: .42 },   // 2.4.4 소리 키움
+  d: { on: [[1319, 0], [1976, .06]], off: [[988, 0], [740, .1]], w: 'triangle', d: .55, g: .28 }
 };
 function micTone(ac, k, on, t0) {
   const P = MIC_SND[k] || MIC_SND.a, L = on ? P.on : P.off, out = ac.createGain(); out.connect(ac.destination);
@@ -4721,9 +4721,9 @@ function sndAc() {   // 이미 돌고 있는 소리 장치를 씀 (아이폰은 
   try { const AC = window.AudioContext || window.webkitAudioContext; if (!SND_AC || SND_AC.state === 'closed') SND_AC = new AC(); SND_AC.resume(); return SND_AC; } catch (e) { return null; }
 }
 /** 마이크 알림음: on = 켜짐 · 끝나는 데 걸리는 ms 를 돌려줌 (끔이면 0) */
-function micSnd(on, k) { k = k || S.micSnd || 'a'; if (k === 'off') return 0; try { const ac = sndAc(); if (!ac) return 0; return micTone(ac, k, on, ac.currentTime + .02) + 20; } catch (e) { return 0; } }
+function micSnd(on, k) { k = k || S.micSnd || 'd'; if (k === 'off') return 0; try { const ac = sndAc(); if (!ac) return 0; return micTone(ac, k, on, ac.currentTime + .02) + 20; } catch (e) { return 0; } }
 function micSndWait(on) { const ms = micSnd(on); return ms ? new Promise(r => setTimeout(r, ms + 40)) : Promise.resolve(); }
-function msUI() { const k = S.micSnd || 'a'; document.querySelectorAll('#msSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
+function msUI() { const k = S.micSnd || 'd'; document.querySelectorAll('#msSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#msSeg button'); if (!b) return; S.micSnd = b.dataset.k; saveS(); msUI(); if (b.dataset.k !== 'off') { const ms = micSnd(true); setTimeout(() => micSnd(false), ms + 350); } });
 /* 2.1.2 마이크 감도 (1 아주 낮게 … 5 아주 높게): 말소리로 칠 기준선과, 실시간 통역에 보내는 소리 크기 */
 const IT_SENS = [2.2, 1.5, 1, 0.6, 0.35], IT_GAIN = [1, 1, 1.4, 2, 3], IT_SENS_T = ['아주 낮게', '낮게', '보통', '높게', '아주 높게'];
@@ -6865,8 +6865,8 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.3';
-try { themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.0 다크모드
+const VER = '2.4.4';
+try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
