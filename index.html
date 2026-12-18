@@ -2179,7 +2179,7 @@ function saveS() { localStorage.setItem('kdp.s', JSON.stringify(S)); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myRole: a => ({ fn: 'myRole', op: a[0], t: a[1] || '', fl: a[2] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
+const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
 async function gs(fn, ...args) { return gs1(fn, ...args); }
 async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
@@ -3887,10 +3887,11 @@ async function askAI(q, ctx) {
   return r;
 }
 /* POST (JSON body as text/plain: no CORS preflight) for what does not fit in a URL – the 🎤 recording */
+/* 2.3.17 로그인 열쇠(t)가 언제나 마지막에 들어감 – 2.3.12~2.3.16 은 liveEnd 의 t(받아쓰기 표시)가 열쇠를 덮어써서 통역을 끝내면 로그아웃됐음 */
 async function gsPost(fn, body) {
   if (!/^https?:\/\//.test(API)) throw new Error('서버 연결 없음');
   let r;
-  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ fn, t: AUTH.t || '' }, body)), redirect: 'follow' }); }
+  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({}, body, { fn, t: AUTH.t || '' })), redirect: 'follow' }); }
   catch (e) { throw new Error('인터넷 연결 없음'); }
   if (!r.ok) throw new Error('서버 ' + r.status);
   let j; try { j = await r.json(); } catch (e) { throw new Error('서버 응답 오류'); }
@@ -5063,7 +5064,7 @@ async function lvConnect() {
 }
 function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은 돌려받음)
   if (!LV.id) return; const id = LV.id, used = Math.ceil((Date.now() - LV.t0) / 1000), talk = Math.round(LV.talk); LV.id = '';
-  gsPost('liveEnd', { id, used, talk, t: LV.tOn ? 1 : 0 }).then(r => { if (r && r.ok) itLeftSet(r); }).catch(() => { });
+  gsPost('liveEnd', { id, used, talk, tr: LV.tOn ? 1 : 0 }).then(r => { if (r && r.ok) itLeftSet(r); }).catch(() => { });
 }
 function lvClose(ss) { if (!ss) return; ['F', 'K', 'T'].forEach(k => { const s = ss[k]; if (!s || !s.ws) return; s.ready = false; try { s.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch (e) { } try { s.ws.close(); } catch (e) { } }); }
 async function lvStart() {
@@ -6210,7 +6211,7 @@ function myRoleUI() {
   box.style.display = me && AUTH.t ? '' : 'none'; if (!me) return;
   const ok = myRoleOk(me), ja = flSel() === 'ja', loc = safeJSON(localStorage.getItem('kdp.myRole'));
   box.classList.toggle('free', !ok); $('#myRoleT').disabled = !ok; $('#myRoleLk').style.display = ok ? 'none' : '';
-  if (ok && MYROLE === null && verGE(AUTH.v, '5.12.3')) { MYROLE = loc || {}; gs1('myRole', 'get').then(r => { MYROLE = r && r.t ? r : (loc || {}); myRoleUI(); }).catch(() => { }); }
+  if (ok && MYROLE === null && verGE(AUTH.v, '5.12.3')) { MYROLE = loc || {}; gs1('myRole', 'get').then(r => { MYROLE = r && r.t && !/^[\w-]{20,}\.[\w-]{20,}$/.test(r.t) ? r : (loc || {}); myRoleUI(); }).catch(() => { }); }
   const cur0 = MYROLE || loc || {};
   if (ok && document.activeElement !== $('#myRoleT')) $('#myRoleT').value = cur0.t || '';
   $('#myRoleN').textContent = !ok
@@ -6224,7 +6225,8 @@ $('#myRoleSave').onclick = async () => {
   $('#myRoleSave').disabled = true;
   try {
     let r = { t, fl, at: t ? at : '' };
-    if (verGE(AUTH.v, '5.12.3')) r = await gs('myRole', 'set', t, fl);
+    if (!verGE(AUTH.v, '5.13.1')) throw new Error('서버를 새 버전(5.13.1)으로 올린 뒤 저장할 수 있어요');
+    r = await gs('myRole', 'set', t, fl);
     MYROLE = r; if (t) localStorage.setItem('kdp.myRole', JSON.stringify(r)); else localStorage.removeItem('kdp.myRole');
     myRoleUI(); toast(t ? '저장했어요 · 📅 내일 에피소드부터 이 역할로 드라마에 올라와요' : '직접 적은 역할을 지웠어요 · 원래 역할로 들어요', 4500);
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
@@ -6628,7 +6630,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.16';
+const VER = '2.3.17';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
