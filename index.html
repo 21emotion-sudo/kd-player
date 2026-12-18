@@ -836,7 +836,7 @@ html,body{background:var(--paper);color:var(--ink)}
    clean ui(맨 뒤) 보다 이기도록 html body … / html:root 로 씀 */
 html:root{--cute:'Jua',var(--sans);--cocoa:#5b4037;--cocoa2:#6d5046;--peach:#ffe7da;--peach2:#ffd6c2;--butter:#ffe08a;--mint:#c6ecd9;--sky:#d3e7fc;
   --coral:#ff8a6b;--coral2:#ffb39b;--coralD:#e8694a;--dusk:#6a9de8;--duskD:#4f84d3;
-  --bg:#fff7f0;--paper:#fff7f0;--paper2:#ffffff;--line:#f3e3d7;--ink:#3d2c25;--mute:#9c8a80;
+  --bg:#fae6d9;--paper:#fae6d9;--paper2:#ffffff;--line:#f0d9cb;--ink:#3d2c25;--mute:#9c8a80;
   --menu:var(--cocoa);--night:var(--cocoa);--night2:var(--cocoa2);--cream:#fff3e8}
 html body{background:var(--bg)}
 /* 머리띠: 복숭아빛 · 둥근 글씨 · 아이콘은 파스텔 동그라미 */
@@ -900,7 +900,7 @@ html body .obGo:disabled{box-shadow:0 5px 0 #f0c9bb}
 html body .obAll button.on{box-shadow:0 0 0 4px var(--coral)}
 /* AI와 대화 고르기 */
 html body #talkMain{background:var(--bg)}
-html body #talkMain .tkbar{background:#fff7f0}
+html body #talkMain .tkbar{background:var(--bg)}
 html body #talkMain .tkbar b{font-family:var(--cute);font-weight:400;font-size:19px;color:var(--cocoa)}
 html body .tkStep{border-radius:26px;border:2px solid #fbe6d9;box-shadow:0 6px 0 #f7dccc}
 html body .tkQ{font-family:var(--cute);font-weight:400;font-size:20px;letter-spacing:0;color:var(--cocoa)}
@@ -926,7 +926,7 @@ html body #lyr .empty::before{content:'';display:block;width:150px;height:150px;
 @keyframes cuteHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 /* 1.40.1 (오너: "밑에 줄이 더 있다는걸 어떻게 표현할 방법이 없을까?") 아래에 더 있으면: 화면 아래 흐림 + 통통 튀는 [아래에 더 있어요 ⌄] – 조금이라도 내리면 사라짐, 누르면 아래로 */
 #moreHint{position:fixed;left:0;right:0;bottom:0;z-index:89;height:calc(86px + var(--safe-b));padding-bottom:calc(14px + var(--safe-b));box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;
-  background:linear-gradient(180deg,rgba(255,247,240,0),var(--bg) 78%);pointer-events:none;opacity:0;transition:opacity .25s}
+  background:linear-gradient(180deg,rgba(250,230,217,0),var(--bg) 78%);pointer-events:none;opacity:0;transition:opacity .25s}
 #moreHint.on{opacity:1}
 #moreHint button{pointer-events:auto;display:flex;align-items:center;gap:6px;height:38px;padding:0 16px;border:0;border-radius:99px;background:#fff;color:var(--coralD,#e8694a);
   font-family:var(--cute,inherit);font-size:15px;box-shadow:0 3px 0 #f3d6c6,0 6px 14px -6px rgba(190,100,70,.45)}
@@ -1359,6 +1359,14 @@ html body #ctl#ctl .sc .stp{height:27px;border-radius:9px}
 html body #ctl#ctl .sc .stp button{width:21px;height:27px;font-size:17px}
 html body #ctl#ctl .sc .stp span{font-size:13px;min-width:0}
 html body.focus #ctl#ctl .sc .cell{display:none}
+/* 2.4.1 (오너: "아이패드나 큰화면에서 전체화면모드에서 반복버튼 옆에 숫자조절이 가도 충분한 공간이 있어") 넓은 화면은 크게 보기에서도 숫자 조절을 단추 옆에 · 글자도 조금 크게 */
+@media (min-width:600px){
+html body.focus #ctl#ctl .sc .cell{display:flex}
+html body #ctl#ctl .sc .cap{font-size:11.5px}
+html body #ctl#ctl .sc .stp{height:32px}
+html body #ctl#ctl .sc .stp button{width:30px;height:32px;font-size:20px}
+html body #ctl#ctl .sc .stp span{font-size:15px}
+}
 /* 1.60.0~1.60.1 처음 화면 인사말 "내가 주인공인 영어 드라마" · [🇺🇸 English | 🇯🇵 日本語] 국기는 고르는 단추 안 (오너: "english 일본어 옆에 국기 아이콘") + 오른쪽 [내 역할 정하기] (그림 단추) */
 html body .hmHi{background:none;padding-right:92px;min-height:0}
 html body .hmHi .hmLg{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
@@ -1509,7 +1517,7 @@ html body .hmHero{outline:2px dashed var(--stitchL,rgba(140,100,80,.38));outline
 /* 2.0.0 새 화면 html.ui2 (테스터: "인터페이스 조잡 · 직관적이지 않음 · 메인에서 큰 분류를 고르고 들어가서 조작" · 오너: "현재 버전 저장하고 언제든 되돌릴 수 있게"):
    처음 화면 = 오늘의 한 편 + 큰 칸 4개 · 위 줄은 말통 · [영어 ▾] · 설정만 · 다른 화면은 [‹ 처음] · 탭 줄 없음 · 장식(바느질 점선)은 오늘의 한 편 카드에만
    설정 → "새 화면 (2.0) 쓰기"를 끄면 html.ui2가 빠져서 1.64 화면 그대로 */
-:root{--u2bg:#fff8f3;--u2ink:#3d2c25;--u2p:#c9502f;--u2a:#b4432a;--u2m:#6b5a52;--u2l:#ead8cc;--u2s:#f1e2d8}
+:root{--u2bg:#fae6d9;--u2ink:#3d2c25;--u2p:#c9502f;--u2a:#b4432a;--u2m:#6b5a52;--u2l:#ead8cc;--u2s:#f1e2d8}
 #u2Back,#u2Lang,#u2LangP,#bWhy{display:none}
 html body #top #u2Back,html body #top #u2Lang{display:none}
 html.ui2 body #bWhy{display:block}
@@ -1567,7 +1575,7 @@ html.ui2 body #homeMain .u2Bk{display:inline-flex;align-items:center;gap:4px;hei
 html.ui2 body #homeMain .u2Bk b{color:var(--u2p);font-size:22px;line-height:1}
 html.ui2 body #homeMain .u2H{font-size:22px;font-weight:900;letter-spacing:-.6px;margin:0 2px 2px}
 html.ui2 body #homeMain .u2Hs{font-size:14px;color:var(--u2m);margin:0 2px 14px;word-break:keep-all}
-html.ui2 body #homeMain .u2Seg{display:flex;gap:4px;padding:4px;margin:0 0 10px;border-radius:14px;background:#f6e9e0}
+html.ui2 body #homeMain .u2Seg{display:flex;gap:4px;padding:4px;margin:0 0 10px;border-radius:14px;background:#f2d8c8}
 html.ui2 body #homeMain .u2Seg button{flex:1;height:42px;border:0;border-radius:11px;background:none;font:700 16px var(--sans);color:var(--u2m)}
 html.ui2 body #homeMain .u2Seg button.on{background:#fff;color:var(--u2a);box-shadow:0 1px 4px rgba(60,30,20,.15)}
 html.ui2 body #homeMain details.u2Lv{margin:0 2px 14px;font-size:14px;color:var(--u2m)}
@@ -6747,7 +6755,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.0';
+const VER = '2.4.1';
 try { themeApply(); thUI(); } catch (e) { }   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
