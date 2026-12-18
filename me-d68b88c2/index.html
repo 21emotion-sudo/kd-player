@@ -1551,6 +1551,8 @@ html.ui2 body #u2LangP button{display:flex;align-items:center;gap:10px;border:0;
 html.ui2 body #u2LangP button svg{width:24px;height:16px;border-radius:3px;flex:none}
 html.ui2 body #u2LangP button.on{background:#fde3d6;color:var(--u2a)}
 html.ui2 body #homeMain{background:var(--u2bg);padding:14px 18px calc(28px + var(--safe-b))}
+/* 2.4.5 (오너: "바탕색은 흰색빗금좀 쳐줘 뭔지알지? 패브릭느낌"): 처음 화면 바탕에 흰 빗금 천 무늬 */
+html.ui2 body,html.ui2 body #homeMain,html.ui2 body.mhome #top,html.ui2 body.mhome #topTint{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 1px,rgba(255,255,255,0) 1px 6px),repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 1px,rgba(255,255,255,0) 1px 6px)}
 html.ui2 body #homeMain .u2{max-width:560px;margin:0 auto;color:var(--u2ink)}
 html.ui2 body #homeMain .u2Lead{margin:2px 2px 14px}
 html.ui2 body #homeMain .u2Lead b{display:block;font-size:21px;font-weight:900;line-height:1.4;letter-spacing:-.6px;word-break:keep-all}
@@ -6865,7 +6867,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.4';
+const VER = '2.4.5';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
