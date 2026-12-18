@@ -3779,7 +3779,8 @@ function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); 
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 $('#bListClose').onclick = closeAll;   // 1.62.4 (오너: "둘 다 닫기가 안 눌러져"): 1.62.0에서 이 줄이 위 줄의 // 설명 안으로 들어가 꺼져 있었음
 /* 1.59.10 (오너: "말통를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말통 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
-$('#tt').onclick = () => { if (!$('#tTitle .mtl')) { openList(); return; } if (MODE !== 'home') setMode('home'); else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
+/* 2.3.18 (오너: "처음으로 버튼 없애주고 말통 버튼으로 처음으로 가게해줘"): 드라마 다이어리·단어·표현 안의 ‹ 처음으로 단추를 없애고, 왼쪽 위 말통 로고가 처음 화면으로 */
+$('#tt').onclick = () => { if (!$('#tTitle .mtl')) { openList(); return; } if (MODE !== 'home') { U2SUB = ''; setMode('home'); } else if (U2SUB) { U2SUB = ''; homeRender(); const h = $('#homeMain'); if (h) h.scrollTop = 0; } else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
 function bubText(b) { return b.parts.join(' ').replace(/\s*\([^)]*[ㄱ-ㆎ가-힣][^)]*\)/g, '').replace(/\s+/g, ' ').trim(); }
@@ -5682,7 +5683,6 @@ function u2Drama() {
   const fja = flSel() === 'ja', H = $('#homeMain'), key = u2Key(), adv = u2HasAdv(), p = u2Pick(key), v = (LVL[fja ? 'ja' : 'en'] || {})[key];
   const trk = !fja && LIB && LIB.me && LIB.me.track ? trkName(LIB.me.track) : '';
   H.innerHTML = `<div class="u2">
-    <button class="u2Bk" id="u2Bk" type="button"><b>‹</b> 처음으로</button>
     <div class="u2H">드라마 다이어리</div>
     <div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>
     ${adv ? `<div class="u2Seg" role="tablist"><button type="button" data-k="continuous" class="${key === 'continuous' ? 'on' : ''}">중급</button><button type="button" data-k="adv" class="${key === 'adv' ? 'on' : ''}">상급</button></div>` : ''}
@@ -5695,7 +5695,6 @@ function u2Drama() {
     </div>
     <div class="u2Note">Day를 듣는 화면 위쪽 단추: <b>AI 강사</b>(모르는 문장 묻기) · <b>출력</b>(PDF · 인쇄) · <b>단어 복습</b></div>
   </div>`;
-  $('#u2Bk').onclick = () => { U2SUB = ''; homeRender(); };
   H.querySelectorAll('.u2Seg button').forEach(b => b.onclick = () => { if (fja) S.jtab = b.dataset.k; else S.tab = b.dataset.k; saveS(); homeRender(); });
   $('#u2D').onclick = p.go;
   $('#u2L').onclick = () => fja ? (S.jtab = key, saveS(), jaList(true)) : homeList(key);
@@ -5705,7 +5704,6 @@ function u2Drama() {
 function u2Words() {
   const fja = flSel() === 'ja', H = $('#homeMain'), nx = (S.xp || []).length;
   H.innerHTML = `<div class="u2">
-    <button class="u2Bk" id="u2Bk" type="button"><b>‹</b> 처음으로</button>
     <div class="u2H">단어 · 표현</div>
     <div class="u2Hs">드라마와 AI 대화에서 나온 말을 다시 봐요</div>
     <div class="u2Rows">
@@ -5714,7 +5712,6 @@ function u2Words() {
       <button class="u2Row" id="u2Wd" type="button">${U2I.t}<span>드라마에서 배운 단어로 대화<small>들은 Day의 단어를 AI와 써 봐요</small></span><i>›</i></button>
     </div>
   </div>`;
-  $('#u2Bk').onclick = () => { U2SUB = ''; homeRender(); };
   $('#u2W').onclick = () => fja ? openJa('words') : $('#bVoc').click();
   $('#u2X').onclick = xrOpen;
   $('#u2Wd').onclick = () => { openTalk(); if (MODE !== 'talk') return; $('#tkBd').scrollTop = 0; (TK.wdP || Promise.resolve()).then(() => { if ($('#tkWords').style.display !== 'none') $('#tkWords').scrollIntoView({ block: 'center' }), $('#tkWords').classList.add('hi'); else toast('먼저 드라마 다이어리에서 Day를 하나 들어 보세요 · 그 Day의 단어로 대화해요', 3500); }); };
@@ -5762,7 +5759,7 @@ flChipUI();
 /* 2.3.11 (오너: "말통아이콘은 모든 페이지마다 다 있어야되고 누르면 맨 초기화면으로 이동"): 어느 화면이든 왼쪽 위 말통 로고 = 처음 화면 (통역·단어장·일본어 드라마·창 모두 닫음) */
 function goHome() {
   try { if ($('#itp').classList.contains('on')) itClose(); } catch (e) { }
-  try { closeVoc(); } catch (e) { } $('#jaWrap').classList.remove('show'); closeAll(); setMode('home');
+  try { closeVoc(); } catch (e) { } $('#jaWrap').classList.remove('show'); closeAll(); U2SUB = ''; setMode('home');
   const h = $('#homeMain'); if (h) h.scrollTo({ top: 0 });
 }
 $('#u2Back').onclick = goHome; $('#vocHome').onclick = goHome;
@@ -6786,7 +6783,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.17';
+const VER = '2.3.18';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
