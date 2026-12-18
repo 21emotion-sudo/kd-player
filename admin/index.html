@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>말통 요금 · 이용자 관리</title>
-<link rel="icon" href="../favicon.png">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>요금 · 이용자 관리</title>
+<link rel="icon" href="https://21emotion-sudo.github.io/kd-player/favicon.png">
+<link rel="apple-touch-icon" href="https://21emotion-sudo.github.io/kd-player/apple-touch-icon.png">
 <style>
-/* 말통 관리 현황 (관리자 전용) – 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 · 드라마 탭은 v5.13.4 fn adminDrama */
+/* 요금 · 이용자 관리 (말통 · 귀띔, 관리자 전용) – 귀띔은 귀띔 서버 /usage · /usage/days, 말통은 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 · 드라마 탭은 v5.13.4 fn adminDrama */
 .viz-root {
   color-scheme: light;
   --page: #e3e8ef; --surface-1: #ffffff; --surface-2: #f4f6f9; --line: #d5dce5; --grid: #eceff3;
@@ -48,11 +48,23 @@ header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .tab + .tab { border-left: 1.5px solid var(--sel); }
 .tab[aria-selected="true"] { background: var(--sel); color: #fff; font-weight: 800; }
 .tab:focus-visible, .chips button:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-html.embed header.top h1 { display: none; }   /* 앱 안 창: 제목은 앱 위쪽 줄이 보여 줌 */
+html.embed header.top h1 { display: none; }
+/* 맨 위: 앱 고르기 (말통 | 귀띔) – 아래 파란 메뉴와 다르게 진한 알약 */
+.apps { display: flex; gap: 6px; background: var(--tab-off); border-radius: 12px; padding: 4px; }
+.app { border: 0; background: transparent; border-radius: 9px; padding: 0 16px; min-height: 40px; cursor: pointer; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
+.app b { font-size: 16px; font-weight: 700; }
+.app small { font-size: 12px; font-variant-numeric: tabular-nums; }
+.app:hover { color: var(--text-primary); }
+.app[aria-selected="true"] { background: var(--text-primary); color: var(--surface-1); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.app[aria-selected="true"] b { font-weight: 800; }
+.app:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.login h2 { font-size: 18px; margin: 0 0 6px; }   /* 앱 안 창: 제목은 앱 위쪽 줄이 보여 줌 */
 @media (max-width: 600px) {
   body { font-size: 16px; }
   header.top .wrap { gap: 8px; padding-bottom: 10px; padding-top: max(env(safe-area-inset-top), 10px); }
   header.top h1 { flex: 1 0 100%; padding-top: 10px; }
+  .apps { flex: 1 0 100%; order: 1; }
+  .app { flex: 1; justify-content: center; min-height: 46px; }
   .tabs { flex: 1 0 100%; order: 1; }
   .tab { flex: 1; min-height: 46px; font-size: 16px; padding: 0 4px; white-space: nowrap; }
   header.top .sp { display: none; }
@@ -168,7 +180,7 @@ details.dl.flash { box-shadow: 0 0 0 3px var(--accent); }
 .lang { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid currentColor; color: var(--text-secondary); }
 details.dl td.c-m { display: none; }
 @media (max-width: 600px) {
-  #dSer.hbar { grid-template-columns: 1fr auto; } #dSer .lab { grid-column: 1 / -1; white-space: normal; }
+  #dSer.hbar, #g2Models.hbar, #modelBars.hbar { grid-template-columns: 1fr auto; } #dSer .lab, #g2Models .lab, #modelBars .lab { grid-column: 1 / -1; white-space: normal; }
   /* 휴대폰: 한 편 = 두 줄 (Day · 제목 · 합계 / 날짜 · 길이 · 목소리 · 그림) */
   details.dl .tscroll { overflow: visible; padding: 0 14px 8px; }
   details.dl .tscroll table { min-width: 0; }
@@ -185,22 +197,14 @@ details.dl td.c-m { display: none; }
 </head>
 <body>
 <div class="viz-root" id="root">
-  <div id="loginBox" class="login hide">
-    <h1>말통 요금 · 이용자 관리</h1>
-    <div class="note">관리자 메일로 로그인합니다. 인증코드가 메일로 갑니다.</div>
-    <input id="lEmail" type="email" placeholder="관리자 메일" autocomplete="email">
-    <button class="btn pri" id="lSend" style="width:100%">인증코드 받기</button>
-    <div id="lCodeRow" class="hide">
-      <input id="lCode" inputmode="numeric" placeholder="6자리 인증코드" autocomplete="one-time-code">
-      <button class="btn pri" id="lOk" style="width:100%">로그인</button>
-    </div>
-    <div id="lMsg" class="note" style="margin-top:10px;white-space:pre-line"></div>
-  </div>
-
-  <div id="app" class="hide">
+  <div id="app">
     <header class="top"><div class="wrap">
-      <h1>말통 요금 · 이용자 관리</h1>
-      <div class="tabs" role="tablist">
+      <h1>요금 · 이용자 관리</h1>
+      <div class="apps" role="tablist" aria-label="앱 고르기">
+        <button class="app" role="tab" data-app="mt" aria-selected="true"><b>말통</b><small id="amMt"></small></button>
+        <button class="app" role="tab" data-app="g2" aria-selected="false"><b>귀띔</b><small id="amG2"></small></button>
+      </div>
+      <div class="tabs" role="tablist" id="mtTabs" aria-label="말통 메뉴">
         <button class="tab" role="tab" data-tab="cost" aria-selected="true">이용요금</button>
         <button class="tab" role="tab" data-tab="users" aria-selected="false">이용자 관리</button>
         <button class="tab" role="tab" data-tab="drama" aria-selected="false">드라마</button>
@@ -213,6 +217,17 @@ details.dl td.c-m { display: none; }
 
     <main class="wrap">
       <div id="msg"></div>
+      <section id="loginBox" class="login hide">
+        <h2>말통 관리자 로그인</h2>
+        <div class="note">말통 관리자 메일로 로그인합니다. 인증코드가 메일로 갑니다. (귀띔은 로그인 없이 볼 수 있어요)</div>
+        <input id="lEmail" type="email" placeholder="관리자 메일" autocomplete="email">
+        <button class="btn pri" id="lSend" style="width:100%">인증코드 받기</button>
+        <div id="lCodeRow" class="hide">
+          <input id="lCode" inputmode="numeric" placeholder="6자리 인증코드" autocomplete="one-time-code">
+          <button class="btn pri" id="lOk" style="width:100%">로그인</button>
+        </div>
+        <div id="lMsg" class="note" style="margin-top:10px;white-space:pre-line"></div>
+      </section>
 
       <!-- ===================== 이용요금 ===================== -->
       <section id="tab-cost">
@@ -283,6 +298,39 @@ details.dl td.c-m { display: none; }
         <p class="note" id="plNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·드라마 목소리 모두 무제한 (서버 v5.12.0부터). <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
       </section>
 
+      <!-- ===================== 귀띔 (회의 통역 앱) 이용요금 ===================== -->
+      <section id="tab-g2" class="hide">
+        <div id="g2Msg"></div>
+        <div id="g2Conn" class="card hide">
+          <div class="hd"><h2>귀띔 연결</h2></div>
+          <p class="note">귀띔 앱의 <b>설정 › 📲 iPhone · 다른 기기로 보내기</b>로 만든 접속 링크 (<code>https://…/ipad/?token=…</code>)를 붙여 넣으세요. 이 기기에만 저장되고 다른 곳으로 보내지 않아요.<br>귀띔 앱의 설정 › <b>요금·이용자 관리</b>에서 열면 이 단계 없이 바로 보입니다.</p>
+          <div class="addf"><div style="grid-column:1/-1"><label for="g2Link">접속 링크 (또는 서버 주소)</label><input id="g2Link" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://g2-reply-….run.app/ipad/?token=…"></div>
+            <div><label for="g2Key">접속 토큰 (링크에 없을 때만)</label><input id="g2Key" type="password" autocomplete="off"></div>
+            <div><button class="btn pri" id="g2Save" style="width:100%">연결</button></div></div>
+          <p class="note err" id="g2ConnMsg"></p>
+        </div>
+        <div id="g2Body" class="hide">
+          <div class="filters"><span class="note" id="g2Src"></span><div class="sp"></div><button class="lnk hide" id="g2Forget" type="button">연결 지우기</button></div>
+          <div class="tiles">
+            <div class="tile"><div class="k" id="g2TodayK">오늘</div><div class="v" id="g2Today">–</div><div class="s" id="g2TodayS"></div></div>
+            <div class="tile"><div class="k">이번 달 합계</div><div class="v" id="g2Month">–</div><div class="s" id="g2MonthS"></div></div>
+            <div class="tile"><div class="k">말일까지 예상</div><div class="v" id="g2Fc">–</div><div class="s" id="g2FcS"></div></div>
+            <div class="tile"><div class="k">ChatGPT 받아쓰기</div><div class="v" id="g2Gpt">–</div><div class="s" id="g2GptS"></div></div>
+            <div class="tile"><div class="k">Gemini 사용 한도</div><div class="v" id="g2Lim">–</div><div class="s" id="g2LimS"></div></div>
+          </div>
+          <div class="card" id="g2DaysCard">
+            <div class="hd"><h2>일별 이용금액 · Gemini</h2><span class="note" id="g2DaysNote"></span><div class="sp"></div><button class="btn sm hide" id="g2TblBtn">표로 보기</button></div>
+            <div id="g2DayChart"></div>
+            <div id="g2DayTbl" class="tscroll hide"></div>
+          </div>
+          <div class="grid2">
+            <div class="card"><div class="hd"><h2 id="g2ModelsT">오늘 모델별</h2></div><div id="g2Models" class="hbar"></div></div>
+            <div class="card"><div class="hd"><h2 id="g2KindsT">오늘 쓴 기능</h2><span class="note">부른 수</span></div><div id="g2Kinds" class="hbar"></div></div>
+          </div>
+          <p class="note" id="g2Note"></p>
+        </div>
+      </section>
+
       <!-- ===================== 드라마 목록 · 제작비 ===================== -->
       <section id="tab-drama" class="hide">
         <div class="filters">
@@ -340,7 +388,7 @@ async function call1(fn, params, open) {
   if (!j.ok) { const e = new Error(j.e || '서버 오류'); e.auth = /^auth:|관리자 전용/.test(j.e || ''); throw e; }
   return j.r;
 }
-function showLogin(msg) { $('#app').classList.add('hide'); $('#loginBox').classList.remove('hide'); $('#lMsg').textContent = msg || ''; }
+function showLogin(msg) { st.mtAuth = false; $('#lMsg').textContent = msg || ''; applyView(); }
 $('#lSend').onclick = async () => {
   const em = $('#lEmail').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('#lMsg').textContent = '메일 주소를 확인해 주세요.'; return; }
   $('#lMsg').textContent = '보내는 중…';
@@ -351,49 +399,69 @@ $('#lOk').onclick = async () => {
   $('#lMsg').textContent = '확인 중…';
   try {
     const r = await call('login', { type: 'code', email: $('#lEmail').value.trim(), code: $('#lCode').value.trim() }, true);
-    TOK = r.t; localStorage.setItem('kdp.dash.tok', TOK); $('#loginBox').classList.add('hide'); start();
+    TOK = r.t; localStorage.setItem('kdp.dash.tok', TOK); st.mtAuth = true; applyView(); loadMt();
   } catch (e) { $('#lMsg').textContent = e.message; }
 };
 $('#lCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lOk').click(); });
-$('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''; showLogin('로그아웃했습니다.'); };
+$('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''; st.dash = st.users = st.drama = null; $('#amMt').textContent = ''; showLogin('로그아웃했습니다.'); };
 
 /* ---------- 상태 ---------- */
-const st = { tab: 'cost', ym: '', cur: '', dash: null, day: '', users: null, edits: {}, legacy: false };
+const st = { tab: 'cost', ym: '', cur: '', dash: null, day: '', users: null, edits: {}, legacy: false, mtAuth: !!TOK, g2: null };
+// 맨 위 앱 고르기: 마지막에 본 앱, 처음이면 이 화면을 연 앱 (말통 = github.io · 귀띔 = 귀띔 서버의 /ipad/admin/)
+const HOST_APP = /\/ipad\/admin\//.test(location.pathname) ? 'g2' : 'mt';
+st.app = /[?&]app=(mt|g2)/.test(location.search) ? RegExp.$1 : (localStorage.getItem('kdp.dash.app') || HOST_APP);
+if (!/^(mt|g2)$/.test(st.app)) st.app = HOST_APP;
 function ymLab(ym) { return ym.slice(0, 4) + '년 ' + (+ym.slice(4)) + '월'; }
 function ymAdd(ym, n) { let y = +ym.slice(0, 4), m = +ym.slice(4) + n; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + String(m).padStart(2, '0'); }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 function setMsg(html) { $('#msg').innerHTML = html ? '<div class="warn">' + html + '</div>' : ''; }
 
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
-  st.tab = b.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
-  ['cost', 'users', 'drama'].forEach(t => $('#tab-' + t).classList.toggle('hide', st.tab !== t));
+  st.tab = b.dataset.tab; applyView();
   if (st.tab === 'users' && !st.users) loadUsers();
   if (st.tab === 'drama' && !st.drama) loadDrama();
 });
+document.querySelectorAll('.app').forEach(b => b.onclick = () => {
+  if (st.app === b.dataset.app) return;
+  st.app = b.dataset.app; localStorage.setItem('kdp.dash.app', st.app); hideTip(); applyView(); setMsg('');
+  $('#upd').textContent = (st.app === 'g2' ? st.g2At : st.mtAt) || '';
+  if (st.app === 'g2') { if (!st.g2) loadG2(); else $('#upd').textContent = st.g2At || ''; }
+  else if (st.mtAuth) { if (!st.dash) loadMt(); else $('#upd').textContent = st.mtAt || ''; if (st.tab === 'cost' && st.dash) renderCost(); }
+});
+function applyView() {
+  const mt = st.app === 'mt';
+  document.querySelectorAll('.app').forEach(x => x.setAttribute('aria-selected', x.dataset.app === st.app));
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === st.tab));
+  $('#mtTabs').classList.toggle('hide', !mt || !st.mtAuth);
+  $('#loginBox').classList.toggle('hide', !mt || st.mtAuth);
+  ['cost', 'users', 'drama'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
+  $('#tab-g2').classList.toggle('hide', mt);
+  $('#logout').classList.toggle('hide', !mt || !st.mtAuth);
+  $('#msg').classList.toggle('hide', !mt);
+}
 $('#mPrev').onclick = () => { st.ym = ymAdd(st.ym, -1); st.day = ''; loadDash(); };
 $('#mNext').onclick = () => { if (st.ym < st.cur) { st.ym = ymAdd(st.ym, 1); st.day = ''; loadDash(); } };
-$('#reload').onclick = () => { st.tab === 'users' ? loadUsers() : st.tab === 'drama' ? loadDrama(true) : loadDash(); };
+$('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'drama' ? loadDrama(true) : loadDash(); };
 $('#dayTblBtn').onclick = () => { const h = $('#dayTbl').classList.toggle('hide'); $('#dayChart').classList.toggle('hide', !h); $('#dayTblBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 
-async function start() {
-  $('#app').classList.remove('hide');
-  try { await loadDash(); } catch (e) { }
-}
+async function loadMt() { try { await loadDash(); } catch (e) { } }
 
 /* ---------- 데이터 ---------- */
+function updFor(app, t) { if (app === 'mt') st.mtAt = t; else st.g2At = t; if (st.app === app) $('#upd').textContent = t; }
 async function loadDash() {
-  $('#upd').textContent = '불러오는 중…';
+  updFor('mt', '불러오는 중…');
   let d;
   try { d = await call('adminDash', st.ym ? { ym: st.ym } : {}); st.legacy = false; }
   catch (e) {
     if (e.auth) { showLogin(/관리자 전용/.test(e.message) ? '관리자 메일로 로그인해 주세요.' : '다시 로그인해 주세요.'); throw e; }
     // 서버가 아직 v5.13.3 전이면 예전 관리자 요금(adminCost)만으로 보여 줌
     try { const c = await call('adminCost', st.ym ? { ym: st.ym } : {}); d = legacyDash(c); st.legacy = true; }
-    catch (e2) { if (e2.auth) { showLogin('관리자 메일로 로그인해 주세요.'); throw e2; } $('#upd').textContent = ''; setMsg(esc(e2.message)); throw e2; }
+    catch (e2) { if (e2.auth) { showLogin('관리자 메일로 로그인해 주세요.'); throw e2; } updFor('mt', ''); setMsg(esc(e2.message)); throw e2; }
   }
   addRest(d);
   st.dash = d; st.ym = d.cost.ym; if (!st.cur || d.cost.cur) st.cur = d.cost.cur ? d.cost.ym : st.cur || d.cost.ym;
-  $('#upd').textContent = (d.now ? d.now.slice(5) : new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + ' 기준';
+  updFor('mt', (d.now ? d.now.slice(5) : new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + ' 기준');
+  if (d.cost.cur) $('#amMt').textContent = won(d.cost.total);
   setMsg(st.legacy ? '서버가 아직 v5.13.3 전이라 <b>일별 합계 · 사용자별 월 합계</b>만 보입니다. Code_v5.13.3 을 배포하면 기능별 · 시간대별 · 잔액이 함께 나옵니다.' : '');
   renderCost();
 }
@@ -674,7 +742,8 @@ const D_EN_TTS = d => (d && d >= '2027-01-01') ? 18 : 9;   // gemini-3.8-flash-t
 const D_JA_TTS = () => 6;                  // gemini-3.8-flash-lite-tts: 100만 오디오 토큰당 약 $6 (분당 약 $0.009)
 const D_EN_IMG = 0.134, D_JA_IMG = 0.067;  // gemini-3-pro-image 1장 (1K·2K) · gemini-3.1-flash-image 1장 (1K)
 const vWon = (sec, usdM) => (sec || 0) * 25 * usdM / 1e6 * D_FX;
-const D_JA = [{ k: 'haru', p: '../ja/data/' }, { k: 'trip', p: '../ja/data/trip/' }];   // 앱의 JA_SER 와 같게 – 일본어 이야기가 늘면 여기에도 한 줄
+const KD = 'https://21emotion-sudo.github.io/kd-player/';   // 귀띔 서버에서 열려도 일본어 자료는 말통 주소에서 (GitHub Pages 는 다른 주소에서 읽어도 됨)
+const D_JA = [{ k: 'haru', p: KD + 'ja/data/' }, { k: 'trip', p: KD + 'ja/data/trip/' }];   // 앱의 JA_SER 와 같게 – 일본어 이야기가 늘면 여기에도 한 줄
 const seoulDay = ms => ms ? new Date(+ms + 9 * 3600e3).toISOString().slice(0, 10) : '';
 const mmss = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const nn2 = n => String(n).padStart(2, '0');
@@ -769,8 +838,146 @@ $('#dSer').addEventListener('click', e => {
   const d = [...document.querySelectorAll('details.dl')].find(x => x.dataset.k === b.dataset.k); if (d) { d.open = true; flash(d); }
 });
 
+/* ===================== 귀띔 (회의 통역 앱) 이용요금 ===================== */
+// 귀띔 서버(Cloud Run)의 GET /usage = 서버가 Gemini 를 부를 때 받은 토큰 수 × 단가 (추정) · ChatGPT 받아쓰기 몫 · 사용 한도
+// GET /usage/days?ym= (귀띔 서버에 붙이면) = 날마다 모델별 → 일별 그래프. 없으면 오늘 · 이번 달 합계만
+// 연결: 귀띔 앱 안에서 열면 같은 주소라 귀띔 설정(rc.settings.v1)의 서버 주소·토큰을 그대로 씀. 말통에서는 접속 링크를 한 번 붙여 넣음 (kdp.g2)
+const G2_FX = 1450;   // 귀띔 설정 usdKrw 기본값 · 말통 서버 USD_KRW 와 같게
+const G2_KIND = { live: '실시간 회의', suggest: '답변 제안', translate: '번역', memo: '회의 메모', minutes: '회의록', ai: '기타 AI', audio: '말 받아쓰기' };
+function g2Cred() {
+  try { const s = JSON.parse(localStorage.getItem('rc.settings.v1') || 'null'); if (s && s.serverKey) return { url: String(s.serverUrl || location.origin).replace(/\/+$/, ''), key: s.serverKey, src: 'app' }; } catch (e) { }
+  try { const c = JSON.parse(localStorage.getItem('kdp.g2') || 'null'); if (c && c.url && c.key) return { url: c.url, key: c.key, src: 'saved' }; } catch (e) { }
+  return null;
+}
+function g2Parse(link, key) {   // 귀띔 앱 parseLinkOrToken 과 같게: https://…/ipad/?token=… → 주소 + 토큰
+  link = (link || '').trim(); key = (key || '').trim();
+  let u; try { u = new URL(link); } catch (e) { return null; }
+  if (!/^https:$/.test(u.protocol) && u.hostname !== '127.0.0.1') return null;
+  const t = u.searchParams.get('token') || key; if (!t) return null;
+  return { url: (u.origin + u.pathname.replace(/\/ipad(\/.*)?$/, '')).replace(/\/+$/, ''), key: t };
+}
+async function g2Get(path) {
+  const c = g2Cred(); if (!c) { const e = new Error('연결 전'); e.none = 1; throw e; }
+  let r;
+  try { r = await fetch(c.url + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(c.key), { cache: 'no-store' }); }
+  catch (e) { const x = new Error('귀띔 서버에 닿지 못했어요'); x.net = 1; throw x; }
+  if (r.status === 401 || r.status === 403) { const e = new Error('귀띔 접속 토큰이 맞지 않아요'); e.auth = 1; throw e; }
+  if (r.status === 404) { const e = new Error('없음'); e.missing = 1; throw e; }
+  if (!r.ok) throw new Error('귀띔 서버 ' + r.status);
+  return r.json();
+}
+function loadG2(quiet) { return st.g2Load || (st.g2Load = loadG2a(quiet).finally(() => { st.g2Load = null; })); }
+async function loadG2a(quiet) {
+  const c = g2Cred();
+  $('#g2Forget').classList.toggle('hide', !c || c.src !== 'saved');
+  if (!c) { if (!quiet) { $('#g2Conn').classList.remove('hide'); $('#g2Body').classList.add('hide'); $('#g2Msg').innerHTML = ''; updFor('g2', ''); } return; }
+  if (!quiet) updFor('g2', '불러오는 중…');
+  let u;
+  try { u = await g2Get('/usage'); }
+  catch (e) {
+    if (quiet) return;
+    $('#g2Body').classList.add('hide');
+    if (e.auth && c.src === 'saved') { $('#g2Conn').classList.remove('hide'); $('#g2ConnMsg').textContent = e.message + '. 링크를 다시 붙여 넣어 주세요.'; }
+    $('#g2Msg').innerHTML = '<div class="warn">' + esc(e.missing ? '귀띔 서버에 사용량 기록(/usage)이 아직 없어요.' : e.message) +
+      (e.net ? (c.src === 'saved' ? '. 인터넷 연결을 확인하거나, 귀띔 앱의 설정 › <b>요금·이용자 관리</b>에서 열어 보세요 (귀띔 서버가 다른 주소에서 묻는 것을 막고 있을 수 있어요).' : '. 인터넷 연결을 확인해 주세요 (서버가 쉬다 깨어나는 중이면 잠시 뒤 ↻).') : '') + '</div>';
+    updFor('g2', ''); return;
+  }
+  if (!u || !u.today || !u.month) { if (!quiet) { $('#g2Msg').innerHTML = '<div class="warn">귀띔 서버의 사용량 답이 예상과 달라요.</div>'; updFor('g2', ''); } return; }
+  const ym = (u.day || '').slice(0, 7).replace('-', '');
+  let days = null; try { const r = await g2Get('/usage/days?ym=' + ym); days = Array.isArray(r && r.days) ? r.days : null; } catch (e) { }
+  st.g2 = { u, days, at: new Date() };
+  const gm = ((u.month.cost_usd || 0) + ((u.openai && u.openai.month && u.openai.month.cost_usd) || 0)) * G2_FX;
+  $('#amG2').textContent = won(gm);
+  updFor('g2', new Date().toTimeString().slice(0, 5) + ' 기준');
+  if (!quiet || st.app === 'g2') renderG2();
+}
+const usdW = v => won1((v || 0) * G2_FX);
+function renderG2() {
+  const G = st.g2; if (!G) return;
+  const u = G.u, c = g2Cred(), today = u.day || '', mon = today.slice(0, 7), since = u.since || '';
+  $('#g2Conn').classList.add('hide'); $('#g2Msg').innerHTML = ''; $('#g2Body').classList.remove('hide');
+  $('#g2Src').textContent = '귀띔 서버 ' + (c ? c.url.replace(/^https:\/\//, '').replace(/^(.{14}).+(\.run\.app)$/, '$1…$2') : '') + (since ? ' · 기록 시작 ' + since.slice(5).replace('-', '/') : '');
+  // 오늘
+  $('#g2TodayK').textContent = '오늘 (' + (+today.slice(5, 7)) + '/' + (+today.slice(8)) + ')';
+  $('#g2Today').textContent = usdW(u.today.cost_usd);
+  $('#g2TodayS').textContent = `${fmtTok(u.today.tokens)} 토큰 · ${(u.today.calls || 0).toLocaleString('ko-KR')}번` + (G.days ? ' · 어제 ' + usdW(((G.days.find(x => x.d === prevDay(today)) || {}).cost_usd)) : '');
+  // 이번 달 · 예상
+  const startDay = since && since.slice(0, 7) === mon ? +since.slice(8) : 1, d0 = +today.slice(8), y = +mon.slice(0, 4), m = +mon.slice(5, 7), nd = new Date(y, m, 0).getDate();
+  $('#g2Month').textContent = usdW(u.month.cost_usd);
+  $('#g2MonthS').textContent = (startDay > 1 ? `${startDay}일 ~ ${d0}일 (서버가 ${startDay}일부터 셈)` : `1일 ~ ${d0}일`) + (u.month.unpriced_tokens ? ` · 값 모르는 토큰 ${fmtTok(u.month.unpriced_tokens)}` : '');
+  const nDays = Math.max(1, d0 - startDay + 1), rate = (u.month.cost_usd || 0) / nDays;
+  $('#g2Fc').textContent = usdW((u.month.cost_usd || 0) + rate * (nd - d0));
+  $('#g2FcS').textContent = `지금 속도 (하루 ${usdW(rate)} · ${startDay}일부터)`;
+  // ChatGPT
+  const o = u.openai;
+  if (o && (o.month || o.total)) {
+    $('#g2Gpt').textContent = usdW(o.month && o.month.cost_usd);
+    $('#g2GptS').textContent = '이번 달' + (o.month && o.month.seconds ? ' · 소리 ' + Math.round(o.month.seconds / 60).toLocaleString('ko-KR') + '분' : '') + (typeof o.balance_usd === 'number' ? ` · 남은 크레딧 $${o.balance_usd.toFixed(2)}` : '') + ' (OpenAI 결제, Google 과 따로)';
+  } else { $('#g2Gpt').textContent = '–'; $('#g2GptS').textContent = '서버가 ChatGPT 몫을 보내지 않음 (안 씀)'; }
+  // 한도
+  const L = u.limits || {}, w = L.worst, ago = L.last_429 ? Math.round(((u.now || Date.now() / 1000) - L.last_429.ts) / 60) : null;
+  const KK = { rpm: '분당 요청', tpm: '분당 입력 토큰', rpd: '하루 요청', spend_10m: '10분 지출' };
+  $('#g2Lim').textContent = w ? Math.round(w.pct) + '%' : '–';
+  $('#g2LimS').textContent = (w ? `${w.model === '*' ? '' : w.model + ' '}${KK[w.kind] || w.kind} ${w.used.toLocaleString('ko-KR')} / ${w.limit.toLocaleString('ko-KR')}` : '서버에 한도 값이 없어 비율은 모름') +
+    (ago != null ? ` · 마지막 한도 초과 ${ago < 120 ? ago + '분' : Math.round(ago / 60) + '시간'} 전` : '') + (L.tier_hint === 'free' ? ' · 무료 등급으로 보임' : '');
+  // 일별
+  const D = (G.days || []).filter(x => x.d && x.d.slice(0, 7) === mon);
+  $('#g2TblBtn').classList.toggle('hide', !D.length);
+  if (D.length) { $('#g2DaysNote').textContent = '모델별 · 막대에 손을 대면 자세히'; drawG2Days(D, nd); g2DayTable(D); }
+  else {
+    $('#g2DayChart').innerHTML = '<p class="note">귀띔 서버가 아직 날마다 나눈 기록(/usage/days)을 주지 않아요. 지금은 오늘 · 이번 달 합계만 보입니다. 서버에 붙이면 말통처럼 날짜별 그래프가 나와요.</p>';
+    $('#g2DayTbl').innerHTML = ''; $('#g2DaysNote').textContent = '';
+  }
+  // 오늘 모델별 · 기능별
+  const M = u.models || {};
+  const items = Object.keys(M).map(k => ({ lab: k, v: (M[k].cost_usd || 0) * G2_FX, col: 'var(--seq)', sub: fmtTok((M[k].in || 0) + (M[k].out || 0)) + ' 토큰 · ' + (M[k].calls || 0) + '번' + (M[k].cost_usd == null ? ' · 값 모름' : '') })).sort((a, b) => b.v - a.v);
+  hbars('#g2Models', items.filter(x => x.v > 0), items.length ? '오늘 값을 아는 모델이 없어요 (서버 가격표에 없는 모델만 씀)' : '오늘은 아직 쓴 게 없어요');
+  const K = {}; Object.values(M).forEach(x => { for (const k in x.kinds || {}) K[k] = (K[k] || 0) + x.kinds[k]; });
+  const ks = Object.keys(K).sort((a, b) => K[b] - K[a]), kmax = Math.max(1, ...ks.map(k => K[k]));
+  $('#g2Kinds').innerHTML = ks.length ? ks.map(k => `<div class="lab">${esc(G2_KIND[k] || k)}</div><div><div class="bar" style="width:${Math.max(1, 100 * K[k] / kmax)}%;background:var(--seq)"></div></div><div class="val">${K[k].toLocaleString('ko-KR')}번</div>`).join('')
+    : '<div class="note" style="grid-column:1/-1">오늘 기능별 기록이 없어요</div>';
+  $('#g2Note').innerHTML = '귀띔 금액은 <b>추정</b>입니다: 귀띔 서버가 Gemini 를 부를 때 받은 토큰 수 × 서버 가격표, 1달러 ' + G2_FX.toLocaleString() + '원. ' +
+    '서버가 다시 시작되면 기록이 새로 시작될 수 있어요 (위의 \'기록 시작\' 날짜). 앱이 서버 없이 Gemini 를 직접 부른 것, Cloud Run 실행 요금은 빠져 있어요. ' +
+    '정확한 청구는 Google Cloud 결제 › 보고서 (API 키: 귀뜸). ChatGPT 받아쓰기는 OpenAI 결제로 따로 나가요.';
+}
+const fmtTok = n => { n = n || 0; return n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4).toFixed(n >= 1e5 ? 0 : 1) + '만' : n.toLocaleString('ko-KR'); };
+function drawG2Days(D, n) {
+  const box = $('#g2DayChart'), Wt = Math.max(320, box.clientWidth || 700), Ht = 220, L = 46, R = 8, T = 10, B = 26, W = Wt - L - R, H = Ht - T - B;
+  const by = {}; D.forEach(x => by[+x.d.slice(8)] = x);
+  const val = x => (x.cost_usd || 0) * G2_FX, max = niceMax(Math.max(1, ...D.map(val))), bw = W / n, gap = Math.max(2, bw * 0.28), w = Math.max(2, bw - gap);
+  let s = `<svg width="${Wt}" height="${Ht}" role="img" aria-label="귀띔 일별 이용금액">` + axisY(null, W, H, L, T, max);
+  for (let dd = 1; dd <= n; dd++) {
+    const x0 = L + (dd - 1) * bw + gap / 2, row = by[dd];
+    if (dd === 1 || dd % 5 === 0 || (dd === n && n % 5 >= 3)) s += `<text x="${x0 + w / 2}" y="${T + H + 17}" text-anchor="middle">${dd}</text>`;
+    if (!row || !(val(row) > 0)) continue;
+    const h = Math.max(1, H * val(row) / max);
+    s += `<path d="${topRound(x0, T + H - h, w, h, 4)}" fill="var(--seq)"/><rect class="hit" data-d="${row.d}" x="${L + (dd - 1) * bw}" y="${T}" width="${bw}" height="${H}"/>`;
+  }
+  box.innerHTML = s + '</svg>';
+  box.querySelectorAll('.hit').forEach(h => {
+    const row = D.find(x => x.d === h.dataset.d), M = row.models || {};
+    const tip = `<div class="t">${+row.d.slice(5, 7)}월 ${+row.d.slice(8)}일 · ${usdW(row.cost_usd)}</div>` + Object.keys(M).sort((a, b) => (M[b].cost_usd || 0) - (M[a].cost_usd || 0)).map(k => `<div class="r"><span>${esc(k)}</span><span>${M[k].cost_usd == null ? '값 모름' : usdW(M[k].cost_usd)}</span></div>`).join('');
+    h.addEventListener('mousemove', ev => showTip(ev, tip)); h.addEventListener('mouseleave', hideTip);
+    h.addEventListener('click', ev => showTip(ev, tip));
+  });
+}
+function g2DayTable(D) {
+  let h = '<table><thead><tr><th>날짜</th><th class="num">금액</th><th class="num">토큰</th><th class="num">부른 수</th><th>모델</th></tr></thead><tbody>';
+  D.slice().reverse().forEach(x => { const M = x.models || {}; h += `<tr><td>${x.d.slice(5)}</td><td class="num">${usdW(x.cost_usd)}</td><td class="num">${fmtTok(x.tokens)}</td><td class="num">${(x.calls || 0).toLocaleString('ko-KR')}</td><td class="muted wrap">${esc(Object.keys(M).join(' · '))}</td></tr>`; });
+  $('#g2DayTbl').innerHTML = h + '</tbody></table>';
+}
+$('#g2TblBtn').onclick = () => { const hdn = $('#g2DayTbl').classList.toggle('hide'); $('#g2DayChart').classList.toggle('hide', !hdn); $('#g2TblBtn').textContent = hdn ? '표로 보기' : '그래프로 보기'; };
+$('#g2Save').onclick = () => {
+  const c = g2Parse($('#g2Link').value, $('#g2Key').value);
+  if (!c) { $('#g2ConnMsg').textContent = '링크를 확인해 주세요: https:// 로 시작하고 token= 이 들어 있거나, 아래 칸에 토큰을 넣어야 해요.'; return; }
+  localStorage.setItem('kdp.g2', JSON.stringify(c)); $('#g2Link').value = ''; $('#g2Key').value = ''; $('#g2ConnMsg').textContent = ''; loadG2();
+};
+$('#g2Forget').onclick = () => { if (!confirm('이 기기에 저장한 귀띔 연결을 지울까요?')) return; localStorage.removeItem('kdp.g2'); st.g2 = null; $('#amG2').textContent = ''; loadG2(); };
+setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(true); }, 60000);   // 귀띔 앱 위쪽 사용량과 같게 1분마다
+addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') renderG2(); }, 150); });
+
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19a';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19b';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
@@ -791,8 +998,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 
 /* ---------- 시작 ---------- */
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (st.dash && st.tab === 'cost') renderCost(); }, 150); });
-setInterval(() => { if (!document.hidden && st.tab === 'cost' && st.dash && st.dash.cost.cur && !$('#app').classList.contains('hide')) loadDash().catch(() => { }); }, 30000);   // 이번 달은 30초마다 (앱 설정창과 같게)
-if (TOK) start(); else showLogin();
+setInterval(() => { if (!document.hidden && st.app === 'mt' && st.mtAuth && st.tab === 'cost' && st.dash && st.dash.cost.cur) loadDash().catch(() => { }); }, 30000);   // 이번 달은 30초마다 (앱 설정창과 같게)
+applyView();
+if (st.app === 'g2') loadG2(); else if (st.mtAuth) loadMt();
+setTimeout(() => { if (st.app === 'g2' && st.mtAuth && !st.dash) loadDash().catch(() => { }); else if (st.app === 'mt' && !st.g2 && g2Cred()) loadG2(true); }, 1500);   // 다른 앱 이번 달 금액도 위 단추에
 </script>
 </body>
 </html>
