@@ -1524,7 +1524,7 @@ html.ui2 body #bWhy{display:block}
 html.ui2 body #bHTut{display:none}
 html.ui2 body #modeBar{display:none}
 html.ui2 body #top,html.ui2 body #topTint{background:var(--u2bg)}
-html.ui2 body #top{box-shadow:none;border-bottom:1px solid var(--u2s)}
+html.ui2 body #top{box-shadow:none;border-bottom:2.5px solid #eed0bf}   /* 2.4.8 (오너: "헤드밑경계수평라인은 좀더 굵게") 1px → 2.5px · 조금 진하게 */
 html.ui2 body.mhome #top #bList,html.ui2 body.mhome #top #bVoc,html.ui2 body.mhome #top #bAsk,html.ui2 body.mhome #top #bPrint{display:none}
 html.ui2 body.mhome #top #bList{outline:0}
 html.ui2 body:not(.mhome) #top{gap:3px}
@@ -6821,7 +6821,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.7';
+const VER = '2.4.8';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
