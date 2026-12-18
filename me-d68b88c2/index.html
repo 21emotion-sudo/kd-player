@@ -1803,6 +1803,8 @@ html body #tkLog .tkPend .pdW i{font-style:normal;animation:tkPd 1.2s infinite}
 html body #tkLog .tkPend .pdW i:nth-child(2){animation-delay:.2s}
 html body #tkLog .tkPend .pdW i:nth-child(3){animation-delay:.4s}
 @keyframes tkPd{0%,60%,100%{opacity:.2}30%{opacity:1}}
+/* 2.4.6 (오너: "텍스트 여백이 없어"): 설정 흰 칸 안쪽 여백 · 칸 사이 간격 */
+html body #sheetSet .set{padding:14px 16px;margin:0 0 10px;border-bottom:0;box-sizing:border-box}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -6867,7 +6869,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.5';
+const VER = '2.4.6';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide

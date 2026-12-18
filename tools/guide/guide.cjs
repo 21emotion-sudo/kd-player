@@ -324,7 +324,7 @@ const PREP = {
         const done = new Set(); let k = 0;
         for (let guard = 0; guard < 12 && done.size < items.length; guard++) {
           const vis = await pg.evaluate(([items, sc]) => { const H = innerHeight, top = document.querySelector(sc).getBoundingClientRect().top;
-            return items.filter(it => { const e = document.querySelector(it.s[0]); if (!e) return false; const r = e.getBoundingClientRect(); return r.height && r.top >= top - 1 && r.bottom <= H - 2; }).map(it => it.n); }, [items, sh.scroll]);
+            return items.filter(it => { const e = document.querySelector(it.s[0]); if (!e) return false; const r = e.getBoundingClientRect(); return r.height && r.top >= top - 1 && (r.bottom <= H - 2 || (r.height > H - top - 12 && r.top <= top + 12)); }).map(it => it.n); }, [items, sh.scroll]);   // 2.4.6: 화면보다 키 큰 칸은 맨 위에 왔을 때 찍음
           const todo = items.filter(it => vis.includes(it.n) && !done.has(it.n));
           if (todo.length) {
             k++; const f = `${sh.name}${k}.jpg`;
@@ -333,7 +333,7 @@ const PREP = {
           }
           // 1.21.0: scroll so the next item not yet pictured starts at the top of the sheet (a tall box never falls between two pictures)
           const moved = await pg.evaluate(([sc, sels]) => { const bd = document.querySelector(sc), b0 = bd.scrollTop, top = bd.getBoundingClientRect().top;
-            const e = sels.map(x => document.querySelector(x)).find(x => x && x.getBoundingClientRect().height && x.getBoundingClientRect().top > top + 4);
+            const e = sels.map(x => document.querySelector(x)).filter(x => x && x.getBoundingClientRect().height && x.getBoundingClientRect().top > top + 4).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0];   // 2.4.6: 화면에서 가장 위에 있는 남은 칸부터
             bd.scrollTop += e ? Math.min(e.getBoundingClientRect().top - top - 4, innerHeight - 120) : innerHeight - 300; return bd.scrollTop !== b0; },
             [sh.scroll, items.filter(it => !done.has(it.n)).map(it => it.s[0])]);
           if (!moved && !todo.length) break; await pg.waitForTimeout(250);
