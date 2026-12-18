@@ -1795,6 +1795,12 @@ html body .thSeg button{flex:1;display:flex;flex-direction:column;align-items:ce
 html body .thSeg button small{font:400 11px var(--sans);color:var(--mute);margin-top:1px}
 html body .thSeg button.on{background:var(--coral);border-color:var(--coral);color:#fff}
 html body .thSeg button.on small{color:#fff}
+html body #tkLog .tkPend .pdS{font-size:inherit}
+html body #tkLog .tkPend .pdW{color:var(--mute);font-size:14px}
+html body #tkLog .tkPend .pdW i{font-style:normal;animation:tkPd 1.2s infinite}
+html body #tkLog .tkPend .pdW i:nth-child(2){animation-delay:.2s}
+html body #tkLog .tkPend .pdW i:nth-child(3){animation-delay:.4s}
+@keyframes tkPd{0%,60%,100%{opacity:.2}30%{opacity:1}}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -4433,6 +4439,14 @@ function tkRender(box, turns, set, sum) {
   box.querySelectorAll('.sp').forEach(b => b.onclick = e => { e.stopPropagation(); const t = turns[+b.dataset.i]; tkSay(t.en, t.who, t.who === 'ai' ? set.ai.g : set.me.g); });
   box.querySelectorAll('.spb').forEach(b => b.onclick = e => { e.stopPropagation(); const t = turns[+b.dataset.i]; tkRecOff(); tkSay(t.better, 'me', set.me.g); });   // 1.41.0
 }
+/* 2.4.2 (오너: "내가 말하고 받아쓰는거 먼저하고 문장 고쳐주면 안되나? 시간이 너무오래걸려서 자연스런 대화가 안돼"):
+   받아쓴 내 말(또는 쓴 글)을 '나' 말풍선으로 먼저 보여 주고, 고치기·대답은 도착하면 그 자리에 채움. tkShow가 다시 그리면 저절로 사라짐 */
+function tkPend(said) {
+  const L = $('#tkLog'); if (!L || !said) return; let el = L.querySelector('.tkPend');
+  if (!el) { el = document.createElement('div'); el.className = 'tm me tkPend'; L.appendChild(el); }
+  el.innerHTML = `<div class="tb"><div class="nm">나</div><div class="pdS">${esc(said)}</div><div class="fx"><span class="pdW">✏️ 고치고 답하는 중<i>.</i><i>.</i><i>.</i></span></div></div>`;
+  $('#tkWait').textContent = ''; const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30);
+}
 function tkShow() { $('#tkBarS').textContent = TK.set ? TK.set.sit : ''; tkRender($('#tkLog'), TK.turns, TK.set, TK.sum); $('#tkLeft').textContent = tkLeftText(); const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30); }
 async function tkCall(said, end, audio) {
   /* 1.59.1 (오너: "문장이 나오고 음성이 나오는 시간이 너무 길어"): 상대 말을 저절로 듣는 중이면 서버(v5.10.1+)가 답의 목소리를 같은 응답에 담아 줌
@@ -4472,13 +4486,13 @@ $('#tkStart').onclick = async () => {
 };
 $('#tkSend').onclick = async () => {
   const said = $('#tkIn').value.trim().slice(0, 500); if (!said || TK.busy) { if (!said) toast('말할 내용을 써 주세요'); return; }
-  TK.busy = true; $('#tkSend').disabled = true; $('#tkWait').textContent = 'AI가 고치고 답하는 중… (3~10초)'; tkStop(); tkRecOff(); let ok = '';
+  TK.busy = true; $('#tkSend').disabled = true; $('#tkWait').textContent = 'AI가 고치고 답하는 중… (3~10초)'; tkStop(); tkRecOff(); let ok = ''; tkPend(said);   // 2.4.2
   try {
     const r = await tkCall(said, false);
     TK.turns.push({ who: 'me', said, en: r.said_en || said, ok: !!r.ok, note: r.note || '', better: r.better || '' });
     TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart();
     $('#tkIn').value = ''; tkShow(); ok = r.reply_en;
-  } catch (e) { toast(e.message || String(e), 5000); }
+  } catch (e) { toast(e.message || String(e), 5000); tkShow(); }
   finally { TK.busy = false; $('#tkSend').disabled = false; $('#tkWait').textContent = ''; }
   if (ok) tkAfterAi(ok);   // 1.41.0
 };
@@ -4618,7 +4632,7 @@ async function tkVListen(tap) {
   mr.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
   mr.onstop = () => {
     clearInterval(TKV.iv); if (TKV.mr === mr) { TKV.mr = null; tkVBtn('idle'); } if (mr._cancel) return;
-    if (sp < 300) { TK.miss = (TK.miss || 0) + 1; if (TK.miss < 3 && tkHandsOn() && !tap) { setTimeout(() => tkVListen(false), 300); return; } tkVAsk(TK.miss >= 3 ? '🎤 말이 들리지 않아 마이크를 쉬게 했어요 · [🎤 말하기]를 누르세요' : '말이 들리지 않았어요 · [🎤 말하기]를 누르고 말해 주세요'); return; }
+    if (sp < 300) { TK.miss = (TK.miss || 0) + 1; if (TK.miss < 5 && tkHandsOn() && !tap) { setTimeout(() => tkVListen(false), 300); return; } tkVAsk(TK.miss >= 5 ? '🎤 말이 들리지 않아 마이크를 쉬게 했어요 · [🎤 말하기]를 누르세요' : '말이 들리지 않았어요 · [🎤 말하기]를 누르고 말해 주세요'); return; }
     TK.miss = 0; tkVSend(new Blob(ch, { type: mr.mimeType || 'audio/mp4' }));
   };
   TKV.iv = setInterval(() => {
@@ -4629,7 +4643,7 @@ async function tkVListen(tap) {
     const th = Math.max(0.006, Math.min(0.03, floor / Math.max(1, nf)) * 2.5);   /* 2.3.12 바닥 0.012 → 0.006 (귀뜸처럼 작은 말소리도) */
     $('#tkMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2));
     if (v > th) { sp += 50; quiet = 0; } else if (sp >= 300) quiet += 50;
-    if (sp >= 300 && quiet >= 1300) end(); else if (sp < 300 && el > 9000) end(); else if (el > 30000) end();
+    if (sp >= 300 && quiet >= 1500) end(); else if (sp < 300 && el > 15000) end(); else if (el > 30000) end();   /* 2.4.2 (오너: "마이크가 너무 일찍꺼져 좀더 오래대기해줘") 말 시작 기다림 9→15초 × 5번(약 75초) · 말 끝 1.3→1.5초 */
   }, 50);
   TKV.stop = () => { if (sp < 300) { mr._cancel = true; end(); TKV.mr = null; tkVAsk('🎤 [말하기]를 누르면 다시 들어요'); } else end(); };
   try { mr.start(250); } catch (e) { TKV.mr = null; clearInterval(TKV.iv); toast('녹음을 시작하지 못했어요'); return; }
@@ -4641,13 +4655,15 @@ async function tkVSend(blob) {
   try {
     const wav = await recToWav(await blob.arrayBuffer());
     if (wav.byteLength > 1000000) throw new Error('말이 너무 길어요 · 30초 안으로 말해 주세요');
-    const r = await tkCall('', false, b64(wav)), said = r.heard || r.said || '';
+    const au = b64(wav), my = TK.sendN = (TK.sendN || 0) + 1;
+    if (verGE(AUTH.v, '5.13.5')) gsPost('hear', { audio: au, lang: tkJa() ? 'ja' : undefined }).then(h => { if (TK.busy && TK.sendN === my && h && h.heard) tkPend(h.heard); }).catch(() => { });   // 2.4.2 받아쓰기만 먼저 (talk 와 동시에)
+    const r = await tkCall('', false, au), said = r.heard || r.said || '';
     TK.turns.push({ who: 'me', said, en: r.said_en || said, ok: !!r.ok, note: r.note || '', better: r.better || '' });
     TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); ok = r.reply_en;
-  } catch (e) { if (/못 들었/.test(e.message || '')) miss = true; else toast(e.message || String(e), 5000); }
+  } catch (e) { if (/못 들었/.test(e.message || '')) miss = true; else toast(e.message || String(e), 5000); tkShow(); }
   finally { TK.busy = false; $('#tkSend').disabled = false; tkVBtn('idle'); $('#tkWait').textContent = ''; }
   if (ok) tkAfterAi(ok);
-  else if (miss) { TK.miss = (TK.miss || 0) + 1; if (TK.miss < 3 && tkHandsOn()) setTimeout(() => tkVListen(false), 500); else tkVAsk('말소리를 못 들었어요 · [🎤 말하기]를 누르고 다시 말해 주세요'); }
+  else if (miss) { TK.miss = (TK.miss || 0) + 1; if (TK.miss < 5 && tkHandsOn()) setTimeout(() => tkVListen(false), 500); else tkVAsk('말소리를 못 들었어요 · [🎤 말하기]를 누르고 다시 말해 주세요'); }
 }
 $('#tkMic').onclick = () => { if (TKV.mr) { TKV.stop && TKV.stop(); return; } if (!TK.busy) { TK.miss = 0; tkVListen(true); } };
 $('#tkMicE').onclick = () => tkMic(tkFR(), $('#tkMicE'));
@@ -4667,6 +4683,13 @@ function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 're
   b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중' : st === 'busy' ? '옮기는 중…' : st === 'warm' ? '준비 중…' : st === 'say' ? '읽는 중 · 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } try { lvPhUI(); } catch (e) { } itStopUI(); }
 function itStopUI() { const x = $('#itStop'); if (x) x.hidden = !(IT.on || LV.on || IT.mr || IT.say); }
 function itSt(t) { $('#itSt').textContent = t; }
+/* 2.4.2 (오너: "통역모드에서도 시작할때 마이크가 준비되면 띠리링 시작 안내음을 넣어줘"): 짧은 세 음 (도·미·솔) – 통역을 켤 때 마이크가 준비되면 한 번 */
+function itChime() {
+  try { const ac = IT.ac; if (!ac || ac.state !== 'running') return; const t0 = ac.currentTime + .02, g = ac.createGain(); g.connect(ac.destination);
+    [1047, 1319, 1568].forEach((f, i) => { const o = ac.createOscillator(), e = ac.createGain(), t = t0 + i * .09; o.type = 'sine'; o.frequency.value = f; o.connect(e); e.connect(g);
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.22, t + .012); e.gain.exponentialRampToValueAtTime(.001, t + .28); o.start(t); o.stop(t + .3); });
+  } catch (e) { }
+}
 /* 2.1.2 마이크 감도 (1 아주 낮게 … 5 아주 높게): 말소리로 칠 기준선과, 실시간 통역에 보내는 소리 크기 */
 const IT_SENS = [2.2, 1.5, 1, 0.6, 0.35], IT_GAIN = [1, 1, 1.4, 2, 3], IT_SENS_T = ['아주 낮게', '낮게', '보통', '높게', '아주 높게'];
 function itSensK() { return Math.min(5, Math.max(1, Math.round(+S.itSens || 3))); }
@@ -4926,7 +4949,7 @@ $('#itMic').onclick = async () => {
   if (IT.busy) return;
   if (!(await itPrep())) return;
   if (lvOk()) { lvStart(); return; }   // 2.1.0 실시간 통역
-  IT.on = true; IT.miss = 0; IT.idle = 0; itListen();
+  IT.on = true; IT.miss = 0; IT.idle = 0; itChime(); setTimeout(itListen, 450);   // 2.4.2 안내음이 끝난 뒤 듣기 (안내음이 녹음되지 않게)
 };
 $('#itLv').onchange = () => { S.itLv = $('#itLv').checked; saveS(); if (!S.itLv && (LV.on || LV.ss)) lvStop(); LV.bad = 0; itLeftSet(); itFl(); itNote(); };
 $('#itStop').onclick = itStopAll;
@@ -5233,7 +5256,7 @@ function lvWarmGo() { LV.rdy = false; LV.rdyT = Date.now(); LV.rdyCh = LV.dbg ? 
 function lvWarm() {
   const D = LV.dbg; if (LV.rdy || !D || !LV.on || !LV.ss || LV.fixing) return;
   if (D.ch - LV.rdyCh < LV_WARM_CH || Date.now() - LV.rdyT < LV_WARM_MS) return;
-  LV.rdy = true; LV.rdyAt = Date.now(); itBtn('rec'); lvPhUI();
+  LV.rdy = true; LV.rdyAt = Date.now(); itBtn('rec'); lvPhUI(); itChime();   // 2.4.2 띠리링
   try { navigator.vibrate && navigator.vibrate(30); } catch (e) { }
 }
 function lvLeft() {   // 남은 시간 = 이 열쇠 밖 남은 분 + 이 열쇠의 남은 시간
@@ -6804,7 +6827,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.1';
+const VER = '2.4.2';
 try { themeApply(); thUI(); } catch (e) { }   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
