@@ -132,6 +132,8 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .search { border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 7px 10px; min-width: 200px; }
 .login { max-width: 380px; margin: 60px auto; background: var(--surface-1); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
 .login h1 { font-size: 20px; margin: 0 0 6px; }
+.login .lstep { display: block; margin: 14px 0 0; font-weight: 600; font-size: 14px; color: var(--text-primary, inherit); }
+.login .lstep b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sel, #1d66bd); color: #fff; font-size: 12px; margin-right: 6px; }
 .login input { width: 100%; border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
 .addf { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end; }
 .addf label { font-size: 12px; color: var(--text-secondary); display: block; }
@@ -221,11 +223,13 @@ details.dl td.c-m { display: none; }
       <div id="msg"></div>
       <section id="loginBox" class="login hide">
         <h2>말통 관리자 로그인</h2>
-        <div class="note">말통 관리자 메일로 로그인합니다. 인증코드가 메일로 갑니다. (귀띔은 로그인 없이 볼 수 있어요)</div>
-        <input id="lEmail" type="email" placeholder="관리자 메일" autocomplete="email">
+        <div class="note">이 화면에서 처음 한 번만 로그인하면 됩니다. (귀띔은 로그인 없이 볼 수 있어요)</div>
+        <label class="lstep" for="lEmail"><b>1</b> 관리자 메일 주소를 넣고 '인증코드 받기'</label>
+        <input id="lEmail" type="email" placeholder="예: name@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false">
         <button class="btn pri" id="lSend" style="width:100%">인증코드 받기</button>
         <div id="lCodeRow" class="hide">
-          <input id="lCode" inputmode="numeric" placeholder="6자리 인증코드" autocomplete="one-time-code">
+          <label class="lstep" for="lCode"><b>2</b> 메일로 온 6자리 숫자를 넣고 '로그인'</label>
+          <input id="lCode" inputmode="numeric" placeholder="6자리 숫자" autocomplete="one-time-code">
           <button class="btn pri" id="lOk" style="width:100%">로그인</button>
         </div>
         <div id="lMsg" class="note" style="margin-top:10px;white-space:pre-line"></div>
@@ -397,7 +401,10 @@ async function call1(fn, params, open) {
 }
 function showLogin(msg) { st.mtAuth = false; $('#lMsg').textContent = msg || ''; applyView(); }
 $('#lSend').onclick = async () => {
-  const em = $('#lEmail').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('#lMsg').textContent = '메일 주소를 확인해 주세요.'; return; }
+  const em = $('#lEmail').value.trim();
+  if (/^\d{4,8}$/.test(em)) { $('#lEmail').value = ''; $('#lEmail').focus(); $('#lMsg').textContent = '이 칸에는 메일 주소를 넣어요.\n메일 주소를 넣고 \'인증코드 받기\'를 누르면 새 숫자가 메일로 오고, 그 숫자를 넣을 칸이 아래에 열립니다.\n(전에 받은 숫자는 쓸 수 없어요)'; return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('#lMsg').textContent = '메일 주소를 확인해 주세요. (예: name@gmail.com)'; return; }
+  localStorage.setItem('kdp.dash.em', em);
   $('#lMsg').textContent = '보내는 중…';
   try { await call('code', { email: em }, true); $('#lCodeRow').classList.remove('hide'); $('#lMsg').textContent = em + ' 로 인증코드를 보냈습니다. (스팸함도 확인)'; $('#lCode').focus(); }
   catch (e) { $('#lMsg').textContent = e.message; }
@@ -409,6 +416,8 @@ $('#lOk').onclick = async () => {
     TOK = r.t; localStorage.setItem('kdp.dash.tok', TOK); st.mtAuth = true; applyView(); loadMt();
   } catch (e) { $('#lMsg').textContent = e.message; }
 };
+$('#lEmail').value = localStorage.getItem('kdp.dash.em') || '';
+$('#lEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lSend').click(); });
 $('#lCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lOk').click(); });
 $('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''; st.dash = st.users = st.drama = null; $('#amMt').textContent = ''; showLogin('로그아웃했습니다.'); };
 
@@ -998,7 +1007,7 @@ setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(tru
 addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') renderG2(); }, 150); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19c';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19d';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
