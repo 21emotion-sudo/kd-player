@@ -17,6 +17,7 @@ F = {'daon': 'Daon from the character sheet (LEFT: young Korean office worker ma
      'uketsuke': 'a friendly company receptionist woman with a short black bob and a light-blue uniform',
      'tenin': 'a cheerful young izakaya staff man with a navy headband (no letters) and a navy happi coat'}
 EXTRA = {'driver': 'a taxi driver with a grey cap', 'front': 'a hotel front-desk woman', 'uketsuke': 'a company receptionist woman', 'tenin': 'an izakaya staff man with a headband'}
+EXTRA_EP = {6: {'tenin': 'a cheerful morning-market vendor man in a rubber apron and a plain headscarf, behind a stall of dried fish'}}
 def cast():
     gen(STYLE + " Character design sheet on a plain cream background, four characters standing side by side, full body, front view: "
         "LEFT: Daon – exactly like the second reference image (young Korean office worker man, short black hair, navy suit, white shirt, holding a folder). "
@@ -32,7 +33,7 @@ def face(k):
 def scene(n):
     d = json.load(open(f'/home/user/kd-player/ja/data/trip/ep{n:02d}.json'))
     nar = ' '.join(l['ko'] for l in d['lines'] if l['s'] == 'N')
-    who = ['Daon'] + [x for k, x in (('mori', 'Ms. Morikawa'), ('takagi', 'Mr. Takagi'), ('hayase', 'Hayase')) if k in d['chars']] + [EXTRA[k] for k in d['chars'] if k in EXTRA]
+    who = ['Daon'] + [x for k, x in (('mori', 'Ms. Morikawa'), ('takagi', 'Mr. Takagi'), ('hayase', 'Hayase')) if k in d['chars']] + [{**EXTRA, **EXTRA_EP.get(n, {})}[k] for k in d['chars'] if k in EXTRA]
     p = (STYLE + " Use the second reference image as the character sheet: Daon (navy suit, short black hair), Ms. Morikawa (brown hair, grey jacket), Mr. Takagi (grey hair, glasses), Hayase (blue work jacket) "
          "must look exactly like that sheet. One wide scene illustration for a Japanese-learning drama episode about a first business trip, titled '" + d['ko'] + "'. "
          "Scene (Korean description): " + nar + " Characters in the scene: " + ', '.join(who) + ". "
