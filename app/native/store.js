@@ -4,6 +4,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Purchases, PRODUCT_CATEGORY } from '@revenuecat/purchases-capacitor';
 import { Browser } from '@capacitor/browser';
+import { App } from '@capacitor/app';
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { STORE } from './config.js';
 
@@ -351,5 +352,21 @@ function micHelpApp() {
     + '<li>말을 받아쓰지 못하면: Play 스토어에서 <b>Google</b> 앱을 업데이트하세요.</li>';
 }
 if (NATIVE) micHelpApp();
+
+/* ------------------------------------------------------------ 안드로이드 뒤로 가기 단추: 앱을 바로 끄지 않고 열린 창 → 통역·단어장·일본어 → 이전 화면(2.3.19 navBack) → 처음 화면 순서로 한 단계씩 */
+function backStep() {
+  const $q = s => document.querySelector(s), W = window;
+  const mh = $q('#micHelp.on'); if (mh) { mh.classList.remove('on'); return; }
+  if ($q('#flPop.on') && typeof W.flPopClose === 'function') { W.flPopClose(); return; }
+  if ($q('#side.open, [id^="sheet"].open') && typeof W.closeAll === 'function') { W.closeAll(); return; }
+  if ($q('#itp.on') && typeof W.itClose === 'function') { W.itClose(); return; }
+  if ($q('#vocWrap.show') && typeof W.closeVoc === 'function') { W.closeVoc(); return; }
+  const ja = $q('#jaWrap.show'); if (ja) { ja.classList.remove('show'); return; }
+  let home = true; try { home = W.MODE === undefined ? true : (W.eval('MODE') === 'home' && !W.eval('U2SUB')); } catch (e) { }
+  if (!home) { if (typeof W.navBack === 'function') W.navBack(); else if (typeof W.goHome === 'function') W.goHome(); return; }
+  App.minimizeApp().catch(() => { });
+}
+window.__kdpBack = backStep;   // 시험용
+if (NATIVE && Capacitor.getPlatform() === 'android') App.addListener('backButton', () => { try { backStep(); } catch (e) { } }).catch(() => { });
 
 if (NATIVE) init().catch(() => { });     // 가격을 미리 받아 둠
