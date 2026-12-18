@@ -1542,7 +1542,7 @@ html.ui2 body #top{box-shadow:none;border-bottom:1px solid var(--u2s)}
 html.ui2 body.mhome #top #bList,html.ui2 body.mhome #top #bVoc,html.ui2 body.mhome #top #bAsk,html.ui2 body.mhome #top #bPrint{display:none}
 html.ui2 body.mhome #top #bList{outline:0}
 html.ui2 body:not(.mhome) #top{gap:3px}
-html.ui2 body:not(.mhome) #top>.ic:not(#u2Back):not(#bList){width:50px;min-width:50px;padding-left:0;padding-right:0}
+html.ui2 body:not(.mhome) #top>.ic:not(#u2Back):not(#bList):not(#u2Prev){width:50px;min-width:50px;padding-left:0;padding-right:0}
 html.ui2 body:not(.mhome) #top #u2Back{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:32px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--u2m);font:700 11px var(--sans);white-space:nowrap}
 html.ui2 body:not(.mhome) #top #u2Back b{color:var(--u2p);font-size:26px;line-height:.9}
 html.ui2 body.mhome #top #u2Lang{display:flex;flex:none;align-items:center;gap:6px;margin-left:auto;height:40px;padding:0 14px;border:1.5px solid var(--u2l);border-radius:20px;background:#fff;color:var(--u2ink);font:700 15px var(--sans);white-space:nowrap}
@@ -1784,6 +1784,13 @@ html body #myRoleSet textarea{width:100%;box-sizing:border-box;margin:6px 0 8px;
 html body #myRoleSet.free textarea{opacity:.5}
 html body #myRoleSet.free #myRoleSave{display:none}
 html body #vocWrap .wrapTop{display:none}
+/* 2.3.19 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말통우측옆에 하나 만들어줘"): 말통 로고 오른쪽 ‹ 이전 (두 단계 이상 들어온 화면에서만) */
+html body #top #u2Prev{display:none}
+html.ui2 body:not(.mhome) #top #u2Prev.on{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:30px;min-width:30px;height:54px;padding:0;margin:0 -2px 0 -2px;border:0;border-radius:12px;background:none;color:var(--u2m);font:700 11px var(--sans);white-space:nowrap}
+html.ui2 body:not(.mhome) #top #u2Prev.on b{color:var(--u2p);font-size:34px;line-height:.8;font-weight:700}
+html.ui2 body:not(.mhome) #top #u2Prev.on small{font-size:11px;line-height:1.2}
+html.ui2 body.nvp:not(.mhome) #top>.ic:not(#u2Back):not(#bList):not(#u2Prev){width:44px;min-width:44px}
+html.ui2 body.nvp:not(.mhome) #top>.ic:not(#u2Back):not(#bList):not(#u2Prev) span{font-size:10.5px;letter-spacing:-.3px}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -1899,6 +1906,7 @@ body{letter-spacing:-.2px}
   <main id="main">
     <header id="top">
       <button class="ic lgHome" id="u2Back" type="button" title="말통 처음 화면으로" aria-label="말통 처음 화면으로"><i aria-hidden="true"></i><small>말통</small></button>
+      <button class="ic" id="u2Prev" type="button" title="이전 화면" aria-label="이전 화면"><b aria-hidden="true">‹</b><small>이전</small></button>
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
       <div id="tt"><div id="tTitle"><span class="mtl" role="img" aria-label="말통"><i aria-hidden="true"></i><b>말통</b></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
@@ -5763,6 +5771,28 @@ function goHome() {
   const h = $('#homeMain'); if (h) h.scrollTo({ top: 0 });
 }
 $('#u2Back').onclick = goHome; $('#vocHome').onclick = goHome;
+/* 2.3.19 이전 화면: 지나온 화면을 쌓아 두고 (처음 화면이면 비움) ‹ 이전 = 하나 앞 화면 · 두 단계 이상 들어왔을 때만 보임 (새 화면) */
+const NAV = []; let NAVK = '', NAVB = 0;
+function navK() { return MODE === 'home' ? 'h' + U2SUB : MODE; }
+function navUI() { const on = ui2() && MODE !== 'home' && NAV.length >= 2, b = $('#u2Prev'); if (b) b.classList.toggle('on', on); document.body.classList.toggle('nvp', on); }
+function navNote() {
+  const k = navK(); if (k !== NAVK) {
+    if (k === 'h') NAV.length = 0;
+    else if (!NAVB && NAVK) { const i = NAV.indexOf(k); if (i >= 0) NAV.length = i; else NAV.push(NAVK); }
+    NAVK = k;
+  }
+  navUI();
+}
+function navBack() {
+  const k = NAV.pop(); if (!k) { goHome(); return; }
+  NAVB = 1;
+  try { closeAll(); if (k[0] === 'h') { U2SUB = k.slice(1); if (MODE === 'home') homeRender(); else setMode('home'); const h = $('#homeMain'); if (h) h.scrollTop = 0; } else if (k === 'talk') openTalk(); else setMode(k); }
+  finally { NAVB = 0; }
+  if (navK() !== k) NAV.push(k);   // 못 갔으면 (잠금 등) 그대로
+  NAVK = navK(); navUI();
+}
+{ const sm = setMode, hr = homeRender; setMode = function () { const r = sm.apply(this, arguments); navNote(); return r; }; homeRender = function () { const r = hr.apply(this, arguments); navNote(); return r; }; }
+$('#u2Prev').onclick = navBack;
 $('#u2O').onchange = () => { S.ui1 = $('#u2O').checked ? 0 : 1; saveS(); U2SUB = ''; ui2Apply(); if (MODE === 'home') homeRender(); toast($('#u2O').checked ? '새 화면 (2.0)으로 바꿨어요' : '예전 화면 (1.64)으로 바꿨어요 · 설정에서 언제든 다시 켤 수 있어요', 3500); };
 /* 왜 말통? 3장 – 새 화면을 처음 볼 때 한 번 (설정 → "왜 말통? 다시 보기") · 끝나면 처음 사용 안내(obMaybe)로 */
 const U2WHY = [
@@ -6783,7 +6813,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.3.18';
+const VER = '2.3.19';
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;

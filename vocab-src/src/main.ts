@@ -1223,6 +1223,16 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   back.setAttribute('aria-label', '말통 처음 화면으로')
   back.addEventListener('click', () => (embedded ? parent.postMessage({ kdv: 'close', home: 1 }, location.origin) : (location.href = '../')))
   tabs.insertBefore(back, tabs.firstChild)
+  // 2026-12-18 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말통우측옆에 하나 만들어줘"): 말통 안에서 열렸을 때만 로고 옆 ‹ 이전 = 단어장을 닫고 열기 전 화면으로
+  if (embedded) {
+    const prev = document.createElement('button')
+    prev.className = 'to-prev'
+    prev.innerHTML = '<b aria-hidden="true">‹</b><span>이전</span>'
+    prev.title = '이전 화면'
+    prev.setAttribute('aria-label', '이전 화면')
+    prev.addEventListener('click', () => parent.postMessage({ kdv: 'close' }, location.origin))
+    tabs.insertBefore(prev, back.nextSibling)
+  }
   // 새 구독자: 단어장 1일차 = 다이어리 Day 1 (구독 시작일). 아직 외운 기록이 없을 때만 (기록이 있으면 그대로)
   // 페이스가 없는 무료 구독: 가장 이른 다이어리 날 (Day 1~30 단어를 ‹ › 로 볼 수 있게)
   const day1 = paceStart ?? (ACCESS.free && kdDays.length ? Math.min(...kdDays.map((d) => d.dn)) : null)
