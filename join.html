@@ -54,7 +54,7 @@ a.b.off{background:#c9ced4;pointer-events:none}
       go.className = 'b'; go.href = LOGIN; go.textContent = '그룹 가입하기';
       $('redo').innerHTML = '이미 가입했다면 <a href="#" id="skip">다음 단계로</a>';
     } else {
-      $('how').innerHTML = '<b>2 / 2 · 테스터 되기 + 설치</b><br>오른쪽 위 동그라미(계정)가 1단계와 같은지 확인하고 【테스터 되기】 → 【Google Play에서 다운로드】 → 【설치】. 설치한 뒤 <b>14일 동안 지우지만 말아 주세요.</b>';
+      $('how').innerHTML = '<b>2 / 2 · 테스터 되기 + 설치</b><br>오른쪽 위 동그라미(계정)가 1단계와 같은지 확인하고 【테스터 되기】 → 【Google Play에서 다운로드】 → 【설치】. \'찾을 수 없음\'이 나오면 몇 분 뒤 다시 눌러 주세요. 설치한 뒤 <b>14일 동안 지우지만 말아 주세요.</b>';
       if (PLAY_OPEN) { go.className = 'b'; go.href = OPTIN; go.textContent = '테스터 되고 설치하기'; }
       else { go.className = 'b off'; go.removeAttribute('href'); go.textContent = '준비 중 – 열리면 카톡으로 알려 드려요'; }
       $('redo').innerHTML = '그룹 가입을 다시 하려면 <a href="#" id="back">1단계로</a>';
