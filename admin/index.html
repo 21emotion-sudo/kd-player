@@ -505,7 +505,7 @@ details.ll td.c-m { display: none; }
           <div class="sp"></div>
           <span class="note" id="lSrc"></span>
         </div>
-        <div id="lMsg"></div>
+        <div id="lsMsg"></div>
         <div class="card">
           <div class="hd"><h2>종류별 합계</h2><span class="note">줄을 누르면 그 목록으로</span></div>
           <div class="tscroll"><table class="lsum"><thead><tr><th>언어</th><th>이야기 · 트랙</th><th>단계</th><th class="num">편</th><th class="num">마지막 Day</th><th>마지막 만든 날</th></tr></thead><tbody id="lSum"></tbody></table></div>
@@ -1164,7 +1164,7 @@ function renderList() {
   st.lf = st.lf || '';
   const all = lKinds(), K = all.filter(x => !st.lf || (st.lf === 'my' ? x.my : !x.my && x.lang === st.lf));
   $('#lTabs').innerHTML = L_F.map(([f, lab]) => `<button type="button" data-f="${f}" aria-pressed="${st.lf === f}">${lab} <span>${all.filter(x => !f || (f === 'my' ? x.my : !x.my && x.lang === f)).length}</span></button>`).join('');
-  $('#lMsg').innerHTML = [D.enErr === 'old' ? '영어 목록은 <b>서버 v5.13.4</b> 부터 보여요.' : D.enErr ? '영어 목록을 못 불러왔어요: ' + esc(D.enErr) : '',
+  $('#lsMsg').innerHTML = [D.enErr === 'old' ? '영어 목록은 <b>서버 v5.13.4</b> 부터 보여요.' : D.enErr ? '영어 목록을 못 불러왔어요: ' + esc(D.enErr) : '',
     D.myErr === 'old' ? '나만의 드라마와 영어 미리 듣기는 <b>서버 v5.14.1</b> 을 배포하면 보여요.' : D.myErr ? '나만의 드라마를 못 불러왔어요: ' + esc(D.myErr) : ''].filter(Boolean).map(t => '<div class="warn">' + t + '</div>').join('');
   const last = x => x.eps.reduce((a, e) => Math.max(a, e.n || 0), 0), lastM = x => x.eps.reduce((a, e) => e.made > a ? e.made : a, '');
   const md = d => d ? (+d.slice(5, 7)) + '/' + (+d.slice(8)) : '<span class="muted">–</span>';
