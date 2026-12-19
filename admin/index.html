@@ -92,6 +92,13 @@ html.embed header.top h1 { display: none; }
 .nw { white-space: nowrap; }
 .tile .v { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .tile .s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.g2cust { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.g2cust input { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 7px 10px; min-height: 36px; font: inherit; }
+#g2RTop { font-size: 20px; line-height: 1.25; }
+@media (max-width: 520px) { #g2Items button, #g2Per button { font-size: 13px; padding: 5px 10px; } #g2Items { gap: 5px; } #g2RTop { font-size: 17px; } }
+h3.sub { font-size: 14px; margin: 18px 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+#g2RItems .lab { cursor: pointer; }
+#g2RItems .lab[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
 @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
 .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 12px; min-width: 0; box-shadow: var(--shadow); }
@@ -183,7 +190,7 @@ details.dl.flash { box-shadow: 0 0 0 3px var(--accent); }
 .lang { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid currentColor; color: var(--text-secondary); }
 details.dl td.c-m { display: none; }
 @media (max-width: 600px) {
-  #dSer.hbar, #dItems.hbar, #g2Models.hbar, #modelBars.hbar { grid-template-columns: 1fr auto; } #dSer .lab, #dItems .lab, #g2Models .lab, #modelBars .lab { grid-column: 1 / -1; white-space: normal; }
+  #dSer.hbar, #dItems.hbar, #g2Models.hbar, #modelBars.hbar, #g2RItems.hbar, #g2RFeat.hbar { grid-template-columns: 1fr auto; } #dSer .lab, #dItems .lab, #g2Models .lab, #modelBars .lab, #g2RItems .lab, #g2RFeat .lab { grid-column: 1 / -1; white-space: normal; }
   #dItems .val, #dSer .val { white-space: normal; }
   /* 휴대폰: 한 편 = 두 줄 (Day · 제목 · 합계 / 날짜 · 길이 · 목소리 · 그림) */
   details.dl .tscroll { overflow: visible; padding: 0 14px 8px; }
@@ -323,6 +330,29 @@ details.dl td.c-m { display: none; }
             <div class="tile"><div class="k">말일까지 예상</div><div class="v" id="g2Fc">–</div><div class="s" id="g2FcS"></div></div>
             <div class="tile"><div class="k">ChatGPT 받아쓰기</div><div class="v" id="g2Gpt">–</div><div class="s" id="g2GptS"></div></div>
             <div class="tile"><div class="k">Gemini 사용 한도</div><div class="v" id="g2Lim">–</div><div class="s" id="g2LimS"></div></div>
+          </div>
+          <div class="card" id="g2RCard">
+            <div class="hd"><h2>기간 · 항목별</h2><span class="note" id="g2RNote"></span><div class="sp"></div><button class="btn sm hide" id="g2RTblBtn">표로 보기</button></div>
+            <div class="chips" id="g2Per" role="group" aria-label="기간 고르기">
+              <button data-p="today">오늘</button><button data-p="yday">어제</button><button data-p="7d">최근 7일</button><button data-p="month" aria-pressed="true">이번 달</button><button data-p="last">지난달</button><button data-p="custom">직접 고르기</button>
+            </div>
+            <div id="g2Custom" class="g2cust hide"><input type="date" id="g2From" aria-label="시작 날짜"><span>~</span><input type="date" id="g2To" aria-label="끝 날짜"><button class="btn sm pri" id="g2Go" type="button">보기</button></div>
+            <div id="g2RWarn"></div>
+            <div id="g2RBody">
+              <div class="chips" id="g2Items" role="group" aria-label="항목 고르기" style="margin-top:12px"></div>
+              <div class="tiles" style="margin-top:12px">
+                <div class="tile"><div class="k" id="g2RSumK">합계</div><div class="v" id="g2RSum">–</div><div class="s" id="g2RSumS"></div></div>
+                <div class="tile"><div class="k">하루 평균</div><div class="v" id="g2RAvg">–</div><div class="s" id="g2RAvgS"></div></div>
+                <div class="tile"><div class="k" id="g2RTopK">가장 많이 쓴 항목</div><div class="v" id="g2RTop">–</div><div class="s" id="g2RTopS"></div></div>
+              </div>
+              <div id="g2RChart" style="margin-top:14px"></div>
+              <div id="g2RLegend" class="legend"></div>
+              <div id="g2RTbl" class="tscroll hide"></div>
+              <div class="grid2">
+                <div><h3 class="sub">항목별 <span class="note">회의 종류 · 누르면 그 항목만</span></h3><div id="g2RItems" class="hbar"></div></div>
+                <div><h3 class="sub" id="g2RFeatT">기능별</h3><div id="g2RFeat" class="hbar"></div></div>
+              </div>
+            </div>
           </div>
           <div class="card" id="g2DaysCard">
             <div class="hd"><h2>일별 이용금액 · Gemini</h2><span class="note" id="g2DaysNote"></span><div class="sp"></div><button class="btn sm hide" id="g2TblBtn">표로 보기</button></div>
@@ -920,6 +950,7 @@ async function loadG2a(quiet) {
   $('#amG2').textContent = won(gm);
   updFor('g2', new Date().toTimeString().slice(0, 5) + ' 기준');
   if (!quiet || st.app === 'g2') renderG2();
+  loadG2R(quiet);
 }
 const usdW = v => won1((v || 0) * G2_FX);
 function renderG2() {
@@ -996,6 +1027,125 @@ function g2DayTable(D) {
   D.slice().reverse().forEach(x => { const M = x.models || {}; h += `<tr><td>${x.d.slice(5)}</td><td class="num">${usdW(x.cost_usd)}</td><td class="num">${fmtTok(x.tokens)}</td><td class="num">${(x.calls || 0).toLocaleString('ko-KR')}</td><td class="muted wrap">${esc(Object.keys(M).join(' · '))}</td></tr>`; });
   $('#g2DayTbl').innerHTML = h + '</tbody></table>';
 }
+/* ---------- 기간 · 항목별 (귀띔 서버 GET /usage/range, 2026-12-19 오너: "기간별로 항목별로 조회할수 있게 해줘 영어 회의인지 녹취인지 국내회의인지 등등") ---------- */
+// 항목 = 회의 종류 (앱이 요청마다 g2u= 로 알림). 색은 이 순서대로 고정 · 해외회의의 다른 언어는 '해외회의 · 기타 언어' 하나로
+const G2_USE = [
+  { k: 'o-en', lab: '해외회의 · 영어', col: 'var(--s1)' },
+  { k: 'k', lab: '국내회의', col: 'var(--s2)' },
+  { k: 't', lab: '국내녹취', col: 'var(--s3)' },
+  { k: 'x', lab: '번역기', col: 'var(--s4)' },
+  { k: 'o-ja', lab: '해외회의 · 일본어', col: 'var(--s5)' },
+  { k: 'o-etc', lab: '해외회의 · 기타 언어', col: 'var(--s6)' },
+  { k: '?', lab: '구분 전', col: 'var(--neutral)' },
+];
+const G2_LANG = { fr: '프랑스어', de: '독일어', ar: '아랍어', zh: '중국어', es: '스페인어' };
+const g2UseKey = t => G2_USE.some(x => x.k === t) && t !== 'o-etc' ? t : /^o-/.test(t) ? 'o-etc' : '?';
+const g2UseOf = k => G2_USE.find(x => x.k === k) || G2_USE[G2_USE.length - 1];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addDays = (s, n) => { const t = new Date(s + 'T00:00:00'); t.setDate(t.getDate() + n); return ymd(t); };
+function g2Period(p, today) {
+  const y = +today.slice(0, 4), m = +today.slice(5, 7);
+  if (p === 'today') return [today, today];
+  if (p === 'yday') { const d = addDays(today, -1); return [d, d]; }
+  if (p === '7d') return [addDays(today, -6), today];
+  if (p === 'last') { const a = new Date(y, m - 2, 1), b = new Date(y, m - 1, 0); return [ymd(a), ymd(b)]; }
+  if (p === 'custom') { let a = $('#g2From').value || today.slice(0, 8) + '01', b = $('#g2To').value || today; if (a > b) [a, b] = [b, a]; return [a, b]; }
+  return [today.slice(0, 8) + '01', today];
+}
+const g2PLab = (a, b) => { const f = s => (+s.slice(5, 7)) + '/' + (+s.slice(8)); return a === b ? f(a) : f(a) + ' ~ ' + f(b); };
+async function loadG2R(quiet) {
+  const today = (st.g2 && st.g2.u && st.g2.u.day) || ymd(new Date()), p = st.g2p || 'month', [a, b] = g2Period(p, today), key = a + '_' + b;
+  if (quiet && st.g2r && st.g2r.key === key && b < today) return;   // 지난 기간은 다시 안 부름
+  if (!quiet) $('#g2RNote').textContent = '불러오는 중…';
+  let r;
+  try { r = await g2Get('/usage/range?start=' + a + '&end=' + b); }
+  catch (e) { st.g2r = { key, a, b, err: e.missing ? 'old' : e.message }; renderG2R(); return; }
+  st.g2r = { key, a, b, r }; renderG2R();
+}
+function renderG2R() {
+  const R = st.g2r; if (!R) return;
+  const per = st.g2p || 'month';
+  $('#g2Per').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.p === per)));
+  $('#g2Custom').classList.toggle('hide', per !== 'custom');
+  if (R.err) {
+    $('#g2RBody').classList.add('hide'); $('#g2RTblBtn').classList.add('hide');
+    $('#g2RNote').textContent = '';
+    $('#g2RWarn').innerHTML = '<div class="warn">' + (R.err === 'old' ? '귀띔 서버 업데이트 전이라 아직 볼 수 없어요. 서버가 회의 종류별 기록을 시작하면 이 자리에 나옵니다 (그 날부터 쌓임).' : esc(R.err)) + '</div>';
+    return;
+  }
+  $('#g2RWarn').innerHTML = '';
+  $('#g2RBody').classList.remove('hide'); $('#g2RTblBtn').classList.remove('hide');
+  const days = R.r.days || [], sel = st.g2i || '', a = R.a, b = R.b;
+  // 날짜마다 항목 합 (₩) · 항목 · 기능 합계
+  const rows = [], T = {}, F = {}, N = {}, other = {};
+  for (let d = a; d <= b; d = addDays(d, 1)) rows.push({ d, v: {}, tot: 0 });
+  const at = {}; rows.forEach(x => at[x.d] = x);
+  days.forEach(dd => { const row = at[dd.d]; if (!row) return;
+    Object.entries(dd.use || {}).forEach(([t, u]) => {
+      const k = g2UseKey(t), w = (u.c || 0) * G2_FX; row.v[k] = (row.v[k] || 0) + w; row.tot += w; T[k] = (T[k] || 0) + w; N[k] = (N[k] || 0) + (u.n || 0);
+      if (k === 'o-etc') other[t.slice(2)] = (other[t.slice(2)] || 0) + w;
+      if (!sel || sel === k) Object.entries(u.k || {}).forEach(([f, v]) => { F[f] = F[f] || { w: 0, n: 0 }; F[f].w += (v[1] || 0) * G2_FX; F[f].n += v[0] || 0; });
+    }); });
+  const keys = G2_USE.map(x => x.k).filter(k => T[k] > 0);
+  if (sel && !keys.includes(sel)) { st.g2i = ''; return renderG2R(); }   // 고른 항목이 이 기간에 없으면 전체로
+  const tot = keys.reduce((s, k) => s + T[k], 0), selTot = sel ? (T[sel] || 0) : tot;
+  const nDays = rows.length, usedDays = rows.filter(x => (sel ? x.v[sel] : x.tot) > 0).length;
+  $('#g2RNote').textContent = g2PLab(a, b) + (R.r.use_since && R.r.use_since > a ? ' · 회의 종류 구분은 ' + g2PLab(R.r.use_since, R.r.use_since) + '부터' : '');
+  // 항목 고르기
+  $('#g2Items').innerHTML = `<button data-i="" aria-pressed="${!sel}">전체 <span>${usdW(tot / G2_FX)}</span></button>` +
+    keys.map(k => `<button data-i="${k}" aria-pressed="${sel === k}">${esc(g2UseOf(k).lab)} <span>${won1(T[k])}</span></button>`).join('');
+  $('#g2Items').querySelectorAll('button').forEach(x => x.onclick = () => { st.g2i = x.dataset.i; renderG2R(); });
+  // 숫자 판
+  $('#g2RSumK').textContent = (sel ? g2UseOf(sel).lab : '합계') + ' · ' + g2PLab(a, b);
+  $('#g2RSum').textContent = won1(selTot);
+  $('#g2RSumS').textContent = sel ? `전체의 ${tot ? Math.round(100 * selTot / tot) : 0}% · ${(N[sel] || 0).toLocaleString('ko-KR')}번` : `${keys.reduce((s, k) => s + (N[k] || 0), 0).toLocaleString('ko-KR')}번 부름`;
+  $('#g2RAvg').textContent = won1(selTot / Math.max(1, nDays));
+  $('#g2RAvgS').textContent = `${nDays}일 중 쓴 날 ${usedDays}일` + (usedDays ? ` · 쓴 날 평균 ${won1(selTot / usedDays)}` : '');
+  const top = keys.slice().sort((x, y) => T[y] - T[x])[0];
+  if (sel) { const fk = Object.keys(F).sort((x, y) => F[y].w - F[x].w)[0]; $('#g2RTopK').textContent = '가장 많이 쓴 기능'; $('#g2RTop').textContent = fk ? (G2_KIND[fk] || (fk === '?' ? '기타' : fk)) : '–'; $('#g2RTopS').textContent = fk ? won1(F[fk].w) + ' · ' + F[fk].n.toLocaleString('ko-KR') + '번' : ''; }
+  else { $('#g2RTopK').textContent = '가장 많이 쓴 항목'; $('#g2RTop').textContent = top ? g2UseOf(top).lab : '–'; $('#g2RTopS').textContent = top ? won1(T[top]) + ' · ' + Math.round(100 * T[top] / tot) + '%' : '이 기간에는 쓴 게 없어요'; }
+  // 그래프 (하루짜리면 막대 하나라 안 그림 · 두 달 넘으면 달별로 묶음)
+  const byMonth = nDays > 62, G = byMonth ? Object.values(rows.reduce((o, x) => { const m = x.d.slice(0, 7); o[m] = o[m] || { d: m, v: {}, tot: 0, m: 1 }; for (const k in x.v) o[m].v[k] = (o[m].v[k] || 0) + x.v[k]; o[m].tot += x.tot; return o; }, {})) : rows;
+  if (nDays > 1) drawG2R(G, keys, sel, byMonth); else $('#g2RChart').innerHTML = '';
+  $('#g2RLegend').innerHTML = nDays > 1 ? keys.map(k => `<span><i style="background:${g2UseOf(k).col}"></i>${esc(g2UseOf(k).lab)}</span>`).join('') : '';
+  // 항목별 · 기능별 막대
+  hbars('#g2RItems', keys.map(k => ({ lab: g2UseOf(k).lab, v: T[k], col: g2UseOf(k).col, sub: (N[k] || 0).toLocaleString('ko-KR') + '번' + (k === 'o-etc' ? ' · ' + Object.keys(other).map(l => G2_LANG[l] || l).join('·') : '') + (k === '?' ? ' · 업데이트 전' : '') })).sort((x, y) => y.v - x.v), '이 기간에는 쓴 게 없어요');
+  $('#g2RItems').querySelectorAll('.lab').forEach((el, i) => { const k = keys.slice().sort((x, y) => T[y] - T[x])[i]; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-pressed', String(sel === k)); el.onclick = () => { st.g2i = sel === k ? '' : k; renderG2R(); }; });
+  $('#g2RFeatT').innerHTML = '기능별 <span class="note">' + esc(sel ? g2UseOf(sel).lab + '에서' : '전체') + '</span>';
+  hbars('#g2RFeat', Object.keys(F).filter(f => F[f].w > 0).map(f => ({ lab: G2_KIND[f] || (f === '?' ? '기타' : f), v: F[f].w, col: 'var(--seq)', sub: F[f].n.toLocaleString('ko-KR') + '번' })).sort((x, y) => y.v - x.v), keys.includes('?') && keys.length === 1 ? '업데이트 전 기록이라 기능 구분이 없어요' : '이 기간에는 쓴 게 없어요');
+  // 표
+  const ks = sel ? [sel] : keys;
+  let h = `<table><thead><tr><th>${byMonth ? '달' : '날짜'}</th><th class="num">${sel ? esc(g2UseOf(sel).lab) : '합계'}</th>${sel ? '' : ks.map(k => `<th class="num">${esc(g2UseOf(k).lab)}</th>`).join('')}</tr></thead><tbody>`;
+  G.slice().reverse().forEach(x => { const v = sel ? (x.v[sel] || 0) : x.tot; h += `<tr><td>${byMonth ? x.d : x.d.slice(5)}</td><td class="num">${v ? won1(v) : '<span class="muted">–</span>'}</td>${sel ? '' : ks.map(k => `<td class="num">${x.v[k] ? won1(x.v[k]) : '<span class="muted">–</span>'}</td>`).join('')}</tr>`; });
+  $('#g2RTbl').innerHTML = h + `</tbody><tfoot><tr><th>합계</th><th class="num">${won1(selTot)}</th>${sel ? '' : ks.map(k => `<th class="num">${won1(T[k])}</th>`).join('')}</tr></tfoot></table>`;
+}
+function drawG2R(G, keys, sel, byMonth) {
+  const box = $('#g2RChart'), Wt = Math.max(320, box.clientWidth || 700), Ht = 220, L = 46, R = 8, T0 = 10, B = 26, W = Wt - L - R, H = Ht - T0 - B, n = G.length;
+  const val = x => sel ? (x.v[sel] || 0) : x.tot, max = niceMax(Math.max(1, ...G.map(val))), bw = W / n, gap = Math.max(1, bw * 0.28), w = Math.max(1, bw - gap);
+  const every = n <= 10 ? 1 : n <= 20 ? 2 : n <= 40 ? 5 : 7;
+  let s = `<svg width="${Wt}" height="${Ht}" role="img" aria-label="기간 · 항목별 이용금액">` + axisY(null, W, H, L, T0, max);
+  G.forEach((x, i) => {
+    const x0 = L + i * bw + gap / 2;
+    if (byMonth || i % every === 0 || i === n - 1) s += `<text x="${x0 + w / 2}" y="${T0 + H + 17}" text-anchor="middle">${byMonth ? (+x.d.slice(5)) + '월' : (+x.d.slice(5, 7)) + '/' + (+x.d.slice(8))}</text>`;
+    const segs = (sel ? [sel] : keys).filter(k => x.v[k] > 0);
+    let y = T0 + H;
+    segs.forEach((k, j) => { const hh = H * x.v[k] / max, top = j === segs.length - 1, col = g2UseOf(k).col;
+      if (hh > 0.4) s += top ? `<path d="${topRound(x0, y - hh, w, Math.max(1, hh), 4)}" fill="${col}"/>` : `<rect x="${x0}" y="${y - hh + 2}" width="${w}" height="${Math.max(0, hh - 2)}" fill="${col}"/>`;
+      y -= hh; });
+    s += `<rect class="hit" data-i="${i}" x="${L + i * bw}" y="${T0}" width="${bw}" height="${H}"/>`;
+  });
+  box.innerHTML = s + '</svg>';
+  box.querySelectorAll('.hit').forEach(hit => { const x = G[+hit.dataset.i], ks = (sel ? [sel] : keys).filter(k => x.v[k] > 0);
+    const tip = `<div class="t">${byMonth ? (+x.d.slice(0, 4)) + '년 ' + (+x.d.slice(5)) + '월' : (+x.d.slice(5, 7)) + '월 ' + (+x.d.slice(8)) + '일'} · ${won1(val(x))}</div>` + (ks.length ? ks.map(k => `<div class="r"><span><i style="background:${g2UseOf(k).col}"></i>${esc(g2UseOf(k).lab)}</span><span>${won1(x.v[k])}</span></div>`).join('') : '<div class="muted">쓴 게 없어요</div>');
+    hit.addEventListener('mousemove', ev => showTip(ev, tip)); hit.addEventListener('mouseleave', hideTip); hit.addEventListener('click', ev => showTip(ev, tip)); });
+}
+$('#g2Per').querySelectorAll('button').forEach(x => x.onclick = () => {
+  st.g2p = x.dataset.p;
+  if (st.g2p === 'custom' && !$('#g2From').value) { const t = (st.g2 && st.g2.u && st.g2.u.day) || ymd(new Date()); $('#g2From').value = t.slice(0, 8) + '01'; $('#g2To').value = t; }
+  renderG2R(); loadG2R();
+});
+$('#g2Go').onclick = () => { const a = $('#g2From').value, b = $('#g2To').value; if (!a || !b) { $('#g2RNote').textContent = '시작과 끝 날짜를 골라 주세요'; return; } if (Math.abs(new Date(b) - new Date(a)) / 864e5 > 400) { $('#g2RNote').textContent = '최대 400일까지 볼 수 있어요'; return; } loadG2R(); };
+$('#g2RTblBtn').onclick = () => { const hdn = $('#g2RTbl').classList.toggle('hide'); $('#g2RChart').classList.toggle('hide', !hdn); $('#g2RLegend').classList.toggle('hide', !hdn); $('#g2RTblBtn').textContent = hdn ? '표로 보기' : '그래프로 보기'; };
 $('#g2TblBtn').onclick = () => { const hdn = $('#g2DayTbl').classList.toggle('hide'); $('#g2DayChart').classList.toggle('hide', !hdn); $('#g2TblBtn').textContent = hdn ? '표로 보기' : '그래프로 보기'; };
 $('#g2Save').onclick = () => {
   const c = g2Parse($('#g2Link').value, $('#g2Key').value);
@@ -1004,10 +1154,10 @@ $('#g2Save').onclick = () => {
 };
 $('#g2Forget').onclick = () => { if (!confirm('이 기기에 저장한 귀띔 연결을 지울까요?')) return; localStorage.removeItem('kdp.g2'); st.g2 = null; $('#amG2').textContent = ''; loadG2(); };
 setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(true); }, 60000);   // 귀띔 앱 위쪽 사용량과 같게 1분마다
-addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') renderG2(); }, 150); });
+addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') { renderG2(); renderG2R(); } }, 150); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19d';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19e';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
