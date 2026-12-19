@@ -1817,19 +1817,26 @@ html body #lyrIn .bpop{animation:bpop .36s ease-out}
 html body #lyrIn .say.l .bub.bpop{transform-origin:left center}
 html body #lyrIn .say.r .bub.bpop{transform-origin:right center}
 @media (prefers-reduced-motion:reduce){html body #lyrIn .bpop{animation:none;filter:brightness(1.06)}}
-/* 2.6.1 · 2.6.3 말풍선을 누르면 펼침 단추 (⌄) – 얼굴 자리에 (얼굴 없는 말풍선은 아래 오른쪽 작게) · 누르면 메뉴 3개가 말풍선 바로 아래에 끼워짐 (어떤 말풍선도 가리지 않음) · 재생은 그대로 */
-@keyframes bddAv{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
-html body #lyrIn .bdd .bddB{width:30px;height:30px;border-radius:50%;border:2px solid #3a6ea5;background:#fff;color:#3a6ea5;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:18px;line-height:1;padding:0 0 3px;display:flex;align-items:center;justify-content:center;transition:transform .18s;touch-action:none;animation:bddAv .2s ease-out}
-html body #lyrIn .bdd.open .bddB{transform:rotate(180deg);padding:3px 0 0}
-html body #lyrIn .bdd.onav{position:absolute;z-index:6}
-html body #lyrIn .bdd.onav .bddB{width:100%;height:100%;font-size:22px;border-width:2.5px}
+/* 2.6.1 말풍선을 누르면 옆에 펼침 단추 (⌄) → 메뉴 3개 · 재생은 그대로 */
+@keyframes bddIn{from{opacity:0;transform:translateY(-50%) scale(.6)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+html body #lyrIn .bdd{position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:6;animation:bddIn .18s ease-out}
+html body #lyrIn .say.r .bdd{right:auto;left:0}
+html body #lyrIn .bdd .bddB{width:36px;height:36px;border-radius:50%;border:2px solid #3a6ea5;background:#fff;color:#3a6ea5;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:20px;line-height:1;padding:0 0 4px;display:flex;align-items:center;justify-content:center;transition:transform .18s;touch-action:none}
+html body #lyrIn .bdd.open .bddB{transform:rotate(180deg);padding:4px 0 0}
+html body #lyrIn .bdd .bddM{display:none;position:absolute;top:44px;right:0;width:212px;background:#fff;border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.22);padding:6px;flex-direction:column;gap:5px}
+html body #lyrIn .say.r .bdd .bddM{right:auto;left:0}
+html body #lyrIn .bdd.up .bddM{top:auto;bottom:44px}
+html body #lyrIn .bdd.open .bddM{display:flex}
+html body #lyrIn .bdd .bddM button{font:inherit;font-size:15px;border:0;border-radius:10px;padding:11px 12px;text-align:left;background:#f1f4f7;color:#223;white-space:nowrap}
+html body #lyrIn .bdd .bddM button.ai{background:linear-gradient(135deg,#6d4bd8,#8b5cf6);color:#fff;font-weight:700}
+html body #lyrIn .bdd.onav{transform:none;animation:none}
+html body #lyrIn .bdd.onav .bddB{width:100%;height:100%;font-size:22px;border-width:2.5px;animation:bddAv .22s ease-out}
 html body #lyrIn .say > .av.bddHid{visibility:hidden}
-html body #lyrIn .bdd.inl{display:flex;justify-content:flex-end;margin:6px 0 0}
-html body #lyrIn .bddRow{display:none;gap:6px;margin:8px 0 2px;animation:bddDn .18s ease-out}
-@keyframes bddDn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-html body #lyrIn .bddRow.open{display:flex}
-html body #lyrIn .bddRow button{flex:1 1 0;min-width:0;font:inherit;font-size:13.5px;line-height:1.25;border:0;border-radius:12px;padding:9px 6px;background:#f1f4f7;color:#223;word-break:keep-all;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-html body #lyrIn .bddRow button.ai{background:linear-gradient(135deg,#6d4bd8,#8b5cf6);color:#fff;font-weight:700}
+@keyframes bddAv{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+html body #lyrIn .bdd.onav.open .bddB{transform:rotate(180deg)}
+html body #lyrIn .say.l .bdd.onav .bddM{top:calc(100% + 6px);left:0;right:auto}
+html body #lyrIn .say.r .bdd.onav .bddM{top:calc(100% + 6px);right:0;left:auto}
+html body #lyrIn .say .bdd.onav.up .bddM{top:auto;bottom:calc(100% + 6px)}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -3437,28 +3444,22 @@ $('#lpSel').onclick = () => { const i = lpI; lpClose(); selMode = true; sel.add(
 /* 2.6.1 (오너: "드라마에서 말풍선을 누르면 옆에 풀다운메뉴버튼도 같이 보여줘 내리면 세개메뉴가 뜨게 재생되는동안 선택할수있게"):
    누른 말풍선 옆에 ⌄ 단추 → 누르거나 아래로 끌면 메뉴 3개 (AI 강사에게 묻기 · 이 문장 반복 · 여러 문장 고르기 – 길게 누르기 메뉴와 같은 일) · 재생은 멈추지 않음 */
 let BDD_T = null;
-function bddHide() { clearTimeout(BDD_T); const had = document.querySelector('#lyrIn .bdd.open'); document.querySelectorAll('#lyrIn .bdd, #lyrIn .bddRow').forEach(x => x.remove()); document.querySelectorAll('#lyrIn .av.bddHid').forEach(x => x.classList.remove('bddHid')); if (had) userScrollT = 0; }
-/* 2.6.2 (오너: "말풍선을 한번 누르면 얼굴자리에 풀다운메뉴가 생기게") · 2.6.3 (오너: "말풍선은 가리면 안되고 … 풀다운 버튼을 누르면 메뉴가 나오게"):
-   누르면 얼굴 자리가 ⌄ 단추로 (얼굴 없는 해설·일기·제목·표현은 말풍선 아래 오른쪽에 작은 ⌄) · 단추를 누르거나 끌어내리면 메뉴 3개가 그 말풍선 바로 아래에 끼워짐 (아래 말풍선은 밀려 내려갈 뿐 가려지지 않음) */
+function bddHide() { clearTimeout(BDD_T); const had = document.querySelector('#lyrIn .bdd.open'); document.querySelectorAll('#lyrIn .bdd').forEach(x => x.remove()); document.querySelectorAll('#lyrIn .av.bddHid').forEach(x => x.classList.remove('bddHid')); if (had) userScrollT = 0; }
+/* 2.6.2 (오너: "말풍선을 한번 누르면 얼굴자리에 풀다운메뉴가 생기게"): 얼굴이 있는 말풍선은 누르면 얼굴 자리가 ⌄ 단추로 바뀜 (단추가 사라지면 얼굴이 다시) · 얼굴 없는 말풍선(해설·일기·제목·표현)은 옆에 */
 function bddShow(el, i) {
   bddHide(); if (!cur || !cur.bubbles[i]) return null;
   const d = document.createElement('div'); d.className = 'bdd'; d.dataset.i = i;
-  d.innerHTML = '<button type="button" class="bddB" aria-label="문장 메뉴 펼치기" aria-expanded="false">⌄</button>';
-  const row = document.createElement('div'); row.className = 'bddRow'; row.dataset.i = i; row.setAttribute('role', 'menu');
-  row.innerHTML = '<button type="button" class="ai" data-a="AI">AI 강사에게 묻기</button><button type="button" data-a="Rep">🔁 이 문장 반복</button><button type="button" data-a="Sel">✓ 여러 문장 고르기</button>';
-  const av = el.querySelector(':scope > .av'), col = el.querySelector(':scope > .col');
-  if (av && av.offsetWidth) { d.classList.add('onav'); Object.assign(d.style, { left: av.offsetLeft + 'px', top: av.offsetTop + 'px', width: av.offsetWidth + 'px', height: av.offsetHeight + 'px' }); av.classList.add('bddHid'); el.appendChild(d); (col || el).appendChild(row); }
-  else { d.classList.add('inl'); el.appendChild(d); el.appendChild(row); }
-  BDD_T = setTimeout(() => { if (!d.classList.contains('open')) bddHide(); }, 7000);
+  const av = el.querySelector(':scope > .av'); if (av && av.offsetWidth) { d.classList.add('onav'); Object.assign(d.style, { left: av.offsetLeft + 'px', right: 'auto', top: av.offsetTop + 'px', width: av.offsetWidth + 'px', height: av.offsetHeight + 'px' }); av.classList.add('bddHid'); }
+  d.innerHTML = '<button type="button" class="bddB" aria-label="문장 메뉴 펼치기" aria-expanded="false">⌄</button><div class="bddM" role="menu"><button type="button" class="ai" data-a="AI">AI 강사에게 묻기</button><button type="button" data-a="Rep">🔁 이 문장 반복</button><button type="button" data-a="Sel">✓ 여러 문장 고르기</button></div>';
+  el.appendChild(d); BDD_T = setTimeout(() => { if (!d.classList.contains('open')) bddHide(); }, 7000);
   return d;
 }
 function bddToggle(d, on) {
-  const row = d.parentNode && d.parentNode.querySelector('.bddRow'); if (!row) return;
-  on = on == null ? !d.classList.contains('open') : on; d.classList.toggle('open', on); row.classList.toggle('open', on); d.querySelector('.bddB').setAttribute('aria-expanded', on); clearTimeout(BDD_T);
+  on = on == null ? !d.classList.contains('open') : on; d.classList.toggle('open', on); d.querySelector('.bddB').setAttribute('aria-expanded', on); clearTimeout(BDD_T);
   if (!on) { userScrollT = 0; BDD_T = setTimeout(bddHide, 5000); return; }
   userScrollT = Date.now() + 600000;   // 메뉴가 열려 있는 동안은 재생 따라 화면이 움직이지 않게
-  const r = row.getBoundingClientRect(), C = $('#ctl'), cb = Math.min(C && C.offsetHeight ? C.getBoundingClientRect().top : innerHeight, innerHeight) - 8;
-  if (r.bottom > cb) $('#lyr').scrollBy({ top: r.bottom - cb, behavior: 'smooth' });   // 메뉴가 아래 재생 막대에 가리면 그만큼만 올림
+  d.classList.remove('up'); const r = d.querySelector('.bddM').getBoundingClientRect(), L = $('#lyr').getBoundingClientRect();
+  const C = $('#ctl'), cb = C && C.offsetHeight ? C.getBoundingClientRect().top : innerHeight; if (r.bottom > Math.min(L.bottom, cb, innerHeight) - 6) d.classList.add('up');   // 아래 재생 막대에 가리면 위로 펼침
 }
 (() => {
   /* 2.4.13 (오너: "다이어리에서 내가 말풍선을 다시 들으려고 짚으면 말풍선이 반응했으면 좋겠어 커졌다 작아진다든지") */
@@ -3466,7 +3467,7 @@ function bddToggle(d, on) {
   const li = $('#lyrIn'); let timer = null, sx = 0, sy = 0, longDone = false, ddY = null, ddDrag = false;
   li.addEventListener('pointerdown', e => {
     ddDrag = false;
-    if (e.target.closest('.bdd, .bddRow')) { ddY = e.target.closest('.bddB') ? e.clientY : null; ddDrag = false; return; }   // 2.6.1 펼침 단추 · 메뉴는 길게 누르기 아님
+    if (e.target.closest('.bdd')) { ddY = e.target.closest('.bddB') ? e.clientY : null; ddDrag = false; return; }   // 2.6.1 펼침 단추 · 메뉴는 길게 누르기 아님
     const el = e.target.closest('.b'); if (!el || el.dataset.i == null) return;
     sx = e.clientX; sy = e.clientY; longDone = false;
     timer = setTimeout(() => {
@@ -3483,8 +3484,10 @@ function bddToggle(d, on) {
   li.addEventListener('selectstart', e => e.preventDefault());   // 1.22.1
   li.addEventListener('click', e => {
     if (ddDrag && !e.target.closest('[data-a]')) { ddDrag = false; return; }   // 2.6.2 끌어서 펼친 뒤 따라오는 누름은 무시
-    const rw = e.target.closest('.bddRow'); if (rw) { const a = e.target.closest('[data-a]'); if (a) { lpI = +rw.dataset.i; bddHide(); $('#lp' + a.dataset.a).onclick(); } return; }   // 2.6.3 메뉴 3개
-    const dd = e.target.closest('.bdd'); if (dd) { if (e.target.closest('.bddB')) bddToggle(dd); return; }   // 2.6.1 ⌄ 단추
+    const dd = e.target.closest('.bdd'); if (dd) {   // 2.6.1
+      const a = e.target.closest('[data-a]'); if (a) { lpI = +dd.dataset.i; bddHide(); $('#lp' + a.dataset.a).onclick(); return; }
+      if (e.target.closest('.bddB')) bddToggle(dd); return;
+    }
     const jo = e.target.closest('[data-jo]'); if (jo) { jaOptSet(jo.dataset.jo, S[jo.dataset.jo] === false); return; }   // 1.62.0 일본어 히라가나 · 한글 발음 켜고 끄기
     const ct = e.target.closest('.cut.ok'); if (ct) { $('#cutView img').src = ct.querySelector('img').src; $('#cutView').classList.add('open'); return; }
     const el = e.target.closest('.b'); if (!el) { bddHide(); return; }
@@ -6953,7 +6956,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.6.3';
+const VER = '2.6.4';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
