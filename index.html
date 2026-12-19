@@ -2611,7 +2611,7 @@ let toastT;
 function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms || 2500); }
 const HIDDEN_FOLDERS = { compc: 1 };   // 모음 tab removed (2026-12-07): saved playlists replace it
 function allFiles(lib) { const out = []; (lib && lib.folders || []).filter(fo => !HIDDEN_FOLDERS[fo.key]).forEach(fo => fo.files.forEach(f => out.push(Object.assign({ folder: fo.key, flabel: fo.label }, f)))); return out; }
-function fileById(id) { if (/^jaA?:\d+$/.test(id || '')) return jaFileId(id); return allFiles(LIB).find(f => f.id === id); }   // 1.63.0 일본어 Day (ja:N 중급 · jaA:N 상급)도 같은 목록·재생목록·출력 길로
+function fileById(id) { if (/^ja[AC]?:\d+$/.test(id || '')) return jaFileId(id); return allFiles(LIB).find(f => f.id === id); }   // 1.63.0 일본어 Day (ja:N 중급 · jaA:N 상급)도 같은 목록·재생목록·출력 길로
 /* 상급 (v1.12): file names with "_ADV_"; their translations are KO['a' + day] */
 /* 2.5.0 (오너: "다이어리를 하나더 만들어줘 … 중급(B1) 중급(B2) 상급(C1) 이렇게 구분"): 영어 다이어리 3단계 – 폴더 continuous = 중급(B1) · adv ("_ADV_") = 중급(B2) · c1 ("_C1_") = 상급(C1)
    isAdv = 0 중급(B1) · 1 중급(B2) · 2 상급(C1) (참·거짓으로 써도 그대로: B2·C1은 둘 다 발주자대리인·건축 이야기) · 번역 KO 열쇠 d · 'a'+d · 'c'+d */
@@ -2659,7 +2659,7 @@ let HDAY = 0, HADV = false;   // the Day (and 상급 or not) whose protagonist h
 const SEASON_DAYS = 60;   // 1.23.4: weekdays a season (season 2 starts Day 61) – same as the server
 const ssn = d => d > 0 ? ' [시즌' + Math.ceil(d / SEASON_DAYS) + ']' : '';   // owner 12-13: "Day 1 [S1]" · 2.5.0 오너: "S1을 시즌1로" → "Day 1 [시즌1]"
 function label(f) {
-  if (f && f.ja) return jaLabel(f.ja, !!f.jaA);   // 1.62.0 (오너: "일본어 다이어리도 영어 다이어리와 동일하게"): 일본어 Day
+  if (f && f.ja) return jaLabel(f.ja, jaLvOf(f));   // 1.62.0 (오너: "일본어 다이어리도 영어 다이어리와 동일하게"): 일본어 Day
   const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
   if (!r) return { t1: n, t2: '' };
   if (r[0] === r[1] && !/Weekly|Weeks|Monthly/i.test(n)) {
@@ -2990,7 +2990,7 @@ const WAV_MAX = 7.5e6; // bytes of source audio (~15 min) – larger files play 
 
 async function openTrack(f, opt) {
   LSTH = '';   // 2.4.15 목록에서 Day를 골랐으면 닫아도 플레이어에 남음
-  if (f && f.ja) { if (!JIDX) await jaIdx(); if (!jaOk(f)) { toast('🔒 ' + jaLockTxt(f.ja, !!f.jaA), 6000); return; } }   // 1.63.0 잠긴 일본어 Day는 재생목록·이어 듣기로도 안 열림
+  if (f && f.ja) { if (!JIDX) await jaIdx(); if (!jaOk(f)) { toast('🔒 ' + jaLockTxt(f.ja, jaLvOf(f)), 6000); return; } }   // 1.63.0 잠긴 일본어 Day는 재생목록·이어 듣기로도 안 열림
   try { const sn = safeJSON(localStorage.getItem('kdp.seen')) || {}; if (f && !sn[f.id]) { sn[f.id] = 1; localStorage.setItem('kdp.seen', JSON.stringify(sn)); } } catch (e) { }   // 1.30.0
   if (!(opt && opt.stay) && typeof MODE !== 'undefined' && MODE !== 'diary') setMode('diary');   // 1.28.0
   opening++; try { return await openTrack1(f, opt); } finally { opening--; }
@@ -3005,7 +3005,7 @@ async function openTrack1(f, opt) {
   if (MODE === 'diary') { $('#tTitle').textContent = label(f).t1; $('#tSub').textContent = '불러오는 중…'; }
   try {
     let rec, meta, J = null;
-    if (f.ja) { J = await jaLoad(f.ja, !!f.jaA); rec = J.rec; meta = { title: J.ep.ja || '' }; }   // 1.62.0 일본어 Day: ja/data/epNN.json + mp3 (기기에 저장)
+    if (f.ja) { J = await jaLoad(f.ja, jaLvOf(f)); rec = J.rec; meta = { title: J.ep.ja || '' }; }   // 1.62.0 일본어 Day: ja/data/epNN.json + mp3 (기기에 저장)
     else {
     if (!HAVE[f.id]) toast('내려받는 중…');
     await Promise.all([HAVE[f.id] ? null : download(f, true), koFor(f)]);   // 1.21.0: the sound is fetched now (not by sync), its translation first in line
@@ -3017,7 +3017,7 @@ async function openTrack1(f, opt) {
     if ((rec.buf.byteLength || 0) <= WAV_MAX) { try { blob = await toWav(rec.buf.slice(0)); } catch (e) { console.warn('wav', e); } }
     if (!blob) blob = new Blob([rec.buf], { type: f.mime || 'audio/mpeg' });
     if (cur && cur.url) URL.revokeObjectURL(cur.url);
-    const bl = J ? jaBubbles(J.ep, f.ja, !!f.jaA) : buildBubbles(meta.lyr || [], f);
+    const bl = J ? jaBubbles(J.ep, f.ja, jaLvOf(f)) : buildBubbles(meta.lyr || [], f);
     cur = { f, url: URL.createObjectURL(blob), bubbles: bl.bubbles, lines: bl.lines, title: meta.title || '' };
     au.src = cur.url; au.load();
     applyStyle();
@@ -3025,8 +3025,8 @@ async function openTrack1(f, opt) {
     if (MODE === 'diary') { $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · '); }
     flipUI(); renderLyrics(); fillSpeakers(); renderList(); setTimeout(() => tutStart(false), 900);   // 1.22.0 · 1.62.0 한글/日本語
     if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
-    if (f.ja) jaStSet(s => { if (f.jaA) s.lastA = f.ja; else s.last = f.ja; }); else localStorage.setItem('kdp.last', f.id);
-    if (f.jaA || (f.folder || (fileById(f.id) || {}).folder) === (verGE(AUTH.v, '5.14.0') ? 'c1' : 'adv')) useLog('adv');   // 1.44.0 · 1.63.0 일본어 상급도 · 2.5.0 상급 구독 권유 = 상급(C1)을 들은 날 (서버 5.14.0부터 중급(B2)는 기본 구독)
+    if (f.ja) jaStSet(s => { if (f.jaA === 2) s.lastC = f.ja; else if (f.jaA) s.lastA = f.ja; else s.last = f.ja; }); else localStorage.setItem('kdp.last', f.id);
+    if (f.jaA >= (verGE(AUTH.v, '5.14.0') ? 2 : 1) || (f.folder || (fileById(f.id) || {}).folder) === (verGE(AUTH.v, '5.14.0') ? 'c1' : 'adv')) useLog('adv');   // 1.44.0 · 1.63.0 일본어 상급도 · 2.5.0 상급 구독 권유 = 상급(C1)을 들은 날 (서버 5.14.0부터 중급(B2)는 기본 구독)
     setMediaMeta();
     await new Promise(r => { if (au.readyState >= 1) r(); else au.addEventListener('loadedmetadata', r, { once: true }); });
     if (cur.bubbles.length) cur.bubbles[cur.bubbles.length - 1].end = au.duration || Infinity;
@@ -3131,7 +3131,7 @@ function stopLoop(done) {
   if (gw) { cancelGap(); if (!done) play(); }
   document.querySelectorAll('.cnt.show').forEach(e => e.classList.remove('show'));
   if (done) {
-    if (cur && cur.f.ja && L.whole && L.kind !== '1') jaDone(cur.f.ja, !!cur.f.jaA);   // 1.62.0 하루 전체 반복이 끝나도 들음
+    if (cur && cur.f.ja && L.whole && L.kind !== '1') jaDone(cur.f.ja, jaLvOf(cur.f));   // 1.62.0 하루 전체 반복이 끝나도 들음
     pause(); toast('반복 끝');
     // finished: back to the beginning – of the first day (AllDay), of the day ('1' too), or of the picked lines
     if (days) toStart(fileById(days[0]));
@@ -3195,7 +3195,7 @@ async function buildMulti(ids) {
   for (const id of ids) {
     const f = fileById(id); if (!f) continue;
     try {
-      if (f.ja) { if (!jaOk(f)) continue; const J = await jaLoad(f.ja, !!f.jaA); sec[id] = jaBubbles(J.ep, f.ja, !!f.jaA).bubbles; continue; }   // 1.63.0 일본어 Day
+      if (f.ja) { if (!jaOk(f)) continue; const J = await jaLoad(f.ja, jaLvOf(f)); sec[id] = jaBubbles(J.ep, f.ja, jaLvOf(f)).bubbles; continue; }   // 1.63.0 일본어 Day
       if (!HAVE[id]) { toast('내려받는 중… ' + label(f).t1); await download(f, true); }
       const meta = await DB.get('kv', 'lyr:' + id) || { lyr: [] };
       sec[id] = buildBubbles(meta.lyr || [], f).bubbles;
@@ -3241,7 +3241,7 @@ function onEnded() {
   else if (f) openTrack(f, { play: true, keepQueue: true });
 }
 au.addEventListener('ended', onEnded);
-au.addEventListener('ended', () => { if (cur && cur.f.ja) jaDone(cur.f.ja, !!cur.f.jaA); });   // 1.62.0 일본어 Day 끝까지 → 들음 (예전 ja/ 화면과 같이 'kdj' done + 서버 진도)
+au.addEventListener('ended', () => { if (cur && cur.f.ja) jaDone(cur.f.ja, jaLvOf(cur.f)); });   // 1.62.0 일본어 Day 끝까지 → 들음 (예전 ja/ 화면과 같이 'kdj' done + 서버 진도)
 au.addEventListener('play', () => { setPlayIcon(true); wake(true); raf(); if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; });
 au.addEventListener('pause', () => { if (!gw) { setPlayIcon(false); wake(false); } if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; });
 au.addEventListener('timeupdate', () => tick());
@@ -3364,7 +3364,7 @@ function dayStep(d) {
     if (k >= 0 && id) { if (queue) { queue.k = queue.ids.indexOf(id); queue.rep = 0; } openTrack(fileById(id), { play: on, keepQueue: !!queue, keepMulti: true }); return; }
   }
   if (cur.f.ja) {   // 1.62.0 일본어: 앞뒤 Day (들을 수 있는 Day 안에서) · 1.63.0 상급은 상급 안에서
-    const A = !!cur.f.jaA, n = cur.f.ja + d, R = jaRange(jaN(A), A);
+    const A = jaLvOf(cur.f), n = cur.f.ja + d, R = jaRange(jaN(A), A);
     if (n < R.lo || n > R.hi) { if (d < 0) { cancelGap(); au.currentTime = 0; tick(true, true); if (on) play(); } toast(n < 1 ? '첫 번째 날입니다' : n > jaN(A) ? '마지막 날입니다 · 다음 이야기도 점점 늘려 갈게요' : '🔒 ' + jaLockTxt(n, A), 5000); return; }
     openTrack(jaFile(n, A), { play: on }); return;
   }
@@ -3503,7 +3503,7 @@ function download(f, hi) {
     } finally { delete INFL[f.id]; delete PROG[f.id]; renderRowState(f.id); setChip(); }
   })();
 }
-async function removeLocal(id) { await DB.del('files', /^jaA?:\d+$/.test(id || '') ? jaSK(id) : id); await DB.del('kv', 'lyr:' + id); delete HAVE[id]; }
+async function removeLocal(id) { await DB.del('files', /^ja[AC]?:\d+$/.test(id || '') ? jaSK(id) : id); await DB.del('kv', 'lyr:' + id); delete HAVE[id]; }
 let syncMsg = '';
 function setChip() {
   const n = Object.keys(INFL).length;
@@ -3615,8 +3615,8 @@ async function usage() {
    ========================================================= */
 function renderTabs() {
   if (flSel() === 'ja') {   // 1.63.0 (오너: "일본어도 영어처럼 중 상급 구분해주고 메뉴도 똑같이"): [중급 N][상급 N][재생목록 N] – 영어와 같은 탭
-    const nA = jaEps(true).length; if (S.jtab === 'adv' && JIDX && !nA) S.jtab = 'continuous'; const t = lTab();
-    $('#tabs').innerHTML = `<button data-k="continuous" class="${t === 'continuous' ? 'on' : ''}">중급 ${JIDX ? JIDX.eps.length : jaN()}</button>` + (nA ? `<button data-k="adv" class="${t === 'adv' ? 'on' : ''}">상급 ${nA}</button>` : '') +
+    const nA = jaEps(1).length, hC = jaHasC1(); if (JIDX && ((S.jtab === 'adv' && !nA) || (S.jtab === 'c1' && !hC))) S.jtab = 'continuous'; const t = lTab();   // 2.6.0 일본어 3단계: [중급(B1)][중급(B2)][상급(C1)]
+    $('#tabs').innerHTML = `<button data-k="continuous" class="${t === 'continuous' ? 'on' : ''}">${JA_LV[0]} ${JIDX ? JIDX.eps.length : jaN()}</button>` + (nA ? `<button data-k="adv" class="${t === 'adv' ? 'on' : ''}">${JA_LV[1]} ${nA}</button>` : '') + (hC ? `<button data-k="c1" class="${t === 'c1' ? 'on' : ''}">${JA_LV[2]} ${jaEps(2).length}</button>` : '') +
       `<button data-k="pl" class="${t === 'pl' ? 'on' : ''}">재생목록 ${plsFor().length}</button>`;
     return;
   }
@@ -3629,7 +3629,7 @@ function renderList() {
   if (typeof MODE !== 'undefined' && MODE === 'home') try { homeRender(); } catch (e) { }   // 1.28.0: new days / sign-in → refresh the first screen
   const pl = $('#plist');
   document.body.classList.toggle('lja', flSel() === 'ja');   // 1.62.0 일본어 목록 · 1.63.0 아래 단추(날짜 선택 · 재생목록 · 출력 · 동기화)는 영어와 같이 보임
-  if (lTab() === 'pl') renderPls(pl); else if (flSel() === 'ja') renderJaFiles(pl, lTab() === 'adv'); else renderFiles(pl);
+  if (lTab() === 'pl') renderPls(pl); else if (flSel() === 'ja') renderJaFiles(pl, JA_K.indexOf(lTab()) > 0 ? JA_K.indexOf(lTab()) : 0); else renderFiles(pl);
   $('#pickN').textContent = '날짜 선택 ' + pick.length; $('#tagL').textContent = flSel() === 'ja' ? '일본어' : '영어';
   $('#plist').classList.toggle('choosing', pick.length > 0 && lTab() !== 'pl');
   renderOrder();
@@ -3646,7 +3646,8 @@ const LVL = {
   },
   ja: {
     continuous: ['JLPT N4~N3 정도', 'CEFR A2~B1', ['한 문장 평균 10.6자 · 정중한 です/ます 말투', 'JLPT 목록에 있는 낱말의 80%가 N4 이하, 92%가 N3 이하', '애니 · 덕질 말(推し · 聖地 등)은 목록 밖 단어라 따로 익혀요', 'AI(제미나이) 판정: Day 1 N4 · Day 5 N3 · Day 10 N4']],
-    adv: ['JLPT N3~N2 정도', 'CEFR B2 가까이', ['한 문장 평균 14.9자 · 반말 · 구어체가 많아요', 'JLPT 목록에 있는 낱말의 85%가 N3 이하, 92%가 N2 이하', '말 속도는 중급의 약 1.4배', 'AI(제미나이) 판정: Day 1 · 5 · 10 모두 N2']]
+    adv: ['JLPT N3~N2 정도', 'CEFR B2 가까이', ['한 문장 평균 14.9자 · 반말 · 구어체가 많아요', 'JLPT 목록에 있는 낱말의 85%가 N3 이하, 92%가 N2 이하', '말 속도는 중급의 약 1.4배', 'AI(제미나이) 판정: Day 1 · 5 · 10 모두 N2']],
+    c1: ['JLPT N1 목표', 'CEFR C1 가까이', ['중급(B2)과 같은 장면 · 같은 사건을 더 길고 어려운 일본어로', '관용구 · 사자성어 · 섬세한 경어(출장 이야기의 비즈니스 일본어)', '원어민 빠르기 그대로 · 속마음 해설도 길게', '제작 기준이에요 – 첫 Day들이 나오면 실제 대본으로 잰 값으로 바꿔요']]
   }
 };
 function lvlRow(lang, key) {
@@ -3729,9 +3730,9 @@ function lockedDays() {
 let editPl = null;   // id of the saved playlist loaded into the selection for editing
 function plDays(p) { return p.ids.map(id => fileById(id)).filter(Boolean); }
 /* 1.63.0: 재생목록은 말마다 따로 (일본어 Day가 든 목록 = 일본어 재생목록) · 탭 · 목록 저장도 지금 고른 말 것만 */
-const plJa = p => (p.ids || []).some(id => /^jaA?:/.test(id));
+const plJa = p => (p.ids || []).some(id => /^ja[AC]?:/.test(id));
 function plsFor() { const j = flSel() === 'ja'; return S.pls.filter(p => plJa(p) === j); }
-function lTab() { return flSel() === 'ja' ? (S.jtab === 'adv' || S.jtab === 'pl' ? S.jtab : 'continuous') : S.tab; }
+function lTab() { return flSel() === 'ja' ? (S.jtab === 'adv' || S.jtab === 'c1' || S.jtab === 'pl' ? S.jtab : 'continuous') : S.tab; }
 function renderPls(pl) {
   const P = plsFor();
   if (!P.length) { pl.innerHTML = '<div class="empty" style="font-size:15px;margin-top:40px;line-height:1.7">저장한 재생목록이 없습니다.<br>[중급] 탭에서 날짜를 체크하고<br>아래 <b>목록 저장</b>을 누르면 여기에 모입니다.</div>'; return; }
@@ -3769,13 +3770,13 @@ $('#plist').addEventListener('click', e => {
   const p = S.pls.find(x => x.id === r.dataset.p); if (!p) return;
   const ids = plDays(p).map(f => f.id);
   if (e.target.closest('.pd')) { if (confirm(`'${p.name}' 재생목록을 지울까요?`)) { S.pls = S.pls.filter(x => x !== p); if (editPl === p.id) editPl = null; saveS(); renderTabs(); renderList(); } return; }
-  if (e.target.closest('.pe')) { pick = ids; editPl = p.id; if (flSel() === 'ja') S.jtab = ids.length && ids.every(x => /^jaA:/.test(x)) ? 'adv' : 'continuous'; else S.tab = 'continuous'; saveS(); renderTabs(); renderList(); toast(`'${p.name}' 편집 중 · 체크/순서를 바꾸고 [저장(수정)]`); return; }
+  if (e.target.closest('.pe')) { pick = ids; editPl = p.id; if (flSel() === 'ja') S.jtab = ids.length && ids.every(x => /^jaC:/.test(x)) ? 'c1' : ids.length && ids.every(x => /^jaA:/.test(x)) ? 'adv' : 'continuous'; else S.tab = 'continuous'; saveS(); renderTabs(); renderList(); toast(`'${p.name}' 편집 중 · 체크/순서를 바꾸고 [저장(수정)]`); return; }
   if (!ids.length) { toast('이 재생목록의 파일이 없습니다'); return; }
   pick = ids; editPl = null; startQueue(ids);
 }, true);
 function renderRowState(id) {
   const el = document.getElementById('st_' + id); if (!el) return;
-  if (/^jaA?:/.test(id)) { jaRowState(id, el); return; }   // 1.63.0 일본어 Day
+  if (/^ja[AC]?:/.test(id)) { jaRowState(id, el); return; }   // 1.63.0 일본어 Day
   const sm = n => ICON(n).replace('class="i"', 'class="i s"');
   if (id in PROG) { el.textContent = Math.round(PROG[id] * 100) + '%'; el.className = 'st'; }
   else if (HAVE[id]) { const f = fileById(id); const sz = (HAVE[id].size / 1048576).toFixed(1); el.innerHTML = sm(f && HAVE[id].mod !== f.mod ? 'sync' : 'check') + sz + 'MB'; el.className = 'st ok'; }
@@ -3785,7 +3786,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button')
 $('#plist').addEventListener('click', e => {
   if (e.target.closest('[data-jv]')) { openJv(); return; }   // 1.62.0 일본어 목록의 단어장 단추
   const row = e.target.closest('.row'); if (!row) return;
-  if (row.dataset.ja && row.classList.contains('locked')) { toast('🔒 ' + jaLockTxt(+row.dataset.ja, !!row.dataset.jaa), 6000); return; }   // 1.62.0 일본어 Day · 1.63.0 열린 Day는 아래 영어와 같은 길 (체크 · 바로 열기)
+  if (row.dataset.ja && row.classList.contains('locked')) { toast('🔒 ' + jaLockTxt(+row.dataset.ja, +row.dataset.jaa || 0), 6000); return; }   // 1.62.0 일본어 Day · 1.63.0 열린 Day는 아래 영어와 같은 길 (체크 · 바로 열기)
   if (row.classList.contains('locked')) { toast(row.dataset.why || '아직 열리지 않은 날입니다'); return; }   // not a file: never picked, opened or downloaded
   const id = row.dataset.id; if (!id) return;
   // tick = the box, the left part of the row, or anywhere on the row once a day is ticked (choosing mode)
@@ -4237,7 +4238,7 @@ function flUI() {
 }
 function flSet(v) {
   S.fl = v === 'ja' ? 'ja' : 'en'; saveS();
-  const pj = id => /^jaA?:/.test(id); if (pick.some(id => pj(id) !== (S.fl === 'ja'))) { pick = []; editPl = null; }   // 1.63.0 체크한 날짜는 고른 말 것만
+  const pj = id => /^ja[AC]?:/.test(id); if (pick.some(id => pj(id) !== (S.fl === 'ja'))) { pick = []; editPl = null; }   // 1.63.0 체크한 날짜는 고른 말 것만
   if (S.fl === 'ja' && !verGE(AUTH.v, '5.10.0')) toast('일본어 드라마는 바로 들을 수 있어요 · ' + FL_WAIT, 5000);
   flUI(); try { renderTabs(); flipUI(); } catch (e) { }
   renderList();   // 1.62.0 목록도 고른 말로 (처음 화면이면 renderList가 처음 화면도 다시 그림)
@@ -5726,7 +5727,7 @@ function hmRoleGo() {
 /* 1.59.9 (오너: "목록을 아이콘만 길게만 할 게 아니라 목록이 보여야지"): 처음 화면 [목록] 단추 안에 목록 내용 한 줄 (예: 중급 3 · 상급 30) */
 function bListSub() {
   const b = $('#bList'); if (!b) return; let sm = b.querySelector('.bls'); if (!sm) { sm = document.createElement('small'); sm.className = 'bls'; b.appendChild(sm); }
-  if (flSel() === 'ja') { const n = jaN(), nA = jaN(true); sm.textContent = '중급 ' + n + (nA ? ' · 상급 ' + nA : ''); b.title = '재생목록 · 일본어 중급 ' + n + '편' + (nA ? ' · 상급 ' + nA + '편' : ''); return; }   // 1.61.0 · 1.63.0 영어처럼 중급 · 상급
+  if (flSel() === 'ja') { const c = [jaN(), jaN(1), jaN(2)], t = c.map((x, i) => x || !i ? JA_LV[i] + ' ' + x : '').filter(Boolean); sm.textContent = t.join(' · '); b.title = '재생목록 · 일본어 ' + t.map(x => x + '편').join(' · '); return; }   // 2.6.0 3단계   // 1.61.0 · 1.63.0 영어처럼 중급 · 상급
   const fs = ((LIB && LIB.folders) || []).filter(f => !HIDDEN_FOLDERS[f.key] && f.files && f.files.length);
   sm.textContent = fs.length ? fs.map(f => enLv(f.key, f.label) + ' ' + f.files.length).join(' · ') : '에피소드 고르기';
   b.title = fs.length ? '재생목록 · ' + fs.map(f => enLv(f.key, f.label) + ' ' + f.files.length + '편').join(' · ') : '재생목록';
@@ -5745,7 +5746,7 @@ function homeRender() {
      오늘의 목표는 그 아래 작게, 목록·설정은 맨 아래 작은 카드로 */
   const itB = itOn(), fja = flSel() === 'ja';   // 1.59.0
   if (fja && !JIDX) jaIdx().then(x => { if (x && MODE === 'home' && flSel() === 'ja') homeRender(); });   // 1.63.0 상급 목록 단추는 목록을 받은 뒤
-  const jaO = fja && (() => { const s = jaSt(), n = +s.lastA, R = jaRange(jaN(true), true); return n && !(s.doneA || {})[n] && n >= R.lo && n <= R.hi ? n : 0; })();   // 1.63.0 듣던 상급 Day (영어 '이어 듣기' 줄처럼)
+  const jaO = fja && (() => { const s = jaSt(), n = +s.lastA, R = jaRange(jaN(1), 1); return n && !(s.doneA || {})[n] && n >= R.lo && n <= R.hi ? n : 0; })();   // 1.63.0 듣던 상급 Day (영어 '이어 듣기' 줄처럼)
   $('#homeMain').innerHTML = `<section class="hmHero"><div class="hmHi">내가 주인공인<br><span class="hmLg">${fja ? '일본어' : '영어'} 드라마</span><button class="hmRole" id="hmRole" type="button" aria-label="내 역할 정하기 (분야·자리)"><span class="i" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="th" aria-hidden="true">${esc(heroRoleLabel())}</span><span class="l">내 역할 정하기</span></button><br><span class="hmFl" id="hmFl" role="group" aria-label="공부할 외국어"><button data-v="en">${flagSvg('en')}English</button><button data-v="ja">${flagSvg('ja')}日本語</button></span></div>
   <div class="hmMain">
     <button class="hmBig d ${fja ? 'flJa' : 'flEn'}" id="hmD"><span class="e"></span><span class="tx">${fja ? `<span class="k">日本語 · ${jaNext().done ? '이어 듣기' : '첫 Day'}</span><span class="v">Day ${jaNext().n} 바로 듣기</span><small>${esc(jaSerOf().n.replace(/^.*· /, ''))} · 듣고 따라 말하기</small>` : hp.f ? `<span class="k">${esc(hp.how)}</span><span class="v">${esc(label(hp.f).t1)} 바로 듣기</span>` : '<span class="v">드라마 에피소드 고르기</span>'}${fja ? '' : '<small>드라마 다이어리 · 듣고 따라 말하기</small>'}</span><span class="go">›</span></button>
@@ -5761,7 +5762,7 @@ function homeRender() {
   ${planTipHTML(1)}
   ${hmGoals()}
   <div class="hmCard d sub"><div class="hmH"><span class="e"></span><b>드라마 다이어리</b></div>
-    <div class="hmList">${fja ? `${jaO ? `<button id="hmJaO"><span>이어 듣기 · ${esc(jaLabel(jaO, true).t1)}</span><i>›</i></button>` : ''}<button id="hmJaL"><span>중급 목록 · ${esc(jaSerOf().n)}</span><i>›</i></button>${jaN(true) ? '<button id="hmJaL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmJaW"><span>일본어 단어장 · 매일 20 + 드라마 10</span><i>›</i></button>` : ''}${fja ? '' : other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}${fja ? '' : `<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어 복습</span><i>›</i></button>`}</div>
+    <div class="hmList">${fja ? `${jaO ? `<button id="hmJaO"><span>이어 듣기 · ${esc(jaLabel(jaO, 1).t1)}</span><i>›</i></button>` : ''}<button id="hmJaL"><span>${JA_LV[0]} 목록 · ${esc(jaSerOf().n)}</span><i>›</i></button>${jaN(1) ? `<button id="hmJaL2"><span>${JA_LV[1]} 목록</span><i>›</i></button>` : ''}${jaHasC1() ? `<button id="hmJaL3"><span>${JA_LV[2]} 목록</span><i>›</i></button>` : ''}<button id="hmJaW"><span>일본어 단어장 · 매일 20 + 드라마 10</span><i>›</i></button>` : ''}${fja ? '' : other ? `<button id="hmOther"><span>${other === lf ? '이어 듣기' : '최신 에피소드'} · ${esc(label(other).t1)}</span><i>›</i></button>` : ''}${fja ? '' : `<button id="hmL1"><span>중급 목록</span><i>›</i></button>${adv ? '<button id="hmL2"><span>상급 목록</span><i>›</i></button>' : ''}<button id="hmVoc"><span>단어 복습</span><i>›</i></button>`}</div>
     ${fja ? `<div class="hmN">내 역할: <b>${esc(jaSerOf().n)}</b> · <a id="hmTrk">바꾸기</a></div>` : trk ? `<div class="hmN">내 트랙: <b>${esc(trk)}</b> · <a id="hmTrk">바꾸기</a></div>` : ''}</div>
   <div class="hmCard t sub"><div class="hmH"><span class="e"></span><b>AI와 대화</b></div>
     <div class="hmList">${lt >= 0 ? `<button id="hmLast"><span>지난 상황 바로 시작 · ${esc(TK_PRE[lt][0])}</span><i>›</i></button>` : ''}<button id="hmMine"><span>내 대화 다시 보기</span><i>›</i></button><button id="hmWd"><span>드라마에서 배운 단어로 대화</span><i>›</i></button><button id="hmXp"><span>저장한 표현 복습${(S.xp || []).length ? ' · ' + S.xp.length + '개' : ''}</span><i>›</i></button></div>
@@ -5772,8 +5773,9 @@ function homeRender() {
   if ($('#hmL1')) $('#hmL1').onclick = () => homeList('continuous'); if ($('#hmL2')) $('#hmL2').onclick = () => homeList('adv');
   if ($('#hmVoc')) $('#hmVoc').onclick = () => $('#bVoc').click();
   if ($('#hmJaL')) { $('#hmJaL').onclick = () => { S.jtab = 'continuous'; jaList(true); }; $('#hmJaW').onclick = () => openJa('words'); }   // 1.61.0
-  if ($('#hmJaL2')) $('#hmJaL2').onclick = () => { S.jtab = 'adv'; saveS(); jaList(true); };   // 1.63.0 상급 목록
-  if ($('#hmJaO')) $('#hmJaO').onclick = () => { pause(); setMode('diary'); const f = jaFile(jaO, true), pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id ? pos[1] : 0 }); };
+  if ($('#hmJaL2')) $('#hmJaL2').onclick = () => { S.jtab = 'adv'; saveS(); jaList(true); };   // 1.63.0 상급 목록 · 2.6.0 중급(B2)
+  if ($('#hmJaL3')) $('#hmJaL3').onclick = () => { S.jtab = 'c1'; saveS(); jaList(true); };   // 2.6.0 상급(C1) 목록
+  if ($('#hmJaO')) $('#hmJaO').onclick = () => { pause(); setMode('diary'); const f = jaFile(jaO, 1), pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id ? pos[1] : 0 }); };
   if ($('#hmTrk')) $('#hmTrk').onclick = hmRoleGo;   // 2.3.12 일본어도 같은 곳 (내 역할 선택)
   $('#hmMine').onclick = () => { openTalk(); if (MODE === 'talk') tkListOpen(); };
   if ($('#hmIt')) $('#hmIt').onclick = itOpen; planTipBind($('#homeMain'));   // 1.44.0
@@ -5801,19 +5803,20 @@ const U2I = {
   me: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
 };
 /* 드라마 다이어리 안의 중급 · 상급: 지금 고른 쪽 */
-function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || (k === 'c1' && !fja)) && u2Has(k) ? k : 'continuous'; }
+function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || k === 'c1') && u2Has(k) ? k : 'continuous'; }
 function u2HasAdv() { return u2Has('adv'); }
 /* 2.5.0: 상급(C1)은 폴더가 오면 (비어 있어도 · 잠겨 있어도) 단추를 보여 줌 – 목록에서 안내·잠금 문구 */
-function u2Has(k) { if (flSel() === 'ja') return k === 'adv' && !!jaN(true); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || x.files.length))); }
+function u2Has(k) { if (flSel() === 'ja') return k === 'adv' ? !!jaN(1) : k === 'c1' && jaHasC1(); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || x.files.length))); }
 /* 이어 들을 Day: { t1, t2, how, go } */
 function u2Pick(key) {
   const fja = flSel() === 'ja';
   if (fja && key !== 'adv') { const x = jaNext(), L = jaLabel(x.n); return { t1: L.t1, t2: L.t2, how: x.done ? '이어 듣기' : '첫 Day', go: () => jaOpen(x.n, true) }; }
-  if (fja) {
-    const s = jaSt(), R = jaRange(jaN(true), true), dA = s.doneA || {}; let n = +s.lastA && !dA[s.lastA] && s.lastA >= R.lo && s.lastA <= R.hi ? +s.lastA : 0, how = '이어 듣기';
+  if (fja) {   // 2.6.0 중급(B2) = 1 · 상급(C1) = 2
+    const E = key === 'c1' ? 2 : 1, s = jaSt(), R = jaRange(jaN(E), E), dA = jaDoneOf(E), la = E === 2 ? s.lastC : s.lastA; let n = +la && !dA[la] && la >= R.lo && la <= R.hi ? +la : 0, how = '이어 듣기';
+    if (!R.hi) return { t1: JA_LV[E], t2: jaN(E) ? jaLockTxt(1, E).split('\n')[0] : '첫 Day가 올라오면 여기에 보여요', how: JA_LV[E], go: () => { S.jtab = key; saveS(); jaList(true); } };
     if (!n) { for (let i = R.lo; i <= R.hi; i++) if (!dA[i]) { n = i; break; } how = n > 1 ? '다음 Day' : '첫 Day'; if (!n) { n = R.hi || 1; how = '다시 듣기'; } }
-    const L = jaLabel(n, true);
-    return { t1: L.t1, t2: L.t2, how, go: () => { pause(); setMode('diary'); const f = jaFile(n, true), pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id ? pos[1] : 0 }); } };
+    const L = jaLabel(n, E);
+    return { t1: L.t1, t2: L.t2, how, go: () => { pause(); setMode('diary'); const f = jaFile(n, E), pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id ? pos[1] : 0 }); } };
   }
   let p;
   if (key === 'adv' || key === 'c1') {
@@ -5847,7 +5850,7 @@ function u2Render() {
     <div class="u2Role"><span>${fja ? '내 역할: ' + esc(jaSerOf().n) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</span><button type="button" id="u2R">역할 바꾸기</button></div>
     <div class="u2Q">무엇을 할까요?</div>
     <div class="u2Grid">
-      <button class="u2Tile" id="u2Td" type="button">${U2I.d}<b>드라마 다이어리</b><small>${fja ? '중급 · 상급 Day 목록' : '매일 한 편 · 내 현장 이야기'}</small></button>
+      <button class="u2Tile" id="u2Td" type="button">${U2I.d}<b>드라마 다이어리</b><small>${fja ? '중급(B1) · 중급(B2) · 상급(C1)' : '매일 한 편 · 내 현장 이야기'}</small></button>
       <button class="u2Tile" id="hmT" type="button">${U2I.t}<b>AI와 대화</b><small>상황 골라 ${fja ? '일본어' : '영어'}로 말하기</small></button>
       <button class="u2Tile" id="hmIt" type="button">${U2I.it}<b>통역</b><small>마주 보고 한↔${fja ? '일' : '영'}</small></button>
       <button class="u2Tile" id="u2Tw" type="button">${U2I.w}<b>단어 · 표현</b><small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 말 복습'}</small></button>
@@ -5875,10 +5878,9 @@ function u2Drama() {
   H.innerHTML = `<div class="u2">
     <div class="u2H">드라마 다이어리</div>
     <div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>
-    ${fja ? (adv ? `<div class="u2Seg" role="tablist"><button type="button" data-k="continuous" class="${key === 'continuous' ? 'on' : ''}">중급</button><button type="button" data-k="adv" class="${key === 'adv' ? 'on' : ''}">상급</button></div>` : '')
-      : (adv || u2Has('c1')) ? `<div class="u2Seg${u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${['continuous', 'adv', 'c1'].filter(k => k === 'continuous' || u2Has(k)).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${enLv(k)}</button>`).join('')}</div>` : ''}
+    ${(adv || u2Has('c1')) ? `<div class="u2Seg${u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.filter(k => k === 'continuous' || u2Has(k)).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
     ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
-    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? '' : enLv(key)) ? ' · ' + (fja ? '상급' : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
+    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
     <div class="u2Rows">
       <button class="u2Row" id="u2L" type="button">${U2I.list}<span>모든 Day 목록<small>날짜 고르기 · 재생목록 만들기 · 여러 날 출력</small></span><i>›</i></button>
       <button class="u2Row" id="u2W" type="button">${U2I.w}<span>${fja ? '일본어 단어장' : '단어 복습'}<small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 단어 카드'}</small></span><i>›</i></button>
@@ -6279,7 +6281,7 @@ function printDay(f, bs) {
 /* 1.63.0 (오너: "메뉴도 똑같이"): 일본어 Day 출력 – 일본어(후리가나) · 한글 발음 · 해석, 그날 그림, 오늘의 표현·단어 표 */
 function printJaDay(f, bs, pic) {
   if (!f || !bs || !bs.length) return '';
-  const A = !!f.jaA, jx = l => { const ja = String(l.ja || ''), kj = !!l.kana && /[\u4e00-\u9fff\u3005\u3006\u30f6]/.test(ja), r = kj ? furi(ja, l.kana) : '';
+  const A = jaLvOf(f), jx = l => { const ja = String(l.ja || ''), kj = !!l.kana && /[\u4e00-\u9fff\u3005\u3006\u30f6]/.test(ja), r = kj ? furi(ja, l.kana) : '';
     return `<span class="pj" lang="ja">${r.includes('<ruby>') ? r : esc(ja)}</span>` + (kj && !r.includes('<ruby>') ? `<div class="pjk" lang="ja">${esc(l.kana)}</div>` : ''); };
   const kr = l => l.kr ? `<div class="pjr">${esc(l.kr)}</div>` : '';
   let out = '', tbl = '', head = false;
@@ -6287,7 +6289,7 @@ function printJaDay(f, bs, pic) {
   for (const b of bs) {
     const l = b.j || {}, ko = b.ko ? `<div class="pko">${esc(b.ko)}</div>` : '';
     if (b.kind === 'title') {
-      close(); out += `<h1>Day ${b.ja}${A ? ' · 상급' : ''} · ${jx(l)}</h1><div class="psub">${esc([b.ko, l.kr ? '[' + l.kr + ']' : ''].filter(Boolean).join(' '))} — 말통 일본어 드라마 다이어리</div>`;
+      close(); out += `<h1>Day ${b.ja}${A ? ' · ' + JA_LV[A] : ''} · ${jx(l)}</h1><div class="psub">${esc([b.ko, l.kr ? '[' + l.kr + ']' : ''].filter(Boolean).join(' '))} — 말통 일본어 드라마 다이어리</div>`;
       if (pic && S.cut !== false) out += `<img class="pcut" src="${pic}" alt="">`;
       head = true; continue;
     }
@@ -6312,7 +6314,7 @@ async function prtBuild(ids) {
   const jp = {}; for (const id of m.ids) { const f = fileById(id); if (f && f.ja && S.cut !== false) try { const u = await jaPic('ep' + jaNN(f.ja)); if (u) jp[id] = await new Promise(async (ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(await (await fetch(u)).blob()); }); } catch (e) { } }   // 1.63.0 일본어 Day 그림 (PDF 도구는 data: 주소로)
   const html = m.ids.map(id => { const f = fileById(id); return f && f.ja ? printJaDay(f, m.sec[id], jp[id]) : printDay(f, m.sec[id]); }).join('');
   const ds = m.ids.map(id => { const f = fileById(id), r = f && (f.ja ? [f.ja] : dayRange(f.name)); return r ? r[0] : 0; }).filter(Boolean);
-  const adv = m.ids.reduce((x, id) => { const f = fileById(id); return Math.max(x, f ? isAdv(f.name) : 0); }, 0), ja = m.ids.some(id => /^jaA?:/.test(id));
+  const adv = m.ids.reduce((x, id) => { const f = fileById(id); return Math.max(x, f ? isAdv(f.name) : 0); }, 0), ja = m.ids.some(id => /^ja[AC]?:/.test(id));
   const p3 = n => String(n).padStart(ja ? 2 : 3, '0');
   const name = (ja ? 'Japanese_Drama' : 'Airport_Diaries') + (adv === 2 ? '_C1' : adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
   return { ids, html, name, blob: null };
@@ -6634,9 +6636,12 @@ function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; re
   adv: me.adv || /^(adv|owner|comp|max)$/.test(me.plan || '') || (me.trial && me.trial.on) ? 1 : 0, pr: nl(me.price || ''),
   pp: me.ja && typeof me.ja === 'object' ? 1 : 0 }; }   // 2.3.16 pp = 서버 5.13.0 들은 Day 기준 (일본어 쪽 잠금 문구)   // 1.63.0 adv = 상급 전체 (영어 상급과 같은 사람: 상급 구독 · 영구 · 관리자 · 무료 체험)
 function jaAccSave() { try { const a = jaAcc(); if (a) localStorage.setItem('kdj.acc', JSON.stringify(a)); else if (!AUTH.t) localStorage.removeItem('kdj.acc'); } catch (e) { } }
-/* 1.63.0 상급(A)도 영어 상급과 같은 규칙: 상급 구독·영구·관리자·체험 = 내 진도까지 전부 · 기본 구독 = 상급 Day 1–30 · 무료 회원 = 상급 Day 하나 */
-const JA_ADV_FREE = 30;
-function jaRange(N, A) { const a = jaAcc(); if (!N && A) return { lo: 1, hi: 0 }; if (!a) return { lo: 1, hi: N }; let hi = Math.max(1, a.max ? Math.min(a.max, N) : N); if (A && !a.adv && !a.lite) hi = Math.min(hi, JA_ADV_FREE); return a.lite ? { lo: hi, hi } : { lo: 1, hi }; }
+/* 2.6.0 (오너: "일본어도 그렇게 동일하게 드라마를 생성해줘 등급도"): 일본어 3단계 – 단계 A = 0 중급(B1) (index.json "eps") · 1 중급(B2) ("adv", data/adv/) · 2 상급(C1) ("c1", data/c1/)
+   권한 (영어와 같음): 기본 구독 = 중급(B1) · 중급(B2) 전체 · 상급(C1) = 상급 구독 · 영구 · 관리자 · 맘껏 · 무료 체험 · 무료 회원 = 중급(B1) · 중급(B2) Day 하나씩 */
+const JA_P = ['', 'A', 'C'], JA_DIR = ['', 'adv/', 'c1/'], JA_LV = ['중급(B1)', '중급(B2)', '상급(C1)'], JA_K = ['continuous', 'adv', 'c1'];
+const jaLvOf = f => +(f && f.jaA) || 0;
+const jaHasC1 = () => !!(JIDX && Array.isArray(JIDX.c1));
+function jaRange(N, A) { A = +A || 0; const a = jaAcc(); if (!N && A) return { lo: 1, hi: 0 }; if (!a) return { lo: 1, hi: N }; if (A === 2 && !a.adv) return { lo: 1, hi: 0 }; let hi = Math.max(1, a.max ? Math.min(a.max, N) : N); return a.lite ? { lo: hi, hi } : { lo: 1, hi }; }
 function jaNext() { const s = jaSt(), d = s.done || {}, R = jaRange(s.n || 10); if (s.last && !d[s.last] && s.last >= R.lo && s.last <= R.hi) return { n: s.last, done: 1 }; for (let i = R.lo; i <= R.hi; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: R.hi, done: 1 }; }
 function jaWordsLock() { const a = jaAcc(); if (!a || !a.lite) return false; toast('🔒 일본어 단어장은 구독자 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 읽는 법 · 예문 · 복습\n영어·일본어 모두 구독 하나로 열려요\n' + a.price, 6000); return true; }
 function closeJa() { $('#jaWrap').classList.remove('show'); if (MODE === 'home') homeRender(); }
@@ -6676,7 +6681,7 @@ function jaHero() { return (JIDX && JIDX.hero) || jaSerOf().hero; }
 function jaSerSet(k) {
   const old = jaSerK(); if (k === old || !JA_SER.some(x => x.k === k)) return;
   try { localStorage.setItem('kdj@' + (old || 'haru'), localStorage.getItem('kdj') || '{}'); const nx = localStorage.getItem('kdj@' + (k || 'haru')); if (nx) localStorage.setItem('kdj', nx); else localStorage.removeItem('kdj'); } catch (e) { }
-  try { const ps = safeJSON(localStorage.getItem('kdp.pos')) || []; if (/^jaA?:/.test(ps[0] || '')) localStorage.removeItem('kdp.pos'); } catch (e) { }
+  try { const ps = safeJSON(localStorage.getItem('kdp.pos')) || []; if (/^ja[AC]?:/.test(ps[0] || '')) localStorage.removeItem('kdp.pos'); } catch (e) { }
   if (cur && cur.f && cur.f.ja) try { pause(); } catch (e) { }
   S.jaSer = k; saveS();
   JIDX = null; jaIdxP = null; JHAVE = null; jaHaveP = null; [JFACE, JPIC, JEP].forEach(o => { for (const x in o) delete o[x]; });
@@ -6690,22 +6695,22 @@ function jaSerUI() {
   $('#jaSerN').innerHTML = esc(jaSerOf().d) + '<br>역할을 바꾸면 그 주인공의 일본어 드라마가 Day 1부터 나와요. 앞에서 듣던 이야기의 기록은 그대로 남아요.<br><b>일본어 역할과 Day는 앞으로 점점 늘려 갈게요.</b>';
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#jaSerC [data-js]'); if (b) jaSerSet(b.dataset.js); });
-function jaN(A) { if (A) return jaEps(true).length; return (JIDX && JIDX.eps.length) || jaSt().n || 10; }
-function jaEps(A) { return (JIDX && (A ? JIDX.adv : JIDX.eps)) || []; }   // 1.63.0 상급 = index.json "adv" (없으면 빈 목록 · 상급 탭 안 보임)
+function jaN(A) { if (A) return jaEps(A).length; return (JIDX && JIDX.eps.length) || jaSt().n || 10; }
+function jaEps(A) { return (JIDX && (+A === 2 ? JIDX.c1 : A ? JIDX.adv : JIDX.eps)) || []; }   // 1.63.0 상급 = index.json "adv" (없으면 빈 목록 · 상급 탭 안 보임)
 function jaShown() { return cur && cur.f ? !!cur.f.ja : flSel() === 'ja'; }
 function jaStSet(fn) { const s = jaSt(); if (s.ver !== 2) { s.done = {}; s.wk = {}; delete s.last; s.ver = 2; } s.done = s.done || {}; fn(s); try { localStorage.setItem('kdj', JSON.stringify(s)); } catch (e) { } }
-function jaDoneOf(A) { const s = jaSt(); return (A ? s.doneA : s.done) || {}; }   // 1.63.0 상급 들은 기록 = 'kdj' doneA (중급 done · 서버 진도는 그대로)
-function jaDone(n, A) { const was = !!jaDoneOf(A)[n]; jaStSet(s => { if (A) (s.doneA = s.doneA || {})[n] = 1; else s.done[n] = 1; }); if (!A) jaProgSend(); if (!was) try { renderList(); } catch (e) { } }
-function jaFile(n, A) { return A ? { id: 'jaA:' + n, ja: n, jaA: 1, name: 'ja_ADV_ep' + jaNN(n), folder: 'jaA', flabel: '日本語', size: 0, mod: 0 } : { id: 'ja:' + n, ja: n, name: 'ja_ep' + jaNN(n), folder: 'ja', flabel: '日本語', size: 0, mod: 0 }; }   // 1.63.0 이름의 _ADV_ = 영어 상급처럼 isAdv (한글 번역 숨김 · S.koA)
-function jaFileId(id) { const m = /^ja(A?):(\d+)$/.exec(id || ''); return m ? jaFile(+m[2], !!m[1]) : null; }
-function jaLabel(n, A) { const e = jaEps(A).find(x => x.n === n) || JEP[(A ? 'A' : '') + n] || {}; return { t1: 'Day ' + n + (A ? ' · 상급' : ''), t2: [e.ko, e.ja].filter(Boolean).join(' · ') }; }
-function jaOk(f) { const R = jaRange(jaN(!!f.jaA), !!f.jaA); return f.ja >= R.lo && f.ja <= R.hi; }
+function jaDoneOf(A) { const s = jaSt(); return s[['done', 'doneA', 'doneC'][+A || 0]] || {}; }   // 1.63.0 상급 들은 기록 = 'kdj' doneA (중급 done · 서버 진도는 그대로)
+function jaDone(n, A) { A = +A || 0; const was = !!jaDoneOf(A)[n]; jaStSet(s => { if (A) { const k = A === 2 ? 'doneC' : 'doneA'; (s[k] = s[k] || {})[n] = 1; } else s.done[n] = 1; }); if (!A) jaProgSend(); if (!was) try { renderList(); } catch (e) { } }
+function jaFile(n, A) { A = +A || 0; return A ? { id: 'ja' + JA_P[A] + ':' + n, ja: n, jaA: A, name: (A === 2 ? 'ja_C1_ep' : 'ja_ADV_ep') + jaNN(n), folder: 'ja' + JA_P[A], flabel: '日本語', size: 0, mod: 0 } : { id: 'ja:' + n, ja: n, name: 'ja_ep' + jaNN(n), folder: 'ja', flabel: '日本語', size: 0, mod: 0 }; }   // 1.63.0 이름의 _ADV_ = 영어 상급처럼 isAdv (한글 번역 숨김 · S.koA)
+function jaFileId(id) { const m = /^ja([AC]?):(\d+)$/.exec(id || ''); return m ? jaFile(+m[2], JA_P.indexOf(m[1])) : null; }
+function jaLabel(n, A) { A = +A || 0; const e = jaEps(A).find(x => x.n === n) || JEP[JA_P[A] + n] || {}; return { t1: 'Day ' + n + (A ? ' · ' + JA_LV[A] : ''), t2: [e.ko, e.ja].filter(Boolean).join(' · ') }; }
+function jaOk(f) { const R = jaRange(jaN(jaLvOf(f)), jaLvOf(f)); return f.ja >= R.lo && f.ja <= R.hi; }
 function jaLockTxt(n, A) {
-  const a = jaAcc(), R = jaRange(jaN(A), A);
-  if (A && a && a.lite) return `무료 회원은 상급 Day ${R.hi} 하나만 들을 수 있어요. 다른 상급 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
-  if (A && a && !a.adv && n > JA_ADV_FREE) return `상급 Day ${JA_ADV_FREE + 1}부터는 상급 구독 전용이에요. 기본 구독은 상급 Day 1–${JA_ADV_FREE}을 들을 수 있어요.` + (a.pr ? '\n' + a.pr : '');
+  A = +A || 0; const a = jaAcc(), R = jaRange(jaN(A), A);
+  if (A === 2 && a && !a.adv) return `상급(C1)은 상급 구독 전용이에요 (무료 체험 중에도 들을 수 있어요). 기본 구독은 중급(B1) · 중급(B2) 전체를 들을 수 있어요.` + (a.pr ? '\n' + a.pr : '');
+  if (A && a && a.lite) return `무료 회원은 ${JA_LV[A]} Day ${R.hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
   if (a && a.lite) return `무료 회원은 오늘 Day ${R.hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
-  return `${A ? '상급 ' : ''}Day ${n}${jo(n, '은', '는')} ` + (verGE(AUTH.v, '5.13.0') ? '앞 Day를 들은 다음 평일에 하나씩 열려요' : '내 진도에 맞춰 평일마다 하루씩 열려요') + `. 지금은 ${A ? '상급 ' : ''}Day ${R.hi}까지 들을 수 있어요.`;
+  return `${A ? JA_LV[A] + ' ' : ''}Day ${n}${jo(n, '은', '는')} ` + (verGE(AUTH.v, '5.13.0') ? '앞 Day를 들은 다음 평일에 하나씩 열려요' : '내 진도에 맞춰 평일마다 하루씩 열려요') + `. 지금은 ${A ? JA_LV[A] + ' ' : ''}Day ${R.hi}까지 들을 수 있어요.`;
 }
 async function jaJSON(p) { const r = await fetch(jaUrl(jaSD() + p), { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
 function jaIdx() {   // Day 목록: 인터넷 → 기기에도 저장 · 안 되면 저장해 둔 것
@@ -6718,16 +6723,16 @@ function jaIdx() {   // Day 목록: 인터넷 → 기기에도 저장 · 안 되
 }
 async function jaLoad(n, A, quiet) {   // 글 + 소리 (기기에 있으면 그것, 글이 바뀌었으면 소리도 새로) · 1.63.0 A = 상급 (ja/data/adv/epNN.json · mp3, 'jaepA:N' · 'jaA:N')
   if (!JIDX) await jaIdx();
-  let ep = null; const dir = A ? 'adv/' : '', K = (A ? 'A' : '') + n;
-  try { ep = await jaJSON(dir + 'ep' + jaNN(n) + '.json'); DB.put('kv', jaSK((A ? 'jaepA:' : 'jaep:') + n), ep).catch(() => { }); }
-  catch (e) { ep = await DB.get('kv', jaSK((A ? 'jaepA:' : 'jaep:') + n)); if (!ep) throw new Error('인터넷 연결을 확인해 주세요'); }
+  A = +A || 0; let ep = null; const dir = JA_DIR[A], K = JA_P[A] + n;   // 2.6.0 상급(C1) = data/c1/ · 'jaepC:N' · 'jaC:N'
+  try { ep = await jaJSON(dir + 'ep' + jaNN(n) + '.json'); DB.put('kv', jaSK('jaep' + JA_P[A] + ':' + n), ep).catch(() => { }); }
+  catch (e) { ep = await DB.get('kv', jaSK('jaep' + JA_P[A] + ':' + n)); if (!ep) throw new Error('인터넷 연결을 확인해 주세요'); }
   JEP[K] = ep;
-  const id = (A ? 'jaA:' : 'ja:') + n, L = ep.lines || [], sig = [ep.audio, ep.dur, L.length, L.length ? L[L.length - 1].t1 : 0].join('|');
+  const id = 'ja' + JA_P[A] + ':' + n, L = ep.lines || [], sig = [ep.audio, ep.dur, L.length, L.length ? L[L.length - 1].t1 : 0].join('|');
   let rec = await DB.get('files', jaSK(id));
   if (!rec || rec.sig !== sig) {
     try {
       if (!quiet) toast('내려받는 중…');
-      const r = await fetch(jaUrl(jaSD() + dir + String(ep.audio || 'ep' + jaNN(n) + '.mp3').replace(/^adv\//, '')), { cache: rec ? 'no-cache' : 'default' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const r = await fetch(jaUrl(jaSD() + dir + String(ep.audio || 'ep' + jaNN(n) + '.mp3').replace(/^(adv|c1)\//, '')), { cache: rec ? 'no-cache' : 'default' }); if (!r.ok) throw new Error('HTTP ' + r.status);
       rec = { buf: await r.arrayBuffer(), mime: 'audio/mpeg', name: ep.audio || '', sig }; await DB.put('files', jaSK(id), rec);
     } catch (e) { if (!rec) throw e; }
   }
@@ -6739,7 +6744,7 @@ let JHAVE = null, jaHaveP = null;
 function jaHave() {
   return jaHaveP = jaHaveP || (async () => {
     let h = null; try { h = await DB.get('kv', jaSK('jahave')); } catch (e) { }
-    if (!h) { h = {}; if (!jaSerK()) try { for (const k of await DB.keys('files')) if (/^jaA?:\d+$/.test(k)) { const r = await DB.get('files', k); if (r && r.buf) h[k] = r.buf.byteLength; } } catch (e) { } DB.put('kv', jaSK('jahave'), h).catch(() => { }); }
+    if (!h) { h = {}; if (!jaSerK()) try { for (const k of await DB.keys('files')) if (/^ja[AC]?:\d+$/.test(k)) { const r = await DB.get('files', k); if (r && r.buf) h[k] = r.buf.byteLength; } } catch (e) { } DB.put('kv', jaSK('jahave'), h).catch(() => { }); }
     JHAVE = Object.assign(h, JHAVE || {}); usage(); return JHAVE;
   })();
 }
@@ -6748,11 +6753,11 @@ function jaHaveSet(id, b) { JHAVE = JHAVE || {}; if (b) JHAVE[id] = b; else dele
 let jaPreBusy = false;
 async function jaPrefetch() {
   if (jaPreBusy || !S.dl.continuous || flSel() !== 'ja') return; jaPreBusy = true;
-  try { await jaIdx(); await jaHave(); for (const A of [false, true]) { const R = jaRange(jaN(A), A); for (let n = R.lo; n <= R.hi; n++) if (!JHAVE[(A ? 'jaA:' : 'ja:') + n]) try { await jaLoad(n, A, true); } catch (e) { return; } } }
+  try { await jaIdx(); await jaHave(); for (const A of [0, 1, 2]) { const R = jaRange(jaN(A), A); for (let n = R.lo; n <= R.hi; n++) if (!JHAVE['ja' + JA_P[A] + ':' + n]) try { await jaLoad(n, A, true); } catch (e) { return; } } }
   finally { jaPreBusy = false; }
 }
 function jaRowState(id, el) {   // 영어 renderRowState와 같은 모양: ✓ 0.5MB (받음) · ☁ 0.5MB (아직)
-  const sm = n => ICON(n).replace('class="i"', 'class="i s"'), f = jaFileId(id), e = f && jaEps(!!f.jaA).find(x => x.n === f.ja), hv = JHAVE && JHAVE[id];
+  const sm = n => ICON(n).replace('class="i"', 'class="i s"'), f = jaFileId(id), e = f && jaEps(jaLvOf(f)).find(x => x.n === f.ja), hv = JHAVE && JHAVE[id];
   const b = hv || (e && (e.bytes || e.size)) || (e && e.dur ? e.dur * 5300 : 0), mb = b ? (b / 1048576).toFixed(1) + 'MB' : '';
   el.innerHTML = sm(hv ? 'check' : 'cloud') + mb; el.className = 'st' + (hv ? ' ok' : '');
 }
@@ -6773,7 +6778,7 @@ function jaBubbles(ep, n, A) {
   (ep.lines || []).forEach(l => {
     if (!l || !l.ja) return;
     const s = String(l.s || ''), c = C[s] || {}, kind = s === 'T' ? 'title' : s === 'N' ? 'narr' : s === 'D' ? 'diary' : s === 'E' || s === 'W' ? 'expr' : 'say';
-    out.push({ kind, j: l, jk: s, ja: n, jaA: A ? 1 : 0, spk: kind === 'say' ? [c.ko, c.ja].filter(Boolean).join(' · ') || s : '', ini: String(c.ko || s || '?')[0], start: Math.max(0, +l.t0 || 0), parts: [l.ja], ko: l.ko || '' });
+    out.push({ kind, j: l, jk: s, ja: n, jaA: +A || 0, spk: kind === 'say' ? [c.ko, c.ja].filter(Boolean).join(' · ') || s : '', ini: String(c.ko || s || '?')[0], start: Math.max(0, +l.t0 || 0), parts: [l.ja], ko: l.ko || '' });
   });
   out.sort((a, b) => a.start - b.start);
   out.forEach((b, i) => b.end = i + 1 < out.length ? out[i + 1].start : Infinity);
@@ -6816,14 +6821,14 @@ function renderJaFiles(pl, A) {   // 영어 목록과 같은 줄 (체크 · Day 
     return;
   }
   if (!JHAVE) jaHave().then(() => { if (flSel() === 'ja') renderList(); }); else if (S.dl.continuous) jaPrefetch();
-  const all = jaEps(A), N = all.length, R = jaRange(N, A), a = jaAcc(), d = jaDoneOf(A), P = A ? 'jaA:' : 'ja:';
+  A = +A || 0; const all = jaEps(A), N = all.length, R = jaRange(N, A), a = jaAcc(), d = jaDoneOf(A), P = 'ja' + JA_P[A] + ':';
   const eps = all.slice().sort((x, y) => x.n - y.n); if (S.desc) eps.reverse();
-  pl.innerHTML = lvlRow('ja', A ? 'adv' : 'continuous') + `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b>${A ? ' · <b>상급</b>: 더 길고 자연스러운 일본어' : ''} · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
+  pl.innerHTML = lvlRow('ja', JA_K[A]) + `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b>${A === 2 ? ' · <b>상급(C1)</b>: 원어민 수준의 어휘 · 경어 · 긴 문장' : A ? ' · <b>중급(B2)</b>: 더 길고 자연스러운 일본어' : ''} · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
     const id = P + e.n, t2 = esc([e.ko, e.ja].filter(Boolean).join(' · ')), dn = d[e.n] ? '<em class="jdn">들음</em>' : '';
-    if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"${A ? ' data-jaa="1"' : ''}><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · 상급' : ''}</div><div class="t2">${a && a.lite ? '구독자 전용' : A && a && !a.adv && e.n > JA_ADV_FREE ? '상급 구독 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
+    if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"${A ? ` data-jaa="${A}"` : ''}><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · ' + JA_LV[A] : ''}</div><div class="t2">${A === 2 && a && !a.adv ? '상급 구독 전용' : a && a.lite ? '구독자 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
     const on = pick.includes(id);
-    return `<div class="row${cur && cur.f.id === id ? ' cur' : ''}" data-id="${id}" data-ja="${e.n}"${A ? ' data-jaa="1"' : ''}><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(id) + 1 : ''}</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · 상급' : ''}${dn}</div><div class="t2">${t2}</div></div><div class="st" id="st_${id}"></div></div>`;
-  }).join('') + (a && a.lite ? `<div class="lockrow">🔒 ${esc(jaLockTxt(R.hi, A))}</div>` : A && a && !a.adv && N > JA_ADV_FREE ? `<div class="lockrow">🔒 ${esc(jaLockTxt(JA_ADV_FREE + 1, A))}</div>` : '') + `<div class="trkrow">하루(나)의 이야기는 ${A ? '상급 ' : ''}Day ${N}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요. 한글 발음은 읽기를 돕는 참고용이에요.</div>`;
+    return `<div class="row${cur && cur.f.id === id ? ' cur' : ''}" data-id="${id}" data-ja="${e.n}"${A ? ` data-jaa="${A}"` : ''}><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(id) + 1 : ''}</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · ' + JA_LV[A] : ''}${dn}</div><div class="t2">${t2}</div></div><div class="st" id="st_${id}"></div></div>`;
+  }).join('') + (A === 2 && a && !a.adv ? `<div class="lockrow">🔒 ${esc(jaLockTxt(1, A))}</div>` : a && a.lite ? `<div class="lockrow">🔒 ${esc(jaLockTxt(R.hi, A))}</div>` : '') + (N ? '' : `<div class="trkrow">${JA_LV[A]}은 첫 Day가 올라오면 여기에 보여요</div>`) + `<div class="trkrow">${jaSerOf().n.replace(/^.*· /, '')} 이야기는 ${A ? JA_LV[A] + ' ' : ''}Day ${N}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요. 한글 발음은 읽기를 돕는 참고용이에요.</div>`;
   eps.forEach(e => renderRowState(P + e.n));
 }
 function jaList(go) {   // go = 다이어리 화면으로 가서 목록 (처음 화면의 '일본어 Day 목록')
@@ -6903,7 +6908,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.5.0';
+const VER = '2.6.0';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide

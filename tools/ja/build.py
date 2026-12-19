@@ -1,11 +1,17 @@
 import json,re,sys,os
-# 상급: ADV=1 환경변수 또는 --adv  →  src/eps_adv.txt · pcm_adv/ · ja/data/adv/
+# 상급: ADV=1 환경변수 또는 --adv  →  src/eps_adv.txt · pcm_adv/ · ja/data/adv/   (= 중급(B2))
 ADV=os.environ.get('ADV','')=='1' or '--adv' in sys.argv
 while '--adv' in sys.argv: sys.argv.remove('--adv')
+# 3단계 (2026-12-19~): C1=1 또는 --c1  →  src/eps_c1.txt · pcm_c1/ · ja/data/c1/   (= 상급(C1)), ADV 와 같이 못 씀
+C1=os.environ.get('C1','')=='1' or '--c1' in sys.argv
+while '--c1' in sys.argv: sys.argv.remove('--c1')
+assert not (ADV and C1),'ADV=1 과 C1=1 은 같이 못 씀'
+LV='c1' if C1 else 'adv' if ADV else ''   # 결과 폴더 이름 (ja/data/<LV>/)
 # 2.3.12 시리즈: SER=trip 환경변수  →  src/eps_trip.txt · pcm_trip/ · ja/data/trip/  (빈 값 = 애니덕후 하루, 예전 그대로)
 SER=os.environ.get('SER','').strip()
-SRC=('src/eps_%s%s.txt'%(SER,'_adv' if ADV else '')) if SER else 'src/eps_adv.txt' if ADV else 'src/eps.txt'
-PCM=('pcm_%s%s'%(SER,'_adv' if ADV else '')) if SER else 'pcm_adv' if ADV else 'pcm'
+_tag='_'.join(x for x in (SER,LV) if x)
+SRC=f'src/eps_{_tag}.txt' if _tag else 'src/eps.txt'
+PCM=f'pcm_{_tag}' if _tag else 'pcm'
 import pykakasi
 K=pykakasi.kakasi()
 def h(s): return ''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in s)
