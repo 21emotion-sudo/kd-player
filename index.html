@@ -3821,7 +3821,8 @@ function renderFiles(pl) {
     return `<div class="row${cur && cur.f.id === f.id ? ' cur' : ''}" data-id="${f.id}"><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(f.id) + 1 : ''}</div><div class="tx"><div class="t1">${esc(L.t1)}</div><div class="t2">${esc(L.t2 || f.name)}</div></div><div class="st" id="st_${f.id}"></div></div>`;
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
   fo.files.forEach(f => renderRowState(f.id));
-  if (LIB && LIB.trackNote && (fo.key === 'continuous' || fo.key === 'adv' || fo.key === 'c1')) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.trackNote)}</div>`);
+  if (LIB && LIB.me && LIB.me.field && (fo.key === 'adv' || fo.key === 'c1') && !fo.files.length) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(trkName(LIB.me.field) || '이 트랙')}의 ${fo.key === 'adv' ? '중급(B2)' : '상급(C1)'}은 준비 중이에요 · 첫 Day가 올라오면 여기에 보여요</div>`);
+  else if (LIB && LIB.trackNote && (fo.key === 'continuous' || fo.key === 'adv' || fo.key === 'c1')) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.trackNote)}</div>`);
   else if (LIB && LIB.advNote && fo.key === 'adv') pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.advNote)}</div>`);
   else if (fo.key === 'c1' && (LIB.c1Note || !fo.files.length)) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.c1Note || '상급(C1)은 발주자대리인 · 건축(Joe) 이야기로 나와요 · 첫 Day가 올라오면 여기에 보여요')}</div>`);
   else if (LIB && LIB.me && LIB.me.picked === false && LIB.me.paid && !S.trkHint && fo.key === 'continuous')
@@ -4059,6 +4060,7 @@ async function useFlush() {
   try {
     for (const k of ks) {
       const n = Math.floor(p[k]); const r = await gsPost('useAdd', { ym: k, s: n });
+      if (!r || !r.ok) break;
       const q = usePend(); q[k] = Math.max(0, (q[k] || 0) - n); if (q[k] < 1) delete q[k]; try { localStorage.setItem('kdp.use', JSON.stringify(q)); } catch (e) { }
       if (r && r.use && LIB && LIB.me) LIB.me.use = r.use;
     }
@@ -7016,7 +7018,7 @@ function openJa(v) {   // 1.60.2~1.61.0: v 'list' | 'words' (표현·단어장) 
 }
 function jaSt() { try { return JSON.parse(localStorage.getItem('kdj') || '{}'); } catch (e) { return {}; } }   // 일본어 쪽 기록 (같은 주소라 같이 읽힘)
 /* 1.61.5 (오너: "일본어 구독 개념도 영어와 동일하게 · 영어 따로 일본어 따로 구독하는 게 아니니까"): 일본어 Day도 영어와 같은 규칙
-   무료 체험·유료 구독: Day 1 ~ 내 진도 Day (me.maxDay, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독자 전용
+   무료 체험·유료 구독: Day 1 ~ 내 진도 Day (me.maxDay, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독 회원 전용
    일본어 쪽(ja/)이 같은 주소의 localStorage 'kdj.acc' 로 읽음 */
 function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; return { lite: me.lite ? 1 : 0, max: me.ja && typeof me.ja === 'object' ? +(jaSerK() === 'trip' ? me.ja.t : me.ja.h) || 0 : +me.maxDay || 0,   // 2.3.14 서버 v5.13.0: 이야기마다 들은 Day + 1
    price: me.lite ? nl(me.price || '') : '', start: /^\d{4}-\d\d-\d\d$/.test(me.start || '') ? me.start : '',
@@ -7212,7 +7214,7 @@ function renderJaFiles(pl, A) {   // 영어 목록과 같은 줄 (체크 · Day 
   const eps = all.slice().sort((x, y) => x.n - y.n); if (S.desc) eps.reverse();
   pl.innerHTML = lvlRow('ja', JA_K[A]) + `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b>${A === 2 ? ' · <b>상급(C1)</b>: 원어민 수준의 어휘 · 경어 · 긴 문장' : A ? ' · <b>중급(B2)</b>: 더 길고 자연스러운 일본어' : ''} · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
     const id = P + e.n, t2 = esc([e.ko, e.ja].filter(Boolean).join(' · ')), dn = d[e.n] ? '<em class="jdn">들음</em>' : '';
-    if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"${A ? ` data-jaa="${A}"` : ''}><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · ' + JA_LV[A] : ''}</div><div class="t2">${A === 2 && a && !a.adv ? '상급 구독 전용' : a && a.lite ? '구독자 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
+    if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"${A ? ` data-jaa="${A}"` : ''}><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · ' + JA_LV[A] : ''}</div><div class="t2">${A === 2 && a && !a.adv ? '상급 구독 전용' : a && a.lite ? '구독 회원 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
     const on = pick.includes(id);
     return `<div class="row${cur && cur.f.id === id ? ' cur' : ''}" data-id="${id}" data-ja="${e.n}"${A ? ` data-jaa="${A}"` : ''}><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(id) + 1 : ''}</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · ' + JA_LV[A] : ''}${dn}</div><div class="t2">${t2}</div></div><div class="st" id="st_${id}"></div></div>`;
   }).join('') + (A === 2 && a && !a.adv ? `<div class="lockrow">🔒 ${esc(jaLockTxt(1, A))}</div>` : a && a.lite ? `<div class="lockrow">🔒 ${esc(jaLockTxt(R.hi, A))}</div>` : '') + (N ? '' : `<div class="trkrow">${JA_LV[A]}은 첫 Day가 올라오면 여기에 보여요</div>`) + `<div class="trkrow">${jaSerOf().n.replace(/^.*· /, '')} 이야기는 ${A ? JA_LV[A] + ' ' : ''}Day ${N}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요. 한글 발음은 읽기를 돕는 참고용이에요.</div>`;
@@ -7295,7 +7297,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.8.9';
+const VER = '2.9.0';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
