@@ -20,6 +20,16 @@ cpSync(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
 if (existsSync(join(ROOT, 'img'))) cpSync(join(ROOT, 'img'), join(OUT, 'img'), { recursive: true });   // 1.32.0 로그인·첫 안내 그림
 if (existsSync(join(ROOT, 'guide'))) cpSync(join(ROOT, 'guide'), join(OUT, 'guide'), { recursive: true });   // 그림 사용 설명서
 if (existsSync(join(ROOT, 'ja'))) cpSync(join(ROOT, 'ja'), join(OUT, 'ja'), { recursive: true, filter: s => !s.includes(join('ja', 'voc', 'audio')) });   // 1.61.6 일본어 단어장 소리(24MB)는 공개판에서   // 1.59.0 일본어 맛보기 (iframe, 같은 출처라 앱 안에 함께 넣음)
+// 2.6.4~ 앱 크기 (Play AAB 150MB): 일본어 Day 는 앱 안에 각 단계 처음 몇 개만 넣음 – 하루 1~5 · 출장 1~3.
+// 나머지는 jaFetch 가 웹에서 받고(한 번 받은 Day 는 기기에 저장), index.json · words.json · 그림(img)은 모두 넣어 목록·단어장은 오프라인에서도 보임 (관리 세션 합의 12-19)
+const JA_KEEP = { data: 5, trip: 3 };
+let jaCut = 0;
+for (const [story, keep] of Object.entries(JA_KEEP)) for (const lv of ['', 'adv', 'c1']) {
+  const dir = join(OUT, 'ja', 'data', ...(story === 'trip' ? ['trip'] : []), ...(lv ? [lv] : []));
+  if (!existsSync(dir)) continue;
+  for (const f of readdirSync(dir)) { const m = /^ep(\d+)\.(json|mp3)$/.exec(f); if (m && +m[1] > keep) { rmSync(join(dir, f)); jaCut++; } }
+}
+console.log(`  일본어 Day: 앱 안에는 하루 1~${JA_KEEP.data} · 출장 1~${JA_KEEP.trip} 만 (${jaCut}개 파일은 온라인)`);
 cpSync(join(ROOT, 'vocab'), join(OUT, 'vocab'), { recursive: true, filter: s => !s.includes(join('vocab', 'audio')) });
 
 // 2. 고칠 곳: [파일, 기준 문장, 바꿀 문장, 나와야 하는 횟수]
