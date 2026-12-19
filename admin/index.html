@@ -51,8 +51,15 @@ header.top .sub { color: var(--text-secondary); font-size: 13px; }
 html.embed header.top h1 { display: none; }
 /* 맨 위: 앱 고르기 (말통 | 귀띔) – 아래 파란 메뉴와 다르게 진한 알약 */
 .apps { display: flex; gap: 6px; background: var(--tab-off); border-radius: 12px; padding: 4px; }
+.appRow { display: flex; align-items: center; gap: 8px; }
+.pay { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; box-shadow: var(--shadow); }
+.pay small { display: block; font-size: 11px; font-weight: 400; color: var(--text-secondary); }
+.pay span:last-child { display: flex; flex-direction: column; line-height: 1.15; }
+.pay:hover { background: var(--surface-2); }
+.pay:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .app { border: 0; background: transparent; border-radius: 9px; padding: 0 16px; min-height: 40px; cursor: pointer; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
-.app b { font-size: 16px; font-weight: 700; }
+.app b { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.app small { white-space: nowrap; }
 .app small { font-size: 12px; font-variant-numeric: tabular-nums; }
 .app:hover { color: var(--text-primary); }
 .app[aria-selected="true"] { background: var(--text-primary); color: var(--surface-1); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
@@ -63,13 +70,20 @@ html.embed header.top h1 { display: none; }
   body { font-size: 16px; }
   header.top .wrap { gap: 8px; padding-bottom: 10px; padding-top: max(env(safe-area-inset-top), 10px); }
   header.top h1 { flex: 1 0 100%; padding-top: 10px; }
-  .apps { flex: 1 0 100%; order: 1; }
-  .app { flex: 1; justify-content: center; min-height: 46px; }
+  .appRow { flex: 1 0 100%; order: 1; gap: 6px; }
+  .apps { flex: 1; min-width: 0; }
+  .pay { min-height: 54px; padding: 0 9px; font-size: 13px; gap: 4px; }
+  .app { flex: 1; justify-content: center; min-height: 46px; padding: 0 6px; gap: 4px; }
+  .app small { font-size: 11px; }
   .tabs { flex: 1 0 100%; order: 1; }
   .tab { flex: 1; min-height: 46px; font-size: 16px; padding: 0 4px; white-space: nowrap; }
   header.top .sp { display: none; }
   #upd { order: 2; flex: 1; }
   #reload, #logout { order: 3; min-height: 36px; }
+}
+@media (max-width: 400px) {
+  .pay > span:first-child { display: none; }
+  .pay { white-space: normal; max-width: 92px; text-align: left; }
 }
 .btn { border: 1px solid var(--line); background: var(--surface-1); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
@@ -211,9 +225,13 @@ details.dl td.c-m { display: none; }
   <div id="app">
     <header class="top"><div class="wrap">
       <h1>요금 · 이용자 관리</h1>
-      <div class="apps" role="tablist" aria-label="앱 고르기">
-        <button class="app" role="tab" data-app="mt" aria-selected="true"><b>말통</b><small id="amMt"></small></button>
-        <button class="app" role="tab" data-app="g2" aria-selected="false"><b>귀띔</b><small id="amG2"></small></button>
+      <div class="appRow">
+        <div class="apps" role="tablist" aria-label="앱 고르기">
+          <button class="app" role="tab" data-app="mt" aria-selected="true"><b>말통</b><small id="amMt"></small></button>
+          <button class="app" role="tab" data-app="g2" aria-selected="false"><b>귀띔</b><small id="amG2"></small></button>
+        </div>
+        <!-- 2026-12-19 오너: "말통 귀뜸 옆에 제미나이 결제잔액 바로가기 버튼" · 귀띔 설정의 'Gemini 잔액 · 충전'과 같은 곳 (두 앱이 같은 Google 결제 계정) -->
+        <a class="pay" data-ext href="https://aistudio.google.com/billing" target="_blank" rel="noopener" title="Google AI Studio › 결제: Gemini API 키의 남은 선불 잔액 · 충전 (새 창)"><span aria-hidden="true">💳</span><span>Gemini API 잔액<small>충전</small></span></a>
       </div>
       <div class="tabs" role="tablist" id="mtTabs" aria-label="말통 메뉴">
         <button class="tab" role="tab" data-tab="cost" aria-selected="true">이용요금</button>
@@ -1156,8 +1174,23 @@ $('#g2Forget').onclick = () => { if (!confirm('이 기기에 저장한 귀띔 �
 setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(true); }, 60000);   // 귀띔 앱 위쪽 사용량과 같게 1분마다
 addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') { renderG2(); renderG2R(); } }, 150); });
 
+/* ---------- 바깥 페이지 (Google 결제 등) ---------- */
+// 2026-12-19 오너: "한번 로그인 하면 아이디 패스워드 자꾸 물어보지 않게" — 아이폰·아이패드 홈 화면 앱에서 새 창은 앱 속 브라우저로 열려
+// Google 로그인이 남지 않음 → 진짜 Safari 로 엶 (x-safari-https:, iOS 17+). Safari 에서 한 번 로그인하면 그다음부터는 안 물음.
+// Safari 로 안 넘어가면 (옛 iOS) 1초 뒤 예전처럼 새 창.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function openOut(url) {
+  if (!IOS) return false;
+  let gone = false; const off = () => { gone = true; };
+  document.addEventListener('visibilitychange', off, { once: true }); addEventListener('blur', off, { once: true });
+  try { (window.top || window).location.href = 'x-safari-' + url; } catch (e) { location.href = 'x-safari-' + url; }
+  setTimeout(() => { if (!gone && !document.hidden) window.open(url, '_blank', 'noopener'); }, 1000);
+  return true;
+}
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
+
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19e';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19g';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
