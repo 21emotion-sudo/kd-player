@@ -2172,7 +2172,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div class="myLvT">참고 파일 올리기 <span>(선택 · PDF·문서·사진 · 한 개 10MB · 5개까지)</span></div>
       <label class="myUp" id="myRefBtn">📎 파일 고르기<input type="file" id="myRefIn" multiple accept=".pdf,.txt,.md,.doc,.docx,.hwp,.hwpx,.ppt,.pptx,.xls,.xlsx,image/*,text/markdown,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/hwp+zip,application/octet-stream" style="display:none"></label>
       <div id="myRefL"></div>
-      <div class="myRfN" id="myRefN">⚠️ 내가 쓸 권한이 있는 자료만 올려 주세요. 군사 기밀 · 회사 대외비 · 개인정보가 든 자료는 올리지 마세요. 올린 파일은 내 드라마를 만들 때만 참고하고 다른 회원에게는 보이지 않아요.</div>
+      <div class="myRfN" id="myRefN">⚠️ 내가 쓸 권한이 있는 자료만 올려 주세요. 군사 기밀 · 회사 대외비 · 개인정보가 든 자료는 올리지 마세요. 올린 파일은 내 드라마를 만들 때만 참고하고 다른 회원에게는 보이지 않아요. 앱에서 지우면 바로, 계정을 지우면 전부, 구독이 끝나면 90일 뒤에 지워져요.</div>
       <button class="btn" id="myRoleSave" type="button">직접 적은 역할 저장</button>
       <div id="myRoleN" style="font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line"></div>
     </div>
@@ -7118,7 +7118,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.7.3';
+const VER = '2.7.4';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
