@@ -1803,6 +1803,16 @@ html body #tkLog .tkPend .pdW i:nth-child(3){animation-delay:.4s}
 /* 2.4.6 (오너: "텍스트 여백이 없어"): 설정 흰 칸 안쪽 여백 · 칸 사이 간격 */
 html body #sheetSet .set{padding:14px 16px;margin:0 0 10px;border-bottom:0;box-sizing:border-box}
 html body .tkVh{margin:0 0 8px;text-align:center;font-size:12.5px;line-height:1.45}
+html.ui2 body #homeMain .u2Sh{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:12px 0 0;padding:12px 16px;border:0;border-radius:16px;background:#fff;color:var(--u2ink);text-align:left;box-shadow:0 2px 0 var(--u2s);font:inherit;cursor:pointer}
+html.ui2 body #homeMain .u2Sh img{flex:none;width:52px;height:52px;display:block}
+html.ui2 body #homeMain .u2Sh .l{flex:1;font-size:14px;line-height:1.45;color:var(--u2m);word-break:keep-all}
+html.ui2 body #homeMain .u2Sh .l b{color:var(--u2ink);font-size:15.5px}
+html.ui2 body #homeMain .u2Sh i{flex:none;font-style:normal;color:var(--u2m);font-size:18px}
+@keyframes bpop{0%{transform:scale(1)}35%{transform:scale(1.07)}70%{transform:scale(.97)}100%{transform:scale(1)}}
+html body #lyrIn .bpop{animation:bpop .36s ease-out}
+html body #lyrIn .say.l .bub.bpop{transform-origin:left center}
+html body #lyrIn .say.r .bub.bpop{transform-origin:right center}
+@media (prefers-reduced-motion:reduce){html body #lyrIn .bpop{animation:none;filter:brightness(1.06)}}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2157,6 +2167,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div id="gGoogle" style="display:none"><div id="gGBtn"></div><div class="gor">또는 이메일 인증코드로</div></div>
       <div class="gfield"><input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="구독 등록된 메일 주소"><button class="btn" id="gSend">코드 받기</button></div>
       <div id="gSign" style="display:none">
+        <div class="gsignh" id="gRefN" style="display:none">🎁 친구가 보낸 링크로 오셨어요. 가입하면 <b>바로</b> 쓸 수 있고, <b>정식 출시 전까지 영구 회원</b>이라 모든 기능이 무료예요.</div>
         <div class="gsignh">처음 오셨네요. 관리자가 누구신지 알아볼 수 있게 <b>실명</b>을 적어 주세요.</div>
         <div class="gfield"><input id="gName" autocomplete="name" maxlength="40" placeholder="실명 (필수)"></div>
         <div class="gfield"><input id="gVia" maxlength="80" placeholder="소개해 준 분 (선택)"></div>
@@ -2452,10 +2463,12 @@ function realName() {
   if (n.length < 2 || n.includes('@')) { gateMsg('실명을 적어 주세요 (2글자 이상).\n관리자가 누구신지 확인한 뒤 승인합니다.', true); $('#gName').focus(); return ''; }
   return n;
 }
+/* 2.4.13: 공유 링크(?ref=)로 온 새 사람 – 서버 5.13.7부터 바로 승인 · 정식 출시 전까지 영구 */
+function refPre() { return !!localStorage.getItem('kdp.ref') && verGE(AUTH.v, '5.13.7'); }
 function askName(p) {
-  NEED = p; $('#gSign').style.display = ''; $('#gVia').style.display = '';
+  NEED = p; $('#gSign').style.display = ''; $('#gVia').style.display = ''; $('#gRefN').style.display = refPre() ? '' : 'none';
   $('#gApply').style.display = p.type === 'code' ? 'none' : ''; if (p.type === 'code') $('#gOk').textContent = '신청';
-  gateMsg('처음 오셨네요. 실명을 적고 "' + (p.type === 'code' ? '신청' : '이용 신청') + '"을 눌러 주세요.\n관리자가 확인하면 메일로 알려 드립니다.'); $('#gName').focus();
+  gateMsg('처음 오셨네요. 실명을 적고 "' + (p.type === 'code' ? '신청' : '이용 신청') + '"을 눌러 주세요.' + (refPre() ? '\n누르면 바로 시작해요.' : '\n관리자가 확인하면 메일로 알려 드립니다.')); $('#gName').focus();
 }
 $('#gApply').onclick = () => { if (!NEED) return; const n = realName(); if (!n) return; doLogin(Object.assign({}, NEED, { name: n, via: $('#gVia').value.trim() })); };
 function loadGIS() {
@@ -2493,9 +2506,9 @@ $('#gSend').onclick = async () => {
   try {
     const r = await gs('sendCode', em); AUTH.email = em.toLowerCase(); localStorage.setItem('kdp.em', AUTH.email);
     const isNew = r && r.member === false;
-    $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew ? '' : 'none'; $('#gApply').style.display = 'none';
+    $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew ? '' : 'none'; $('#gRefN').style.display = isNew && refPre() ? '' : 'none'; $('#gApply').style.display = 'none';
     $('#gOk').textContent = isNew ? '신청' : '확인';
-    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.' + (isNew ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.' : '')); $('#gCode').focus();
+    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.' + (isNew ? (refPre() ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 바로 시작해요 (정식 출시 전까지 영구 회원).' : '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.') : '')); $('#gCode').focus();
   } catch (e) { gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 };
@@ -3391,6 +3404,8 @@ $('#lpAI').onclick = () => { const i = lpI; lpClose(); openAsk(i); tutOn('ai'); 
 $('#lpRep').onclick = () => { const i = lpI; lpClose(); clearSel(); if (loop) stopLoop(); startLoop('1A', [i]); readyHint(); };
 $('#lpSel').onclick = () => { const i = lpI; lpClose(); selMode = true; sel.add(i); selLast = i; markSel(); toast('다른 문장도 짧게 눌러 더 고르세요'); };
 (() => {
+  /* 2.4.13 (오너: "다이어리에서 내가 말풍선을 다시 들으려고 짚으면 말풍선이 반응했으면 좋겠어 커졌다 작아진다든지") */
+  const bubPop = el => { const t = el.querySelector('.bub') || el; t.classList.remove('bpop'); void t.offsetWidth; t.classList.add('bpop'); setTimeout(() => t.classList.remove('bpop'), 420); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { } };
   const li = $('#lyrIn'); let timer = null, sx = 0, sy = 0, longDone = false;
   li.addEventListener('pointerdown', e => {
     const el = e.target.closest('.b'); if (!el || el.dataset.i == null) return;
@@ -3415,12 +3430,12 @@ $('#lpSel').onclick = () => { const i = lpI; lpClose(); selMode = true; sel.add(
     if (el.dataset.o != null) {   // a bubble of another selected day: jump there
       const id = el.closest('.sec').dataset.f, b = multi && multi.sec[id] && multi.sec[id][+el.dataset.o]; if (!b) return;
       if (queue) { queue.k = Math.max(0, queue.ids.indexOf(id)); queue.rep = 0; }
-      openTrack(fileById(id), { play: true, at: b.start + 0.01, keepQueue: !!queue, keepMulti: true }); return;
+      bubPop(el); openTrack(fileById(id), { play: true, at: b.start + 0.01, keepQueue: !!queue, keepMulti: true }); return;
     }
     const i = +el.dataset.i;
     if (selMode) { sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); return; }
     if (loop) stopLoop();
-    seekTo(i, true); tutOn('tap');
+    bubPop(el); seekTo(i, true); tutOn('tap');
   });
   const box = $('#lyr');
   ['touchmove', 'wheel'].forEach(ev => box.addEventListener(ev, () => userScrollT = Date.now(), { passive: true }));
@@ -5778,6 +5793,15 @@ function u2Pick(key) {
   if (!p.f) return { t1: '에피소드 고르기', t2: '목록에서 Day를 골라 주세요', how: '드라마 다이어리', go: () => homeList(key) };
   const L = label(p.f); return { t1: L.t1, t2: L.t2 || '', how: p.how, go: () => homeOpen(p.f, true) };
 }
+/* 2.4.13 (오너: "말통웹앱공유링크를 홈화면에 있는 말통에 만들어줘 iKON도 공유 하는 아이콘과 말통 아이콘을 합성 해서 만들어 줘"): 처음 화면 '말통 공유하기' – 공개판 주소만 보냄 */
+const SHARE_URL = 'https://21emotion-sudo.github.io/kd-player/';
+async function appShare() {
+  const ref = LIB && LIB.me && LIB.me.ref, url = SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : '');   // 서버 5.13.7: me.ref (내 추천 코드) → 받은 사람은 바로 가입
+  const d = { title: '말통', text: '말통 – 내 일터가 무대인 영어·일본어 드라마를 매일 듣고 AI와 말해 봐요.' + (verGE(AUTH.v, '5.13.7') ? ' 메일 주소로 가입하면 정식 출시 전까지 영구 회원으로 모든 기능이 무료예요.' : '') + ' 열어서 홈 화면에 추가하면 앱처럼 쓸 수 있어요.', url };
+  try { if (navigator.share) { await navigator.share(d); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(d.text + '\n' + d.url); toast('말통 주소를 복사했어요 · 카톡이나 문자에 붙여 넣어 보내세요', 3500); }
+  catch (e) { window.prompt('이 주소를 복사해서 보내 주세요', url); }
+}
 function u2Render() {
   const fja = flSel() === 'ja', H = $('#homeMain'), itB = itOn();
   if (fja && !JIDX) jaIdx().then(x => { if (x && MODE === 'home' && flSel() === 'ja') homeRender(); });
@@ -5800,6 +5824,7 @@ function u2Render() {
     <div class="u2Ai">${esc(aiNoteText())}</div>
     <button class="u2St" id="u2St" type="button" aria-expanded="false"><span class="n">${st}일</span><span class="l">${st ? '<b>연속 공부 중</b>' : '연속 공부'} · 오늘 목표 <b>${dn} / 3</b><br>3분 듣기나 대화 1번이면 1일</span><i>⌄</i></button>
     <div class="u2Gl" id="u2Gl" style="display:none"></div>
+    <button class="u2Sh" id="u2Sh" type="button"><img src="img/ui/share.webp" alt="" width="52" height="52"><span class="l"><b>말통 공유하기</b><br>친구에게 말통 웹앱 주소 보내기</span><i>›</i></button>
     ${planTipHTML(1)}
   </div>`;
   $('#u2D').onclick = () => { U2SUB = ''; p.go(); };
@@ -5809,6 +5834,7 @@ function u2Render() {
   $('#hmIt').onclick = () => { if (!itB) { toast('통역은 이 휴대폰(브라우저)에서는 아직 쓸 수 없어요 · 앱을 새로 고친 뒤 다시', 4000); return; } itOpen(); };
   $('#u2Tw').onclick = () => { U2SUB = 'words'; homeRender(); $('#homeMain').scrollTop = 0; };
   $('#u2St').onclick = () => { const g = $('#u2Gl'), on = g.style.display === 'none'; if (on && !g.innerHTML) { g.innerHTML = hmGoals(); hmGoalsBind(); } g.style.display = on ? '' : 'none'; $('#u2St').setAttribute('aria-expanded', on); $('#u2St i').textContent = on ? '⌃' : '⌄'; };
+  $('#u2Sh').onclick = appShare;
   planTipBind(H);
   setTimeout(u2WhyMaybe, 300);
 }
@@ -6844,7 +6870,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.12';
+const VER = '2.4.13';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
