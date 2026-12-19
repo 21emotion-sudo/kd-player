@@ -2448,6 +2448,9 @@ document.addEventListener('click', async e => {
   else if (k === 'chrome') location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
   else if (k === 'copy') { try { await navigator.clipboard.writeText(u); toast('주소를 복사했습니다\nSafari(안드로이드는 Chrome) 주소창에 붙여 넣으세요', 4000); } catch (x) { prompt('이 주소를 복사해 Safari(안드로이드는 Chrome)에서 여세요', u); } }
 });
+/* 2.4.16 (서버 5.13.7 · 오너 "로그인 링크로해"): 인증 메일의 [말통 열기 · 바로 로그인] 단추 = 주소 끝 #ml=열쇠 → 주소에서 바로 지우고, 서버 확인(cfg) 뒤 login type=link 로 */
+let ML_K = '';
+(() => { const m = /^#ml=([\w-]{16,80})$/.exec(location.hash || ''); if (!m) return; ML_K = m[1]; history.replaceState(null, '', location.pathname + location.search); })();
 (() => { const u = new URL(location.href), r = u.searchParams.get('ref'); if (r && /^[\w-]{4,20}$/.test(r)) { if (!localStorage.getItem('kdp.ref')) localStorage.setItem('kdp.ref', r); u.searchParams.delete('ref'); history.replaceState(null, '', u.pathname + u.search + u.hash); } })();
 const PEND_MSG = '이용 신청이 접수되었습니다.\n관리자가 확인하면 메일로 알려 드립니다. 승인 후 "다시 확인"을 누르면 바로 다이어리를 받습니다.';   // without a successful check for this long, the downloaded diary is locked until online again
 let gateMode = '', purging = null, gisP = null;
@@ -2542,7 +2545,7 @@ $('#gSend').onclick = async () => {
   gateBusy(true); gateMsg('인증코드를 보내는 중…');
   try {
     const r = await gs('sendCode', em); AUTH.email = em.toLowerCase(); localStorage.setItem('kdp.em', AUTH.email);
-    if (r && r.direct && r.t) {   // 2.4.14 (오너: "등록된 이메일은 인증코드를 안 물었으면" → 코드 없이 + 알림 메일 · 서버 5.13.7, 관리자 메일은 코드 그대로)
+    if (r && r.direct && r.t) {   // 2.4.14 코드 없이 로그인 (서버가 direct를 줄 때만 · 2.4.16: 오너가 대신 '로그인 링크'를 골라 지금 서버는 안 줌)
       AUTH.t = r.t; AUTH.email = r.email || AUTH.email; AUTH.req = true;
       localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', AUTH.email); localStorage.setItem('kdp.areq', '1');
       authOk(); hideGate(); toast((r.name || AUTH.email) + ' 님, 환영합니다'); sync(true); return;
@@ -2550,7 +2553,7 @@ $('#gSend').onclick = async () => {
     const isNew = r && r.member === false;
     $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew ? '' : 'none'; $('#gRefN').style.display = isNew && refPre() ? '' : 'none'; $('#gApply').style.display = 'none';
     $('#gOk').textContent = isNew ? '신청' : '확인';
-    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.' + (isNew ? (refPre() ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 바로 시작해요 (정식 출시 전까지 영구 회원).' : '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.') : '')); $('#gCode').focus();
+    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.' + (r && r.ml ? '\n메일(스팸함 포함)의 [바로 로그인] 단추를 누르거나, 6자리 코드를 아래에 입력해 주세요.' : '\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.') + (isNew ? (refPre() ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 바로 시작해요 (정식 출시 전까지 영구 회원).' : '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.') : '')); $('#gCode').focus();
   } catch (e) { gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 };
@@ -2580,6 +2583,8 @@ async function authBoot() {
     if (/unknown fn/.test(e.message)) { AUTH.req = false; localStorage.setItem('kdp.areq', '0'); }
   }
   acctInfo();
+  if (ML_K && AUTH.t) { ML_K = ''; toast('이미 로그인되어 있어요'); }
+  if (ML_K) { const k = ML_K; ML_K = ''; showGate('메일의 로그인 링크를 확인하는 중…'); doLogin({ type: 'link', k, ref: localStorage.getItem('kdp.ref') || '' }); return false; }
   if (AUTH.req && !AUTH.t) { showGate(); return false; }
   return true;
 }
@@ -6933,7 +6938,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.15';
+const VER = '2.4.16';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
