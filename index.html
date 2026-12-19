@@ -1575,16 +1575,21 @@ html.ui2 body #homeMain .u2Head .u2Lead{display:block;margin:0 0 6px}
 html.ui2 body #homeMain .u2HTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 html.ui2 body #homeMain .u2HTop .u2RTag{margin-bottom:0}
 html.ui2 body #homeMain .u2HTop .u2RGo{padding:7px 11px;font-size:12.5px}
-html.ui2 body #homeMain .u2Who{display:flex;align-items:center;gap:14px;margin-top:2px}
+html.ui2 body #homeMain .u2Who{display:block;margin-top:2px}
 html.ui2 body #homeMain .u2WPic{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.08)}
 html.ui2 body #homeMain .u2Bub{position:relative;flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:1px;padding:9px 10px;border-radius:14px;background:#f3edff;border:1.5px solid #d9ccff}
-html.ui2 body #homeMain .u2Bub::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:9px solid #d9ccff;border-left:0}
-html.ui2 body #homeMain .u2Bub::after{content:"";position:absolute;left:-6.5px;top:50%;margin-top:-5.5px;border:5.5px solid transparent;border-right:7px solid #f3edff;border-left:0}
+html.ui2 body #homeMain .u2Bub{z-index:2;flex-wrap:nowrap;align-items:center;justify-content:space-between;padding:7px 7px 7px 11px}
+html.ui2 body #homeMain .u2Bub .u2RNow{flex:1;min-width:0}
+html.ui2 body #homeMain .u2Bub .u2RGo{flex:none;padding:7px 10px;border-radius:11px;font-size:12px}
+html.ui2 body #homeMain .u2Bub::before{content:"";position:absolute;left:14px;top:100%;margin-top:-1px;width:26px;height:41px;background:#d9ccff;clip-path:polygon(0 0,100% 0,68% 100%)}
+html.ui2 body #homeMain .u2Bub::after{content:"";position:absolute;left:16.5px;top:100%;margin-top:-3px;width:21px;height:36px;background:#f3edff;clip-path:polygon(0 0,100% 0,68% 100%)}
+html.ui2 body #homeMain .u2Bub .u2Nm{color:var(--u2ink,#3b2a20)}
+html.dark.ui2 body #homeMain .u2Bub .u2Nm{color:#fff3e8}
 html.ui2 body #homeMain .u2Bub .u2RNow{font-size:15px;font-weight:900;color:#5b3cc4;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 html.ui2 body #homeMain .u2Bub small{font-size:11.5px;color:var(--u2m);white-space:nowrap}
 html.dark.ui2 body #homeMain .u2Bub{background:#2f2840;border-color:#5a4a8a}
-html.dark.ui2 body #homeMain .u2Bub::before{border-right-color:#5a4a8a}
-html.dark.ui2 body #homeMain .u2Bub::after{border-right-color:#2f2840}
+html.dark.ui2 body #homeMain .u2Bub::before{background:#5a4a8a}
+html.dark.ui2 body #homeMain .u2Bub::after{background:#2f2840}
 html.dark.ui2 body #homeMain .u2Bub .u2RNow{color:#cbb8ff}
 html.dark.ui2 body #homeMain .u2Bub small{color:#c9bcae}
 html.dark.ui2 body #homeMain .u2Head .u2Lead b{color:#f1e7dc}
@@ -5835,9 +5840,19 @@ function heroPic() {
 const HERO_LBL = { design: '설계자', contractor: '시공자', supervision: '감리자', pmc: '발주자대리인', operator: '운영자', biz: '비즈니스', it: 'IT·테크', fin: '금융·법률', travel: '여행·호텔', trade: '무역·물류', med: '의료·제약', sports: '스포츠·엔터', life: '유학·이민', haru: '덕후 여행자', trip: '출장 가는 회사원' };
 function heroRoleLabel() { return '나는 ' + (HERO_LBL[heroPic().replace(/_[mf]$/, '')] || '발주자대리인'); }
 $('#jaToEn').onclick = () => { flSet('en'); setTimeout(() => { const e = $('#trkSet'); if (e && e.style.display !== 'none') e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120); };   // 1.61.2
-function hmRoleGo() {
-  if (!AUTH.t && flSel() !== 'ja') { toast('로그인하면 내 역할을 고를 수 있어요', 3500); return; }
-  openSet(); setTimeout(() => { const e = $(flSel() === 'ja' ? '#jaTrk' : '#trkSet'); if (e && e.style.display !== 'none') { e.scrollIntoView({ block: 'start', behavior: 'smooth' }); e.classList.add('hi'); setTimeout(() => e.classList.remove('hi'), 2200); } }, 350);
+/* 2.7.9 (오너: "내가 주인공인 영어드라마 / 이름/역할 바꾸기 / 이름, 역할 같이 보여주고"): 처음 화면 말풍선 = 주인공 이름 · 역할
+   이름 = '내 이름으로 듣기'에 적은 이름(쓸 수 있는 회원), 없으면 지금 트랙 이야기 주인공 · 일본어 = 하루 / 다온 */
+function heroNmNow() {
+  try {
+    if (flSel() === 'ja') { const m = jaSerOf().n.match(/(하루|다온)/); return m ? m[1] : '하루'; }
+    const h = hero(); if (h) return h.first + ' ' + h.last;
+    const f = heroForms(0); return (f && f[1]) || 'Joe Lee';
+  } catch (e) { return 'Joe Lee'; }
+}
+function hmRoleGo(nm) {
+  if (!AUTH.t && flSel() !== 'ja') { toast('로그인하면 내 이름과 역할을 고를 수 있어요', 3500); return; }
+  const hs = nm === 1 && flSel() !== 'ja' ? $('#heroSet') : null;
+  openSet(); setTimeout(() => { const e = hs && hs.style.display !== 'none' ? hs : $(flSel() === 'ja' ? '#jaTrk' : '#trkSet'); if (e && e.style.display !== 'none') { e.scrollIntoView({ block: 'start', behavior: 'smooth' }); e.classList.add('hi'); setTimeout(() => e.classList.remove('hi'), 2200); } }, 350);
 }
 /* 1.59.9 (오너: "목록을 아이콘만 길게만 할 게 아니라 목록이 보여야지"): 처음 화면 [목록] 단추 안에 목록 내용 한 줄 (예: 중급 3 · 상급 30) */
 function bListSub() {
@@ -5966,7 +5981,7 @@ function u2Render() {
   const key = 'continuous', p = u2Pick(key), st = streak(), G = goalsNow(), dn = G.filter(g => g.ok).length;
   const trk = !fja && LIB && LIB.me && LIB.me.track ? trkName(LIB.me.track) : '';
   H.innerHTML = `<div class="u2">
-    <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말통 특화 기능</span><span class="u2RGo">역할 바꾸기 ›</span></span><span class="u2Lead"><b>${fja ? '덕질 여행이 무대인 일본어 드라마' : '내 일터가 무대인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Pic u2WPic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Bub"><span class="u2RNow">${fja ? esc(jaSerOf().n) : trk ? esc(trk) : esc(heroRoleLabel())}</span><small>${fja ? '바꿀 수 있어요' : '바꾸거나 직접 적어요'}</small></span></span></button>
+    <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말통 특화 기능</span></span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
     <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</span></button>
     <div class="u2Q">무엇을 할까요?</div>
     <div class="u2Grid">
@@ -5982,7 +5997,7 @@ function u2Render() {
     ${planTipHTML(1)}
   </div>`;
   $('#u2D').onclick = () => { U2SUB = ''; p.go(); };
-  if ($('#u2R')) $('#u2R').onclick = hmRoleGo;
+  if ($('#u2R')) $('#u2R').onclick = () => hmRoleGo(1);
   $('#u2Td').onclick = () => { U2SUB = 'drama'; homeRender(); $('#homeMain').scrollTop = 0; };
   $('#hmT').onclick = () => { U2SUB = ''; openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
   $('#hmIt').onclick = () => { if (!itB) { toast('통역은 이 휴대폰(브라우저)에서는 아직 쓸 수 없어요 · 앱을 새로 고친 뒤 다시', 4000); return; } itOpen(); };
@@ -7086,7 +7101,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.7.8';
+const VER = '2.7.9';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
