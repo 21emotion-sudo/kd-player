@@ -7006,7 +7006,7 @@ let seeking = false;
 $('#seek').addEventListener('input', e => { seeking = true; if (au.duration) $('#tCur').textContent = fmt(e.target.value / 1000 * au.duration); });
 $('#seek').addEventListener('change', e => { seeking = false; if (au.duration) { if (loop) stopLoop(); au.currentTime = e.target.value / 1000 * au.duration; tick(true, true); } });
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName) || e.target.isContentEditable || e.isComposing) return;   // 2.6.7 (오너: "띄어쓰기하려고 스페이스바를 누르면 드라마가 재생됨") 글 쓰는 칸에서는 단축키 안 씀
   if (e.code === 'Space') { e.preventDefault(); if (au.paused && !gw) play(true); else pause(); }
   else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'r' || e.key === 'R') $('#bLoop').click();
@@ -7015,7 +7015,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.6.6';
+const VER = '2.6.7';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
