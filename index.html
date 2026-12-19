@@ -5896,7 +5896,7 @@ function u2Pick(key) {
     const fo = (LIB.folders || []).find(x => x.key === 'my'), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
     const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [], lv = localStorage.getItem('kdp.lastL3'), lp = lv && fileById(lv);
     if (!fs.length) return { t1: '나만의 드라마 준비 중', t2: MYROLE && MYROLE.t ? '적은 역할로 첫 편을 만들고 있어요 · 보통 다음 날 올라와요' : '설정 › 내 역할을 직접 적기에 내 상황을 적어 주세요', how: EN_LV.my, go: () => { openSet(); setTimeout(() => { const e = $('#myRoleSet'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } };
-    p = lp && isAdv(lp.name) === 3 ? { f: lp, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: fs.some(f => !seen[f.id]) ? '다음 편' : '다시 듣기' };
+    p = lp && isAdv(lp.name) === 3 ? { f: lp, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: fs.some(f => !seen[f.id]) ? '다음 편' : LIB.me && LIB.me.myEnd ? '🎁 맛보기 끝 · 다시 듣기' : '다시 듣기' };
   } else if (key === 'adv' || key === 'c1') {
     const E = key === 'c1' ? 2 : 1, last = localStorage.getItem('kdp.last'), lf = last && fileById(last), fo = (LIB.folders || []).find(x => x.key === key), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
     const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [];
@@ -6572,6 +6572,7 @@ function myRoleUI() {
   if (ok && MYROLE === null && verGE(AUTH.v, '5.12.3')) { MYROLE = loc || {}; gs1('myRole', 'get').then(r => { MYROLE = r && r.t && !/^[\w-]{20,}\.[\w-]{20,}$/.test(r.t) ? r : (loc || {});
     if (MYROLE && loc && MYROLE.t === loc.t && !MYROLE.lv && loc.lv) MYROLE.lv = loc.lv; myRoleUI(); }).catch(() => { }); }
   const cur0 = MYROLE || loc || {};
+  if (cur0.t && !cur0.lv && MY_LVS.includes(me.myLv)) cur0.lv = me.myLv;
   if (ok && document.activeElement !== $('#myRoleT') && !MY_T_DIRTY) $('#myRoleT').value = cur0.t || '';
   if (MY_LV_PICK === null || !MY_LV_DIRTY) MY_LV_PICK = MY_LVS.includes(cur0.lv) ? cur0.lv : '';
   myLvPaint(ok);
@@ -6590,7 +6591,7 @@ function myLvPaint(ok) {
 document.querySelectorAll('#myRoleLv button').forEach(b => b.onclick = () => { if (b.disabled) return; MY_LV_PICK = b.dataset.lv; MY_LV_DIRTY = true; $('#myRoleLv').classList.remove('need'); myLvPaint(true); });
 $('#myRoleT').addEventListener('input', () => { MY_T_DIRTY = true; });
 function myLvRow() {
-  const lv = (MYROLE && MYROLE.lv) || (safeJSON(localStorage.getItem('kdp.myRole')) || {}).lv || '';
+  const lv = (MYROLE && MYROLE.lv) || (safeJSON(localStorage.getItem('kdp.myRole')) || {}).lv || (LIB && LIB.me && LIB.me.myLv) || '';
   const D = { A1: '아주 짧은 말 · 기본 낱말 · 천천히', A2: '짧은 일상 문장 · 쉬운 낱말 · 조금 천천히', B1: '중급(B1)과 같은 짧은 말 · 현장 용어는 한글 뜻을 함께', B2: '중급(B2)처럼 길고 빠른 문장', C1: '상급(C1)처럼 실무 표현 · 원어민 빠르기', C2: '원어민 수준 그대로 · 관용 표현까지' };
   return [MY_LVS.includes(lv) ? 'CEFR ' + lv + ' (' + MY_LV_TXT[lv] + ')' : '수준 선택 필요', '내 역할 맞춤', ['내가 적은 역할의 주인공이 되는 나만의 이야기 · 한 시즌 20 Day', MY_LVS.includes(lv) ? lv + ': ' + D[lv] : '역할 카드에서 수준(A1~C2)을 꼭 골라 주세요', '내가 들은 편보다 2편을 앞서 미리 만들어 둬요']];
 }
@@ -7013,7 +7014,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.7.0';
+const VER = '2.7.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
