@@ -24,6 +24,7 @@ cpSync(join(ROOT, 'vocab'), join(OUT, 'vocab'), { recursive: true, filter: s => 
 
 // 2. 고칠 곳: [파일, 기준 문장, 바꿀 문장, 나와야 하는 횟수]
 const PATCHES = [
+  ['index.html', '친구에게 말통 웹앱 주소 보내기', '친구에게 말통 앱 알려 주기', 1],   // 2.4.13 공유 단추 (앱은 스토어 주소를 보냄 – store.js appShareApp)
   ['index.html', '\n<head>\n', '\n<head>\n<script>window.KDP_NATIVE = 1;</script>\n', 1],   // 2.4.0: 주석 안에도 <head> 글자가 생겨 줄 단위로 찾음
   ['index.html', '</body>', '<script src="native/store.js"></script>\n</body>', 1],
   // 앱 안에서는 Google 로그인 버튼을 쓰지 않음 (앱 내장 화면에서 Google 이 막고, 애플은 Google 로그인이 있으면 Apple 로그인도 요구)
@@ -60,7 +61,8 @@ const PATCHES = [
   ['index.html', '처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.', '처음 오셨네요. 실명과 코드를 넣고 "시작"을 누르면 바로 무료 체험이 시작됩니다.', -1],
   ['index.html', '처음 오셨네요. 관리자가 누구신지 알아볼 수 있게 <b>실명</b>을 적어 주세요.', '처음 오셨네요. <b>실명</b>을 적어 주세요.', -1],
   ['index.html', "실명을 적어 주세요 (2글자 이상).\\n관리자가 누구신지 확인한 뒤 승인합니다.", '실명을 적어 주세요 (2글자 이상).', -1],
-  ['index.html', "처음 오셨네요. 실명을 적고 \"' + (p.type === 'code' ? '신청' : '이용 신청') + '\"을 눌러 주세요.\\n관리자가 확인하면 메일로 알려 드립니다.", "처음 오셨네요. 실명을 적고 \"' + (p.type === 'code' ? '시작' : '시작하기') + '\"을 눌러 주세요.", -1],
+  ['index.html', "처음 오셨네요. 실명을 적고 \"' + (p.type === 'code' ? '신청' : '이용 신청') + '\"을 눌러 주세요.' + (refPre() ? '\\n누르면 바로 시작해요.' : '\\n관리자가 확인하면 메일로 알려 드립니다.')", "처음 오셨네요. 실명을 적고 \"' + (p.type === 'code' ? '시작' : '시작하기') + '\"을 눌러 주세요.'", 1],   // 2.4.13 형태 (refPre 추가)
+  ['index.html', "function refPre() { return !!localStorage.getItem('kdp.ref') && verGE(AUTH.v, '5.13.7'); }", "function refPre() { return false; }   // 앱: 웹 추천 링크 혜택(정식 출시 전 영구 회원) 안내 안 함", 1],
   ["index.html", "if (p.type === 'code') $('#gOk').textContent = '신청';", "if (p.type === 'code') $('#gOk').textContent = '시작';", -1],
   ['index.html', '<button class="btn" id="gApply" style="display:none">이용 신청</button>', '<button class="btn" id="gApply" style="display:none">시작하기</button>', -1],
   ["index.html", "$('#gOk').textContent = isNew ? '신청' : '확인';", "$('#gOk').textContent = isNew ? '시작' : '확인';", -1],

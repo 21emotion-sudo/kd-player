@@ -16,6 +16,7 @@
     "@capacitor/browser": "8.0.5",
     "@capacitor/core": "8.7.1",
     "@capacitor/ios": "8.7.1",
+    "@capacitor/share": "8.0.3",
     "@revenuecat/purchases-capacitor": "15.2.0"
   },
   "devDependencies": {

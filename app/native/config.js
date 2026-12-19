@@ -28,6 +28,15 @@ export const STORE = {
     { id: 'ad_tip_big', cups: 3, name: '🎁 크게 응원', fallback: '11,000원' },
   ],
 
+  // 말통 공유하기 (플레이어 2.4.13 #u2Sh): 앱에서는 웹앱 주소·웹 가입 혜택 대신 스토어 주소를 보냄 (애플 3.1.1/3.1.3 – 앱 밖 결제·혜택으로 이끌지 않기)
+  // App Store Connect 에 앱을 만든 뒤 appStoreUrl 에 https://apps.apple.com/kr/app/id숫자 를 넣음. 비어 있으면 아이폰은 개발자 사이트 주소를 보냄
+  share: {
+    playUrl: 'https://play.google.com/store/apps/details?id=com.airportdiaries.app',
+    appStoreUrl: '',
+    siteUrl: 'https://21emotion-sudo.github.io/',
+    text: '말통 – 내 일터가 무대인 영어·일본어 드라마를 매일 듣고 AI와 말해 봐요.',
+  },
+
   // 보상형 광고 (오너 결정 2026-12-15): 무료 회원만, 원할 때만 (광고 보고 AI 1번 더 · 지난 Day 하나 24시간). 구독자·체험 중에는 광고 없음
   // AdMob 계정을 만든 뒤 '보상형' 광고 단위 ID 로 바꾸고 test 를 false 로 (STORE_GUIDE.md 3-4). 지금 값은 Google 공식 테스트 ID
   // 앱 ID(~ 들어간 것)는 android/app/src/main/res/values/strings.xml 의 admob_app_id 와 ios/App/App/Info.plist 의 GADApplicationIdentifier 에 넣음

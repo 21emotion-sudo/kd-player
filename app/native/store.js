@@ -5,6 +5,7 @@ import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Purchases, PRODUCT_CATEGORY } from '@revenuecat/purchases-capacitor';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
+import { Share } from '@capacitor/share';
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { STORE } from './config.js';
 
@@ -317,6 +318,20 @@ function aiAgree(fn0) { return function (...a) {
 if (NATIVE && typeof openAsk0 === 'function') window.openAsk = aiAgree(openAsk0);
 const openTalk0 = window.openTalk;   // 1.27.0 AI 회화 연습 (말한 내용이 Gemini 로 감)
 if (NATIVE && typeof openTalk0 === 'function') { window.openTalk = aiAgree(openTalk0); const b = document.getElementById('akTalk'); if (b) b.onclick = () => window.openTalk(); }
+/* 2.4.13 말통 공유하기 (#u2Sh → appShare): 웹판은 웹앱 주소 + 추천 코드 + '웹 가입 시 무료' 안내를 보냄.
+   앱에서는 스토어 주소와 기능 소개만 보냄 – 앱 밖 가입·결제로 이끄는 글은 스토어 심사에서 문제가 됨. 추천 코드(ref)는 앱 설치로는 이어지지 않아 넣지 않음 */
+async function appShareApp() {
+  const C = STORE.share || {}, url = IOS ? (C.appStoreUrl || C.siteUrl) : C.playUrl;
+  const text = C.text || '말통';
+  try { await Share.share({ title: '말통', text, url, dialogTitle: '말통 공유하기' }); return; }
+  catch (e) { if (/cancel/i.test((e && e.message) || '')) return; }
+  try { await navigator.clipboard.writeText(text + '\n' + url); (window.toast || alert)('말통 주소를 복사했어요 · 카톡이나 문자에 붙여 넣어 보내세요', 3500); }
+  catch (e) { window.prompt('이 주소를 복사해서 보내 주세요', url); }
+}
+if (NATIVE && typeof window.appShare === 'function') {
+  const s0 = window.appShare; window.appShare = appShareApp;
+  const b = document.getElementById('u2Sh'); if (b && b.onclick === s0) b.onclick = appShareApp;
+}
 const itOpen0 = window.itOpen;   // 2.3.0 통역 (상대 말 녹음이 Gemini 로 감)
 if (NATIVE && typeof itOpen0 === 'function') { window.itOpen = aiAgree(itOpen0); const h = document.getElementById('hmIt'); if (h && h.onclick === itOpen0) h.onclick = () => window.itOpen(); }
 
