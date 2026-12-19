@@ -2137,7 +2137,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div id="trkViewBox" style="display:none;margin-top:10px"><div style="font-size:13px;font-weight:600">목록에 보일 분야</div><div class="chips" id="trkView"></div></div>
     </div>
     <div class="myRoleIn" id="myRoleSet" style="display:none"><div class="myRoleTag">✨ 말통 특화 기능 · 나만의 드라마</div><div class="myRoleT1">✏️ 내 역할을 직접 적기<em class="lockb" id="myRoleLk">🔒 맞춤형 · 베타 테스터</em></div>
-      <textarea id="myRoleT" rows="3" maxlength="200" placeholder="예) 일본 거래처와 화상 회의를 자주 하는 무역회사 대리 · 해외 현장에 처음 나가는 설비 엔지니어"></textarea>
+      <textarea id="myRoleT" rows="3" maxlength="200" placeholder="예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조."></textarea>
       <button class="btn" id="myRoleSave" type="button">직접 적은 역할 저장</button>
       <div id="myRoleN" style="font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line"></div>
     </div>
@@ -6582,7 +6582,7 @@ function myRoleUI() {
   if (ok && document.activeElement !== $('#myRoleT')) $('#myRoleT').value = cur0.t || '';
   $('#myRoleN').textContent = !ok && me.plan === 'comp' ? '🔒 베타 테스터에게도 열렸어요 · 서버를 새 버전으로 올리면 바로 적을 수 있어요.'
     : !ok
-    ? '🔒 맞춤형 회원은 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 ' + (ja ? '일본어' : '영어') + ' 드라마를 받을 수 있어요 (베타 테스터는 맛보기로 3편).\n예) 일본 거래처와 화상 회의를 자주 하는 무역회사 대리'
+    ? '🔒 맞춤형 회원은 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 ' + (ja ? '일본어' : '영어') + ' 드라마를 받을 수 있어요 (베타 테스터는 맛보기로 3편).\n예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조.'   // 2.6.8 (오너: "예제 텍스트도 이미지글로 써줘")
     : cur0.t ? '지금: ' + cur0.t + (cur0.at ? ' (' + cur0.at + ' 저장)' : '') + '\n📅 내일 에피소드부터 이 역할로 드라마에 올라와요. 바꾸면 그다음 날부터 바뀌어요.' + MYROLE_TASTE(me)
     : '내 상황을 적어서 저장하면 📅 내일 에피소드부터 그 역할로 ' + (ja ? '일본어' : '영어') + ' 드라마가 올라와요 (200자까지 · 지우고 저장하면 원래 역할로).' + MYROLE_TASTE(me);
 }
@@ -7015,7 +7015,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.6.7';
+const VER = '2.6.8';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
