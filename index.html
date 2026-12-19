@@ -155,6 +155,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .diary .en{background:rgba(255,255,255,.62);font-style:italic}
 .title{padding:6px 0 4px}
 .title .d{display:inline-block;background:rgba(0,0,0,.28);color:#fff;border-radius:12px;padding:3px 12px;font-size:13px;margin-bottom:6px}
+.b.title>.d{cursor:pointer}
+.b.title>.d::after{content:' ›';opacity:.8}
 .title .en{font-size:calc(var(--fe)*.95);font-weight:800;color:#1d2a35}
 .exhead .en{font-weight:700;font-size:calc(var(--fe)*.7);color:#2d3b47}
 .expr .en{display:inline-block;background:#fff;border-radius:14px;padding:9px 16px;font-size:calc(var(--fe)*.85);font-weight:700;border:2px dashed #8fa7b8}
@@ -3563,6 +3565,8 @@ function bddToggle(d, on) {
     }
     const jo = e.target.closest('[data-jo]'); if (jo) { jaOptSet(jo.dataset.jo, S[jo.dataset.jo] === false); return; }   // 1.62.0 일본어 히라가나 · 한글 발음 켜고 끄기
     const ct = e.target.closest('.cut.ok'); if (ct) { $('#cutView img').src = ct.querySelector('img').src; $('#cutView').classList.add('open'); return; }
+    /* 2.8.2 (오너: "타이틀옆 날짜를 눌러도 목록으로 연결해줘"): 제목 옆 [Day N · 날짜] 누르면 위 목록 단추와 같이 목록으로 */
+    if (e.target.closest('.b.title > .d') && !selMode && !longDone) { bddHide(); $('#bList').onclick(); return; }
     const el = e.target.closest('.b'); if (!el) { bddHide(); return; }
     if (longDone) { longDone = false; return; }
     if (el.dataset.o != null) {   // a bubble of another selected day: jump there
@@ -7123,7 +7127,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.8.1';
+const VER = '2.8.2';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
