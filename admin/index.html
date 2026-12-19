@@ -256,6 +256,10 @@ details.ll[open] > summary::before { content: '▾'; }
 details.ll > summary b { font-size: 15px; }
 details.ll > summary .cnt { margin-left: auto; font-variant-numeric: tabular-nums; }
 details.ll > summary .role { flex: 1 0 100%; font-size: 13px; padding-left: 22px; white-space: normal; }
+details.ll .lrefs { padding: 0 16px 10px 38px; font-size: 13px; }
+details.ll .lref { padding: 4px 0; overflow-wrap: anywhere; }
+details.ll .lref a { color: var(--accent-ink); text-decoration: underline; display: inline-block; padding: 4px 0; }
+@media (max-width: 600px) { details.ll .lrefs { padding: 0 14px 8px; } }
 details.ll.flash { box-shadow: 0 0 0 3px var(--accent); }
 details.ll .tscroll { padding: 0 16px 12px; }
 details.ll td.ttl { white-space: normal; min-width: 200px; }
@@ -1159,6 +1163,9 @@ function lKinds() {
     eps: (m.days || []).map(d => ({ n: d.n, t: d.t || '', dur: (d.size || 0) / D_BPS, made: seoulDay(d.mod), id: d.id })) }));
   return K;
 }
+const RF_TXT = { icao: 'ICAO 부속서', kr: '국내 공항 규정', adrm: 'IATA ADRM', af: '공군 교범(공개)' };
+const rfTxt = v => String(v || '').split(',').filter(Boolean).map(x => RF_TXT[x] || x).join(' · ');
+const kbmb = n => !n ? '' : n < 1048576 ? Math.max(1, Math.round(n / 1024)) + 'KB' : (n / 1048576).toFixed(1) + 'MB';
 function renderList() {
   const D = st.drama; if (!D) return;
   st.lf = st.lf || '';
@@ -1174,7 +1181,8 @@ function renderList() {
   $('#lList').innerHTML = K.map(x => {
     const m = x.my;
     let h = `<details class="ll" data-k="${esc(x.k)}"><summary><span class="lang">${D_LANG[x.lang]}</span><b>${esc(x.story)}</b><span class="muted">${esc(x.tier)}</span><span class="cnt muted">${x.eps.length}편 · 마지막 Day ${last(x) || '–'}</span>` +
-      (m ? `<span class="role muted">역할: ${esc(m.t)} · ${m.fl === 'ja' ? '일본어' : '영어'} · 들은 편 ${m.p} · 만든 편 ${m.m}${m.max ? ' (영구 = 맛보기 ' + m.max + '편)' : ''}${m.need ? ' · <b>더 만들 편 ' + m.need + '</b>' : ''}${m.ok ? '' : ' · 지금 등급으로는 못 씀'}${m.dir ? '' : ' · 아직 폴더 없음'}</span>` : '') + '</summary>';
+      (m ? `<span class="role muted">${m.t ? '역할: ' + esc(m.t) : '역할 아직 없음'} · ${m.fl === 'ja' ? '일본어' : '영어'}${m.rf ? ' · 참고 지침 ' + esc(rfTxt(m.rf)) : ''}${(m.refs || []).length ? ' · 참고 파일 ' + m.refs.length + '개' : ''}${m.wipe ? ' · <b>' + md(m.wipe) + ' 자동 삭제 예정</b> (못 쓰게 된 날 ' + md(m.off) + ')' : ''} · 들은 편 ${m.p} · 만든 편 ${m.m}${m.max ? ' (영구 = 맛보기 ' + m.max + '편)' : ''}${m.need ? ' · <b>더 만들 편 ' + m.need + '</b>' : ''}${m.ok ? '' : ' · 지금 등급으로는 못 씀'}${m.dir ? '' : ' · 아직 폴더 없음'}</span>` : '') + '</summary>';
+    if (m && (m.refs || []).length) h += '<div class="lrefs"><div class="muted">참고 파일 (드라이브에서 열기)</div>' + m.refs.map(r => `<div class="lref"><a href="https://drive.google.com/file/d/${encodeURIComponent(r.id)}/view" target="_blank" rel="noopener">📄 ${esc(r.name)}</a> <span class="muted">${kbmb(r.size)} · ${md(r.at)}</span></div>`).join('') + '</div>';
     h += '<div class="tscroll"><table><thead><tr><th>Day</th><th>제목</th><th class="num">길이</th><th>만든 날</th><th>듣기</th></tr></thead><tbody>';
     x.eps.forEach((e, i) => {
       const can = e.url || e.id, fut = e.made && e.made > today;
@@ -1185,7 +1193,7 @@ function renderList() {
     return h + (x.eps.length ? '' : '<tr><td colspan="5" class="muted">아직 만든 편이 없어요</td></tr>') + '</tbody></table></div></details>';
   }).join('');
   $('#lSrc').textContent = D.at ? `영어: 드라이브 ${D.at.slice(5)} 기준` : '';
-  $('#lNote').innerHTML = '영어는 드라이브 english/tracks (트랙 × 중급(B1) continuous · 중급(B2) adv · 상급(C1) c1), 일본어는 ja/data 의 index.json, 나만의 드라마는 english/custom. ' +
+  $('#lNote').innerHTML = '영어는 드라이브 english/tracks (트랙 × 중급(B1) continuous · 중급(B2) adv · 상급(C1) c1), 일본어는 ja/data 의 index.json, 나만의 드라마는 english/custom (참고 파일은 &lt;키&gt;/refs, 구독이 끝나고 90일 뒤 자동 삭제). ' +
     '만든 날이 오늘보다 뒤면 미리 만들어 둔 편이에요 (회원에게는 그날 열림). 영어 길이는 mp3 크기로 어림. ▶ 를 누르면 아래에서 바로 들어요 (영어·나만의 드라마는 서버에서 받아 오느라 몇 초 걸려요).';
   st.lK = K;
 }
@@ -1548,7 +1556,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19t';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19u';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
