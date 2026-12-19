@@ -1588,6 +1588,7 @@ html.ui2 body #homeMain .u2Hs{font-size:14px;color:var(--u2m);margin:0 2px 14px;
 html.ui2 body #homeMain .u2Seg{display:flex;gap:4px;padding:4px;margin:0 0 10px;border-radius:14px;background:#f2d8c8}
 html.ui2 body #homeMain .u2Seg button{flex:1;height:42px;border:0;border-radius:11px;background:none;font:700 16px var(--sans);color:var(--u2m)}
 html.ui2 body #homeMain .u2Seg button.on{background:#fff;color:var(--u2a);box-shadow:0 1px 4px rgba(60,30,20,.15)}
+html.ui2 body #homeMain .u2Seg.u2S3 button{font-size:14.5px;letter-spacing:-.2px}   /* 2.5.0 중급(B1) · 중급(B2) · 상급(C1) 세 칸 */
 html.ui2 body #homeMain details.u2Lv{margin:0 2px 14px;font-size:14px;color:var(--u2m)}
 html.ui2 body #homeMain details.u2Lv summary{cursor:pointer;list-style:none}
 html.ui2 body #homeMain details.u2Lv summary::-webkit-details-marker{display:none}
@@ -2221,7 +2222,7 @@ function iosEdge() {
 }
 iosEdge(); addEventListener('resize', iosEdge); addEventListener('orientationchange', () => setTimeout(iosEdge, 300));
 const DEF = { sv: true, desc: false, fe: 18, fk: 13, ko: true, koA: false, gl: true, ph: true, cut: true, cutBg: true, dim: false, wake: true, office: false, me: 'Joe', gx: 1, mode: 'each', flip: true,
-  n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: false, compc: false, adv: false }, tab: 'continuous' };
+  n: 3, tn: 1, tmode: 'each', rate: 1, dl: { continuous: false, compc: false, adv: false, c1: false }, tab: 'continuous' };
 let S = Object.assign({}, DEF, safeJSON(localStorage.getItem('kdp.s')) || {});
 if (!S.fz153) { if (S.fe === 26) S.fe = 22; if (S.fk === 15) S.fk = 14; S.fz153 = 1; }
 if (!S.fz154) { if (S.fe === 22 || S.fe === 26) S.fe = 18; if (S.fk === 14 || S.fk === 15) S.fk = 13; S.fz154 = 1; }   // 1.54.0 (오너: "이제는 영어 회화 앱이라 말풍선 글씨는 많이 줄여도 될 것 같아"): 말풍선 18px · 번역 13px – 직접 바꾼 크기는 그대로   // 1.53.0 (테스터: "전반적으로 글씨가 좀 큰 것 같다"): 기본 글자 크기를 한 단계 작게 – 직접 바꾼 크기는 그대로
@@ -2232,7 +2233,7 @@ if (!S.flip0) { S.flip = true; S.flip0 = 1; localStorage.setItem('kdp.s', JSON.s
 if (!S.ko1) { S.ko = true; S.koA = true; S.jaKr = true; S.jaKana = true; S.ko1 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.63.1 (오너: "설정에서 영어·일어 모두 한글 보이는 게 기본 설정으로"): 한글 번역·일본어 한글 발음·히라가나를 켬 – 기존 폰도 한 번
 if (!S.dim0) { S.dim = false; S.dim0 = 1; localStorage.setItem('kdp.s', JSON.stringify(S)); }   // 1.16.3: not dimming is the default, once for existing phones too
 if (!(S.gx >= 0 && S.gx <= 2)) S.gx = 1;
-if (S.tab !== 'continuous' && S.tab !== 'adv' && S.tab !== 'pl') S.tab = 'continuous';
+if (S.tab !== 'continuous' && S.tab !== 'adv' && S.tab !== 'c1' && S.tab !== 'pl') S.tab = 'continuous';
 if (!Array.isArray(S.pls)) S.pls = [];   // saved playlists [{id, name, ids:[file ids], at}] (this device)
 S.rate = Math.round(Math.min(1.2, Math.max(0.8, +S.rate || 1)) * 10) / 10;
 function safeJSON(s) { try { return JSON.parse(s); } catch (e) { return null; } }
@@ -2612,8 +2613,12 @@ const HIDDEN_FOLDERS = { compc: 1 };   // 모음 tab removed (2026-12-07): saved
 function allFiles(lib) { const out = []; (lib && lib.folders || []).filter(fo => !HIDDEN_FOLDERS[fo.key]).forEach(fo => fo.files.forEach(f => out.push(Object.assign({ folder: fo.key, flabel: fo.label }, f)))); return out; }
 function fileById(id) { if (/^jaA?:\d+$/.test(id || '')) return jaFileId(id); return allFiles(LIB).find(f => f.id === id); }   // 1.63.0 일본어 Day (ja:N 중급 · jaA:N 상급)도 같은 목록·재생목록·출력 길로
 /* 상급 (v1.12): file names with "_ADV_"; their translations are KO['a' + day] */
-const isAdv = name => /_ADV_/i.test(name || '');
-const koKey = (day, adv) => adv ? 'a' + day : day;
+/* 2.5.0 (오너: "다이어리를 하나더 만들어줘 … 중급(B1) 중급(B2) 상급(C1) 이렇게 구분"): 영어 다이어리 3단계 – 폴더 continuous = 중급(B1) · adv ("_ADV_") = 중급(B2) · c1 ("_C1_") = 상급(C1)
+   isAdv = 0 중급(B1) · 1 중급(B2) · 2 상급(C1) (참·거짓으로 써도 그대로: B2·C1은 둘 다 발주자대리인·건축 이야기) · 번역 KO 열쇠 d · 'a'+d · 'c'+d */
+const isAdv = name => /_C1_/i.test(name || '') ? 2 : /_ADV_/i.test(name || '') ? 1 : 0;
+const koKey = (day, adv) => adv === 2 ? 'c' + day : adv ? 'a' + day : day;
+const EN_LV = { continuous: '중급(B1)', adv: '중급(B2)', c1: '상급(C1)' };
+const enLv = (k, d) => EN_LV[k] || d || k;
 function dayRange(name) {
   const m = /Day(\d+)(?:-(\d+))?/i.exec(name); if (!m) return null;
   return [+m[1], m[2] ? +m[2] : +m[1]];
@@ -2652,7 +2657,7 @@ function heroForms(d, adv) { const k = trkOfDay(d, adv === undefined ? HADV : ad
 function heroFirsts() { const s = new Set(['Joe']); Object.values((LIB && LIB.heroes) || {}).forEach(h => h && h[0] && s.add(h[0])); return s; }
 let HDAY = 0, HADV = false;   // the Day (and 상급 or not) whose protagonist heroize() replaces (set while drawing a day)
 const SEASON_DAYS = 60;   // 1.23.4: weekdays a season (season 2 starts Day 61) – same as the server
-const ssn = d => d > 0 ? ' [S' + Math.ceil(d / SEASON_DAYS) + ']' : '';   // owner 12-13: "Day 1 [S1]"
+const ssn = d => d > 0 ? ' [시즌' + Math.ceil(d / SEASON_DAYS) + ']' : '';   // owner 12-13: "Day 1 [S1]" · 2.5.0 오너: "S1을 시즌1로" → "Day 1 [시즌1]"
 function label(f) {
   if (f && f.ja) return jaLabel(f.ja, !!f.jaA);   // 1.62.0 (오너: "일본어 다이어리도 영어 다이어리와 동일하게"): 일본어 Day
   const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
@@ -2661,7 +2666,7 @@ function label(f) {
     const A = isAdv(f.name), k = KO[koKey(r[0], A)] || (A ? KO[r[0]] : null); const h = HAVE[f.id];
     const ttl = (k && k.title) || (h && h.title ? h.title.replace(/^Day \d+ · /, '').replace(/ \((repeat|continuous)\)$/, '') : '');
     const tk = f.trk && LIB && LIB.track && f.trk !== (A ? (LIB.ranges && LIB.ranges[LIB.ranges.length - 1].adv) || LIB.track.served : LIB.track.served) ? trkName(f.trk) : '';   // 1.18: a Day from the track you had before
-    return { t1: 'Day ' + r[0] + ssn(r[0]) + (r[0] === 0 ? ' · 프롤로그' : '') + (A ? ' · 상급' : ''), t2: [koDate(r[0], A), ttl, tk].filter(Boolean).join(' · ') };
+    return { t1: 'Day ' + r[0] + ssn(r[0]) + (r[0] === 0 ? ' · 프롤로그' : '') + (A ? ' · ' + (A === 2 ? EN_LV.c1 : EN_LV.adv) : ''), t2: [koDate(r[0], A), ttl, tk].filter(Boolean).join(' · ') };
   }
   const kind = /Monthly/i.test(n) ? '월간' : /2Weeks/i.test(n) ? '2주' : /Weekly/i.test(n) ? '주간' : '모음';
   return { t1: `${kind} · Day ${r[0]}–${r[1]}`, t2: [koDate(r[0]), koDate(r[1])].filter(Boolean).join(' ~ ') };
@@ -3021,7 +3026,7 @@ async function openTrack1(f, opt) {
     flipUI(); renderLyrics(); fillSpeakers(); renderList(); setTimeout(() => tutStart(false), 900);   // 1.22.0 · 1.62.0 한글/日本語
     if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
     if (f.ja) jaStSet(s => { if (f.jaA) s.lastA = f.ja; else s.last = f.ja; }); else localStorage.setItem('kdp.last', f.id);
-    if (f.jaA || (f.folder || (fileById(f.id) || {}).folder) === 'adv') useLog('adv');   // 1.44.0 · 1.63.0 일본어 상급도
+    if (f.jaA || (f.folder || (fileById(f.id) || {}).folder) === (verGE(AUTH.v, '5.14.0') ? 'c1' : 'adv')) useLog('adv');   // 1.44.0 · 1.63.0 일본어 상급도 · 2.5.0 상급 구독 권유 = 상급(C1)을 들은 날 (서버 5.14.0부터 중급(B2)는 기본 구독)
     setMediaMeta();
     await new Promise(r => { if (au.readyState >= 1) r(); else au.addEventListener('loadedmetadata', r, { once: true }); });
     if (cur.bubbles.length) cur.bubbles[cur.bubbles.length - 1].end = au.duration || Infinity;
@@ -3529,18 +3534,18 @@ function totalMB() {
 /* 1.21.0: one translation file (ko JSON) – shared by sync (newest Day first) and openTrack (hi = jumps the queue) */
 const KOQ = {};
 function koFetch(k, adv, hi) {
-  const r = dayRange(k.name); if (!r) return Promise.resolve(); const kk = adv ? 'a' + r[0] : r[0];
+  const r = dayRange(k.name); if (!r) return Promise.resolve(); const kk = koKey(r[0], adv);
   if (KO[kk] && KO[kk]._mod === k.mod && (!KO[kk]._id || KO[kk]._id === k.id)) return Promise.resolve();
   if (KOQ[k.id]) return KOQ[k.id];
   return KOQ[k.id] = (async () => {
-    try { const j = JSON.parse(await net(() => gs('getText', k.id), hi)); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[kk] = j; await DB.put('kv', (adv ? 'koa:' : 'ko:') + r[0], j); }
+    try { const j = JSON.parse(await net(() => gs('getText', k.id), hi)); j._mod = k.mod; j._id = k.id; j._trk = k.trk || ''; KO[kk] = j; await DB.put('kv', (adv === 2 ? 'koc:' : adv ? 'koa:' : 'ko:') + r[0], j); }
     catch (e) { console.warn(adv ? 'koa' : 'ko', k.name, e); } finally { delete KOQ[k.id]; }
   })();
 }
 /* the translation of the Day a file belongs to (fetched now if the list has it and the phone does not) */
 function koFor(f) {
   const r = dayRange(f.name); if (!r || r[0] !== r[1] || !LIB) return Promise.resolve(); const A = isAdv(f.name);
-  const k = ((A ? LIB.koa : LIB.ko) || []).find(x => { const q = dayRange(x.name); return q && q[0] === r[0]; });
+  const k = ((A === 2 ? LIB.koc : A ? LIB.koa : LIB.ko) || []).find(x => { const q = dayRange(x.name); return q && q[0] === r[0]; });
   return k ? koFetch(k, A, true) : Promise.resolve();
 }
 const dayDesc = (a, b) => ((dayRange(b.name) || [0])[0]) - ((dayRange(a.name) || [0])[0]);
@@ -3558,10 +3563,11 @@ async function sync(manual) {
     renderTabs(); renderList(); syncMsg = ''; setChip();
     // translations
     await pool((lib.ko || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, false));   // 1.20.1: several at once
-    await pool((lib.koa || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, true));   // 상급 번역 (상급 / 영구 / 관리자에게만 옴)
+    await pool((lib.koa || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, 1));   // 중급(B2) 번역
+    await pool((lib.koc || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, 2));   // 2.5.0 상급(C1) 번역 (서버 5.14.0+)
     if (lib.track && !(lib.me && lib.me.ended)) {   // 1.18: a translation of another track that is no longer listed (track switched) goes
-      const ids = new Set((lib.ko || []).concat(lib.koa || []).map(k => k.id));
-      for (const k of Object.keys(KO)) if (KO[k] && KO[k]._id && !ids.has(KO[k]._id)) { delete KO[k]; await DB.del('kv', /^a/.test(k) ? 'koa:' + k.slice(1) : 'ko:' + k); }
+      const ids = new Set((lib.ko || []).concat(lib.koa || [], lib.koc || []).map(k => k.id));
+      for (const k of Object.keys(KO)) if (KO[k] && KO[k]._id && !ids.has(KO[k]._id)) { delete KO[k]; await DB.del('kv', /^a/.test(k) ? 'koa:' + k.slice(1) : /^c/.test(k) ? 'koc:' + k.slice(1) : 'ko:' + k); }
     }
     // portraits
     let fch = false; const fl = new Set();
@@ -3616,7 +3622,7 @@ function renderTabs() {
   }
   const fs = ((LIB && LIB.folders) || [{ key: 'continuous', label: '중급' }]).filter(f => !HIDDEN_FOLDERS[f.key]);
   if (LIB && S.tab !== 'pl' && !fs.some(f => f.key === S.tab)) S.tab = 'continuous';
-  $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(f.label)}${f.files ? ' ' + f.files.length : ''}</button>`).join('') +
+  $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(enLv(f.key, f.label))}${f.files ? ' ' + f.files.length : ''}</button>`).join('') +
     `<button data-k="pl" class="${S.tab === 'pl' ? 'on' : ''}">재생목록 ${plsFor().length}</button>`;
 }
 function renderList() {
@@ -3635,7 +3641,8 @@ function renderList() {
 const LVL = {
   en: {
     continuous: ['CEFR B1 정도', 'A2~B1', ['한 문장 평균 4.8단어 · 말 속도 약 120~130단어/분', '낱말의 95%가 CEFR B1 이하 일상 단어 (CEFR-J 목록)', '현장 전문 용어는 한글 뜻을 함께 보여 줘요', 'AI(제미나이) 판정: 표본 5편 모두 B1']],
-    adv: ['CEFR B2 정도', 'B1~B2', ['한 문장 평균 11.5단어 · 말 속도 약 160단어/분 (원어민 대화 빠르기)', '낱말의 97%가 CEFR B1 이하 – 어려운 건 단어보다 긴 문장 · 빠른 속도 · 문서 읽기', 'AI(제미나이) 판정: 표본 3편 모두 B2']]
+    adv: ['CEFR B2 정도', 'B1~B2', ['한 문장 평균 11.5단어 · 말 속도 약 160단어/분 (원어민 대화 빠르기)', '낱말의 97%가 CEFR B1 이하 – 어려운 건 단어보다 긴 문장 · 빠른 속도 · 문서 읽기', 'AI(제미나이) 판정: 표본 3편 모두 B2']],
+    c1: ['CEFR C1 목표', 'B2~C1', ['중급(B2)과 같은 장면 · 같은 사건을 더 길고 어려운 영어로', '협상 · 계약 · 클레임 문서에 쓰는 표현과 숙어를 풀이 없이', '원어민 실무 회의 빠르기 그대로', '제작 기준이에요 – 첫 Day들이 나오면 실제 대본으로 잰 값으로 바꿔요']]
   },
   ja: {
     continuous: ['JLPT N4~N3 정도', 'CEFR A2~B1', ['한 문장 평균 10.6자 · 정중한 です/ます 말투', 'JLPT 목록에 있는 낱말의 80%가 N4 이하, 92%가 N3 이하', '애니 · 덕질 말(推し · 聖地 등)은 목록 밖 단어라 따로 익혀요', 'AI(제미나이) 판정: Day 1 N4 · Day 5 N3 · Day 10 N4']],
@@ -3656,18 +3663,20 @@ function renderFiles(pl) {
   if (S.desc) items.reverse();
   pl.innerHTML = items.map(f0 => {
     if (f0.lock) return `<div class="row locked${f0.sum ? ' lsum' : ''}" data-lock="${f0.k}" data-why="${esc(f0.why)}" title="${esc(f0.why)}"><div class="ck">🔒</div><div class="tx"><div class="t1">${esc(f0.t1)}</div><div class="t2">${esc(f0.t2)}</div></div></div>`;
-    const f = Object.assign({ folder: fo.key, flabel: fo.label }, f0); const L = label(f);
+    const f = Object.assign({ folder: fo.key, flabel: enLv(fo.key, fo.label) }, f0); const L = label(f);
     const on = pick.includes(f.id);
     return `<div class="row${cur && cur.f.id === f.id ? ' cur' : ''}" data-id="${f.id}"><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(f.id) + 1 : ''}</div><div class="tx"><div class="t1">${esc(L.t1)}</div><div class="t2">${esc(L.t2 || f.name)}</div></div><div class="st" id="st_${f.id}"></div></div>`;
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
   fo.files.forEach(f => renderRowState(f.id));
-  if (LIB && LIB.trackNote && (fo.key === 'continuous' || fo.key === 'adv')) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.trackNote)}</div>`);
+  if (LIB && LIB.trackNote && (fo.key === 'continuous' || fo.key === 'adv' || fo.key === 'c1')) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.trackNote)}</div>`);
   else if (LIB && LIB.advNote && fo.key === 'adv') pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.advNote)}</div>`);
+  else if (fo.key === 'c1' && (LIB.c1Note || !fo.files.length)) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.c1Note || '상급(C1)은 발주자대리인 · 건축(Joe) 이야기로 나와요 · 첫 Day가 올라오면 여기에 보여요')}</div>`);
   else if (LIB && LIB.me && LIB.me.picked === false && LIB.me.paid && !S.trkHint && fo.key === 'continuous')
     pl.insertAdjacentHTML('afterbegin', `<div class="trkrow" id="trkHint">지금은 <b>발주자대리인 · 건축</b>(Joe) 이야기입니다. 내 역할·분야를 고르면 그 입장의 주인공 이야기로 바뀝니다.<button data-hint="go">고르기</button><button data-hint="no">닫기</button></div>`);
   pl.insertAdjacentHTML('afterbegin', lvlRow('en', fo.key));   // 1.64.0 수준 표시
   if (LIB && LIB.me && LIB.me.lock && fo.key === 'continuous') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.lock))}</div>`);
   if (LIB && LIB.me && LIB.me.advLock && fo.key === 'adv') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.advLock))}</div>`);
+  if (LIB && LIB.me && LIB.me.c1Lock && fo.key === 'c1') pl.insertAdjacentHTML(S.desc ? 'afterbegin' : 'beforeend', `<div class="lockrow">🔒 ${esc(nl(LIB.me.c1Lock))}</div>`);
 }
 /* v1.17: 무료 = 승인일부터 5일 체험 (모든 기능), 끝나면 잠김 (server v5.1: me.trial {end,on,left,days}, me.ended, me.endText) */
 /* 1.17.10: notice lines that read well: "끝났습니다 / 12/15까지 / 계속 들으려면 구독해 주세요 / 기본 … · 상급 … / 결제·신청은 …" */
@@ -3735,7 +3744,7 @@ function renderPls(pl) {
 function plAutoName(ids) {
   const ns = ids.map(id => fileById(id)).filter(Boolean).map(f => label(f).t1);
   if (!ns.length) return '재생목록';
-  const d = ns.map(n => (/^Day (\d+)(?: \[S\d+\])?$/.exec(n) || [])[1]).map(Number);
+  const d = ns.map(n => (/^Day (\d+)(?: \[(?:S|시즌)\d+\])?$/.exec(n) || [])[1]).map(Number);
   if (d.every(x => x) && d.length > 1) { const lo = Math.min(...d), hi = Math.max(...d); if (hi - lo + 1 === d.length) return `Day ${lo}–${hi}`; }
   return ns.length > 1 ? `${ns[0]} 외 ${ns.length - 1}개` : ns[0];
 }
@@ -5426,7 +5435,7 @@ function useLog(k, v) {
   try { localStorage.setItem('kdp.use', JSON.stringify(U)); } catch (e) { }
 }
 const PT_B = '기본 (월 9,900원 · 연 99,000원)', PT_A = '상급 (월 13,900원 · 연 139,000원)';
-const PT_BG = '다이어리 중급 전체 · 단어장 · AI 하루 20번 · AI 대화 원어민 목소리 하루 40문장 · 통역 하루 50문장', PT_AG = '상급 에피소드 전체 · AI 하루 30번 · AI 대화 원어민 목소리 하루 120문장 · 통역 하루 100문장';
+const PT_BG = '다이어리 중급(B1·B2) 전체 · 단어장 · AI 하루 20번 · AI 대화 원어민 목소리 하루 40문장 · 통역 하루 50문장', PT_AG = '상급(C1) 에피소드 전체 · AI 하루 30번 · AI 대화 원어민 목소리 하루 120문장 · 통역 하루 100문장';
 function planTip() {
   const me = LIB && LIB.me; if (!me || me.plan === 'owner' || me.plan === 'max' || me.plan === 'comp' || me.cus || me.ended) return null;
   let U = {}; try { U = JSON.parse(localStorage.getItem('kdp.use') || '{}'); } catch (e) { }
@@ -5435,11 +5444,11 @@ function planTip() {
   const mx = k => D.reduce((n, o) => Math.max(n, o[k] || 0), 0);
   if (me.lite) return cap >= 1 || act >= 3 ? { up: 1, to: adv >= 2 ? PT_A : PT_B, why: cap ? '무료 회원 한도를 다 쓰신 적이 있어요.' : '요즘 자주 연습하고 계세요.', get: adv >= 2 ? PT_AG : PT_BG } : null;
   if (me.trial && me.trial.on) { if (!(me.trial.left > 0 && me.trial.left <= 7) || act < 2) return null;
-    return cap >= 2 || adv >= 3 ? { up: 1, to: PT_A, why: adv >= 3 ? '체험 중에 상급 에피소드를 자주 들으셨어요.' : '체험 중에 하루 한도를 자주 다 쓰셨어요.', get: PT_AG }
+    return cap >= 2 || adv >= 3 ? { up: 1, to: PT_A, why: adv >= 3 ? '체험 중에 상급(C1) 에피소드를 자주 들으셨어요.' : '체험 중에 하루 한도를 자주 다 쓰셨어요.', get: PT_AG }
       : { up: 1, to: PT_B, why: '지금처럼 쓰시면 기본으로 충분해요.', get: PT_BG }; }
   if (me.plan === 'paid' && !me.adv) return cap >= 3 ? { up: 1, to: PT_A, why: `최근 2주 중 ${cap}일 하루 한도를 다 쓰셨어요.`, get: PT_AG + ' (월 4,000원 더)' } : null;
   if (me.plan === 'adv' && ks.length >= 10 && !cap && !adv && mx('a') <= 15 && mx('s') <= 30 && mx('i') <= 40)
-    return { up: 0, to: PT_B, why: `최근 2주 동안 상급 에피소드를 듣지 않으셨고, AI는 하루 ${mx('a')}번까지만 쓰셨어요.`, get: '기본으로 바꾸면 한 달 4,000원 아껴요 (상급 에피소드와 큰 한도는 빠져요)' };
+    return { up: 0, to: PT_B, why: `최근 2주 동안 상급(C1) 에피소드를 듣지 않으셨고, AI는 하루 ${mx('a')}번까지만 쓰셨어요.`, get: '기본으로 바꾸면 한 달 4,000원 아껴요 (상급 에피소드와 큰 한도는 빠져요)' };
   return null;
 }
 function planTipHTML(home) {
@@ -5719,8 +5728,8 @@ function bListSub() {
   const b = $('#bList'); if (!b) return; let sm = b.querySelector('.bls'); if (!sm) { sm = document.createElement('small'); sm.className = 'bls'; b.appendChild(sm); }
   if (flSel() === 'ja') { const n = jaN(), nA = jaN(true); sm.textContent = '중급 ' + n + (nA ? ' · 상급 ' + nA : ''); b.title = '재생목록 · 일본어 중급 ' + n + '편' + (nA ? ' · 상급 ' + nA + '편' : ''); return; }   // 1.61.0 · 1.63.0 영어처럼 중급 · 상급
   const fs = ((LIB && LIB.folders) || []).filter(f => !HIDDEN_FOLDERS[f.key] && f.files && f.files.length);
-  sm.textContent = fs.length ? fs.map(f => f.label + ' ' + f.files.length).join(' · ') : '에피소드 고르기';
-  b.title = fs.length ? '재생목록 · ' + fs.map(f => f.label + ' ' + f.files.length + '편').join(' · ') : '재생목록';
+  sm.textContent = fs.length ? fs.map(f => enLv(f.key, f.label) + ' ' + f.files.length).join(' · ') : '에피소드 고르기';
+  b.title = fs.length ? '재생목록 · ' + fs.map(f => enLv(f.key, f.label) + ' ' + f.files.length + '편').join(' · ') : '재생목록';
 }
 function homeRender() {
   jaProgSend();   // 1.61.4
@@ -5792,8 +5801,10 @@ const U2I = {
   me: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
 };
 /* 드라마 다이어리 안의 중급 · 상급: 지금 고른 쪽 */
-function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return k === 'adv' && u2HasAdv() ? 'adv' : 'continuous'; }
-function u2HasAdv() { return flSel() === 'ja' ? !!jaN(true) : !!(LIB && (LIB.folders || []).some(x => x.key === 'adv' && x.files.length)); }
+function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || (k === 'c1' && !fja)) && u2Has(k) ? k : 'continuous'; }
+function u2HasAdv() { return u2Has('adv'); }
+/* 2.5.0: 상급(C1)은 폴더가 오면 (비어 있어도 · 잠겨 있어도) 단추를 보여 줌 – 목록에서 안내·잠금 문구 */
+function u2Has(k) { if (flSel() === 'ja') return k === 'adv' && !!jaN(true); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || x.files.length))); }
 /* 이어 들을 Day: { t1, t2, how, go } */
 function u2Pick(key) {
   const fja = flSel() === 'ja';
@@ -5805,10 +5816,10 @@ function u2Pick(key) {
     return { t1: L.t1, t2: L.t2, how, go: () => { pause(); setMode('diary'); const f = jaFile(n, true), pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id ? pos[1] : 0 }); } };
   }
   let p;
-  if (key === 'adv') {
-    const last = localStorage.getItem('kdp.last'), lf = last && fileById(last), fo = (LIB.folders || []).find(x => x.key === 'adv'), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
+  if (key === 'adv' || key === 'c1') {
+    const E = key === 'c1' ? 2 : 1, last = localStorage.getItem('kdp.last'), lf = last && fileById(last), fo = (LIB.folders || []).find(x => x.key === key), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
     const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [];
-    p = lf && isAdv(lf.name) ? { f: lf, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: '상급' };
+    p = lf && isAdv(lf.name) === E ? { f: lf, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: enLv(key) };
   } else p = homePick();
   if (!p.f) return { t1: '에피소드 고르기', t2: '목록에서 Day를 골라 주세요', how: '드라마 다이어리', go: () => homeList(key) };
   const L = label(p.f); return { t1: L.t1, t2: L.t2 || '', how: p.how, go: () => homeOpen(p.f, true) };
@@ -5864,9 +5875,10 @@ function u2Drama() {
   H.innerHTML = `<div class="u2">
     <div class="u2H">드라마 다이어리</div>
     <div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>
-    ${adv ? `<div class="u2Seg" role="tablist"><button type="button" data-k="continuous" class="${key === 'continuous' ? 'on' : ''}">중급</button><button type="button" data-k="adv" class="${key === 'adv' ? 'on' : ''}">상급</button></div>` : ''}
+    ${fja ? (adv ? `<div class="u2Seg" role="tablist"><button type="button" data-k="continuous" class="${key === 'continuous' ? 'on' : ''}">중급</button><button type="button" data-k="adv" class="${key === 'adv' ? 'on' : ''}">상급</button></div>` : '')
+      : (adv || u2Has('c1')) ? `<div class="u2Seg${u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${['continuous', 'adv', 'c1'].filter(k => k === 'continuous' || u2Has(k)).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${enLv(k)}</button>`).join('')}</div>` : ''}
     ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
-    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key === 'adv' ? ' · 상급' : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
+    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? '' : enLv(key)) ? ' · ' + (fja ? '상급' : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
     <div class="u2Rows">
       <button class="u2Row" id="u2L" type="button">${U2I.list}<span>모든 Day 목록<small>날짜 고르기 · 재생목록 만들기 · 여러 날 출력</small></span><i>›</i></button>
       <button class="u2Row" id="u2W" type="button">${U2I.w}<span>${fja ? '일본어 단어장' : '단어 복습'}<small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 단어 카드'}</small></span><i>›</i></button>
@@ -6300,9 +6312,9 @@ async function prtBuild(ids) {
   const jp = {}; for (const id of m.ids) { const f = fileById(id); if (f && f.ja && S.cut !== false) try { const u = await jaPic('ep' + jaNN(f.ja)); if (u) jp[id] = await new Promise(async (ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(await (await fetch(u)).blob()); }); } catch (e) { } }   // 1.63.0 일본어 Day 그림 (PDF 도구는 data: 주소로)
   const html = m.ids.map(id => { const f = fileById(id); return f && f.ja ? printJaDay(f, m.sec[id], jp[id]) : printDay(f, m.sec[id]); }).join('');
   const ds = m.ids.map(id => { const f = fileById(id), r = f && (f.ja ? [f.ja] : dayRange(f.name)); return r ? r[0] : 0; }).filter(Boolean);
-  const adv = m.ids.some(id => { const f = fileById(id); return f && isAdv(f.name); }), ja = m.ids.some(id => /^jaA?:/.test(id));
+  const adv = m.ids.reduce((x, id) => { const f = fileById(id); return Math.max(x, f ? isAdv(f.name) : 0); }, 0), ja = m.ids.some(id => /^jaA?:/.test(id));
   const p3 = n => String(n).padStart(ja ? 2 : 3, '0');
-  const name = (ja ? 'Japanese_Drama' : 'Airport_Diaries') + (adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
+  const name = (ja ? 'Japanese_Drama' : 'Airport_Diaries') + (adv === 2 ? '_C1' : adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
   return { ids, html, name, blob: null };
 }
 function printDays(ids) {
@@ -6390,12 +6402,12 @@ function trkUI() {
   const paid = !!me.paid || (!!me.lite && !me.picked), nd = me.ndisc || (paid ? 1 : 0);   // 1.24.0: a 무료 회원 may pick a track once
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() }; trk.fld = fldOf(trk.role);
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = me.paid ? (me.plan === 'max' ? '맘껏 (가족 · 모두 무제한)' : me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (me.adv ? ' · 상급' : ' · 상급 Day 1–30')
+  $('#trkPlan').textContent = me.paid ? (me.plan === 'max' ? '맘껏 (가족 · 모두 무제한)' : me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (verGE(AUTH.v, '5.14.0') ? (me.adv ? ' · 중급(B1·B2) · 상급(C1)' : ' · 중급(B1·B2) (상급(C1)은 상급 구독)') : me.adv ? ' · 상급' : ' · 상급 Day 1–30')
     : me.ended ? nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의')
     : me.lite ? nl(me.endText || '') + '\n\n' + nl(me.liteText || '')
     : '무료 구독' + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
   $('#ptipSet').innerHTML = planTipHTML(0);   // 1.44.0
-  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리·상급·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
+  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리 3단계(중급 B1·B2 · 상급 C1)·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
   const fl = () => FLD.find(f => f[0] === trk.fld) || FLD[0];
   const soon = () => { if (trk.fld === 'con') $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
   const chips = () => {   // 1.26.0: 분야 › 자리 › 세부 · 1.61.0 (오너: "건설엔지니어링을 선택할 때만 자리와 세부가 보이게 · 확장 메뉴로"): 자리·세부 = 건설 단추 바로 밑에 펼쳐지는 판
@@ -6891,7 +6903,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.17';
+const VER = '2.5.0';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
@@ -6919,6 +6931,7 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
       if (k === 'lib') LIB = v || null; else if (k === 'have') HAVE = v || {};
       else if (/^ko:\d+$/.test(k)) KO[+k.slice(3)] = v;
       else if (/^koa:\d+$/.test(k)) KO['a' + k.slice(4)] = v;
+      else if (/^koc:\d+$/.test(k)) KO['c' + k.slice(4)] = v;   // 2.5.0 상급(C1)
       else if (String(k).startsWith('face:')) FACE[k.slice(5)] = v;
     }
     faceCSS();

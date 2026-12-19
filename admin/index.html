@@ -32,6 +32,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* 아이폰이 긴 글만 저절로 키우지 않게 */
 body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
 .viz-root { min-height: 100vh; background: var(--page); color: var(--text-primary); padding: 0 0 40px; }
 button, input, select { font: inherit; color: inherit; }
@@ -192,6 +193,24 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .chips button.prob[aria-pressed="true"] span { color: #fff; opacity: .85; }
 .uc .row2 { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
 .btn.del { color: var(--danger); border-color: var(--danger); background: transparent; }
+.uc3 .btn.del { flex: none; }
+.ugrp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+#gDlg { border: 0; border-radius: 14px; padding: 18px; max-width: min(420px, calc(100vw - 32px)); background: var(--surface-1); color: var(--text-primary); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+#gDlg::backdrop { background: rgba(0,0,0,.35); }
+#gDlg h3 { margin: 0 0 8px; font-size: 17px; }
+#gDlg p { margin: 6px 0; font-size: 14px; line-height: 1.5; }
+#gDlg ol { margin: 8px 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+#gDlg code { font-size: 13px; word-break: break-all; }
+#gDlg .row2 { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+.dupg { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; margin: 0 0 10px; box-shadow: var(--shadow); }
+.dupg.weak { border-style: dashed; }
+.dupg h3 { font-size: 14px; margin: 2px 0 6px; color: var(--text-secondary); font-weight: 600; }
+.dupg .uc { box-shadow: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 8px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.dupg .uc .who { flex: 1 1 220px; min-width: 0; }
+.dupg .uc .who b { margin-right: 6px; }
+.dupg .uc .who span { font-size: 13px; overflow-wrap: anywhere; }
+.dupg .uc .meta { font-size: 12px; color: var(--text-secondary); flex: 1 1 100%; }
+.bd-keep { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
 .uc .hint { font-size: 12px; color: var(--text-tertiary); margin: 4px 0 0; }
 .bd-grp { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
 .bd-nogrp { color: var(--warn-ink); background: var(--warn-bg); }
@@ -244,6 +263,8 @@ details.dl td.c-m { display: none; }
 </head>
 <body>
 <div class="viz-root" id="root">
+<dialog id="gDlg" aria-labelledby="gDlgH"><h3 id="gDlgH">테스터 그룹에서 빼기</h3><div id="gDlgB"></div><div class="row2" id="gDlgA"></div></dialog>
+
   <div id="app">
     <header class="top"><div class="wrap">
       <h1>요금 · 이용자 관리</h1>
@@ -765,6 +786,23 @@ function userTable(c, sel) {
 const ADM_K = { max: '맘껏', comp: '영구', adv: '상급', paid: '유료', free: '무료' };
 const admWait = r => /대기|신청/.test(r.st || '');
 const admPre = r => /출시\s*전/.test(r.plan || '');
+// 중복 (2026-12-19 오너: "이용자를 바로 삭제할수있게해줘 중복확인도 필요하고") – 서버 v5.13.8 mkey_ 와 같은 규칙
+function mkey(e) { e = String(e || '').trim().toLowerCase(); const i = e.lastIndexOf('@'); if (i < 1) return e; let u = e.slice(0, i), d = e.slice(i + 1); if (d === 'gmail.com' || d === 'googlemail.com') { u = u.split('+')[0].replace(/\./g, ''); d = 'gmail.com'; } return u + '@' + d; }
+const nkey = n => String(n || '').replace(/\s+/g, '').toLowerCase();
+function dupGroups(rows) {
+  const by = {}, out = [], inStrong = new Set();
+  rows.forEach(r => { const k = mkey(r.email); (by[k] = by[k] || []).push(r); });
+  Object.values(by).filter(g => g.length > 1).forEach(g => { out.push({ strong: 1, rows: g }); g.forEach(r => inStrong.add(r.email)); });
+  const bn = {};
+  rows.forEach(r => { const k = nkey(r.name); if (k.length >= 2 && !/@/.test(k)) (bn[k] = bn[k] || []).push(r); });
+  Object.values(bn).filter(g => g.length > 1 && !g.every(r => inStrong.has(r.email))).forEach(g => out.push({ strong: 0, rows: g }));
+  out.forEach(G => { G.rows.sort((a, b) => dupScore(b) - dupScore(a)); G.keep = G.rows[0].email; });
+  return out;
+}
+function dupScore(r) {   // 남길 쪽: 활성 · 최근 접속 · 높은 등급 · 먼저 가입
+  const PR = { max: 5, comp: 4, adv: 3, paid: 2, free: 1 };
+  return (/정지|거절/.test(r.st || '') ? 0 : admWait(r) ? 1 : 2) * 1e12 + (r.seen ? Date.parse(r.seen.slice(0, 10)) / 864e5 : 0) * 1e3 + (PR[r.kind] || 0) * 10 + (r.reg ? 9 - (Date.parse(r.reg.slice(0, 10)) / 864e5) / 1e5 : 0);
+}
 const admShr = r => /공유 링크/.test(r.via || '');   // 서버 v5.13.7: 공유 링크로 바로 들어온 사람 (2026-12-19 오너: "링크로 들어오는 사용자는 이용자관리에서 알수있게 별도로 관리해줘. 그룹가입여부로")
 const G_MEM = 'https://groups.google.com/g/ad-player-testers/members';   // 서버 TESTER_GROUP 의 회원 추가 페이지
 st.ug = '';   // 서버 v5.13.7: 공유 링크로 바로 들어온 '영구(출시 전)'
@@ -797,13 +835,14 @@ function costByEmail() { const o = {}; ((st.dash && st.dash.cost && st.dash.cost
 function renderUsers() {
   const u = st.users; if (!u) return;
   const rows = u.rows.filter(r => r.kind !== 'owner'), q = $('#uSearch').value.trim().toLowerCase(), W = costByEmail();
-  const nDel = (u.del || []).length;
-  $('#uTabs').innerHTML = ['', '공유 링크', '문제', '대기', '맘껏', '영구', '출시 전', '상급', '유료', '무료', '정지'].filter(f => (f !== '출시 전' || rows.some(admPre)) && (f !== '공유 링크' || rows.some(admShr))).map(f =>
-    `<button type="button" data-f="${f}" aria-pressed="${st.uf === f}"${f === '문제' ? ' class="prob"' : ''}>${f === '문제' ? '문제 ⚠' : f || '전체'} <span>${rows.filter(r => admHit(r, f)).length}</span></button>`).join('') +
+  const nDel = (u.del || []).length, DG = dupGroups(rows);
+  $('#uTabs').innerHTML = ['', '공유 링크', '문제', '중복', '대기', '맘껏', '영구', '출시 전', '상급', '유료', '무료', '정지'].filter(f => (f !== '출시 전' || rows.some(admPre)) && (f !== '공유 링크' || rows.some(admShr)) && (f !== '중복' || DG.length)).map(f =>
+    `<button type="button" data-f="${f}" aria-pressed="${st.uf === f}"${f === '문제' ? ' class="prob"' : ''}>${f === '문제' ? '문제 ⚠' : f || '전체'} <span>${f === '중복' ? DG.length : rows.filter(r => admHit(r, f)).length}</span></button>`).join('') +
     (nDel ? `<button type="button" data-f="삭제됨" aria-pressed="${st.uf === '삭제됨'}">삭제됨 <span>${nDel}</span></button>` : '');
   $('#uNote').innerHTML = st.uf === '문제' ? (u.mf ? '메일 반송은 내 Gmail 받은편지함의 반송 알림 (최근 30일 · 10분마다 새로) 으로 셉니다. 문제 많은 사람부터.' :
     '<span class="ov">메일 반송은 말통 서버 v5.13.6 부터 보여요.</span> 지금은 만료 · 승인 대기 · 접속 없음만 봅니다.' + (u.mfErr ? ' (' + esc(u.mfErr) + ')' : '')) : '';
-  if (st.uf === '삭제됨') { renderBin(u, q); return; }
+  if (st.uf === '삭제됨') { $('#uShr').innerHTML = ''; renderBin(u, q); return; }
+  if (st.uf === '중복') { $('#uShr').innerHTML = ''; renderDup(DG, q); return; }
   if (st.uf === '공유 링크') shrPanel(u, rows); else $('#uShr').innerHTML = '';
   const show = rows.filter(r => admHit(r, st.uf) && (st.uf !== '공유 링크' || !st.ug || !u.g || (st.ug === 'y') === !!r.grp) && (!q || ((r.name || '') + ' ' + r.email).toLowerCase().includes(q)))
     .sort((a, b) => (st.uf === '문제' ? admW(b) - admW(a) : 0) || (admWait(b) - admWait(a)) || (b.reg || '').localeCompare(a.reg || '') || a.email.localeCompare(b.email));
@@ -812,20 +851,21 @@ function renderUsers() {
     const info = [r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.disc ? '분야 ' + r.disc + (r.nd ? ' (' + r.nd + '개까지)' : '') : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · ');
     const iss = admIss(r);
     return `<div class="uc${iss.some(x => x.w >= 2) ? ' bad' : ''}" data-e="${esc(r.email)}">
-      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">영구 · 출시 전</em>' : '<em class="bd bd-comp">영구</em>') : r.kind === 'max' ? '<em class="bd bd-max">맘껏</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}${admShr(r) && 'grp' in r ? (r.grp ? '<em class="bd bd-grp">그룹 ✓</em>' : '<em class="bd bd-nogrp">그룹 미가입</em>') : ''}
+      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">영구 · 출시 전</em>' : '<em class="bd bd-comp">영구</em>') : r.kind === 'max' ? '<em class="bd bd-max">맘껏</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}${r.grp ? '<em class="bd bd-grp">그룹 회원</em>' : admShr(r) && 'grp' in r ? '<em class="bd bd-nogrp">그룹 미가입</em>' : ''}
         <span class="sp"></span>${W[r.email] ? `<button type="button" class="lnk" data-cost="${esc(r.email)}" title="이용요금 표에서 보기">이번 달 ${won1(W[r.email])}</button>` : ''}</div>
       <div class="uc2 note">${esc(info)}${r.mail && r.mail !== r.email ? ' · 받는 메일 ' + esc(r.mail) : ''}${admShr(r) && admPre(r) && 'grp' in r ? ' · 출시 때 ' + (r.grp ? '영구 유지' : '30일 체험으로') : ''}</div>
       ${iss.length ? `<ul class="uiss">${iss.map(x => `<li${x.w < 2 ? ' class="lo"' : ''}>${esc(x.t)}</li>`).join('')}</ul>` : ''}
-      <div class="uc3"><select data-k="plan" aria-label="등급">${opt(u.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(u.states, r.st)}</select><button type="button" class="btn pri sm" data-save>저장</button></div>
+      <div class="uc3"><select data-k="plan" aria-label="등급">${opt(u.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(u.states, r.st)}</select><button type="button" class="btn pri sm" data-save>저장</button><button type="button" class="btn sm del" data-del aria-label="${esc(r.email)} 삭제">삭제</button></div>
+      ${r.grp ? `<div class="ugrp muted">테스터 그룹 회원${r.ga && r.ga !== r.email ? ' (' + esc(r.ga) + ')' : ''}<button type="button" class="btn sm" data-ungrp="${esc(r.ga || r.email)}">그룹에서 빼기</button></div>` : ''}
       ${iss.length ? `<p class="hint">상태 '정지' = 앱 접속과 매일 메일이 모두 멈춰요 (명단에는 남음)</p>` : ''}
-      <details${iss.some(x => x.w >= 3) ? ' open' : ''}><summary>받을 메일 · 만료일 · 시작일 · 분야 수 · 메모 · 삭제</summary>
+      <details${iss.some(x => x.w >= 3) ? ' open' : ''}><summary>받을 메일 · 만료일 · 시작일 · 분야 수 · 메모</summary>
         <label>받을 메일 <input data-k="mail" type="email" value="${esc(r.mail && r.mail !== r.email ? r.mail : '')}" placeholder="비우면 로그인 메일 (${esc(r.email)})" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label>만료일 <input data-k="exp" type="date" value="${esc(r.exp)}"></label>
         <label>시작일 <input data-k="start" value="${esc(r.start)}" placeholder="2026-12-14 또는 전체"></label>
         <label>분야 수 <input data-k="nd" type="number" min="1" max="6" inputmode="numeric" value="${esc(r.nd || '')}" placeholder="1 (추가 분야마다 +1)"></label>
         <label>메모 <input data-k="memo" value="${esc(r.memo)}"></label>
-        <div class="row2"><button type="button" class="btn sm pri" data-save>저장</button>${admShr(r) && r.grp === false ? '<button type="button" class="btn sm" data-invite>그룹 가입 안내 다시 보내기</button>' : ''}<span class="sp"></span><button type="button" class="btn sm del" data-del>명단에서 삭제</button></div>
-        <p class="hint">받을 메일 = 매일 메일만 이 주소로 가요 · 로그인 메일은 그대로. 삭제하면 명단 파일의 '삭제됨' 탭으로 옮겨져 되살릴 수 있어요.</p>
+        <div class="row2"><button type="button" class="btn sm pri" data-save>저장</button>${admShr(r) && r.grp === false ? '<button type="button" class="btn sm" data-invite>그룹 가입 안내 다시 보내기</button>' : ''}</div>
+        <p class="hint">받을 메일 = 매일 메일만 이 주소로 가요 · 로그인 메일은 그대로.</p>
       </details></div>`;
   }).join('') || '<div class="card note">해당하는 사람이 없습니다</div>';
 }
@@ -835,7 +875,9 @@ $('#uList').onclick = async e => {
   const c = e.target.closest('[data-cost]'); if (c) { goCost(c.dataset.cost); return; }
   const dl = e.target.closest('[data-del]'); if (dl) { admDel(dl); return; }
   const rs = e.target.closest('[data-undel]'); if (rs) { admUndel(rs); return; }
+  const ug = e.target.closest('[data-ungrp]'); if (ug) { grpOut(ug.dataset.ungrp); return; }
   const iv = e.target.closest('[data-invite]'); if (iv) { admInvite(iv); return; }
+  const op = e.target.closest('[data-open]'); if (op) { const em = op.dataset.open; st.uf = ''; $('#uSearch').value = ''; renderUsers(); flash([...document.querySelectorAll('#uList .uc')].find(x => x.dataset.e === em)); return; }
   const b = e.target.closest('[data-save]'); if (!b) return;
   const card = b.closest('.uc'), em = card.dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
   const p = { email: em };
@@ -852,10 +894,11 @@ $('#uList').onclick = async e => {
 async function admDel(btn) {
   const em = btn.closest('.uc').dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
   if (!('del' in st.users)) { toast('삭제는 말통 서버 v5.13.6 부터 돼요'); return; }
-  const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱 접속과 매일 메일이 모두 멈춥니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
+  const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱 접속과 매일 메일이 모두 멈춥니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.' + (r.grp ? '\n\n⚠ 테스터 그룹 회원이라 그룹에서도 빼야 완전히 빠져요.\n(서버 v5.13.9 부터는 그룹에 남아 있어도 다시 등록하지 않아요.)' : '') + '\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
   if (why === null) return;
+  if (r.kind === 'max' && !confirm('맘껏(가족) 등급입니다. 정말 ' + em + ' 님을 삭제할까요?')) return;
   btn.disabled = true;
-  try { const res = await call('adminSet', { email: em, del: 1, why }); if (res.list) st.users = res.list; renderUsers(); toast(em + ' 삭제했습니다 · \'삭제됨\'에서 되살릴 수 있어요'); }
+  try { const res = await call('adminSet', { email: em, del: 1, why }); if (res.list) st.users = res.list; renderUsers(); if (r.grp) grpAsk(r.ga || em, r.name); else toast(em + ' 삭제했습니다 · \'삭제됨\'에서 되살릴 수 있어요'); }
   catch (e2) { toast('삭제 실패: ' + e2.message); btn.disabled = false; }
 }
 async function admUndel(btn) {
@@ -863,6 +906,41 @@ async function admUndel(btn) {
   btn.disabled = true;
   try { const res = await call('adminSet', { email: em, undel: 1 }); if (res.list) st.users = res.list; st.uf = ''; renderUsers(); toast(em + ' 되살렸습니다'); }
   catch (e2) { toast('되살리기 실패: ' + e2.message); btn.disabled = false; }
+}
+/* 테스터 그룹에서 빼기 – 서버는 그룹 회원을 뺄 수 없어 (Google 그룹스 읽기만 됨) 주소 복사 + 회원 관리 화면 열기 */
+function gDlg(body, acts) {
+  const d = $('#gDlg'); $('#gDlgB').innerHTML = body;
+  $('#gDlgA').innerHTML = acts.map((a, i) => `<button type="button" class="btn${a.pri ? ' pri' : ''}" data-i="${i}">${esc(a.t)}</button>`).join('');
+  $('#gDlgA').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const a = acts[+b.dataset.i]; if (!a.keep) d.close(); a.fn && a.fn(); };
+  if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+  const f = $('#gDlgA .pri'); f && f.focus();
+}
+function grpAsk(addr, name) {
+  gDlg(`<p><b>${esc(name || addr.split('@')[0])}</b> 님을 명단에서 삭제했어요.</p><p>이분은 <b>테스터 그룹 회원</b>이에요. 그룹에서도 빼야 완전히 빠져요.</p><p class="muted">그룹에 남아 있어도 서버 v5.13.9 부터는 다시 등록하지 않아요.</p>`,
+    [{ t: '나중에' }, { t: '그룹에서도 빼기', pri: 1, keep: 1, fn: () => grpOut(addr) }]);
+}
+function copyTxt(t) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(() => copyOld(t)); return true; } } catch (e) { }
+  return copyOld(t);
+}
+function copyOld(t) { const i = document.createElement('textarea'); i.value = t; i.setAttribute('readonly', ''); i.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(i); i.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } i.remove(); return ok; }
+function grpOut(addr) {
+  copyTxt(addr); window.open(G_MEM, '_blank', 'noopener');   // 둘 다 누른 그 순간에 (아이폰은 기다린 뒤엔 막힘)
+  gDlg(`<p>메일 주소를 복사했고 그룹 회원 관리 화면을 새 탭으로 열었어요.</p><p><code>${esc(addr)}</code></p>
+    <ol><li>회원 화면 위쪽 <b>검색칸</b>에 붙여 넣기</li><li>그 줄 왼쪽 <b>체크</b></li><li>위 메뉴 <b>회원 삭제</b> (사람 모양 −) → 확인</li></ol>
+    <p class="muted">화면이 안 열렸으면 아래 [회원 화면 열기]. 그룹에서 빠진 게 이 화면에 보이기까지 10분쯤 걸려요.</p>`,
+    [{ t: '닫기' }, { t: '다시 복사', keep: 1, fn: () => { copyTxt(addr); toast('복사했어요'); } }, { t: '회원 화면 열기', pri: 1, keep: 1, fn: () => window.open(G_MEM, '_blank', 'noopener') }]);
+}
+function renderDup(DG, q) {
+  if (st.uf === '중복' && !DG.length) { st.uf = ''; return renderUsers(); }
+  const G = DG.filter(g => !q || g.rows.some(r => ((r.name || '') + ' ' + r.email).toLowerCase().includes(q)));
+  $('#uNote').innerHTML = '같은 받은편지함 (대소문자 · Gmail 의 점(.) 과 + 뒤는 같은 주소) 은 실선, 이름만 같은 줄은 점선 (다른 사람일 수 있어요). 활동이 많은 쪽에 \'남길 것\' 표시 · 서버 v5.13.8 부터는 같은 받은편지함으로 새로 가입해도 줄이 늘지 않아요.';
+  $('#uList').innerHTML = G.map(g => `<div class="dupg${g.strong ? '' : ' weak'}"><h3>${g.strong ? '같은 메일 · ' + esc(mkey(g.rows[0].email)) : '이름만 같음 · ' + esc(g.rows[0].name)}</h3>` +
+    g.rows.map(r => `<div class="uc" data-e="${esc(r.email)}"><div class="who"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span></div>` +
+      (r.email === g.keep ? '<em class="bd bd-keep">남길 것</em>' : '<button type="button" class="btn sm del" data-del>삭제</button>') +
+      `<button type="button" class="lnk" data-open="${esc(r.email)}">카드 보기</button>` +
+      `<div class="meta">${esc(['가입 ' + (r.reg || '–'), r.plan, r.st, r.seen ? '최근 ' + r.seen.slice(0, 10) : '접속 없음', r.via].filter(Boolean).join(' · '))}</div></div>`).join('') + '</div>').join('') ||
+    '<div class="card note">해당하는 사람이 없습니다</div>';
 }
 function shrPanel(u, rows) {   // 공유 링크로 온 사람: 테스터 그룹 가입 여부 · 누구 링크로
   const S = rows.filter(admShr), y = S.filter(r => r.grp).length, by = {};
@@ -886,7 +964,7 @@ function renderBin(u, q) {
   const list = (u.del || []).filter(x => !q || ((x.name || '') + ' ' + x.email).toLowerCase().includes(q));
   $('#uList').innerHTML = list.map(x => `<div class="uc" data-e="${esc(x.email)}"><div class="uc1"><b>${esc(x.name || x.email.split('@')[0])}</b><span class="muted">${esc(x.email)}</span></div>
     <div class="uc2 note">${esc(['지운 날 ' + x.at, x.why].filter(Boolean).join(' · '))}</div>
-    <div class="uc3"><span class="sp"></span><button type="button" class="btn sm" data-undel>되살리기</button></div></div>`).join('') || '<div class="card note">삭제한 사람이 없습니다</div>';
+    <div class="uc3">${x.grp ? `<em class="bd bd-nogrp">그룹에 남아 있음</em><button type="button" class="btn sm" data-ungrp="${esc(x.ga || x.email)}">그룹에서 빼기</button>` : ''}<span class="sp"></span><button type="button" class="btn sm" data-undel>되살리기</button></div></div>`).join('') || '<div class="card note">삭제한 사람이 없습니다</div>';
 }
 $('#aAdd').onclick = async () => {
   const p = { add: 1, email: $('#aEmail').value.trim().toLowerCase(), name: $('#aName').value.trim(), plan: $('#aPlan').value, start: $('#aStart').value };
@@ -1338,7 +1416,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19o';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19r';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
