@@ -380,7 +380,7 @@ details.dl td.c-m { display: none; }
           </div>
           <p class="note">추가하면 바로 '활성'입니다. 메일은 보내지 않습니다.</p>
         </div>
-        <p class="note" id="plNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. <b>영구(출시 전)</b> = 공유 링크로 바로 들어온 사람: 출시 전까지 영구와 같고, 출시 날 30일 무료 체험으로 바뀜 (서버 v5.13.7). <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·원어민 목소리 모두 무제한 (서버 v5.12.0부터). <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
+        <p class="note" id="plNote">등급 (다이어리 3단계, 서버 v5.14.0): 무료 = 시작일부터 30일 체험 (모든 기능), 끝나면 무료 회원 (중급(B1) 오늘 Day + 매주 월요일 중급(B2) 1편) · <b>유료</b>(기본) = 중급(B1·B2) 전체 · <b>상급</b> = 상급(C1)까지 모두 · 유료·상급은 만료일 지나면 무료 회원 · <b>영구</b> = 상급과 같음 (C1 포함), 무료 제공, 만료 없음. <b>영구(출시 전)</b> = 공유 링크로 바로 들어온 사람: 출시 전까지 영구와 같고, 출시 날 30일 무료 체험으로 바뀜 (서버 v5.13.7). <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·원어민 목소리 모두 무제한 (서버 v5.12.0부터). <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
       </section>
 
       <!-- ===================== 귀뜸 (회의 통역 앱) 이용요금 ===================== -->
@@ -993,7 +993,7 @@ function goCost(em) {
 $('#userTbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-e]'); if (tr) goUser(tr.dataset.e); });
 
 /* ===================== 드라마 목록 · 제작비 (추정) ===================== */
-// 영어: 서버 v5.13.4 fn adminDrama (드라이브 english/tracks/<트랙>: Day 별 기본편·상급 mp3 크기·만든 때 · 그림 장수 · days.md 날짜·제목)
+// 영어: 서버 v5.13.4 fn adminDrama (드라이브 english/tracks/<트랙>: Day 별 B1·B2·C1(v5.14.0) mp3 크기·만든 때 · 그림 장수 · days.md 날짜·제목)
 // 일본어: 같은 주소의 ja/data/…/index.json (편마다 길이 dur) + epNN.json (등장인물 → 얼굴 그림)
 // 단가: ai.google.dev/gemini-api/docs/pricing (2026-12 확인) · 오디오 1초 = 25 토큰
 const D_FX = 1450;                         // 서버 USD_KRW 와 같게
@@ -1025,9 +1025,9 @@ async function loadDrama1(fresh) {
 }
 function enSeries(t) {
   const eps = (t.days || []).map(d => {
-    const made = seoulDay(Math.max(d.at || 0, d.vat || 0)), sec = d.a ? d.a / D_BPS : 0, adv = d.v ? d.v / D_BPS : 0, img = d.i || 0, r = D_EN_TTS(made);
-    const vb = vWon(sec, r), va = vWon(adv, r), ib = img * D_EN_IMG * D_FX;
-    return { n: d.n, dt: d.dt || made, made, t: d.t || '', sec, adv, img, scene: img, faces: 0, vb, va, ib, ifc: 0, vw: vb + va, iw: ib, w: vb + va + ib };
+    const made = seoulDay(Math.max(d.at || 0, d.vat || 0, d.cat || 0)), sec = d.a ? d.a / D_BPS : 0, adv = d.v ? d.v / D_BPS : 0, c1 = d.c ? d.c / D_BPS : 0, img = d.i || 0, r = D_EN_TTS(made);
+    const vb = vWon(sec, r), va = vWon(adv, r), vc = vWon(c1, r), ib = img * D_EN_IMG * D_FX;   // vc = 상급(C1) (서버 v5.14.0)
+    return { n: d.n, dt: d.dt || made, made, t: d.t || '', sec, adv, c1, img, scene: img, faces: 0, vb, va, vc, ib, ifc: 0, vw: vb + va + vc, iw: ib, w: vb + va + vc + ib };
   });
   return sumSer({ lang: 'en', key: t.key, name: t.label || t.key, launch: t.launch, eps });
 }
@@ -1043,15 +1043,16 @@ async function loadJaSer(s) {
   });
   return sumSer({ lang: 'ja', key: 'ja_' + s.k, name: idx.title || s.k, eps });
 }
-function sumSer(s) { const S = f => s.eps.reduce((a, e) => a + (e[f] || 0), 0); ['vb', 'va', 'ib', 'ifc', 'vw', 'iw', 'sec', 'adv', 'scene', 'faces'].forEach(f => s[f] = S(f)); s.w = s.vw + s.iw; s.nAdv = s.eps.filter(e => e.adv).length; return s; }
+function sumSer(s) { const S = f => s.eps.reduce((a, e) => a + (e[f] || 0), 0); ['vb', 'va', 'vc', 'ib', 'ifc', 'vw', 'iw', 'sec', 'adv', 'c1', 'scene', 'faces'].forEach(f => s[f] = S(f)); s.w = s.vw + s.iw; s.nAdv = s.eps.filter(e => e.adv).length; s.nC1 = s.eps.filter(e => e.c1).length; return s; }
 // 항목별 제작비 (2026-12-19 사용자: "제작비로 이름을 바꿔주고 항목별 제작비를 모두 보여줘")
 function itemBars(L) {
   const T = (f, l) => L.filter(s => !l || s.lang === l).reduce((a, s) => a + (s[f] || 0), 0), both = !st.dlang;
   const sub = (f, extra) => (both ? `영어 ${won(T(f, 'en'))} · 일본어 ${won(T(f, 'ja'))} · ` : '') + extra;
   const min = x => Math.round(x / 60).toLocaleString('ko-KR') + '분';
   const items = [
-    { lab: '목소리 · 기본편', v: T('vb'), sub: sub('vb', `${L.reduce((a, s) => a + s.eps.filter(e => e.sec).length, 0)}편 · ${min(T('sec'))}`) },
-    { lab: '목소리 · 상급편', v: T('va'), sub: sub('va', `${L.reduce((a, s) => a + s.nAdv, 0)}편 · ${min(T('adv'))}`) },
+    { lab: '목소리 · 중급(B1)', v: T('vb'), sub: sub('vb', `${L.reduce((a, s) => a + s.eps.filter(e => e.sec).length, 0)}편 · ${min(T('sec'))}`) },
+    { lab: '목소리 · 중급(B2)', v: T('va'), sub: sub('va', `${L.reduce((a, s) => a + s.nAdv, 0)}편 · ${min(T('adv'))}`) },
+    { lab: '목소리 · 상급(C1)', v: T('vc'), sub: sub('vc', `${L.reduce((a, s) => a + (s.nC1 || 0), 0)}편 · ${min(T('c1'))}`) },
     { lab: '그림 · 장면', v: T('ib'), sub: sub('ib', `${T('scene')}장`) },
     { lab: '그림 · 등장인물 얼굴', v: T('ifc'), sub: sub('ifc', `${T('faces')}장`) }];
   hbars('#dItems', items.filter(x => x.v > 0).map(x => Object.assign(x, { col: 'var(--seq)' })), '아직 만든 것이 없어요');
@@ -1068,7 +1069,7 @@ function renderDrama() {
   $('#dMsg').innerHTML = D.enErr === 'old' && st.dlang !== 'ja' ? '<div class="warn">영어 드라마 목록은 <b>서버 v5.13.4</b>를 배포하면 보입니다. 지금은 일본어만 보여요.</div>'
     : D.enErr && st.dlang !== 'ja' ? '<div class="warn">영어 드라마 목록을 못 불러왔어요: ' + esc(D.enErr) + '</div>' : '';
   $('#dN').textContent = eps.length + '편';
-  $('#dNS').textContent = st.dlang ? `목록 ${L.length}개 · 상급편 ${L.reduce((a, s) => a + s.nAdv, 0)}개 포함` : `영어 ${cnt('en')}편 · 일본어 ${cnt('ja')}편 (상급편 따로 세지 않음)`;
+  $('#dNS').textContent = st.dlang ? `목록 ${L.length}개 · 중급(B2) ${L.reduce((a, s) => a + s.nAdv, 0)}개 · 상급(C1) ${L.reduce((a, s) => a + (s.nC1 || 0), 0)}개 포함` : `영어 ${cnt('en')}편 · 일본어 ${cnt('ja')}편 (B2·C1 은 따로 세지 않음)`;
   $('#dTot').textContent = won(tot);
   $('#dTotS').textContent = `목소리 ${won(vw)} · 그림 ${won(iw)}`;
   const ym = seoulDay(Date.now()).slice(0, 7), mon = eps.filter(e => e.made && e.made.slice(0, 7) === ym), mw = mon.reduce((a, e) => a + e.w, 0);
@@ -1077,7 +1078,7 @@ function renderDrama() {
   $('#dMonS').textContent = (st.dlang === 'ja' ? '' : mon.length + '편 · ') + (st.dlang === 'en' ? '파일 만든 날 기준' : '일본어는 만든 날짜 기록이 없어 빠짐');
   $('#dAvg').textContent = eps.length ? won(tot / eps.length) : '–';
   const avg = l => { const e = all.filter(s => s.lang === l).flatMap(s => s.eps); return e.length ? won(e.reduce((a, x) => a + x.w, 0) / e.length) : '–'; };
-  $('#dAvgS').textContent = st.dlang ? '기본편 + 상급편 + 그림' : `영어 ${avg('en')} · 일본어 ${avg('ja')}`;
+  $('#dAvgS').textContent = st.dlang ? 'B1 + B2 + C1 + 그림' : `영어 ${avg('en')} · 일본어 ${avg('ja')}`;
   itemBars(L);
   const S = L.slice().sort((a, b) => b.w - a.w);
   hbars('#dSer', S.map(s => ({ lab: D_LANG[s.lang] + ' · ' + s.name, v: s.w, col: 'var(--seq)', sub: s.eps.length + '편' })), '아직 만든 드라마가 없어요');
@@ -1092,18 +1093,18 @@ function renderDrama() {
 const dash = v => v > 0 ? won1(v) : '<span class="muted">–</span>';
 function serCard(s, open) {
   const ds = s.eps.map(e => e.dt).filter(Boolean).sort(), range = ds.length ? ' · ' + ds[0].slice(5).replace('-', '/') + (ds.length > 1 ? ' ~ ' + ds[ds.length - 1].slice(5).replace('-', '/') : '') : '';
-  let h = `<details class="dl" data-k="${esc(s.key)}"${open ? ' open' : ''}><summary><span class="lang">${D_LANG[s.lang]}</span><b>${esc(s.name)}</b><span class="muted">${s.eps.length}편${range}</span><span class="tot">${won(s.w)}</span><span class="split muted">목소리 기본 ${won(s.vb)}${s.va ? ' · 상급 ' + won(s.va) : ''} · 그림 장면 ${won(s.ib)}${s.ifc ? ' · 얼굴 ' + won(s.ifc) : ''}</span></summary>`;
-  h += '<div class="tscroll"><table><thead><tr><th>Day</th><th>날짜</th><th>제목</th><th class="num">길이 (기본 · 상급)</th><th class="num">목소리 기본</th><th class="num">목소리 상급</th><th class="num">그림 장면</th><th class="num">그림 얼굴</th><th class="num">합계</th></tr></thead><tbody>';
+  let h = `<details class="dl" data-k="${esc(s.key)}"${open ? ' open' : ''}><summary><span class="lang">${D_LANG[s.lang]}</span><b>${esc(s.name)}</b><span class="muted">${s.eps.length}편${range}</span><span class="tot">${won(s.w)}</span><span class="split muted">목소리 B1 ${won(s.vb)}${s.va ? ' · B2 ' + won(s.va) : ''}${s.vc ? ' · C1 ' + won(s.vc) : ''} · 그림 장면 ${won(s.ib)}${s.ifc ? ' · 얼굴 ' + won(s.ifc) : ''}</span></summary>`;
+  h += '<div class="tscroll"><table><thead><tr><th>Day</th><th>날짜</th><th>제목</th><th class="num">길이 (B1 · B2 · C1)</th><th class="num">목소리 B1</th><th class="num">목소리 B2·C1</th><th class="num">그림 장면</th><th class="num">그림 얼굴</th><th class="num">합계</th></tr></thead><tbody>';
   s.eps.forEach(e => {
-    const dt = e.dt ? esc(e.dt.slice(5).replace('-', '/')) : '', len = (e.sec ? mmss(e.sec) : '–') + (e.adv ? ' · ' + mmss(e.adv) : ''), im = e.img ? e.img + '장' + (e.faces ? ' (얼굴 ' + e.faces + ')' : '') : '';
+    const dt = e.dt ? esc(e.dt.slice(5).replace('-', '/')) : '', len = (e.sec ? mmss(e.sec) : '–') + (e.adv ? ' · ' + mmss(e.adv) : '') + (e.c1 ? ' · ' + mmss(e.c1) : ''), im = e.img ? e.img + '장' + (e.faces ? ' (얼굴 ' + e.faces + ')' : '') : '';
     h += `<tr><td class="c-n">${e.n}</td><td class="c-dt muted">${dt || '–'}</td><td class="c-t ttl">${esc(e.t) || '<span class="muted">–</span>'}</td>` +
-      `<td class="c-len num">${len}</td><td class="c-v num">${dash(e.vb)}</td><td class="c-v num">${dash(e.va)}</td>` +
+      `<td class="c-len num">${len}</td><td class="c-v num">${dash(e.vb)}</td><td class="c-v num">${dash(e.va + (e.vc || 0))}</td>` +
       `<td class="c-i num">${e.scene ? won1(e.ib) + ` <span class="muted">${e.scene}장</span>` : '<span class="muted">–</span>'}</td><td class="c-i num">${e.faces ? won1(e.ifc) + ` <span class="muted">${e.faces}장</span>` : '<span class="muted">–</span>'}</td><td class="c-w num"><b>${won1(e.w)}</b></td>` +
-      `<td class="c-m">${[dt, e.sec ? '기본 ' + mmss(e.sec) + ' ' + won1(e.vb) : '', e.adv ? '상급 ' + mmss(e.adv) + ' ' + won1(e.va) : '', e.scene ? '장면 ' + e.scene + '장 ' + won1(e.ib) : '', e.faces ? '얼굴 ' + e.faces + '장 ' + won1(e.ifc) : ''].filter(Boolean).join(' · ')}</td></tr>`;
+      `<td class="c-m">${[dt, e.sec ? 'B1 ' + mmss(e.sec) + ' ' + won1(e.vb) : '', e.adv ? 'B2 ' + mmss(e.adv) + ' ' + won1(e.va) : '', e.c1 ? 'C1 ' + mmss(e.c1) + ' ' + won1(e.vc) : '', e.scene ? '장면 ' + e.scene + '장 ' + won1(e.ib) : '', e.faces ? '얼굴 ' + e.faces + '장 ' + won1(e.ifc) : ''].filter(Boolean).join(' · ')}</td></tr>`;
   });
-  const sl = mmss(s.eps.reduce((a, e) => a + e.sec + e.adv, 0));
-  h += `<tr class="sum"><td class="c-n"></td><td class="c-dt"></td><td class="c-t">합계 · ${s.eps.length}편</td><td class="c-len num">${sl}</td><td class="c-v num">${won(s.vb)}</td><td class="c-v num">${won(s.va)}</td><td class="c-i num">${won(s.ib)}</td><td class="c-i num">${won(s.ifc)}</td><td class="c-w num">${won(s.w)}</td>` +
-    `<td class="c-m">목소리 기본 ${won(s.vb)}${s.va ? ' · 상급 ' + won(s.va) : ''} · 그림 장면 ${won(s.ib)}${s.ifc ? ' · 얼굴 ' + won(s.ifc) : ''}</td></tr>`;
+  const sl = mmss(s.eps.reduce((a, e) => a + e.sec + e.adv + (e.c1 || 0), 0));
+  h += `<tr class="sum"><td class="c-n"></td><td class="c-dt"></td><td class="c-t">합계 · ${s.eps.length}편</td><td class="c-len num">${sl}</td><td class="c-v num">${won(s.vb)}</td><td class="c-v num">${won(s.va + (s.vc || 0))}</td><td class="c-i num">${won(s.ib)}</td><td class="c-i num">${won(s.ifc)}</td><td class="c-w num">${won(s.w)}</td>` +
+    `<td class="c-m">목소리 B1 ${won(s.vb)}${s.va ? ' · B2 ' + won(s.va) : ''}${s.vc ? ' · C1 ' + won(s.vc) : ''} · 그림 장면 ${won(s.ib)}${s.ifc ? ' · 얼굴 ' + won(s.ifc) : ''}</td></tr>`;
   return h + '</tbody></table></div></details>';
 }
 $('#dTabs').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; st.dlang = b.dataset.l; renderDrama(); });
@@ -1416,7 +1417,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19r';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19s';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
