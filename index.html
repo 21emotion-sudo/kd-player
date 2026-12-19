@@ -1802,6 +1802,7 @@ html body #tkLog .tkPend .pdW i:nth-child(3){animation-delay:.4s}
 @keyframes tkPd{0%,60%,100%{opacity:.2}30%{opacity:1}}
 /* 2.4.6 (오너: "텍스트 여백이 없어"): 설정 흰 칸 안쪽 여백 · 칸 사이 간격 */
 html body #sheetSet .set{padding:14px 16px;margin:0 0 10px;border-bottom:0;box-sizing:border-box}
+html body .tkVh{margin:0 0 8px;text-align:center;font-size:12.5px;line-height:1.45}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -4158,7 +4159,7 @@ function openTalk() {
   tkSeg('tkMeG', P.mg || (hero && hero.g) || ''); tkSeg('tkAiG', P.ag || ''); tkSeg('tkLv', P.lv || 'mid');
   $('#tkLv [data-v=top]').style.display = LIB.me.plan === 'owner' ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
   $('#tkAuto').checked = P.auto !== false;
-  $('#tkVoiceN').textContent = LIB.me.voice ? '🔊 상대 목소리: 드라마 성우 목소리' : '🔊 상대 목소리: 휴대폰 음성 (상급은 드라마 성우 목소리)';
+  $('#tkVoiceN').textContent = LIB.me.voice ? '🔊 상대 목소리: 원어민 목소리 (AI가 만든 목소리)' : '🔊 상대 목소리: 휴대폰 음성 (구독하면 원어민 목소리)';
   $('#tkLeftS').textContent = tkLeftText() + (LIB.me.trial && LIB.me.trial.on && !verGE(AUTH.v, '5.8.5') ? ' · 무료 체험 중 회화는 맛보기: 이번 주 ' + (TK.tw != null ? TK.tw + '번 남음' : '3번') + ' · 한 대화에 10번 주고받기' : '');   // 1.27.1 (서버 v5.8.1)
   tkPane(TK.turns.length && !TK.sum ? 'tkChat' : 'tkSet');
   setMode('talk');
@@ -4411,16 +4412,22 @@ function tkRvRun(rv) {
   };
   tick(); TK.ri = setInterval(tick, 80);
 }
+/* 2.4.12 (오너: "스피커 버튼을 눌렀을 때 원어민 목소리로 목소리가 나온다 라는 거를 알려줘야지 AI지만"): 대화 맨 위 한 줄 + 🔊 단추 이름 */
+function tkVoiceHint() {
+  if (!(LIB && LIB.me && LIB.me.voice)) return '';
+  return tkSayOff === new Date().toDateString() ? '<div class="tkh tkVh">🔊 오늘 원어민 목소리를 다 써서 휴대폰 음성으로 읽어요 · 내일 다시 원어민 목소리</div>'
+    : '<div class="tkh tkVh">🔊 누르면 <b>원어민 목소리</b>로 읽어 줘요 · AI가 만든 목소리예요</div>';
+}
 function tkRender(box, turns, set, sum) {
   const nmA = (set.ai && set.ai.role) || 'AI', nmM = '나';
   let h = turns.map((t, i) => t.who === 'ai'
     ? (TK.rv && TK.rv.i === i && turns === TK.turns ? (() => { const U = tkUnits(t.en), K = t.kana ? tkUnits(t.kana) : null, fk = K && K.length === U.length; TK.rv.U = U;   // 1.59.4 읽는 문장까지만
         return `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb" data-rv="1"><div class="nm">${esc(nmA)}</div>${U.map((u, k) => `<span class="tkU${k >= TK.rv.n ? ' h' : ''}" data-u="${k}"${t.kana ? ' lang="ja"' : ''}>${fk ? furi(u, K[k]) : esc(u)}</span>`).join('')}<span class="tkDots${TK.rv.n ? ' h' : ''}" aria-label="말하는 중">•••</span>${t.ko ? `<div class="ko h">${esc(t.ko)}</div>` : ''}</div></div>`; })()
-      : `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(nmA)}</div>${t.kana ? `<span lang="ja">${furi(t.en, t.kana)}</span>` : esc(t.en)}<button class="sp" data-i="${i}" title="듣기">🔊</button>${t.ko ? `<div class="ko">${esc(t.ko)}</div>` : ''}</div></div>`)
-    : `<div class="tm me"><div class="tb"><div class="nm">${nmM}</div>${t.said && t.said !== t.en ? `<div class="said">${esc(t.said)}</div>` : ''}${t.ok ? esc(t.en) : `<span class="to">${esc(t.en)}</span>`}<button class="sp" data-i="${i}" title="듣기">🔊</button>
-      <div class="fx">${t.ok ? '<span class="ok">✓ 좋아요</span>' : ''}${t.note ? `<div>💡 ${esc(t.note)}</div>` : ''}${t.better && t.better !== t.en ? `<div class="bt"><span>👉 더 자연스럽게</span><b>${esc(t.better)}</b><button class="spb" data-i="${i}" title="듣기">🔊</button></div>` : ''}</div></div></div>`).join('');
+      : `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(nmA)}</div>${t.kana ? `<span lang="ja">${furi(t.en, t.kana)}</span>` : esc(t.en)}<button class="sp" data-i="${i}" title="원어민 목소리로 듣기 (AI 음성)">🔊</button>${t.ko ? `<div class="ko">${esc(t.ko)}</div>` : ''}</div></div>`)
+    : `<div class="tm me"><div class="tb"><div class="nm">${nmM}</div>${t.said && t.said !== t.en ? `<div class="said">${esc(t.said)}</div>` : ''}${t.ok ? esc(t.en) : `<span class="to">${esc(t.en)}</span>`}<button class="sp" data-i="${i}" title="원어민 목소리로 듣기 (AI 음성)">🔊</button>
+      <div class="fx">${t.ok ? '<span class="ok">✓ 좋아요</span>' : ''}${t.note ? `<div>💡 ${esc(t.note)}</div>` : ''}${t.better && t.better !== t.en ? `<div class="bt"><span>👉 더 자연스럽게</span><b>${esc(t.better)}</b><button class="spb" data-i="${i}" title="원어민 목소리로 듣기 (AI 음성)">🔊</button></div>` : ''}</div></div></div>`).join('');
   if (sum) h += `<div class="tsum"><b>📌 ${esc(sum.title || '오늘의 대화')}</b>${(sum.fixes || []).length ? '<b>고칠 점</b>' + sum.fixes.map(f => `<div>${esc(f.from)} → <span style="color:#174a8b;font-weight:700">${esc(f.to)}</span><br><span style="color:#666">${esc(f.why)}</span></div>`).join('') : ''}${(sum.phrases || []).length ? '<b>익힐 표현</b>' + sum.phrases.map(p => `<div>${esc(p.en)} · <span style="color:#666">${esc(p.ko)}</span></div>`).join('') : ''}</div>`;
-  box.innerHTML = h;
+  box.innerHTML = (turns.length ? tkVoiceHint() : '') + h;
   box.querySelectorAll('.sp').forEach(b => b.onclick = e => { e.stopPropagation(); const t = turns[+b.dataset.i]; tkSay(t.en, t.who, t.who === 'ai' ? set.ai.g : set.me.g); });
   box.querySelectorAll('.spb').forEach(b => b.onclick = e => { e.stopPropagation(); const t = turns[+b.dataset.i]; tkRecOff(); tkSay(t.better, 'me', set.me.g); });   // 1.41.0
 }
@@ -5557,8 +5564,8 @@ function tkRedo(c, id) {
     }
     const st = steps[R.i];
     $('#tkView').innerHTML = `<div class="rdo"><div class="tvb"><button class="btn g" id="rdBack">◀ 그만</button><span class="rdN">${R.i + 1} / ${steps.length}</span></div>
-      ${st.ai ? `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(set.ai.role || 'AI')}</div>${esc(st.ai.en)}<button class="sp" id="rdAi" title="듣기">🔊</button>${st.ai.ko ? `<div class="ko">${esc(st.ai.ko)}</div>` : ''}</div></div>` : ''}
-      <div class="rdMe"><div class="rdL">이번엔 이렇게 말해 보세요</div><div class="rdT">${esc(st.say)}<button class="sp" id="rdMeS" title="듣기">🔊</button></div>
+      ${st.ai ? `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(set.ai.role || 'AI')}</div>${esc(st.ai.en)}<button class="sp" id="rdAi" title="원어민 목소리로 듣기 (AI 음성)">🔊</button>${st.ai.ko ? `<div class="ko">${esc(st.ai.ko)}</div>` : ''}</div></div>` : ''}
+      <div class="rdMe"><div class="rdL">이번엔 이렇게 말해 보세요</div><div class="rdT">${esc(st.say)}<button class="sp" id="rdMeS" title="원어민 목소리로 듣기 (AI 음성)">🔊</button></div>
         ${st.me.said && st.me.said !== st.say ? `<div class="rdW">그때 내가 한 말: ${esc(st.me.said)}</div>` : ''}
         <div id="rdRes" class="rdRes"></div>
         <div class="tvb"><button class="btn" id="rdMic">🎤 말하기</button><button class="btn g" id="rdNext">다음 ›</button></div></div></div>`;
@@ -6015,7 +6022,7 @@ function dnOpen() {
     <h1>잘했어요!<br>오늘 대화를 끝냈어요</h1><span class="dnSt">${st}일 연속 공부 중</span></div>
     <div class="dnN"><div><b>${me.length}</b><small>내가 한 말</small></div><div><b>${ok}</b><small>자연스러운 문장</small></div><div><b>${(TK.sum.phrases || []).length}</b><small>익힐 표현</small></div></div>
     <div class="dnQ"><b>오늘의 목표 ${dn} / 3</b><span>${dn === 3 ? '오늘 목표를 모두 채웠어요' : '남은 것: ' + esc(left)}</span></div>
-    ${L.length ? `<div class="dnH">오늘 배운 표현</div>${L.map((x, i) => `<div class="dnX"><div class="tx"><b>${esc(x.en)}</b><small>${x.fix ? '고친 문장 · ' : ''}${esc(x.ko)}</small></div><button class="sp" data-i="${i}" aria-label="듣기">🔊</button><button class="sv on" data-i="${i}">저장됨</button></div>`).join('')}
+    ${L.length ? `<div class="dnH">오늘 배운 표현</div>${L.map((x, i) => `<div class="dnX"><div class="tx"><b>${esc(x.en)}</b><small>${x.fix ? '고친 문장 · ' : ''}${esc(x.ko)}</small></div><button class="sp" data-i="${i}" aria-label="원어민 목소리로 듣기 (AI 음성)">🔊</button><button class="sv on" data-i="${i}">저장됨</button></div>`).join('')}
     <p class="dnNt">표현은 <b>내 표현</b>에 저장돼서 홈의 [저장한 표현 복습]에서 다시 볼 수 있어요. 필요 없는 것은 [저장됨]을 눌러 빼세요.</p>` : '<p class="dnNt">이번 대화에는 따로 정리된 표현이 없어요.</p>'}</div>
   <div class="dnFt">${me.length ? `<button class="obGo" id="dnRedo">🎤 방금 대화 다시 말해 보기 <small>(AI 한도 안 씀)</small></button>` : ''}${(S.xp || []).length ? `<button class="obGo${me.length ? ' g' : ''}" id="dnRv">표현 복습하고 목표 채우기</button>` : ''}
     <div class="dnRow"><button class="obGo g" id="dnBack">대화 다시 보기</button><button class="obGo g" id="dnHome">홈으로</button></div></div>`;
@@ -6047,7 +6054,7 @@ function xrRender() {
   if (XR.all) {
     const L = S.xp || [];
     h = `<div class="obH"><h1>내 표현 ${L.length}개</h1><p>대화가 끝날 때 저장된 표현이에요. 이 휴대폰에만 저장돼요.</p></div>
-    <div class="dnBd xrAll">${L.map((x, i) => `<div class="dnX"><div class="tx"><b>${esc(x.en)}</b><small>${esc(x.ko)}</small></div><button class="sp" data-i="${i}" aria-label="듣기">🔊</button><button class="del" data-i="${i}" aria-label="지우기">×</button></div>`).join('') || '<p class="dnNt">저장한 표현이 없어요.</p>'}</div>
+    <div class="dnBd xrAll">${L.map((x, i) => `<div class="dnX"><div class="tx"><b>${esc(x.en)}</b><small>${esc(x.ko)}</small></div><button class="sp" data-i="${i}" aria-label="원어민 목소리로 듣기 (AI 음성)">🔊</button><button class="del" data-i="${i}" aria-label="지우기">×</button></div>`).join('') || '<p class="dnNt">저장한 표현이 없어요.</p>'}</div>
     <div class="dnFt"><button class="obGo" id="xrHome">닫기</button></div>`;
   } else if (XR.i >= XR.q.length) {
     const G = goalsNow(), dn = G.filter(g => g.ok).length;
@@ -6059,7 +6066,7 @@ function xrRender() {
     const fx = !!x.from, ask = fx || !!x.ko;   // 고친 문장: 틀렸던 문장 → 바른 문장 + 이유
     h = `<div class="dnBd"><div class="xrCard"><span class="q">${fx ? '이 문장을 바르게 고쳐 보세요' : x.ko ? '영어로 어떻게 말할까요?' : '이 표현을 소리 내어 말해 보세요'}</span>
       ${fx ? `<div class="ko" style="text-decoration:line-through;text-decoration-color:#c94f3080">${esc(x.from)}</div>` : x.ko ? `<div class="ko">${esc(x.ko)}</div>` : ''}
-      ${XR.show || !ask ? `<div class="en">${esc(x.en)}</div>${fx && x.ko ? `<div class="xrL" style="margin:0">${esc(x.ko)}</div>` : ''}<button class="sp" id="xrSp">🔊 듣기</button>` : ''}</div>
+      ${XR.show || !ask ? `<div class="en">${esc(x.en)}</div>${fx && x.ko ? `<div class="xrL" style="margin:0">${esc(x.ko)}</div>` : ''}<button class="sp" id="xrSp" title="원어민 목소리로 듣기 (AI 음성)">🔊 원어민 목소리로 듣기</button>` : ''}</div>
       <p class="xrL">소리 내어 말해 본 뒤 정답을 확인하세요.</p></div>
     <div class="dnFt">${XR.show || !ask ? `<div class="dnRow"><button class="obGo g" id="xrAgain">다시 볼래요</button><button class="obGo" id="xrOk">알았어요</button></div>` : `<button class="obGo" id="xrShow">정답 보기</button>`}</div>`;
   }
@@ -6837,7 +6844,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.11';
+const VER = '2.4.12';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
