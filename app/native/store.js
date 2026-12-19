@@ -383,6 +383,8 @@ function backStep() {
   const $q = s => document.querySelector(s), W = window;
   const mh = $q('#micHelp.on'); if (mh) { mh.classList.remove('on'); return; }
   if ($q('#flPop.on') && typeof W.flPopClose === 'function') { W.flPopClose(); return; }
+  // 2.4.15: 처음 화면 '모든 Day 목록'으로 연 목록은 listShut() 이 처음 화면으로 돌려보냄 (화면의 닫기·바깥 누르기와 같게)
+  if ($q('#side.open') && !$q('[id^="sheet"].open') && typeof W.listShut === 'function') { W.listShut(); return; }
   if ($q('#side.open, [id^="sheet"].open') && typeof W.closeAll === 'function') { W.closeAll(); return; }
   if ($q('#itp.on') && typeof W.itClose === 'function') { W.itClose(); return; }
   if ($q('#vocWrap.show') && typeof W.closeVoc === 'function') { W.closeVoc(); return; }
