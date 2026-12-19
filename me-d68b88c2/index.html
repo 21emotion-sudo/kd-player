@@ -2888,8 +2888,17 @@ function parseID3(u8) {
     const d = b.subarray(p + 10, p + 10 + fs); p += 10 + fs;
     if (id === 'USLT' && !res.lrc && d.length > 5) { const enc = d[0]; const q = termLen(enc, d, 4); res.lrc = decText(enc, d.subarray(q)); }
     else if (id === 'TIT2' && !res.title) res.title = decText(d[0], d.subarray(1));
+    else if (id === 'SYLT' && !res.sylt && d.length > 6) try { res.sylt = parseSYLT(d); } catch (e) { }
   }
   return res;
+}
+/* SYLT: enc · lang(3) · 시각 형식(2 = ms) · 종류 · 설명\0 · [글\0 시각(4)]… → [[초, 글]] (시각 형식이 ms 일 때만) */
+function parseSYLT(d) {
+  const enc = d[0]; if (d[4] !== 2) return null;
+  let p = termLen(enc, d, 6); const out = [];
+  while (p < d.length) { const q = termLen(enc, d, p), t = decText(enc, d.subarray(p, q)); if (q + 4 > d.length) break;
+    const ms = (d[q] << 24 | d[q + 1] << 16 | d[q + 2] << 8 | d[q + 3]) >>> 0; p = q + 4; out.push([ms / 1000, t.replace(/[\r\n]+/g, ' ')]); }
+  return out.length ? out.sort((a, b) => a[0] - b[0]) : null;
 }
 function parseOgg(u8) {
   const packets = []; let curP = []; let p = 0;
@@ -2927,7 +2936,8 @@ function readMeta(buf) {
   let r = null;
   try { r = parseID3(u8) || parseOgg(u8); } catch (e) { console.warn(e); }
   r = r || {};
-  return { title: r.title || '', lyr: parseLRC(r.lrc) };
+  let lyr = parseLRC(r.lrc); if (!lyr.length && r.sylt) lyr = r.sylt;   // 2.9.3 시각 없는 USLT → SYLT
+  return { title: r.title || '', lyr };
 }
 
 /* =========================================================
@@ -6983,6 +6993,9 @@ $('#bMailTo').onclick = async () => {
   } catch (e) { toast('보내지 못했습니다: ' + (e.message || e)); }
   finally { $('#bMailTo').disabled = false; }
 };
+/* 2.9.3 (오너 12-20: "이름은 한번 정하면 못바꾸게 해야겠네 이름 바꿀때마다 토큰 소모가 심한거 아님?"): 이름을 저장하면 지난 화까지 모두
+   다시 녹음하므로 한 번 정한 이름·성별은 잠금 – 관리자(오너)만 바꿈 · 서버가 me.heroLock 을 주면 그 값 · 바꿔야 하면 관리자가 이용자 관리에서 풀어 줌 */
+function heroLocked(me) { if (!me) return false; if (me.heroLock !== undefined) return !!me.heroLock; return !!(me.hero && me.hero.first) && me.plan !== 'owner'; }
 function heroUI() {
   const me = LIB && LIB.me;
   $('#heroSet').style.display = me && AUTH.t ? '' : 'none';
@@ -6991,11 +7004,15 @@ function heroUI() {
   $('#heroSet').classList.toggle('free', !ok);
   $('#heroF').value = h.first || ''; $('#heroL').value = h.last || ''; $('#heroG').value = h.g || (/^M(s|rs)\./.test(h.title || '') ? 'F' : 'M');
   $('#heroSt').textContent = ok ? (h.first ? '지금: ' + h.first + ' ' + (h.last || '') + ' (' + ((h.g || (/^M(s|rs)\./.test(h.title || '') ? 'F' : 'M')) === 'F' ? '여성' : '남성') + ')' : '지금: 이야기 주인공 ' + f0[1]) : '구독 회원 전용';
-  $('#heroSave').style.display = $('#heroClr').style.display = ok ? '' : 'none';
-  $('#heroSet').querySelectorAll('.hero input, .hero select').forEach(x => x.tabIndex = ok ? 0 : -1);
+  const lk = ok && heroLocked(me);
+  $('#heroSave').style.display = $('#heroClr').style.display = ok && !lk ? '' : 'none';
+  $('#heroSet').querySelectorAll('.hero input, .hero select').forEach(x => { x.tabIndex = ok && !lk ? 0 : -1; x.disabled = lk; });
+  $('#heroSet').classList.toggle('lk', lk);
   /* 2.8.4 (오너: "저장하면 다음 날 아침 새 화부터 볼드처리해줘") */
-  $('#heroNote').innerHTML = ok
-    ? '<b>저장하면 다음 제작 때(보통 다음 날 아침) 이미 나온 화까지 모두</b> 주인공(' + esc(f0[0]) + ')을 내 이름으로 부르는 녹음이 옵니다 – 목소리는 같고 이름만 바뀝니다. 성별이 이야기 주인공과 다르면 주인공을 그 성별로 바꾼 이야기로 들려 드립니다. 녹음이 준비되기 전까지는 원래 이름으로 들리고, 내 이름으로 녹음된 화는 번역과 말풍선 이름도 내 이름으로 보입니다.'
+  $('#heroNote').innerHTML = lk
+    ? '🔒 <b>이름은 한 번 정하면 바꿀 수 없어요.</b> 지난 화까지 모두 이 이름으로 다시 녹음하기 때문이에요. 철자가 틀렸다면 관리자에게 메일로 알려 주세요.'
+    : ok
+    ? (me.plan === 'owner' ? '' : '<b>⚠️ 한 번 저장하면 바꿀 수 없어요.</b> ') + '<b>저장하면 다음 제작 때(보통 다음 날 아침) 이미 나온 화까지 모두</b> 주인공(' + esc(f0[0]) + ')을 내 이름으로 부르는 녹음이 옵니다 – 목소리는 같고 이름만 바뀝니다. 성별이 이야기 주인공과 다르면 주인공을 그 성별로 바꾼 이야기로 들려 드립니다. 녹음이 준비되기 전까지는 원래 이름으로 들리고, 내 이름으로 녹음된 화는 번역과 말풍선 이름도 내 이름으로 보입니다.'
     : '구독 회원(기본·상급 구독)과 영구 회원은 주인공 대신 내 이름(같은 목소리)으로 녹음된 이야기를 들을 수 있습니다. 무료 체험 중에는 쓸 수 없습니다.';
 }
 async function heroSave(clear) {
@@ -7003,12 +7020,14 @@ async function heroSave(clear) {
   const f = clear ? '' : nm($('#heroF').value), l = clear ? '' : nm($('#heroL').value), g = $('#heroG').value;
   if (!clear && !/^[A-Za-z][A-Za-z' -]{0,19}$/.test(f)) { toast('이름은 영문으로 적어 주세요 (예: Minjun)'); return; }
   if (!clear && !/^[A-Za-z][A-Za-z' -]{0,19}$/.test(l)) { toast('성도 영문으로 적어 주세요 (예: Kim)'); return; }
+  if (!clear && heroLocked(LIB && LIB.me)) { toast('이름은 한 번 정하면 바꿀 수 없어요', 3000); return; }
+  if (!clear && !(LIB && LIB.me && LIB.me.plan === 'owner') && !confirm(`${f} ${l} (${g === 'F' ? '여성' : '남성'})\n\n한 번 저장하면 이름과 성별을 바꿀 수 없어요. 이대로 저장할까요?`)) return;
   $('#heroSave').disabled = $('#heroClr').disabled = true;
   try {
     const me = await gs('setHero', f, l, g); if (LIB) { LIB.me = me; await DB.put('kv', 'lib', LIB); }
     heroUI(); fillSpeakers(); if (MODE === 'home') homeRender();   // 1.61.0: 성별 → 처음 화면 캐릭터
     if (cur) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
-    toast(clear ? '원래 주인공으로 되돌렸습니다' : '저장했습니다 · 내일 아침 새 화부터 내 이름으로 들려 드려요', 4000);
+    toast(clear ? '원래 주인공으로 되돌렸습니다' : '저장했습니다 · 다음 제작 때(보통 다음 날 아침) 이미 나온 화까지 내 이름으로 들려 드려요', 4500);
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
   finally { $('#heroSave').disabled = $('#heroClr').disabled = false; }
 }
@@ -7346,7 +7365,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.2';
+const VER = '2.9.3';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
