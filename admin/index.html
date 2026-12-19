@@ -244,6 +244,37 @@ details.dl > summary .split { flex: 1 0 100%; font-size: 13px; padding-left: 22p
 details.dl.flash { box-shadow: 0 0 0 3px var(--accent); }
 .lang { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid currentColor; color: var(--text-secondary); }
 details.dl td.c-m { display: none; }
+/* 드라마 목록 */
+table.lsum tbody tr { cursor: pointer; }
+table.lsum tbody tr:hover td { background: var(--surface-2); }
+table.lsum td.st { white-space: normal; min-width: 150px; }
+details.ll { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; min-width: 0; box-shadow: var(--shadow); transition: box-shadow .3s; }
+details.ll > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 48px; }
+details.ll > summary::-webkit-details-marker { display: none; }
+details.ll > summary::before { content: '▸'; color: var(--text-secondary); width: 12px; }
+details.ll[open] > summary::before { content: '▾'; }
+details.ll > summary b { font-size: 15px; }
+details.ll > summary .cnt { margin-left: auto; font-variant-numeric: tabular-nums; }
+details.ll > summary .role { flex: 1 0 100%; font-size: 13px; padding-left: 22px; white-space: normal; }
+details.ll.flash { box-shadow: 0 0 0 3px var(--accent); }
+details.ll .tscroll { padding: 0 16px 12px; }
+details.ll td.ttl { white-space: normal; min-width: 200px; }
+details.ll td.c-m { display: none; }
+.pl { border: 1px solid var(--line); background: var(--surface-1); color: var(--accent-ink); border-radius: 999px; min-width: 40px; min-height: 36px; cursor: pointer; font-size: 14px; }
+.pl[aria-pressed="true"] { background: var(--sel); color: #fff; border-color: var(--sel); }
+.lplay { position: sticky; bottom: 8px; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.15); }
+.lplay .lpt { flex: 1 1 200px; font-size: 14px; font-weight: 600; min-width: 0; }
+.lplay audio { flex: 1 1 260px; min-width: 0; height: 40px; }
+@media (max-width: 600px) {
+  details.ll .tscroll { overflow: visible; padding: 0 14px 8px; }
+  details.ll .tscroll table { min-width: 0; width: 100%; }
+  details.ll table, details.ll tbody { display: block; }
+  details.ll td.c-p { grid-column: 3; grid-row: 1; justify-self: end; }
+  details.ll thead, details.ll td.c-len, details.ll td.c-dt { display: none; }
+  details.ll tr { display: grid; grid-template-columns: 30px 1fr auto; gap: 2px 8px; padding: 9px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  details.ll td { border: 0; padding: 0; white-space: normal !important; min-width: 0 !important; }
+  details.ll td.c-m { display: block; grid-column: 2 / 4; font-size: 13px; color: var(--text-secondary); }
+}
 @media (max-width: 600px) {
   #dSer.hbar, #dItems.hbar, #g2Models.hbar, #modelBars.hbar, #g2RItems.hbar, #g2RFeat.hbar { grid-template-columns: 1fr auto; } #dSer .lab, #dItems .lab, #g2Models .lab, #modelBars .lab, #g2RItems .lab, #g2RFeat .lab { grid-column: 1 / -1; white-space: normal; }
   #dItems .val, #dSer .val { white-space: normal; }
@@ -280,6 +311,7 @@ details.dl td.c-m { display: none; }
         <button class="tab" role="tab" data-tab="cost" aria-selected="true">이용요금</button>
         <button class="tab" role="tab" data-tab="users" aria-selected="false">이용자 관리</button>
         <button class="tab" role="tab" data-tab="drama" aria-selected="false">제작비</button>
+        <button class="tab" role="tab" data-tab="list" aria-selected="false">드라마 목록</button>
       </div>
       <div class="sp"></div>
       <span class="sub" id="upd"></span>
@@ -465,6 +497,23 @@ details.dl td.c-m { display: none; }
         <div id="dList"></div>
         <p class="note" id="dNote"></p>
       </section>
+
+      <!-- ===================== 드라마 목록 (종류별 · 2026-12-19 사용자: "여디껏 생산된 드라마 목록을 종류별로") ===================== -->
+      <section id="tab-list" class="hide">
+        <div class="filters">
+          <div class="chips" id="lTabs" role="group" aria-label="종류 걸러 보기"></div>
+          <div class="sp"></div>
+          <span class="note" id="lSrc"></span>
+        </div>
+        <div id="lMsg"></div>
+        <div class="card">
+          <div class="hd"><h2>종류별 합계</h2><span class="note">줄을 누르면 그 목록으로</span></div>
+          <div class="tscroll"><table class="lsum"><thead><tr><th>언어</th><th>이야기 · 트랙</th><th>단계</th><th class="num">편</th><th class="num">마지막 Day</th><th>마지막 만든 날</th></tr></thead><tbody id="lSum"></tbody></table></div>
+        </div>
+        <div id="lList"></div>
+        <p class="note" id="lNote"></p>
+        <div id="lPlay" class="lplay hide" role="region" aria-label="미리 듣기"><div class="lpt" id="lPlayT"></div><audio id="lAud" controls preload="none"></audio><button type="button" class="btn sm" id="lPlayX">닫기</button></div>
+      </section>
     </main>
   </div>
   <div class="tip" id="tip"></div>
@@ -539,7 +588,8 @@ function setMsg(html) { $('#msg').innerHTML = html ? '<div class="warn">' + html
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   st.tab = b.dataset.tab; applyView();
   if (st.tab === 'users' && !st.users) loadUsers();
-  if (st.tab === 'drama' && !st.drama) loadDrama();
+  if ((st.tab === 'drama' || st.tab === 'list') && !st.drama) loadDrama();
+  else if (st.tab === 'list') renderList();
 });
 document.querySelectorAll('.app').forEach(b => b.onclick = () => {
   if (st.app === b.dataset.app) return;
@@ -554,14 +604,14 @@ function applyView() {
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === st.tab));
   $('#mtTabs').classList.toggle('hide', !mt || !st.mtAuth);
   $('#loginBox').classList.toggle('hide', !mt || st.mtAuth);
-  ['cost', 'users', 'drama'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
+  ['cost', 'users', 'drama', 'list'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
   $('#tab-g2').classList.toggle('hide', mt);
   $('#logout').classList.toggle('hide', !mt || !st.mtAuth);
   $('#msg').classList.toggle('hide', !mt);
 }
 $('#mPrev').onclick = () => { if (st.ym <= SPLIT_YM) return; st.ym = ymAdd(st.ym, -1); st.day = ''; loadDash(); };
 $('#mNext').onclick = () => { if (st.ym < st.cur) { st.ym = ymAdd(st.ym, 1); st.day = ''; loadDash(); } };
-$('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'drama' ? loadDrama(true) : loadDash(); };
+$('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'drama' || st.tab === 'list' ? loadDrama(true) : loadDash(); };
 $('#dayTblBtn').onclick = () => { const h = $('#dayTbl').classList.toggle('hide'); $('#dayChart').classList.toggle('hide', !h); $('#dayTblBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 
 async function loadMt() { try { await loadDash(); } catch (e) { } }
@@ -1012,15 +1062,17 @@ st.dlang = '';
 function loadDrama(fresh) { return st.dLoad || (st.dLoad = loadDrama1(fresh).finally(() => { st.dLoad = null; })); }
 async function loadDrama1(fresh) {
   $('#upd').textContent = '불러오는 중…';
-  const [en, ja] = await Promise.all([
+  const [en, ja, my] = await Promise.all([
     call('adminDrama', fresh ? { fresh: 1 } : {}).then(r => ({ r }), e => ({ e })),
-    Promise.all(D_JA.map(loadJaSer)).then(r => r.filter(Boolean))]);
+    Promise.all(D_JA.map(loadJaSer)).then(r => r.filter(Boolean)),
+    call('adminMy').then(r => ({ r }), e => ({ e }))]);   // 서버 v5.14.1 나만의 드라마
   if (en.e && en.e.auth) { showLogin(/관리자 전용/.test(en.e.message) ? '관리자 메일로 로그인해 주세요.' : '다시 로그인해 주세요.'); return; }
   const list = [];
   ((en.r && en.r.tracks) || []).forEach(t => list.push(enSeries(t)));
   ja.forEach(x => list.push(x));
-  st.drama = { list, enErr: en.e ? (/unknown fn/.test(en.e.message) ? 'old' : en.e.message) : '', at: en.r && en.r.at, cached: en.r && en.r.cached };
-  renderDrama();
+  st.drama = { list, enErr: en.e ? (/unknown fn/.test(en.e.message) ? 'old' : en.e.message) : '', at: en.r && en.r.at, cached: en.r && en.r.cached,
+    en: (en.r && en.r.tracks) || [], my: my.r ? my.r.list || [] : null, myErr: my.e ? (/unknown fn/.test(my.e.message) ? 'old' : my.e.message) : '' };
+  renderDrama(); if (st.tab === 'list') renderList();
   updFor('mt', '제작비 ' + new Date().toTimeString().slice(0, 5));
 }
 function enSeries(t) {
@@ -1033,15 +1085,15 @@ function enSeries(t) {
 }
 async function loadJaSer(s) {
   let idx; try { const r = await fetch(s.p + 'index.json', { cache: 'no-cache' }); if (!r.ok) return null; idx = await r.json(); } catch (e) { return null; }
-  const advDur = {}; (idx.adv || []).forEach(a => advDur[a.n] = a.dur || 0);
+  const advDur = {}, c1Dur = {}; (idx.adv || []).forEach(a => advDur[a.n] = a.dur || 0); (idx.c1 || []).forEach(a => c1Dur[a.n] = a.dur || 0);
   const chars = await Promise.all((idx.eps || []).map(e => fetch(s.p + 'ep' + nn2(e.n) + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => Object.keys((j && j.chars) || {}), () => [])));
   const seen = new Set();
   const eps = (idx.eps || []).map((e, i) => {
     const faces = chars[i].filter(c => !seen.has(c)); faces.forEach(c => seen.add(c));   // 얼굴 그림은 처음 나오는 편에 붙임
-    const sec = +e.dur || 0, adv = +advDur[e.n] || 0, img = 1 + faces.length, vb = vWon(sec, D_JA_TTS()), va = vWon(adv, D_JA_TTS()), ib = D_JA_IMG * D_FX, ifc = faces.length * D_JA_IMG * D_FX;
-    return { n: e.n, dt: '', made: '', t: (e.ko || '') + (e.ja ? ' · ' + e.ja : ''), sec, adv, img, scene: 1, faces: faces.length, vb, va, ib, ifc, vw: vb + va, iw: ib + ifc, w: vb + va + ib + ifc };
+    const sec = +e.dur || 0, adv = +advDur[e.n] || 0, c1 = +c1Dur[e.n] || 0, img = 1 + faces.length, vb = vWon(sec, D_JA_TTS()), va = vWon(adv, D_JA_TTS()), vc = vWon(c1, D_JA_TTS()), ib = D_JA_IMG * D_FX, ifc = faces.length * D_JA_IMG * D_FX;
+    return { n: e.n, dt: '', made: '', t: (e.ko || '') + (e.ja ? ' · ' + e.ja : ''), sec, adv, c1, img, scene: 1, faces: faces.length, vb, va, vc, ib, ifc, vw: vb + va + vc, iw: ib + ifc, w: vb + va + vc + ib + ifc };
   });
-  return sumSer({ lang: 'ja', key: 'ja_' + s.k, name: idx.title || s.k, eps });
+  return Object.assign(sumSer({ lang: 'ja', key: 'ja_' + s.k, name: idx.title || s.k, eps }), { idx, base: s.p });
 }
 function sumSer(s) { const S = f => s.eps.reduce((a, e) => a + (e[f] || 0), 0); ['vb', 'va', 'vc', 'ib', 'ifc', 'vw', 'iw', 'sec', 'adv', 'c1', 'scene', 'faces'].forEach(f => s[f] = S(f)); s.w = s.vw + s.iw; s.nAdv = s.eps.filter(e => e.adv).length; s.nC1 = s.eps.filter(e => e.c1).length; return s; }
 // 항목별 제작비 (2026-12-19 사용자: "제작비로 이름을 바꿔주고 항목별 제작비를 모두 보여줘")
@@ -1090,6 +1142,85 @@ function renderDrama() {
     '일본어 = gemini-3.8-flash-lite-tts (약 $6) · gemini-3.1-flash-image (1장 $0.067), 등장인물 얼굴 그림은 처음 나온 편에 넣음. ' +
     '다시 만든 목소리·그림, 대본 쓰기(Claude, 별도 요금), 단어장 소리, \'내 이름으로 듣기\' 판은 빠져 있어요. 정확한 값은 제작 도구가 쓴 토큰을 기록해야 나옵니다.';
 }
+/* ===== 드라마 목록 (종류 = 언어 · 이야기/트랙 · 단계) ===== */
+const L_TIER = [['b1', '중급(B1)'], ['b2', '중급(B2)'], ['c1', '상급(C1)']];
+const L_F = [['', '전체'], ['en', '영어'], ['ja', '일본어'], ['my', '나만의 드라마']];
+function lKinds() {
+  const D = st.drama, K = []; if (!D) return K;
+  D.en.forEach(t => [['b1', 'a', 'at', 'ai'], ['b2', 'v', 'vat', 'vi'], ['c1', 'c', 'cat', 'ci']].forEach(([k, sz, at, id], i) => {
+    const eps = (t.days || []).filter(d => d[sz]).map(d => ({ n: d.n, t: d.t || '', dur: d[sz] / D_BPS, made: seoulDay(d[at]), id: d[id] || '' }));
+    if (eps.length) K.push({ k: 'en_' + t.key + '_' + k, lang: 'en', story: t.label || t.key, tier: L_TIER[i][1], ti: i, launch: t.launch, eps });
+  }));
+  D.list.filter(s => s.lang === 'ja' && s.idx).forEach(s => [['eps', ''], ['adv', 'adv/'], ['c1', 'c1/']].forEach(([f, dir], i) => {
+    const eps = (s.idx[f] || []).map(e => ({ n: e.n, t: (e.ko || '') + (e.ja ? ' · ' + e.ja : ''), dur: +e.dur || 0, made: '', url: s.base + dir + 'ep' + nn2(e.n) + '.mp3' }));
+    if (eps.length) K.push({ k: s.key + '_' + f, lang: 'ja', story: s.name, tier: L_TIER[i][1], ti: i, eps });
+  }));
+  (D.my || []).forEach(m => K.push({ k: 'my_' + m.key, lang: m.fl === 'ja' ? 'ja' : 'en', my: m, story: '나만의 드라마 · ' + (m.name || m.key), tier: m.lv || '–', ti: 9,
+    eps: (m.days || []).map(d => ({ n: d.n, t: d.t || '', dur: (d.size || 0) / D_BPS, made: seoulDay(d.mod), id: d.id })) }));
+  return K;
+}
+function renderList() {
+  const D = st.drama; if (!D) return;
+  st.lf = st.lf || '';
+  const all = lKinds(), K = all.filter(x => !st.lf || (st.lf === 'my' ? x.my : !x.my && x.lang === st.lf));
+  $('#lTabs').innerHTML = L_F.map(([f, lab]) => `<button type="button" data-f="${f}" aria-pressed="${st.lf === f}">${lab} <span>${all.filter(x => !f || (f === 'my' ? x.my : !x.my && x.lang === f)).length}</span></button>`).join('');
+  $('#lMsg').innerHTML = [D.enErr === 'old' ? '영어 목록은 <b>서버 v5.13.4</b> 부터 보여요.' : D.enErr ? '영어 목록을 못 불러왔어요: ' + esc(D.enErr) : '',
+    D.myErr === 'old' ? '나만의 드라마와 영어 미리 듣기는 <b>서버 v5.14.1</b> 을 배포하면 보여요.' : D.myErr ? '나만의 드라마를 못 불러왔어요: ' + esc(D.myErr) : ''].filter(Boolean).map(t => '<div class="warn">' + t + '</div>').join('');
+  const last = x => x.eps.reduce((a, e) => Math.max(a, e.n || 0), 0), lastM = x => x.eps.reduce((a, e) => e.made > a ? e.made : a, '');
+  const md = d => d ? (+d.slice(5, 7)) + '/' + (+d.slice(8)) : '<span class="muted">–</span>';
+  $('#lSum').innerHTML = K.map(x => `<tr data-k="${esc(x.k)}"><td><span class="lang">${D_LANG[x.lang]}</span></td><td class="st">${esc(x.story)}</td><td>${esc(x.tier)}</td><td class="num">${x.eps.length}</td><td class="num">${last(x) || '–'}</td><td>${md(lastM(x))}</td></tr>`).join('')
+    || '<tr><td colspan="6" class="muted">아직 만든 드라마가 없어요</td></tr>';
+  const today = seoulDay(Date.now());
+  $('#lList').innerHTML = K.map(x => {
+    const m = x.my;
+    let h = `<details class="ll" data-k="${esc(x.k)}"><summary><span class="lang">${D_LANG[x.lang]}</span><b>${esc(x.story)}</b><span class="muted">${esc(x.tier)}</span><span class="cnt muted">${x.eps.length}편 · 마지막 Day ${last(x) || '–'}</span>` +
+      (m ? `<span class="role muted">역할: ${esc(m.t)} · ${m.fl === 'ja' ? '일본어' : '영어'} · 들은 편 ${m.p} · 만든 편 ${m.m}${m.max ? ' (영구 = 맛보기 ' + m.max + '편)' : ''}${m.need ? ' · <b>더 만들 편 ' + m.need + '</b>' : ''}${m.ok ? '' : ' · 지금 등급으로는 못 씀'}${m.dir ? '' : ' · 아직 폴더 없음'}</span>` : '') + '</summary>';
+    h += '<div class="tscroll"><table><thead><tr><th>Day</th><th>제목</th><th class="num">길이</th><th>만든 날</th><th>듣기</th></tr></thead><tbody>';
+    x.eps.forEach((e, i) => {
+      const can = e.url || e.id, fut = e.made && e.made > today;
+      h += `<tr><td class="c-n">${e.n}</td><td class="c-t ttl">${esc(e.t) || '<span class="muted">–</span>'}</td><td class="c-len num">${e.dur ? mmss(e.dur) : '–'}</td><td class="c-dt">${md(e.made)}${fut ? ' <span class="muted">(미리)</span>' : ''}</td>` +
+        `<td class="c-p">${can ? `<button type="button" class="pl" data-play="${esc(x.k)}|${i}" aria-label="Day ${e.n} 미리 듣기" aria-pressed="false">▶</button>` : '<span class="muted">–</span>'}</td>` +
+        `<td class="c-m">${[e.dur ? mmss(e.dur) : '', e.made ? md(e.made) + ' 만듦' : ''].filter(Boolean).join(' · ')}</td></tr>`;
+    });
+    return h + (x.eps.length ? '' : '<tr><td colspan="5" class="muted">아직 만든 편이 없어요</td></tr>') + '</tbody></table></div></details>';
+  }).join('');
+  $('#lSrc').textContent = D.at ? `영어: 드라이브 ${D.at.slice(5)} 기준` : '';
+  $('#lNote').innerHTML = '영어는 드라이브 english/tracks (트랙 × 중급(B1) continuous · 중급(B2) adv · 상급(C1) c1), 일본어는 ja/data 의 index.json, 나만의 드라마는 english/custom. ' +
+    '만든 날이 오늘보다 뒤면 미리 만들어 둔 편이에요 (회원에게는 그날 열림). 영어 길이는 mp3 크기로 어림. ▶ 를 누르면 아래에서 바로 들어요 (영어·나만의 드라마는 서버에서 받아 오느라 몇 초 걸려요).';
+  st.lK = K;
+}
+$('#lTabs').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; st.lf = b.dataset.f; renderList(); });
+$('#lSum').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (!tr) return; const d = [...document.querySelectorAll('#lList details.ll')].find(x => x.dataset.k === tr.dataset.k); if (!d) return; d.open = true; d.classList.add('flash'); d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); setTimeout(() => d.classList.remove('flash'), 1800); });
+const L_BLOB = new Map();
+async function lBlob(id) {
+  if (L_BLOB.has(id)) return L_BLOB.get(id);
+  const N = 4 * 1024 * 1024, parts = [];
+  for (let s0 = 0; s0 < 64 * 1024 * 1024; s0 += N) {
+    let b64; try { b64 = await call('chunk', { id, s: s0, n: N }); } catch (e) { if (s0) break; throw e; }
+    const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    parts.push(u); if (u.length < N) break;
+  }
+  const url = URL.createObjectURL(new Blob(parts, { type: 'audio/mpeg' })); L_BLOB.set(id, url); return url;
+}
+let lCur = '';
+$('#lList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-play]'); if (!b) return;
+  const [k, i] = b.dataset.play.split('|'), x = (st.lK || []).find(y => y.k === k), ep = x && x.eps[+i]; if (!ep) return;
+  const aud = $('#lAud'), tag = b.dataset.play;
+  document.querySelectorAll('#lList .pl[aria-pressed="true"]').forEach(y => y.setAttribute('aria-pressed', 'false'));
+  if (lCur === tag && !aud.paused) { aud.pause(); return; }
+  lCur = tag; b.setAttribute('aria-pressed', 'true');
+  $('#lPlay').classList.remove('hide');
+  const name = `${D_LANG[x.lang]} · ${x.story} · ${x.tier} · Day ${ep.n}`;
+  $('#lPlayT').textContent = name + (ep.url ? '' : ' · 불러오는 중…');
+  try {
+    const src = ep.url || await lBlob(ep.id);
+    if (lCur !== tag) return;
+    aud.src = src; $('#lPlayT').textContent = name; await aud.play().catch(() => { });
+  } catch (e2) { $('#lPlayT').textContent = name + ' · 못 불러왔어요: ' + e2.message; b.setAttribute('aria-pressed', 'false'); }
+});
+$('#lAud').addEventListener('ended', () => document.querySelectorAll('#lList .pl[aria-pressed="true"]').forEach(y => y.setAttribute('aria-pressed', 'false')));
+$('#lPlayX').onclick = () => { const a = $('#lAud'); a.pause(); a.removeAttribute('src'); a.load(); lCur = ''; $('#lPlay').classList.add('hide'); document.querySelectorAll('#lList .pl[aria-pressed="true"]').forEach(y => y.setAttribute('aria-pressed', 'false')); };
 const dash = v => v > 0 ? won1(v) : '<span class="muted">–</span>';
 function serCard(s, open) {
   const ds = s.eps.map(e => e.dt).filter(Boolean).sort(), range = ds.length ? ' · ' + ds[0].slice(5).replace('-', '/') + (ds.length > 1 ? ' ~ ' + ds[ds.length - 1].slice(5).replace('-', '/') : '') : '';
@@ -1417,7 +1548,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19s';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19t';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
