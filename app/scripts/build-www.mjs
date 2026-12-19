@@ -74,6 +74,8 @@ const PATCHES = [
   ['index.html', "실명을 적어 주세요 (2글자 이상).\\n관리자가 누구신지 확인한 뒤 승인합니다.", '실명을 적어 주세요 (2글자 이상).', -1],
   ['index.html', "처음 오셨네요. 실명을 적고 \"' + (p.type === 'code' ? '신청' : '이용 신청') + '\"을 눌러 주세요.' + (refPre() ? '\\n누르면 바로 시작해요.' : '\\n관리자가 확인하면 메일로 알려 드립니다.')", "처음 오셨네요. 실명을 적고 \"' + (p.type === 'code' ? '시작' : '시작하기') + '\"을 눌러 주세요.'", 1],   // 2.4.13 형태 (refPre 추가)
   ['index.html', "function refPre() { return !!localStorage.getItem('kdp.ref') && verGE(AUTH.v, '5.13.7'); }", "function refPre() { return false; }   // 앱: 웹 추천 링크 혜택(정식 출시 전 영구 회원) 안내 안 함", 1],
+  // 2.7.2 참고 파일: 안드로이드는 .hwp·.hwpx·.md 를 모르는 형식(application/octet-stream)으로 보여서 확장자만으로는 회색으로 막힘 → 한글 문서 형식과 octet-stream 을 더함
+  ['index.html', 'accept=".pdf,.txt,.md,.doc,.docx,.hwp,.hwpx,.ppt,.pptx,.xls,.xlsx,image/*"', 'accept=".pdf,.txt,.md,.doc,.docx,.hwp,.hwpx,.ppt,.pptx,.xls,.xlsx,image/*,text/markdown,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/hwp+zip,application/octet-stream"', 1],
   ["index.html", "if (p.type === 'code') $('#gOk').textContent = '신청';", "if (p.type === 'code') $('#gOk').textContent = '시작';", -1],
   ['index.html', '<button class="btn" id="gApply" style="display:none">이용 신청</button>', '<button class="btn" id="gApply" style="display:none">시작하기</button>', -1],
   ["index.html", "$('#gOk').textContent = isNew ? '신청' : '확인';", "$('#gOk').textContent = isNew ? '시작' : '확인';", -1],
