@@ -6995,7 +6995,7 @@ function heroUI() {
   $('#heroSet').querySelectorAll('.hero input, .hero select').forEach(x => x.tabIndex = ok ? 0 : -1);
   /* 2.8.4 (오너: "저장하면 다음 날 아침 새 화부터 볼드처리해줘") */
   $('#heroNote').innerHTML = ok
-    ? '<b>저장하면 다음 날 아침 새 화부터</b> 주인공(' + esc(f0[0]) + ')을 내 이름으로 부르는 녹음이 옵니다 – 목소리는 같고 이름만 바뀝니다. 성별이 이야기 주인공과 다르면 주인공을 그 성별로 바꾼 이야기로 들려 드립니다. 이미 나온 화는 원래 이름 그대로이고, 내 이름으로 녹음된 화는 번역과 말풍선 이름도 내 이름으로 보입니다.'
+    ? '<b>저장하면 다음 제작 때(보통 다음 날 아침) 이미 나온 화까지 모두</b> 주인공(' + esc(f0[0]) + ')을 내 이름으로 부르는 녹음이 옵니다 – 목소리는 같고 이름만 바뀝니다. 성별이 이야기 주인공과 다르면 주인공을 그 성별로 바꾼 이야기로 들려 드립니다. 녹음이 준비되기 전까지는 원래 이름으로 들리고, 내 이름으로 녹음된 화는 번역과 말풍선 이름도 내 이름으로 보입니다.'
     : '구독 회원(기본·상급 구독)과 영구 회원은 주인공 대신 내 이름(같은 목소리)으로 녹음된 이야기를 들을 수 있습니다. 무료 체험 중에는 쓸 수 없습니다.';
 }
 async function heroSave(clear) {
@@ -7346,7 +7346,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.0';
+const VER = '2.9.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
