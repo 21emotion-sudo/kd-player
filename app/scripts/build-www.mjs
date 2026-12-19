@@ -17,6 +17,7 @@ mkdirSync(OUT, { recursive: true });
 // 1. 파일 복사 (단어장 소리는 넣지 않고 웹에서 받음: 매일 새 소리가 늘기 때문)
 for (const f of ['index.html', 'manifest.webmanifest', 'version.json', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) cpSync(join(ROOT, f), join(OUT, f));
 cpSync(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
+if (existsSync(join(ROOT, 'fonts'))) cpSync(join(ROOT, 'fonts'), join(OUT, 'fonts'), { recursive: true });   // 2.x 자체 글꼴 (Jua·Pretendard, fonts/fonts.css) – 빠지면 앱은 기기 글꼴로 보임
 if (existsSync(join(ROOT, 'img'))) cpSync(join(ROOT, 'img'), join(OUT, 'img'), { recursive: true });   // 1.32.0 로그인·첫 안내 그림
 if (existsSync(join(ROOT, 'guide'))) cpSync(join(ROOT, 'guide'), join(OUT, 'guide'), { recursive: true });   // 그림 사용 설명서
 if (existsSync(join(ROOT, 'ja'))) cpSync(join(ROOT, 'ja'), join(OUT, 'ja'), { recursive: true, filter: s => !s.includes(join('ja', 'voc', 'audio')) });   // 1.61.6 일본어 단어장 소리(24MB)는 공개판에서   // 1.59.0 일본어 맛보기 (iframe, 같은 출처라 앱 안에 함께 넣음)
