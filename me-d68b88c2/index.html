@@ -1793,6 +1793,12 @@ html body .myRoleHd,html body .set .lb span.myRoleHd{font-family:var(--cute);fon
 html body #jaTrk .chips{display:flex;flex-wrap:wrap;gap:6px}
 html body #jaTrk .chips button{padding:8px 14px;border-radius:999px;border:1.5px solid #ecd9c8;font:inherit;font-size:14px;background-color:var(--linen);color:var(--cocoa)}
 html body #jaTrk .chips button.on{pointer-events:none;border:0;background:var(--coral);color:#fff;font-weight:700;box-shadow:0 3px 0 var(--coralD)}
+/* 2.6.5 (오너: "내가 직접 적는 역할을 내 역할선택 텍스트 바로 밑에 넣어줘 이게 특화기능인거같애"): '내 역할 선택' 제목 바로 밑 · 특화 기능 카드 */
+html body #myRoleSet.myRoleIn{margin:8px 0 14px;padding:12px 14px 12px;border-radius:16px;border:2px solid transparent;background:linear-gradient(#fffaf3,#fffaf3) padding-box,linear-gradient(135deg,#f08a5d,#8b5cf6) border-box;box-shadow:0 3px 10px rgba(139,92,246,.12)}
+html body #myRoleSet .myRoleTag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#f08a5d,#8b5cf6);border-radius:999px;padding:3px 10px;margin-bottom:6px}
+html body #myRoleSet .myRoleT1{font-size:16px;font-weight:700;color:var(--cocoa,#4a3b30);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html.dark body #myRoleSet.myRoleIn{background:linear-gradient(#2a2622,#2a2622) padding-box,linear-gradient(135deg,#f08a5d,#8b5cf6) border-box}
+html.dark body #myRoleSet .myRoleT1{color:#f1e7dc}
 html body #myRoleSet textarea{width:100%;box-sizing:border-box;margin:6px 0 8px;padding:10px 12px;border:1.5px solid #e0d5c6;border-radius:12px;background:#fffdf9;font:inherit;font-size:15px;resize:vertical}
 html body #myRoleSet.free textarea{opacity:.5}
 html body #myRoleSet.free #myRoleSave{display:none}
@@ -2130,7 +2136,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
       <div id="trkViewBox" style="display:none;margin-top:10px"><div style="font-size:13px;font-weight:600">목록에 보일 분야</div><div class="chips" id="trkView"></div></div>
     </div>
-    <div class="set" id="myRoleSet" style="display:none"><div class="lb"><div>✏️ 내가 직접 적는 역할<em class="lockb" id="myRoleLk">🔒 맞춤형</em></div></div>
+    <div class="myRoleIn" id="myRoleSet" style="display:none"><div class="myRoleTag">✨ 말통 특화 기능 · 나만의 드라마</div><div class="myRoleT1">✏️ 내 역할을 직접 적기<em class="lockb" id="myRoleLk">🔒 맞춤형 · 베타 테스터</em></div>
       <textarea id="myRoleT" rows="3" maxlength="200" placeholder="예) 일본 거래처와 화상 회의를 자주 하는 무역회사 대리 · 해외 현장에 처음 나가는 설비 엔지니어"></textarea>
       <button class="btn" id="myRoleSave" type="button">직접 적은 역할 저장</button>
       <div id="myRoleN" style="font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line"></div>
@@ -4324,7 +4330,7 @@ function flSet(v) {
   S.fl = v === 'ja' ? 'ja' : 'en'; saveS();
   const pj = id => /^ja[AC]?:/.test(id); if (pick.some(id => pj(id) !== (S.fl === 'ja'))) { pick = []; editPl = null; }   // 1.63.0 체크한 날짜는 고른 말 것만
   if (S.fl === 'ja' && !verGE(AUTH.v, '5.10.0')) toast('일본어 드라마는 바로 들을 수 있어요 · ' + FL_WAIT, 5000);
-  flUI(); try { renderTabs(); flipUI(); } catch (e) { }
+  flUI(); try { renderTabs(); flipUI(); myRoleUI(); } catch (e) { }
   renderList();   // 1.62.0 목록도 고른 말로 (처음 화면이면 renderList가 처음 화면도 다시 그림)
 }
 function tkSetOut() {
@@ -6564,17 +6570,19 @@ $('#trkSave').onclick = async () => {
 /* 2.3.12 (오너: "주어진 역할 말고 내가 텍스트로 지정하는 것도 – 어떤 회원 등급이 되면 가능하다고 안내, 드라마에 내일부터 올라온다는 것도 안내")
    맞춤형 회원 (me.cus) · 맘껏 · 관리자 = 적어서 저장 → 서버 v5.12.3 fn myRole (그 전 서버면 이 기기에만 'kdp.myRole') · 그 밖 = 🔒 안내만 */
 let MYROLE = null;
-function myRoleOk(me) { return !!me && (me.plan === 'owner' || me.plan === 'max' || !!me.cus); }
+function myRoleOk(me) { return !!me && (me.plan === 'owner' || me.plan === 'max' || !!me.cus || (me.plan === 'comp' && verGE(AUTH.v, '5.14.1'))); }   // 2.6.5 (오너: "테스터에게도 열어줘") 영구(베타 테스터) – 서버 5.14.1부터
 function myRoleUI() {
   const me = LIB && LIB.me, box = $('#myRoleSet'); if (!box) return;
+  { const host = $(flSel() === 'ja' ? '#jaTrk' : '#trkSet'), lb = host && host.querySelector(':scope > .lb'); if (lb && lb.nextElementSibling !== box) lb.after(box); }   // 2.6.5 '내 역할 선택' 제목 바로 밑
   box.style.display = me && AUTH.t ? '' : 'none'; if (!me) return;
   const ok = myRoleOk(me), ja = flSel() === 'ja', loc = safeJSON(localStorage.getItem('kdp.myRole'));
   box.classList.toggle('free', !ok); $('#myRoleT').disabled = !ok; $('#myRoleLk').style.display = ok ? 'none' : '';
   if (ok && MYROLE === null && verGE(AUTH.v, '5.12.3')) { MYROLE = loc || {}; gs1('myRole', 'get').then(r => { MYROLE = r && r.t && !/^[\w-]{20,}\.[\w-]{20,}$/.test(r.t) ? r : (loc || {}); myRoleUI(); }).catch(() => { }); }
   const cur0 = MYROLE || loc || {};
   if (ok && document.activeElement !== $('#myRoleT')) $('#myRoleT').value = cur0.t || '';
-  $('#myRoleN').textContent = !ok
-    ? '🔒 맞춤형 회원이 되면 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 ' + (ja ? '일본어' : '영어') + ' 드라마를 받을 수 있어요.\n예) 일본 거래처와 화상 회의를 자주 하는 무역회사 대리'
+  $('#myRoleN').textContent = !ok && me.plan === 'comp' ? '🔒 베타 테스터에게도 열렸어요 · 서버를 새 버전으로 올리면 바로 적을 수 있어요.'
+    : !ok
+    ? '🔒 맞춤형 회원과 베타 테스터는 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 ' + (ja ? '일본어' : '영어') + ' 드라마를 받을 수 있어요.\n예) 일본 거래처와 화상 회의를 자주 하는 무역회사 대리'
     : cur0.t ? '지금: ' + cur0.t + (cur0.at ? ' (' + cur0.at + ' 저장)' : '') + '\n📅 내일 에피소드부터 이 역할로 드라마에 올라와요. 바꾸면 그다음 날부터 바뀌어요.'
     : '내 상황을 적어서 저장하면 📅 내일 에피소드부터 그 역할로 ' + (ja ? '일본어' : '영어') + ' 드라마가 올라와요 (200자까지 · 지우고 저장하면 원래 역할로).';
 }
@@ -6591,7 +6599,7 @@ $('#myRoleSave').onclick = async () => {
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
   finally { $('#myRoleSave').disabled = false; }
 };
-['#myRoleSet'].forEach(sel => $(sel).addEventListener('click', e => { if ($(sel).classList.contains('free') && e.target.closest('textarea')) toast('맞춤형 회원 전용이에요 · 직접 적은 역할로 나만의 드라마를 받아요'); }, true));
+['#myRoleSet'].forEach(sel => $(sel).addEventListener('click', e => { if ($(sel).classList.contains('free') && e.target.closest('textarea')) toast('맞춤형 회원 · 베타 테스터 전용이에요 · 직접 적은 역할로 나만의 드라마를 받아요'); }, true));
 
 /* 1.18 메일 받을 주소 (server v5.5 fn mailto: a confirm link goes to that address; the sheet changes on the click) */
 let MAIL_PEND = '';
@@ -7005,7 +7013,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.6.4';
+const VER = '2.6.5';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
