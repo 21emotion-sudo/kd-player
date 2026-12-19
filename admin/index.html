@@ -194,6 +194,11 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .uc .row2 { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
 .btn.del { color: var(--danger); border-color: var(--danger); background: transparent; }
 .uc3 .btn.del { flex: none; }
+.uuse { margin: 6px 0 10px; font-size: 13px; }
+.uuse summary b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.uuse table { border-collapse: collapse; margin-top: 6px; min-width: 200px; }
+.uuse td, .uuse th { padding: 3px 10px 3px 0; text-align: left; font-variant-numeric: tabular-nums; }
+.uuse td.num, .uuse th.num { text-align: right; }
 .ugrp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
 #gDlg { border: 0; border-radius: 14px; padding: 18px; max-width: min(420px, calc(100vw - 32px)); background: var(--surface-1); color: var(--text-primary); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
 #gDlg::backdrop { background: rgba(0,0,0,.35); }
@@ -887,6 +892,18 @@ async function loadUsers1() {
   catch (e) { if (e.auth) showLogin('관리자 메일로 로그인해 주세요.'); else { setMsg(esc(e.message)); $('#upd').textContent = ''; } }
 }
 function costByEmail() { const o = {}; ((st.dash && st.dash.cost && st.dash.cost.cur && st.dash.cost.rows) || []).forEach(r => o[r.e] = (o[r.e] || 0) + r.w); return o; }
+/* 서버 v5.16.0 이용 시간 (초) → "N시간 M분" */
+const hm = s => { s = Math.max(0, Math.round(+s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + '시간 ' + m + '분' : s && !m ? '1분 미만' : m + '분'; };
+const useYm = y => +y.slice(0, 4) + '년 ' + +y.slice(5, 7) + '월';
+function useBox(u, r) {
+  if (!u.ym) return '';   // 서버 v5.16.0 전
+  const x = r.use || { m: 0, p: 0, all: 0, by: {} }, ks = Object.keys(x.by || {}).sort().reverse();
+  const sum = `이용 시간 · 이번 달 <b>${hm(x.m)}</b> · 지난달 <b>${hm(x.p)}</b> · 전체 <b>${hm(x.all)}</b>`;
+  if (!ks.length) return `<div class="uuse muted">${sum}</div>`;
+  return `<details class="uuse"><summary>${sum}</summary><table><thead><tr><th>달</th><th class="num">이용 시간</th></tr></thead><tbody>` +
+    ks.map(k => `<tr><td>${useYm(k)}${k === u.ym ? ' (이번 달)' : ''}</td><td class="num">${hm(x.by[k])}</td></tr>`).join('') +
+    `</tbody><tfoot><tr><th>전체</th><th class="num">${hm(x.all)}</th></tr></tfoot></table></details>`;
+}
 function renderUsers() {
   const u = st.users; if (!u) return;
   const rows = u.rows.filter(r => r.kind !== 'owner'), q = $('#uSearch').value.trim().toLowerCase(), W = costByEmail();
@@ -909,6 +926,7 @@ function renderUsers() {
       <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">영구 · 출시 전</em>' : '<em class="bd bd-comp">영구 회원</em>') : r.kind === 'max' ? '<em class="bd bd-max">맘껏 회원</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}${r.grp ? '<em class="bd bd-grp">그룹 회원</em>' : admShr(r) && 'grp' in r ? '<em class="bd bd-nogrp">그룹 미가입</em>' : ''}
         <span class="sp"></span>${W[r.email] ? `<button type="button" class="lnk" data-cost="${esc(r.email)}" title="이용요금 표에서 보기">이번 달 ${won1(W[r.email])}</button>` : ''}</div>
       <div class="uc2 note">${esc(info)}${r.mail && r.mail !== r.email ? ' · 받는 메일 ' + esc(r.mail) : ''}${admShr(r) && admPre(r) && 'grp' in r ? ' · 출시 때 ' + (r.grp ? '영구 유지' : '30일 체험으로') : ''}</div>
+      ${useBox(u, r)}
       ${iss.length ? `<ul class="uiss">${iss.map(x => `<li${x.w < 2 ? ' class="lo"' : ''}>${esc(x.t)}</li>`).join('')}</ul>` : ''}
       <div class="uc3"><select data-k="plan" aria-label="등급">${opt(u.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(u.states, r.st)}</select><button type="button" class="btn pri sm" data-save>저장</button><button type="button" class="btn sm del" data-del aria-label="${esc(r.email)} 삭제">삭제</button></div>
       ${r.grp ? `<div class="ugrp muted">테스터 그룹 회원${r.ga && r.ga !== r.email ? ' (' + esc(r.ga) + ')' : ''}<button type="button" class="btn sm" data-ungrp="${esc(r.ga || r.email)}">그룹에서 빼기</button></div>` : ''}
@@ -1557,7 +1575,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19v';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-20a';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
