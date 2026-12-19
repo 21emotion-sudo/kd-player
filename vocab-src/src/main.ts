@@ -640,7 +640,7 @@ function freeEmpty(d: number): string {
   const lastDn = kdDays.reduce((m, k) => Math.max(m, k.dn), -Infinity)
   const past = paceStart !== null ? workDays(paceStart, d) + 1 > ACCESS.freeKd : lastKd >= ACCESS.freeKd && d > lastDn
   return past
-    ? `무료 단어장의 다이어리 단어는 Day ${ACCESS.freeKd}까지예요. Day ${ACCESS.freeKd + 1}부터의 다이어리 단어는 유료 구독에서 받아요. 외운 단어는 복습 탭에서 계속 볼 수 있어요.`
+    ? `무료 단어장의 다이어리 단어는 Day ${ACCESS.freeKd}까지예요. Day ${ACCESS.freeKd + 1}부터의 다이어리 단어는 구독하면 받아요. 외운 단어는 복습 탭에서 계속 볼 수 있어요.`
     : '이날은 새 다이어리 단어가 없어요.'
 }
 /** 무료 구독: 목록 끝의 잠긴 줄 (유료에서 열리는 것). 체크·펼치기 없음 */
@@ -649,12 +649,12 @@ function lockRowHtml(): string {
   if (!ACCESS.free || !L) return ''
   if (state.wmode === 'all') {
     if (!L.words || sGroup === 'kd') return ''
-    return `<li class="lockrow" role="note"><span class="lk-i" aria-hidden="true">🔒</span> <span class="lk-t">업무·일상 단어 <b>${fmt(L.words)}개</b>는 유료 구독에서 찾을 수 있어요</span></li>`
+    return `<li class="lockrow" role="note"><span class="lk-i" aria-hidden="true">🔒</span> <span class="lk-t">업무·일상 단어 <b>${fmt(L.words)}개</b>는 구독 회원 전용이에요</span></li>`
   }
   if (state.wview === 'month' || isWeekend(selDay)) return ''
-  return `<li class="lockrow" role="note"><span class="lk-i" aria-hidden="true">🔒</span> <span class="lk-t">${selDay === today() ? '오늘' : '이날'}의 업무·일상 단어 <b>${fmt(state.plan.perDay)}개</b></span> <span class="lk-p">— 유료 구독</span></li>`
+  return `<li class="lockrow" role="note"><span class="lk-i" aria-hidden="true">🔒</span> <span class="lk-t">${selDay === today() ? '오늘' : '이날'}의 업무·일상 단어 <b>${fmt(state.plan.perDay)}개</b></span> <span class="lk-p">— 구독 회원 전용</span></li>`
 }
-const paidToast = () => toast('🔒 유료 구독에서 쓸 수 있어요', 3000)
+const paidToast = () => toast('🔒 구독 회원 전용이에요', 3000)
 
 /** '외운 것 숨기기': 외운(체크한) 줄은 안 보임. 날짜별에서는 번호를 그대로 두려고 줄을 그리되 숨김 */
 function paintHideDone(): void {
@@ -1069,8 +1069,8 @@ function renderSettings(): void {
     `${fmt(dc.total)}개 — 일상 영어 ${fmt(dc.daily ?? 0)} (구동사·대화 표현·일상 단어, 자동 생성) · 회의 표현 ${fmt(dc.base)} · 건축·공사 ${fmt(dc.aec)} (Reply Coach ${source.commit || '?'} 용어집). ` +
     '순위·발음기호·품사·예문·소리는 자동으로 만든 것이라 틀린 곳이 있을 수 있어요.' +
     (ACCESS.free
-      ? ` 지금은 무료 구독이라 에어포트 다이어리 Day 1~${ACCESS.freeKd}의 단어(${fmt(items.length)}개)만 받아요.` +
-        (ACCESS.locked?.words ? ` 업무·일상 단어 ${fmt(ACCESS.locked.words)}개는 유료 구독에서 열려요.` : '')
+      ? ` 지금은 무료 회원이라 에어포트 다이어리 Day 1~${ACCESS.freeKd}의 단어(${fmt(items.length)}개)만 받아요.` +
+        (ACCESS.locked?.words ? ` 업무·일상 단어 ${fmt(ACCESS.locked.words)}개는 구독하면 열려요.` : '')
       : '')
   $('ver').textContent = `빌드 ${__BUILD__}`
   audioInfo()
@@ -1264,13 +1264,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const w = ACCESS.locked?.words ? ` ${fmt(ACCESS.locked.words)}개` : ''
     box.insertAdjacentHTML(
       'beforeend',
-      `<p class="note free-note">무료 구독은 에어포트 다이어리 Day 1~${ACCESS.freeKd}의 단어를 그날그날 받아요. 날마다 더하는 업무·일상 단어${w}와 목표·범위·품사 고르기는 🔒 유료 구독에서 열려요.</p>`,
+      `<p class="note free-note">무료 회원은 에어포트 다이어리 Day 1~${ACCESS.freeKd}의 단어를 그날그날 받아요. 날마다 더하는 업무·일상 단어${w}와 목표·범위·품사 고르기는 🔒 구독하면 열려요.</p>`,
     )
   }
   if (ACCESS.err) {
     const msg: Record<string, string> = {
-      login: '단어장은 말통 구독자 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
-      lite: `🔒 일본어 단어장은 구독자 전용입니다<br>영어·일본어 구독 하나로 모두 열려요${ACCESS.price ? `<br><b class="kdv-price">${esc(ACCESS.price)}</b>` : ''}`,
+      login: '단어장은 말통 구독 회원 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
+      lite: `🔒 일본어 단어장은 구독 회원 전용입니다<br>영어·일본어 구독 하나로 모두 열려요${ACCESS.price ? `<br><b class="kdv-price">${esc(ACCESS.price)}</b>` : ''}`,
       denied: '구독 명단에 없는 계정이에요.<br>플레이어에서 구독 상태를 확인해 주세요.',
       expired: '구독 기간이 끝났어요.<br>외운 기록은 이 기기에 그대로 남아 있어요.',
       pending: '이용 신청이 접수되었어요.<br>관리자가 승인하면 단어장도 함께 열려요.',
