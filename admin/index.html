@@ -182,6 +182,17 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .bd-comp { color: var(--good-ink); border: 1px solid currentColor; }
 .bd-max { color: var(--warn-ink); background: var(--warn-bg); }
 .bd-wait { color: var(--danger); border: 1px solid currentColor; }
+.uc.bad { border-color: var(--danger); }
+.uiss { margin: 2px 0 6px; padding: 0; list-style: none; font-size: 13px; color: var(--danger); font-weight: 600; }
+.uiss li::before { content: '⚠ '; }
+.uiss li.lo { color: var(--text-secondary); font-weight: 400; }
+.uiss li.lo::before { content: '· '; }
+.chips button.prob span { color: var(--danger); font-weight: 600; }
+.chips button.prob[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); }
+.chips button.prob[aria-pressed="true"] span { color: #fff; opacity: .85; }
+.uc .row2 { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.btn.del { color: var(--danger); border-color: var(--danger); background: transparent; }
+.uc .hint { font-size: 12px; color: var(--text-tertiary); margin: 4px 0 0; }
 .lnk { border: 0; background: none; color: var(--accent-ink); cursor: pointer; font-size: 13px; padding: 2px 0; text-decoration: underline; text-underline-offset: 2px; }
 #userTbl tr[data-e] { cursor: pointer; }
 #userTbl tr[data-e]:hover td { background: var(--surface-2); }
@@ -327,6 +338,7 @@ details.dl td.c-m { display: none; }
           <div class="sp"></div>
           <input class="search" id="uSearch" type="search" placeholder="이름 · 메일 찾기" aria-label="이름 · 메일 찾기">
         </div>
+        <p class="note" id="uNote"></p>
         <div id="uList" class="ulist"></div>
         <div class="card">
           <div class="hd"><h2>사람 추가</h2></div>
@@ -744,7 +756,24 @@ function userTable(c, sel) {
 /* ===================== 이용자 관리 (앱 설정창 '구독자 관리'를 옮김 · 서버 admin / adminSet 그대로) ===================== */
 const ADM_K = { max: '맘껏', comp: '영구', adv: '상급', paid: '유료', free: '무료' };
 const admWait = r => /대기|신청/.test(r.st || '');
-const admHit = (r, f) => !f || (f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st || '') : ADM_K[r.kind] === f && !admWait(r));
+const admHit = (r, f) => !f || (f === '문제' ? admIss(r).length > 0 : f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st || '') : ADM_K[r.kind] === f && !admWait(r));
+// 문제 있는 사람 (2026-12-19 오너: "메일 2번 돌아왔다거나 문제가 있는 사람들을 소팅해낼 수 있게 · 거기서 삭제를 하든지 변경을 하든지")
+// 무게 3 = 메일 실패 · 2 = 만료 지남 · 승인 오래 기다림 · 재시도 · 1 = 오래 접속 없음. 정지 · 거절인 사람은 메일 문제만 봄
+const dGap = (a, b) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5);
+const md = s => (+s.slice(5, 7)) + '/' + (+s.slice(8, 10));
+function admIss(r) {
+  const out = [], today = (st.users && st.users.today) || ymd(new Date()), m = r.mf, off = /정지|거절/.test(r.st || '');
+  if (m && (m.f >= 1 || m.d >= 2)) out.push({ w: m.f ? 3 : 2, t: (m.f ? `메일 ${m.f}번 실패` : `메일 재시도 ${m.d}번`) + (m.f && m.d ? ` (재시도 ${m.d}번)` : '') + (m.why ? ' · ' + m.why : '') + (m.last ? ' · ' + md(m.last) : '') });
+  if (off) return out;
+  if (r.exp && /^\d{4}-\d{2}-\d{2}/.test(r.exp) && r.exp < today && !admWait(r) && /paid|adv/.test(r.kind || '')) out.push({ w: 2, t: '만료일 지남 (' + md(r.exp) + ') · 아직 활성' });
+  if (admWait(r) && r.reg && dGap(r.reg, today) > 3) out.push({ w: 2, t: '승인 대기 ' + dGap(r.reg, today) + '일째' });
+  if (!admWait(r)) {
+    if (!r.seen && r.reg && dGap(r.reg, today) >= 7) out.push({ w: 1, t: '가입 ' + dGap(r.reg, today) + '일째 접속 없음' });
+    else if (r.seen && dGap(r.seen, today) > 14) out.push({ w: 1, t: dGap(r.seen, today) + '일째 접속 없음 (최근 ' + md(r.seen) + ')' });
+  }
+  return out;
+}
+const admW = r => admIss(r).reduce((a, x) => a + x.w, 0);
 st.uf = '';
 function loadUsers() { return st.uLoad || (st.uLoad = loadUsers1().finally(() => { st.uLoad = null; })); }   // 탭 단추와 요금 줄이 같이 불러도 한 번만
 async function loadUsers1() {
@@ -756,23 +785,34 @@ function costByEmail() { const o = {}; ((st.dash && st.dash.cost && st.dash.cost
 function renderUsers() {
   const u = st.users; if (!u) return;
   const rows = u.rows.filter(r => r.kind !== 'owner'), q = $('#uSearch').value.trim().toLowerCase(), W = costByEmail();
-  $('#uTabs').innerHTML = ['', '대기', '맘껏', '영구', '상급', '유료', '무료', '정지'].map(f =>
-    `<button type="button" data-f="${f}" aria-pressed="${st.uf === f}">${f || '전체'} <span>${rows.filter(r => admHit(r, f)).length}</span></button>`).join('');
+  const nDel = (u.del || []).length;
+  $('#uTabs').innerHTML = ['', '문제', '대기', '맘껏', '영구', '상급', '유료', '무료', '정지'].map(f =>
+    `<button type="button" data-f="${f}" aria-pressed="${st.uf === f}"${f === '문제' ? ' class="prob"' : ''}>${f === '문제' ? '문제 ⚠' : f || '전체'} <span>${rows.filter(r => admHit(r, f)).length}</span></button>`).join('') +
+    (nDel ? `<button type="button" data-f="삭제됨" aria-pressed="${st.uf === '삭제됨'}">삭제됨 <span>${nDel}</span></button>` : '');
+  $('#uNote').innerHTML = st.uf === '문제' ? (u.mf ? '메일 반송은 내 Gmail 받은편지함의 반송 알림 (최근 30일 · 10분마다 새로) 으로 셉니다. 문제 많은 사람부터.' :
+    '<span class="ov">메일 반송은 말통 서버 v5.13.6 부터 보여요.</span> 지금은 만료 · 승인 대기 · 접속 없음만 봅니다.' + (u.mfErr ? ' (' + esc(u.mfErr) + ')' : '')) : '';
+  if (st.uf === '삭제됨') { renderBin(u, q); return; }
   const show = rows.filter(r => admHit(r, st.uf) && (!q || ((r.name || '') + ' ' + r.email).toLowerCase().includes(q)))
-    .sort((a, b) => (admWait(b) - admWait(a)) || (b.reg || '').localeCompare(a.reg || '') || a.email.localeCompare(b.email));
+    .sort((a, b) => (st.uf === '문제' ? admW(b) - admW(a) : 0) || (admWait(b) - admWait(a)) || (b.reg || '').localeCompare(a.reg || '') || a.email.localeCompare(b.email));
   const opt = (list, v) => (v && list.indexOf(v) < 0 ? [v] : []).concat(list).map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
   $('#uList').innerHTML = show.map(r => {
     const info = [r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.disc ? '분야 ' + r.disc + (r.nd ? ' (' + r.nd + '개까지)' : '') : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · ');
-    return `<div class="uc" data-e="${esc(r.email)}">
+    const iss = admIss(r);
+    return `<div class="uc${iss.some(x => x.w >= 2) ? ' bad' : ''}" data-e="${esc(r.email)}">
       <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? '<em class="bd bd-comp">영구</em>' : r.kind === 'max' ? '<em class="bd bd-max">맘껏</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}
         <span class="sp"></span>${W[r.email] ? `<button type="button" class="lnk" data-cost="${esc(r.email)}" title="이용요금 표에서 보기">이번 달 ${won1(W[r.email])}</button>` : ''}</div>
-      <div class="uc2 note">${esc(info)}</div>
+      <div class="uc2 note">${esc(info)}${r.mail && r.mail !== r.email ? ' · 받는 메일 ' + esc(r.mail) : ''}</div>
+      ${iss.length ? `<ul class="uiss">${iss.map(x => `<li${x.w < 2 ? ' class="lo"' : ''}>${esc(x.t)}</li>`).join('')}</ul>` : ''}
       <div class="uc3"><select data-k="plan" aria-label="등급">${opt(u.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(u.states, r.st)}</select><button type="button" class="btn pri sm" data-save>저장</button></div>
-      <details><summary>만료일 · 시작일 · 분야 수 · 메모</summary>
+      ${iss.length ? `<p class="hint">상태 '정지' = 앱 접속이 막혀요 (명단에는 남음)</p>` : ''}
+      <details${iss.some(x => x.w >= 3) ? ' open' : ''}><summary>받을 메일 · 만료일 · 시작일 · 분야 수 · 메모 · 삭제</summary>
+        <label>받을 메일 <input data-k="mail" type="email" value="${esc(r.mail && r.mail !== r.email ? r.mail : '')}" placeholder="비우면 로그인 메일 (${esc(r.email)})" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label>만료일 <input data-k="exp" type="date" value="${esc(r.exp)}"></label>
         <label>시작일 <input data-k="start" value="${esc(r.start)}" placeholder="2026-12-14 또는 전체"></label>
         <label>분야 수 <input data-k="nd" type="number" min="1" max="6" inputmode="numeric" value="${esc(r.nd || '')}" placeholder="1 (추가 분야마다 +1)"></label>
         <label>메모 <input data-k="memo" value="${esc(r.memo)}"></label>
+        <div class="row2"><button type="button" class="btn sm pri" data-save>저장</button><span class="sp"></span><button type="button" class="btn sm del" data-del>명단에서 삭제</button></div>
+        <p class="hint">받을 메일 = 매일 메일만 이 주소로 가요 · 로그인 메일은 그대로. 삭제하면 명단 파일의 '삭제됨' 탭으로 옮겨져 되살릴 수 있어요.</p>
       </details></div>`;
   }).join('') || '<div class="card note">해당하는 사람이 없습니다</div>';
 }
@@ -780,10 +820,13 @@ $('#uSearch').addEventListener('input', renderUsers);
 $('#uTabs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; st.uf = b.dataset.f; renderUsers(); };
 $('#uList').onclick = async e => {
   const c = e.target.closest('[data-cost]'); if (c) { goCost(c.dataset.cost); return; }
+  const dl = e.target.closest('[data-del]'); if (dl) { admDel(dl); return; }
+  const rs = e.target.closest('[data-undel]'); if (rs) { admUndel(rs); return; }
   const b = e.target.closest('[data-save]'); if (!b) return;
   const card = b.closest('.uc'), em = card.dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
   const p = { email: em };
-  card.querySelectorAll('[data-k]').forEach(x => { const k = x.dataset.k, v = x.value.trim(); if (v !== String(r[k] || '')) p[k] = v; });
+  card.querySelectorAll('[data-k]').forEach(x => { const k = x.dataset.k, v = x.value.trim(), o = k === 'mail' ? (r.mail && r.mail !== r.email ? r.mail : '') : String(r[k] || ''); if (v !== o) p[k] = k === 'mail' ? v.toLowerCase() : v; });
+  if (p.mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)) { toast('받을 메일 주소를 확인해 주세요'); return; }
   if (Object.keys(p).length < 2) { toast('바뀐 내용이 없습니다'); return; }
   if (p.st === '활성' && admWait(r) && !confirm(em + ' 님을 승인하고 승인 안내 메일을 보낼까요?')) return;
   if (p.plan === '영구' && !confirm(em + ' 님을 영구 무료(전체 이용, 만료 없음)로 바꿀까요?')) return;
@@ -792,6 +835,27 @@ $('#uList').onclick = async e => {
   try { const res = await call('adminSet', p); if (res.list) st.users = res.list; renderUsers(); toast('저장했습니다' + (res.mailed ? ' · 승인 메일을 보냈습니다' : '')); }
   catch (e2) { toast('저장 실패: ' + e2.message); b.disabled = false; }
 };
+async function admDel(btn) {
+  const em = btn.closest('.uc').dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
+  if (!('del' in st.users)) { toast('삭제는 말통 서버 v5.13.6 부터 돼요'); return; }
+  const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱에 로그인할 수 없게 됩니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
+  if (why === null) return;
+  btn.disabled = true;
+  try { const res = await call('adminSet', { email: em, del: 1, why }); if (res.list) st.users = res.list; renderUsers(); toast(em + ' 삭제했습니다 · \'삭제됨\'에서 되살릴 수 있어요'); }
+  catch (e2) { toast('삭제 실패: ' + e2.message); btn.disabled = false; }
+}
+async function admUndel(btn) {
+  const em = btn.closest('.uc').dataset.e; if (!confirm(em + ' 님을 명단에 되살릴까요? (지우기 전 칸 그대로)')) return;
+  btn.disabled = true;
+  try { const res = await call('adminSet', { email: em, undel: 1 }); if (res.list) st.users = res.list; st.uf = ''; renderUsers(); toast(em + ' 되살렸습니다'); }
+  catch (e2) { toast('되살리기 실패: ' + e2.message); btn.disabled = false; }
+}
+function renderBin(u, q) {
+  const list = (u.del || []).filter(x => !q || ((x.name || '') + ' ' + x.email).toLowerCase().includes(q));
+  $('#uList').innerHTML = list.map(x => `<div class="uc" data-e="${esc(x.email)}"><div class="uc1"><b>${esc(x.name || x.email.split('@')[0])}</b><span class="muted">${esc(x.email)}</span></div>
+    <div class="uc2 note">${esc(['지운 날 ' + x.at, x.why].filter(Boolean).join(' · '))}</div>
+    <div class="uc3"><span class="sp"></span><button type="button" class="btn sm" data-undel>되살리기</button></div></div>`).join('') || '<div class="card note">삭제한 사람이 없습니다</div>';
+}
 $('#aAdd').onclick = async () => {
   const p = { add: 1, email: $('#aEmail').value.trim().toLowerCase(), name: $('#aName').value.trim(), plan: $('#aPlan').value, start: $('#aStart').value };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { toast('메일 주소를 확인해 주세요'); return; }
@@ -1242,7 +1306,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19k';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19l';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
