@@ -22,7 +22,7 @@ export const STORE = {
     // (이미 가진 사람에게만 '이용 중'으로 보임). 혜택 문구(내 시리즈 횟수)는 기능이 나오면 desc 에 넣음
     // 오너 결정 12-19: 나만의 드라마는 맞춤형·맘껏·관리자만 제한 없음 (영구 = 맛보기 3편, 기본·상급·체험 = 잠금). 수준 A1~C2 중 하나 필수.
     // 숨김 유지 – 서버 v5.14.1(맞춤 폴더·수준 저장)과 제작 시작(CUSTOM START) 뒤 관리 세션이 알려 주면 hidden 을 뺌
-    { id: 'ad_custom_yearly', plan: 'adv', per: 'year', hidden: true, name: '맞춤형 (연간)', fallback: '연 349,000원',
+    { id: 'ad_custom_yearly', plan: 'adv', per: 'year', hidden: true, name: '맞춤형 구독 (연간)', fallback: '연 349,000원',
       desc: '상급 구독 전부 + 내 역할과 내 수준(A1~C2)으로 만드는 나만의 드라마 (한 시즌 20편, 들은 편보다 2편 앞서 준비)' },
   ],
   tips: [

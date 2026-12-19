@@ -193,13 +193,13 @@ function planLine(me) {
   if (me.plan === 'owner') return '관리자 · 모든 기능';
   if (me.plan === 'comp') return '영구 회원 · 모든 기능 (구독 필요 없음)';
   const md = d => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
-  if (subOf(me)) { const te = trialEnd(), s0 = STORE.subs.find(x => x.id === subOf(me)) || {}, nm = s0.hidden ? s0.name.replace(/ \(연간\)$/, ' 연간') : (s0.plan === 'adv' ? '상급' : '기본') + (s0.per === 'year' ? ' 연간' : '');
-    return te ? `${nm} 구독 · 무료 체험 중 (${md(te)}까지) · 그날부터 ${price(subOf(me), '')} 자동 결제, 그 전에 해지하면 청구되지 않습니다`
-      : nm + ' 구독 이용 중' + (me.exp ? ' · 다음 갱신 ' + me.exp : ''); }
+  if (subOf(me)) { const te = trialEnd(), s0 = STORE.subs.find(x => x.id === subOf(me)) || {}, nm = s0.hidden ? '맞춤형' : s0.plan === 'adv' ? '상급 구독' : '기본 구독', yr = s0.per === 'year' ? ' (연간)' : '';   // 2.8.1 회원 등급 이름 (오너 12-19): 기본 구독 회원 · 상급 구독 회원 · 맞춤형 회원
+    return te ? `${nm}${yr} · 무료 체험 중 (${md(te)}까지) · 그날부터 ${price(subOf(me), '')} 자동 결제, 그 전에 해지하면 청구되지 않습니다`
+      : nm + ' 회원' + yr + (me.exp ? ' · 다음 갱신 ' + me.exp : ''); }
   if (me.trial && me.trial.on) return `무료 체험 중 · ${md(me.trial.end)}까지 (${me.trial.left}일 남음) · 모든 기능을 써 볼 수 있습니다`;
   if (me.lite) return (me.lapsed ? '구독이 끝나 지금은 무료 회원' : '무료 회원') + ' · 매일 그날의 중급(B1) 에피소드와 매주 중급(B2) 한 편을 들을 수 있습니다 · 구독하면 이전 에피소드·단어장·AI와 대화가 열리고, 상급 구독은 상급(C1)까지 열립니다';
   if (me.ended) return (me.lapsed ? '구독 기간이 끝났습니다' : '무료 체험이 끝났습니다') + ' · 구독하면 바로 이어서 들을 수 있습니다';
-  return (me.lapsed ? '구독이 끝나 무료로 이용 중' : '무료 이용 중');
+  return (me.lapsed ? '구독이 끝나 지금은 무료 회원' : '무료 회원');
 }
 /** 서버 명단의 유료 등급: 'paid' | 'adv' | '' (v5.1 무료 체험 중에는 paid 가 참이라 plan 으로 봄) */
 function tierOf(me) {
