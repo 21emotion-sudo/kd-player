@@ -347,7 +347,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .a2 .w{color:#a33;font-size:13px;margin-top:6px}
 .a2 .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #sheetA2 .a2{margin-top:12px}
-#a2Link{display:block;width:100%;margin:8px 0 4px}
+#a2Link{display:block;width:100%;margin:0 0 12px;font-weight:800}
 #gMsg{font-size:14px;margin:0 0 12px;color:#334;white-space:pre-line}
 #gMsg:empty{display:none}
 #gMsg.err{color:#c0392b}
@@ -1589,7 +1589,9 @@ html.ui2 body #homeMain .u2Bub::before{content:"";position:absolute;left:14px;to
 html.ui2 body #homeMain .u2Bub::after{content:"";position:absolute;left:16.5px;top:100%;margin-top:-3px;width:21px;height:36px;background:#f3edff;clip-path:polygon(0 0,100% 0,68% 100%)}
 html.ui2 body #homeMain .u2Bub .u2Nm{color:var(--u2ink,#3b2a20)}
 html.dark.ui2 body #homeMain .u2Bub .u2Nm{color:#fff3e8}
-html.ui2 body #homeMain .u2Bub .u2RNow{font-size:15px;font-weight:900;color:#5b3cc4;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html.ui2 body #homeMain .u2Bub .u2RNow{font-size:15px;font-weight:900;color:#5b3cc4;white-space:normal;word-break:keep-all;max-width:100%;line-height:1.3}
+html.ui2 body #homeMain .u2Cm{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:#6d4bd1;font-weight:700;word-break:keep-all}
+html.dark.ui2 body #homeMain .u2Cm{color:#cbb8ff}
 html.ui2 body #homeMain .u2Bub small{font-size:11.5px;color:var(--u2m);white-space:nowrap}
 html.dark.ui2 body #homeMain .u2Bub{background:#2f2840;border-color:#5a4a8a}
 html.dark.ui2 body #homeMain .u2Bub::before{background:#5a4a8a}
@@ -2161,6 +2163,8 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
 <div class="sheet" id="sheetSet">
   <div class="hd"><b>설정 <small id="setVer"></small></b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
+    <!-- 2.8.5 (오너: "설정에 홈화면에추가 메뉴를 만들어서 자동으로 해주면안돼? 브라우져를 인식해서"): 맨 위 · 이미 홈 화면 앱이면 안 보임 -->
+    <button class="btn" id="a2Link" style="display:none">📲 홈 화면에 추가</button>
     <!-- 2.3.12 (오너: "설정의 가장 맨 앞에 내 이름으로 듣기 · 내 역할 선택은 설정 두 번째"): 내 이름 → 내 역할 선택 (영어 트랙 · 일본어 이야기) → 직접 적는 역할 → 나머지 -->
     <div class="set" id="heroSet" style="display:none"><div class="lb"><div>내 이름으로 듣기<em class="lockb">🔒 구독 회원</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
       <div class="hero"><input id="heroF" placeholder="영어 이름 (예: Minjun)" autocomplete="off" autocapitalize="words" spellcheck="false"><input id="heroL" placeholder="성 (예: Kim)" autocomplete="off" autocapitalize="words" spellcheck="false"><select id="heroG"><option value="M">남성</option><option value="F">여성</option></select></div>
@@ -2195,7 +2199,6 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div id="myRoleN" style="font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line"></div>
     </div>
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
-    <button class="btn g" id="a2Link" style="display:none">📱 홈 화면에 추가하는 방법</button>
     <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button><button class="btn g" id="bWhy">💡 왜 말통? 다시 보기</button>
     <div class="set" id="u2Set"><label class="sw">새 화면 (2.0) 쓰기 <input type="checkbox" id="u2O"></label><div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 예전 화면(1.64)으로 돌아가요 · 언제든 다시 켤 수 있어요</div></div>
     <div class="set" id="paceBox" style="display:none"><div class="lb">내 진도</div>
@@ -2490,11 +2493,11 @@ function a2HTML(gate) {
 function a2Fill() {
   const on = a2Need(), g = $('#gA2');
   g.style.display = on ? '' : 'none'; g.innerHTML = on ? a2HTML(true) : '';
-  $('#a2Link').style.display = on ? '' : 'none';
+  $('#a2Link').style.display = on ? '' : 'none'; $('#a2Link').textContent = a2Evt ? '📲 홈 화면에 추가 (누르면 바로 설치)' : '📲 홈 화면에 추가하는 방법 (이 브라우저에 맞춰 안내)';
   if ($('#sheetA2').classList.contains('open')) { if (on) $('#a2Body').innerHTML = a2HTML(false); else closeAll(); }
 }
 function openA2() { $('#a2Body').innerHTML = a2HTML(false); $('#sheetSet').classList.remove('open'); $('#sheetA2').classList.add('open'); $('#veil').classList.add('show'); }
-$('#a2Link').onclick = openA2;
+$('#a2Link').onclick = async () => { if (a2Evt) { const ev = a2Evt; a2Evt = null; try { await ev.prompt(); await ev.userChoice; } catch (x) { } a2Fill(); return; } openA2(); };   // 2.8.5 설치 창이 준비돼 있으면 바로
 function a2Daily() {
   if (!a2Need() || document.querySelector('.sheet.open') || $('#gate').classList.contains('show')) return;
   const k = new Date().toDateString(); if (localStorage.getItem('kdp.a2T') === k) return;
@@ -2745,6 +2748,13 @@ const HERO_DEF = { pmc_arch: ['Joe', 'Joe Lee', 'Mr. Lee'] };
 function trkName(k) { const p = String(k || 'pmc_arch').split('_'), f = FLD.find(x => x[0] === p[0] && x[2]); if (f) { const j = f[2].find(x => x[0] === p[1]); return f[1] + ' · ' + (j ? j[1] : p[1] || ''); } return (TRK_NAME_R[p[0]] || p[0]) + ' · ' + (TRK_NAME_D[p[1]] || p[1] || ''); }
 function trkNow() { return (LIB && LIB.track && LIB.track.served) || 'pmc_arch'; }
 function trkOfDay(d, adv) {   // adv: 상급 may come from another track (server v5.5 ranges[].adv – 상급은 당분간 pmc_arch만)
+  /* 2.8.5 (테스터 사진: 설계자를 골랐는데 Day 1~5(공통 첫 이야기 · 발주자대리인 Joe)에서 Joe가 왼쪽 = 상대처럼 나옴):
+     기본 편은 그 Day 파일에 적힌 트랙(f.trk)이 먼저 – 지금 연 파일 → 목록의 같은 Day 파일 */
+  if (d && !adv && LIB) {
+    const same = f => f && f.trk && !isAdv(f.name) && (dayRange(f.name) || [])[0] === d;
+    if (typeof cur !== 'undefined' && cur && same(cur.f)) return cur.f.trk;
+    const f = allFiles(LIB).find(same); if (f) return f.trk;
+  }
   const rs = LIB && LIB.ranges; if (!rs || !d) return trkNow();
   for (const x of rs) if (d >= x.from && (!x.to || d <= x.to)) return (adv && x.adv) || x.served || x.key;
   return trkNow();
@@ -5982,7 +5992,21 @@ function u2Pick(key) {
     p = lp && isAdv(lp.name) === E ? { f: lp, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: enLv(key) };
   } else p = homePick(true);
   if (!p.f) return { t1: '에피소드 고르기', t2: '목록에서 Day를 골라 주세요', how: '드라마 다이어리', go: () => homeList(key) };
-  const L = label(p.f); return { t1: L.t1, t2: L.t2 || '', how: p.how, go: () => homeOpen(p.f, true) };
+  const L = label(p.f); return { t1: L.t1, t2: L.t2 || '', cm: key === 'continuous' ? u2Common(p.f) : '', how: p.how, go: () => homeOpen(p.f, true) };
+}
+/* 2.8.5 (테스터: "설계인데 발주자대리인으로 들어가 있고"): 새 역할의 Day 1~5는 모두 같이 듣는 첫 이야기(발주자대리인 Joe) –
+   그 편이면 '내 역할 이야기는 Day N부터'를 알려 줌. N = 서버 ranges에서 내 트랙이 시작하는 Day, 없으면 다른 트랙 편 다음 Day */
+function u2Common(f) {
+  try {
+    const my = LIB && LIB.track && LIB.track.key; if (!f || !f.trk || !my || f.trk === my || isAdv(f.name)) return '';
+    const d = (dayRange(f.name) || [])[0] || 0, hero = (heroForms(d, false) || [])[0] || '';
+    /* 내 역할 이야기 시작 Day = 다른 트랙 편(목록) · 서버 ranges가 다른 트랙을 준 구간의 다음 Day – 새 역할은 Day 1~5가 공통이라 적어도 Day 6 */
+    let n = d <= 5 ? 6 : 0;
+    allFiles(LIB).forEach(x => { const k = (dayRange(x.name) || [0])[0]; if (!isAdv(x.name) && x.trk && x.trk !== my && k + 1 > n) n = k + 1; });
+    (LIB.ranges || []).forEach(x => { if (x.served && x.served !== my && x.to && x.to + 1 > n) n = x.to + 1; });
+    const who = trkName(f.trk) + (hero ? ' ' + hero : '');
+    return d <= 5 ? `🎬 Day ${n - 1}까지는 모두 같이 듣는 첫 이야기(${who}) · 내 역할(${trkName(my)}) 이야기는 Day ${n}부터` : `🎬 이 편은 예전 역할(${who}) 이야기 · 내 역할(${trkName(my)}) 이야기는 Day ${n}부터`;
+  } catch (e) { return ''; }
 }
 /* 2.4.13 (오너: "말통웹앱공유링크를 홈화면에 있는 말통에 만들어줘 iKON도 공유 하는 아이콘과 말통 아이콘을 합성 해서 만들어 줘"): 처음 화면 '말통 공유하기' – 공개판 주소만 보냄 */
 const SHARE_URL = 'https://21emotion-sudo.github.io/kd-player/';
@@ -6003,7 +6027,7 @@ function u2Render() {
   const trk = !fja && LIB && LIB.me && LIB.me.track ? trkName(LIB.me.track) : '';
   H.innerHTML = `<div class="u2">
     <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말통 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
-    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</span></button>
+    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</span></button>
     <div class="u2Q">무엇을 할까요?</div>
     <div class="u2Grid">
       <button class="u2Tile" id="u2Td" type="button">${U2I.d}<b>드라마 다이어리</b><small>${fja ? '중급(B1) · 중급(B2) · 상급(C1)' : '매일 한 편 · 내 현장 이야기'}</small></button>
@@ -6036,7 +6060,7 @@ function u2Drama() {
     <div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : key === 'my' ? '✨ 나만의 드라마: ' + esc(((MYROLE && MYROLE.t) || '직접 적은 역할').slice(0, 40)) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>
     ${(adv || u2Has('c1') || (!fja && u2Has('my'))) ? `<div class="u2Seg${[adv, u2Has('c1'), !fja && u2Has('my')].filter(Boolean).length >= 3 ? ' u2S4' : u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.concat(fja ? [] : ['my']).filter(k => k === 'continuous' || u2Has(k)).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
     ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
-    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
+    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
     <div class="u2Rows">
       <button class="u2Row" id="u2L" type="button">${U2I.list}<span>모든 Day 목록<small>날짜 고르기 · 재생목록 만들기 · 여러 날 출력</small></span><i>›</i></button>
       <button class="u2Row" id="u2W" type="button">${U2I.w}<span>${fja ? '일본어 단어장' : '단어 복습'}<small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 단어 카드'}</small></span><i>›</i></button>
@@ -7130,7 +7154,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.8.4';
+const VER = '2.8.5';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
