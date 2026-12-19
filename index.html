@@ -348,6 +348,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .a2 .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #sheetA2 .a2{margin-top:12px}
 #a2Link{display:block;width:100%;margin:0 0 12px;font-weight:800}
+#useLine{margin:0 0 10px;padding:9px 13px;border-radius:14px;background:var(--linen);border:1.5px solid #ecd9c8;font-size:13.5px;line-height:1.5;color:var(--cocoa);word-break:keep-all}
+#useLine b{font-weight:800}
 #gMsg{font-size:14px;margin:0 0 12px;color:#334;white-space:pre-line}
 #gMsg:empty{display:none}
 #gMsg.err{color:#c0392b}
@@ -2169,6 +2171,8 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
   <div class="hd"><b>설정 <small id="setVer"></small></b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
     <!-- 2.8.5 (오너: "설정에 홈화면에추가 메뉴를 만들어서 자동으로 해주면안돼? 브라우져를 인식해서"): 맨 위 · 이미 홈 화면 앱이면 안 보임 -->
+    <!-- 2.8.8 (오너: "사용자별 월별및총누계이용시간 … 각자의 사용자에게도 설정 맨 윗줄에 넣어줘") -->
+    <div id="useLine" style="display:none"></div>
     <button class="btn" id="a2Link" style="display:none">📲 홈 화면에 추가</button>
     <!-- 2.3.12 (오너: "설정의 가장 맨 앞에 내 이름으로 듣기 · 내 역할 선택은 설정 두 번째"): 내 이름 → 내 역할 선택 (영어 트랙 · 일본어 이야기) → 직접 적는 역할 → 나머지 -->
     <div class="set" id="heroSet" style="display:none"><div class="lb"><div>내 이름으로 듣기<em class="lockb">🔒 구독 회원</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
@@ -2210,7 +2214,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div class="pl" id="paceL"></div>
       <div class="pr"><button class="btn" id="bCatch">⏩ 따라잡기 · 한 편 더 열기</button><select id="paceFrom" style="display:none"><option value="first">처음부터 (Day 1)</option><option value="season">이번 시즌 1화부터</option></select></div>
       <div class="pn" id="paceN"></div></div>
-    <div class="set" id="thSet"><div class="lb">화면 밝기 <span style="font-weight:400;font-size:12px;color:var(--mute)">어두운 화면 (다크모드)</span></div><div class="thSeg" id="thSeg"><button type="button" data-t="auto">자동<small>휴대폰 따라</small></button><button type="button" data-t="light">밝게</button><button type="button" data-t="dark">어둡게</button></div></div>
+    <div class="set" id="thSet"><div class="lb">다크모드 <span id="thNow" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div><div class="thSeg" id="thSeg"><button type="button" data-t="auto">자동<small>기본 · 휴대폰 따라</small></button><button type="button" data-t="light">끄기<small>늘 밝게</small></button><button type="button" data-t="dark">늘 켜기<small>늘 어둡게</small></button></div></div>
     <div class="set" id="msSet"><div class="lb">마이크 알림음 <span style="font-size:12px;color:var(--mute);font-weight:400">마이크가 켜지고 꺼질 때 · 누르면 들려줘요</span></div><div class="thSeg" id="msSeg"><button data-k="d">D<small>유리종</small></button><button data-k="c">C<small>통통</small></button><button data-k="a">A<small>도미솔</small></button><button data-k="b">B<small>딩동</small></button><button data-k="off">끔</button></div></div>
     <div class="set"><div class="lb"><span id="feL">영어</span> 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
@@ -2425,8 +2429,10 @@ function texFrames() {   // 2.4.9 단어장·일본어 드라마 창 안에도 �
 }
 ['#vocFrame', '#jaFrame'].forEach(q => { const f = $(q); if (f) f.addEventListener('load', dkFrames); });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if ((S.theme || 'auto') === 'auto') themeApply(); }); } catch (e) { }
-function thUI() { const t = S.theme || 'auto'; document.querySelectorAll('#thSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+function thUI() { const t = S.theme || 'auto'; document.querySelectorAll('#thSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); try { thNow(); } catch (e) { } }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#thSeg button'); if (!b) return; S.theme = b.dataset.t; saveS(); themeApply(); thUI(); });
+/* 2.8.8 (오너: "다크모드 자동이 우선으로 해주고 설정에서 끌수있게 해줘"): 기본 = 자동 · 끄기 = 늘 밝게 · 지금 어떤 화면인지 */
+function thNow() { const e = $('#thNow'); if (e) e.textContent = (S.theme || 'auto') === 'auto' ? '지금: ' + (DK_ON ? '어두운 화면' : '밝은 화면') + ' (휴대폰 설정 따라)' : (S.theme === 'light' ? '꺼짐' : '늘 켜짐'); }
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
@@ -4028,7 +4034,48 @@ addEventListener('scroll', pageFix, { passive: true }); document.body.addEventLi
 document.addEventListener('focusout', () => setTimeout(pageFix, 80));
 if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(pageFix, 80));
 addEventListener('orientationchange', () => setTimeout(pageFix, 300)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(pageFix, 50); });
-function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
+/* 2.8.8 내 이용 시간: 앱을 쓰는 동안(화면이 켜져 있고 1분 안에 만졌거나, 드라마·통역·AI 대화가 소리를 내거나 듣는 중)만 셈
+   – 15초마다 지난 시간(최대 2분)을 더함 · 이 기기에 모아 두었다가 서버(v5.16.0+)에 보냄(useAdd: ym, s) · 서버는 me.use = {ym, m(이번 달 초), all(전체 초)} */
+const USE_V = '5.16.0';
+let useLast = Date.now(), useTouch = Date.now(), useBusy = false;
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { useTouch = Date.now(); }, { passive: true, capture: true }));
+function useYM(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function usePend() { try { return JSON.parse(localStorage.getItem('kdp.use') || '{}') || {}; } catch (e) { return {}; } }
+function useActive() {
+  const now = Date.now(), snd = !au.paused || (typeof LV !== 'undefined' && LV.on) || (typeof IT !== 'undefined' && (IT.on || IT.mr)) || (typeof tkRec !== 'undefined' && !!tkRec);
+  return snd || (!document.hidden && now - useTouch < 60000);
+}
+function useTick() {
+  const now = Date.now(), dt = Math.min(120000, now - useLast); useLast = now;
+  if (!AUTH.t || dt <= 0 || !useActive()) return; useSince();
+  const p = usePend(), k = useYM(); p[k] = (p[k] || 0) + dt / 1000; try { localStorage.setItem('kdp.use', JSON.stringify(p)); } catch (e) { }
+}
+async function useFlush() {
+  if (useBusy || !AUTH.t || !verGE(AUTH.v, USE_V) || !navigator.onLine) return; useTick();
+  const p = usePend(), ks = Object.keys(p).filter(k => p[k] >= 1); if (!ks.length) return; useBusy = true;
+  try {
+    for (const k of ks) {
+      const n = Math.floor(p[k]); const r = await gsPost('useAdd', { ym: k, s: n });
+      const q = usePend(); q[k] = Math.max(0, (q[k] || 0) - n); if (q[k] < 1) delete q[k]; try { localStorage.setItem('kdp.use', JSON.stringify(q)); } catch (e) { }
+      if (r && r.use && LIB && LIB.me) LIB.me.use = r.use;
+    }
+  } catch (e) { } finally { useBusy = false; }
+  useUI();
+}
+function useSince() { let d = localStorage.getItem('kdp.use0'); if (!d) { const n = new Date(); d = (n.getMonth() + 1) + '월 ' + n.getDate() + '일'; try { localStorage.setItem('kdp.use0', d); } catch (e) { } } return d; }
+function useHM(sec) { const m = Math.floor((sec || 0) / 60), h = Math.floor(m / 60); return h ? h + '시간 ' + (m % 60) + '분' : m + '분'; }
+function useUI() {
+  const e = $('#useLine'); if (!e) return; const me = LIB && LIB.me;
+  if (!AUTH.t || !me) { e.style.display = 'none'; return; }
+  const p = usePend(), k = useYM(), u = me.use || null, pend = Object.values(p).reduce((a, b) => a + b, 0);
+  const mon = (u && u.ym === k ? u.m || 0 : 0) + (p[k] || 0), all = (u ? u.all || 0 : 0) + pend;
+  e.innerHTML = '⏱ 내 이용 시간 · 이번 달 <b>' + useHM(mon) + '</b> · 전체 <b>' + useHM(all) + '</b>' + (u ? '' : ' <small style="color:var(--mute)">(' + useSince() + '부터 이 기기에서 기록)</small>');
+  e.style.display = '';
+}
+setInterval(useTick, 15000);
+setInterval(useFlush, 5 * 60000);
+document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
+function openSet() { useTick(); useUI(); tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 /* 2.4.15 (오너: "목록에서 그냥 닫기를 누르면 드라마 다이어리로 가야 되는데 플레이어가 돼"): 처음 화면의 '모든 Day 목록'으로 연 목록을
@@ -7215,7 +7262,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.8.7';
+const VER = '2.8.8';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
