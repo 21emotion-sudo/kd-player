@@ -190,6 +190,10 @@ tr.flash { outline: 3px solid var(--accent); outline-offset: -3px; }
 .dser { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; font: inherit; white-space: normal; }
 details.dl { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; min-width: 0; transition: box-shadow .3s; box-shadow: var(--shadow); }
 details.dl > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 48px; }
+details.pre { margin: 12px 0 0; }
+details.pre > summary .sp { flex: 1; }
+details.pre > summary .num { font-size: 17px; font-variant-numeric: tabular-nums; }
+details.pre .preB { padding: 0 16px 14px; }
 details.dl > summary::-webkit-details-marker { display: none; }
 details.dl > summary::before { content: '▸'; color: var(--text-secondary); width: 12px; }
 details.dl[open] > summary::before { content: '▾'; }
@@ -246,6 +250,15 @@ details.dl td.c-m { display: none; }
 
     <main class="wrap">
       <div id="msg"></div>
+      <!-- 2026-12-19 오너: "프로젝트(키) 분리를 며칠 전에 했어, 그 이전 사용금액도 알 수 있게 · 탭은 필요 없고"
+           12/18 10:26 무렵까지 말통 · 귀뜸 · 개발 작업이 Gemini 키 하나(…cRWQ)를 같이 씀 → 서버 기록으로는 나눌 수 없어
+           오너가 보여 준 Google Cloud 결제 보고서 값(12/18 확인)을 그대로 적어 둠. 고칠 때는 PRE 숫자만 -->
+      <details class="dl pre" id="preSplit">
+        <summary><b>키 분리 전</b><span class="muted">12/1 ~ 12/17 · 키 하나로 같이 쓴 합계</span><span class="sp"></span><b class="num" id="preTot"></b></summary>
+        <div class="preB">
+          <p class="note" id="preNote"></p>
+        </div>
+      </details>
       <section id="loginBox" class="login hide">
         <h2>말통 관리자 로그인</h2>
         <div class="note">이 화면에서 처음 한 번만 로그인하면 됩니다. (귀뜸은 로그인 없이 볼 수 있어요)</div>
@@ -354,7 +367,7 @@ details.dl td.c-m { display: none; }
             <div class="chips" id="g2Per" role="group" aria-label="기간 고르기">
               <button data-p="today">오늘</button><button data-p="yday">어제</button><button data-p="7d">최근 7일</button><button data-p="month" aria-pressed="true">이번 달</button><button data-p="last">지난달</button><button data-p="custom">직접 고르기</button>
             </div>
-            <div id="g2Custom" class="g2cust hide"><input type="date" id="g2From" aria-label="시작 날짜"><span>~</span><input type="date" id="g2To" aria-label="끝 날짜"><button class="btn sm pri" id="g2Go" type="button">보기</button></div>
+            <div id="g2Custom" class="g2cust hide"><input type="date" id="g2From" min="2026-12-18" aria-label="시작 날짜"><span>~</span><input type="date" id="g2To" min="2026-12-18" aria-label="끝 날짜"><button class="btn sm pri" id="g2Go" type="button">보기</button></div>
             <div id="g2RWarn"></div>
             <div id="g2RBody">
               <div class="chips" id="g2Items" role="group" aria-label="항목 고르기" style="margin-top:12px"></div>
@@ -418,6 +431,8 @@ details.dl td.c-m { display: none; }
 
 <script>
 'use strict';
+// 키 분리 (2026-12-18 오전): 말통 · 귀뜸 금액은 이 날부터만 셈. 그 전은 맨 위 '키 분리 전' 한 줄에 합계로만 (2026-12-19 오너: "말통 귀뜸 사용금액은 분리후만")
+const SPLIT = '2026-12-18', SPLIT_YM = SPLIT.slice(0, 7).replace('-', '');
 try { if (window.self !== window.top) document.documentElement.classList.add('embed'); } catch (e) { document.documentElement.classList.add('embed'); }
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
 const $ = s => document.querySelector(s);
@@ -503,7 +518,7 @@ function applyView() {
   $('#logout').classList.toggle('hide', !mt || !st.mtAuth);
   $('#msg').classList.toggle('hide', !mt);
 }
-$('#mPrev').onclick = () => { st.ym = ymAdd(st.ym, -1); st.day = ''; loadDash(); };
+$('#mPrev').onclick = () => { if (st.ym <= SPLIT_YM) return; st.ym = ymAdd(st.ym, -1); st.day = ''; loadDash(); };
 $('#mNext').onclick = () => { if (st.ym < st.cur) { st.ym = ymAdd(st.ym, 1); st.day = ''; loadDash(); } };
 $('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'drama' ? loadDrama(true) : loadDash(); };
 $('#dayTblBtn').onclick = () => { const h = $('#dayTbl').classList.toggle('hide'); $('#dayChart').classList.toggle('hide', !h); $('#dayTblBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
@@ -522,10 +537,10 @@ async function loadDash() {
     try { const c = await call('adminCost', st.ym ? { ym: st.ym } : {}); d = legacyDash(c); st.legacy = true; }
     catch (e2) { if (e2.auth) { showLogin('관리자 메일로 로그인해 주세요.'); throw e2; } updFor('mt', ''); setMsg(esc(e2.message)); throw e2; }
   }
-  addRest(d);
+  addRest(d); cutPre(d);
   st.dash = d; st.ym = d.cost.ym; if (!st.cur || d.cost.cur) st.cur = d.cost.cur ? d.cost.ym : st.cur || d.cost.ym;
   updFor('mt', (d.now ? d.now.slice(5) : new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + ' 기준');
-  if (d.cost.cur) $('#amMt').textContent = won(d.cost.total);
+  if (d.cost.cur) $('#amMt').textContent = won(d.cut ? d.days.reduce((a, x) => a + x.tot, 0) : d.cost.total);
   setMsg(st.legacy ? '서버가 아직 v5.13.3 전이라 <b>일별 합계 · 사용자별 월 합계</b>만 보입니다. Code_v5.13.3 을 배포하면 기능별 · 시간대별 · 잔액이 함께 나옵니다.' : '');
   renderCost();
 }
@@ -540,6 +555,12 @@ function addRest(d) {
   }
   d.days.sort((a, b) => a.d < b.d ? -1 : 1);
 }
+function cutPre(d) {   // 분리 전 날짜는 빼고, 사용자별 월 합계도 남은 날의 기록(u)으로 다시 셈
+  const ym = String(d.cost.ym || ''); d.cut = ym === SPLIT_YM; if (!d.cut) return;
+  d.days = (d.days || []).filter(x => x.d >= SPLIT);
+  const U = sumObj(d.days, 'u'), rows = d.cost.rows || [];
+  if (Object.keys(U).length || !d.days.some(x => x.old)) { rows.forEach(r => r.w = U[r.e] || 0); Object.keys(U).forEach(e => { if (!rows.some(r => r.e === e)) rows.push({ e, name: '', plan: '', w: U[e], n: null, at: '' }); }); d.cost.rows = rows.filter(r => r.w > 0); }
+}
 function legacyDash(c) {
   const days = Object.keys(c.daily || {}).sort().map(dd => ({ d: c.ym.slice(0, 4) + '-' + c.ym.slice(4) + '-' + String(dd).padStart(2, '0'), tot: +c.daily[dd] || 0, k: {}, n: {}, m: {}, h: {}, u: {}, old: 1 }));
   return { cost: c, days, bal: null, kinds: KIND, order: ORDER };
@@ -549,13 +570,13 @@ function legacyDash(c) {
 function sumObj(list, f) { const o = {}; list.forEach(x => { for (const k in x[f] || {}) o[k] = (o[k] || 0) + x[f][k]; }); return o; }
 function renderCost() {
   const d = st.dash, c = d.cost, days = d.days || [];
-  $('#mLab').textContent = ymLab(st.ym); $('#mNext').disabled = st.ym >= st.cur;
+  $('#mLab').textContent = ymLab(st.ym); $('#mNext').disabled = st.ym >= st.cur; $('#mPrev').disabled = st.ym <= SPLIT_YM;
   const sel = st.day ? days.filter(x => x.d === st.day) : days;
   $('#dayChip').innerHTML = st.day ? `<span class="chip">${+st.day.slice(5, 7)}월 ${+st.day.slice(8)}일만 보는 중<button aria-label="전체 보기" id="dayClr">✕</button></span>` : '';
   if (st.day) $('#dayClr').onclick = () => { st.day = ''; renderCost(); };
 
   // 요약 숫자
-  const total = days.reduce((a, x) => a + x.tot, 0) || c.total || 0;
+  const total = d.cut ? days.reduce((a, x) => a + x.tot, 0) : days.reduce((a, x) => a + x.tot, 0) || c.total || 0;
   const todayStr = c.cur ? st.ym.slice(0, 4) + '-' + st.ym.slice(4) + '-' + String(c.today).padStart(2, '0') : '';
   const todayRow = days.find(x => x.d === todayStr), yRow = days.find(x => x.d === prevDay(todayStr));
   if (c.cur) {
@@ -564,7 +585,8 @@ function renderCost() {
     $('#tTodayS').textContent = '어제 ' + won(yRow ? yRow.tot : 0);
   } else { $('#tTodayK').textContent = '하루 평균'; $('#tToday').textContent = won(total / (c.days || 30)); $('#tTodayS').textContent = ''; }
   $('#tMonth').textContent = won(total);
-  $('#tMonthS').textContent = c.cur ? '1일 ~ ' + c.today + '일' : '1일 ~ ' + c.days + '일';
+  const d1 = d.cut ? +SPLIT.slice(8) : 1;
+  $('#tMonthS').textContent = (c.cur ? d1 + '일 ~ ' + c.today + '일' : d1 + '일 ~ ' + c.days + '일') + (d.cut ? ' · 키 분리 후' : '');
   if (c.cur) {   // 기록이 시작된 날부터의 하루 평균으로 남은 날을 채움
     const first = Math.min(c.today, ...days.filter(x => x.tot > 0).map(x => +x.d.slice(8))), nd = Math.max(1, c.today - first + 1), rate = total / nd;
     $('#tFc').textContent = won(total + rate * Math.max(0, c.days - c.today));
@@ -952,7 +974,7 @@ async function loadG2a(quiet) {
   // 2026-12-19 오너: "금액 불러오는데 왜 이렇게 오래 걸리지? (귀뜸)" — 서버(Cloud Run)가 쉬다 깨어나면 몇 초 걸림
   // → 지난번 받은 금액을 먼저 바로 보여 주고(이 기기에 기억), /usage · /usage/days · /usage/range 를 한꺼번에 물음
   const ck = 'kdp.g2.cache.' + c.url;
-  if (!st.g2) { try { const m = JSON.parse(localStorage.getItem(ck) || 'null'); if (m && m.u) { st.g2 = { u: m.u, days: m.days, at: new Date(m.at), cached: 1 }; if (m.r) st.g2r = m.r; $('#amG2').textContent = won(g2MonthW(m.u)); if (st.app === 'g2') { renderG2(); renderG2R(); } } } catch (e) { } }
+  if (!st.g2) { try { const m = JSON.parse(localStorage.getItem(ck) || 'null'); if (m && m.u) { st.g2 = { u: m.u, days: m.days, at: new Date(m.at), cached: 1 }; if (m.r) st.g2r = m.r; $('#amG2').textContent = won(g2MonthW(m.u, m.days)); if (st.app === 'g2') { renderG2(); renderG2R(); } } } catch (e) { } }
   if (!quiet) updFor('g2', st.g2 && st.g2.cached ? st.g2.at.toTimeString().slice(0, 5) + ' 기준 · 새로 불러오는 중…' : '불러오는 중…');
   const ym0 = (st.g2 && st.g2.u && st.g2.u.day ? st.g2.u.day : ymd(new Date())).slice(0, 7).replace('-', '');
   const pDays = g2Get('/usage/days?ym=' + ym0).then(r => Array.isArray(r && r.days) ? r.days : null, () => null);
@@ -976,13 +998,19 @@ async function loadG2a(quiet) {
   let days = await pDays;
   if (ym !== ym0) { try { const r = await g2Get('/usage/days?ym=' + ym); days = Array.isArray(r && r.days) ? r.days : null; } catch (e) { } }   // 달이 바뀐 때만 다시
   st.g2 = { u, days, at: new Date() };
-  $('#amG2').textContent = won(g2MonthW(u));
+  $('#amG2').textContent = won(g2MonthW(u, days));
   updFor('g2', new Date().toTimeString().slice(0, 5) + ' 기준');
   if (!quiet || st.app === 'g2') renderG2();
   await pRange;
   try { localStorage.setItem(ck, JSON.stringify({ u, days, at: Date.now(), r: st.g2r && !st.g2r.err ? st.g2r : null })); } catch (e) { }
 }
-function g2MonthW(u) { return ((u.month.cost_usd || 0) + ((u.openai && u.openai.month && u.openai.month.cost_usd) || 0)) * G2_FX; }
+function g2MonthW(u, days) { return (g2MonUsd(u, days) + ((u.openai && u.openai.month && u.openai.month.cost_usd) || 0)) * G2_FX; }
+// 분리한 달: 날마다 기록이 있으면 분리 날부터 더함 (없으면 서버 이번 달 합계 – 서버 기록 시작이 분리 뒤라 그대로)
+function g2MonUsd(u, days) {
+  const mon = (u.day || '').slice(0, 7);
+  if (mon.replace('-', '') !== SPLIT_YM || !Array.isArray(days) || !days.length || (u.since || '') >= SPLIT) return u.month.cost_usd || 0;
+  return days.filter(x => x.d && x.d.slice(0, 7) === mon && x.d >= SPLIT).reduce((a, x) => a + (x.cost_usd || 0), 0);
+}
 const usdW = v => won1((v || 0) * G2_FX);
 function renderG2() {
   const G = st.g2; if (!G) return;
@@ -994,11 +1022,11 @@ function renderG2() {
   $('#g2Today').textContent = usdW(u.today.cost_usd);
   $('#g2TodayS').textContent = `${fmtTok(u.today.tokens)} 토큰 · ${(u.today.calls || 0).toLocaleString('ko-KR')}번` + (G.days ? ' · 어제 ' + usdW(((G.days.find(x => x.d === prevDay(today)) || {}).cost_usd)) : '');
   // 이번 달 · 예상
-  const startDay = since && since.slice(0, 7) === mon ? +since.slice(8) : 1, d0 = +today.slice(8), y = +mon.slice(0, 4), m = +mon.slice(5, 7), nd = new Date(y, m, 0).getDate();
-  $('#g2Month').textContent = usdW(u.month.cost_usd);
-  $('#g2MonthS').textContent = (startDay > 1 ? `${startDay}일 ~ ${d0}일 (서버가 ${startDay}일부터 셈)` : `1일 ~ ${d0}일`) + (u.month.unpriced_tokens ? ` · 값 모르는 토큰 ${fmtTok(u.month.unpriced_tokens)}` : '');
-  const nDays = Math.max(1, d0 - startDay + 1), rate = (u.month.cost_usd || 0) / nDays;
-  $('#g2Fc').textContent = usdW((u.month.cost_usd || 0) + rate * (nd - d0));
+  const cut = mon.replace('-', '') === SPLIT_YM, s0 = cut && !(since > SPLIT) ? SPLIT : since, startDay = s0 && s0.slice(0, 7) === mon ? +s0.slice(8) : 1, mUsd = g2MonUsd(u, G.days), d0 = +today.slice(8), y = +mon.slice(0, 4), m = +mon.slice(5, 7), nd = new Date(y, m, 0).getDate();
+  $('#g2Month').textContent = usdW(mUsd);
+  $('#g2MonthS').textContent = (startDay > 1 ? `${startDay}일 ~ ${d0}일 (${s0 === SPLIT ? '키 분리 후' : '서버가 ' + startDay + '일부터 셈'})` : `1일 ~ ${d0}일`) + (u.month.unpriced_tokens ? ` · 값 모르는 토큰 ${fmtTok(u.month.unpriced_tokens)}` : '');
+  const nDays = Math.max(1, d0 - startDay + 1), rate = mUsd / nDays;
+  $('#g2Fc').textContent = usdW(mUsd + rate * (nd - d0));
   $('#g2FcS').textContent = `지금 속도 (하루 ${usdW(rate)} · ${startDay}일부터)`;
   // ChatGPT
   const o = u.openai;
@@ -1013,7 +1041,7 @@ function renderG2() {
   $('#g2LimS').textContent = (w ? `${w.model === '*' ? '' : w.model + ' '}${KK[w.kind] || w.kind} ${w.used.toLocaleString('ko-KR')} / ${w.limit.toLocaleString('ko-KR')}` : '서버에 한도 값이 없어 비율은 모름') +
     (ago != null ? ` · 마지막 한도 초과 ${ago < 120 ? ago + '분' : Math.round(ago / 60) + '시간'} 전` : '') + (L.tier_hint === 'free' ? ' · 무료 등급으로 보임' : '');
   // 일별
-  const D = (G.days || []).filter(x => x.d && x.d.slice(0, 7) === mon);
+  const D = (G.days || []).filter(x => x.d && x.d.slice(0, 7) === mon && x.d >= SPLIT);
   $('#g2TblBtn').classList.toggle('hide', !D.length);
   if (D.length) { $('#g2DaysNote').textContent = '모델별 · 막대에 손을 대면 자세히'; drawG2Days(D, nd); g2DayTable(D); }
   else {
@@ -1083,9 +1111,10 @@ function g2Period(p, today) {
   if (p === 'custom') { let a = $('#g2From').value || today.slice(0, 8) + '01', b = $('#g2To').value || today; if (a > b) [a, b] = [b, a]; return [a, b]; }
   return [today.slice(0, 8) + '01', today];
 }
+const g2Clamp = ([a, b]) => [a < SPLIT ? SPLIT : a, b < SPLIT ? SPLIT : b];
 const g2PLab = (a, b) => { const f = s => (+s.slice(5, 7)) + '/' + (+s.slice(8)); return a === b ? f(a) : f(a) + ' ~ ' + f(b); };
 async function loadG2R(quiet, early) {
-  const today = (st.g2 && st.g2.u && st.g2.u.day) || ymd(new Date()), p = st.g2p || 'month', [a, b] = g2Period(p, today), key = a + '_' + b;
+  const today = (st.g2 && st.g2.u && st.g2.u.day) || ymd(new Date()), p = st.g2p || 'month', [a, b] = g2Clamp(g2Period(p, today)), key = a + '_' + b;
   if (quiet && st.g2r && st.g2r.key === key && !st.g2r.err && b < today) return;   // 지난 기간은 다시 안 부름
   if (!quiet && !(early && st.g2r && st.g2r.key === key)) $('#g2RNote').textContent = '불러오는 중…';
   let r;
@@ -1187,6 +1216,16 @@ $('#g2Forget').onclick = () => { if (!confirm('이 기기에 저장한 귀뜸 �
 setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(true); }, 60000);   // 귀뜸 앱 위쪽 사용량과 같게 1분마다
 addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') { renderG2(); renderG2R(); } }, 150); });
 
+/* ---------- 키 분리 전 금액 (Google Cloud 결제 보고서에서 옮겨 적은 값 · 서버 기록이 아님) ---------- */
+const PRE = { from: '2026-12-01', to: '2026-12-17', seen: '2026-12-18', total: 177771, gross: 186986, saved: 9215, img: 46408 + 17696 };
+function renderPre() {   // 분리 전은 합계만 (말통 · 귀뜸 몫으로 나누지 않음)
+  $('#preTot').textContent = won(PRE.total);
+  $('#preNote').innerHTML = `Google Cloud 결제 › 보고서 (Gemini Project) 에서 ${+PRE.seen.slice(5, 7)}/${+PRE.seen.slice(8)}에 본 값: 사용 ${won(PRE.gross)} − 절감 ${won(PRE.saved)} = <b>${won(PRE.total)}</b>. ` +
+    `이때는 말통 · 귀뜸 · 개발 작업이 Gemini 키 하나(…cRWQ)를 같이 써서 앱별로 나누지 않아요 (그림 만들기 ${won(PRE.img)} 포함 – 두 앱에 없는 기능이라 개발 작업). ` +
+    '11월분은 빠져 있어요. 12/18부터는 아래 말통 · 귀뜸 금액에서 따로 셉니다.';
+}
+renderPre();
+
 /* ---------- 바깥 페이지 (Google 결제 등) ---------- */
 // 2026-12-19 오너: "한번 로그인 하면 아이디 패스워드 자꾸 물어보지 않게" — 아이폰·아이패드 홈 화면 앱에서 새 창은 앱 속 브라우저로 열려
 // Google 로그인이 남지 않음 → 진짜 Safari 로 엶 (x-safari-https:, iOS 17+). Safari 에서 한 번 로그인하면 그다음부터는 안 물음.
@@ -1203,7 +1242,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19i';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19k';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
