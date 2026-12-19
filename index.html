@@ -1916,6 +1916,12 @@ html body #lyrIn .say.r .bdd.onav .bddM{top:calc(100% + 6px);right:0;left:auto}
 html body #lyrIn .say .bdd.onav.up .bddM{top:auto;bottom:calc(100% + 6px)}
 /* 2.8.3 (오너: "연결부 색이 이상해"): 재생 막대 둥근 위 모서리 뒤로 다이어리 배경이 보이게 – 막대를 모서리 크기만큼 위로 겹침 */
 html body #lyr+#selbar:not(.show)+#ctl{position:relative;margin-top:-22px}
+/* 2.9.4 (오너: "설명글들때문에 너무 어려워보여 아이콘 하나만 남겨놓고 그걸누르면 설명이 있겠구나라고 인식하게만하고 접어줘 설정 모든항목에 대해서"): 설정의 설명 글은 접고 ⓘ 를 누르면 펼침 */
+html body #sheetSet .inf:not(.show){display:none!important}
+html body #sheetSet .infB{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;margin:0 0 0 6px;padding:0;border:1.5px solid var(--mute);border-radius:50%;background:transparent;color:var(--mute);font:italic 700 13px/1 Georgia,serif;vertical-align:middle;cursor:pointer;box-shadow:none;min-height:0}
+html body #sheetSet .infB.on{background:var(--mute);color:#fff}
+html body #sheetSet .infB[hidden]{display:none}
+html.dark body #sheetSet .infB.on{color:#1d1a18}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -7316,8 +7322,41 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.3';
+const VER = '2.9.4';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
+// 2.9.4 설정 설명 접기 (오너: "아이콘 하나만 남겨놓고 그걸누르면 설명이 있겠구나라고 인식하게만하고 접어줘 설정 모든항목에 대해서 그렇개 해줘")
+// 설명 글마다 제목(또는 바로 앞 스위치) 옆에 ⓘ 하나 – 누르면 그 항목의 설명이 펼쳐지고 다시 누르면 접힘. 설명이 비어 있으면 ⓘ도 숨김.
+function infoInit() {
+  const box = $('#sheetSet .bd'); if (!box || box.dataset.inf) return; box.dataset.inf = '1';
+  const SEL = '#heroNote, #jaSerN, #trkPlan, #trkSub, #trkNote, .myPerm, #myRoleRefNote, #myRefN, #myRoleN, .myRoleIn .myLvT > span:not(#myLvD), #msSet .lb > span, #paceN, .set > div[style*="color:var(--mute)"], .aknote, #mailNote, .setfoot > .h, .setfoot > ul';
+  const G = new Map();
+  function anchor(n) {
+    const f = n.closest('.setfoot'); if (f) return f.firstElementChild;
+    const pv = n.previousElementSibling; if (pv && pv.matches('label.sw')) return pv;
+    if (n.parentElement.matches('.lb')) return n.parentElement;
+    const b = n.closest('.set, .myRoleIn'); if (!b) return null;
+    const lb = b.querySelector(':scope > .lb');
+    if (lb) return lb.firstElementChild && lb.firstElementChild.tagName === 'DIV' ? lb.firstElementChild : lb;
+    return b.querySelector('.myRoleT1') || b.querySelector(':scope > label.sw');
+  }
+  box.querySelectorAll(SEL).forEach(n => {
+    const a = anchor(n); if (!a) return;
+    n.classList.add('inf');
+    let g = G.get(a);
+    if (!g) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'infB'; btn.textContent = 'i'; btn.title = '설명 보기'; btn.setAttribute('aria-label', '설명 보기'); btn.setAttribute('aria-expanded', 'false');
+      if (a.matches('label.sw') && a.querySelector('input')) a.insertBefore(btn, a.querySelector('input')); else a.appendChild(btn);
+      g = { btn, ns: [] }; G.set(a, g);
+      btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const on = !btn.classList.contains('on'); btn.classList.toggle('on', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); g.ns.forEach(x => x.classList.toggle('show', on)); });
+    }
+    g.ns.push(n);
+  });
+  let q = 0;
+  const upd = () => { q = 0; G.forEach(g => { g.btn.hidden = !g.ns.some(x => x.style.display !== 'none' && x.textContent.trim()); }); };
+  new MutationObserver(() => { if (!q) q = requestAnimationFrame(upd); }).observe(box, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style'] });
+  upd();
+}
+infoInit();
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
 let newVer = false;
