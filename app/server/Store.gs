@@ -262,6 +262,7 @@ function delAcct_(email) {
     if (r) rosterSheet_().deleteRow(r.row);
     CacheService.getScriptCache().remove('roster');
     try { if (typeof convDir_ === 'function') { var cd = convDir_(email, false); if (cd) cd.setTrashed(true); } } catch (x) { }   // v5.8.0 '내 대화' 저장 폴더
+    try { if (typeof myWipe_ === 'function') myWipe_(email); } catch (x) { }   // v5.14.2+ 나만의 드라마: 직접 적은 역할 글·참고 지침·참고 파일·만든 드라마 (Code.gs 가 정의)
     var sp = PropertiesService.getScriptProperties(); ['RCT_', 'ADD_'].forEach(function (k) { sp.deleteProperty(k + email); });   // 체험 끝 날짜 · 광고로 연 Day
     try { mail_({ to: OWNER, name: '말통', subject: '[말통] 계정 삭제: ' + email, body: email + ' 님이 앱에서 계정을 삭제했습니다. 명단에서 지웠습니다.' }); } catch (x) { }
   } finally { lock.releaseLock(); }
