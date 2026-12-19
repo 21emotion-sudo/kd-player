@@ -2192,6 +2192,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
     <!-- 2.8.8 (오너: "사용자별 월별및총누계이용시간 … 각자의 사용자에게도 설정 맨 윗줄에 넣어줘") -->
     <div id="useLine" style="display:none"></div>
     <button class="btn" id="a2Link" style="display:none">📲 홈 화면에 추가</button>
+    <div class="set" id="thSet" style="margin-top:4px"><div class="lb">다크모드 <span id="thNow" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div><div class="thSeg" id="thSeg"><button type="button" data-t="auto">자동<small>기본 · 휴대폰 따라</small></button><button type="button" data-t="light">끄기<small>늘 밝게</small></button><button type="button" data-t="dark">늘 켜기<small>늘 어둡게</small></button></div></div>
     <!-- 2.3.12 (오너: "설정의 가장 맨 앞에 내 이름으로 듣기 · 내 역할 선택은 설정 두 번째"): 내 이름 → 내 역할 선택 (영어 트랙 · 일본어 이야기) → 직접 적는 역할 → 나머지 -->
     <div class="set" id="heroSet" style="display:none"><div class="lb"><div>내 이름으로 듣기<em class="lockb">🔒 구독 회원</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
       <div class="hero"><input id="heroF" placeholder="영어 이름 (예: Minjun)" autocomplete="off" autocapitalize="words" spellcheck="false"><input id="heroL" placeholder="성 (예: Kim)" autocomplete="off" autocapitalize="words" spellcheck="false"><select id="heroG"><option value="M">남성</option><option value="F">여성</option></select></div>
@@ -2238,7 +2239,6 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div class="pl" id="paceL"></div>
       <div class="pr"><button class="btn" id="bCatch">⏩ 따라잡기 · 한 편 더 열기</button><select id="paceFrom" style="display:none"><option value="first">처음부터 (Day 1)</option><option value="season">이번 시즌 1화부터</option></select></div>
       <div class="pn" id="paceN"></div></div>
-    <div class="set" id="thSet"><div class="lb">다크모드 <span id="thNow" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div><div class="thSeg" id="thSeg"><button type="button" data-t="auto">자동<small>기본 · 휴대폰 따라</small></button><button type="button" data-t="light">끄기<small>늘 밝게</small></button><button type="button" data-t="dark">늘 켜기<small>늘 어둡게</small></button></div></div>
     <div class="set" id="msSet"><div class="lb">마이크 알림음 <span style="font-size:12px;color:var(--mute);font-weight:400">마이크가 켜지고 꺼질 때 · 누르면 들려줘요</span></div><div class="thSeg" id="msSeg"><button data-k="d">D<small>유리종</small></button><button data-k="c">C<small>통통</small></button><button data-k="a">A<small>도미솔</small></button><button data-k="b">B<small>딩동</small></button><button data-k="off">끔</button></div></div>
     <div class="set"><div class="lb"><span id="feL">영어</span> 글자 크기 <span id="feV"></span></div><input type="range" id="fe" min="16" max="56" step="1"></div>
     <div class="set"><div class="lb">한글 번역 글자 크기 <span id="fkV"></span></div><input type="range" id="fk" min="11" max="30" step="1"></div>
@@ -6995,7 +6995,7 @@ function heroUI() {
   $('#heroSet').querySelectorAll('.hero input, .hero select').forEach(x => x.tabIndex = ok ? 0 : -1);
   /* 2.8.4 (오너: "저장하면 다음 날 아침 새 화부터 볼드처리해줘") */
   $('#heroNote').innerHTML = ok
-    ? '<b>저장하면 다음 날 아침 새 화부터</b> 주인공(' + esc(f0[0]) + ')을 내 이름으로 부르는 녹음이 옵니다 – 목소리는 같고 이름만 바뀝니다. 성별이 이야기 주인공과 다르면 주인공을 그 성별로 바꾼 이야기로 들려 드립니다. 이미 나온 화는 원래 이름 그대로이고, 내 이름으로 녹음된 화는 번역과 말풍선 이름도 내 이름으로 보입니다.'
+    ? '<b>저장하면 다음 제작 때(보통 다음 날 아침) 이미 나온 화까지 모두</b> 주인공(' + esc(f0[0]) + ')을 내 이름으로 부르는 녹음이 옵니다 – 목소리는 같고 이름만 바뀝니다. 성별이 이야기 주인공과 다르면 주인공을 그 성별로 바꾼 이야기로 들려 드립니다. 녹음이 준비되기 전까지는 원래 이름으로 들리고, 내 이름으로 녹음된 화는 번역과 말풍선 이름도 내 이름으로 보입니다.'
     : '구독 회원(기본·상급 구독)과 영구 회원은 주인공 대신 내 이름(같은 목소리)으로 녹음된 이야기를 들을 수 있습니다. 무료 체험 중에는 쓸 수 없습니다.';
 }
 async function heroSave(clear) {
@@ -7346,7 +7346,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.0';
+const VER = '2.9.2';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
