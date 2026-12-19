@@ -1600,7 +1600,10 @@ html.ui2 body #homeMain .u2Hs{font-size:14px;color:var(--u2m);margin:0 2px 14px;
 html.ui2 body #homeMain .u2Seg{display:flex;gap:4px;padding:4px;margin:0 0 10px;border-radius:14px;background:#f2d8c8}
 html.ui2 body #homeMain .u2Seg button{flex:1;height:42px;border:0;border-radius:11px;background:none;font:700 16px var(--sans);color:var(--u2m)}
 html.ui2 body #homeMain .u2Seg button.on{background:#fff;color:var(--u2a);box-shadow:0 1px 4px rgba(60,30,20,.15)}
-html.ui2 body #homeMain .u2Seg.u2S3 button{font-size:14.5px;letter-spacing:-.2px}   /* 2.5.0 중급(B1) · 중급(B2) · 상급(C1) 세 칸 */
+html.ui2 body #homeMain .u2Seg.u2S3 button{font-size:14.5px;letter-spacing:-.2px}
+html.ui2 body #homeMain .u2Seg.u2S4 button{font-size:13px;letter-spacing:-.4px;padding:0 2px}   /* 2.6.9 네 칸: 중급(B1) · 중급(B2) · 상급(C1) · ✨나만의 */
+html.ui2 body #homeMain .u2Seg button[data-k=my]{color:#7c4dd8}
+html.ui2 body #homeMain .u2Seg button[data-k=my].on{color:#fff;background:linear-gradient(135deg,#f08a5d,#8b5cf6)}   /* 2.5.0 중급(B1) · 중급(B2) · 상급(C1) 세 칸 */
 html.ui2 body #homeMain details.u2Lv{margin:0 2px 14px;font-size:14px;color:var(--u2m)}
 html.ui2 body #homeMain details.u2Lv summary{cursor:pointer;list-style:none}
 html.ui2 body #homeMain details.u2Lv summary::-webkit-details-marker{display:none}
@@ -2375,7 +2378,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminCost: a => ({ fn: 'adminCost', ym: a[0] || '' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
+const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myProg: a => ({ fn: 'myProg', d: a[0] }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminCost: a => ({ fn: 'adminCost', ym: a[0] || '' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
 /* owner lock: when the server has APP_KEY set, every call carries the access code (asked once, kept on this device) */
 let codeAsk = null;
 async function gs(fn, ...args) {
@@ -2678,16 +2681,18 @@ function fileById(id) { if (/^ja[AC]?:\d+$/.test(id || '')) return jaFileId(id);
 /* 상급 (v1.12): file names with "_ADV_"; their translations are KO['a' + day] */
 /* 2.5.0 (오너: "다이어리를 하나더 만들어줘 … 중급(B1) 중급(B2) 상급(C1) 이렇게 구분"): 영어 다이어리 3단계 – 폴더 continuous = 중급(B1) · adv ("_ADV_") = 중급(B2) · c1 ("_C1_") = 상급(C1)
    isAdv = 0 중급(B1) · 1 중급(B2) · 2 상급(C1) (참·거짓으로 써도 그대로: B2·C1은 둘 다 발주자대리인·건축 이야기) · 번역 KO 열쇠 d · 'a'+d · 'c'+d */
-const isAdv = name => /_C1_/i.test(name || '') ? 2 : /_ADV_/i.test(name || '') ? 1 : 0;
-const koKey = (day, adv) => adv === 2 ? 'c' + day : adv ? 'a' + day : day;
-const EN_LV = { continuous: '중급(B1)', adv: '중급(B2)', c1: '상급(C1)' };
+const isAdv = name => /_U_/.test(name || '') ? 3 : /_C1_/i.test(name || '') ? 2 : /_ADV_/i.test(name || '') ? 1 : 0;   // 2.6.9 3 = 나만의 드라마 (직접 적는 역할 · 서버 폴더 'my' · 파일 dayNNNN_U_…)
+const koKey = (day, adv) => adv === 3 ? 'u' + day : adv === 2 ? 'c' + day : adv ? 'a' + day : day;
+const EN_LV = { continuous: '중급(B1)', adv: '중급(B2)', c1: '상급(C1)', my: '✨나만의' };
+const MY_SEASON = 20;   // 2.6.9 (오너: "모든 맞춤형 에피소드 시나리오 기준은 한 시즌을 20day")
+const ssnU = d => d > 0 ? ' [시즌' + Math.ceil(d / MY_SEASON) + ']' : '';
 const enLv = (k, d) => EN_LV[k] || d || k;
 function dayRange(name) {
   const m = /Day(\d+)(?:-(\d+))?/i.exec(name); if (!m) return null;
   return [+m[1], m[2] ? +m[2] : +m[1]];
 }
 const WD = { Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토', Sun: '일' };
-function koDate(d, adv) { const k = KO[koKey(d, adv)] || KO[d]; if (!k || !k.date) return ''; const m = /\d{4}\.(\d\d)\.(\d\d) \((\w+)\)/.exec(k.date); return m ? `${+m[1]}.${+m[2]} (${WD[m[3]] || m[3]})` : k.date; }
+function koDate(d, adv) { const k = KO[koKey(d, adv)] || (adv === 3 ? null : KO[d]); if (!k || !k.date) return ''; const m = /\d{4}\.(\d\d)\.(\d\d) \((\w+)\)/.exec(k.date); return m ? `${+m[1]}.${+m[2]} (${WD[m[3]] || m[3]})` : k.date; }
 /* 1.18: tracks (server v5.5: lib.track {key,label,served}, lib.trackNote, lib.ranges [{from,to,key,served}], lib.heroes {track:[first,full,title]}, file.trk) */
 const TRK_NAME_R = { design: '설계자', contractor: '시공자', supervision: '감리자', pmc: '발주자대리인', operator: '운영자' };
 const TRK_NAME_D = { arch: '건축', civil: '토목', airfield: '비행장', mep: 'MEP', plant: '플랜트', systems: '공항시스템' };
@@ -2726,7 +2731,8 @@ function label(f) {
   const r = dayRange(f.name); const n = f.name.replace(/\.[^.]+$/, '');
   if (!r) return { t1: n, t2: '' };
   if (r[0] === r[1] && !/Weekly|Weeks|Monthly/i.test(n)) {
-    const A = isAdv(f.name), k = KO[koKey(r[0], A)] || (A ? KO[r[0]] : null); const h = HAVE[f.id];
+    const A = isAdv(f.name), k = KO[koKey(r[0], A)] || (A && A < 3 ? KO[r[0]] : null); const h = HAVE[f.id];
+    if (A === 3) return { t1: 'Day ' + r[0] + ssnU(r[0]) + ' · ' + EN_LV.my, t2: [koDate(r[0], 3), (k && k.title) || ''].filter(Boolean).join(' · ') };   // 2.6.9 나만의 드라마 – 시즌 20 Day
     const ttl = (k && k.title) || (h && h.title ? h.title.replace(/^Day \d+ · /, '').replace(/ \((repeat|continuous)\)$/, '') : '');
     const tk = f.trk && LIB && LIB.track && f.trk !== (A ? (LIB.ranges && LIB.ranges[LIB.ranges.length - 1].adv) || LIB.track.served : LIB.track.served) ? trkName(f.trk) : '';   // 1.18: a Day from the track you had before
     return { t1: 'Day ' + r[0] + ssn(r[0]) + (r[0] === 0 ? ' · 프롤로그' : '') + (A ? ' · ' + (A === 2 ? EN_LV.c1 : EN_LV.adv) : ''), t2: [koDate(r[0], A), ttl, tk].filter(Boolean).join(' · ') };
@@ -3635,7 +3641,7 @@ function koFetch(k, adv, hi) {
 /* the translation of the Day a file belongs to (fetched now if the list has it and the phone does not) */
 function koFor(f) {
   const r = dayRange(f.name); if (!r || r[0] !== r[1] || !LIB) return Promise.resolve(); const A = isAdv(f.name);
-  const k = ((A === 2 ? LIB.koc : A ? LIB.koa : LIB.ko) || []).find(x => { const q = dayRange(x.name); return q && q[0] === r[0]; });
+  const k = ((A === 3 ? LIB.kou : A === 2 ? LIB.koc : A ? LIB.koa : LIB.ko) || []).find(x => { const q = dayRange(x.name); return q && q[0] === r[0]; });
   return k ? koFetch(k, A, true) : Promise.resolve();
 }
 const dayDesc = (a, b) => ((dayRange(b.name) || [0])[0]) - ((dayRange(a.name) || [0])[0]);
@@ -3655,6 +3661,7 @@ async function sync(manual) {
     await pool((lib.ko || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, false));   // 1.20.1: several at once
     await pool((lib.koa || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, 1));   // 중급(B2) 번역
     await pool((lib.koc || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, 2));   // 2.5.0 상급(C1) 번역 (서버 5.14.0+)
+    await pool((lib.kou || []).slice().sort(dayDesc), NET_MAX, k => koFetch(k, 3));   // 2.6.9 나만의 드라마 번역
     if (lib.track && !(lib.me && lib.me.ended)) {   // 1.18: a translation of another track that is no longer listed (track switched) goes
       const ids = new Set((lib.ko || []).concat(lib.koa || [], lib.koc || []).map(k => k.id));
       for (const k of Object.keys(KO)) if (KO[k] && KO[k]._id && !ids.has(KO[k]._id)) { delete KO[k]; await DB.del('kv', /^a/.test(k) ? 'koa:' + k.slice(1) : /^c/.test(k) ? 'koc:' + k.slice(1) : 'ko:' + k); }
@@ -3732,7 +3739,8 @@ const LVL = {
   en: {
     continuous: ['CEFR B1 정도', 'A2~B1', ['한 문장 평균 4.8단어 · 말 속도 약 120~130단어/분', '낱말의 95%가 CEFR B1 이하 일상 단어 (CEFR-J 목록)', '현장 전문 용어는 한글 뜻을 함께 보여 줘요', 'AI(제미나이) 판정: 표본 5편 모두 B1']],
     adv: ['CEFR B2 정도', 'B1~B2', ['한 문장 평균 11.5단어 · 말 속도 약 160단어/분 (원어민 대화 빠르기)', '낱말의 97%가 CEFR B1 이하 – 어려운 건 단어보다 긴 문장 · 빠른 속도 · 문서 읽기', 'AI(제미나이) 판정: 표본 3편 모두 B2']],
-    c1: ['CEFR C1 목표', 'B2~C1', ['중급(B2)과 같은 장면 · 같은 사건을 더 길고 어려운 영어로', '협상 · 계약 · 클레임 문서에 쓰는 표현과 숙어를 풀이 없이', '원어민 실무 회의 빠르기 그대로', '제작 기준이에요 – 첫 Day들이 나오면 실제 대본으로 잰 값으로 바꿔요']]
+    c1: ['CEFR C1 목표', 'B2~C1', ['중급(B2)과 같은 장면 · 같은 사건을 더 길고 어려운 영어로', '협상 · 계약 · 클레임 문서에 쓰는 표현과 숙어를 풀이 없이', '원어민 실무 회의 빠르기 그대로', '제작 기준이에요 – 첫 Day들이 나오면 실제 대본으로 잰 값으로 바꿔요']],
+    my: ['CEFR B1 정도', '내 역할 맞춤', ['내가 적은 역할의 주인공이 되는 나만의 이야기 · 한 시즌 20 Day', '중급(B1)과 같은 짧은 말 · 현장 용어는 한글 뜻을 함께', '내가 들은 편보다 2편을 앞서 미리 만들어 둬요']]
   },
   ja: {
     continuous: ['JLPT N4~N3 정도', 'CEFR A2~B1', ['한 문장 평균 10.6자 · 정중한 です/ます 말투', 'JLPT 목록에 있는 낱말의 80%가 N4 이하, 92%가 N3 이하', '애니 · 덕질 말(推し · 聖地 등)은 목록 밖 단어라 따로 익혀요', 'AI(제미나이) 판정: Day 1 N4 · Day 5 N3 · Day 10 N4']],
@@ -5893,14 +5901,14 @@ const U2I = {
   me: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
 };
 /* 드라마 다이어리 안의 중급 · 상급: 지금 고른 쪽 */
-function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || k === 'c1') && u2Has(k) ? k : 'continuous'; }
+function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || k === 'c1' || (k === 'my' && !fja)) && u2Has(k) ? k : 'continuous'; }
 function u2HasAdv() { return u2Has('adv'); }
 /* 2.5.0: 상급(C1)은 폴더가 오면 (비어 있어도 · 잠겨 있어도) 단추를 보여 줌 – 목록에서 안내·잠금 문구 */
-function u2Has(k) { if (flSel() === 'ja') return k === 'adv' ? !!jaN(1) : k === 'c1' && jaHasC1(); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || x.files.length))); }
+function u2Has(k) { if (flSel() === 'ja') return k === 'adv' ? !!jaN(1) : k === 'c1' && jaHasC1(); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || k === 'my' || x.files.length))); }
 /* 이어 들을 Day: { t1, t2, how, go } */
 function u2Pick(key) {
   const fja = flSel() === 'ja';
-  if (fja && key !== 'adv') { const x = jaNext(), L = jaLabel(x.n); return { t1: L.t1, t2: L.t2, how: x.done ? '이어 듣기' : '첫 Day', go: () => jaOpen(x.n, true) }; }
+  if (fja && key !== 'adv' && key !== 'c1') { const x = jaNext(), L = jaLabel(x.n); return { t1: L.t1, t2: L.t2, how: x.done ? '이어 듣기' : '첫 Day', go: () => jaOpen(x.n, true) }; }
   if (fja) {   // 2.6.0 중급(B2) = 1 · 상급(C1) = 2
     const E = key === 'c1' ? 2 : 1, s = jaSt(), R = jaRange(jaN(E), E), dA = jaDoneOf(E), la = E === 2 ? s.lastC : s.lastA; let n = +la && !dA[la] && la >= R.lo && la <= R.hi ? +la : 0, how = '이어 듣기';
     if (!R.hi) return { t1: JA_LV[E], t2: jaN(E) ? jaLockTxt(1, E).split('\n')[0] : '첫 Day가 올라오면 여기에 보여요', how: JA_LV[E], go: () => { S.jtab = key; saveS(); jaList(true); } };
@@ -5909,7 +5917,12 @@ function u2Pick(key) {
     return { t1: L.t1, t2: L.t2, how, go: () => { pause(); setMode('diary'); const f = jaFile(n, E), pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id ? pos[1] : 0 }); } };
   }
   let p;
-  if (key === 'adv' || key === 'c1') {
+  if (key === 'my') {   // 2.6.9 (오너: "맞춤드라마 목록" → "단계 옆 4번째 칸") 나만의 드라마: 이어 듣기 → 안 들은 첫 편 → 마지막 편
+    const fo = (LIB.folders || []).find(x => x.key === 'my'), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
+    const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [], lv = localStorage.getItem('kdp.lastL3'), lp = lv && fileById(lv);
+    if (!fs.length) return { t1: '나만의 드라마 준비 중', t2: MYROLE && MYROLE.t ? '적은 역할로 첫 편을 만들고 있어요 · 보통 다음 날 올라와요' : '설정 › 내 역할을 직접 적기에 내 상황을 적어 주세요', how: EN_LV.my, go: () => { openSet(); setTimeout(() => { const e = $('#myRoleSet'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } };
+    p = lp && isAdv(lp.name) === 3 ? { f: lp, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: fs.some(f => !seen[f.id]) ? '다음 편' : '다시 듣기' };
+  } else if (key === 'adv' || key === 'c1') {
     const E = key === 'c1' ? 2 : 1, last = localStorage.getItem('kdp.last'), lf = last && fileById(last), fo = (LIB.folders || []).find(x => x.key === key), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
     const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [];
     const lv = localStorage.getItem('kdp.lastL' + E), lvf = lv && fileById(lv), lp = lvf || lf;
@@ -5968,8 +5981,8 @@ function u2Drama() {
   const trk = !fja && LIB && LIB.me && LIB.me.track ? trkName(LIB.me.track) : '';
   H.innerHTML = `<div class="u2">
     <div class="u2H">드라마 다이어리</div>
-    <div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>
-    ${(adv || u2Has('c1')) ? `<div class="u2Seg${u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.filter(k => k === 'continuous' || u2Has(k)).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
+    <div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : key === 'my' ? '✨ 나만의 드라마: ' + esc(((MYROLE && MYROLE.t) || '직접 적은 역할').slice(0, 40)) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>
+    ${(adv || u2Has('c1') || (!fja && u2Has('my'))) ? `<div class="u2Seg${[adv, u2Has('c1'), !fja && u2Has('my')].filter(Boolean).length >= 3 ? ' u2S4' : u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.concat(fja ? [] : ['my']).filter(k => k === 'continuous' || u2Has(k)).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
     ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
     <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
     <div class="u2Rows">
@@ -6144,6 +6157,7 @@ function dpSend(f) {
     const sent = safeJSON(localStorage.getItem('kdp.dp')) || {};
     let key, d, call;
     if (f.ja) { const s = jaSerK(); key = 'j' + (s || 'h'); d = +f.ja; call = () => gs1('jaProg', d, s); }
+    else if (isAdv(f.name) === 3) { const r = dayRange(f.name || ''); d = r ? r[1] : 0; if (!d || !LIB || !LIB.me || LIB.me.myP == null) return; key = 'u'; call = () => gs1('myProg', d); }   // 2.6.9 나만의 드라마 들은 편 (서버가 me.myP 를 줄 때만)
     else { const r = dayRange(f.name || ''); d = r ? r[1] : 0; if (!d) return; const tk = f.trk || trkOfDay(d, isAdv(f.name)); key = 'e'; call = () => gs1('dayProg', d, tk); }
     if (!d || (sent[key] || 0) >= d) return;
     call().then(() => { const s2 = safeJSON(localStorage.getItem('kdp.dp')) || {}; s2[key] = Math.max(s2[key] || 0, d); localStorage.setItem('kdp.dp', JSON.stringify(s2)); }).catch(() => { });
@@ -6349,7 +6363,7 @@ function printDay(f, bs) {
     HDAY = b.day || HDAY; HADV = !!b.adv;
     const ko = b.ko ? `<div class="pko">${esc(heroize(b.ko))}</div>` : '';
     if (b.kind === 'title') {
-      close(); const K = KO[koKey(b.day, b.adv)] || KO[b.day] || {};
+      close(); const K = KO[koKey(b.day, b.adv)] || (b.adv === 3 ? null : KO[b.day]) || {};
       out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}말통 드라마 다이어리</div>`;
       const fi = S.cut !== false && imgFile(b.day, !!b.adv), iu = fi && IMG['img:' + fi.id] && IMG['img:' + fi.id].url;
       if (iu) out += `<img class="pcut" src="${iu}" alt="">`;
@@ -6407,7 +6421,7 @@ async function prtBuild(ids) {
   const ds = m.ids.map(id => { const f = fileById(id), r = f && (f.ja ? [f.ja] : dayRange(f.name)); return r ? r[0] : 0; }).filter(Boolean);
   const adv = m.ids.reduce((x, id) => { const f = fileById(id); return Math.max(x, f ? isAdv(f.name) : 0); }, 0), ja = m.ids.some(id => /^ja[AC]?:/.test(id));
   const p3 = n => String(n).padStart(ja ? 2 : 3, '0');
-  const name = (ja ? 'Japanese_Drama' : 'Airport_Diaries') + (adv === 2 ? '_C1' : adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
+  const name = (ja ? 'Japanese_Drama' : 'Airport_Diaries') + (adv === 3 ? '_MyDrama' : adv === 2 ? '_C1' : adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
   return { ids, html, name, blob: null };
 }
 function printDays(ids) {
@@ -7015,7 +7029,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.6.8';
+const VER = '2.6.9';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
