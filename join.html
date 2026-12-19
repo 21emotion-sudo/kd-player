@@ -4,59 +4,71 @@
 <meta name="robots" content="noindex">
 <style>
 body{margin:0;font:17px/1.6 -apple-system,"Noto Sans KR",sans-serif;background:#fff;color:#15191d;word-break:keep-all}
-main{max-width:460px;margin:0 auto;padding:36px 20px 48px}
-h1{font-size:24px;margin:0 0 6px;text-align:center}
-.sub{margin:0 0 18px;color:#4a545e;text-align:center}
-.st{border:1px solid #dfe3e8;border-radius:16px;padding:14px 16px;margin:0 0 14px}
-.st h2{font-size:18px;margin:0 0 4px}
-.st p{margin:0 0 8px;font-size:15px;color:#4a545e}
-a.b{display:block;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:14px;border-radius:12px;text-align:center}
+main{max-width:460px;margin:0 auto;padding:40px 20px 48px;text-align:center}
+h1{font-size:24px;margin:0 0 8px}
+.sub{margin:0 0 22px;color:#4a545e}
+.bar{display:flex;gap:6px;margin:0 0 14px}.bar i{flex:1;height:6px;border-radius:3px;background:#dfe3e8}.bar i.on{background:#1a73e8}
+#how{font-size:15px;color:#4a545e;margin:0 0 14px;min-height:48px}
+a.b{display:block;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700;font-size:20px;padding:18px;border-radius:14px}
 a.b.off{background:#c9ced4;pointer-events:none}
-.n{background:#fff8e1;border:1px solid #f3d27a;border-radius:12px;padding:12px 14px;font-size:15px;color:#3b3b3b;margin:0 0 14px}
-.ip{background:#eef4ff;border:1px solid #b9cdf5}
+.sm{margin:14px 0 0;font-size:14px}.sm a{color:#1a73e8}
+.n{background:#fff8e1;border:1px solid #f3d27a;border-radius:12px;padding:12px 14px;font-size:15px;color:#3b3b3b;margin:0 0 16px;text-align:left}
+.ip{background:#fdecec;border:1px solid #f1b5b5;color:#7a1f1f;font-size:17px;text-align:center;padding:22px 16px}
 #msg:empty{display:none}
-@media (prefers-color-scheme:dark){body{background:#15191d;color:#eef1f4}.sub,.st p{color:#b6bec7}.st{border-color:#38414b}.n{background:#3a321b;border-color:#6b5a26;color:#f3e7c4}.ip{background:#1d2a40;border-color:#36507a;color:#dbe6fa}a.b.off{background:#4a525b}}
+@media (prefers-color-scheme:dark){body{background:#15191d;color:#eef1f4}.sub,#how{color:#b6bec7}.bar i{background:#38414b}.n{background:#3a321b;border-color:#6b5a26;color:#f3e7c4}.ip{background:#3a1f1f;border-color:#7a3a3a;color:#f6d4d4}a.b.off{background:#4a525b}}
 </style></head>
 <body><main>
 <h1>말통 테스터 가입</h1>
-<p class="sub">안드로이드 폰에서 아래 단추를 <b>순서대로</b> 눌러 주세요.<br>메일 주소는 적지 않아도 돼요 – 폰에 로그인된 구글 계정을 그대로 써요.</p>
 <div class="n" id="msg"></div>
-<div class="n ip" id="iph" hidden>아이폰은 이번 안드로이드 테스트(②·③)에 참여할 수 없어요. 아이폰 테스트는 준비되면 따로 초대해 드려요. ① 그룹 가입은 해 두셔도 괜찮아요.</div>
-
-<div class="st"><h2>① 테스터 그룹 가입</h2>
-<p>구글 계정을 고르는 화면이 나오면 <b>플레이스토어에 로그인된 계정</b>을 고르고, 그룹 화면에서 <b>【그룹 가입】</b>을 누르세요.</p>
-<a class="b" id="g1" href="#">그룹 가입하러 가기</a></div>
-
-<div class="st"><h2>② 테스터 되기</h2>
-<p>화면 오른쪽 위 동그라미(계정)가 ①에서 가입한 계정과 <b>같은지</b> 확인하고, 다르면 눌러서 바꾼 뒤 <b>【테스터 되기】</b>를 누르세요.</p>
-<a class="b" id="g2" href="#">테스터 되기</a></div>
-
-<div class="st"><h2>③ 플레이스토어에서 설치</h2>
-<p>처음에 '찾을 수 없음'이 나오면 몇 분 뒤 다시 눌러 주세요. 설치한 뒤 <b>14일 동안 지우지만 말아 주세요</b> – 가끔 열어 보시면 더 좋아요.</p>
-<a class="b" id="g3" href="#">설치하러 가기</a></div>
+<div class="n ip" id="iph" hidden><b>죄송합니다. 아이폰은 테스터가 될 수 없습니다.</b><br>이번 테스트는 안드로이드 폰만 참여할 수 있어요.<br>마음만 감사히 받을게요!</div>
+<div id="andr">
+<p class="sub">안드로이드 폰에서 <b>파란 단추 하나만</b> 계속 눌러 주세요.<br>메일 주소는 적지 않아도 돼요.</p>
+<div class="bar"><i id="b1"></i><i id="b2"></i></div>
+<p id="how"></p>
+<a class="b" id="go" href="#"></a>
+<p class="sm" id="redo"></p>
+</div>
 </main>
 <script>
 (function () {
-  // PLAY_OPEN: true on the day the Play closed test link opens (the 앱출시 session says so). Until then ②·③ show '준비 중'.
+  // PLAY_OPEN: true on the day the Play closed test link opens (the 앱출시 session says so). Until then step 2 shows '준비 중'.
   var PLAY_OPEN = false;
   var PKG = 'com.airportdiaries.app';
   var GROUP = 'https://groups.google.com/g/ad-player-testers';
   var LOGIN = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(GROUP);
-  var OPTIN = 'https://play.google.com/apps/testing/' + PKG;
-  var STORE = 'https://play.google.com/store/apps/details?id=' + PKG;
+  var OPTIN = 'https://play.google.com/apps/testing/' + PKG;   // the opt-in page also has the [Google Play에서 다운로드] link
   var ua = navigator.userAgent || '', $ = function (i) { return document.getElementById(i); }, msg = $('msg');
-  $('g1').href = LOGIN;
-  [['g2', OPTIN], ['g3', STORE]].forEach(function (x) {
-    var a = $(x[0]);
-    if (PLAY_OPEN) { a.href = x[1]; return; }
-    a.className = 'b off'; a.removeAttribute('href'); a.textContent = '준비 중 – 열리면 카톡으로 알려 드려요';
-  });
-  if (/iPhone|iPad|iPod/i.test(ua)) $('iph').hidden = false;
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) { $('iph').hidden = false; $('andr').hidden = true; return; }
   if (/KAKAOTALK/i.test(ua)) {   // KakaoTalk's in-app browser: Google blocks sign-in there -> open the phone's own browser
     location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
     msg.textContent = '카카오톡 밖의 브라우저로 여는 중입니다. 안 열리면 오른쪽 위 ⋮ → "다른 브라우저로 열기"를 눌러 주세요.';
   } else if (/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua)) {
     msg.textContent = '이 앱 안에서는 구글 로그인이 막힐 수 있어요. 메뉴(⋮)에서 "다른 브라우저로 열기"(크롬)를 눌러 주세요.';
   }
+  var K = 'mt_join_step', step = +(localStorage.getItem(K) || 1), left = false;
+  function show() {
+    var go = $('go');
+    $('b1').className = 'on'; $('b2').className = step >= 2 ? 'on' : '';
+    if (step < 2) {
+      $('how').innerHTML = '<b>1 / 2 · 그룹 가입</b><br>계정을 고르라고 나오면 <b>플레이스토어에 로그인된 계정</b>을 고르고 【그룹 가입】을 누른 뒤, 이 화면으로 돌아오세요.';
+      go.className = 'b'; go.href = LOGIN; go.textContent = '그룹 가입하기';
+      $('redo').innerHTML = '이미 가입했다면 <a href="#" id="skip">다음 단계로</a>';
+    } else {
+      $('how').innerHTML = '<b>2 / 2 · 테스터 되기 + 설치</b><br>오른쪽 위 동그라미(계정)가 1단계와 같은지 확인하고 【테스터 되기】 → 【Google Play에서 다운로드】 → 【설치】. 설치한 뒤 <b>14일 동안 지우지만 말아 주세요.</b>';
+      if (PLAY_OPEN) { go.className = 'b'; go.href = OPTIN; go.textContent = '테스터 되고 설치하기'; }
+      else { go.className = 'b off'; go.removeAttribute('href'); go.textContent = '준비 중 – 열리면 카톡으로 알려 드려요'; }
+      $('redo').innerHTML = '그룹 가입을 다시 하려면 <a href="#" id="back">1단계로</a>';
+    }
+    var s = $('skip'), b = $('back');
+    if (s) s.onclick = function (e) { e.preventDefault(); set(2); };
+    if (b) b.onclick = function (e) { e.preventDefault(); set(1); };
+  }
+  function set(n) { step = n; localStorage.setItem(K, n); show(); }
+  // going to the group page counts as step 1 done: back here (new load, bfcache or tab switch) shows step 2 by itself
+  $('go').addEventListener('click', function () { if (step < 2) { left = true; localStorage.setItem(K, 2); } });
+  function back() { if (left) { left = false; step = 2; show(); } }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) back(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });
+  show();
 })();
 </script></body></html>
