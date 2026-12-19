@@ -410,13 +410,13 @@ details.ll td.c-m { display: none; }
           <div class="addf">
             <div><label for="aEmail">메일</label><input id="aEmail" type="email" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
             <div><label for="aName">이름 (선택)</label><input id="aName"></div>
-            <div><label for="aPlan">등급</label><select id="aPlan"><option>무료</option><option>유료</option><option>영구</option><option>맘껏</option></select></div>
+            <div><label for="aPlan">등급</label><select id="aPlan"><option>무료</option><option>기본</option><option>영구</option><option>맘껏</option></select></div>
             <div><label for="aStart">시작</label><select id="aStart"><option value="">Day 1부터 (오늘 시작)</option><option value="전체">지금까지 나온 날 전부</option></select></div>
             <div><button class="btn pri" id="aAdd" style="width:100%">추가</button></div>
           </div>
           <p class="note">추가하면 바로 '활성'입니다. 메일은 보내지 않습니다.</p>
         </div>
-        <p class="note" id="plNote">등급 (다이어리 3단계, 서버 v5.14.0): 무료 = 시작일부터 30일 체험 (모든 기능), 끝나면 무료 회원 (중급(B1) 오늘 Day + 매주 월요일 중급(B2) 1편) · <b>유료</b>(기본) = 중급(B1·B2) 전체 · <b>상급</b> = 상급(C1)까지 모두 · 유료·상급은 만료일 지나면 무료 회원 · <b>영구</b> = 상급과 같음 (C1 포함), 무료 제공, 만료 없음. <b>영구(출시 전)</b> = 공유 링크로 바로 들어온 사람: 출시 전까지 영구와 같고, 출시 날 30일 무료 체험으로 바뀜 (서버 v5.13.7). <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·원어민 목소리 모두 무제한 (서버 v5.12.0부터). <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
+        <p class="note" id="plNote">등급 이름 (2026-12-19 정리, 서버 v5.15.0): <b>무료</b> = 시작일부터 30일 <b>무료 체험</b> (모든 기능), 끝나면 <b>무료 회원</b> (중급(B1) 오늘 Day + 매주 월요일 중급(B2) 1편) · <b>기본</b> = <b>기본 구독 회원</b> (중급(B1·B2) 전체 · 예전 값 '유료'도 같음) · <b>상급</b> = <b>상급 구독 회원</b> (상급(C1)까지 모두) · 기본·상급 구독은 만료일 지나면 무료 회원 · <b>영구</b> = <b>영구 회원</b>: 상급 구독과 같음, 관리자가 무료로 줌, 만료 없음. <b>영구(출시 전)</b> = 공유 링크로 바로 들어온 사람: 출시 전까지 영구 회원과 같고, 출시 날 30일 무료 체험으로 바뀜. <b>맘껏</b> = <b>맘껏 회원</b> (가족·지인, 판매 안 함): 영구에 더해 AI·통역·실시간 통역·원어민 목소리 모두 무제한. <b>맞춤형 회원</b> = 상급 구독 중 '맞춤형' 표시. 나만의 드라마: 맞춤형·맘껏·관리자는 계속, 구독 회원·영구 회원은 맛보기 3편, 무료는 잠김. <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
       </section>
 
       <!-- ===================== 귀뜸 (회의 통역 앱) 이용요금 ===================== -->
@@ -536,7 +536,7 @@ const won1 = v => (v || 0) < 10 && (v || 0) > 0 ? '₩' + (Math.round(v * 10) / 
 const KIND = { t: '회화', h: '말소리 받아쓰기', i: '통역', a: 'AI 강사 질문', d: '발음 받아쓰기', s: '원어민 목소리', l: '실시간 통역' };
 const ORDER = ['t', 'h', 'i', 'a', 'd', 's', 'l'];          // 색은 이 순서대로 고정 (s1…s7)
 const COL = k => `var(--s${ORDER.indexOf(k) + 1})`;
-const PLAN_LAB = { owner: '관리자', max: '맘껏', comp: '영구', adv: '상급·맞춤', paid: '기본', free: '무료·체험' };   // 앱 설정창 'API 요금 · 사용자별'과 같은 이름
+const PLAN_LAB = { owner: '관리자', max: '맘껏 회원', comp: '영구 회원', adv: '상급 구독·맞춤형', paid: '기본 구독', free: '무료 체험·무료 회원' };   // 2026-12-19 용어 정리   // 앱 설정창 'API 요금 · 사용자별'과 같은 이름
 const AC_NET = { paid: 6375, adv: 8951 };   // 한 달 순수입 (연간 기준 – 더 낮은 쪽, 부가세·수수료 뺀 값) – 앱 설정창과 같은 값
 
 /* ---------- 로그인: 같은 주소의 말통 앱에 로그인돼 있으면 그 열쇠를 씀 ---------- */
@@ -837,7 +837,8 @@ function userTable(c, sel) {
 }
 
 /* ===================== 이용자 관리 (앱 설정창 '구독자 관리'를 옮김 · 서버 admin / adminSet 그대로) ===================== */
-const ADM_K = { max: '맘껏', comp: '영구', adv: '상급', paid: '유료', free: '무료' };
+const admPlanV = v => v === '기본' && !((st.users && st.users.plans) || []).includes('기본') ? '유료' : v;   // 서버 v5.15.0 전에는 '유료'
+const ADM_K = { max: '맘껏 회원', comp: '영구 회원', adv: '상급 구독', paid: '기본 구독', free: '무료' };   // 2026-12-19 용어 정리 (시트 값 '유료' = '기본')
 const admWait = r => /대기|신청/.test(r.st || '');
 const admPre = r => /출시\s*전/.test(r.plan || '');
 // 중복 (2026-12-19 오너: "이용자를 바로 삭제할수있게해줘 중복확인도 필요하고") – 서버 v5.13.8 mkey_ 와 같은 규칙
@@ -890,7 +891,7 @@ function renderUsers() {
   const u = st.users; if (!u) return;
   const rows = u.rows.filter(r => r.kind !== 'owner'), q = $('#uSearch').value.trim().toLowerCase(), W = costByEmail();
   const nDel = (u.del || []).length, DG = dupGroups(rows);
-  $('#uTabs').innerHTML = ['', '공유 링크', '문제', '중복', '대기', '맘껏', '영구', '출시 전', '상급', '유료', '무료', '정지'].filter(f => (f !== '출시 전' || rows.some(admPre)) && (f !== '공유 링크' || rows.some(admShr)) && (f !== '중복' || DG.length)).map(f =>
+  $('#uTabs').innerHTML = ['', '공유 링크', '문제', '중복', '대기', '맘껏 회원', '영구 회원', '출시 전', '상급 구독', '기본 구독', '무료', '정지'].filter(f => (f !== '출시 전' || rows.some(admPre)) && (f !== '공유 링크' || rows.some(admShr)) && (f !== '중복' || DG.length)).map(f =>
     `<button type="button" data-f="${f}" aria-pressed="${st.uf === f}"${f === '문제' ? ' class="prob"' : ''}>${f === '문제' ? '문제 ⚠' : f || '전체'} <span>${f === '중복' ? DG.length : rows.filter(r => admHit(r, f)).length}</span></button>`).join('') +
     (nDel ? `<button type="button" data-f="삭제됨" aria-pressed="${st.uf === '삭제됨'}">삭제됨 <span>${nDel}</span></button>` : '');
   $('#uNote').innerHTML = st.uf === '문제' ? (u.mf ? '메일 반송은 내 Gmail 받은편지함의 반송 알림 (최근 30일 · 10분마다 새로) 으로 셉니다. 문제 많은 사람부터.' :
@@ -900,12 +901,12 @@ function renderUsers() {
   if (st.uf === '공유 링크') shrPanel(u, rows); else $('#uShr').innerHTML = '';
   const show = rows.filter(r => admHit(r, st.uf) && (st.uf !== '공유 링크' || !st.ug || !u.g || (st.ug === 'y') === !!r.grp) && (!q || ((r.name || '') + ' ' + r.email).toLowerCase().includes(q)))
     .sort((a, b) => (st.uf === '문제' ? admW(b) - admW(a) : 0) || (admWait(b) - admWait(a)) || (b.reg || '').localeCompare(a.reg || '') || a.email.localeCompare(b.email));
-  const opt = (list, v) => (v && list.indexOf(v) < 0 ? [v] : []).concat(list).map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  const opt = (list, v) => (v && list.indexOf(v) < 0 ? [v] : []).concat(list).map(x => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(x === '유료' ? '유료 (= 기본)' : x)}</option>`).join('');
   $('#uList').innerHTML = show.map(r => {
     const info = [r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.disc ? '분야 ' + r.disc + (r.nd ? ' (' + r.nd + '개까지)' : '') : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · ');
     const iss = admIss(r);
     return `<div class="uc${iss.some(x => x.w >= 2) ? ' bad' : ''}" data-e="${esc(r.email)}">
-      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">영구 · 출시 전</em>' : '<em class="bd bd-comp">영구</em>') : r.kind === 'max' ? '<em class="bd bd-max">맘껏</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}${r.grp ? '<em class="bd bd-grp">그룹 회원</em>' : admShr(r) && 'grp' in r ? '<em class="bd bd-nogrp">그룹 미가입</em>' : ''}
+      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">영구 · 출시 전</em>' : '<em class="bd bd-comp">영구 회원</em>') : r.kind === 'max' ? '<em class="bd bd-max">맘껏 회원</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}${r.grp ? '<em class="bd bd-grp">그룹 회원</em>' : admShr(r) && 'grp' in r ? '<em class="bd bd-nogrp">그룹 미가입</em>' : ''}
         <span class="sp"></span>${W[r.email] ? `<button type="button" class="lnk" data-cost="${esc(r.email)}" title="이용요금 표에서 보기">이번 달 ${won1(W[r.email])}</button>` : ''}</div>
       <div class="uc2 note">${esc(info)}${r.mail && r.mail !== r.email ? ' · 받는 메일 ' + esc(r.mail) : ''}${admShr(r) && admPre(r) && 'grp' in r ? ' · 출시 때 ' + (r.grp ? '영구 유지' : '30일 체험으로') : ''}</div>
       ${iss.length ? `<ul class="uiss">${iss.map(x => `<li${x.w < 2 ? ' class="lo"' : ''}>${esc(x.t)}</li>`).join('')}</ul>` : ''}
@@ -939,8 +940,8 @@ $('#uList').onclick = async e => {
   if (p.mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)) { toast('받을 메일 주소를 확인해 주세요'); return; }
   if (Object.keys(p).length < 2) { toast('바뀐 내용이 없습니다'); return; }
   if (p.st === '활성' && admWait(r) && !confirm(em + ' 님을 승인하고 승인 안내 메일을 보낼까요?')) return;
-  if (p.plan === '영구' && !confirm(em + ' 님을 영구 무료(전체 이용, 만료 없음)로 바꿀까요?')) return;
-  if (p.plan === '맘껏' && !confirm(em + ' 님을 맘껏(가족 · AI·통역·실시간 통역·원어민 목소리 모두 무제한, 만료 없음)으로 바꿀까요?\n쓴 만큼 API 요금이 나오고, 관리자 요금 화면에 보입니다.')) return;
+  if (p.plan === '영구' && !confirm(em + ' 님을 영구 회원(전체 이용, 만료 없음)으로 바꿀까요?')) return;
+  if (p.plan === '맘껏' && !confirm(em + ' 님을 맘껏 회원(가족·지인 · AI·통역·실시간 통역·원어민 목소리 모두 무제한, 만료 없음)으로 바꿀까요?\n쓴 만큼 API 요금이 나오고, 관리자 요금 화면에 보입니다.')) return;
   b.disabled = true;
   try { const res = await call('adminSet', p); if (res.list) st.users = res.list; renderUsers(); toast('저장했습니다' + (res.mailed ? ' · 승인 메일을 보냈습니다' : '')); }
   catch (e2) { toast('저장 실패: ' + e2.message); b.disabled = false; }
@@ -950,7 +951,7 @@ async function admDel(btn) {
   if (!('del' in st.users)) { toast('삭제는 말통 서버 v5.13.6 부터 돼요'); return; }
   const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱 접속과 매일 메일이 모두 멈춥니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.' + (r.grp ? '\n\n⚠ 테스터 그룹 회원이라 그룹에서도 빼야 완전히 빠져요.\n(서버 v5.13.9 부터는 그룹에 남아 있어도 다시 등록하지 않아요.)' : '') + '\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
   if (why === null) return;
-  if (r.kind === 'max' && !confirm('맘껏(가족) 등급입니다. 정말 ' + em + ' 님을 삭제할까요?')) return;
+  if (r.kind === 'max' && !confirm('맘껏 회원(가족·지인) 등급입니다. 정말 ' + em + ' 님을 삭제할까요?')) return;
   btn.disabled = true;
   try { const res = await call('adminSet', { email: em, del: 1, why }); if (res.list) st.users = res.list; renderUsers(); if (r.grp) grpAsk(r.ga || em, r.name); else toast(em + ' 삭제했습니다 · \'삭제됨\'에서 되살릴 수 있어요'); }
   catch (e2) { toast('삭제 실패: ' + e2.message); btn.disabled = false; }
@@ -1021,10 +1022,10 @@ function renderBin(u, q) {
     <div class="uc3">${x.grp ? `<em class="bd bd-nogrp">그룹에 남아 있음</em><button type="button" class="btn sm" data-ungrp="${esc(x.ga || x.email)}">그룹에서 빼기</button>` : ''}<span class="sp"></span><button type="button" class="btn sm" data-undel>되살리기</button></div></div>`).join('') || '<div class="card note">삭제한 사람이 없습니다</div>';
 }
 $('#aAdd').onclick = async () => {
-  const p = { add: 1, email: $('#aEmail').value.trim().toLowerCase(), name: $('#aName').value.trim(), plan: $('#aPlan').value, start: $('#aStart').value };
+  const p = { add: 1, email: $('#aEmail').value.trim().toLowerCase(), name: $('#aName').value.trim(), plan: admPlanV($('#aPlan').value), start: $('#aStart').value };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { toast('메일 주소를 확인해 주세요'); return; }
   if (st.users && st.users.rows.some(r => r.email === p.email)) { toast('이미 명단에 있습니다'); return; }
-  if (p.plan === '맘껏' && !confirm(p.email + ' 님을 맘껏(가족 · 모두 무제한, 만료 없음)으로 추가할까요?')) return;
+  if (p.plan === '맘껏' && !confirm(p.email + ' 님을 맘껏 회원(가족·지인 · 모두 무제한, 만료 없음)으로 추가할까요?')) return;
   $('#aAdd').disabled = true;
   try { const res = await call('adminSet', p); if (res.list) st.users = res.list; st.uf = ''; renderUsers(); $('#aEmail').value = $('#aName').value = ''; toast(p.email + ' 추가했습니다'); }
   catch (e) { toast('추가 실패: ' + e.message); }
@@ -1181,7 +1182,7 @@ function renderList() {
   $('#lList').innerHTML = K.map(x => {
     const m = x.my;
     let h = `<details class="ll" data-k="${esc(x.k)}"><summary><span class="lang">${D_LANG[x.lang]}</span><b>${esc(x.story)}</b><span class="muted">${esc(x.tier)}</span><span class="cnt muted">${x.eps.length}편 · 마지막 Day ${last(x) || '–'}</span>` +
-      (m ? `<span class="role muted">${m.t ? '역할: ' + esc(m.t) : '역할 아직 없음'} · ${m.fl === 'ja' ? '일본어' : '영어'}${m.rf ? ' · 참고 지침 ' + esc(rfTxt(m.rf)) : ''}${(m.refs || []).length ? ' · 참고 파일 ' + m.refs.length + '개' : ''}${m.wipe ? ' · <b>' + md(m.wipe) + ' 자동 삭제 예정</b> (못 쓰게 된 날 ' + md(m.off) + ')' : ''} · 들은 편 ${m.p} · 만든 편 ${m.m}${m.max ? ' (영구 = 맛보기 ' + m.max + '편)' : ''}${m.need ? ' · <b>더 만들 편 ' + m.need + '</b>' : ''}${m.ok ? '' : ' · 지금 등급으로는 못 씀'}${m.dir ? '' : ' · 아직 폴더 없음'}</span>` : '') + '</summary>';
+      (m ? `<span class="role muted">${m.t ? '역할: ' + esc(m.t) : '역할 아직 없음'} · ${m.fl === 'ja' ? '일본어' : '영어'}${m.rf ? ' · 참고 지침 ' + esc(rfTxt(m.rf)) : ''}${(m.refs || []).length ? ' · 참고 파일 ' + m.refs.length + '개' : ''}${m.wipe ? ' · <b>' + md(m.wipe) + ' 자동 삭제 예정</b> (못 쓰게 된 날 ' + md(m.off) + ')' : ''} · 들은 편 ${m.p} · 만든 편 ${m.m}${m.max ? ' · <b>맛보기 ' + m.max + '편</b>' + (m.plan === 'comp' ? ' (영구 회원)' : m.plan === 'adv' ? ' (상급 구독)' : m.plan === 'paid' ? ' (기본 구독)' : '') : ''}${m.need ? ' · <b>더 만들 편 ' + m.need + '</b>' : ''}${m.ok ? '' : ' · 지금 등급으로는 못 씀'}${m.dir ? '' : ' · 아직 폴더 없음'}</span>` : '') + '</summary>';
     if (m && (m.refs || []).length) h += '<div class="lrefs"><div class="muted">참고 파일 (드라이브에서 열기)</div>' + m.refs.map(r => `<div class="lref"><a href="https://drive.google.com/file/d/${encodeURIComponent(r.id)}/view" target="_blank" rel="noopener">📄 ${esc(r.name)}</a> <span class="muted">${kbmb(r.size)} · ${md(r.at)}</span></div>`).join('') + '</div>';
     h += '<div class="tscroll"><table><thead><tr><th>Day</th><th>제목</th><th class="num">길이</th><th>만든 날</th><th>듣기</th></tr></thead><tbody>';
     x.eps.forEach((e, i) => {
@@ -1556,7 +1557,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19u';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19v';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);

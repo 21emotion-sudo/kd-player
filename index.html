@@ -155,6 +155,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .diary .en{background:rgba(255,255,255,.62);font-style:italic}
 .title{padding:6px 0 4px}
 .title .d{display:inline-block;background:rgba(0,0,0,.28);color:#fff;border-radius:12px;padding:3px 12px;font-size:13px;margin-bottom:6px}
+.b.title>.d{cursor:pointer}
+.b.title>.d::after{content:' ›';opacity:.8}
 .title .en{font-size:calc(var(--fe)*.95);font-weight:800;color:#1d2a35}
 .exhead .en{font-weight:700;font-size:calc(var(--fe)*.7);color:#2d3b47}
 .expr .en{display:inline-block;background:#fff;border-radius:14px;padding:9px 16px;font-size:calc(var(--fe)*.85);font-weight:700;border:2px dashed #8fa7b8}
@@ -2158,7 +2160,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
   <div class="hd"><b>설정 <small id="setVer"></small></b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
     <!-- 2.3.12 (오너: "설정의 가장 맨 앞에 내 이름으로 듣기 · 내 역할 선택은 설정 두 번째"): 내 이름 → 내 역할 선택 (영어 트랙 · 일본어 이야기) → 직접 적는 역할 → 나머지 -->
-    <div class="set" id="heroSet" style="display:none"><div class="lb"><div>내 이름으로 듣기<em class="lockb">🔒 유료·상급</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
+    <div class="set" id="heroSet" style="display:none"><div class="lb"><div>내 이름으로 듣기<em class="lockb">🔒 구독 회원</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
       <div class="hero"><input id="heroF" placeholder="영어 이름 (예: Minjun)" autocomplete="off" autocapitalize="words" spellcheck="false"><input id="heroL" placeholder="성 (예: Kim)" autocomplete="off" autocapitalize="words" spellcheck="false"><select id="heroG"><option value="M">남성</option><option value="F">여성</option></select></div>
       <button class="btn" id="heroSave">내 이름 저장</button> <button class="btn g" id="heroClr">원래 주인공으로</button>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="heroNote"></div>
@@ -2168,7 +2170,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div id="jaSerN" style="font-size:12px;color:var(--mute);margin-top:6px"></div>
       <button class="btn g" id="jaToEn" type="button" style="margin-top:8px">English로 바꾸고 영어 역할 보기</button>
     </div>
-    <div class="set" id="trkSet" style="display:none"><div class="lb"><div><span class="myRoleHd">내 역할 선택</span><em class="lockb">🔒 유료</em></div></div>
+    <div class="set" id="trkSet" style="display:none"><div class="lb"><div><span class="myRoleHd">내 역할 선택</span><em class="lockb">🔒 구독 회원</em></div></div>
       <div id="trkPlan"></div><div id="ptipSet"></div>
       <div class="chips" id="trkField"></div>
       <div class="trkX" id="trkX"><div style="font-size:13px;font-weight:600">자리</div><div class="chips" id="trkRole"></div>
@@ -2533,7 +2535,7 @@ function purgeAll() {
     try { await DB.clear('files'); await DB.clear('kv'); } catch (e) { console.warn('purge', e); }
     try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); indexedDB.deleteDatabase('kdvj'); } catch (e) { }
     localStorage.removeItem('kdp.last'); localStorage.removeItem('kdp.sync'); ['0', '1', '2'].forEach(k => localStorage.removeItem('kdp.lastL' + k));
-    try { $('#lyrIn').innerHTML = '<div class="empty">구독자 로그인이 필요합니다.</div>'; renderTabs(); renderList(); usage(); syncInfo(); } catch (e) { }
+    try { $('#lyrIn').innerHTML = '<div class="empty">회원 로그인이 필요합니다.</div>'; renderTabs(); renderList(); usage(); syncInfo(); } catch (e) { }
     purging = null;
   })());
 }
@@ -3563,6 +3565,8 @@ function bddToggle(d, on) {
     }
     const jo = e.target.closest('[data-jo]'); if (jo) { jaOptSet(jo.dataset.jo, S[jo.dataset.jo] === false); return; }   // 1.62.0 일본어 히라가나 · 한글 발음 켜고 끄기
     const ct = e.target.closest('.cut.ok'); if (ct) { $('#cutView img').src = ct.querySelector('img').src; $('#cutView').classList.add('open'); return; }
+    /* 2.8.2 (오너: "타이틀옆 날짜를 눌러도 목록으로 연결해줘"): 제목 옆 [Day N · 날짜] 누르면 위 목록 단추와 같이 목록으로 */
+    if (e.target.closest('.b.title > .d') && !selMode && !longDone) { bddHide(); $('#bList').onclick(); return; }
     const el = e.target.closest('.b'); if (!el) { bddHide(); return; }
     if (longDone) { longDone = false; return; }
     if (el.dataset.o != null) {   // a bubble of another selected day: jump there
@@ -3836,14 +3840,14 @@ function lockedDays() {
   const out = [], last = Math.min(top, max + 5);
   for (let d = max + 1; d <= last; d++) {
     let t2;
-    if (!me.paid && d > FREE_MAX) t2 = '🔒 유료 구독';
+    if (!me.paid && d > FREE_MAX) t2 = '🔒 구독 회원';
     else if (me.pace && verGE(AUTH.v, '5.13.0')) t2 = d === max + 1 ? (md(me.next) ? md(me.next) + ' 열림' : 'Day ' + max + ' 들으면 열림') : '하나씩 차례로';   // 2.3.14 들은 Day 다음 평일
     else if (me.pace) t2 = d === max + 1 && md(me.next) ? md(me.next) + ' 열림' : '평일마다 하루씩';
     else t2 = '아직 열리지 않았어요';
     out.push({ lock: true, k: d, t1: 'Day ' + d + ssn(d), t2, why: `Day ${d} · ${t2}` });
   }
   if (top > last) {
-    const paidPart = !me.paid && top > FREE_MAX ? ` · Day ${Math.max(FREE_MAX, max) + 1}부터는 유료 구독` : '';
+    const paidPart = !me.paid && top > FREE_MAX ? ` · Day ${Math.max(FREE_MAX, max) + 1}부터는 구독 회원` : '';
     out.push({ lock: true, sum: true, k: last + 0.5, t1: `… Day ${top}까지 🔒`, t2: '', why: (me.lock || `Day ${top}까지 차례로 열립니다`) + paidPart });
   }
   return out;
@@ -5557,7 +5561,7 @@ function useLog(k, v) {
   Object.keys(U).sort().slice(0, -30).forEach(x => delete U[x]);
   try { localStorage.setItem('kdp.use', JSON.stringify(U)); } catch (e) { }
 }
-const PT_B = '기본 (월 9,900원 · 연 99,000원)', PT_A = '상급 (월 13,900원 · 연 139,000원)';
+const PT_B = '기본 구독 (월 9,900원 · 연 99,000원)', PT_A = '상급 구독 (월 13,900원 · 연 139,000원)';
 const PT_BG = '다이어리 중급(B1·B2) 전체 · 단어장 · AI 하루 20번 · AI 대화 원어민 목소리 하루 40문장 · 통역 하루 50문장', PT_AG = '상급(C1) 에피소드 전체 · AI 하루 30번 · AI 대화 원어민 목소리 하루 120문장 · 통역 하루 100문장';
 function planTip() {
   const me = LIB && LIB.me; if (!me || me.plan === 'owner' || me.plan === 'max' || me.plan === 'comp' || me.cus || me.ended) return null;
@@ -5568,10 +5572,10 @@ function planTip() {
   if (me.lite) return cap >= 1 || act >= 3 ? { up: 1, to: adv >= 2 ? PT_A : PT_B, why: cap ? '무료 회원 한도를 다 쓰신 적이 있어요.' : '요즘 자주 연습하고 계세요.', get: adv >= 2 ? PT_AG : PT_BG } : null;
   if (me.trial && me.trial.on) { if (!(me.trial.left > 0 && me.trial.left <= 7) || act < 2) return null;
     return cap >= 2 || adv >= 3 ? { up: 1, to: PT_A, why: adv >= 3 ? '체험 중에 상급(C1) 에피소드를 자주 들으셨어요.' : '체험 중에 하루 한도를 자주 다 쓰셨어요.', get: PT_AG }
-      : { up: 1, to: PT_B, why: '지금처럼 쓰시면 기본으로 충분해요.', get: PT_BG }; }
+      : { up: 1, to: PT_B, why: '지금처럼 쓰시면 기본 구독으로 충분해요.', get: PT_BG }; }
   if (me.plan === 'paid' && !me.adv) return cap >= 3 ? { up: 1, to: PT_A, why: `최근 2주 중 ${cap}일 하루 한도를 다 쓰셨어요.`, get: PT_AG + ' (월 4,000원 더)' } : null;
   if (me.plan === 'adv' && ks.length >= 10 && !cap && !adv && mx('a') <= 15 && mx('s') <= 30 && mx('i') <= 40)
-    return { up: 0, to: PT_B, why: `최근 2주 동안 상급(C1) 에피소드를 듣지 않으셨고, AI는 하루 ${mx('a')}번까지만 쓰셨어요.`, get: '기본으로 바꾸면 한 달 4,000원 아껴요 (상급 에피소드와 큰 한도는 빠져요)' };
+    return { up: 0, to: PT_B, why: `최근 2주 동안 상급(C1) 에피소드를 듣지 않으셨고, AI는 하루 ${mx('a')}번까지만 쓰셨어요.`, get: '기본 구독으로 바꾸면 한 달 4,000원 아껴요 (상급(C1) 에피소드와 큰 한도는 빠져요)' };
   return null;
 }
 function planTipHTML(home) {
@@ -6555,10 +6559,10 @@ function trkUI() {
   const paid = !!me.paid || (!!me.lite && !me.picked), nd = me.ndisc || (paid ? 1 : 0);   // 1.24.0: a 무료 회원 may pick a track once
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() }; trk.fld = fldOf(trk.role);
   $('#trkSet').classList.toggle('free', !paid);
-  $('#trkPlan').textContent = me.paid ? (me.plan === 'max' ? '맘껏 (가족 · 모두 무제한)' : me.plan === 'comp' ? '영구 무료 (관리자 제공)' : me.plan === 'owner' ? '관리자' : (me.plan === 'adv' ? '상급 구독' : '유료 구독') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (verGE(AUTH.v, '5.14.0') ? (me.adv ? ' · 중급(B1·B2) · 상급(C1)' : ' · 중급(B1·B2) (상급(C1)은 상급 구독)') : me.adv ? ' · 상급' : ' · 상급 Day 1–30')
+  $('#trkPlan').textContent = me.paid ? (me.plan === 'owner' ? '관리자' : me.plan === 'max' ? '맘껏 회원 (모두 무제한)' : me.cus ? '맞춤형 회원' + (me.exp ? ' · ' + me.exp + '까지' : '') : me.plan === 'comp' ? '영구 회원' : (me.plan === 'adv' ? '상급 구독 회원' : '기본 구독 회원') + (me.exp ? ' · ' + me.exp + '까지' : '')) + '\n다이어리 전체 · 단어장 전체' + (verGE(AUTH.v, '5.14.0') ? (me.adv ? ' · 중급(B1·B2) · 상급(C1)' : ' · 중급(B1·B2) (상급(C1)은 상급 구독 회원)') : me.adv ? ' · 상급' : ' · 상급 Day 1–30')
     : me.ended ? nl(me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의')
     : me.lite ? nl(me.endText || '') + '\n\n' + nl(me.liteText || '')
-    : '무료 구독' + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
+    : '무료 체험' + (me.trial && me.trial.end ? ' · ' + mdK(me.trial.end) + '까지' : '') + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
   $('#ptipSet').innerHTML = planTipHTML(0);   // 1.44.0
   if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리 3단계(중급 B1·B2 · 상급 C1)·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
   const fl = () => FLD.find(f => f[0] === trk.fld) || FLD[0];
@@ -6617,7 +6621,7 @@ function trkUI() {
       '트랙을 바꾸면 오늘 에피소드부터 그 입장의 주인공 이야기가 나옵니다. 이전 에피소드는 그대로 남고 진도도 그대로입니다.\n' +
       '바로 시작: 발주자대리인·건축, 시공자·건축, 감리자·건축, 시공자·MEP, 시공자·비행장, 운영자·공항시스템 (점선 = 준비 중, 차례로 열림 · 그동안은 발주자대리인·건축 이야기)' +
       (tm ? `\n하루에 ${tm}가지까지 바꿔 볼 수 있습니다 (아침 트랙 포함) · 오늘 ${Math.max(1, tn)}/${tm}` : '')
-    : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독자 전용' : '내 역할은 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
+    : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독 회원 전용' : '내 역할은 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
 }
 $('#trkSave').onclick = async () => {
   if (trk.fld && trk.fld !== 'con' && !FLD_LAUNCH.includes(trk.role + '_' + (trk.disc[0] || ''))) { toast(trkName(trk.role + '_' + (trk.disc[0] || '')) + ' 이야기는 준비 중입니다 · 12월 28일부터 차례로 열립니다', 3500); return; }
@@ -6637,7 +6641,7 @@ const MY_REF_V = '5.14.2', MY_REF_MAX = 5, MY_REF_MB = 10;
 let MY_REFS = null;
 /* 2.8.0 (오너 12-19: "내 역할을 직접 적기(맛보기 3회차, 계속받아보려면 ~~회원이 되어주세요)" → 맛보기 대상 = 유료 구독 회원 전체, ~~ = 맘껏 또는 맞춤형):
    기본·상급 구독 회원(끝나지 않은)도 영구처럼 맛보기 3편 – 서버 v5.15.0부터 */
-const MY_TASTE_V = '5.15.0', MY_UP = '계속 받아보려면 맘껏 또는 맞춤형 회원이 되어 주세요';
+const MY_TASTE_V = '5.15.0', MY_UP = '계속 받아보려면 맞춤형 회원이 되어 주세요';
 function myFull(me) { return !!me && (me.plan === 'owner' || me.plan === 'max' || !!me.cus); }
 function mySub(me) { return !!me && (me.plan === 'paid' || me.plan === 'adv') && !me.lapsed; }
 function myTaste(me) { return !!me && !myFull(me) && (me.plan === 'comp' || mySub(me) || !!me.myTaste); }
@@ -6721,7 +6725,7 @@ $('#myRoleSave').onclick = async () => {
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
   finally { $('#myRoleSave').disabled = false; }
 };
-['#myRoleSet'].forEach(sel => $(sel).addEventListener('click', e => { if ($(sel).classList.contains('free') && e.target.closest('textarea')) toast('맞춤형 회원 · 베타 테스터 전용이에요 · 직접 적은 역할로 나만의 드라마를 받아요'); }, true));
+['#myRoleSet'].forEach(sel => $(sel).addEventListener('click', e => { if ($(sel).classList.contains('free') && e.target.closest('textarea')) toast('맞춤형 회원 전용이에요 (구독 회원·영구 회원은 맛보기 3편) · 직접 적은 역할로 나만의 드라마를 받아요'); }, true));
 
 /* 1.18 메일 받을 주소 (server v5.5 fn mailto: a confirm link goes to that address; the sheet changes on the click) */
 let MAIL_PEND = '';
@@ -6780,12 +6784,12 @@ function heroUI() {
   const ok = heroNamedOk(me), h = me.hero || {}, f0 = heroForms(0, false);
   $('#heroSet').classList.toggle('free', !ok);
   $('#heroF').value = h.first || ''; $('#heroL').value = h.last || ''; $('#heroG').value = h.g || (/^M(s|rs)\./.test(h.title || '') ? 'F' : 'M');
-  $('#heroSt').textContent = ok ? (h.first ? '지금: ' + h.first + ' ' + (h.last || '') + ' (' + ((h.g || (/^M(s|rs)\./.test(h.title || '') ? 'F' : 'M')) === 'F' ? '여성' : '남성') + ')' : '지금: 이야기 주인공 ' + f0[1]) : '유료·상급 구독 전용';
+  $('#heroSt').textContent = ok ? (h.first ? '지금: ' + h.first + ' ' + (h.last || '') + ' (' + ((h.g || (/^M(s|rs)\./.test(h.title || '') ? 'F' : 'M')) === 'F' ? '여성' : '남성') + ')' : '지금: 이야기 주인공 ' + f0[1]) : '구독 회원 전용';
   $('#heroSave').style.display = $('#heroClr').style.display = ok ? '' : 'none';
   $('#heroSet').querySelectorAll('.hero input, .hero select').forEach(x => x.tabIndex = ok ? 0 : -1);
   $('#heroNote').textContent = ok
     ? '저장하면 다음 날 아침 새 화부터 주인공(' + f0[0] + ')을 내 이름으로 부르는 녹음이 옵니다 – 목소리는 같고 이름만 바뀝니다. 성별이 이야기 주인공과 다르면 주인공을 그 성별로 바꾼 이야기로 들려 드립니다. 이미 나온 화는 원래 이름 그대로이고, 내 이름으로 녹음된 화는 번역과 말풍선 이름도 내 이름으로 보입니다.'
-    : '유료·상급 구독자는 주인공 대신 내 이름(같은 목소리)으로 녹음된 이야기를 들을 수 있습니다. 무료 체험 중에는 쓸 수 없습니다.';
+    : '구독 회원(기본·상급 구독)과 영구 회원은 주인공 대신 내 이름(같은 목소리)으로 녹음된 이야기를 들을 수 있습니다. 무료 체험 중에는 쓸 수 없습니다.';
 }
 async function heroSave(clear) {
   const nm = x => x.trim().replace(/\s+/g, ' ');
@@ -6806,7 +6810,7 @@ $('#heroClr').onclick = () => heroSave(true);
 /* free users: the paid-only controls stay visible but locked; a tap says why */
 ['#trkSet', '#heroSet'].forEach(sel => $(sel).addEventListener('click', e => {
   const box = $(sel); if (!box.classList.contains('free') || !e.target.closest('.chips, .hero')) return;
-  e.preventDefault(); e.stopPropagation(); toast(sel === '#heroSet' ? '유료·상급 구독에서 쓸 수 있어요 (무료 체험 제외)' : '유료 구독에서 쓸 수 있어요');
+  e.preventDefault(); e.stopPropagation(); toast(sel === '#heroSet' ? '구독 회원이 쓸 수 있어요 (무료 체험 제외)' : '구독 회원이 쓸 수 있어요');
 }, true));
 
 
@@ -6816,7 +6820,7 @@ function openVoc() {
   if (flSel() === 'ja') { openJv(); return; }   // 1.60.2~1.61.6 (오너: "일본어를 택했는데 영단어가 나오고 메뉴도 영어 뜻이 나오네"): 일본어면 일본어 단어장
   if (AUTH.req && !AUTH.t) { showGate(); return; }
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
-  if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독자 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
+  if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독 회원 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
   closeAll();
   $('#vocTt').textContent = '영어 단어장'; const f = $('#vocFrame'); if (f.getAttribute('src') !== VOC_URL) f.src = VOC_URL;
   $('#vocWrap').classList.add('show'); tutOn('voc');   // 1.23.0
@@ -6858,7 +6862,7 @@ const jaLvOf = f => +(f && f.jaA) || 0;
 const jaHasC1 = () => !!(JIDX && Array.isArray(JIDX.c1));
 function jaRange(N, A) { A = +A || 0; const a = jaAcc(); if (!N && A) return { lo: 1, hi: 0 }; if (!a) return { lo: 1, hi: N }; if (A === 2 && !a.adv) return { lo: 1, hi: 0 }; let hi = Math.max(1, a.max ? Math.min(a.max, N) : N); return a.lite ? { lo: hi, hi } : { lo: 1, hi }; }
 function jaNext() { const s = jaSt(), d = s.done || {}, R = jaRange(s.n || 10); if (s.last && !d[s.last] && s.last >= R.lo && s.last <= R.hi) return { n: s.last, done: 1 }; for (let i = R.lo; i <= R.hi; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: R.hi, done: 1 }; }
-function jaWordsLock() { const a = jaAcc(); if (!a || !a.lite) return false; toast('🔒 일본어 단어장은 구독자 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 읽는 법 · 예문 · 복습\n영어·일본어 모두 구독 하나로 열려요\n' + a.price, 6000); return true; }
+function jaWordsLock() { const a = jaAcc(); if (!a || !a.lite) return false; toast('🔒 일본어 단어장은 구독 회원 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 읽는 법 · 예문 · 복습\n영어·일본어 모두 구독 하나로 열려요\n' + a.price, 6000); return true; }
 function closeJa() { $('#jaWrap').classList.remove('show'); if (MODE === 'home') homeRender(); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'close') { closeJa(); if (e.data.home) goHome(); } });   // 2.3.11 일본어 쪽 말통 로고 = 처음 화면
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'voc') openJv(); });   // 1.61.6 일본어 목록의 단어장 단추
@@ -6922,9 +6926,9 @@ function jaLabel(n, A) { A = +A || 0; const e = jaEps(A).find(x => x.n === n) ||
 function jaOk(f) { const R = jaRange(jaN(jaLvOf(f)), jaLvOf(f)); return f.ja >= R.lo && f.ja <= R.hi; }
 function jaLockTxt(n, A) {
   A = +A || 0; const a = jaAcc(), R = jaRange(jaN(A), A);
-  if (A === 2 && a && !a.adv) return `상급(C1)은 상급 구독 전용이에요 (무료 체험 중에도 들을 수 있어요). 기본 구독은 중급(B1) · 중급(B2) 전체를 들을 수 있어요.` + (a.pr ? '\n' + a.pr : '');
-  if (A && a && a.lite) return `무료 회원은 ${JA_LV[A]} Day ${R.hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
-  if (a && a.lite) return `무료 회원은 오늘 Day ${R.hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독자 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
+  if (A === 2 && a && !a.adv) return `상급(C1)은 상급 구독 회원 전용이에요 (무료 체험 중에도 들을 수 있어요). 기본 구독 회원은 중급(B1) · 중급(B2) 전체를 들을 수 있어요.` + (a.pr ? '\n' + a.pr : '');
+  if (A && a && a.lite) return `무료 회원은 ${JA_LV[A]} Day ${R.hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독 회원 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
+  if (a && a.lite) return `무료 회원은 오늘 Day ${R.hi} 하나만 들을 수 있어요. 다른 Day와 일본어 단어장은 구독 회원 전용이에요 (영어·일본어 구독 하나로 모두 열려요).` + (a.price ? '\n' + a.price : '');
   return `${A ? JA_LV[A] + ' ' : ''}Day ${n}${jo(n, '은', '는')} ` + (verGE(AUTH.v, '5.13.0') ? '앞 Day를 들은 다음 평일에 하나씩 열려요' : '내 진도에 맞춰 평일마다 하루씩 열려요') + `. 지금은 ${A ? JA_LV[A] + ' ' : ''}Day ${R.hi}까지 들을 수 있어요.`;
 }
 async function jaJSON(p) { const r = await fetch(jaUrl(jaSD() + p), { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
@@ -7123,7 +7127,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.8.0';
+const VER = '2.8.2';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
