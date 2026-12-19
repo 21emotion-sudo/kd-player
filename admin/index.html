@@ -8,7 +8,7 @@
 <link rel="icon" href="https://21emotion-sudo.github.io/kd-player/favicon.png">
 <link rel="apple-touch-icon" href="https://21emotion-sudo.github.io/kd-player/apple-touch-icon.png">
 <style>
-/* 요금 · 이용자 관리 (말통 · 귀띔, 관리자 전용) – 귀띔은 귀띔 서버 /usage · /usage/days, 말통은 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 · 드라마 탭은 v5.13.4 fn adminDrama */
+/* 요금 · 이용자 관리 (말통 · 귀뜸, 관리자 전용) – 귀뜸은 귀뜸 서버 /usage · /usage/days, 말통은 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 · 드라마 탭은 v5.13.4 fn adminDrama */
 .viz-root {
   color-scheme: light;
   --page: #e3e8ef; --surface-1: #ffffff; --surface-2: #f4f6f9; --line: #d5dce5; --grid: #eceff3;
@@ -49,7 +49,7 @@ header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .tab[aria-selected="true"] { background: var(--sel); color: #fff; font-weight: 800; }
 .tab:focus-visible, .chips button:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 html.embed header.top h1 { display: none; }
-/* 맨 위: 앱 고르기 (말통 | 귀띔) – 아래 파란 메뉴와 다르게 진한 알약 */
+/* 맨 위: 앱 고르기 (말통 | 귀뜸) – 아래 파란 메뉴와 다르게 진한 알약 */
 .apps { display: flex; gap: 6px; background: var(--tab-off); border-radius: 12px; padding: 4px; }
 .appRow { display: flex; align-items: center; gap: 8px; }
 .pay { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; box-shadow: var(--shadow); }
@@ -228,9 +228,9 @@ details.dl td.c-m { display: none; }
       <div class="appRow">
         <div class="apps" role="tablist" aria-label="앱 고르기">
           <button class="app" role="tab" data-app="mt" aria-selected="true"><b>말통</b><small id="amMt"></small></button>
-          <button class="app" role="tab" data-app="g2" aria-selected="false"><b>귀띔</b><small id="amG2"></small></button>
+          <button class="app" role="tab" data-app="g2" aria-selected="false"><b>귀뜸</b><small id="amG2"></small></button>
         </div>
-        <!-- 2026-12-19 오너: "말통 귀뜸 옆에 제미나이 결제잔액 바로가기 버튼" · 귀띔 설정의 'Gemini 잔액 · 충전'과 같은 곳 (두 앱이 같은 Google 결제 계정) -->
+        <!-- 2026-12-19 오너: "말통 귀뜸 옆에 제미나이 결제잔액 바로가기 버튼" · 귀뜸 설정의 'Gemini 잔액 · 충전'과 같은 곳 (두 앱이 같은 Google 결제 계정) -->
         <a class="pay" data-ext href="https://aistudio.google.com/billing" target="_blank" rel="noopener" title="Google AI Studio › 결제: Gemini API 키의 남은 선불 잔액 · 충전 (새 창)"><span aria-hidden="true">💳</span><span>Gemini API 잔액<small>충전</small></span></a>
       </div>
       <div class="tabs" role="tablist" id="mtTabs" aria-label="말통 메뉴">
@@ -248,7 +248,7 @@ details.dl td.c-m { display: none; }
       <div id="msg"></div>
       <section id="loginBox" class="login hide">
         <h2>말통 관리자 로그인</h2>
-        <div class="note">이 화면에서 처음 한 번만 로그인하면 됩니다. (귀띔은 로그인 없이 볼 수 있어요)</div>
+        <div class="note">이 화면에서 처음 한 번만 로그인하면 됩니다. (귀뜸은 로그인 없이 볼 수 있어요)</div>
         <label class="lstep" for="lEmail"><b>1</b> 관리자 메일 주소를 넣고 '인증코드 받기'</label>
         <input id="lEmail" type="email" placeholder="예: name@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false">
         <button class="btn pri" id="lSend" style="width:100%">인증코드 받기</button>
@@ -329,12 +329,12 @@ details.dl td.c-m { display: none; }
         <p class="note" id="plNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·드라마 목소리 모두 무제한 (서버 v5.12.0부터). <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
       </section>
 
-      <!-- ===================== 귀띔 (회의 통역 앱) 이용요금 ===================== -->
+      <!-- ===================== 귀뜸 (회의 통역 앱) 이용요금 ===================== -->
       <section id="tab-g2" class="hide">
         <div id="g2Msg"></div>
         <div id="g2Conn" class="card hide">
-          <div class="hd"><h2>귀띔 연결</h2></div>
-          <p class="note">귀띔 앱의 <b>설정 › 📲 iPhone · 다른 기기로 보내기</b>로 만든 접속 링크 (<code>https://…/ipad/?token=…</code>)를 붙여 넣으세요. 이 기기에만 저장되고 다른 곳으로 보내지 않아요.<br>귀띔 앱의 설정 › <b>요금·이용자 관리</b>에서 열면 이 단계 없이 바로 보입니다.</p>
+          <div class="hd"><h2>귀뜸 연결</h2></div>
+          <p class="note">귀뜸 앱의 <b>설정 › 📲 iPhone · 다른 기기로 보내기</b>로 만든 접속 링크 (<code>https://…/ipad/?token=…</code>)를 붙여 넣으세요. 이 기기에만 저장되고 다른 곳으로 보내지 않아요.<br>귀뜸 앱의 설정 › <b>요금·이용자 관리</b>에서 열면 이 단계 없이 바로 보입니다.</p>
           <div class="addf"><div style="grid-column:1/-1"><label for="g2Link">접속 링크 (또는 서버 주소)</label><input id="g2Link" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://g2-reply-….run.app/ipad/?token=…"></div>
             <div><label for="g2Key">접속 토큰 (링크에 없을 때만)</label><input id="g2Key" type="password" autocomplete="off"></div>
             <div><button class="btn pri" id="g2Save" style="width:100%">연결</button></div></div>
@@ -471,7 +471,7 @@ $('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''
 
 /* ---------- 상태 ---------- */
 const st = { tab: 'cost', ym: '', cur: '', dash: null, day: '', users: null, edits: {}, legacy: false, mtAuth: !!TOK, g2: null };
-// 맨 위 앱 고르기: 마지막에 본 앱, 처음이면 이 화면을 연 앱 (말통 = github.io · 귀띔 = 귀띔 서버의 /ipad/admin/)
+// 맨 위 앱 고르기: 마지막에 본 앱, 처음이면 이 화면을 연 앱 (말통 = github.io · 귀뜸 = 귀뜸 서버의 /ipad/admin/)
 const HOST_APP = /\/ipad\/admin\//.test(location.pathname) ? 'g2' : 'mt';
 st.app = /[?&]app=(mt|g2)/.test(location.search) ? RegExp.$1 : (localStorage.getItem('kdp.dash.app') || HOST_APP);
 if (!/^(mt|g2)$/.test(st.app)) st.app = HOST_APP;
@@ -806,7 +806,7 @@ const D_EN_TTS = d => (d && d >= '2027-01-01') ? 18 : 9;   // gemini-3.8-flash-t
 const D_JA_TTS = () => 6;                  // gemini-3.8-flash-lite-tts: 100만 오디오 토큰당 약 $6 (분당 약 $0.009)
 const D_EN_IMG = 0.134, D_JA_IMG = 0.067;  // gemini-3-pro-image 1장 (1K·2K) · gemini-3.1-flash-image 1장 (1K)
 const vWon = (sec, usdM) => (sec || 0) * 25 * usdM / 1e6 * D_FX;
-const KD = 'https://21emotion-sudo.github.io/kd-player/';   // 귀띔 서버에서 열려도 일본어 자료는 말통 주소에서 (GitHub Pages 는 다른 주소에서 읽어도 됨)
+const KD = 'https://21emotion-sudo.github.io/kd-player/';   // 귀뜸 서버에서 열려도 일본어 자료는 말통 주소에서 (GitHub Pages 는 다른 주소에서 읽어도 됨)
 const D_JA = [{ k: 'haru', p: KD + 'ja/data/' }, { k: 'trip', p: KD + 'ja/data/trip/' }];   // 앱의 JA_SER 와 같게 – 일본어 이야기가 늘면 여기에도 한 줄
 const seoulDay = ms => ms ? new Date(+ms + 9 * 3600e3).toISOString().slice(0, 10) : '';
 const mmss = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -916,18 +916,18 @@ $('#dSer').addEventListener('click', e => {
   const d = [...document.querySelectorAll('details.dl')].find(x => x.dataset.k === b.dataset.k); if (d) { d.open = true; flash(d); }
 });
 
-/* ===================== 귀띔 (회의 통역 앱) 이용요금 ===================== */
-// 귀띔 서버(Cloud Run)의 GET /usage = 서버가 Gemini 를 부를 때 받은 토큰 수 × 단가 (추정) · ChatGPT 받아쓰기 몫 · 사용 한도
-// GET /usage/days?ym= (귀띔 서버에 붙이면) = 날마다 모델별 → 일별 그래프. 없으면 오늘 · 이번 달 합계만
-// 연결: 귀띔 앱 안에서 열면 같은 주소라 귀띔 설정(rc.settings.v1)의 서버 주소·토큰을 그대로 씀. 말통에서는 접속 링크를 한 번 붙여 넣음 (kdp.g2)
-const G2_FX = 1450;   // 귀띔 설정 usdKrw 기본값 · 말통 서버 USD_KRW 와 같게
+/* ===================== 귀뜸 (회의 통역 앱) 이용요금 ===================== */
+// 귀뜸 서버(Cloud Run)의 GET /usage = 서버가 Gemini 를 부를 때 받은 토큰 수 × 단가 (추정) · ChatGPT 받아쓰기 몫 · 사용 한도
+// GET /usage/days?ym= (귀뜸 서버에 붙이면) = 날마다 모델별 → 일별 그래프. 없으면 오늘 · 이번 달 합계만
+// 연결: 귀뜸 앱 안에서 열면 같은 주소라 귀뜸 설정(rc.settings.v1)의 서버 주소·토큰을 그대로 씀. 말통에서는 접속 링크를 한 번 붙여 넣음 (kdp.g2)
+const G2_FX = 1450;   // 귀뜸 설정 usdKrw 기본값 · 말통 서버 USD_KRW 와 같게
 const G2_KIND = { live: '실시간 회의', suggest: '답변 제안', translate: '번역', memo: '회의 메모', minutes: '회의록', ai: '기타 AI', audio: '말 받아쓰기' };
 function g2Cred() {
   try { const s = JSON.parse(localStorage.getItem('rc.settings.v1') || 'null'); if (s && s.serverKey) return { url: String(s.serverUrl || location.origin).replace(/\/+$/, ''), key: s.serverKey, src: 'app' }; } catch (e) { }
   try { const c = JSON.parse(localStorage.getItem('kdp.g2') || 'null'); if (c && c.url && c.key) return { url: c.url, key: c.key, src: 'saved' }; } catch (e) { }
   return null;
 }
-function g2Parse(link, key) {   // 귀띔 앱 parseLinkOrToken 과 같게: https://…/ipad/?token=… → 주소 + 토큰
+function g2Parse(link, key) {   // 귀뜸 앱 parseLinkOrToken 과 같게: https://…/ipad/?token=… → 주소 + 토큰
   link = (link || '').trim(); key = (key || '').trim();
   let u; try { u = new URL(link); } catch (e) { return null; }
   if (!/^https:$/.test(u.protocol) && u.hostname !== '127.0.0.1') return null;
@@ -938,10 +938,10 @@ async function g2Get(path) {
   const c = g2Cred(); if (!c) { const e = new Error('연결 전'); e.none = 1; throw e; }
   let r;
   try { r = await fetch(c.url + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(c.key), { cache: 'no-store' }); }
-  catch (e) { const x = new Error('귀띔 서버에 닿지 못했어요'); x.net = 1; throw x; }
-  if (r.status === 401 || r.status === 403) { const e = new Error('귀띔 접속 토큰이 맞지 않아요'); e.auth = 1; throw e; }
+  catch (e) { const x = new Error('귀뜸 서버에 닿지 못했어요'); x.net = 1; throw x; }
+  if (r.status === 401 || r.status === 403) { const e = new Error('귀뜸 접속 토큰이 맞지 않아요'); e.auth = 1; throw e; }
   if (r.status === 404) { const e = new Error('없음'); e.missing = 1; throw e; }
-  if (!r.ok) throw new Error('귀띔 서버 ' + r.status);
+  if (!r.ok) throw new Error('귀뜸 서버 ' + r.status);
   return r.json();
 }
 function loadG2(quiet) { return st.g2Load || (st.g2Load = loadG2a(quiet).finally(() => { st.g2Load = null; })); }
@@ -949,33 +949,46 @@ async function loadG2a(quiet) {
   const c = g2Cred();
   $('#g2Forget').classList.toggle('hide', !c || c.src !== 'saved');
   if (!c) { if (!quiet) { $('#g2Conn').classList.remove('hide'); $('#g2Body').classList.add('hide'); $('#g2Msg').innerHTML = ''; updFor('g2', ''); } return; }
-  if (!quiet) updFor('g2', '불러오는 중…');
+  // 2026-12-19 오너: "금액 불러오는데 왜 이렇게 오래 걸리지? (귀뜸)" — 서버(Cloud Run)가 쉬다 깨어나면 몇 초 걸림
+  // → 지난번 받은 금액을 먼저 바로 보여 주고(이 기기에 기억), /usage · /usage/days · /usage/range 를 한꺼번에 물음
+  const ck = 'kdp.g2.cache.' + c.url;
+  if (!st.g2) { try { const m = JSON.parse(localStorage.getItem(ck) || 'null'); if (m && m.u) { st.g2 = { u: m.u, days: m.days, at: new Date(m.at), cached: 1 }; if (m.r) st.g2r = m.r; $('#amG2').textContent = won(g2MonthW(m.u)); if (st.app === 'g2') { renderG2(); renderG2R(); } } } catch (e) { } }
+  if (!quiet) updFor('g2', st.g2 && st.g2.cached ? st.g2.at.toTimeString().slice(0, 5) + ' 기준 · 새로 불러오는 중…' : '불러오는 중…');
+  const ym0 = (st.g2 && st.g2.u && st.g2.u.day ? st.g2.u.day : ymd(new Date())).slice(0, 7).replace('-', '');
+  const pDays = g2Get('/usage/days?ym=' + ym0).then(r => Array.isArray(r && r.days) ? r.days : null, () => null);
+  const pRange = loadG2R(quiet, true);
   let u;
   try { u = await g2Get('/usage'); }
   catch (e) {
     if (quiet) return;
+    if (st.g2 && st.g2.cached && !e.auth) {   // 지난번 금액은 그대로 두고 알림만
+      $('#g2Msg').innerHTML = '<div class="warn">' + esc(e.message) + ' · 아래는 ' + st.g2.at.toTimeString().slice(0, 5) + '에 받아 둔 금액이에요. 잠시 뒤 ↻ 새로 고침.</div>';
+      updFor('g2', st.g2.at.toTimeString().slice(0, 5) + ' 기준 (지난번)'); return;
+    }
     $('#g2Body').classList.add('hide');
     if (e.auth && c.src === 'saved') { $('#g2Conn').classList.remove('hide'); $('#g2ConnMsg').textContent = e.message + '. 링크를 다시 붙여 넣어 주세요.'; }
-    $('#g2Msg').innerHTML = '<div class="warn">' + esc(e.missing ? '귀띔 서버에 사용량 기록(/usage)이 아직 없어요.' : e.message) +
-      (e.net ? (c.src === 'saved' ? '. 인터넷 연결을 확인하거나, 귀띔 앱의 설정 › <b>요금·이용자 관리</b>에서 열어 보세요 (귀띔 서버가 다른 주소에서 묻는 것을 막고 있을 수 있어요).' : '. 인터넷 연결을 확인해 주세요 (서버가 쉬다 깨어나는 중이면 잠시 뒤 ↻).') : '') + '</div>';
+    $('#g2Msg').innerHTML = '<div class="warn">' + esc(e.missing ? '귀뜸 서버에 사용량 기록(/usage)이 아직 없어요.' : e.message) +
+      (e.net ? (c.src === 'saved' ? '. 인터넷 연결을 확인하거나, 귀뜸 앱의 설정 › <b>요금·이용자 관리</b>에서 열어 보세요 (귀뜸 서버가 다른 주소에서 묻는 것을 막고 있을 수 있어요).' : '. 인터넷 연결을 확인해 주세요 (서버가 쉬다 깨어나는 중이면 잠시 뒤 ↻).') : '') + '</div>';
     updFor('g2', ''); return;
   }
-  if (!u || !u.today || !u.month) { if (!quiet) { $('#g2Msg').innerHTML = '<div class="warn">귀띔 서버의 사용량 답이 예상과 달라요.</div>'; updFor('g2', ''); } return; }
+  if (!u || !u.today || !u.month) { if (!quiet) { $('#g2Msg').innerHTML = '<div class="warn">귀뜸 서버의 사용량 답이 예상과 달라요.</div>'; updFor('g2', ''); } return; }
   const ym = (u.day || '').slice(0, 7).replace('-', '');
-  let days = null; try { const r = await g2Get('/usage/days?ym=' + ym); days = Array.isArray(r && r.days) ? r.days : null; } catch (e) { }
+  let days = await pDays;
+  if (ym !== ym0) { try { const r = await g2Get('/usage/days?ym=' + ym); days = Array.isArray(r && r.days) ? r.days : null; } catch (e) { } }   // 달이 바뀐 때만 다시
   st.g2 = { u, days, at: new Date() };
-  const gm = ((u.month.cost_usd || 0) + ((u.openai && u.openai.month && u.openai.month.cost_usd) || 0)) * G2_FX;
-  $('#amG2').textContent = won(gm);
+  $('#amG2').textContent = won(g2MonthW(u));
   updFor('g2', new Date().toTimeString().slice(0, 5) + ' 기준');
   if (!quiet || st.app === 'g2') renderG2();
-  loadG2R(quiet);
+  await pRange;
+  try { localStorage.setItem(ck, JSON.stringify({ u, days, at: Date.now(), r: st.g2r && !st.g2r.err ? st.g2r : null })); } catch (e) { }
 }
+function g2MonthW(u) { return ((u.month.cost_usd || 0) + ((u.openai && u.openai.month && u.openai.month.cost_usd) || 0)) * G2_FX; }
 const usdW = v => won1((v || 0) * G2_FX);
 function renderG2() {
   const G = st.g2; if (!G) return;
   const u = G.u, c = g2Cred(), today = u.day || '', mon = today.slice(0, 7), since = u.since || '';
   $('#g2Conn').classList.add('hide'); $('#g2Msg').innerHTML = ''; $('#g2Body').classList.remove('hide');
-  $('#g2Src').textContent = '귀띔 서버 ' + (c ? c.url.replace(/^https:\/\//, '').replace(/^(.{14}).+(\.run\.app)$/, '$1…$2') : '') + (since ? ' · 기록 시작 ' + since.slice(5).replace('-', '/') : '');
+  $('#g2Src').textContent = '귀뜸 서버 ' + (c ? c.url.replace(/^https:\/\//, '').replace(/^(.{14}).+(\.run\.app)$/, '$1…$2') : '') + (since ? ' · 기록 시작 ' + since.slice(5).replace('-', '/') : '');
   // 오늘
   $('#g2TodayK').textContent = '오늘 (' + (+today.slice(5, 7)) + '/' + (+today.slice(8)) + ')';
   $('#g2Today').textContent = usdW(u.today.cost_usd);
@@ -1004,7 +1017,7 @@ function renderG2() {
   $('#g2TblBtn').classList.toggle('hide', !D.length);
   if (D.length) { $('#g2DaysNote').textContent = '모델별 · 막대에 손을 대면 자세히'; drawG2Days(D, nd); g2DayTable(D); }
   else {
-    $('#g2DayChart').innerHTML = '<p class="note">귀띔 서버가 아직 날마다 나눈 기록(/usage/days)을 주지 않아요. 지금은 오늘 · 이번 달 합계만 보입니다. 서버에 붙이면 말통처럼 날짜별 그래프가 나와요.</p>';
+    $('#g2DayChart').innerHTML = '<p class="note">귀뜸 서버가 아직 날마다 나눈 기록(/usage/days)을 주지 않아요. 지금은 오늘 · 이번 달 합계만 보입니다. 서버에 붙이면 말통처럼 날짜별 그래프가 나와요.</p>';
     $('#g2DayTbl').innerHTML = ''; $('#g2DaysNote').textContent = '';
   }
   // 오늘 모델별 · 기능별
@@ -1015,7 +1028,7 @@ function renderG2() {
   const ks = Object.keys(K).sort((a, b) => K[b] - K[a]), kmax = Math.max(1, ...ks.map(k => K[k]));
   $('#g2Kinds').innerHTML = ks.length ? ks.map(k => `<div class="lab">${esc(G2_KIND[k] || k)}</div><div><div class="bar" style="width:${Math.max(1, 100 * K[k] / kmax)}%;background:var(--seq)"></div></div><div class="val">${K[k].toLocaleString('ko-KR')}번</div>`).join('')
     : '<div class="note" style="grid-column:1/-1">오늘 기능별 기록이 없어요</div>';
-  $('#g2Note').innerHTML = '귀띔 금액은 <b>추정</b>입니다: 귀띔 서버가 Gemini 를 부를 때 받은 토큰 수 × 서버 가격표, 1달러 ' + G2_FX.toLocaleString() + '원. ' +
+  $('#g2Note').innerHTML = '귀뜸 금액은 <b>추정</b>입니다: 귀뜸 서버가 Gemini 를 부를 때 받은 토큰 수 × 서버 가격표, 1달러 ' + G2_FX.toLocaleString() + '원. ' +
     '서버가 다시 시작되면 기록이 새로 시작될 수 있어요 (위의 \'기록 시작\' 날짜). 앱이 서버 없이 Gemini 를 직접 부른 것, Cloud Run 실행 요금은 빠져 있어요. ' +
     '정확한 청구는 Google Cloud 결제 › 보고서 (API 키: 귀뜸). ChatGPT 받아쓰기는 OpenAI 결제로 따로 나가요.';
 }
@@ -1024,7 +1037,7 @@ function drawG2Days(D, n) {
   const box = $('#g2DayChart'), Wt = Math.max(320, box.clientWidth || 700), Ht = 220, L = 46, R = 8, T = 10, B = 26, W = Wt - L - R, H = Ht - T - B;
   const by = {}; D.forEach(x => by[+x.d.slice(8)] = x);
   const val = x => (x.cost_usd || 0) * G2_FX, max = niceMax(Math.max(1, ...D.map(val))), bw = W / n, gap = Math.max(2, bw * 0.28), w = Math.max(2, bw - gap);
-  let s = `<svg width="${Wt}" height="${Ht}" role="img" aria-label="귀띔 일별 이용금액">` + axisY(null, W, H, L, T, max);
+  let s = `<svg width="${Wt}" height="${Ht}" role="img" aria-label="귀뜸 일별 이용금액">` + axisY(null, W, H, L, T, max);
   for (let dd = 1; dd <= n; dd++) {
     const x0 = L + (dd - 1) * bw + gap / 2, row = by[dd];
     if (dd === 1 || dd % 5 === 0 || (dd === n && n % 5 >= 3)) s += `<text x="${x0 + w / 2}" y="${T + H + 17}" text-anchor="middle">${dd}</text>`;
@@ -1045,7 +1058,7 @@ function g2DayTable(D) {
   D.slice().reverse().forEach(x => { const M = x.models || {}; h += `<tr><td>${x.d.slice(5)}</td><td class="num">${usdW(x.cost_usd)}</td><td class="num">${fmtTok(x.tokens)}</td><td class="num">${(x.calls || 0).toLocaleString('ko-KR')}</td><td class="muted wrap">${esc(Object.keys(M).join(' · '))}</td></tr>`; });
   $('#g2DayTbl').innerHTML = h + '</tbody></table>';
 }
-/* ---------- 기간 · 항목별 (귀띔 서버 GET /usage/range, 2026-12-19 오너: "기간별로 항목별로 조회할수 있게 해줘 영어 회의인지 녹취인지 국내회의인지 등등") ---------- */
+/* ---------- 기간 · 항목별 (귀뜸 서버 GET /usage/range, 2026-12-19 오너: "기간별로 항목별로 조회할수 있게 해줘 영어 회의인지 녹취인지 국내회의인지 등등") ---------- */
 // 항목 = 회의 종류 (앱이 요청마다 g2u= 로 알림). 색은 이 순서대로 고정 · 해외회의의 다른 언어는 '해외회의 · 기타 언어' 하나로
 const G2_USE = [
   { k: 'o-en', lab: '해외회의 · 영어', col: 'var(--s1)' },
@@ -1059,8 +1072,8 @@ const G2_USE = [
 const G2_LANG = { fr: '프랑스어', de: '독일어', ar: '아랍어', zh: '중국어', es: '스페인어' };
 const g2UseKey = t => G2_USE.some(x => x.k === t) && t !== 'o-etc' ? t : /^o-/.test(t) ? 'o-etc' : '?';
 const g2UseOf = k => G2_USE.find(x => x.k === k) || G2_USE[G2_USE.length - 1];
-const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const addDays = (s, n) => { const t = new Date(s + 'T00:00:00'); t.setDate(t.getDate() + n); return ymd(t); };
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function addDays(s, n) { const t = new Date(s + 'T00:00:00'); t.setDate(t.getDate() + n); return ymd(t); }
 function g2Period(p, today) {
   const y = +today.slice(0, 4), m = +today.slice(5, 7);
   if (p === 'today') return [today, today];
@@ -1071,10 +1084,10 @@ function g2Period(p, today) {
   return [today.slice(0, 8) + '01', today];
 }
 const g2PLab = (a, b) => { const f = s => (+s.slice(5, 7)) + '/' + (+s.slice(8)); return a === b ? f(a) : f(a) + ' ~ ' + f(b); };
-async function loadG2R(quiet) {
+async function loadG2R(quiet, early) {
   const today = (st.g2 && st.g2.u && st.g2.u.day) || ymd(new Date()), p = st.g2p || 'month', [a, b] = g2Period(p, today), key = a + '_' + b;
-  if (quiet && st.g2r && st.g2r.key === key && b < today) return;   // 지난 기간은 다시 안 부름
-  if (!quiet) $('#g2RNote').textContent = '불러오는 중…';
+  if (quiet && st.g2r && st.g2r.key === key && !st.g2r.err && b < today) return;   // 지난 기간은 다시 안 부름
+  if (!quiet && !(early && st.g2r && st.g2r.key === key)) $('#g2RNote').textContent = '불러오는 중…';
   let r;
   try { r = await g2Get('/usage/range?start=' + a + '&end=' + b); }
   catch (e) { st.g2r = { key, a, b, err: e.missing ? 'old' : e.message }; renderG2R(); return; }
@@ -1088,7 +1101,7 @@ function renderG2R() {
   if (R.err) {
     $('#g2RBody').classList.add('hide'); $('#g2RTblBtn').classList.add('hide');
     $('#g2RNote').textContent = '';
-    $('#g2RWarn').innerHTML = '<div class="warn">' + (R.err === 'old' ? '귀띔 서버 업데이트 전이라 아직 볼 수 없어요. 서버가 회의 종류별 기록을 시작하면 이 자리에 나옵니다 (그 날부터 쌓임).' : esc(R.err)) + '</div>';
+    $('#g2RWarn').innerHTML = '<div class="warn">' + (R.err === 'old' ? '귀뜸 서버 업데이트 전이라 아직 볼 수 없어요. 서버가 회의 종류별 기록을 시작하면 이 자리에 나옵니다 (그 날부터 쌓임).' : esc(R.err)) + '</div>';
     return;
   }
   $('#g2RWarn').innerHTML = '';
@@ -1170,8 +1183,8 @@ $('#g2Save').onclick = () => {
   if (!c) { $('#g2ConnMsg').textContent = '링크를 확인해 주세요: https:// 로 시작하고 token= 이 들어 있거나, 아래 칸에 토큰을 넣어야 해요.'; return; }
   localStorage.setItem('kdp.g2', JSON.stringify(c)); $('#g2Link').value = ''; $('#g2Key').value = ''; $('#g2ConnMsg').textContent = ''; loadG2();
 };
-$('#g2Forget').onclick = () => { if (!confirm('이 기기에 저장한 귀띔 연결을 지울까요?')) return; localStorage.removeItem('kdp.g2'); st.g2 = null; $('#amG2').textContent = ''; loadG2(); };
-setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(true); }, 60000);   // 귀띔 앱 위쪽 사용량과 같게 1분마다
+$('#g2Forget').onclick = () => { if (!confirm('이 기기에 저장한 귀뜸 연결을 지울까요?')) return; localStorage.removeItem('kdp.g2'); st.g2 = null; $('#amG2').textContent = ''; loadG2(); };
+setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(true); }, 60000);   // 귀뜸 앱 위쪽 사용량과 같게 1분마다
 addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') { renderG2(); renderG2R(); } }, 150); });
 
 /* ---------- 바깥 페이지 (Google 결제 등) ---------- */
@@ -1190,7 +1203,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19g';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19i';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
