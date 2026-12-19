@@ -377,6 +377,8 @@ function micHelpApp() {
     + '<li>말을 받아쓰지 못하면: Play 스토어에서 <b>Google</b> 앱을 업데이트하세요.</li>';
 }
 if (NATIVE) micHelpApp();
+/** 2.8.7 '내 등급' 줄: 스토어 자동 갱신 구독이면 만료일을 '○○까지'로 쓰지 않음 (갱신일은 설정 › 멤버십 줄이 '다음 갱신'으로 보여 줌) */
+window.kdpStoreSub = me => !!(cust && (cust.activeSubscriptions || []).length && tierOf(me));
 
 /* ------------------------------------------------------------ 안드로이드 뒤로 가기 단추: 앱을 바로 끄지 않고 열린 창 → 통역·단어장·일본어 → 이전 화면(2.3.19 navBack) → 처음 화면 순서로 한 단계씩 */
 function backStep() {

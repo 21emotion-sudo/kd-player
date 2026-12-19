@@ -76,6 +76,8 @@ const PATCHES = [
   ['index.html', "function refPre() { return !!localStorage.getItem('kdp.ref') && verGE(AUTH.v, '5.13.7'); }", "function refPre() { return false; }   // 앱: 웹 추천 링크 혜택(정식 출시 전 영구 회원) 안내 안 함", 1],
   // 2.8.0 맛보기 끝 문구: 앱에서는 맞춤형 구독(ad_custom_yearly)이 아직 숨김이라 '회원이 되어 주세요' 대신 열릴 예정만 알림 (애플 3.1.1 – 앱 안에서 살 수 없는 등급 권유 피함). CUSTOM START 로 상품을 열 때 이 줄을 지움
   ['index.html', "MY_UP = '", "MY_UP = '맞춤형 구독은 앱에서 곧 열려요', MY_UP_WEB = '", 1],
+  // 2.8.7 내 등급 줄: 스토어 구독은 자동 갱신이라 만료일을 '○○까지'로 보이지 않음 (끝나는 것처럼 읽힘)
+  ['index.html', "till = me.exp ? ' (' + me.exp + '까지)' : ''", "till = me.exp && !(window.kdpStoreSub && window.kdpStoreSub(me)) ? ' (' + me.exp + '까지)' : ''", 1],
   ["index.html", "if (p.type === 'code') $('#gOk').textContent = '신청';", "if (p.type === 'code') $('#gOk').textContent = '시작';", -1],
   ['index.html', '<button class="btn" id="gApply" style="display:none">이용 신청</button>', '<button class="btn" id="gApply" style="display:none">시작하기</button>', -1],
   ["index.html", "$('#gOk').textContent = isNew ? '신청' : '확인';", "$('#gOk').textContent = isNew ? '시작' : '확인';", -1],
