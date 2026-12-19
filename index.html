@@ -1817,6 +1817,18 @@ html body #lyrIn .bpop{animation:bpop .36s ease-out}
 html body #lyrIn .say.l .bub.bpop{transform-origin:left center}
 html body #lyrIn .say.r .bub.bpop{transform-origin:right center}
 @media (prefers-reduced-motion:reduce){html body #lyrIn .bpop{animation:none;filter:brightness(1.06)}}
+/* 2.6.1 말풍선을 누르면 옆에 펼침 단추 (⌄) → 메뉴 3개 · 재생은 그대로 */
+@keyframes bddIn{from{opacity:0;transform:translateY(-50%) scale(.6)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+html body #lyrIn .bdd{position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:6;animation:bddIn .18s ease-out}
+html body #lyrIn .say.r .bdd{right:auto;left:0}
+html body #lyrIn .bdd .bddB{width:36px;height:36px;border-radius:50%;border:2px solid #3a6ea5;background:#fff;color:#3a6ea5;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:20px;line-height:1;padding:0 0 4px;display:flex;align-items:center;justify-content:center;transition:transform .18s;touch-action:none}
+html body #lyrIn .bdd.open .bddB{transform:rotate(180deg);padding:4px 0 0}
+html body #lyrIn .bdd .bddM{display:none;position:absolute;top:44px;right:0;width:212px;background:#fff;border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.22);padding:6px;flex-direction:column;gap:5px}
+html body #lyrIn .say.r .bdd .bddM{right:auto;left:0}
+html body #lyrIn .bdd.up .bddM{top:auto;bottom:44px}
+html body #lyrIn .bdd.open .bddM{display:flex}
+html body #lyrIn .bdd .bddM button{font:inherit;font-size:15px;border:0;border-radius:10px;padding:11px 12px;text-align:left;background:#f1f4f7;color:#223;white-space:nowrap}
+html body #lyrIn .bdd .bddM button.ai{background:linear-gradient(135deg,#6d4bd8,#8b5cf6);color:#fff;font-weight:700}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -3421,29 +3433,51 @@ $('#lpX').onclick = lpClose;
 $('#lpAI').onclick = () => { const i = lpI; lpClose(); openAsk(i); tutOn('ai'); };
 $('#lpRep').onclick = () => { const i = lpI; lpClose(); clearSel(); if (loop) stopLoop(); startLoop('1A', [i]); readyHint(); };
 $('#lpSel').onclick = () => { const i = lpI; lpClose(); selMode = true; sel.add(i); selLast = i; markSel(); toast('다른 문장도 짧게 눌러 더 고르세요'); };
+/* 2.6.1 (오너: "드라마에서 말풍선을 누르면 옆에 풀다운메뉴버튼도 같이 보여줘 내리면 세개메뉴가 뜨게 재생되는동안 선택할수있게"):
+   누른 말풍선 옆에 ⌄ 단추 → 누르거나 아래로 끌면 메뉴 3개 (AI 강사에게 묻기 · 이 문장 반복 · 여러 문장 고르기 – 길게 누르기 메뉴와 같은 일) · 재생은 멈추지 않음 */
+let BDD_T = null;
+function bddHide() { clearTimeout(BDD_T); const had = document.querySelector('#lyrIn .bdd.open'); document.querySelectorAll('#lyrIn .bdd').forEach(x => x.remove()); if (had) userScrollT = 0; }
+function bddShow(el, i) {
+  bddHide(); if (!cur || !cur.bubbles[i]) return;
+  const d = document.createElement('div'); d.className = 'bdd'; d.dataset.i = i;
+  d.innerHTML = '<button type="button" class="bddB" aria-label="문장 메뉴 펼치기" aria-expanded="false">⌄</button><div class="bddM" role="menu"><button type="button" class="ai" data-a="AI">AI 강사에게 묻기</button><button type="button" data-a="Rep">🔁 이 문장 반복</button><button type="button" data-a="Sel">✓ 여러 문장 고르기</button></div>';
+  el.appendChild(d); BDD_T = setTimeout(() => { if (!d.classList.contains('open')) bddHide(); }, 7000);
+}
+function bddToggle(d, on) {
+  on = on == null ? !d.classList.contains('open') : on; d.classList.toggle('open', on); d.querySelector('.bddB').setAttribute('aria-expanded', on); clearTimeout(BDD_T);
+  if (!on) { userScrollT = 0; BDD_T = setTimeout(bddHide, 5000); return; }
+  userScrollT = Date.now() + 600000;   // 메뉴가 열려 있는 동안은 재생 따라 화면이 움직이지 않게
+  d.classList.remove('up'); const r = d.querySelector('.bddM').getBoundingClientRect(), L = $('#lyr').getBoundingClientRect();
+  if (r.bottom > Math.min(L.bottom, innerHeight - 120) - 6) d.classList.add('up');
+}
 (() => {
   /* 2.4.13 (오너: "다이어리에서 내가 말풍선을 다시 들으려고 짚으면 말풍선이 반응했으면 좋겠어 커졌다 작아진다든지") */
   const bubPop = el => { const t = el.querySelector('.bub') || el; t.classList.remove('bpop'); void t.offsetWidth; t.classList.add('bpop'); setTimeout(() => t.classList.remove('bpop'), 420); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { } };
-  const li = $('#lyrIn'); let timer = null, sx = 0, sy = 0, longDone = false;
+  const li = $('#lyrIn'); let timer = null, sx = 0, sy = 0, longDone = false, ddY = null, ddDrag = false;
   li.addEventListener('pointerdown', e => {
+    if (e.target.closest('.bdd')) { ddY = e.target.closest('.bddB') ? e.clientY : null; ddDrag = false; return; }   // 2.6.1 펼침 단추 · 메뉴는 길게 누르기 아님
     const el = e.target.closest('.b'); if (!el || el.dataset.i == null) return;
     sx = e.clientX; sy = e.clientY; longDone = false;
     timer = setTimeout(() => {
       longDone = true; const i = +el.dataset.i; if (navigator.vibrate) navigator.vibrate(15);
       if (selMode || el.dataset.o != null) { selMode = true; sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); return; }
-      lpOpen(i);   // 1.22.0: menu – AI first
+      bddHide(); lpOpen(i);   // 1.22.0: menu – AI first
     }, 450);
   });
   const cancel = e => { if (timer && e && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) { clearTimeout(timer); timer = null; } };
-  li.addEventListener('pointermove', cancel);
-  li.addEventListener('pointerup', () => { clearTimeout(timer); timer = null; });
+  li.addEventListener('pointermove', e => { cancel(e); if (ddY != null && e.clientY - ddY > 12) { const d = e.target.closest('.bdd') || $('#lyrIn .bdd'); ddY = null; if (d) { ddDrag = true; bddToggle(d, true); } } });   // 2.6.1 아래로 끌어도 펼침
+  li.addEventListener('pointerup', () => { clearTimeout(timer); timer = null; ddY = null; });
   li.addEventListener('pointercancel', () => { clearTimeout(timer); timer = null; });
   li.addEventListener('contextmenu', e => e.preventDefault());
   li.addEventListener('selectstart', e => e.preventDefault());   // 1.22.1
   li.addEventListener('click', e => {
+    const dd = e.target.closest('.bdd'); if (dd) {   // 2.6.1
+      const a = e.target.closest('[data-a]'); if (a) { lpI = +dd.dataset.i; bddHide(); $('#lp' + a.dataset.a).onclick(); return; }
+      if (e.target.closest('.bddB')) { if (ddDrag) ddDrag = false; else bddToggle(dd); } return;
+    }
     const jo = e.target.closest('[data-jo]'); if (jo) { jaOptSet(jo.dataset.jo, S[jo.dataset.jo] === false); return; }   // 1.62.0 일본어 히라가나 · 한글 발음 켜고 끄기
     const ct = e.target.closest('.cut.ok'); if (ct) { $('#cutView img').src = ct.querySelector('img').src; $('#cutView').classList.add('open'); return; }
-    const el = e.target.closest('.b'); if (!el) return;
+    const el = e.target.closest('.b'); if (!el) { bddHide(); return; }
     if (longDone) { longDone = false; return; }
     if (el.dataset.o != null) {   // a bubble of another selected day: jump there
       const id = el.closest('.sec').dataset.f, b = multi && multi.sec[id] && multi.sec[id][+el.dataset.o]; if (!b) return;
@@ -3451,9 +3485,9 @@ $('#lpSel').onclick = () => { const i = lpI; lpClose(); selMode = true; sel.add(
       bubPop(el); openTrack(fileById(id), { play: true, at: b.start + 0.01, keepQueue: !!queue, keepMulti: true }); return;
     }
     const i = +el.dataset.i;
-    if (selMode) { sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); return; }
+    if (selMode) { bddHide(); sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); return; }
     if (loop) stopLoop();
-    bubPop(el); seekTo(i, true); tutOn('tap');
+    bubPop(el); seekTo(i, true); tutOn('tap'); bddShow(el, i);
   });
   const box = $('#lyr');
   ['touchmove', 'wheel'].forEach(ev => box.addEventListener(ev, () => userScrollT = Date.now(), { passive: true }));
@@ -6908,7 +6942,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.6.0';
+const VER = '2.6.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
