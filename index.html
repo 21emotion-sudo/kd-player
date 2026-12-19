@@ -1792,6 +1792,16 @@ html.dark body #myRoleSet.myRoleIn{background:linear-gradient(#2a2622,#2a2622) p
 html.dark body #myRoleSet .myRoleT1{color:#f1e7dc}
 html body #myRoleSet textarea{width:100%;box-sizing:border-box;margin:6px 0 8px;padding:10px 12px;border:1.5px solid #e0d5c6;border-radius:12px;background:#fffdf9;font:inherit;font-size:15px;resize:vertical}
 html body #myRoleSet.free textarea{opacity:.5}
+html body #myRoleSet .myLvT{font-size:13px;font-weight:700;color:var(--cocoa,#4a3b30);margin:8px 0 4px}
+html body #myRoleSet .myLvT b{color:#c2410c}
+html body #myRoleSet .myLvT span{font-weight:400;color:var(--mute)}
+html body #myRoleSet .myLv{display:flex;gap:6px;flex-wrap:wrap}
+html body #myRoleSet .myLv button{flex:1 1 0;min-width:44px;padding:8px 0;border-radius:10px;border:1.5px solid #e0d5c6;background:#fffdf9;font:inherit;font-size:14px;font-weight:700;color:var(--cocoa,#4a3b30)}
+html body #myRoleSet .myLv button.on{background:linear-gradient(135deg,#f08a5d,#8b5cf6);border-color:transparent;color:#fff}
+html body #myRoleSet .myLv.need button:not(.on){border-color:#ef4444}
+html body #myRoleSet.free .myLv{opacity:.5}
+html.dark body #myRoleSet .myLvT{color:#f1e7dc}
+html.dark body #myRoleSet .myLv button:not(.on){background:#332e29;border-color:#4a423a;color:#f1e7dc}
 html body #myRoleSet.free #myRoleSave{display:none}
 html body #vocWrap .wrapTop{display:none}
 /* 2.3.19 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말통우측옆에 하나 만들어줘"): 말통 로고 오른쪽 ‹ 이전 (두 단계 이상 들어온 화면에서만) */
@@ -2125,6 +2135,8 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div id="trkViewBox" style="display:none;margin-top:10px"><div style="font-size:13px;font-weight:600">목록에 보일 분야</div><div class="chips" id="trkView"></div></div>
     </div>
     <div class="myRoleIn" id="myRoleSet" style="display:none"><div class="myRoleTag">✨ 말통 특화 기능 · 나만의 드라마</div><div class="myRoleT1">✏️ 내 역할을 직접 적기<em class="lockb" id="myRoleLk">🔒 맞춤형 · 베타 테스터</em></div>
+      <div class="myLvT">수준 고르기 <b>(필수)</b> <span id="myLvD"></span></div>
+      <div class="myLv" id="myRoleLv"><button type="button" data-lv="A1">A1</button><button type="button" data-lv="A2">A2</button><button type="button" data-lv="B1">B1</button><button type="button" data-lv="B2">B2</button><button type="button" data-lv="C1">C1</button><button type="button" data-lv="C2">C2</button></div>
       <textarea id="myRoleT" rows="3" maxlength="200" placeholder="예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조."></textarea>
       <button class="btn" id="myRoleSave" type="button">직접 적은 역할 저장</button>
       <div id="myRoleN" style="font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line"></div>
@@ -2357,7 +2369,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myProg: a => ({ fn: 'myProg', d: a[0] }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
+const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myProg: a => ({ fn: 'myProg', d: a[0] }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '', lv: a[3] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
 async function gs(fn, ...args) { return gs1(fn, ...args); }
 async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
@@ -3703,7 +3715,7 @@ const LVL = {
     continuous: ['CEFR B1 정도', 'A2~B1', ['한 문장 평균 4.8단어 · 말 속도 약 120~130단어/분', '낱말의 95%가 CEFR B1 이하 일상 단어 (CEFR-J 목록)', '현장 전문 용어는 한글 뜻을 함께 보여 줘요', 'AI(제미나이) 판정: 표본 5편 모두 B1']],
     adv: ['CEFR B2 정도', 'B1~B2', ['한 문장 평균 11.5단어 · 말 속도 약 160단어/분 (원어민 대화 빠르기)', '낱말의 97%가 CEFR B1 이하 – 어려운 건 단어보다 긴 문장 · 빠른 속도 · 문서 읽기', 'AI(제미나이) 판정: 표본 3편 모두 B2']],
     c1: ['CEFR C1 목표', 'B2~C1', ['중급(B2)과 같은 장면 · 같은 사건을 더 길고 어려운 영어로', '협상 · 계약 · 클레임 문서에 쓰는 표현과 숙어를 풀이 없이', '원어민 실무 회의 빠르기 그대로', '제작 기준이에요 – 첫 Day들이 나오면 실제 대본으로 잰 값으로 바꿔요']],
-    my: ['CEFR B1 정도', '내 역할 맞춤', ['내가 적은 역할의 주인공이 되는 나만의 이야기 · 한 시즌 20 Day', '중급(B1)과 같은 짧은 말 · 현장 용어는 한글 뜻을 함께', '내가 들은 편보다 2편을 앞서 미리 만들어 둬요']]
+    get my() { return myLvRow(); }
   },
   ja: {
     continuous: ['JLPT N4~N3 정도', 'CEFR A2~B1', ['한 문장 평균 10.6자 · 정중한 です/ます 말투', 'JLPT 목록에 있는 낱말의 80%가 N4 이하, 92%가 N3 이하', '애니 · 덕질 말(推し · 聖地 등)은 목록 밖 단어라 따로 익혀요', 'AI(제미나이) 판정: Day 1 N4 · Day 5 N3 · Day 10 N4']],
@@ -6547,6 +6559,8 @@ $('#trkSave').onclick = async () => {
 /* 2.3.12 (오너: "주어진 역할 말고 내가 텍스트로 지정하는 것도 – 어떤 회원 등급이 되면 가능하다고 안내, 드라마에 내일부터 올라온다는 것도 안내")
    맞춤형 회원 (me.cus) · 맘껏 · 관리자 = 적어서 저장 → 서버 v5.12.3 fn myRole (그 전 서버면 이 기기에만 'kdp.myRole') · 그 밖 = 🔒 안내만 */
 let MYROLE = null;
+const MY_LVS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], MY_LV_TXT = { A1: '입문', A2: '초급', B1: '중급', B2: '중상급', C1: '상급', C2: '최상급' };
+let MY_LV_PICK = null, MY_LV_DIRTY = false, MY_T_DIRTY = false;
 function myRoleOk(me) { return !!me && (me.plan === 'owner' || me.plan === 'max' || !!me.cus || (me.plan === 'comp' && verGE(AUTH.v, '5.14.1'))); }   // 2.6.5 (오너: "테스터에게도 열어줘") 영구(베타 테스터) – 서버 5.14.1부터
 function myRoleUI() {
   const me = LIB && LIB.me, box = $('#myRoleSet'); if (!box) return;
@@ -6554,27 +6568,46 @@ function myRoleUI() {
   box.style.display = me && AUTH.t ? '' : 'none'; if (!me) return;
   const ok = myRoleOk(me), ja = flSel() === 'ja', loc = safeJSON(localStorage.getItem('kdp.myRole'));
   box.classList.toggle('free', !ok); $('#myRoleT').disabled = !ok; $('#myRoleLk').style.display = ok ? 'none' : '';
-  if (ok && MYROLE === null && verGE(AUTH.v, '5.12.3')) { MYROLE = loc || {}; gs1('myRole', 'get').then(r => { MYROLE = r && r.t && !/^[\w-]{20,}\.[\w-]{20,}$/.test(r.t) ? r : (loc || {}); myRoleUI(); }).catch(() => { }); }
+  /* 2.7.0 서버가 lv를 아직 안 돌려주면 이 기기에 저장한 수준을 씀 */
+  if (ok && MYROLE === null && verGE(AUTH.v, '5.12.3')) { MYROLE = loc || {}; gs1('myRole', 'get').then(r => { MYROLE = r && r.t && !/^[\w-]{20,}\.[\w-]{20,}$/.test(r.t) ? r : (loc || {});
+    if (MYROLE && loc && MYROLE.t === loc.t && !MYROLE.lv && loc.lv) MYROLE.lv = loc.lv; myRoleUI(); }).catch(() => { }); }
   const cur0 = MYROLE || loc || {};
-  if (ok && document.activeElement !== $('#myRoleT')) $('#myRoleT').value = cur0.t || '';
+  if (ok && document.activeElement !== $('#myRoleT') && !MY_T_DIRTY) $('#myRoleT').value = cur0.t || '';
+  if (MY_LV_PICK === null || !MY_LV_DIRTY) MY_LV_PICK = MY_LVS.includes(cur0.lv) ? cur0.lv : '';
+  myLvPaint(ok);
   $('#myRoleN').textContent = !ok && me.plan === 'comp' ? '🔒 베타 테스터에게도 열렸어요 · 서버를 새 버전으로 올리면 바로 적을 수 있어요.'
     : !ok
     ? '🔒 맞춤형 회원은 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 ' + (ja ? '일본어' : '영어') + ' 드라마를 받을 수 있어요 (베타 테스터는 맛보기로 3편).\n예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조.'   // 2.6.8 (오너: "예제 텍스트도 이미지글로 써줘")
-    : cur0.t ? '지금: ' + cur0.t + (cur0.at ? ' (' + cur0.at + ' 저장)' : '') + '\n📅 내일 에피소드부터 이 역할로 드라마에 올라와요. 바꾸면 그다음 날부터 바뀌어요.' + MYROLE_TASTE(me)
+    : cur0.t && !MY_LVS.includes(cur0.lv) ? '지금: ' + cur0.t + '\n⚠️ 수준(A1~C2)을 아직 안 골랐어요. 위에서 수준을 고르고 다시 저장해 주세요 (맞춤형은 수준 선택이 필수예요).' + MYROLE_TASTE(me)
+    : cur0.t ? '지금: ' + cur0.t + ' · 수준 ' + cur0.lv + ' (' + MY_LV_TXT[cur0.lv] + ')' + (cur0.at ? ' (' + cur0.at + ' 저장)' : '') + '\n📅 내일 에피소드부터 이 역할로 드라마에 올라와요. 바꾸면 그다음 날부터 바뀌어요.' + MYROLE_TASTE(me)
     : '내 상황을 적어서 저장하면 📅 내일 에피소드부터 그 역할로 ' + (ja ? '일본어' : '영어') + ' 드라마가 올라와요 (200자까지 · 지우고 저장하면 원래 역할로).' + MYROLE_TASTE(me);
+}
+/* 2.7.0 (오너: "맞춤형은 등급선택필수A1~C2중 선택필수"): 직접 적은 역할 드라마는 CEFR 수준 A1~C2 중 하나를 꼭 골라야 저장돼요. 서버에 lv로 보내고, 제작은 이 수준을 따라요 */
+function myLvPaint(ok) {
+  document.querySelectorAll('#myRoleLv button').forEach(b => { b.classList.toggle('on', b.dataset.lv === MY_LV_PICK); b.disabled = !ok; });
+  $('#myLvD').textContent = MY_LV_PICK ? '· ' + MY_LV_PICK + ' ' + MY_LV_TXT[MY_LV_PICK] : '· A1 입문 ~ C2 최상급';
+}
+document.querySelectorAll('#myRoleLv button').forEach(b => b.onclick = () => { if (b.disabled) return; MY_LV_PICK = b.dataset.lv; MY_LV_DIRTY = true; $('#myRoleLv').classList.remove('need'); myLvPaint(true); });
+$('#myRoleT').addEventListener('input', () => { MY_T_DIRTY = true; });
+function myLvRow() {
+  const lv = (MYROLE && MYROLE.lv) || (safeJSON(localStorage.getItem('kdp.myRole')) || {}).lv || '';
+  const D = { A1: '아주 짧은 말 · 기본 낱말 · 천천히', A2: '짧은 일상 문장 · 쉬운 낱말 · 조금 천천히', B1: '중급(B1)과 같은 짧은 말 · 현장 용어는 한글 뜻을 함께', B2: '중급(B2)처럼 길고 빠른 문장', C1: '상급(C1)처럼 실무 표현 · 원어민 빠르기', C2: '원어민 수준 그대로 · 관용 표현까지' };
+  return [MY_LVS.includes(lv) ? 'CEFR ' + lv + ' (' + MY_LV_TXT[lv] + ')' : '수준 선택 필요', '내 역할 맞춤', ['내가 적은 역할의 주인공이 되는 나만의 이야기 · 한 시즌 20 Day', MY_LVS.includes(lv) ? lv + ': ' + D[lv] : '역할 카드에서 수준(A1~C2)을 꼭 골라 주세요', '내가 들은 편보다 2편을 앞서 미리 만들어 둬요']];
 }
 /* 2.6.6 (오너: "영구회원은 맛보기 기능을 day3까지만 제공해"): 영구(베타 테스터) = 직접 적은 역할 드라마는 맛보기로 3편 (Day 3까지), 그다음은 원래 역할 이야기 */
 function MYROLE_TASTE(me) { return me && me.plan === 'comp' ? '\n🎁 베타 테스터 맛보기: 직접 적은 역할 드라마는 3편(Day 3)까지예요. 그다음은 원래 고른 역할 이야기로 이어져요.' : ''; }
 $('#myRoleSave').onclick = async () => {
   const me = LIB && LIB.me; if (!myRoleOk(me)) { toast('맞춤형 회원 전용이에요'); return; }
-  const t = $('#myRoleT').value.replace(/\s+/g, ' ').trim().slice(0, 200), fl = flSel() === 'ja' ? 'ja' : 'en', at = new Date().toISOString().slice(0, 10);
+  const t = $('#myRoleT').value.replace(/\s+/g, ' ').trim().slice(0, 200), fl = flSel() === 'ja' ? 'ja' : 'en', at = new Date().toISOString().slice(0, 10), lv = t ? MY_LV_PICK : '';
+  if (t && !MY_LVS.includes(lv)) { $('#myRoleLv').classList.add('need'); toast('수준(A1~C2)을 먼저 골라 주세요 · 맞춤형 드라마는 수준 선택이 필수예요', 3500); return; }
   $('#myRoleSave').disabled = true;
   try {
-    let r = { t, fl, at: t ? at : '' };
+    let r = { t, fl, lv, at: t ? at : '' };
     if (!verGE(AUTH.v, '5.13.1')) throw new Error('서버를 새 버전(5.13.1)으로 올린 뒤 저장할 수 있어요');
-    r = await gs('myRole', 'set', t, fl);
-    MYROLE = r; if (t) localStorage.setItem('kdp.myRole', JSON.stringify(r)); else localStorage.removeItem('kdp.myRole');
-    myRoleUI(); toast(t ? '저장했어요 · 📅 내일 에피소드부터 이 역할로 드라마에 올라와요' + (me.plan === 'comp' ? '\n🎁 베타 테스터 맛보기 3편(Day 3)까지' : '') : '직접 적은 역할을 지웠어요 · 원래 역할로 들어요', 4500);
+    r = await gs('myRole', 'set', t, fl, lv);
+    if (r && t && !r.lv) r.lv = lv;
+    MYROLE = r; MY_T_DIRTY = false; MY_LV_DIRTY = false; if (t) localStorage.setItem('kdp.myRole', JSON.stringify(r)); else localStorage.removeItem('kdp.myRole');
+    myRoleUI(); toast(t ? '저장했어요 (수준 ' + lv + ') · 📅 내일 에피소드부터 이 역할로 드라마에 올라와요' + (me.plan === 'comp' ? '\n🎁 베타 테스터 맛보기 3편(Day 3)까지' : '') : '직접 적은 역할을 지웠어요 · 원래 역할로 들어요', 4500);
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
   finally { $('#myRoleSave').disabled = false; }
 };
@@ -6980,7 +7013,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.6.9';
+const VER = '2.7.0';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
