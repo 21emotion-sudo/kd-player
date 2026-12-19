@@ -882,11 +882,11 @@ $('#uList').onclick = async e => {
 async function admDel(btn) {
   const em = btn.closest('.uc').dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
   if (!('del' in st.users)) { toast('삭제는 말통 서버 v5.13.6 부터 돼요'); return; }
-  const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱 접속과 매일 메일이 모두 멈춥니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
+  const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱 접속과 매일 메일이 모두 멈춥니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.' + (r.grp ? '\n\n⚠ 테스터 그룹 회원이라 그룹에서도 빼야 완전히 빠져요.\n(서버 v5.13.9 부터는 그룹에 남아 있어도 다시 등록하지 않아요.)' : '') + '\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
   if (why === null) return;
   if (r.kind === 'max' && !confirm('맘껏(가족) 등급입니다. 정말 ' + em + ' 님을 삭제할까요?')) return;
   btn.disabled = true;
-  try { const res = await call('adminSet', { email: em, del: 1, why }); if (res.list) st.users = res.list; renderUsers(); toast(em + ' 삭제했습니다 · \'삭제됨\'에서 되살릴 수 있어요'); }
+  try { const res = await call('adminSet', { email: em, del: 1, why }); if (res.list) st.users = res.list; renderUsers(); toast(em + ' 삭제했습니다' + (r.grp ? ' · 테스터 그룹에서도 빼 주세요' : ' · \'삭제됨\'에서 되살릴 수 있어요')); if (r.grp && confirm('테스터 그룹 회원 화면을 열까요? (거기서 ' + em + ' 을 빼면 완전히 빠져요)')) window.open(G_MEM, '_blank'); }
   catch (e2) { toast('삭제 실패: ' + e2.message); btn.disabled = false; }
 }
 async function admUndel(btn) {
@@ -1380,7 +1380,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19p';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19q';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
