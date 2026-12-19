@@ -1562,8 +1562,19 @@ html.ui2 body #homeMain .u2V{font-size:18px;font-weight:900;line-height:1.3;word
 html.ui2 body #homeMain .u2T2{font-size:13px;color:var(--u2m);line-height:1.4;word-break:keep-all;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 html.ui2 body #homeMain .u2Play{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;background:var(--u2p);color:#fff;font-size:17px;font-weight:900}
 html.ui2 body #homeMain .u2Play svg{width:18px;height:18px}
-html.ui2 body #homeMain .u2Role{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 4px 0;font-size:13px;color:var(--u2m)}
-html.ui2 body #homeMain .u2Role button{border:0;background:none;padding:6px 2px;font:700 13px var(--sans);color:var(--u2a);text-decoration:underline;text-underline-offset:3px}
+html.ui2 body #homeMain .u2RoleC{display:block;width:100%;text-align:left;margin:14px 0 0;padding:12px 14px;border-radius:18px;border:2px solid transparent;background:linear-gradient(#fffaf3,#fffaf3) padding-box,linear-gradient(135deg,#f08a5d,#8b5cf6) border-box;box-shadow:0 3px 10px rgba(139,92,246,.12);font:inherit;color:inherit;cursor:pointer}
+html.ui2 body #homeMain .u2RTag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#f08a5d,#8b5cf6);border-radius:999px;padding:3px 10px;margin-bottom:6px}
+html.ui2 body #homeMain .u2RRow{display:flex;align-items:center;gap:10px}
+html.ui2 body #homeMain .u2RTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html.ui2 body #homeMain .u2RTx b{font-size:16px;font-weight:900;color:var(--cocoa,#4a3b30);word-break:keep-all}
+html.ui2 body #homeMain .u2RNow{font-size:13px;font-weight:700;color:#6d4bd1;word-break:keep-all}
+html.ui2 body #homeMain .u2RTx small{font-size:12px;color:var(--u2m);line-height:1.4;word-break:keep-all}
+html.ui2 body #homeMain .u2RGo{flex:none;padding:9px 12px;border-radius:12px;background:linear-gradient(135deg,#f08a5d,#8b5cf6);color:#fff;font-size:13px;font-weight:900;white-space:nowrap}
+html.ui2 body #homeMain .u2RoleC:active{transform:scale(.99)}
+html.dark.ui2 body #homeMain .u2RoleC{background:linear-gradient(#2a2622,#2a2622) padding-box,linear-gradient(135deg,#f08a5d,#8b5cf6) border-box}
+html.dark.ui2 body #homeMain .u2RTx b{color:#f1e7dc}
+html.dark.ui2 body #homeMain .u2RNow{color:#cbb8ff}
+html.dark.ui2 body #homeMain .u2RTx small{color:#c9bcae}
 html.ui2 body #homeMain .u2Q{padding:20px 2px 10px;font-size:15px;font-weight:900}
 html.ui2 body #homeMain .u2Grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 html.ui2 body #homeMain .u2Tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;box-sizing:border-box;padding:16px;border:0;border-radius:18px;background:#fff;color:var(--u2ink);text-align:left;word-break:keep-all;box-shadow:0 2px 0 var(--u2s)}
@@ -5940,7 +5951,7 @@ function u2Render() {
   H.innerHTML = `<div class="u2">
     <div class="u2Lead"><b>${fja ? '덕질 여행이 무대인 일본어 드라마' : '내 일터가 무대인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></div>
     <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</span></button>
-    <div class="u2Role"><span>${fja ? '내 역할: ' + esc(jaSerOf().n) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</span><button type="button" id="u2R">역할 바꾸기</button></div>
+    <button class="u2Role u2RoleC" id="u2R" type="button"><span class="u2RTag">✨ 말통 특화 기능</span><span class="u2RRow"><span class="u2RTx"><b>${fja ? '내 역할로 듣는 일본어 드라마' : '내 역할이 주인공인 드라마'}</b><span class="u2RNow">지금: ${fja ? esc(jaSerOf().n) : trk ? esc(trk) : esc(heroRoleLabel())}</span><small>${fja ? '이야기 속 내 역할을 바꿀 수 있어요' : '현장 역할을 바꾸거나, 내 상황을 직접 적어 나만의 드라마로 받아요'}</small></span><span class="u2RGo">역할 바꾸기 ›</span></span></button>
     <div class="u2Q">무엇을 할까요?</div>
     <div class="u2Grid">
       <button class="u2Tile" id="u2Td" type="button">${U2I.d}<b>드라마 다이어리</b><small>${fja ? '중급(B1) · 중급(B2) · 상급(C1)' : '매일 한 편 · 내 현장 이야기'}</small></button>
@@ -7059,7 +7070,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.7.5';
+const VER = '2.7.6';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
