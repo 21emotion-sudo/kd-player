@@ -1884,6 +1884,9 @@ html body .thSeg button{flex:1;display:flex;flex-direction:column;align-items:ce
 html body .thSeg button small{font:400 11px var(--sans);color:var(--mute);margin-top:1px}
 html body .thSeg button.on{background:var(--coral);border-color:var(--coral);color:#fff}
 html body .thSeg button.on small{color:#fff}
+html body #msSeg button.play::after{content:'♪';position:absolute;top:3px;right:7px;font-size:13px;animation:msPl .7s ease-in-out infinite alternate}
+html body #msSeg button{position:relative}
+@keyframes msPl{from{transform:translateY(0);opacity:.5}to{transform:translateY(-3px);opacity:1}}
 html body #tkLog .tkPend .pdS{font-size:inherit}
 html body #tkLog .tkPend .pdW{color:var(--mute);font-size:14px}
 html body #tkLog .tkPend .pdW i{font-style:normal;animation:tkPd 1.2s infinite}
@@ -3855,7 +3858,8 @@ function renderFiles(pl) {
     return `<div class="row${cur && cur.f.id === f.id ? ' cur' : ''}" data-id="${f.id}"><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(f.id) + 1 : ''}</div><div class="tx"><div class="t1">${esc(L.t1)}</div><div class="t2">${esc(L.t2 || f.name)}</div></div><div class="st" id="st_${f.id}"></div></div>`;
   }).join('') || '<div class="empty" style="font-size:15px;margin-top:40px">파일 없음</div>';
   fo.files.forEach(f => renderRowState(f.id));
-  if (LIB && LIB.trackNote && (fo.key === 'continuous' || fo.key === 'adv' || fo.key === 'c1')) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.trackNote)}</div>`);
+  if (LIB && LIB.me && LIB.me.field && (fo.key === 'adv' || fo.key === 'c1') && !fo.files.length) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(trkName(LIB.me.field) || '이 트랙')}의 ${fo.key === 'adv' ? '중급(B2)' : '상급(C1)'}은 준비 중이에요 · 첫 Day가 올라오면 여기에 보여요</div>`);
+  else if (LIB && LIB.trackNote && (fo.key === 'continuous' || fo.key === 'adv' || fo.key === 'c1')) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.trackNote)}</div>`);
   else if (LIB && LIB.advNote && fo.key === 'adv') pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.advNote)}</div>`);
   else if (fo.key === 'c1' && (LIB.c1Note || !fo.files.length)) pl.insertAdjacentHTML('afterbegin', `<div class="trkrow">ℹ️ ${esc(LIB.c1Note || '상급(C1)은 발주자대리인 · 건축(Joe) 이야기로 나와요 · 첫 Day가 올라오면 여기에 보여요')}</div>`);
   else if (LIB && LIB.me && LIB.me.picked === false && LIB.me.paid && !S.trkHint && fo.key === 'continuous')
@@ -4093,6 +4097,7 @@ async function useFlush() {
   try {
     for (const k of ks) {
       const n = Math.floor(p[k]); const r = await gsPost('useAdd', { ym: k, s: n });
+      if (!r || !r.ok) break;
       const q = usePend(); q[k] = Math.max(0, (q[k] || 0) - n); if (q[k] < 1) delete q[k]; try { localStorage.setItem('kdp.use', JSON.stringify(q)); } catch (e) { }
       if (r && r.use && LIB && LIB.me) LIB.me.use = r.use;
     }
@@ -4112,7 +4117,7 @@ function useUI() {
 setInterval(useTick, 15000);
 setInterval(useFlush, 5 * 60000);
 document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
-function openSet() { useTick(); useUI(); tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
+function openSet() { useTick(); useUI(); try { msPrep(); } catch (e) { } tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 /* 2.4.15 (오너: "목록에서 그냥 닫기를 누르면 드라마 다이어리로 가야 되는데 플레이어가 돼"): 처음 화면의 '모든 Day 목록'으로 연 목록을
@@ -4989,7 +4994,37 @@ function sndAc() {   // 이미 돌고 있는 소리 장치를 씀 (아이폰은 
 function micSnd(on, k) { k = k || S.micSnd || 'd'; if (k === 'off') return 0; try { const ac = sndAc(); if (!ac) return 0; return micTone(ac, k, on, ac.currentTime + .02) + 20; } catch (e) { return 0; } }
 function micSndWait(on) { const ms = micSnd(on); return ms ? new Promise(r => setTimeout(r, ms + 40)) : Promise.resolve(); }
 function msUI() { const k = S.micSnd || 'd'; document.querySelectorAll('#msSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#msSeg button'); if (!b) return; S.micSnd = b.dataset.k; saveS(); msUI(); if (b.dataset.k !== 'off') { const ms = micSnd(true); setTimeout(() => micSnd(false), ms + 350); } });
+/* 2.8.9 (오너: "누르면 들어볼수 있게해야지"): 아이폰은 무음 모드(옆 스위치)면 Web Audio 소리가 안 남 → 미리 듣기는 켜짐+꺼짐 소리를 wav로 만들어
+   <audio>로 틂 (무음 모드에서도 들림) · 설정을 열 때 미리 만들어 둠 · 누른 단추에 '♪' 표시 · 드라마가 나오는 중이면 예전 방식 */
+const MS_WAV = {};
+async function msWav(k) {
+  if (MS_WAV[k]) return MS_WAV[k];
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, P = MIC_SND[k]; if (!OAC || !P) return null;
+  const sr = 44100, on = P.on[P.on.length - 1][1] + P.d, gap = .35, len = .02 + on + gap + P.off[P.off.length - 1][1] + P.d + .1;
+  const ac = new OAC(1, Math.ceil(sr * len), sr); micTone(ac, k, true, .02); micTone(ac, k, false, .02 + on + gap);
+  const d = (await ac.startRendering()).getChannelData(0), n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, d[i])); v.setInt16(44 + i * 2, x < 0 ? x * 32768 : x * 32767, true); }
+  return (MS_WAV[k] = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' })));
+}
+function msPrep() { Object.keys(MIC_SND).forEach(k => { msWav(k).catch(() => { }); }); }
+let msAu = null;
+function msPlay(k) {
+  const u = MS_WAV[k];
+  if (u && au.paused) { try { if (msAu) msAu.pause(); msAu = new Audio(u); msAu.play().catch(() => msWeb(k)); return true; } catch (e) { } }
+  msWeb(k); return false;
+}
+function msWeb(k) {   // 예전 방식 (Web Audio) – 아이폰 iOS 17+ 은 잠깐 '재생' 소리 세션으로 바꿔 무음 모드에서도 들리게
+  const lv = typeof LV !== 'undefined' && LV.on;
+  try { if (!lv && navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+  const ms = micSnd(true, k); setTimeout(() => micSnd(false, k), ms + 350);
+  if (!lv) setTimeout(() => { try { if (!(typeof LV !== 'undefined' && LV.on) && navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { } }, ms * 2 + 900);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#msSeg button'); if (!b) return; S.micSnd = b.dataset.k; saveS(); msUI();
+  if (b.dataset.k === 'off') { toast('마이크 알림음을 껐어요', 1800); return; }
+  msPlay(b.dataset.k); b.classList.add('play'); clearTimeout(b._pt); b._pt = setTimeout(() => b.classList.remove('play'), 1400); });
 /* 2.1.2 마이크 감도 (1 아주 낮게 … 5 아주 높게): 말소리로 칠 기준선과, 실시간 통역에 보내는 소리 크기 */
 const IT_SENS = [2.2, 1.5, 1, 0.6, 0.35], IT_GAIN = [1, 1, 1.4, 2, 3], IT_SENS_T = ['아주 낮게', '낮게', '보통', '높게', '아주 높게'];
 function itSensK() { return Math.min(5, Math.max(1, Math.round(+S.itSens || 3))); }
@@ -7031,7 +7066,7 @@ function openJa(v) {   // 1.60.2~1.61.0: v 'list' | 'words' (표현·단어장) 
 }
 function jaSt() { try { return JSON.parse(localStorage.getItem('kdj') || '{}'); } catch (e) { return {}; } }   // 일본어 쪽 기록 (같은 주소라 같이 읽힘)
 /* 1.61.5 (오너: "일본어 구독 개념도 영어와 동일하게 · 영어 따로 일본어 따로 구독하는 게 아니니까"): 일본어 Day도 영어와 같은 규칙
-   무료 체험·유료 구독: Day 1 ~ 내 진도 Day (me.maxDay, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독자 전용
+   무료 체험·유료 구독: Day 1 ~ 내 진도 Day (me.maxDay, 0 = 전체) · 무료 회원: 오늘 Day 하나 · 표현·단어장은 구독 회원 전용
    일본어 쪽(ja/)이 같은 주소의 localStorage 'kdj.acc' 로 읽음 */
 function jaAcc() { const me = LIB && LIB.me; if (!AUTH.t || !me) return null; return { lite: me.lite ? 1 : 0, max: me.ja && typeof me.ja === 'object' ? +(jaSerK() === 'trip' ? me.ja.t : me.ja.h) || 0 : +me.maxDay || 0,   // 2.3.14 서버 v5.13.0: 이야기마다 들은 Day + 1
    price: me.lite ? nl(me.price || '') : '', start: /^\d{4}-\d\d-\d\d$/.test(me.start || '') ? me.start : '',
@@ -7227,7 +7262,7 @@ function renderJaFiles(pl, A) {   // 영어 목록과 같은 줄 (체크 · Day 
   const eps = all.slice().sort((x, y) => x.n - y.n); if (S.desc) eps.reverse();
   pl.innerHTML = lvlRow('ja', JA_K[A]) + `<div class="trkrow">ℹ️ <b>${esc(JIDX.title || '일본어 드라마')}</b>${A === 2 ? ' · <b>상급(C1)</b>: 원어민 수준의 어휘 · 경어 · 긴 문장' : A ? ' · <b>중급(B2)</b>: 더 길고 자연스러운 일본어' : ''} · 일본어 · 히라가나 · 한글 발음 · 해석<button data-jv>${a && a.lite ? '🔒 ' : ''}일본어 단어장</button></div>` + eps.map(e => {
     const id = P + e.n, t2 = esc([e.ko, e.ja].filter(Boolean).join(' · ')), dn = d[e.n] ? '<em class="jdn">들음</em>' : '';
-    if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"${A ? ` data-jaa="${A}"` : ''}><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · ' + JA_LV[A] : ''}</div><div class="t2">${A === 2 && a && !a.adv ? '상급 구독 전용' : a && a.lite ? '구독자 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
+    if (e.n < R.lo || e.n > R.hi) return `<div class="row locked" data-ja="${e.n}"${A ? ` data-jaa="${A}"` : ''}><div class="ck">🔒</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · ' + JA_LV[A] : ''}</div><div class="t2">${A === 2 && a && !a.adv ? '상급 구독 전용' : a && a.lite ? '구독 회원 전용' : '평일마다 하루씩 열려요'} · ${esc(e.ko || '')}</div></div></div>`;
     const on = pick.includes(id);
     return `<div class="row${cur && cur.f.id === id ? ' cur' : ''}" data-id="${id}" data-ja="${e.n}"${A ? ` data-jaa="${A}"` : ''}><div class="ck${on ? ' on' : ''}">${on ? pick.indexOf(id) + 1 : ''}</div><div class="tx"><div class="t1">Day ${e.n}${A ? ' · ' + JA_LV[A] : ''}${dn}</div><div class="t2">${t2}</div></div><div class="st" id="st_${id}"></div></div>`;
   }).join('') + (A === 2 && a && !a.adv ? `<div class="lockrow">🔒 ${esc(jaLockTxt(1, A))}</div>` : a && a.lite ? `<div class="lockrow">🔒 ${esc(jaLockTxt(R.hi, A))}</div>` : '') + (N ? '' : `<div class="trkrow">${JA_LV[A]}은 첫 Day가 올라오면 여기에 보여요</div>`) + `<div class="trkrow">${jaSerOf().n.replace(/^.*· /, '')} 이야기는 ${A ? JA_LV[A] + ' ' : ''}Day ${N}까지 나와 있어요. 이야기와 Day는 앞으로 점점 늘려 갈게요. 한글 발음은 읽기를 돕는 참고용이에요.</div>`;
@@ -7311,7 +7346,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.8.8';
+const VER = '2.9.0';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
