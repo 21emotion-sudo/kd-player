@@ -1914,6 +1914,8 @@ html body #lyrIn .bdd.onav.open .bddB{transform:rotate(180deg)}
 html body #lyrIn .say.l .bdd.onav .bddM{top:calc(100% + 6px);left:0;right:auto}
 html body #lyrIn .say.r .bdd.onav .bddM{top:calc(100% + 6px);right:0;left:auto}
 html body #lyrIn .say .bdd.onav.up .bddM{top:auto;bottom:calc(100% + 6px)}
+/* 2.8.3 (오너: "연결부 색이 이상해"): 재생 막대 둥근 위 모서리 뒤로 다이어리 배경이 보이게 – 막대를 모서리 크기만큼 위로 겹침 */
+html body #lyr+#selbar:not(.show)+#ctl{position:relative;margin-top:-22px}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -7176,7 +7178,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.8.2';
+const VER = '2.8.3';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
