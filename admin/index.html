@@ -193,6 +193,13 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .uc .row2 { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
 .btn.del { color: var(--danger); border-color: var(--danger); background: transparent; }
 .uc .hint { font-size: 12px; color: var(--text-tertiary); margin: 4px 0 0; }
+.bd-grp { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
+.bd-nogrp { color: var(--warn-ink); background: var(--warn-bg); }
+.shr { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; box-shadow: var(--shadow); }
+.shr .big { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; margin-bottom: 8px; }
+.shr .big b { font-size: 22px; }
+.shr .chips { margin: 6px 0; }
+.shr .note { margin: 6px 0 0; }
 .lnk { border: 0; background: none; color: var(--accent-ink); cursor: pointer; font-size: 13px; padding: 2px 0; text-decoration: underline; text-underline-offset: 2px; }
 #userTbl tr[data-e] { cursor: pointer; }
 #userTbl tr[data-e]:hover td { background: var(--surface-2); }
@@ -338,6 +345,7 @@ details.dl td.c-m { display: none; }
           <div class="sp"></div>
           <input class="search" id="uSearch" type="search" placeholder="이름 · 메일 찾기" aria-label="이름 · 메일 찾기">
         </div>
+        <div id="uShr"></div>
         <p class="note" id="uNote"></p>
         <div id="uList" class="ulist"></div>
         <div class="card">
@@ -756,8 +764,11 @@ function userTable(c, sel) {
 /* ===================== 이용자 관리 (앱 설정창 '구독자 관리'를 옮김 · 서버 admin / adminSet 그대로) ===================== */
 const ADM_K = { max: '맘껏', comp: '영구', adv: '상급', paid: '유료', free: '무료' };
 const admWait = r => /대기|신청/.test(r.st || '');
-const admPre = r => /출시\s*전/.test(r.plan || '');   // 서버 v5.13.7: 공유 링크로 바로 들어온 '영구(출시 전)'
-const admHit = (r, f) => !f || (f === '문제' ? admIss(r).length > 0 : f === '출시 전' ? admPre(r) && !admWait(r) : f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st || '') : ADM_K[r.kind] === f && !admWait(r));
+const admPre = r => /출시\s*전/.test(r.plan || '');
+const admShr = r => /공유 링크/.test(r.via || '');   // 서버 v5.13.7: 공유 링크로 바로 들어온 사람 (2026-12-19 오너: "링크로 들어오는 사용자는 이용자관리에서 알수있게 별도로 관리해줘. 그룹가입여부로")
+const G_MEM = 'https://groups.google.com/g/ad-player-testers/members';   // 서버 TESTER_GROUP 의 회원 추가 페이지
+st.ug = '';   // 서버 v5.13.7: 공유 링크로 바로 들어온 '영구(출시 전)'
+const admHit = (r, f) => !f || (f === '문제' ? admIss(r).length > 0 : f === '출시 전' ? admPre(r) && !admWait(r) : f === '공유 링크' ? admShr(r) : f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st || '') : ADM_K[r.kind] === f && !admWait(r));
 // 문제 있는 사람 (2026-12-19 오너: "메일 2번 돌아왔다거나 문제가 있는 사람들을 소팅해낼 수 있게 · 거기서 삭제를 하든지 변경을 하든지")
 // 무게 3 = 메일 실패 · 2 = 만료 지남 · 승인 오래 기다림 · 재시도 · 1 = 오래 접속 없음. 정지 · 거절인 사람은 메일 문제만 봄
 const dGap = (a, b) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5);
@@ -787,22 +798,23 @@ function renderUsers() {
   const u = st.users; if (!u) return;
   const rows = u.rows.filter(r => r.kind !== 'owner'), q = $('#uSearch').value.trim().toLowerCase(), W = costByEmail();
   const nDel = (u.del || []).length;
-  $('#uTabs').innerHTML = ['', '문제', '대기', '맘껏', '영구', '출시 전', '상급', '유료', '무료', '정지'].filter(f => f !== '출시 전' || rows.some(admPre)).map(f =>
+  $('#uTabs').innerHTML = ['', '공유 링크', '문제', '대기', '맘껏', '영구', '출시 전', '상급', '유료', '무료', '정지'].filter(f => (f !== '출시 전' || rows.some(admPre)) && (f !== '공유 링크' || rows.some(admShr))).map(f =>
     `<button type="button" data-f="${f}" aria-pressed="${st.uf === f}"${f === '문제' ? ' class="prob"' : ''}>${f === '문제' ? '문제 ⚠' : f || '전체'} <span>${rows.filter(r => admHit(r, f)).length}</span></button>`).join('') +
     (nDel ? `<button type="button" data-f="삭제됨" aria-pressed="${st.uf === '삭제됨'}">삭제됨 <span>${nDel}</span></button>` : '');
   $('#uNote').innerHTML = st.uf === '문제' ? (u.mf ? '메일 반송은 내 Gmail 받은편지함의 반송 알림 (최근 30일 · 10분마다 새로) 으로 셉니다. 문제 많은 사람부터.' :
     '<span class="ov">메일 반송은 말통 서버 v5.13.6 부터 보여요.</span> 지금은 만료 · 승인 대기 · 접속 없음만 봅니다.' + (u.mfErr ? ' (' + esc(u.mfErr) + ')' : '')) : '';
   if (st.uf === '삭제됨') { renderBin(u, q); return; }
-  const show = rows.filter(r => admHit(r, st.uf) && (!q || ((r.name || '') + ' ' + r.email).toLowerCase().includes(q)))
+  if (st.uf === '공유 링크') shrPanel(u, rows); else $('#uShr').innerHTML = '';
+  const show = rows.filter(r => admHit(r, st.uf) && (st.uf !== '공유 링크' || !st.ug || !u.g || (st.ug === 'y') === !!r.grp) && (!q || ((r.name || '') + ' ' + r.email).toLowerCase().includes(q)))
     .sort((a, b) => (st.uf === '문제' ? admW(b) - admW(a) : 0) || (admWait(b) - admWait(a)) || (b.reg || '').localeCompare(a.reg || '') || a.email.localeCompare(b.email));
   const opt = (list, v) => (v && list.indexOf(v) < 0 ? [v] : []).concat(list).map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
   $('#uList').innerHTML = show.map(r => {
     const info = [r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.disc ? '분야 ' + r.disc + (r.nd ? ' (' + r.nd + '개까지)' : '') : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · ');
     const iss = admIss(r);
     return `<div class="uc${iss.some(x => x.w >= 2) ? ' bad' : ''}" data-e="${esc(r.email)}">
-      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">영구 · 출시 전</em>' : '<em class="bd bd-comp">영구</em>') : r.kind === 'max' ? '<em class="bd bd-max">맘껏</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}
+      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">영구 · 출시 전</em>' : '<em class="bd bd-comp">영구</em>') : r.kind === 'max' ? '<em class="bd bd-max">맘껏</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}${admShr(r) && 'grp' in r ? (r.grp ? '<em class="bd bd-grp">그룹 ✓</em>' : '<em class="bd bd-nogrp">그룹 미가입</em>') : ''}
         <span class="sp"></span>${W[r.email] ? `<button type="button" class="lnk" data-cost="${esc(r.email)}" title="이용요금 표에서 보기">이번 달 ${won1(W[r.email])}</button>` : ''}</div>
-      <div class="uc2 note">${esc(info)}${r.mail && r.mail !== r.email ? ' · 받는 메일 ' + esc(r.mail) : ''}</div>
+      <div class="uc2 note">${esc(info)}${r.mail && r.mail !== r.email ? ' · 받는 메일 ' + esc(r.mail) : ''}${admShr(r) && admPre(r) && 'grp' in r ? ' · 출시 때 ' + (r.grp ? '영구 유지' : '30일 체험으로') : ''}</div>
       ${iss.length ? `<ul class="uiss">${iss.map(x => `<li${x.w < 2 ? ' class="lo"' : ''}>${esc(x.t)}</li>`).join('')}</ul>` : ''}
       <div class="uc3"><select data-k="plan" aria-label="등급">${opt(u.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(u.states, r.st)}</select><button type="button" class="btn pri sm" data-save>저장</button></div>
       ${iss.length ? `<p class="hint">상태 '정지' = 앱 접속과 매일 메일이 모두 멈춰요 (명단에는 남음)</p>` : ''}
@@ -812,7 +824,7 @@ function renderUsers() {
         <label>시작일 <input data-k="start" value="${esc(r.start)}" placeholder="2026-12-14 또는 전체"></label>
         <label>분야 수 <input data-k="nd" type="number" min="1" max="6" inputmode="numeric" value="${esc(r.nd || '')}" placeholder="1 (추가 분야마다 +1)"></label>
         <label>메모 <input data-k="memo" value="${esc(r.memo)}"></label>
-        <div class="row2"><button type="button" class="btn sm pri" data-save>저장</button><span class="sp"></span><button type="button" class="btn sm del" data-del>명단에서 삭제</button></div>
+        <div class="row2"><button type="button" class="btn sm pri" data-save>저장</button>${admShr(r) && r.grp === false ? '<button type="button" class="btn sm" data-invite>그룹 가입 안내 다시 보내기</button>' : ''}<span class="sp"></span><button type="button" class="btn sm del" data-del>명단에서 삭제</button></div>
         <p class="hint">받을 메일 = 매일 메일만 이 주소로 가요 · 로그인 메일은 그대로. 삭제하면 명단 파일의 '삭제됨' 탭으로 옮겨져 되살릴 수 있어요.</p>
       </details></div>`;
   }).join('') || '<div class="card note">해당하는 사람이 없습니다</div>';
@@ -823,6 +835,7 @@ $('#uList').onclick = async e => {
   const c = e.target.closest('[data-cost]'); if (c) { goCost(c.dataset.cost); return; }
   const dl = e.target.closest('[data-del]'); if (dl) { admDel(dl); return; }
   const rs = e.target.closest('[data-undel]'); if (rs) { admUndel(rs); return; }
+  const iv = e.target.closest('[data-invite]'); if (iv) { admInvite(iv); return; }
   const b = e.target.closest('[data-save]'); if (!b) return;
   const card = b.closest('.uc'), em = card.dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
   const p = { email: em };
@@ -850,6 +863,24 @@ async function admUndel(btn) {
   btn.disabled = true;
   try { const res = await call('adminSet', { email: em, undel: 1 }); if (res.list) st.users = res.list; st.uf = ''; renderUsers(); toast(em + ' 되살렸습니다'); }
   catch (e2) { toast('되살리기 실패: ' + e2.message); btn.disabled = false; }
+}
+function shrPanel(u, rows) {   // 공유 링크로 온 사람: 테스터 그룹 가입 여부 · 누구 링크로
+  const S = rows.filter(admShr), y = S.filter(r => r.grp).length, by = {};
+  S.forEach(r => { const k = (r.by || '').replace(/\s*\(.*\)$/, '') || '?'; const nm = (u.rows.find(x => x.email === k) || {}).name || k.split('@')[0]; by[nm] = (by[nm] || 0) + 1; });
+  const top = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => esc(k) + ' ' + n).join(' · ');
+  $('#uShr').innerHTML = `<div class="shr"><div class="big"><span>공유 링크로 온 사람 <b>${S.length}</b>명</span>` +
+    (u.g ? `<span>테스터 그룹 가입 <b style="color:var(--good-ink)">${y}</b></span><span>아직 안 함 <b style="color:var(--warn-ink)">${S.length - y}</b></span>` : '') + `</div>` +
+    (u.g ? `<div class="chips" id="uGrp" role="group" aria-label="그룹 가입으로 걸러 보기">${[['', '모두'], ['n', '그룹 미가입'], ['y', '그룹 가입']].map(([k, l]) => `<button type="button" data-g="${k}" aria-pressed="${st.ug === k}">${l} <span>${k === 'y' ? y : k === 'n' ? S.length - y : S.length}</span></button>`).join('')}</div>` :
+      `<p class="note"><span class="ov">테스터 그룹 가입 여부는 말통 서버 v5.13.7 부터 보여요.</span>${u.gErr ? ' (' + esc(u.gErr) + ')' : ''}</p>`) +
+    `<p class="note">추천한 사람: ${top || '–'} · <a data-ext href="${G_MEM}" target="_blank" rel="noopener">테스터 그룹 회원 추가 페이지 ↗</a></p>` +
+    `<p class="note">출시 날 (launchConvert): 그룹에 가입한 사람은 <b>영구</b>로 남고, 안 한 사람은 <b>30일 무료 체험</b>으로 바뀌어요. 미가입인 사람은 카드에서 가입 안내 메일을 다시 보낼 수 있어요.</p></div>`;
+}
+$('#uShr').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; st.ug = b.dataset.g; renderUsers(); });
+async function admInvite(btn) {
+  const em = btn.closest('.uc').dataset.e; if (!confirm(em + ' 님에게 테스터 그룹 가입 안내 메일을 다시 보낼까요?')) return;
+  btn.disabled = true;
+  try { const res = await call('adminSet', { email: em, invite: 1 }); if (res.list) st.users = res.list; renderUsers(); toast(res.invited ? '가입 안내를 보냈습니다' : '서버 v5.13.7 부터 보낼 수 있어요'); }
+  catch (e2) { toast('보내기 실패: ' + e2.message); btn.disabled = false; }
 }
 function renderBin(u, q) {
   const list = (u.del || []).filter(x => !q || ((x.name || '') + ' ' + x.email).toLowerCase().includes(q));
@@ -1307,7 +1338,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19n';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19o';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
