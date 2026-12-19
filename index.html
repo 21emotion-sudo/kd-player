@@ -2977,6 +2977,7 @@ async function toWav(buf) {
 const WAV_MAX = 7.5e6; // bytes of source audio (~15 min) – larger files play the mp3 directly
 
 async function openTrack(f, opt) {
+  LSTH = '';   // 2.4.15 목록에서 Day를 골랐으면 닫아도 플레이어에 남음
   if (f && f.ja) { if (!JIDX) await jaIdx(); if (!jaOk(f)) { toast('🔒 ' + jaLockTxt(f.ja, !!f.jaA), 6000); return; } }   // 1.63.0 잠긴 일본어 Day는 재생목록·이어 듣기로도 안 열림
   try { const sn = safeJSON(localStorage.getItem('kdp.seen')) || {}; if (f && !sn[f.id]) { sn[f.id] = 1; localStorage.setItem('kdp.seen', JSON.stringify(sn)); } } catch (e) { }   // 1.30.0
   if (!(opt && opt.stay) && typeof MODE !== 'undefined' && MODE !== 'diary') setMode('diary');   // 1.28.0
@@ -3870,7 +3871,14 @@ addEventListener('orientationchange', () => setTimeout(pageFix, 300)); document.
 function openSet() { tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
-$('#bListClose').onclick = closeAll;   // 1.62.4 (오너: "둘 다 닫기가 안 눌러져"): 1.62.0에서 이 줄이 위 줄의 // 설명 안으로 들어가 꺼져 있었음
+/* 2.4.15 (오너: "목록에서 그냥 닫기를 누르면 드라마 다이어리로 가야 되는데 플레이어가 돼"): 처음 화면의 '모든 Day 목록'으로 연 목록을
+   Day를 고르지 않고 닫으면(닫기 · 바깥 누르기) 목록을 연 처음 화면(드라마 다이어리 등)으로 돌아감 */
+var LSTH = '';
+function listShut() {
+  const k = LSTH, was = $('#side').classList.contains('open'); LSTH = ''; closeAll();
+  if (k && was && MODE === 'diary') { U2SUB = k.slice(1); setMode('home'); const h = $('#homeMain'); if (h) h.scrollTop = 0; }
+}
+$('#bListClose').onclick = listShut;   // 1.62.4 (오너: "둘 다 닫기가 안 눌러져"): 1.62.0에서 이 줄이 위 줄의 // 설명 안으로 들어가 꺼져 있었음
 /* 1.59.10 (오너: "말통를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말통 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
 /* 2.3.18 (오너: "처음으로 버튼 없애주고 말통 버튼으로 처음으로 가게해줘"): 드라마 다이어리·단어·표현 안의 ‹ 처음으로 단추를 없애고, 왼쪽 위 말통 로고가 처음 화면으로 */
 $('#tt').onclick = () => { if (!$('#tTitle .mtl')) { openList(); return; } if (MODE !== 'home') { U2SUB = ''; setMode('home'); } else if (U2SUB) { U2SUB = ''; homeRender(); const h = $('#homeMain'); if (h) h.scrollTop = 0; } else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
@@ -5664,7 +5672,7 @@ function tkFav() {
 function homeTalkGo(i) { openTalk(); if (MODE === 'talk' && $('#tkSet').style.display !== 'none') tkPick(i, true); }
 function homeDiary() { if (flSel() === 'ja') { jaOpen(jaNext().n, true); return; }   // 1.62.0 영어와 같은 다이어리 화면   // 1.61.0 일본어: 다이어리 탭 · 처음 화면 드라마 · 오늘의 목표 → 일본어 드라마 다음 Day
   const p = homePick(); if (p.f) homeOpen(p.f, true); else { setMode('diary'); openList(); } }
-function homeList(key) { setMode('diary'); if (key) { if (flSel() === 'ja') S.jtab = key; else S.tab = key; saveS(); } renderTabs(); renderList(); openList(); }
+function homeList(key) { LSTH = MODE === 'home' ? 'h' + U2SUB : ''; setMode('diary'); if (key) { if (flSel() === 'ja') S.jtab = key; else S.tab = key; saveS(); } renderTabs(); renderList(); openList(); }
 function homeTalk(i) { openTalk(); if (MODE !== 'talk') return; tkPick(i, false); }
 /* 다른 상황 순서: 많이 한 것부터, 그다음 원래 순서 (큰 단추 것은 빼고) */
 function tkOrder(skip) { const u = S.tkUse || {}; return TK_PRE.map((p, i) => i).filter(i => i !== skip).sort((a, b) => (u[b] || 0) - (u[a] || 0) || a - b); }
@@ -6358,7 +6366,7 @@ $('#bFlip').onclick = () => {
 };
 flipUI();
 if (!$('#bLoop').innerHTML) try { status(); } catch (e) {}
-$('#bSet').onclick = openSet; $('#veil').onclick = closeAll;
+$('#bSet').onclick = openSet; $('#veil').onclick = listShut;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max') + `<span>${on ? '원래대로' : '크게'}</span>`; $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
 $('#bFocus').onclick = () => setFocus(!document.body.classList.contains('focus'));
@@ -6801,6 +6809,7 @@ function renderJaFiles(pl, A) {   // 영어 목록과 같은 줄 (체크 · Day 
 }
 function jaList(go) {   // go = 다이어리 화면으로 가서 목록 (처음 화면의 '일본어 Day 목록')
   $('#jaWrap').classList.remove('show');
+  LSTH = go === true && MODE === 'home' ? 'h' + U2SUB : '';
   if (go === true && MODE !== 'diary') setMode('diary');
   renderTabs(); renderList(); openList();
 }
@@ -6875,7 +6884,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.4.14';
+const VER = '2.4.15';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
