@@ -6642,7 +6642,7 @@ function myRoleUI() {
   if (MY_LV_PICK === null || !MY_LV_DIRTY) MY_LV_PICK = MY_LVS.includes(cur0.lv) ? cur0.lv : '';
   myLvPaint(ok);
   myRfPaint(ok);
-  if (ok && MY_REFS === null && verGE(AUTH.v, MY_REF_V)) { MY_REFS = []; gsPost('myRef', { op: 'list' }).then(r => { MY_REFS = (r && r.list) || []; myRfPaint(myRoleOk(LIB && LIB.me)); }).catch(() => { }); }
+  if (AUTH.t && MY_REFS === null && verGE(AUTH.v, MY_REF_V)) { MY_REFS = []; gsPost('myRef', { op: 'list' }).then(r => { MY_REFS = (r && r.list) || []; myRfPaint(myRoleOk(LIB && LIB.me)); }).catch(() => { }); }
   $('#myRoleN').textContent = !ok && me.plan === 'comp' ? '🔒 베타 테스터에게도 열렸어요 · 서버를 새 버전으로 올리면 바로 적을 수 있어요.'
     : !ok
     ? '🔒 맞춤형 회원은 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 ' + (ja ? '일본어' : '영어') + ' 드라마를 받을 수 있어요 (베타 테스터는 맛보기로 3편).\n예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조.'   // 2.6.8 (오너: "예제 텍스트도 이미지글로 써줘")
@@ -6666,7 +6666,7 @@ function myRfPaint(ok) {
 $('#myRefL').addEventListener('click', async e => {
   const b = e.target.closest('button[data-id]'); if (!b || !confirm('이 참고 파일을 지울까요?')) return;
   b.disabled = true;
-  try { const r = await gsPost('myRef', { op: 'del', id: b.dataset.id }); MY_REFS = (r && r.list) || []; myRfPaint(true); toast('참고 파일을 지웠어요'); }
+  try { const r = await gsPost('myRef', { op: 'del', id: b.dataset.id }); MY_REFS = (r && r.list) || []; myRfPaint(myRoleOk(LIB && LIB.me)); toast('참고 파일을 지웠어요'); }
   catch (err) { b.disabled = false; toast('지우기 실패: ' + (err.message || err), 4000); }
 });
 function myRefB64(f) { return new Promise((ok, no) => { const R = new FileReader(); R.onload = () => ok(String(R.result).replace(/^data:[^,]*,/, '')); R.onerror = () => no(new Error('파일을 읽지 못했어요')); R.readAsDataURL(f); }); }
@@ -7119,7 +7119,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.7.6';
+const VER = '2.7.7';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 $('#setVer').textContent = 'v' + VER;   // 2.2.8 (오너: "버전을 설정을 누르면 맨위에 … 설정 글자 옆에 작게")
 document.querySelectorAll('#guideLink,.guideL').forEach(a => a.href = (location.pathname.includes('/me-') ? '../guide/' : 'guide/') + '?v=' + VER);   // 1.17.12: ?v= → always the newest guide
