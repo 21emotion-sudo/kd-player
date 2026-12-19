@@ -351,7 +351,7 @@ details.dl td.c-m { display: none; }
           </div>
           <p class="note">추가하면 바로 '활성'입니다. 메일은 보내지 않습니다.</p>
         </div>
-        <p class="note" id="plNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·드라마 목소리 모두 무제한 (서버 v5.12.0부터). <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
+        <p class="note" id="plNote">등급: 무료 = 승인일부터 5일 체험 (모든 기능, 끝나면 잠김) · 유료 = 전체 (만료일 지나면 잠김) · <b>영구</b> = 전체, 무료 제공, 만료 없음. <b>영구(출시 전)</b> = 공유 링크로 바로 들어온 사람: 출시 전까지 영구와 같고, 출시 날 30일 무료 체험으로 바뀜 (서버 v5.13.7). <b>맘껏</b> = 가족용: 영구에 더해 AI·통역·실시간 통역·원어민 목소리 모두 무제한 (서버 v5.12.0부터). <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
       </section>
 
       <!-- ===================== 귀뜸 (회의 통역 앱) 이용요금 ===================== -->
@@ -451,7 +451,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const won = v => '₩' + Math.round(v || 0).toLocaleString('ko-KR');
 const won1 = v => (v || 0) < 10 && (v || 0) > 0 ? '₩' + (Math.round(v * 10) / 10).toLocaleString('ko-KR') : won(v);
-const KIND = { t: '회화', h: '말소리 받아쓰기', i: '통역', a: 'AI 강사 질문', d: '발음 받아쓰기', s: '드라마 목소리', l: '실시간 통역' };
+const KIND = { t: '회화', h: '말소리 받아쓰기', i: '통역', a: 'AI 강사 질문', d: '발음 받아쓰기', s: '원어민 목소리', l: '실시간 통역' };
 const ORDER = ['t', 'h', 'i', 'a', 'd', 's', 'l'];          // 색은 이 순서대로 고정 (s1…s7)
 const COL = k => `var(--s${ORDER.indexOf(k) + 1})`;
 const PLAN_LAB = { owner: '관리자', max: '맘껏', comp: '영구', adv: '상급·맞춤', paid: '기본', free: '무료·체험' };   // 앱 설정창 'API 요금 · 사용자별'과 같은 이름
@@ -756,7 +756,8 @@ function userTable(c, sel) {
 /* ===================== 이용자 관리 (앱 설정창 '구독자 관리'를 옮김 · 서버 admin / adminSet 그대로) ===================== */
 const ADM_K = { max: '맘껏', comp: '영구', adv: '상급', paid: '유료', free: '무료' };
 const admWait = r => /대기|신청/.test(r.st || '');
-const admHit = (r, f) => !f || (f === '문제' ? admIss(r).length > 0 : f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st || '') : ADM_K[r.kind] === f && !admWait(r));
+const admPre = r => /출시\s*전/.test(r.plan || '');   // 서버 v5.13.7: 공유 링크로 바로 들어온 '영구(출시 전)'
+const admHit = (r, f) => !f || (f === '문제' ? admIss(r).length > 0 : f === '출시 전' ? admPre(r) && !admWait(r) : f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st || '') : ADM_K[r.kind] === f && !admWait(r));
 // 문제 있는 사람 (2026-12-19 오너: "메일 2번 돌아왔다거나 문제가 있는 사람들을 소팅해낼 수 있게 · 거기서 삭제를 하든지 변경을 하든지")
 // 무게 3 = 메일 실패 · 2 = 만료 지남 · 승인 오래 기다림 · 재시도 · 1 = 오래 접속 없음. 정지 · 거절인 사람은 메일 문제만 봄
 const dGap = (a, b) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5);
@@ -786,7 +787,7 @@ function renderUsers() {
   const u = st.users; if (!u) return;
   const rows = u.rows.filter(r => r.kind !== 'owner'), q = $('#uSearch').value.trim().toLowerCase(), W = costByEmail();
   const nDel = (u.del || []).length;
-  $('#uTabs').innerHTML = ['', '문제', '대기', '맘껏', '영구', '상급', '유료', '무료', '정지'].map(f =>
+  $('#uTabs').innerHTML = ['', '문제', '대기', '맘껏', '영구', '출시 전', '상급', '유료', '무료', '정지'].filter(f => f !== '출시 전' || rows.some(admPre)).map(f =>
     `<button type="button" data-f="${f}" aria-pressed="${st.uf === f}"${f === '문제' ? ' class="prob"' : ''}>${f === '문제' ? '문제 ⚠' : f || '전체'} <span>${rows.filter(r => admHit(r, f)).length}</span></button>`).join('') +
     (nDel ? `<button type="button" data-f="삭제됨" aria-pressed="${st.uf === '삭제됨'}">삭제됨 <span>${nDel}</span></button>` : '');
   $('#uNote').innerHTML = st.uf === '문제' ? (u.mf ? '메일 반송은 내 Gmail 받은편지함의 반송 알림 (최근 30일 · 10분마다 새로) 으로 셉니다. 문제 많은 사람부터.' :
@@ -799,12 +800,12 @@ function renderUsers() {
     const info = [r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.disc ? '분야 ' + r.disc + (r.nd ? ' (' + r.nd + '개까지)' : '') : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · ');
     const iss = admIss(r);
     return `<div class="uc${iss.some(x => x.w >= 2) ? ' bad' : ''}" data-e="${esc(r.email)}">
-      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? '<em class="bd bd-comp">영구</em>' : r.kind === 'max' ? '<em class="bd bd-max">맘껏</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}
+      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">영구 · 출시 전</em>' : '<em class="bd bd-comp">영구</em>') : r.kind === 'max' ? '<em class="bd bd-max">맘껏</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}
         <span class="sp"></span>${W[r.email] ? `<button type="button" class="lnk" data-cost="${esc(r.email)}" title="이용요금 표에서 보기">이번 달 ${won1(W[r.email])}</button>` : ''}</div>
       <div class="uc2 note">${esc(info)}${r.mail && r.mail !== r.email ? ' · 받는 메일 ' + esc(r.mail) : ''}</div>
       ${iss.length ? `<ul class="uiss">${iss.map(x => `<li${x.w < 2 ? ' class="lo"' : ''}>${esc(x.t)}</li>`).join('')}</ul>` : ''}
       <div class="uc3"><select data-k="plan" aria-label="등급">${opt(u.plans, r.plan)}</select><select data-k="st" aria-label="상태">${opt(u.states, r.st)}</select><button type="button" class="btn pri sm" data-save>저장</button></div>
-      ${iss.length ? `<p class="hint">상태 '정지' = 앱 접속이 막혀요 (명단에는 남음)</p>` : ''}
+      ${iss.length ? `<p class="hint">상태 '정지' = 앱 접속과 매일 메일이 모두 멈춰요 (명단에는 남음)</p>` : ''}
       <details${iss.some(x => x.w >= 3) ? ' open' : ''}><summary>받을 메일 · 만료일 · 시작일 · 분야 수 · 메모 · 삭제</summary>
         <label>받을 메일 <input data-k="mail" type="email" value="${esc(r.mail && r.mail !== r.email ? r.mail : '')}" placeholder="비우면 로그인 메일 (${esc(r.email)})" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label>만료일 <input data-k="exp" type="date" value="${esc(r.exp)}"></label>
@@ -830,7 +831,7 @@ $('#uList').onclick = async e => {
   if (Object.keys(p).length < 2) { toast('바뀐 내용이 없습니다'); return; }
   if (p.st === '활성' && admWait(r) && !confirm(em + ' 님을 승인하고 승인 안내 메일을 보낼까요?')) return;
   if (p.plan === '영구' && !confirm(em + ' 님을 영구 무료(전체 이용, 만료 없음)로 바꿀까요?')) return;
-  if (p.plan === '맘껏' && !confirm(em + ' 님을 맘껏(가족 · AI·통역·실시간 통역·목소리 모두 무제한, 만료 없음)으로 바꿀까요?\n쓴 만큼 API 요금이 나오고, 관리자 요금 화면에 보입니다.')) return;
+  if (p.plan === '맘껏' && !confirm(em + ' 님을 맘껏(가족 · AI·통역·실시간 통역·원어민 목소리 모두 무제한, 만료 없음)으로 바꿀까요?\n쓴 만큼 API 요금이 나오고, 관리자 요금 화면에 보입니다.')) return;
   b.disabled = true;
   try { const res = await call('adminSet', p); if (res.list) st.users = res.list; renderUsers(); toast('저장했습니다' + (res.mailed ? ' · 승인 메일을 보냈습니다' : '')); }
   catch (e2) { toast('저장 실패: ' + e2.message); b.disabled = false; }
@@ -838,7 +839,7 @@ $('#uList').onclick = async e => {
 async function admDel(btn) {
   const em = btn.closest('.uc').dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
   if (!('del' in st.users)) { toast('삭제는 말통 서버 v5.13.6 부터 돼요'); return; }
-  const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱에 로그인할 수 없게 됩니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
+  const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱 접속과 매일 메일이 모두 멈춥니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
   if (why === null) return;
   btn.disabled = true;
   try { const res = await call('adminSet', { email: em, del: 1, why }); if (res.list) st.users = res.list; renderUsers(); toast(em + ' 삭제했습니다 · \'삭제됨\'에서 되살릴 수 있어요'); }
@@ -1306,7 +1307,7 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-19l';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-19n';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
