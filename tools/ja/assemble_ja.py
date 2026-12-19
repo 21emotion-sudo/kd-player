@@ -1,6 +1,6 @@
 import json,os,sys,subprocess,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from build import parse,ADV,PCM,SER
+from build import parse,ADV,C1,LV,PCM,SER
 from hangul import conv
 SR=24000
 CH={'haru':{'ja':'ハル','ko':'하루'},'mio':{'ja':'ミオ','ko':'미오'},'kenta':{'ja':'ケンタ','ko':'켄타'},'clerk':{'ja':'店員','ko':'점원'},'staff':{'ja':'スタッフ','ko':'스태프'},'guide':{'ja':'町のおじいさん','ko':'동네 할아버지'},'seiyu':{'ja':'声優','ko':'성우'},'artist':{'ja':'作家さん','ko':'작가님'},'passer':{'ja':'カメラの人','ko':'카메라 든 사람'},
@@ -24,7 +24,7 @@ def marimba(f,ms,tau=.12,amp=6000):
     tt=np.arange(int(SR*ms/1000))/SR; x=(np.sin(2*np.pi*f*tt)+0.25*np.sin(2*np.pi*4*f*tt)*np.exp(-tt/.02))*np.exp(-tt/tau)*amp
     n=int(SR*.003); x[:n]*=np.linspace(0,1,n); return x
 chime=np.concatenate([marimba(784,130)[:int(SR*.11)],marimba(1175,350)]).astype(np.int16)
-root=sys.argv[1]+('/'+SER if SER else ''); out=f'{root}/adv' if ADV else root; os.makedirs(out,exist_ok=True)   # 상급은 ja/data/adv/ 에
+root=sys.argv[1]+('/'+SER if SER else ''); out=f'{root}/{LV}' if LV else root; os.makedirs(out,exist_ok=True)   # 중급(B2)은 ja/data/adv/, 상급(C1)은 ja/data/c1/ 에
 ONLY=[int(x) for x in sys.argv[2:]]   # 매일 제작: 새 Day만 만들고, 목록(index.json)은 out에 있는 epNN.json 전부로
 eps=parse(); idx=[]
 for n,ls in eps.items():
@@ -34,10 +34,10 @@ for n,ls in eps.items():
     lines=[]; prev=None
     for k,c in enumerate(cs):
         x=ls[c['i']]; raw=open(f'{d}/c{k:03d}.pcm','rb').read()
-        tp=(1.0 if ADV else TEMPO.get(c['v'],0.92)) if x['s'] not in ('E','W') else 0.95   # 상급은 원래 속도
+        tp=(1.0 if LV else TEMPO.get(c['v'],0.92)) if x['s'] not in ('E','W') else 0.95   # B2·C1 은 원래 속도
         a=trim(np.frombuffer(tempo(raw[:len(raw)//2*2],c['v'],tp),np.int16))
         if prev is not None:
-            gap=0.42 if ADV else 0.55
+            gap=0.42 if LV else 0.55
             if prev in ('T',) : gap=0.9
             if (x['s']=='D' and prev!='D') or (x['s']=='E' and prev!='E') or (x['s']=='W' and prev!='W'): parts.append(z(.5)); parts.append(chime); gap=0.6
             elif x['s'] in ('E','W'): gap=0.9
@@ -51,6 +51,7 @@ for n,ls in eps.items():
     T=ls[0]; used={x['s'] for x in ls}
     ep=dict(n=n,ja=T['ja'],kana=T['kana'],ko=T['ko'],audio=name,dur=round(len(raw)/2/SR,1),chars={k:v for k,v in CH.items() if k in used},lines=lines)
     if ADV: ep['adv']=1
+    if C1: ep['c1']=1
     json.dump(ep,open(f'{out}/ep{n:02d}.json','w'),ensure_ascii=False,separators=(',',':'))
     print(name,'%.1fs'%ep['dur'],os.path.getsize(f'{out}/{name}')//1024,'KB')
 import glob
@@ -58,10 +59,11 @@ for f in sorted(glob.glob(f'{out}/ep[0-9][0-9]*.json')):
     e=json.load(open(f,encoding='utf-8')); idx.append(dict(n=e['n'],ja=e['ja'],ko=e['ko'],dur=e['dur']))
 idx.sort(key=lambda x:x['n'])
 IP=f'{root}/index.json'; old=json.load(open(IP,encoding='utf-8')) if os.path.exists(IP) else {}
-if ADV:   # 상급: index.json 의 "adv" 목록만 바꾸고 나머지는 그대로
-    assert old,'상급은 중급 index.json 이 있는 out 에 만든다'
-    old['adv']=idx; J=old
-else:     # 중급: eps 를 다시 쓰되, 상급 목록("adv")은 지키기
+if LV:   # B2: index.json 의 "adv" 목록만, C1: "c1" 목록만 바꾸고 나머지는 그대로
+    assert old,'B2·C1 은 중급 index.json 이 있는 out 에 만든다'
+    old[LV]=idx; J=old
+else:     # 중급(B1): eps 를 다시 쓰되, B2·C1 목록("adv"·"c1")은 지키기
     J=dict(SERIES[SER],eps=idx)
-    if 'adv' in old: J['adv']=old['adv']
+    for k in ('adv','c1'):
+        if k in old: J[k]=old[k]
 json.dump(J,open(IP,'w'),ensure_ascii=False,indent=0)

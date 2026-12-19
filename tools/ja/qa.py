@@ -1,6 +1,6 @@
 import json,os,sys,base64,io,wave,urllib.request,difflib,re,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from build import parse,ADV,PCM,SER
+from build import parse,ADV,C1,PCM,SER
 def wav(raw):
     b=io.BytesIO(); w=wave.open(b,'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(raw); w.close(); return b.getvalue()
 def ask(raw):
@@ -25,5 +25,5 @@ for n in [int(a) for a in sys.argv[1:]] or sorted(eps):
         r=difflib.SequenceMatcher(None,N(want),N(got)).ratio()
         res.append(dict(n=n,k=k,r=round(r,2),want=want,got=got.strip()))
         if r<0.85: print(n,k,'%.2f'%r,'| want',want,'| got',got.strip(),flush=True)
-json.dump(res,open('qa_'+(SER+'_' if SER else '')+('adv_' if ADV else '')+'_'.join(sys.argv[1:])+'.json','w'),ensure_ascii=False,indent=0)
+json.dump(res,open('qa_'+(SER+'_' if SER else '')+('c1_' if C1 else 'adv_' if ADV else '')+'_'.join(sys.argv[1:])+'.json','w'),ensure_ascii=False,indent=0)
 print('checked',len(res),'low',sum(1 for x in res if x['r']<0.85))

@@ -25,7 +25,7 @@
 6. 플레이어 판 올림 없이 `ja/` 만 바뀌면 main 에 올리면 끝 (공개판 자동 빌드는 관리자판 변경 때만 돎 – ja/는 그대로 서비스됨).
    커밋 메시지: `일본어 Day N: <제목>`.
 
-## 상급 (2026-12-17~)
+## 상급 (2026-12-17~) – 3단계부터는 이름이 "중급(B2)" (아래 3단계 참고)
 영어 드라마처럼 Day마다 **중급 + 상급** 두 판. 상급 = 같은 Day·같은 장면·같은 사람(그림 `img/epNN.webp` 그대로)을
 원어민 속도·말투로 다시 쓴 것 (친구끼리 반말, 점원·스태프 경어, 관용구·덕질 말, 긴 문장, 줄 수 중급의 1.3배쯤).
 앱은 상급도 중급과 같은 화면·같은 한글 번역 설정으로 보여 준다 (1.63.0~, 오너: "상급 다이어리도 UI 똑같이").
@@ -42,6 +42,29 @@
 3. `ADV=1 python3 tts_ja.py N` → `ADV=1 python3 qa.py N` (0.85 아래 줄 중 일본어가 틀린 줄만 `pcm_adv/NN/cKKK.pcm` 지우고 다시, 읽기 틀리면 SUB_ADV 에).
 4. `ADV=1 python3 assemble_ja.py out N` → `ADV=1 python3 gen_words.py out` → `ja/data/adv/` 에 epNN.mp3·epNN.json·words.json, `ja/data/index.json` 복사.
 5. 커밋은 중급과 같이: `일본어 Day N: <제목>` (index.json 의 eps·adv 와 그 파일들을 같은 커밋에).
+
+## 3단계 (2026-12-19~)
+오너 결정: 일본어 드라마도 영어처럼 **세 단계**. 중급(B1) = `eps` (지금까지의 중급) · 중급(B2) = `adv` (지금까지의 '상급') · 상급(C1) = `c1` (새로).
+매일 새 Day 는 애니덕후(haru)·출장(trip) 둘 다 **B1 + B2 + C1** 을 만든다 (같은 Day·같은 장면·같은 사람·같은 그림 `img/epNN.webp`, 그림은 B1 때 한 번만).
+- 모든 도구에 `C1=1` (또는 `--c1`) 을 붙이면 C1 (`ADV=1` 과 같이 못 씀). `SER=trip` 과는 같이 씀.
+  | | 대본 | 소리 | 결과 |
+  |---|---|---|---|
+  | 애니덕후 B2 | `src/eps_adv.txt` | `pcm_adv/` | `ja/data/adv/` |
+  | 애니덕후 C1 | `src/eps_c1.txt` | `pcm_c1/` | `ja/data/c1/` |
+  | 출장 B2 | `src/eps_trip_adv.txt` | `pcm_trip_adv/` | `ja/data/trip/adv/` |
+  | 출장 C1 | `src/eps_trip_c1.txt` | `pcm_trip_c1/` | `ja/data/trip/c1/` |
+- C1 epNN.json 은 B1·B2 와 같은 모양 + `"c1":1` (`adv` 키 없음), `audio` 는 `c1/` 기준 이름 (`ep01.mp3`).
+  `index.json` 은 C1 로 만들면 `"c1": [{n,ja,ko,dur}…]` 목록만 바뀜 (B1 로 다시 만들어도 `adv`·`c1` 이 지켜지고, B2 로 만들어도 `c1` 이 지켜짐).
+- C1 단어장 `…/c1/words.json` (id 앞 `c`, 제목 '상급(C1) 표현·단어장'). B2 단어장 제목은 '중급(B2) 표현·단어장'.
+- C1 소리는 B2 처럼 원래 속도 (atempo 1.0, 줄 사이 0.42초). 읽기 고침: 애니덕후 C1 = `tts_ja.py` 의 `SUB_C1`, 출장 B2·C1 = `SUB_TRIP_HI`. QA 결과 `qa_c1_N.json` · `qa_trip_c1_N.json`.
+- 순서 (Day N, C1): `src/eps_c1.txt` 에 `@N` → `C1=1 python3 build.py` (furigana mismatch 0) → `C1=1 python3 tts_ja.py N` → `C1=1 python3 qa.py N`
+  → `C1=1 python3 assemble_ja.py ../../ja/data N` → `C1=1 python3 gen_words.py ../../ja/data`. 출장은 앞에 `SER=trip`.
+- **C1 쓰기 규칙**: JLPT N1 / 원어민에 가까운 말. 더 넓은 어휘, 관용구·사자성어(자연스러운 곳에), 출장은 섬세한 경어
+  (クッション言葉 '恐れ入りますが'·'差し支えなければ', 謙譲語Ⅱ '申します·参ります·いたします', 비즈니스 관용 표현), 接続表現으로 이은 긴 문장,
+  N 줄에 속마음(내적 독백). 줄 수는 B1 의 1.5~1.6배. E 3·W 5 는 N1 수준, **본문에 글자 그대로**, 그 Day 의 B1·B2 와 앞 C1 Day 와 겹치지 않게. D(日記) 는 다른 판과 같게.
+- **출장 B2 쓰기 규칙**: 애니덕후 B2 와 같음 (원어민 속도·자연스러운 말, 줄 수 B1 의 1.3배, E·W N2~N1). 거래처에는 丁寧語·尊敬語·謙譲語,
+  早瀬くん 과는 친해진 뒤에만 반말.
+- 커밋은 그 Day 의 index.json 과 B1·B2·C1 파일을 같이 (`일본어 Day N: <제목>`).
 
 ## 스토어 앱
 스토어 앱은 빌드할 때 ja/data를 앱 안에 넣지만, 1.61.4 스토어 빌드부터는 먼저 공개판 `ja/data/`에서 받고(5초 제한) 실패하면 앱 안 파일을 쓴다.
