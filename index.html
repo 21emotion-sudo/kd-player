@@ -1996,6 +1996,7 @@ html body #walkS{position:fixed;overflow:hidden;pointer-events:none;z-index:40}
 html body #walkS .wk{position:absolute;left:0;top:0;width:38px;height:50px;transform-origin:50% 100%}
 html body #walkS .wk i{display:block;width:100%;height:100%;background:center bottom/contain no-repeat}
 html body.wkG #homeMain{background:transparent!important;position:relative;z-index:1}
+html body:not(.wkG) #walkG{display:none}
 @media (prefers-reduced-motion: reduce){html body #walk,html body #walkG,html body #walkS,html.ui2 body #homeMain .u2Tile .wk{display:none}}
 html body.chWait #homeMain .u2Today,html body.chWait #homeMain .u2Seg,html body.chWait #homeMain .u2Lv,html body.chWait #side #tabs,html body.chWait #side #sbody{opacity:.35;transition:opacity .2s;pointer-events:none}
 html.bigtx body .obGo{height:auto;min-height:56px;padding:9px 14px;flex-wrap:wrap;line-height:1.25;column-gap:6px}
@@ -7802,7 +7803,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.18';
+const VER = '2.9.19';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
