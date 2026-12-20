@@ -1955,6 +1955,28 @@ html body #chRep .btn{margin:0 6px 6px 0}
 html body{word-break:keep-all;overflow-wrap:break-word}
 html body #lyrIn .dlErr small{display:inline-block;margin:6px 0;font-size:13px;color:var(--mute);word-break:break-all}
 html body #lyrIn .dlErr .btn{margin:8px 0}
+html body #trkField .fg{display:inline-flex;align-items:center;flex:none;max-width:100%;gap:0}
+html body #trkField .fg>button[data-f]{min-width:0}
+html body #trkSet .chips button.soon:not(.on){background-color:#f7f4f0;background-image:none;color:#a0958a;border:1.5px dashed #d8cdc1}
+html body #trkSet .chips button.soon::after{content:'준비 중';display:inline-block;margin-left:5px;padding:1px 6px;border-radius:8px;background:#ebe4db;color:#857869;font-size:11px;font-weight:700;line-height:1.5;vertical-align:1px;white-space:nowrap}
+html body #trkSet .chips button.soon.on::after{background:rgba(255,255,255,.28);color:#fff}
+html.bigtx body #top #bList,html.bigtx body #top #bAsk,html.bigtx body #top #bVoc,html.bigtx body #top #bPrint,html.bigtx body #top #bSet,html.bigtx body #top #u2Back{font-size:calc(11px / var(--tz))!important}
+html.bigtx body #top :is(#bList,#bAsk,#bVoc,#bPrint,#bSet,#u2Back) span{font-size:inherit!important}
+html.bigtx body #ctl .cap{font-size:calc(9.5px * min(var(--tz), 1.1) / var(--tz))!important;white-space:nowrap}
+html.bigtx body #ctl .stp span{font-size:calc(13px * min(var(--tz), 1.1) / var(--tz))!important;white-space:nowrap}
+html.bigtx body #ctl .stp button{font-size:calc(17px * min(var(--tz), 1.1) / var(--tz))!important}
+html.bigtx body #ctl #bLoop,html.bigtx body #ctl #bFocus,html.bigtx body #ctl #bFlip,html.bigtx body #ctl #bLoop *,html.bigtx body #ctl #bFocus *{font-size:calc(10.5px * min(var(--tz), 1.1) / var(--tz))!important}
+html.bigtx body #ctl #bFlip .fc,html.bigtx body #ctl #bFlip .fc b,html.bigtx body #ctl #bFlip .fc small{font-size:calc(11.5px * min(var(--tz), 1.1) / var(--tz))!important}
+html.bigtx body .l:has(> #bQueue){flex-wrap:wrap}
+html.bigtx body .l:has(> #bQueue) #bQueue{flex:1 1 100%}
+html.bigtx body .u2HTop{flex-wrap:wrap;row-gap:6px}
+html.bigtx body .u2RTag,html.bigtx body .u2MyW{white-space:nowrap}
+html.bigtx body .obGo{height:auto;min-height:56px;padding:9px 14px;flex-wrap:wrap;line-height:1.25;column-gap:6px}
+html.bigtx body .obGo small{flex-basis:100%;font-size:.78em}
+html.bigtx body .dnRow .obGo{min-height:50px}
+html.bigtx body .dnQ{flex-direction:column;align-items:flex-start;gap:3px}
+html.bigtx body .dnQ span{margin-left:0;text-align:left}
+html.bigtx body .dnN small{display:block;line-height:1.3}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2488,6 +2510,47 @@ function thUI() { const t = S.theme || 'auto'; document.querySelectorAll('#thSeg
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#thSeg button'); if (!b) return; S.theme = b.dataset.t; saveS(); themeApply(); thUI(); });
 /* 2.8.8 (오너: "다크모드 자동이 우선으로 해주고 설정에서 끌수있게 해줘"): 기본 = 자동 · 끄기 = 늘 밝게 · 지금 어떤 화면인지 */
 function thNow() { const e = $('#thNow'); if (e) e.textContent = (S.theme || 'auto') === 'auto' ? '지금: ' + (DK_ON ? '어두운 화면' : '밝은 화면') + ' (휴대폰 설정 따라)' : (S.theme === 'light' ? '꺼짐' : '늘 켜짐'); }
+/* 2.9.11 휴대폰 글자 크기를 키운 사람 (오너: "텍스트를 크게 하는사람들은 어떻게 해야돼? 텍스트들이 다 넘치는데")
+   · 1.12배부터: html.bigtx (버튼 높이 자동 · 줄 바꿈 · 좁은 칸은 위아래로)
+   · 1.3배를 넘으면: 말통 화면 글자는 1.3배까지만 키움 (그 위로는 화면이 깨짐 · 가사 크기는 설정의 글자 크기로 더 키울 수 있음) */
+const TZ_CAP = 1.3, TZ_BIG = 1.12; let TZ = 1;
+function tzMeasure(D) {
+  D = D || document; const e = D.createElement('div'); e.setAttribute('aria-hidden', 'true');
+  e.style.cssText = 'position:absolute;left:-9999px;top:0;width:300px;visibility:hidden;pointer-events:none;font:400 20px/1 sans-serif;padding:0;margin:0;border:0;letter-spacing:0';
+  e.innerHTML = '<span style="display:inline-block;font:400 100px/1 sans-serif">가</span> ' + '가나다라 '.repeat(60);
+  D.body.appendChild(e);
+  const a = parseFloat(D.defaultView.getComputedStyle(e).fontSize) / 20, b = e.firstChild.getBoundingClientRect().height / 100; e.remove();
+  const z = Math.max(a || 0, b || 0); return z > 0.5 && z < 5 ? z : 1;
+}
+function tzCSS(m, cls, D) {
+  D = D || document; const out = [`html.${cls}{font-size:calc(16px * ${m})}`];
+  const sel = s => s.split(/,(?![^(]*\))/).map(x => { x = x.trim(); if (!x) return x; if (/^html\b/.test(x)) return x.replace(/^html/, 'html.' + cls); if (/^:root\b/.test(x)) return x.replace(/^:root/, ':root.' + cls); return 'html.' + cls + ' ' + x; }).join(',');
+  const walk = (L, acc) => { for (const r of L) {
+    if (r.type === 1) { const st = r.style; let v = st.getPropertyValue('font-size').trim(), imp = st.getPropertyPriority('font-size');
+      if (!v) { const f = st.getPropertyValue('font'), x = f && f.match(/(?:^|\s)(\d*\.?\d+(?:px|pt))(?=\/|\s|$)/); if (x) { v = x[1]; imp = st.getPropertyPriority('font'); } }   // var() 가 든 font 묶음 표기는 낱개로 안 풀림
+      if (!v || !/\d|var\(/.test(v) || /\d(?:r?em|%)/.test(v)) continue;   // em·% 는 부모를 따라 이미 줄어듦
+      acc.push(`${sel(r.selectorText)}{font-size:calc(${v} * ${m})${imp ? ' !important' : ''}}`); }
+    else if (r.type === 4 || r.type === 12) { const a2 = []; walk(r.cssRules, a2); if (a2.length) acc.push(`@${r.type === 4 ? 'media ' + r.conditionText : 'supports ' + r.conditionText}{${a2.join('\n')}}`); }
+  } };
+  for (const sh of D.styleSheets) { if (sh.ownerNode && /^(tzCss|dkCss)$/.test(sh.ownerNode.id)) continue; let rs; try { rs = sh.cssRules; } catch (e) { continue; } walk(rs, out); }
+  return out.join('\n');
+}
+function tzDoc(D, z) {
+  const H = D.documentElement, cap = z > TZ_CAP + 0.02, k = cap ? z.toFixed(2) + '|' + VER : '';
+  H.classList.toggle('bigtx', z >= TZ_BIG); H.style.setProperty('--tz', (cap ? TZ_CAP : Math.max(z, 1)).toFixed(3));
+  let el = D.getElementById('tzCss');
+  if (!cap) { if (el) el.remove(); H.classList.remove('tzcap'); return; }
+  if (!el || el.dataset.k !== k) { if (el) el.remove(); H.classList.remove('tzcap'); const css = tzCSS(+(TZ_CAP / z).toFixed(4), 'tzcap', D); el = D.createElement('style'); el.id = 'tzCss'; el.dataset.k = k; el.textContent = css; D.head.appendChild(el); }
+  H.classList.add('tzcap');
+}
+function tzApply() {
+  try { TZ = tzMeasure(); tzDoc(document, TZ); } catch (e) { console.warn('tz', e); }
+  tzFrames();
+}
+function tzFrames() { ['#vocFrame', '#jaFrame'].forEach(q => { try { const d = $(q).contentDocument; if (d && d.body && d.head) tzDoc(d, tzMeasure(d)); } catch (e) { } }); }
+['#vocFrame', '#jaFrame'].forEach(q => { const f = $(q); if (f) f.addEventListener('load', tzFrames); });
+let TZ_T = 0; const tzLater = () => { clearTimeout(TZ_T); TZ_T = setTimeout(tzApply, 250); };
+addEventListener('resize', tzLater); document.addEventListener('visibilitychange', () => { if (!document.hidden) tzLater(); });
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
@@ -6816,14 +6879,14 @@ function trkUI() {
     const X = $('#trkX'), myOn = myChOk() && S.tab === 'my' && !trk.given; $('#trkSet').appendChild(X);
     /* 2.3.9 (오너: "건설엔지니어링 선택시 나타나는 서브는 기본적으로 건설엔지니어링 우측 '아래 삼각형 아이콘'을 눌러야 나오는 접힌 메뉴로 · 다른 역할들도 세부 역할이 나오면 그때는 그렇게"):
        자리·세부가 있는 분야(건설 · 이야기가 열린 분야) = 단추 오른쪽 ▼ · 처음엔 접힘 · ▼를 눌러야 펼침 (분야 단추는 고르기만) */
-    $('#trkField').innerHTML = (myChOk() ? `<button type="button" data-my="1" class="myCh${myOn ? ' on' : ''}">✨ 내가 정한 역할</button>` : '') + FLD.map(([k, n]) => `<button data-f="${k}" class="${trk.fld === k && !myOn ? 'on' : ''}${trkHasSub(k) ? '' : ' soon'}">${n}</button>` +
-      (trkHasSub(k) ? `<button type="button" class="trkTg" data-t="${k}" aria-label="${n} 자리·세부 ${trk.fld === k && trk.xo ? '접기' : '펼치기'}" aria-expanded="${trk.fld === k && trk.xo ? 'true' : 'false'}"><i aria-hidden="true">▼</i></button>` : '')).join('');
+    $('#trkField').innerHTML = (myChOk() ? `<button type="button" data-my="1" class="myCh${myOn ? ' on' : ''}">✨ 내가 정한 역할</button>` : '') + FLD.map(([k, n]) => `<span class="fg">` + `<button data-f="${k}" class="${trk.fld === k && !myOn ? 'on' : ''}${trkHasSub(k) ? '' : ' soon'}">${n}</button>` +
+      (trkHasSub(k) ? `<button type="button" class="trkTg" data-t="${k}" aria-label="${n} 자리·세부 ${trk.fld === k && trk.xo ? '접기' : '펼치기'}" aria-expanded="${trk.fld === k && trk.xo ? 'true' : 'false'}"><i aria-hidden="true">▼</i></button>` : '') + `</span>`).join('');   // 2.9.11 (오너: "아이콘 배열도 엉망"): 분야 단추와 ▼를 한 덩어리로 · 줄이 바뀌어도 ▼가 다음 줄로 혼자 떨어지지 않음
     const f = fl(), con = trk.fld === 'con';
     $('#trkRole').innerHTML = con ? TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('')
       : f[2].map(([k, n]) => `<button data-r="${k}" class="${trk.role === trk.fld && trk.disc[0] === k ? 'on' : ''}${FLD_LAUNCH.includes(trk.fld + '_' + k) ? '' : ' soon'}">${n}</button>`).join('');
     $('#trkDiscBox').style.display = con ? '' : 'none';
     const tg = $('#trkField').querySelector(`[data-t="${trk.fld}"]`), open = !!tg && !!trk.xo;
-    X.style.display = open ? '' : 'none'; if (tg) tg.after(X);
+    X.style.display = open ? '' : 'none'; if (tg) (tg.closest('.fg') || tg).after(X);
     if (con) $('#trkDisc').innerHTML = TRK_DISCS.map(([k, n]) => `<button data-d="${k}" class="${trk.disc.includes(k) ? 'on' : ''}">${n}</button>`).join('');
     const j = !con && f[2].find(x => trk.role === trk.fld && x[0] === trk.disc[0]);
     const rn = (TRK_ROLES.find(x => x[0] === trk.role) || [])[1] || '', dn = trk.disc.map(k => TRK_NAME_D[k] || k).join(', ');
@@ -7512,8 +7575,9 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.10';
-try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
+const VER = '2.9.11';
+try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
+try { tzApply(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 // 2.9.4 설정 설명 접기 (오너: "아이콘 하나만 남겨놓고 그걸누르면 설명이 있겠구나라고 인식하게만하고 접어줘 설정 모든항목에 대해서 그렇개 해줘")
 // 설명 글마다 제목(또는 바로 앞 스위치) 옆에 ⓘ 하나 – 누르면 그 항목의 설명이 펼쳐지고 다시 누르면 접힘. 설명이 비어 있으면 ⓘ도 숨김.
 function infoInit() {
