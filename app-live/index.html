@@ -2606,6 +2606,39 @@ function walkTalk() { const d = new Date(), h = d.getHours(), wd = d.getDay(), L
     if (dn >= G.length) L.push('오늘 목표 다 했어요!', '오늘 최고예요!'); else if (h >= 18 && !G[0].ok) L.push('오늘 드라마 아직이에요!'); else if (h >= 18 && !G[1].ok) L.push('오늘 대화 한 번 해요!'); if (st >= 3) L.push(st + '일째 연속이에요!'); } catch (e) { }
   if (wd === 0 || wd === 6) L.push('주말이다!', '쉬는 날엔 드라마!'); else if (wd === 5 && h >= 12) L.push('불금이다!'); else if (wd === 1 && h < 14) L.push('월요일 힘내요!');
   return L[Math.floor(Math.random() * L.length)]; }
+/* 2.9.22 (오너: "캐릭터끼리는 자기들 끼리 대화 하는것 처럼 하다가 자기 홍보를 하는걸로 해줘. 일상 대화하다가..그래도 드라마지~, AI도 말잘해 뭐 이렇게 귀엽게 홍보대사 역할을 하는 컨셉으로 해줘."):
+   아래 캐릭터가 둘 이상이면 9~18초마다 둘이 말을 주고받음 · 일상 말 → 맞장구 → 말통 자랑 순서 · 대화 중에는 혼자 하는 말을 쉼
+   혼자 말할 때도 가끔 말통 자랑 */
+const WALK_PROMO = ['그래도 드라마지~', 'AI도 말 잘해!', '통역도 해 줘요!', '단어도 외워 줘요!', '말통 최고!', '같이 들어요~', '드라마 한 편 어때?', 'AI랑 수다 떨자!'];
+const WALK_RE = ['맞아요~', '나도 나도!', '그러게요', '진짜요?', '헤헤', '그쵸?', '완전 공감!'];
+const WALK_CHAT = [
+  ['오늘 뭐 했어요?', '그냥 뒹굴뒹굴…', '그래도 드라마지~', '한 편만 듣자!'],
+  ['심심하다~', '나랑 놀아요!', 'AI도 말 잘해!', '영어로 수다 떨자!'],
+  ['영어 어려워…', '괜찮아요!', '드라마로 들으면 쉬워요~'],
+  ['해외 출장 가요!', '말 안 통하면?', '통역해 주잖아요!', '든든하다~'],
+  ['단어가 안 외워져…', '나도 그래요', '단어 · 표현 있잖아!', '조금씩 하면 돼요'],
+  ['배고프다~', '나도…', '밥 먹으면서 한 편!'],
+  ['어제 그 장면 봤어요?', '봤어요! 대박!', '다음 화 궁금해~', '내일 또 나와요!'],
+  ['발음이 걱정돼요', 'AI한테 말해 봐요', '고쳐 주더라!', '말통 최고!'],
+  ['일본 여행 가요!', '일본어도 돼요?', '당연하죠~', 'こんにちは!'],
+  ['오늘 피곤해…', '푹 쉬어요', '누워서 들으면 돼요~'],
+  ['우리 뭐 해요?', '말통 자랑이요!', '드라마 짱!', 'AI도 짱!'],
+  ['친구한테 자랑할래요', '뭘요?', '말통이요!', '같이 해요~'],
+  ['나 주인공 같지?', '드라마 속에서?', '내 역할로 나와요!', '신기하다~'],
+  ['회의 때 떨려요…', '미리 연습해요', 'AI가 상대해 줘요!']];
+const wPick = A => A[Math.floor(Math.random() * A.length)];
+function walkSolo(own) { const r = Math.random(); return r < 0.25 ? wPick(WALK_PROMO) : r < 0.5 && own ? own : walkTalk(); }
+function walkSay(w, t, ms) { const e = w && w.alive && w.el && w.el.isConnected && w.el.querySelector(w.tile ? 'em' : 'b'); if (!e || !t) return false;
+  e.textContent = t; w.el.classList.add('rest'); clearTimeout(w.st); const el = w.el; w.st = setTimeout(() => el.classList.remove('rest'), ms); return true; }
+let WALK_CT = 0;
+function walkChat() {
+  clearTimeout(WALK_CT); WALK_CT = setTimeout(walkChat, 9000 + Math.random() * 9000); if (!walkOk()) return;
+  const P = WALK_G.filter(w => w.alive && !w.moving && !w.chat && w.el && w.el.isConnected && w.el.querySelector(w.tile ? 'em' : 'b')); if (P.length < 2) return;
+  const a = P.splice(Math.floor(Math.random() * P.length), 1)[0], b = wPick(P), L = Math.random() < 0.35 ? [walkTalk(), wPick(WALK_RE), wPick(WALK_PROMO)] : wPick(WALK_CHAT).slice();
+  a.chat = b.chat = 1;
+  L.forEach((t, i) => setTimeout(() => { walkSay(i % 2 ? b : a, t, 2500); if (i === L.length - 1) setTimeout(() => { a.chat = b.chat = 0; }, 2600); }, i * 1900));
+}
+WALK_CT = setTimeout(walkChat, 7000);
 function walkTileEls() { return Object.keys(WALK_TILES).map(id => document.getElementById(id)).filter(e => e && e.offsetWidth && e.querySelector('svg')); }
 function walkTileSpot(tile) { const ir = tile.querySelector('svg').getBoundingClientRect(), tr = tile.getBoundingClientRect(), x0 = Math.round(ir.right - tr.left + 6);
   return { x0, x1: Math.max(x0, Math.round(tr.width - 48)), y: Math.round(ir.bottom - tr.top + 3 - 53) }; }
@@ -2624,7 +2657,7 @@ function walkTileLoop(w) {
   const at = `translate(${w.x}px,${w.y}px)`, r = Math.random(); let a;
   if (r < 0.62) {   // 콩콩콩
     a = w.el.animate([0, -9, 0, -9, 0, -9, 0].map(d => ({ transform: `translate(${w.x}px,${w.y + d}px)` })), { duration: 720, easing: 'ease-in-out', fill: 'forwards' });
-    if (Math.random() < 0.4) { const em = w.el.querySelector('em'); if (em) em.textContent = Math.random() < 0.5 ? WALK_TILES[w.tile] || '' : walkTalk(); w.el.classList.add('rest'); setTimeout(() => w.el.classList.remove('rest'), 1900); }
+    if (!w.chat && Math.random() < 0.4) walkSay(w, walkSolo(WALK_TILES[w.tile]), 1900);
   } else {   // 아이콘을 넘지 않는 안에서 몇 걸음
     const tx = Math.round(sp.x0 + Math.random() * (sp.x1 - sp.x0)); w.el.classList.add('mv');
     a = w.el.animate([{ transform: at }, { transform: `translate(${tx}px,${w.y}px)` }], { duration: Math.max(500, Math.abs(tx - w.x) * 32), easing: 'ease-in-out', fill: 'forwards' }); w.x = tx;
@@ -2723,7 +2756,7 @@ function walkEdgeLoop(w) {
   if (r < 0.5) { const tx = Math.round(ed.x0 + Math.random() * (ed.x1 - ed.x0)); el.classList.add('mv');
     a = el.animate([{ transform: `translate(${w.x}px,${w.y}px)` }, { transform: `translate(${tx}px,${w.y}px)` }], { duration: Math.max(900, Math.abs(tx - w.x) * 34), easing: 'ease-in-out', fill: 'forwards' }); w.x = tx; }
   else { a = el.animate([0, -7, 0, -7, 0].map(d => ({ transform: `translate(${w.x}px,${w.y + d}px)`, clipPath: walkClip(d) })), { duration: 560, easing: 'ease-in-out', fill: 'forwards' });
-    if (Math.random() < 0.45) { const b = el.querySelector('b'); if (b) b.textContent = Math.random() < 0.3 ? w.hi : walkTalk(); el.classList.add('rest'); setTimeout(() => el.classList.remove('rest'), 2000); } }
+    if (!w.chat && Math.random() < 0.45) walkSay(w, walkSolo(w.hi), 2000); }
   a.onfinish = () => { el.classList.remove('mv'); w.t = setTimeout(() => walkEdgeLoop(w), 900 + Math.random() * 2400); };
 }
 function walkGClear() { WALK_G.forEach(w => { w.alive = false; clearTimeout(w.t); w.el.remove(); }); WALK_G = []; document.body.classList.remove('wkG'); }
@@ -7885,7 +7918,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.21';
+const VER = '2.9.22';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
