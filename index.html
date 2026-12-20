@@ -5142,7 +5142,7 @@ async function tkCall(said, end, audio) {
   } else if (r && r.sayErr && /다 썼/.test(r.sayErr)) tkSayOff = new Date().toDateString();
   if (r && r.max) { aiLeft = { left: r.left, max: r.max }; try { akKeyUI(); } catch (e) { } }
   if (r && r.trialWeek != null) TK.tw = r.trialWeek;
-  TK.ms = { t0: ms0, tx: Date.now(), vo: 0, en: r && r.reply_en, au: !!audio }; tkMsShow();
+  TK.ms = { t0: ms0, tx: Date.now(), vo: 0, en: r && r.reply_en, au: !!audio, ms: r && r.ms, gms: r && r.gms }; tkMsShow();
   return r;
 }
 /* 2.9.26 (오너: "반응속도가 여전히 좀 느려"): 관리자에게만 걸린 시간을 보여 줌 – 서버가 글을 주기까지 · 그 뒤 목소리가 나오기까지 */
@@ -5150,7 +5150,8 @@ function tkMsShow() {
   const m = TK.ms, el = $('#tkMs'); if (!el) return;
   if (!m || !(LIB && LIB.me && LIB.me.plan === 'owner')) { el.textContent = ''; return; }
   const f = n => (n / 1000).toFixed(1);
-  el.textContent = '⏱ ' + (m.au ? '받아쓰기+답 ' : '답 글 ') + f(m.tx - m.t0) + '초' + (m.vo ? ' · 목소리 +' + f(m.vo - m.tx) + '초' + (m.vc ? ' (저장된 목소리)' : '') : '');
+  const sv = m.ms > 0 ? ' (서버 ' + f(m.ms) + (m.gms > 0 ? ' · AI ' + f(m.gms) : '') + ')' : '';
+  el.textContent = '⏱ ' + (m.au ? '받아쓰기+답 ' : '답 글 ') + f(m.tx - m.t0) + '초' + sv + (m.vo ? ' · 목소리 +' + f(m.vo - m.tx) + '초' + (m.ph ? ' (휴대폰 음성)' : m.vc ? ' (저장된 목소리)' : '') : m.sv ? ' · 목소리 받음 +' + f(m.sv - m.tx) + '초' : '');
 }
 $('#tkStart').onclick = async () => {
   if (!$('#tkSit').value.trim() && TK_PRE[TK.rnd]) {   // 1.41.1: 비워 두면 흐린 글씨(무작위 상황)로 시작
@@ -6265,7 +6266,8 @@ function tkPhone0(text) {
 }
 async function tkSay(text, who, g) {
   const rv = who === 'ai' && TK.rv && TK.turns[TK.rv.i] && TK.turns[TK.rv.i].en === text ? TK.rv : null; if (TK.rv && !rv) tkRvDone();   // 1.59.4
-  const tkPhone = t => { if (rv) tkRvDone(); return tkPhone0(t); };
+  const tkMsHit = () => who === 'ai' && TK.ms && TK.ms.en === text;
+  const tkPhone = t => { if (rv) tkRvDone(); if (tkMsHit() && !TK.ms.vo) { TK.ms.vo = Date.now(); TK.ms.ph = 1; tkMsShow(); } return tkPhone0(t); };
   if (!text) { if (rv) tkRvDone(); return; } tkStop(); TK.spk = who === 'ai' && document.body.classList.contains('mtalk') && $('#tkChat').style.display !== 'none';
   const k = who + g + ':' + text; let url = tkWav.get(k); let tkMsNew = false;
   if (!url) { try { const c = await caches.open(TK_SAYC), hit = await c.match(tkSayKey(k)); if (hit) { url = URL.createObjectURL(await hit.blob()); tkWav.set(k, url); } } catch (e) { } }   // 1.41.0
@@ -6273,7 +6275,7 @@ async function tkSay(text, who, g) {
   if (!url) {
     const w = $('#tkWait'), wt = '🔊 AI가 말하려고 준비 중…'; if (w && !w.textContent) w.textContent = wt;
     const wOff = () => { if (w && w.textContent === wt) w.textContent = ''; };
-    try { const r = await gsPost('say', { text, who, g }); wOff(); tkMsNew = true; const wb = pcmWav(r.pcm, r.rate || 24000); url = URL.createObjectURL(wb); tkWav.set(k, url); try { (await caches.open(TK_SAYC)).put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } })); } catch (e) { } }
+    try { const r = await gsPost('say', { text, who, g }); wOff(); tkMsNew = true; if (tkMsHit()) { TK.ms.sv = Date.now(); tkMsShow(); } const wb = pcmWav(r.pcm, r.rate || 24000); url = URL.createObjectURL(wb); tkWav.set(k, url); try { (await caches.open(TK_SAYC)).put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } })); } catch (e) { } }
     catch (e) { wOff(); if (/다 썼/.test(e.message || '')) tkSayOff = new Date().toDateString(); toast(String(e.message || '목소리를 받지 못했어요').replace(/드라마 목소리/g, '원어민 목소리'), 3000); return tkPhone(text); }   // 1.43.0: 한도가 차면 오늘은 휴대폰 음성으로만 (다시 묻지 않음)
   }
   if (rv) { try { rv.plan = await tkRvPlan(url, text); } catch (e) { } if (TK.rv !== rv) return; }
@@ -7946,7 +7948,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.26';
+const VER = '2.9.27';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
