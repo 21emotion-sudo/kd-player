@@ -400,6 +400,7 @@ details.ll td.c-m { display: none; }
           <div class="tile"><div class="k">말일까지 예상</div><div class="v" id="tFc">–</div><div class="s" id="tFcS"></div></div>
           <div class="tile"><div class="k">쓴 사람</div><div class="v" id="tUsers">–</div><div class="s" id="tUsersS"></div></div>
         </div>
+        <p class="note" id="tProdNote" style="margin:6px 2px 0"></p>
 
         <div class="card">
           <div class="hd"><h2>일별 이용금액</h2><span class="note">막대를 누르면 그날만 봅니다</span><div class="sp"></div><button class="btn sm" id="dayTblBtn">표로 보기</button></div>
@@ -763,20 +764,27 @@ function renderCost() {
   const total = d.cut ? days.reduce((a, x) => a + x.tot, 0) : days.reduce((a, x) => a + x.tot, 0) || c.total || 0;
   const todayStr = c.cur ? st.ym.slice(0, 4) + '-' + st.ym.slice(4) + '-' + String(c.today).padStart(2, '0') : '';
   const todayRow = days.find(x => x.d === todayStr), yRow = days.find(x => x.d === prevDay(todayStr));
+  const P = prodWon(st.ym.slice(0, 4) + '-' + st.ym.slice(4));   // 2026-12-20 오너: "오늘 이번달은 제작비와 이용료를 각각과 합을 보여줘"
   if (c.cur) {
     $('#tTodayK').textContent = '오늘 (' + (+todayStr.slice(5, 7)) + '/' + (+todayStr.slice(8)) + ')';
-    $('#tToday').textContent = won(todayRow ? todayRow.tot : 0);
-    $('#tTodayS').textContent = '어제 ' + won(yRow ? yRow.tot : 0);
-  } else { $('#tTodayK').textContent = '하루 평균'; $('#tToday').textContent = won(total / (c.days || 30)); $('#tTodayS').textContent = ''; }
-  $('#tMonth').textContent = won(total);
+    $('#tTodayK').textContent += ' · 합계';
+    const uT = todayRow ? todayRow.tot : 0, pT = P ? P.day(todayStr) : 0, pY = P ? P.day(prevDay(todayStr)) : 0;
+    $('#tToday').textContent = won(uT + pT);
+    $('#tTodayS').textContent = '이용료 ' + won(uT) + ' · 제작비 ' + (P ? won(pT) : '…') + ' · 어제 ' + won((yRow ? yRow.tot : 0) + pY);
+  } else { $('#tTodayK').textContent = '하루 평균 · 합계'; const pd = P ? P.mon / (c.days || 30) : 0; $('#tToday').textContent = won(total / (c.days || 30) + pd); $('#tTodayS').textContent = '이용료 ' + won(total / (c.days || 30)) + ' · 제작비 ' + (P ? won(pd) : '…'); }
+  const pM = P ? P.mon : 0;
+  $('#tMonth').textContent = won(total + pM);
   const d1 = d.cut ? +SPLIT.slice(8) : 1;
-  $('#tMonthS').textContent = (c.cur ? d1 + '일 ~ ' + c.today + '일' : d1 + '일 ~ ' + c.days + '일') + (d.cut ? ' · 키 분리 후' : '');
+  $('#tMonthS').textContent = '이용료 ' + won(total) + ' (' + d1 + '~' + (c.cur ? c.today : c.days) + '일' + (d.cut ? ' · 키 분리 후' : '') + ') · 제작비 ' + (P ? won(pM) + ' (1일부터)' : '…');
   if (c.cur) {   // 기록이 시작된 날부터의 하루 평균으로 남은 날을 채움
     const first = Math.min(c.today, ...days.filter(x => x.tot > 0).map(x => +x.d.slice(8))), nd = Math.max(1, c.today - first + 1), rate = total / nd;
-    $('#tFc').textContent = won(total + rate * Math.max(0, c.days - c.today));
-    $('#tFcS').textContent = '지금 속도 (하루 ' + won(rate) + (first > 1 ? ' · ' + first + '일부터' : '') + ')';
+    const left = Math.max(0, c.days - c.today), uF = total + rate * left, pF = pM + (pM / Math.max(1, c.today)) * left;
+    $('#tFc').textContent = won(uF + pF);
+    $('#tFcS').textContent = '이용료 ' + won(uF) + ' · 제작비 ' + (P ? won(pF) : '…') + ' · 지금 속도로';
   }
   else { $('#tFc').textContent = '–'; $('#tFcS').textContent = '지난달'; }
+  $('#tProdNote').textContent = P ? '합계 = 이용료 (회원이 쓴 AI · 목소리) + 제작비 (드라마 목소리 · 그림, 제작비 탭과 같은 추정). 제작비는 영어 드라마 파일을 만든 날 기준이고, 일본어 드라마는 만든 날 기록이 없어 날짜별 값에서 빠져요' + (P.ja ? ' (일본어 전체 ' + won(P.ja) + '은 제작비 탭에)' : '') + (P.err ? ' · 영어 제작비를 못 불러옴: ' + P.err : '')
+    : '제작비를 불러오는 중…';
   const nUsers = new Set((c.rows || []).filter(r => r.w > 0).map(r => r.e)).size;
   $('#tUsers').textContent = nUsers + '명'; $('#tUsersS').textContent = '이번 달 요금이 생긴 사람';
   renderBal(d.bal, d.balNote);
@@ -805,6 +813,14 @@ function renderCost() {
   $('#costNote').textContent = (c.note || '') + (c.note && !/실시간/.test(c.note) ? ' 실시간 통역은 연결된 1분에 약 60원으로 잡음 (Google 가격 기준 추정).' : '') +
     ' 순수입 대비 = 기본 한 달 순수입 6,375원 · 상급·맞춤 8,951원 (연간 기준 – 더 낮은 쪽, 부가세·수수료 뺀 값)에 견준 비율.' + (days.some(x => x.live) ? ' 오늘 것은 실시간 (다음 날 시트 \'API요금_일별\' 탭으로 옮겨짐).' : '');
   $('#srcNote').textContent = '말통 서버 추정 요금 (귀뜸 · 개발 작업은 들어 있지 않음)';
+}
+/* 제작비 (제작비 탭 st.drama 와 같은 값) – 영어 드라마 편마다 만든 날(made) 로 날짜별 · 일본어는 날짜 없음 */
+function prodWon(ym) {
+  const D = st.drama;
+  if (!D) { if (st.mtAuth && !st.dLoad) loadDrama().then(() => { if (st.tab === 'cost' && st.dash && st.app === 'mt') renderCost(); }, () => { }); return null; }
+  const by = {}; let mon = 0, ja = 0;
+  D.list.forEach(s => s.eps.forEach(e => { if (s.lang === 'ja') { ja += e.w; return; } if (!e.made) return; by[e.made] = (by[e.made] || 0) + e.w; if (e.made.slice(0, 7) === ym) mon += e.w; }));
+  return { day: d => by[d] || 0, mon, ja, err: D.enErr === 'old' ? '서버가 옛 판' : D.enErr || '' };
 }
 function prevDay(s) { if (!s) return ''; const t = new Date(s + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
 
@@ -1205,7 +1221,8 @@ st.dlang = '';
 
 function loadDrama(fresh) { return st.dLoad || (st.dLoad = loadDrama1(fresh).finally(() => { st.dLoad = null; })); }
 async function loadDrama1(fresh) {
-  $('#upd').textContent = '불러오는 중…';
+  const mine = st.tab === 'drama' || st.tab === 'list';   // 이용요금 탭이 제작비만 빌려 쓸 때는 위 시각을 건드리지 않음
+  if (mine) $('#upd').textContent = '불러오는 중…';
   const [en, ja, my] = await Promise.all([
     call('adminDrama', fresh ? { fresh: 1 } : {}).then(r => ({ r }), e => ({ e })),
     Promise.all(D_JA.map(loadJaSer)).then(r => r.filter(Boolean)),
@@ -1217,7 +1234,7 @@ async function loadDrama1(fresh) {
   st.drama = { list, enErr: en.e ? (/unknown fn/.test(en.e.message) ? 'old' : en.e.message) : '', at: en.r && en.r.at, cached: en.r && en.r.cached,
     en: (en.r && en.r.tracks) || [], my: my.r ? my.r.list || [] : null, myErr: my.e ? (/unknown fn/.test(my.e.message) ? 'old' : my.e.message) : '' };
   renderDrama(); if (st.tab === 'list') renderList();
-  updFor('mt', '제작비 ' + new Date().toTimeString().slice(0, 5));
+  if (mine) updFor('mt', '제작비 ' + new Date().toTimeString().slice(0, 5));
 }
 function enSeries(t) {
   const eps = (t.days || []).map(d => {
@@ -1947,7 +1964,7 @@ $('#pFx').addEventListener('change', e => { const v = Math.round(+e.target.value
 $('#pDaysBtn').onclick = () => { const h = $('#pDaysTbl').classList.toggle('hide'); $('#pDays').classList.toggle('hide', !h); $('#pDaysBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 $('#pBarsBtn').onclick = () => { const h = $('#pBarsTbl').classList.toggle('hide'); $('#pBars').classList.toggle('hide', !h); $('#pBarsBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 
-const DASH_V = '2026-12-20c';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-20d';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
