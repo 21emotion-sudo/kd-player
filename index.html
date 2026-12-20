@@ -5364,7 +5364,8 @@ async function tkVSend(blob) {
     const wav = await recToWav(await blob.arrayBuffer());
     if (wav.byteLength > 1000000) throw new Error('말이 너무 길어요 · 30초 안으로 말해 주세요');
     const au = b64(wav), my = TK.sendN = (TK.sendN || 0) + 1;
-    if (verGE(AUTH.v, '5.13.5')) gsPost('hear', { audio: au, lang: tkJa() ? 'ja' : undefined }).then(h => { if (TK.busy && TK.sendN === my && h && h.heard) tkPend(h.heard); }).catch(() => { });   // 2.4.2 받아쓰기만 먼저 (talk 와 동시에)
+    /* 2.9.29 (오너: "받아쓰기 두 번 하는 거 한 번으로 줄여줘"): 따로 부르던 hear를 뺌 – talk(audio)가 받아쓴 말(heard)을 답과 함께 줌 · 그동안 내 말풍선 자리에 '받아 적는 중' */
+    tkPend('🎤 받아 적는 중…');
     const r = await tkCall('', false, au), said = r.heard || r.said || '';
     TK.turns.push({ who: 'me', said, en: r.said_en || said, ok: !!r.ok, note: r.note || '', better: r.better || '' });
     TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); ok = r.reply_en;
@@ -7948,7 +7949,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.28';
+const VER = '2.9.29';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
