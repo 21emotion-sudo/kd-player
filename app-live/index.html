@@ -2579,7 +2579,7 @@ function walkGRoam(w) {
    내려온 캐릭터는 처음 화면 큰 칸 4개(드라마 다이어리·AI와 대화·통역·단어 · 표현)에 하나씩 올라가 아이콘 오른쪽에서 콩콩콩 뛰며 조름
    칸이 다 차면 가장 먼저 온 캐릭터가 폴짝 떠나고 새 캐릭터가 그 칸으로 · 칸이 다시 그려져도(homeRender) 그 칸에 다시 붙음
    (오너: "화면 … 스와이프 하면 다 날라가게") 처음 화면에서 손가락으로 휙 밀면 아래 캐릭터가 모두 날아감 */
-const WALK_TILES = { u2Td: '들어 봐요!', hmT: '말 걸어 줘!', hmIt: '통역해 줄게!', u2Tw: '외워 볼까?' };
+const WALK_TILES = { u2Td: '드라마 틀어!', hmT: '말 걸어 줘!', hmIt: '통역해 줄게!', u2Tw: '외워 볼까?' };
 function walkTileEls() { return Object.keys(WALK_TILES).map(id => document.getElementById(id)).filter(e => e && e.offsetWidth && e.querySelector('svg')); }
 function walkTileSpot(tile) { const ir = tile.querySelector('svg').getBoundingClientRect(), tr = tile.getBoundingClientRect(), x0 = Math.round(ir.right - tr.left + 6);
   return { x0, x1: Math.max(x0, Math.round(tr.width - 48)), y: Math.round(ir.bottom - tr.top + 3 - 53) }; }
@@ -7803,7 +7803,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.17';
+const VER = '2.9.18';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
