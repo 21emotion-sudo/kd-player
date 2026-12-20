@@ -1879,6 +1879,7 @@ html body #msSeg button{position:relative}
 html body #tkLog .tkPend .pdS{font-size:inherit}
 html body #tkLog .tkPend .pdW{color:var(--mute);font-size:14px}
 html body #tkLog .tkPend .pdW i{font-style:normal;animation:tkPd 1.2s infinite}
+html body #tkLog .tkPend .pdW .pdT{font-weight:400;margin-left:4px}
 html body #tkLog .tkPend .pdW i:nth-child(2){animation-delay:.2s}
 html body #tkLog .tkPend .pdW i:nth-child(3){animation-delay:.4s}
 @keyframes tkPd{0%,60%,100%{opacity:.2}30%{opacity:1}}
@@ -4838,11 +4839,16 @@ function tkRender(box, turns, set, sum) {
 }
 /* 2.4.2 (오너: "내가 말하고 받아쓰는거 먼저하고 문장 고쳐주면 안되나? 시간이 너무오래걸려서 자연스런 대화가 안돼"):
    받아쓴 내 말(또는 쓴 글)을 '나' 말풍선으로 먼저 보여 주고, 고치기·대답은 도착하면 그 자리에 채움. tkShow가 다시 그리면 저절로 사라짐 */
+/* 2.9.14 (오너: "ai와의 대화가 텀이 너무 길어 이거 멈춘건가? 할정도록"): 기다리는 동안 몇 초째인지 보임 (멈춘 게 아니라는 표시) */
+let TK_WT = 0, TK_W0 = 0, TK_WB = '';
+function tkTickNow() { const n = Math.round((Date.now() - TK_W0) / 1000), t = TK_WT && n >= 2 ? ' ' + n + '초' + (n >= 12 ? ' · 조금 오래 걸리고 있어요' : '') : '';
+  document.querySelectorAll('#tkLog .tkPend .pdT').forEach(e => e.textContent = t); if (TK_WB && TK_WT) $('#tkWait').textContent = TK_WB + t; }
+function tkTick(on, base) { clearInterval(TK_WT); TK_WT = 0; TK_WB = on ? base || '' : ''; if (!on) return; TK_W0 = Date.now(); TK_WT = setInterval(tkTickNow, 1000); tkTickNow(); }
 function tkPend(said) {
   const L = $('#tkLog'); if (!L || !said) return; let el = L.querySelector('.tkPend');
   if (!el) { el = document.createElement('div'); el.className = 'tm me tkPend'; L.appendChild(el); }
-  el.innerHTML = `<div class="tb"><div class="nm">나</div><div class="pdS">${esc(said)}</div><div class="fx"><span class="pdW">✏️ 고치고 답하는 중<i>.</i><i>.</i><i>.</i></span></div></div>`;
-  $('#tkWait').textContent = ''; const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30);
+  el.innerHTML = `<div class="tb"><div class="nm">나</div><div class="pdS">${esc(said)}</div><div class="fx"><span class="pdW">✏️ 고치고 답하는 중<i>.</i><i>.</i><i>.</i><b class="pdT"></b></span></div></div>`;
+  TK_WB = ''; $('#tkWait').textContent = ''; tkTickNow(); const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30);
 }
 function tkShow() { $('#tkBarS').textContent = TK.set ? TK.set.sit : ''; tkRender($('#tkLog'), TK.turns, TK.set, TK.sum); $('#tkLeft').textContent = tkLeftText(); const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30); }
 async function tkCall(said, end, audio) {
@@ -4875,30 +4881,31 @@ $('#tkStart').onclick = async () => {
   TK.set.face = tkFaceFor(TK.pi >= 0 && TK_PRE[TK.pi] && TK_PRE[TK.pi][1] === sit ? TK.pi : -1, TK.set.ai.role, ag); tkStageSet();   // 1.33.0
   TK.lvl = S.tkLvB === lv && S.tkLv >= 0 ? Math.min(S.tkLv, tkLvMax()) : tkLvFrom(lv); tkLvShow();   // 1.36.0
   TK.turns = []; TK.sum = null; TK.saved = ''; TK.rv = null;
-  tkPane('tkChat'); $('#tkTop').textContent = sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = '상대가 말을 거는 중…';
+  tkPane('tkChat'); $('#tkTop').textContent = sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = '상대가 말을 거는 중…'; tkTick(1, '상대가 말을 거는 중…');
   $('#tkStart').disabled = true;
   try { const r = await tkCall('', false); TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); tkAfterAi(r.reply_en); }
   catch (e) { $('#tkLog').innerHTML = `<div class="qa err"><div class="a">시작하지 못했습니다: ${esc(e.message || e)}</div></div>`; $('#tkFoot').style.display = 'none'; }
-  finally { $('#tkStart').disabled = false; $('#tkWait').textContent = ''; }
+  finally { tkTick(0); $('#tkStart').disabled = false; $('#tkWait').textContent = ''; }
 };
 $('#tkSend').onclick = async () => {
   const said = $('#tkIn').value.trim().slice(0, 500); if (!said || TK.busy) { if (!said) toast('말할 내용을 써 주세요'); return; }
-  TK.busy = true; $('#tkSend').disabled = true; $('#tkWait').textContent = 'AI가 고치고 답하는 중… (3~10초)'; tkStop(); tkRecOff(); let ok = ''; tkPend(said);   // 2.4.2
+  TK.busy = true; $('#tkSend').disabled = true; $('#tkWait').textContent = 'AI가 고치고 답하는 중…'; tkTick(1); tkStop(); tkRecOff(); let ok = ''; tkPend(said);   // 2.4.2
   try {
     const r = await tkCall(said, false);
     TK.turns.push({ who: 'me', said, en: r.said_en || said, ok: !!r.ok, note: r.note || '', better: r.better || '' });
     TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart();
     $('#tkIn').value = ''; tkShow(); ok = r.reply_en;
   } catch (e) { toast(e.message || String(e), 5000); tkShow(); }
-  finally { TK.busy = false; $('#tkSend').disabled = false; $('#tkWait').textContent = ''; }
+  finally { tkTick(0); TK.busy = false; $('#tkSend').disabled = false; $('#tkWait').textContent = ''; }
   if (ok) tkAfterAi(ok);   // 1.41.0
 };
 $('#tkEnd').onclick = async () => {
   if (TK.busy) return;
   if (TK.turns.filter(t => t.who === 'me').length < 1) { if (confirm('아직 한 마디도 안 했어요. 대화를 그만둘까요?')) { TK.turns = []; tkStop(); openTalk(); } return; }
-  tkVRelease(); TK.busy = true; $('#tkEnd').disabled = true; $('#tkWait').textContent = '오늘 대화를 정리하는 중…';
+  tkVRelease(); TK.busy = true; $('#tkEnd').disabled = true; $('#tkWait').textContent = '오늘 대화를 정리하는 중…'; tkTick(1, '오늘 대화를 정리하는 중…');
   let sum = null;
   try { sum = await tkCall('', true); } catch (e) { toast('정리는 못 했지만 대화는 저장합니다 · ' + (e.message || e), 4000); }
+  tkTick(0);
   TK.sum = sum || { title: '', fixes: [], phrases: [] }; tkPane('tkChat'); tkShow();
   try { actAdd('t', 1); xpAdd(dnItems(TK.sum)); dnOpen(); } catch (e) { console.warn('done', e); }   // 1.34.0
   try {
@@ -5062,7 +5069,7 @@ async function tkVListen(tap) {
   tkVBtn('rec'); $('#tkWait').textContent = `🎤 듣고 있어요 · 한국어·${tkFN()} 아무거나 · 말을 멈추면 바로 보내요`;
 }
 async function tkVSend(blob) {
-  if (TK.busy) return; TK.busy = true; tkVBtn('busy'); $('#tkSend').disabled = true; $('#tkWait').textContent = '받아쓰고 답하는 중… (3~10초)';
+  if (TK.busy) return; TK.busy = true; tkVBtn('busy'); $('#tkSend').disabled = true; $('#tkWait').textContent = '받아쓰고 답하는 중…'; tkTick(1, '받아쓰고 답하는 중…');
   let ok = '', miss = false;
   try {
     const wav = await recToWav(await blob.arrayBuffer());
@@ -5073,7 +5080,7 @@ async function tkVSend(blob) {
     TK.turns.push({ who: 'me', said, en: r.said_en || said, ok: !!r.ok, note: r.note || '', better: r.better || '' });
     TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); ok = r.reply_en;
   } catch (e) { if (/못 들었/.test(e.message || '')) miss = true; else toast(e.message || String(e), 5000); tkShow(); }
-  finally { TK.busy = false; $('#tkSend').disabled = false; tkVBtn('idle'); $('#tkWait').textContent = ''; }
+  finally { tkTick(0); TK.busy = false; $('#tkSend').disabled = false; tkVBtn('idle'); $('#tkWait').textContent = ''; }
   if (ok) tkAfterAi(ok);
   else if (miss) { TK.miss = (TK.miss || 0) + 1; if (TK.miss < 5 && tkHandsOn()) setTimeout(() => tkVListen(false), 500); else tkVAsk('말소리를 못 들었어요 · [🎤 말하기]를 누르고 다시 말해 주세요'); }
 }
@@ -7637,7 +7644,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.13';
+const VER = '2.9.14';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
