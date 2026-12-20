@@ -1924,6 +1924,22 @@ html body #sheetSet .infB[hidden]{display:none}
 html.dark body #sheetSet .infB.on{color:#1d1a18}
 html body .setfoot .ctc{margin:6px 0 2px;font-size:13px;color:var(--mute)}
 html body .setfoot .ctc a{color:inherit;text-decoration:underline}
+html body .u2Ch{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:8px;border-radius:20px;background:#fff;box-shadow:0 3px 0 #f1ddd1;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html body .u2Ch .u2ChB{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--u2l);background:var(--u2s);color:var(--u2a);font:700 26px/1 var(--sans);padding:0;cursor:pointer}
+html body .u2Ch .u2ChN{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;color:var(--u2ink)}
+html body .u2Ch .u2ChN small{font-size:12px;color:var(--u2m)}
+html body .u2Ch .u2ChN b{font-size:16px;word-break:keep-all}
+html body .u2Ch .u2ChN em{font-style:normal;font-size:12px;color:var(--u2m);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .u2Ch.busy .u2ChN{opacity:.5}
+html body .u2ChTip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin:0 2px 14px;font-size:13px;color:var(--u2m);text-align:center;word-break:keep-all}
+html body .u2ChTip button{border:0;background:none;padding:6px 2px;font:inherit;color:var(--u2m);text-decoration:underline;cursor:pointer}
+html body .u2ChTip button.u2ChGo{color:var(--u2a);font-weight:700}
+html body #trkField button.myCh{border-color:transparent;background:linear-gradient(90deg,#f5a27e,#b583f0);color:#fff;font-weight:700}
+html body #trkField button.myCh.on{outline:2px solid var(--u2a);outline-offset:2px}
+html body #chMine{font-size:13px;line-height:1.5;color:var(--u2ink);margin:0 0 10px;white-space:pre-line;word-break:keep-all}
+html body #chRep{margin-top:8px}
+html body #chRep .chRepT{font-size:13px;font-weight:700;margin-bottom:6px;word-break:keep-all}
+html body #chRep .btn{margin:0 6px 6px 0}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2199,11 +2215,12 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
     </div>
     <div class="set" id="trkSet" style="display:none"><div class="lb"><div><span class="myRoleHd">내 역할 선택</span><em class="lockb">🔒 구독 회원</em><b class="myGrade"></b><div class="myPerm"></div></div></div>
       <div id="trkPlan"></div><div id="ptipSet"></div>
+      <div id="chMine"></div>
       <div class="chips" id="trkField"></div>
       <div class="trkX" id="trkX"><div style="font-size:13px;font-weight:600">자리</div><div class="chips" id="trkRole"></div>
       <div id="trkDiscBox"><div style="font-size:13px;font-weight:600">세부 <span id="trkNd" style="font-weight:400;color:var(--mute)"></span></div><div class="chips" id="trkDisc"></div></div></div>
       <div id="trkSub" style="display:none;font-size:12px;color:var(--mute);margin:-4px 0 10px"></div>
-      <button class="btn" id="trkSave">내 역할 저장</button>
+      <button class="btn" id="trkSave">내 채널로 정하기</button><div id="chRep"></div>
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
       <div id="trkViewBox" style="display:none;margin-top:10px"><div style="font-size:13px;font-weight:600">목록에 보일 분야</div><div class="chips" id="trkView"></div></div>
     </div>
@@ -2450,7 +2467,7 @@ function thNow() { const e = $('#thNow'); if (e) e.textContent = (S.theme || 'au
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myProg: a => ({ fn: 'myProg', d: a[0] }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '', lv: a[3] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
+const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myProg: a => ({ fn: 'myProg', d: a[0] }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '', lv: a[3] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), viewChan: a => ({ fn: 'viewChan', k: a[0] || '' }), setChan: a => ({ fn: 'setChan', to: a[0], from: a[1] || '' }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => ({ fn: 'code', email: a[0] }), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
 async function gs(fn, ...args) { return gs1(fn, ...args); }
 async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
@@ -3752,7 +3769,8 @@ async function sync(manual) {
     if (fch) faceCSS();
     // files removed (or replaced) on Drive
     const live = new Map(allFiles(lib).map(f => [f.id, f]));
-    for (const id of Object.keys(HAVE)) { if (!live.has(id) && !(cur && cur.f.id === id)) await removeLocal(id); }
+    const keep = chKeep(lib);   // 2.9.9
+    for (const id of Object.keys(HAVE)) { if (!live.has(id) && !keep.has(id) && !(cur && cur.f.id === id)) await removeLocal(id); }
     await DB.put('kv', 'have', HAVE);
     renderTabs(); renderList();
     if (cur) { attachKo(cur.bubbles); renderLyrics(); }
@@ -6106,7 +6124,7 @@ const U2I = {
   me: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
 };
 /* 드라마 다이어리 안의 중급 · 상급: 지금 고른 쪽 */
-function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || k === 'c1' || (k === 'my' && !fja)) && u2Has(k) ? k : 'continuous'; }
+function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || k === 'c1' || (k === 'my' && !fja)) && (u2Has(k) || (k === 'my' && myChOk() && !!myRoleTxt())) ? k : 'continuous'; }
 function u2HasAdv() { return u2Has('adv'); }
 /* 2.5.0: 상급(C1)은 폴더가 오면 (비어 있어도 · 잠겨 있어도) 단추를 보여 줌 – 목록에서 안내·잠금 문구 */
 function u2Has(k) { if (flSel() === 'ja') return k === 'adv' ? !!jaN(1) : k === 'c1' && jaHasC1(); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || k === 'my' || x.files.length))); }
@@ -6165,10 +6183,10 @@ function u2Render() {
   u2LangUI();
   if (U2SUB === 'drama') return u2Drama();
   if (U2SUB === 'words') return u2Words();
-  const key = 'continuous', p = u2Pick(key), st = streak(), G = goalsNow(), dn = G.filter(g => g.ok).length;
-  const trk = !fja && LIB && LIB.me && LIB.me.track ? trkName(LIB.me.track) : '';
+  const key = !fja && S.tab === 'my' && u2Key() === 'my' ? 'my' : 'continuous', p = u2Pick(key), st = streak(), G = goalsNow(), dn = G.filter(g => g.ok).length;
+  const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
   H.innerHTML = `<div class="u2">
-    <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말통 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
+    <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말통 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
     <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</span></button>
     <div class="u2Q">무엇을 할까요?</div>
     <div class="u2Grid">
@@ -6196,11 +6214,14 @@ function u2Render() {
 }
 function u2Drama() {
   const fja = flSel() === 'ja', H = $('#homeMain'), key = u2Key(), adv = u2HasAdv(), p = u2Pick(key), v = (LVL[fja ? 'ja' : 'en'] || {})[key];
-  const trk = !fja && LIB && LIB.me && LIB.me.track ? trkName(LIB.me.track) : '';
+  const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
+  const CL = fja ? [] : chList(), ck = key === 'my' ? 'my' : chCur(), ci = Math.max(0, CL.findIndex(c => c.k === ck)), cc = CL[ci], pv = !!(cc && !cc.own);
+  const chBar = CL.length >= 2 ? `<div class="u2Ch" id="u2Ch" role="group" aria-label="드라마 채널"><button type="button" class="u2ChB" data-d="-1" aria-label="이전 채널">‹</button><div class="u2ChN"><small>📺 채널 ${ci + 1} / ${CL.length} · ${pv ? '👀 미리 듣기' + (LIB.preview ? ' Day 1' + (LIB.preview > 1 ? '~' + LIB.preview : '') : '') : '✔ 내 채널'}</small><b>${esc(cc.n)}</b>${ck === 'my' && myRoleTxt() ? `<em>${esc(myRoleTxt().slice(0, 40))}</em>` : ''}</div><button type="button" class="u2ChB" data-d="1" aria-label="다음 채널">›</button></div>` : '';
+  const chTip = !fja && LIB && LIB.me && AUTH.t ? `<div class="u2ChTip">${pv ? '<span>나머지 편은 내 채널로 정하면 들을 수 있어요</span><button type="button" class="u2ChGo" id="u2ChGo">이 역할을 내 채널로 ›</button>' : ck === 'my' && !myRoleTxt() ? '<button type="button" class="u2ChGo" id="u2ChMy">설정에서 내 역할 적기 ›</button>' : ''}<button type="button" id="u2ChSet">세부 역할은 설정에서 바꾸세요 ›</button></div>` : '';
   H.innerHTML = `<div class="u2">
     <div class="u2H">드라마 다이어리</div>
-    <div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : key === 'my' ? '✨ 나만의 드라마: ' + esc(((MYROLE && MYROLE.t) || '직접 적은 역할').slice(0, 40)) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>
-    ${(adv || u2Has('c1') || (!fja && u2Has('my'))) ? `<div class="u2Seg${[adv, u2Has('c1'), !fja && u2Has('my')].filter(Boolean).length >= 3 ? ' u2S4' : u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.concat(fja ? [] : ['my']).filter(k => k === 'continuous' || u2Has(k)).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
+    ${chBar || `<div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : key === 'my' ? '✨ 나만의 드라마: ' + esc(((MYROLE && MYROLE.t) || '직접 적은 역할').slice(0, 40)) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>`}${chTip}
+    ${(adv || u2Has('c1') || (!fja && (u2Has('my') || key === 'my'))) ? `<div class="u2Seg${[adv, u2Has('c1'), !fja && u2Has('my')].filter(Boolean).length >= 3 ? ' u2S4' : u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.concat(fja ? [] : ['my']).filter(k => k === 'continuous' || u2Has(k) || k === key).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
     ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
     <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
     <div class="u2Rows">
@@ -6211,6 +6232,11 @@ function u2Drama() {
     <div class="u2Note">Day를 듣는 화면 위쪽 단추: <b>AI 강사</b>(모르는 문장 묻기) · <b>출력</b>(PDF · 인쇄) · <b>단어 복습</b></div>
   </div>`;
   H.querySelectorAll('.u2Seg button').forEach(b => b.onclick = () => { if (fja) S.jtab = b.dataset.k; else S.tab = b.dataset.k; saveS(); homeRender(); });
+  H.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));   // 2.9.9 채널 넘기기 (‹ › · 좌우로 밀기)
+  { const ce = $('#u2Ch'); if (ce) { let x0 = null; ce.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true }); ce.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) chFlip(dx < 0 ? 1 : -1); }); } }
+  if ($('#u2ChSet')) $('#u2ChSet').onclick = () => chToSet(ck === 'my' ? 'my' : '');
+  if ($('#u2ChGo')) $('#u2ChGo').onclick = () => chToSet(ck);
+  if ($('#u2ChMy')) $('#u2ChMy').onclick = () => chToSet('my');
   $('#u2D').onclick = p.go;
   $('#u2L').onclick = () => fja ? (S.jtab = key, saveS(), jaList(true)) : homeList(key);
   $('#u2W').onclick = () => fja ? openJa('words') : $('#bVoc').click();
@@ -6724,8 +6750,9 @@ function trkUI() {
   const me = LIB && LIB.me;
   $('#trkSet').style.display = me && AUTH.t ? '' : 'none';
   if (!me) return;
-  const paid = !!me.paid || (!!me.lite && !me.picked), nd = me.ndisc || (paid ? 1 : 0);   // 1.24.0: a 무료 회원 may pick a track once
+  const paid = !!me.paid || (!!me.lite && !me.picked), nd = chSrv() ? (paid ? 1 : 0) : me.ndisc || (paid ? 1 : 0);   // 1.24.0: a 무료 회원 may pick a track once
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() }; trk.fld = fldOf(trk.role);
+  if (CH_PRE) { const q = String(CH_PRE).split('_'); trk.role = q[0]; trk.disc = [q[1] || 'arch']; trk.fld = fldOf(q[0]); trk.given = 1; trk.xo = trkHasSub(trk.fld); CH_PRE = null; }   // 2.9.9 드라마 화면 [이 역할을 내 채널로 ›] = 그 역할이 골라진 채로
   $('#trkSet').classList.toggle('free', !paid);
   gradeUI();   // 2.8.7 등급·권한 = 제목 옆
   $('#trkPlan').textContent = me.paid ? ''
@@ -6737,10 +6764,10 @@ function trkUI() {
   const fl = () => FLD.find(f => f[0] === trk.fld) || FLD[0];
   const soon = () => { if (trk.fld === 'con') $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
   const chips = () => {   // 1.26.0: 분야 › 자리 › 세부 · 1.61.0 (오너: "건설엔지니어링을 선택할 때만 자리와 세부가 보이게 · 확장 메뉴로"): 자리·세부 = 건설 단추 바로 밑에 펼쳐지는 판
-    const X = $('#trkX'); $('#trkSet').appendChild(X);
+    const X = $('#trkX'), myOn = myChOk() && S.tab === 'my' && !trk.given; $('#trkSet').appendChild(X);
     /* 2.3.9 (오너: "건설엔지니어링 선택시 나타나는 서브는 기본적으로 건설엔지니어링 우측 '아래 삼각형 아이콘'을 눌러야 나오는 접힌 메뉴로 · 다른 역할들도 세부 역할이 나오면 그때는 그렇게"):
        자리·세부가 있는 분야(건설 · 이야기가 열린 분야) = 단추 오른쪽 ▼ · 처음엔 접힘 · ▼를 눌러야 펼침 (분야 단추는 고르기만) */
-    $('#trkField').innerHTML = FLD.map(([k, n]) => `<button data-f="${k}" class="${trk.fld === k ? 'on' : ''}${trkHasSub(k) ? '' : ' soon'}">${n}</button>` +
+    $('#trkField').innerHTML = (myChOk() ? `<button type="button" data-my="1" class="myCh${myOn ? ' on' : ''}">✨ 내가 정한 역할</button>` : '') + FLD.map(([k, n]) => `<button data-f="${k}" class="${trk.fld === k && !myOn ? 'on' : ''}${trkHasSub(k) ? '' : ' soon'}">${n}</button>` +
       (trkHasSub(k) ? `<button type="button" class="trkTg" data-t="${k}" aria-label="${n} 자리·세부 ${trk.fld === k && trk.xo ? '접기' : '펼치기'}" aria-expanded="${trk.fld === k && trk.xo ? 'true' : 'false'}"><i aria-hidden="true">▼</i></button>` : '')).join('');
     const f = fl(), con = trk.fld === 'con';
     $('#trkRole').innerHTML = con ? TRK_ROLES.map(([k, n]) => `<button data-r="${k}" class="${trk.role === k ? 'on' : ''}">${n}</button>`).join('')
@@ -6757,21 +6784,21 @@ function trkUI() {
     soon();
   };
   chips();
-  $('#trkField').onclick = e => { const t = e.target.closest('[data-t]');
-    if (t) { if (t.dataset.t === trk.fld) trk.xo = !trk.xo; else { trkPickF(t.dataset.t); trk.xo = true; } chips(); return; }   // 2.3.9 ▼ = 펼치기/접기
-    const b = e.target.closest('[data-f]'); if (!b || b.dataset.f === trk.fld) return; trkPickF(b.dataset.f); trk.xo = false; chips(); };
+  $('#trkField').onclick = e => { if (e.target.closest('[data-my]')) { myChPick(); return; } const t = e.target.closest('[data-t]');
+    if (t) { if (t.dataset.t === trk.fld) trk.xo = !trk.xo; else { trk.given = 1; trkPickF(t.dataset.t); trk.xo = true; } chips(); return; }   // 2.3.9 ▼ = 펼치기/접기
+    const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === trk.fld) { if (!trk.given) { trk.given = 1; chips(); } return; } trk.given = 1; trkPickF(b.dataset.f); trk.xo = false; chips(); };
   const trkPickF = k => { trk.fld = k;
     const me0 = LIB && LIB.me, f = fl();
     if (trk.fld === 'con') { trk.role = me0 && fldOf(me0.role) === 'con' && me0.role ? me0.role : 'pmc'; trk.disc = me0 && fldOf(me0.role) === 'con' && me0.disc && me0.disc.length ? me0.disc.slice() : ['arch']; }
     else if (me0 && me0.role === trk.fld) { trk.role = me0.role; trk.disc = (me0.disc || []).slice(0, 1); }
     else { trk.role = trk.fld; trk.disc = [f[2][0][0]]; }
   };
-  $('#trkRole').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return;
+  $('#trkRole').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; trk.given = 1;
     if (trk.fld === 'con') trk.role = b.dataset.r; else { trk.role = trk.fld; trk.disc = [b.dataset.r]; }
     chips(); };
   const view = () => {   // 1.18: more than one field → which one the list shows
     const ds = (me.disc || []).length > 1 ? me.disc : [];
-    $('#trkViewBox').style.display = ds.length && paid ? '' : 'none';
+    $('#trkViewBox').style.display = ds.length && paid && !chSrv() ? '' : 'none';
     $('#trkView').innerHTML = ds.map(k => `<button data-v="${k}" class="${(S.vdisc && ds.includes(S.vdisc) ? S.vdisc : ds[0]) === k ? 'on' : ''}">${esc(TRK_NAME_D[k] || k)}</button>`).join('');
   };
   view();
@@ -6782,23 +6809,119 @@ function trkUI() {
     else if (trk.disc.length >= nd) { toast(`세부 분야는 ${nd}개까지 고를 수 있습니다 · 추가 분야 월 3,000원 · 관리자에게 문의`); return; }
     else trk.disc = trk.disc.concat(k);
     if (!trk.disc.length) trk.disc = [k]; chips(); };
-  $('#trkNd').textContent = !paid ? '' : nd >= 6 ? '(여러 개 선택)' : `(${nd}개까지 · 추가 분야 월 3,000원 · 관리자에게 문의)`;
-  $('#trkSave').style.display = paid ? '' : 'none';
+  $('#trkNd').textContent = !paid || chSrv() ? '' : nd >= 6 ? '(여러 개 선택)' : `(${nd}개까지 · 추가 분야 월 3,000원 · 관리자에게 문의)`;
+  $('#trkSave').style.display = paid && !(chSrv() && me.chMax >= 99) ? '' : 'none';
   $('#trkSet').querySelectorAll('.chips button').forEach(b => b.tabIndex = paid ? 0 : -1);
   const tn = (me.tries || []).length, tm = me.triesMax || 0, now = (LIB && LIB.track) || null;
-  $('#trkNote').textContent = paid ? (now ? '지금 트랙: ' + now.label + (LIB.trackNote ? ' (준비 중 · 지금은 ' + trkName(now.served) + ' 이야기)' : '') + '\n' : '') +
+  $('#trkNote').textContent = chSrv() ? chNoteTxt(me, paid) : paid ? (now ? '지금 트랙: ' + now.label + (LIB.trackNote ? ' (준비 중 · 지금은 ' + trkName(now.served) + ' 이야기)' : '') + '\n' : '') +
       '트랙을 바꾸면 오늘 에피소드부터 그 입장의 주인공 이야기가 나옵니다. 이전 에피소드는 그대로 남고 진도도 그대로입니다.\n' +
       '바로 시작: 발주자대리인·건축, 시공자·건축, 감리자·건축, 시공자·MEP, 시공자·비행장, 운영자·공항시스템 (점선 = 준비 중, 차례로 열림 · 그동안은 발주자대리인·건축 이야기)' +
       (tm ? `\n하루에 ${tm}가지까지 바꿔 볼 수 있습니다 (아침 트랙 포함) · 오늘 ${Math.max(1, tn)}/${tm}` : '')
     : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독 회원 전용' : '내 역할은 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
+  chMineUI();
 }
 $('#trkSave').onclick = async () => {
   if (trk.fld && trk.fld !== 'con' && !FLD_LAUNCH.includes(trk.role + '_' + (trk.disc[0] || ''))) { toast(trkName(trk.role + '_' + (trk.disc[0] || '')) + ' 이야기는 준비 중입니다 · 열리면 알려 드릴게요', 3500); return; }
+  if (chSrv()) return chSave();
+  const k0 = trk.role + '_' + (trk.disc[0] || '');
+  if (trk.disc.length === 1 && LIB && LIB.me && LIB.me.track === k0 && S.tab === 'my') { S.tab = 'continuous'; saveS(); trkUI(); if (MODE === 'home') homeRender(); toast(trkName(k0) + ' 채널로 들어요'); return; }   // 2.9.9 ✨ → 지금 채널로 돌아가기 (서버 안 부름)
   $('#trkSave').disabled = true;
-  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('내 역할을 저장했습니다 · 오늘 에피소드부터 새 이야기가 나와요'); await sync(true); trkUI(); if (MODE === 'home') homeRender(); }
+  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; if (S.tab === 'my') S.tab = 'continuous'; S.trkHint = 1; saveS(); trkUI(); toast('내 채널을 정했어요 · 오늘 에피소드부터 새 이야기가 나와요'); await sync(true); trkUI(); if (MODE === 'home') homeRender(); }
   catch (e) { toast('저장 실패: ' + (e.message || e)); }
   finally { $('#trkSave').disabled = false; }
 };
+
+/* 2.9.9 (오너 12-20: "내 역할을 직접 쓰면 그 드라마를 어디서 골라? 여기에 내가정한역할 버튼이 있어야" · "드라마에서 채널 돌리듯이 돌려서 선택하면 여기서도 같이 변경"
+   · "채널에서 역할 정하는 건 설정에서" · "세부역할은 설정에서 바꾸세요 라고 적어줘" · "채널바꾸기는 일1회 · 추가분야는 삭제")
+   채널 = 역할 트랙. 드라마 다이어리 화면 ‹ › = 넘겨 보기 (횟수 제한 없음) · 정하기 = 설정 [내 채널로 정하기] (하루 1번)
+   채널 수: 기본 구독 1 · 상급 구독·영구 2 · 맞춤형 3 (+✨ 내가 정한 역할) · 맘껏·관리자 전체 · 다른 채널 미리 듣기 (구독 Day 1~2 · 무료 Day 1)
+   서버 5.17.0 (me.chMax · me.chans · me.chDay · me.view · fn setChan · fn viewChan) 전에는 ✨ ↔ 지금 채널만 넘김 */
+var CH_PRE = null, CH_BUSY = 0;
+function chSrv() { const me = LIB && LIB.me; return !!me && Array.isArray(me.chans) && verGE(AUTH.v, '5.17.0'); }
+function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+function myRoleTxt() { try { return (MYROLE && MYROLE.t) || (safeJSON(localStorage.getItem('kdp.myRole')) || {}).t || ''; } catch (e) { return ''; } }
+function myChOk() { const me = LIB && LIB.me; return flSel() !== 'ja' && !!me && !!AUTH.t && myRoleOk(me); }
+function myHasEp() { return !!(LIB && (LIB.folders || []).some(x => x.key === 'my' && x.files && x.files.length)); }
+function chMine() { const me = LIB && LIB.me; if (!me) return []; if (chSrv()) return me.chans.filter(Boolean); const k = me.track || ((me.role || 'pmc') + '_' + ((me.disc || [])[0] || 'arch')); return [k]; }
+function chList() {
+  const me = LIB && LIB.me; if (!me || flSel() === 'ja' || !AUTH.t) return [];
+  const mine = chMine(), all = chSrv() && me.chMax >= 99, L = [];
+  if (myChOk()) L.push({ k: 'my', n: '✨ 내가 정한 역할', own: 1 });
+  mine.forEach(k => L.push({ k, n: trkName(k), own: 1 }));
+  if (chSrv()) TRK_LAUNCH.concat(FLD_LAUNCH).filter(k => !mine.includes(k)).forEach(k => L.push({ k, n: trkName(k), own: all ? 1 : 0 }));
+  return L;
+}
+function chCur() { const me = LIB && LIB.me; if (S.tab === 'my' && myChOk() && u2Key() === 'my') return 'my'; return (chSrv() && (me.view || (LIB.track && LIB.track.view))) || chMine()[0] || ''; }
+async function chFlip(d) {
+  const L = chList(); if (L.length < 2) return; if (CH_BUSY) { toast('채널 여는 중…', 1200); return; }
+  const i = Math.max(0, L.findIndex(c => c.k === chCur())); await chView(L[(i + d + L.length) % L.length].k);
+}
+async function chView(k) {
+  const me = LIB && LIB.me; if (!me) return;
+  if (k === 'my') { if (!myRoleTxt()) { chToSet('my'); return; } S.tab = 'my'; saveS(); homeRender(); trkUI(); return; }
+  if (S.tab === 'my') S.tab = 'continuous'; saveS();
+  const v = (chSrv() && me.view) || chMine()[0];
+  if (!chSrv() || k === v) { homeRender(); trkUI(); return; }
+  CH_BUSY = 1; { const ce = $('#u2Ch'); if (ce) { ce.classList.add('busy'); const b = ce.querySelector('.u2ChN b'); if (b) b.textContent = trkName(k); } }
+  try { const r = await gs('viewChan', k); if (r && (r.chans || r.plan)) LIB.me = r; for (let n = 0; syncing && n < 60; n++) await new Promise(ok => setTimeout(ok, 300)); await sync(true); }
+  catch (e) { toast('채널을 열지 못했어요: ' + (e.message || e), 3500); }
+  finally { CH_BUSY = 0; if (MODE === 'home') homeRender(); trkUI(); }
+}
+function chToSet(k) {
+  if (k === 'my') { myRoleGo(); return; }
+  CH_PRE = k || null; openSet();
+  setTimeout(() => { const h = $('#trkSet'), e = k ? $('#trkSave') : h; if (e && h && h.style.display !== 'none') { e.scrollIntoView({ block: k ? 'center' : 'start', behavior: 'smooth' }); h.classList.add('hi'); setTimeout(() => h.classList.remove('hi'), 2200); } if (k) toast('[내 채널로 정하기]를 누르면 ' + trkName(k) + ' 이야기를 매일 받아요 · 바꾸기는 하루 1번', 4000); }, 380);
+}
+function myChPick() {
+  const me = LIB && LIB.me;
+  if (!myChOk()) { toast('직접 적은 역할 드라마는 맞춤형 회원 전용이에요 (구독 회원·영구 회원은 맛보기 3편)', 3500); return; }
+  if (!myRoleTxt()) { const e = $('#myRoleT'); if (e) { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { try { e.focus(); } catch (x) { } }, 450); } toast('위 칸에 내 역할을 적고 [직접 적은 역할 저장]을 눌러 주세요', 3500); return; }
+  S.tab = 'my'; saveS(); trkUI(); if (MODE === 'home') homeRender();
+  toast(myHasEp() ? '✨ 내가 정한 역할 드라마로 들어요 · 드라마 다이어리 화면에서 ‹ › 로 넘겨 볼 수 있어요' : '✨ 내가 정한 역할로 골랐어요 · 첫 편이 올라오면 바로 들을 수 있어요 (보통 다음 날)' + (me && myTaste(me) ? ' · 맛보기 3편' : ''), 4000);
+}
+function chMineUI() {
+  const box = $('#chMine'), me = LIB && LIB.me; if (!box) return;
+  if (!me || flSel() === 'ja' || !AUTH.t) { box.textContent = ''; return; }
+  const mine = chMine(), my = myChOk(), on = chCur(), all = chSrv() && me.chMax >= 99;
+  const L = (my ? ['my'] : []).concat(all ? [] : mine).map(k => (k === on ? '▶ ' : '') + (k === 'my' ? '✨ 내가 정한 역할' : trkName(k)));
+  box.textContent = '내 채널' + (all ? ': 전체' + (L.length ? ' · ' + L.join(' · ') : '') : (chSrv() ? ' (' + mine.length + ' / ' + (me.chMax || 1) + (my ? ' + ✨' : '') + ')' : '') + ': ' + L.join(' · '))
+    + (chSrv() && !all && me.paid ? '\n' + (me.chDay === kstDay() ? '오늘 바꾸기를 썼어요 · 내일 다시 바꿀 수 있어요' : '오늘 바꾸기 1번 남음') : '')
+    + (chList().length >= 2 ? '\n드라마 다이어리 화면에서 ‹ › 로 채널을 넘겨 볼 수 있어요' + (on && !all ? ' (▶ = 지금 듣는 채널)' : '') : '');
+}
+function chNoteTxt(me, paid) {
+  if (!paid) return me.lite ? '무료 회원은 처음 고른 채널로 들어요 · 채널 바꾸기는 구독 회원부터예요' : '내 역할은 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
+  return '내 채널로 정하면 오늘 에피소드부터 그 역할의 주인공 이야기가 매일 올라와요. 전 채널의 진도는 그대로 남아요.\n'
+    + '채널 수: 기본 구독 회원 1 · 상급 구독 회원·영구 회원 2 · 맞춤형 회원 3 (+✨ 내가 정한 역할) · 맘껏 회원 전체 · 바꾸기는 하루 1번\n'
+    + '다른 채널은 드라마 다이어리 화면에서 미리 들을 수 있어요 (구독 회원 Day 1~2 · 무료 Day 1) · 점선 = 준비 중';
+}
+async function chSave() {
+  const me = LIB.me, to = trk.role + '_' + (trk.disc[0] || ''), mine = chMine();
+  const done = async (m, msg) => { if (m && (m.chans || m.plan)) LIB.me = m; if (S.tab === 'my') S.tab = 'continuous'; S.trkHint = 1; saveS(); $('#chRep').innerHTML = ''; trkUI(); toast(msg, 3500); for (let n = 0; syncing && n < 60; n++) await new Promise(ok => setTimeout(ok, 300)); await sync(true); trkUI(); if (MODE === 'home') homeRender(); };
+  if (mine.includes(to)) {
+    if (me.view === to) { if (S.tab === 'my') S.tab = 'continuous'; saveS(); trkUI(); if (MODE === 'home') homeRender(); toast('이미 내 채널이에요 · ' + trkName(to)); return; }
+    try { const m = await gs('viewChan', to); await done(m, trkName(to) + ' 채널로 들어요 (이미 내 채널)'); } catch (e) { toast('채널을 열지 못했어요: ' + (e.message || e), 3500); }
+    return;
+  }
+  if (me.chDay && me.chDay === kstDay()) { toast('채널은 하루에 한 번 바꿀 수 있어요 · 내일 다시 바꿀 수 있어요', 3500); return; }
+  const go = async from => { $('#trkSave').disabled = true; try { const m = await gs('setChan', to, from || ''); await done(m, trkName(to) + ' 채널을 내 채널로 정했어요 · 오늘 에피소드부터 받아요'); } catch (e) { toast('바꾸지 못했어요: ' + (e.message || e), 4000); } finally { $('#trkSave').disabled = false; } };
+  if (mine.length < (me.chMax || 1)) return go('');
+  if (mine.length === 1) { if (confirm(trkName(mine[0]) + ' 대신 ' + trkName(to) + ' 채널을 받을까요?\n오늘 바꾸기 1번을 써요 · 전 채널의 진도는 그대로 남아요')) go(mine[0]); return; }
+  const R = $('#chRep');
+  R.innerHTML = '<div class="chRepT">어느 채널 대신 ' + esc(trkName(to)) + ' 채널을 넣을까요? (오늘 바꾸기 1번 · 뺀 채널의 진도는 그대로 남아요)</div>' + mine.map(k => `<button type="button" class="btn g" data-from="${esc(k)}">${esc(trkName(k))} 빼기</button>`).join('') + '<button type="button" class="btn g" data-from="">그만두기</button>';
+  R.querySelectorAll('button').forEach(b => b.onclick = () => { const f = b.dataset.from; R.innerHTML = ''; if (f) go(f); });
+  R.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+/* 2.9.9 넘겨 본 채널들의 파일은 지우지 않음 (다시 넘겨 오면 또 받지 않게) */
+function chKeep(lib) {
+  try {
+    const v = lib && lib.track && lib.track.view, m = safeJSON(localStorage.getItem('kdp.chIds')) || {};
+    if (!v || !chSrv()) return new Set();
+    m[v] = allFiles(lib).map(f => f.id);
+    const ok = new Set(chList().map(c => c.k)); for (const k of Object.keys(m)) if (!ok.has(k)) delete m[k];
+    localStorage.setItem('kdp.chIds', JSON.stringify(m));
+    return new Set([].concat(...Object.values(m)));
+  } catch (e) { return new Set(); }
+}
 
 /* 2.3.12 (오너: "주어진 역할 말고 내가 텍스트로 지정하는 것도 – 어떤 회원 등급이 되면 가능하다고 안내, 드라마에 내일부터 올라온다는 것도 안내")
    맞춤형 회원 (me.cus) · 맘껏 · 관리자 = 적어서 저장 → 서버 v5.12.3 fn myRole (그 전 서버면 이 기기에만 'kdp.myRole') · 그 밖 = 🔒 안내만 */
@@ -6911,6 +7034,7 @@ $('#myRoleSave').onclick = async () => {
     r = await gs('myRole', 'set', t, fl, lv);
     if (r && t && !r.lv) r.lv = lv;
     MYROLE = r; MY_T_DIRTY = false; MY_LV_DIRTY = false; if (t) localStorage.setItem('kdp.myRole', JSON.stringify(r)); else localStorage.removeItem('kdp.myRole');
+    if (fl === 'en') { if (t && myHasEp()) S.tab = 'my'; else if (!t && S.tab === 'my') S.tab = 'continuous'; saveS(); trkUI(); if (MODE === 'home') homeRender(); }   // 2.9.9
     myRoleUI(); toast(t ? '저장했어요 (수준 ' + lv + ') · 📅 내일 에피소드부터 이 역할로 드라마에 올라와요' + (myTaste(me) ? '\n🎁 맛보기 3편(Day 3)까지 · ' + MY_UP : '') : '직접 적은 역할을 지웠어요 · 원래 역할로 들어요', 4500);
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
   finally { $('#myRoleSave').disabled = false; }
@@ -7327,7 +7451,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.8';
+const VER = '2.9.9';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 // 2.9.4 설정 설명 접기 (오너: "아이콘 하나만 남겨놓고 그걸누르면 설명이 있겠구나라고 인식하게만하고 접어줘 설정 모든항목에 대해서 그렇개 해줘")
 // 설명 글마다 제목(또는 바로 앞 스위치) 옆에 ⓘ 하나 – 누르면 그 항목의 설명이 펼쳐지고 다시 누르면 접힘. 설명이 비어 있으면 ⓘ도 숨김.
