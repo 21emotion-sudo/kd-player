@@ -5179,7 +5179,7 @@ async function tkCall(said, end, audio) {
   } else if (r && r.sayErr && /다 썼/.test(r.sayErr)) tkSayOff = new Date().toDateString();
   if (r && r.max) { aiLeft = { left: r.left, max: r.max }; try { akKeyUI(); } catch (e) { } }
   if (r && r.trialWeek != null) TK.tw = r.trialWeek;
-  TK.ms = { t0: ms0, tx: Date.now(), vo: 0, en: r && r.reply_en, au: !!audio, ms: r && r.ms, gms: r && r.gms }; tkMsShow();
+  TK.ms = { t0: ms0, tx: Date.now(), vo: 0, en: r && r.reply_en, au: !!audio, ms: r && r.ms, gms: r && r.gms, hms: r && r.hms }; tkMsShow();
   return r;
 }
 /* 2.9.26 (오너: "반응속도가 여전히 좀 느려"): 관리자에게만 걸린 시간을 보여 줌 – 서버가 글을 주기까지 · 그 뒤 목소리가 나오기까지 */
@@ -5187,7 +5187,7 @@ function tkMsShow() {
   const m = TK.ms, el = $('#tkMs'); if (!el) return;
   if (!m || !(LIB && LIB.me && LIB.me.plan === 'owner')) { el.textContent = ''; return; }
   const f = n => (n / 1000).toFixed(1);
-  const sv = m.ms > 0 ? ' (서버 ' + f(m.ms) + (m.gms > 0 ? ' · AI ' + f(m.gms) : '') + ')' : '';
+  const sv = m.ms > 0 ? ' (서버 ' + f(m.ms) + (m.hms > 0 ? ' · 받아쓰기 ' + f(m.hms) : '') + (m.gms > 0 ? ' · AI 답 ' + f(m.gms) : '') + ')' : '';
   el.textContent = '⏱ ' + (m.au ? '받아쓰기+답 ' : '답 글 ') + f(m.tx - m.t0) + '초' + sv + (m.vo ? ' · 목소리 +' + f(m.vo - m.tx) + '초' + (m.ph ? ' (휴대폰 음성)' : m.vc ? ' (저장된 목소리)' : '') : m.sv ? ' · 목소리 받음 +' + f(m.sv - m.tx) + '초' : '');
 }
 $('#tkStart').onclick = async () => {
@@ -7997,7 +7997,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.27';
+const VER = '2.9.28';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
