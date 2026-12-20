@@ -1974,16 +1974,23 @@ html body .u2Ch .u2ChSw{display:inline-block;font-style:normal;animation:u2Sw 1.
 @keyframes u2Sw{0%,100%{transform:translateX(-3px) rotate(-8deg)}50%{transform:translateX(3px) rotate(8deg)}}
 @media (prefers-reduced-motion: reduce){html body .u2Ch .u2ChSw{animation:none}}
 html body #walk{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:-1}
-html body :is(#walk,#walkG) .wk{position:absolute;left:0;bottom:1px;width:44px;height:58px;will-change:transform}
-html body :is(#walk,#walkG) .wk i{display:block;width:100%;height:100%;background:center bottom/contain no-repeat;transform-origin:50% 100%;animation:wkBob .46s ease-in-out infinite alternate}
-html body :is(#walk,#walkG) .wk.rest i{animation:wkWave 1.1s ease-in-out 2}
-html body :is(#walk,#walkG) .wk b{position:absolute;left:50%;bottom:100%;margin-bottom:-14px;transform:translate(-50%,4px) scale(.6);opacity:0;padding:3px 8px;border-radius:10px;background:#fff;color:#5a463a;font:700 11px/1.2 var(--sans);white-space:nowrap;box-shadow:0 2px 6px rgba(80,40,20,.18);transition:opacity .25s,transform .25s}
-html body :is(#walk,#walkG) .wk.rest b{opacity:1;transform:translate(-50%,0) scale(1)}
-html body :is(#walk,#walkG) .wk::after{content:'';position:absolute;left:8px;right:8px;bottom:-2px;height:5px;border-radius:50%;background:rgba(120,70,40,.16)}
+html body :is(#walk,#walkG,#walkL) .wk{position:absolute;left:0;bottom:1px;width:44px;height:58px;will-change:transform}
+html body :is(#walk,#walkG,#walkL) .wk i{display:block;width:100%;height:100%;background:center bottom/contain no-repeat;transform-origin:50% 100%;animation:wkBob .46s ease-in-out infinite alternate}
+html body :is(#walk,#walkG,#walkL) .wk.rest i{animation:wkWave 1.1s ease-in-out 2}
+html body :is(#walk,#walkG,#walkL) .wk b{position:absolute;left:50%;bottom:100%;margin-bottom:-14px;transform:translate(-50%,4px) scale(.6);opacity:0;padding:3px 8px;border-radius:10px;background:#fff;color:#5a463a;font:700 11px/1.2 var(--sans);white-space:nowrap;box-shadow:0 2px 6px rgba(80,40,20,.18);transition:opacity .25s,transform .25s}
+html body :is(#walk,#walkG,#walkL) .wk.rest b{opacity:1;transform:translate(-50%,0) scale(1)}
+html body :is(#walk,#walkG,#walkL) .wk::after{content:'';position:absolute;left:8px;right:8px;bottom:-2px;height:5px;border-radius:50%;background:rgba(120,70,40,.16)}
 @keyframes wkBob{0%{transform:translateY(0) rotate(-4deg)}100%{transform:translateY(-3px) rotate(4deg)}}
 @keyframes wkWave{0%,100%{transform:rotate(0)}25%{transform:translateY(-4px) rotate(-3deg)}75%{transform:translateY(-4px) rotate(3deg)}}
 html body #walkG{position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none;z-index:0}
 html body #walkG .wk{top:0;bottom:auto;width:40px;height:53px}
+html body #walkL{position:absolute;left:0;top:0;width:100%;height:0;overflow:visible;pointer-events:none;z-index:3}
+html body #walkL .wk{top:0;bottom:auto;width:40px;height:53px}
+html body #walkL .wk i{animation:none}
+html body #walkL .wk b{margin-bottom:2px}
+html body #walkL .wk.mv i{animation:wkBob .34s ease-in-out infinite alternate}
+html body #walkL .wk.rest i{animation:wkWave 1.1s ease-in-out 1}
+html body:not(.wkG) #walkL{display:none}
 html.ui2 body #homeMain .u2Tile{position:relative}
 html.ui2 body #homeMain .u2Tile .wk{position:absolute;left:0;top:0;width:40px;height:53px;pointer-events:none;z-index:2;will-change:transform}
 html.ui2 body #homeMain .u2Tile .wk i{display:block;width:100%;height:100%;background:center bottom/contain no-repeat;transform-origin:50% 100%}
@@ -1998,7 +2005,7 @@ html body #walkS .wk{position:absolute;left:0;top:0;width:38px;height:50px;trans
 html body #walkS .wk i{display:block;width:100%;height:100%;background:center bottom/contain no-repeat}
 html body.wkG #homeMain{background:transparent!important;position:relative;z-index:1}
 html body:not(.wkG) #walkG{display:none}
-@media (prefers-reduced-motion: reduce){html body #walk,html body #walkG,html body #walkS,html.ui2 body #homeMain .u2Tile .wk{display:none}}
+@media (prefers-reduced-motion: reduce){html body #walk,html body #walkG,html body #walkS,html body #walkL,html.ui2 body #homeMain .u2Tile .wk{display:none}}
 html body.chWait #homeMain .u2Today,html body.chWait #homeMain .u2Seg,html body.chWait #homeMain .u2Lv,html body.chWait #side #tabs,html body.chWait #side #sbody{opacity:.35;transition:opacity .2s;pointer-events:none}
 html.bigtx body .obGo{height:auto;min-height:56px;padding:9px 14px;flex-wrap:wrap;line-height:1.25;column-gap:6px}
 html.bigtx body .obGo small{flex-basis:100%;font-size:.78em}
@@ -2629,7 +2636,7 @@ function walkTileOut(w) { w.alive = false; clearTimeout(w.t); const el = w.el; e
   const gone = () => { el.remove(); WALK_G = WALK_G.filter(v => v !== w); }; a.onfinish = gone; a.oncancel = gone; }
 function walkFly() {   // 휙 밀면 모두 날아감
   const L = WALK_G.filter(w => w.alive); if (!L.length) return;
-  L.forEach((w, k) => { w.alive = false; clearTimeout(w.t); const el = w.el; el.getAnimations().forEach(a => a.cancel()); el.classList.remove('rest');
+  L.forEach((w, k) => { w.alive = false; clearTimeout(w.t); const el = w.el; el.getAnimations().forEach(a => a.cancel()); el.classList.remove('rest'); el.style.clipPath = 'none';
     const dx = (Math.random() < 0.5 ? -1 : 1) * (140 + Math.random() * 160), rot = dx > 0 ? 540 : -540;
     const a = el.animate([{ transform: `translate(${w.x}px,${w.y}px) rotate(0)`, opacity: 1 }, { transform: `translate(${w.x + dx * 0.5}px,${w.y - 120}px) rotate(${rot / 2}deg)`, opacity: 1, offset: 0.45 }, { transform: `translate(${w.x + dx}px,${w.y - 260}px) rotate(${rot}deg) scale(.5)`, opacity: 0 }], { duration: 850 + k * 60, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
     const gone = () => { el.remove(); WALK_G = WALK_G.filter(v => v !== w); if (!WALK_G.some(v => !v.tile)) document.body.classList.remove('wkG'); }; a.onfinish = gone; a.oncancel = gone; });
@@ -2638,7 +2645,8 @@ function walkFly() {   // 휙 밀면 모두 날아감
 { let sx = 0, sy = 0, st = 0; const H0 = document.getElementById('homeMain');
   if (H0) { H0.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
     H0.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (!t || !st) return; const d = Math.hypot(t.clientX - sx, t.clientY - sy), dt = Date.now() - st; st = 0; if (d >= 50 && dt <= 450) walkFly(); }, { passive: true });
-    new MutationObserver(() => { WALK_G.forEach(w => { if (w.alive && w.tile && !w.el.isConnected && !w.moving) walkTileAdd(w, false); }); }).observe(H0, { childList: true }); } }
+    new MutationObserver(() => { WALK_G.forEach(w => { if (w.alive && w.tile && !w.el.isConnected && !w.moving) walkTileAdd(w, false); });
+      if (WALK_L && WALK_L.parentNode !== H0 && WALK_G.some(w => w.alive && w.edge)) { H0.appendChild(WALK_L); WALK_G.forEach(w => { if (w.alive && w.edge && !w.moving) walkEdgeLoop(w); }); } }).observe(H0, { childList: true }); } }
 function walkDown(pic, hi, x0) {
   if (!walkOk()) return; const g = walkGBox(); if (!g) return;
   const T = walkTileEls();
@@ -2656,12 +2664,67 @@ function walkDown(pic, hi, x0) {
       return;
     }
   }
+  if (walkEdgeDown(pic, hi, x0, g)) return;
   while (WALK_G.filter(v => v.alive && !v.tile).length >= WALK_GMAX) walkGOut(WALK_G.find(v => v.alive && !v.tile));
   const W = g.clientWidth, Hh = g.clientHeight, x = Math.max(4, Math.min(W - 44, x0)), y = walkLaneY(Hh);
   const el = document.createElement('div'); el.className = 'wk'; el.innerHTML = `<i style="background-image:url(img/ui/${pic}.webp)"></i><b>${esc(hi)}</b>`; g.appendChild(el);
   const w = { el, x, y, pic, alive: true, t: 0 }; WALK_G.push(w);
   const a = el.animate([{ transform: `translate(${x}px,-60px)` }, { transform: `translate(${x}px,${y + 6}px)`, offset: 0.8 }, { transform: `translate(${x}px,${y}px)` }], { duration: Math.max(700, Math.min(1600, y * 3)), easing: 'ease-in', fill: 'forwards' });
   a.onfinish = () => walkGRoam(w);
+}
+/* 2.9.21 (오너: "하체쪽은 가려지게하고 상체하고 말풍선은 가려지지않게 하되 버튼클릭에는 영향을 안미치게 해줘"):
+   큰 칸 4개가 없는 화면(드라마 다이어리·단어 · 표현 안쪽 등): 카드 윗선에 서서 하체만 카드 뒤로 숨고 상체·말풍선은 카드 앞에 보임
+   #walkL은 #homeMain 안에 있어 화면과 함께 스크롤 · 누를 수 없음(pointer-events none) · 캐릭터 아래 17px(다리)을 잘라(clip-path) 카드 뒤에 선 것처럼 */
+const WALK_SINK = 17;
+let WALK_L = null;
+function walkLBox() { const H = $('#homeMain'); if (!H) return null; if (!WALK_L) { WALK_L = document.createElement('div'); WALK_L.id = 'walkL'; WALK_L.setAttribute('aria-hidden', 'true'); } if (WALK_L.parentNode !== H) H.appendChild(WALK_L); return WALK_L; }
+function walkEdges(all) {
+  const H = $('#homeMain'); if (!H) return []; const hr = H.getBoundingClientRect(), out = [], bg = c => c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none';
+  for (const e of H.querySelectorAll('*')) {
+    if (e.closest('#walkL, .u2Tile')) continue;
+    const r = e.getBoundingClientRect(); if (r.width < hr.width * 0.55 || r.height < 36 || !bg(getComputedStyle(e))) continue;
+    let top = true; for (let q = e.parentElement; q && q !== H; q = q.parentElement) if (bg(getComputedStyle(q))) { top = false; break; } if (!top) continue;
+    if (!all && (r.top < hr.top + 58 || r.top > hr.bottom - 30)) continue;   // 상체가 보일 만큼 화면 안쪽
+    out.push({ el: e, y: Math.round(r.top - hr.top + H.scrollTop), x0: Math.round(r.left - hr.left + 16), x1: Math.round(r.right - hr.left - 56) });
+  }
+  return out.filter(o => o.x1 > o.x0);
+}
+function walkClip(dy) { return `inset(-60px -110px ${WALK_SINK + dy}px -110px)`; }
+function walkEdgeDown(pic, hi, x0, g) {
+  const E = walkEdges(), L = walkLBox(); if (!E.length || !L) return false;
+  while (WALK_G.filter(v => v.alive && !v.tile).length >= WALK_GMAX) walkGOut(WALK_G.find(v => v.alive && !v.tile));
+  const cnt = e => WALK_G.filter(v => v.alive && v.edge === e.el).length, m = Math.min(...E.map(cnt)), C = E.filter(e => cnt(e) === m), ed = C[Math.floor(Math.random() * C.length)];
+  const H = $('#homeMain'), hr = H.getBoundingClientRect(), gr = g.getBoundingClientRect(), tx = Math.round(ed.x0 + Math.random() * (ed.x1 - ed.x0));
+  const el = document.createElement('div'); el.className = 'wk'; el.innerHTML = `<i style="background-image:url(img/ui/${pic}.webp)"></i>`; g.appendChild(el);   // 메뉴 뒤로 떨어져 내려와서
+  const x = Math.max(4, Math.min(g.clientWidth - 44, x0)), ex = Math.round(tx + hr.left - gr.left), ey = Math.round(ed.y - H.scrollTop + hr.top - gr.top + 10);
+  const w = { el, x: tx, y: ed.y - 53 + WALK_SINK, pic, hi, edge: ed.el, alive: true, moving: true, t: 0 }; WALK_G.push(w);
+  const a = el.animate([{ transform: `translate(${x}px,-60px)` }, { transform: `translate(${ex}px,${ey}px)` }], { duration: Math.max(700, Math.min(1600, Math.hypot(ex - x, ey + 60) * 2.2)), easing: 'ease-in', fill: 'forwards' });
+  a.onfinish = () => { el.remove(); w.moving = false; if (w.alive) walkEdgeAdd(w, true); };   // 카드 윗선에서 쏙 올라옴
+  a.oncancel = () => { w.moving = false; };
+  return true;
+}
+function walkEdgeAdd(w, pop) {
+  const L = walkLBox(); if (!L) return; if (w.el) w.el.remove();
+  const el = document.createElement('div'); el.className = 'wk'; el.innerHTML = `<i style="background-image:url(img/ui/${w.pic}.webp)"></i><b></b>`; L.appendChild(el); w.el = el;
+  if (pop) { const a = el.animate([{ transform: `translate(${w.x}px,${w.y + 53}px)`, clipPath: walkClip(53) }, { transform: `translate(${w.x}px,${w.y - 6}px)`, clipPath: walkClip(-6), offset: 0.7 }, { transform: `translate(${w.x}px,${w.y}px)`, clipPath: walkClip(0) }], { duration: 620, easing: 'ease-out', fill: 'forwards' });
+    a.onfinish = () => { el.style.clipPath = walkClip(0); walkEdgeLoop(w); }; }
+  else { el.style.transform = `translate(${w.x}px,${w.y}px)`; el.style.clipPath = walkClip(0); walkEdgeLoop(w); }
+}
+function walkEdgeLoop(w) {
+  clearTimeout(w.t); if (!w.alive || w.moving || !w.el || !w.el.isConnected) return;
+  let ed = w.edge && w.edge.isConnected ? walkEdges(true).find(e => e.el === w.edge) : null;
+  if (!ed) {   // 화면이 다시 그려져 카드가 바뀜 → 보이는 카드 윗선으로 다시 쏙
+    const E = walkEdges(); if (!E.length) { w.t = setTimeout(() => walkEdgeLoop(w), 2500); return; }
+    ed = E[Math.floor(Math.random() * E.length)]; w.edge = ed.el; w.x = Math.round(ed.x0 + Math.random() * (ed.x1 - ed.x0)); w.y = ed.y - 53 + WALK_SINK; walkEdgeAdd(w, true); return;
+  }
+  w.y = ed.y - 53 + WALK_SINK; w.x = Math.max(ed.x0, Math.min(ed.x1, w.x));
+  const el = w.el, r = Math.random(); let a;
+  el.style.clipPath = walkClip(0);
+  if (r < 0.5) { const tx = Math.round(ed.x0 + Math.random() * (ed.x1 - ed.x0)); el.classList.add('mv');
+    a = el.animate([{ transform: `translate(${w.x}px,${w.y}px)` }, { transform: `translate(${tx}px,${w.y}px)` }], { duration: Math.max(900, Math.abs(tx - w.x) * 34), easing: 'ease-in-out', fill: 'forwards' }); w.x = tx; }
+  else { a = el.animate([0, -7, 0, -7, 0].map(d => ({ transform: `translate(${w.x}px,${w.y + d}px)`, clipPath: walkClip(d) })), { duration: 560, easing: 'ease-in-out', fill: 'forwards' });
+    if (Math.random() < 0.45) { const b = el.querySelector('b'); if (b) b.textContent = Math.random() < 0.3 ? w.hi : walkTalk(); el.classList.add('rest'); setTimeout(() => el.classList.remove('rest'), 2000); } }
+  a.onfinish = () => { el.classList.remove('mv'); w.t = setTimeout(() => walkEdgeLoop(w), 900 + Math.random() * 2400); };
 }
 function walkGClear() { WALK_G.forEach(w => { w.alive = false; clearTimeout(w.t); w.el.remove(); }); WALK_G = []; document.body.classList.remove('wkG'); }
 function walkOk() { return S.walk !== false && typeof MODE !== 'undefined' && MODE === 'home' && document.body.classList.contains('mhome') && !document.hidden && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !!document.getElementById('top') && !document.querySelector('.sheet.open, #side.open, #dn.on, #ob.on'); }
@@ -7822,7 +7885,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.20';
+const VER = '2.9.21';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
