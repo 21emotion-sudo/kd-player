@@ -186,7 +186,7 @@ Claude 가 준비한 것: `app/server/Store.gs`(새 파일), `app/server/apply-s
 | 무엇 | 어디서 | 상태 |
 |---|---|---|
 | Android 디버그 APK (결제 키 없이 화면 확인용) | 이 클라우드 환경 | ✅ 만들어 봄 |
-| Android 출시용 AAB (서명 키 필요) | 이 클라우드 환경 | 계정 생기면 – 서명 키는 본인이 보관 |
+| Android 출시용 AAB (서명 키 필요) | 이 클라우드 환경 | ✅ 12-20 업로드 키 만듦: 오너 드라이브 **비공개 폴더 '말통_서명키_비공개'** (공유 없음 – 스토어 폴더는 공유돼 있어 넣지 않음)에 maltong-upload.jks + 비밀번호 안내. 별칭 maltong-upload, SHA-256 81:AA:2B:2D:…:8D:6A. 새 세션에서는 이 두 파일을 받아 app/android/ 에 두고 keystore.properties(storeFile=maltong-upload.jks …) 를 만든 뒤 `./gradlew bundleRelease` – 둘 다 .gitignore 됨. Play 앱 서명(구글 보관 키) 사용 |
 | iOS 빌드 → TestFlight | Mac 이 없으므로 **GitHub Actions(macOS)** 또는 Codemagic | 애플 계정 생기면 – App Store Connect API 키 필요 |
 
 앱 다시 만들기 (app/ 폴더):
