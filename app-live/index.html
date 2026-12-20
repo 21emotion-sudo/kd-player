@@ -4800,7 +4800,8 @@ async function tkRvPlan(url, text) {   // 문장 단위마다 보일 때(초) ·
   } catch (e) { }
   return plan;
 }
-function tkRvStart() { const i = TK.turns.length - 1; TK.rv = ((TK.p && TK.p.auto) || tkHandsOn()) && TK.turns[i] && TK.turns[i].who === 'ai' ? { i, n: 0 } : null; }
+/* 2.9.15 (오너: "먼저 되는거 먼저"): 답 글을 목소리가 올 때까지 숨기지 않음 · 글이 오면 바로 다 보여 주고 목소리는 따로 받아 뒤이어 읽음 */
+function tkRvStart() { TK.rv = null; }
 function tkRvApply() {
   const rv = TK.rv, b = $('#tkLog .tb[data-rv]'); if (!rv || !b) return;
   b.querySelectorAll('.tkU').forEach(e => e.classList.toggle('h', +e.dataset.u >= rv.n)); const d = b.querySelector('.tkDots'); if (d) d.classList.toggle('h', rv.n > 0);
@@ -4854,8 +4855,8 @@ function tkShow() { $('#tkBarS').textContent = TK.set ? TK.set.sit : ''; tkRende
 async function tkCall(said, end, audio) {
   /* 1.59.1 (오너: "문장이 나오고 음성이 나오는 시간이 너무 길어"): 상대 말을 저절로 듣는 중이면 서버(v5.10.1+)가 답의 목소리를 같은 응답에 담아 줌
      → 목소리를 따로 부르지 않아 바로 들림. 옛 서버는 voice를 모르고 무시 → 예전처럼 따로 부름 */
-  const wantV = !end && TK.p && (TK.p.auto || tkHandsOn()) && LIB && LIB.me && LIB.me.voice && tkSayOff !== new Date().toDateString() && TK.set && TK.set.ai;
-  const r = await gsPost('talk', { set: tkSetOut(), hist: tkHist(), said: said || '', end: !!end, audio: audio || undefined, lang: tkJa() ? 'ja' : undefined, voice: wantV ? { g: TK.set.ai.g } : undefined });
+  /* 2.9.15: 목소리를 talk 응답에 같이 담지 않음 (글이 목소리를 기다리지 않게) · 목소리는 tkSay가 fn say로 따로 받음 */
+  const r = await gsPost('talk', { set: tkSetOut(), hist: tkHist(), said: said || '', end: !!end, audio: audio || undefined, lang: tkJa() ? 'ja' : undefined, voice: undefined });
   if (r && r.say && r.say.pcm && r.reply_en) {
     try { const wb = pcmWav(r.say.pcm, r.say.rate || 24000), k = 'ai' + TK.set.ai.g + ':' + r.reply_en; tkWav.set(k, URL.createObjectURL(wb));
       caches.open(TK_SAYC).then(c => c.put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } }))).catch(() => { }); } catch (e) { }
@@ -5974,8 +5975,10 @@ async function tkSay(text, who, g) {
   if (!url) { try { const c = await caches.open(TK_SAYC), hit = await c.match(tkSayKey(k)); if (hit) { url = URL.createObjectURL(await hit.blob()); tkWav.set(k, url); } } catch (e) { } }   // 1.41.0
   if (!url && (!(LIB && LIB.me && LIB.me.voice) || tkSayOff === new Date().toDateString())) return tkPhone(text);   // 1.43.0: 저장된 드라마 목소리는 한도가 다 차도 그대로 들림
   if (!url) {
-    try { const r = await gsPost('say', { text, who, g }); const wb = pcmWav(r.pcm, r.rate || 24000); url = URL.createObjectURL(wb); tkWav.set(k, url); try { (await caches.open(TK_SAYC)).put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } })); } catch (e) { } }
-    catch (e) { if (/다 썼/.test(e.message || '')) tkSayOff = new Date().toDateString(); toast(String(e.message || '목소리를 받지 못했어요').replace(/드라마 목소리/g, '원어민 목소리'), 3000); return tkPhone(text); }   // 1.43.0: 한도가 차면 오늘은 휴대폰 음성으로만 (다시 묻지 않음)
+    const w = $('#tkWait'), wt = '🔊 목소리 받는 중…'; if (w && !w.textContent) w.textContent = wt;
+    const wOff = () => { if (w && w.textContent === wt) w.textContent = ''; };
+    try { const r = await gsPost('say', { text, who, g }); wOff(); const wb = pcmWav(r.pcm, r.rate || 24000); url = URL.createObjectURL(wb); tkWav.set(k, url); try { (await caches.open(TK_SAYC)).put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } })); } catch (e) { } }
+    catch (e) { wOff(); if (/다 썼/.test(e.message || '')) tkSayOff = new Date().toDateString(); toast(String(e.message || '목소리를 받지 못했어요').replace(/드라마 목소리/g, '원어민 목소리'), 3000); return tkPhone(text); }   // 1.43.0: 한도가 차면 오늘은 휴대폰 음성으로만 (다시 묻지 않음)
   }
   if (rv) { try { rv.plan = await tkRvPlan(url, text); } catch (e) { } if (TK.rv !== rv) return; }
   tkAu.src = url; tkAu.playbackRate = 1;
@@ -7644,7 +7647,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.14';
+const VER = '2.9.15';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
