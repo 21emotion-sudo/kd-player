@@ -1955,8 +1955,13 @@ html body #chRep .btn{margin:0 6px 6px 0}
 html body{word-break:keep-all;overflow-wrap:break-word}
 html body #lyrIn .dlErr small{display:inline-block;margin:6px 0;font-size:13px;color:var(--mute);word-break:break-all}
 html body #lyrIn .dlErr .btn{margin:8px 0}
-html body #trkField .fg{display:inline-flex;align-items:center;flex:none;max-width:100%;gap:0}
-html body #trkField .fg>button[data-f]{min-width:0}
+html body #trkSet #trkField{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+html body #trkField .fg{display:flex;align-items:center;min-width:0;gap:0}
+html body #trkSet #trkField>button,html body #trkSet #trkField .fg>button[data-f]{flex:1;min-width:0;min-height:42px;margin:0;padding:6px 6px;text-align:center;justify-content:center;letter-spacing:-.3px}
+html body #trkSet #trkField button.trkTg{width:34px;height:34px;font-size:12px}
+html body #trkField .trkX{grid-column:1 / -1}
+html body #trkSet #trkRole,html body #trkSet #trkDisc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+html body #trkRole>button,html body #trkDisc>button{min-width:0;min-height:40px;margin:0;text-align:center}
 html body #trkSet .chips button.soon:not(.on){background-color:#f7f4f0;background-image:none;color:#a0958a;border:1.5px dashed #d8cdc1}
 html body #trkSet .chips button.soon::after{content:'준비 중';display:inline-block;margin-left:5px;padding:1px 6px;border-radius:8px;background:#ebe4db;color:#857869;font-size:11px;font-weight:700;line-height:1.5;vertical-align:1px;white-space:nowrap}
 html body #trkSet .chips button.soon.on::after{background:rgba(255,255,255,.28);color:#fff}
@@ -1971,6 +1976,13 @@ html.bigtx body .l:has(> #bQueue){flex-wrap:wrap}
 html.bigtx body .l:has(> #bQueue) #bQueue{flex:1 1 100%}
 html.bigtx body .u2HTop{flex-wrap:wrap;row-gap:6px}
 html.bigtx body .u2RTag,html.bigtx body .u2MyW{white-space:nowrap}
+html body #lCh .u2Ch{margin:0 10px 8px;padding:6px;box-shadow:0 2px 0 #f1ddd1}
+html body #lCh .u2Ch .u2ChB{width:38px;height:38px;font-size:22px}
+html body #lCh .u2Ch .u2ChN b{font-size:15px}
+html body #lCh .lChSet{display:block;margin:-4px 10px 8px auto;padding:2px 4px;border:0;background:none;color:var(--u2m);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+html body .u2Ch .u2ChSw{display:inline-block;font-style:normal;animation:u2Sw 1.8s ease-in-out infinite}
+@keyframes u2Sw{0%,100%{transform:translateX(-3px) rotate(-8deg)}50%{transform:translateX(3px) rotate(8deg)}}
+@media (prefers-reduced-motion: reduce){html body .u2Ch .u2ChSw{animation:none}}
 html.bigtx body .obGo{height:auto;min-height:56px;padding:9px 14px;flex-wrap:wrap;line-height:1.25;column-gap:6px}
 html.bigtx body .obGo small{flex-basis:100%;font-size:.78em}
 html.bigtx body .dnRow .obGo{min-height:50px}
@@ -2070,6 +2082,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
   <aside id="side">
     <div class="hd"><b id="sideT">재생목록</b><span id="store" class="sync"></span><button id="bSort" title="정렬 순서"></button><button class="x btn g" id="bListClose">닫기</button></div>
     <div id="tkSide" style="display:none"><button class="btn" id="tkNew">＋ 새 대화 시작</button><div id="tkSideL"></div></div>
+    <div id="lCh"></div>
     <div class="tabs" id="tabs"></div>
     <div id="sbody"><div id="plist"></div><div id="porder"></div></div>
     <div class="pfoot">
@@ -3855,6 +3868,7 @@ async function sync(manual) {
   try {
     const lib = await gs('listLibrary', manual);   // 1.46.0: 손으로 새로 고침 = 서버 목록 캐시를 건너뜀
     LIB = lib; await DB.put('kv', 'lib', lib); jaAccSave();   // 1.61.5
+    if (lib.track && lib.track.view) { CH_LC[lib.track.view] = lib; DB.put('kv', 'chl:' + lib.track.view, lib).catch(() => { }); }   // 2.9.12 채널별 목록 기억
     // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
     // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
     if (lib.me && lib.me.ended) await endedNow(lib.me);
@@ -3892,7 +3906,7 @@ async function sync(manual) {
     syncLeft = todo.length; syncBytes = todo.reduce((a, f) => a + (f.size || 0), 0);
     await pool(todo, NET_MAX, async f => { try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); });
     syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
-    if (manual || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');
+    if ((manual && manual !== 2) || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');   // 2 = 채널 넘기기 (조용히)
     trialToast(lib.me); a2Daily();
   } catch (e) {
     console.warn(e);
@@ -3916,6 +3930,7 @@ async function usage() {
    Playlist UI
    ========================================================= */
 function renderTabs() {
+  try { lChUI(); } catch (e) { }   // 2.9.12 목록 위 채널 바
   if (flSel() === 'ja') {   // 1.63.0 (오너: "일본어도 영어처럼 중 상급 구분해주고 메뉴도 똑같이"): [중급 N][상급 N][재생목록 N] – 영어와 같은 탭
     const nA = jaEps(1).length, hC = jaHasC1(); if (JIDX && ((S.jtab === 'adv' && !nA) || (S.jtab === 'c1' && !hC))) S.jtab = 'continuous'; const t = lTab();   // 2.6.0 일본어 3단계: [중급(B1)][중급(B2)][상급(C1)]
     $('#tabs').innerHTML = `<button data-k="continuous" class="${t === 'continuous' ? 'on' : ''}">${JA_LV[0]} ${JIDX ? JIDX.eps.length : jaN()}</button>` + (nA ? `<button data-k="adv" class="${t === 'adv' ? 'on' : ''}">${JA_LV[1]} ${nA}</button>` : '') + (hC ? `<button data-k="c1" class="${t === 'c1' ? 'on' : ''}">${JA_LV[2]} ${jaEps(2).length}</button>` : '') +
@@ -6327,8 +6342,8 @@ function u2Render() {
 function u2Drama() {
   const fja = flSel() === 'ja', H = $('#homeMain'), key = u2Key(), adv = u2HasAdv(), p = u2Pick(key), v = (LVL[fja ? 'ja' : 'en'] || {})[key];
   const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
-  const CL = fja ? [] : chList(), ck = key === 'my' ? 'my' : chCur(), ci = Math.max(0, CL.findIndex(c => c.k === ck)), cc = CL[ci], pv = !!(cc && !cc.own);
-  const chBar = CL.length >= 2 ? `<div class="u2Ch" id="u2Ch" role="group" aria-label="드라마 채널"><button type="button" class="u2ChB" data-d="-1" aria-label="이전 채널">‹</button><div class="u2ChN"><small>📺 채널 ${ci + 1} / ${CL.length} · ${pv ? '👀 미리 듣기' + (LIB.preview ? ' Day 1' + (LIB.preview > 1 ? '~' + LIB.preview : '') : '') : '✔ 내 채널'}</small><b>${esc(cc.n)}</b>${ck === 'my' && myRoleTxt() ? `<em>${esc(myRoleTxt().slice(0, 40))}</em>` : ''}</div><button type="button" class="u2ChB" data-d="1" aria-label="다음 채널">›</button></div>` : '';
+  const CL = fja ? [] : chFields(), ck = key === 'my' ? 'my' : chCur(), ci = Math.max(0, CL.findIndex(c => c.k === ck)), cc = CL[ci], pv = !!(cc && !cc.own);
+  const chBar = chBarHTML('u2Ch', CL, key);
   const chTip = !fja && LIB && LIB.me && AUTH.t ? `<div class="u2ChTip">${pv ? '<span>나머지 편은 내 채널로 정하면 들을 수 있어요</span><button type="button" class="u2ChGo" id="u2ChGo">이 역할을 내 채널로 ›</button>' : ck === 'my' && !myRoleTxt() ? '<button type="button" class="u2ChGo" id="u2ChMy">설정에서 내 역할 적기 ›</button>' : ''}<button type="button" id="u2ChSet">세부 역할은 설정에서 바꾸세요 ›</button></div>` : '';
   H.innerHTML = `<div class="u2">
     <div class="u2H">드라마 다이어리</div>
@@ -6344,8 +6359,7 @@ function u2Drama() {
     <div class="u2Note">Day를 듣는 화면 위쪽 단추: <b>AI 강사</b>(모르는 문장 묻기) · <b>출력</b>(PDF · 인쇄) · <b>단어 복습</b></div>
   </div>`;
   H.querySelectorAll('.u2Seg button').forEach(b => b.onclick = () => { if (fja) S.jtab = b.dataset.k; else S.tab = b.dataset.k; saveS(); homeRender(); });
-  H.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));   // 2.9.9 채널 넘기기 (‹ › · 좌우로 밀기)
-  { const ce = $('#u2Ch'); if (ce) { let x0 = null; ce.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true }); ce.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) chFlip(dx < 0 ? 1 : -1); }); } }
+  chBarBind($('#u2Ch'));   // 2.9.9 채널 넘기기 (‹ › · 좌우로 밀기)
   if ($('#u2ChSet')) $('#u2ChSet').onclick = () => chToSet(ck === 'my' ? 'my' : '');
   if ($('#u2ChGo')) $('#u2ChGo').onclick = () => chToSet(ck);
   if ($('#u2ChMy')) $('#u2ChMy').onclick = () => chToSet('my');
@@ -6922,7 +6936,8 @@ function trkUI() {
     else trk.disc = trk.disc.concat(k);
     if (!trk.disc.length) trk.disc = [k]; chips(); };
   $('#trkNd').textContent = !paid || chSrv() ? '' : nd >= 6 ? '(여러 개 선택)' : `(${nd}개까지)`;
-  $('#trkSave').style.display = paid && !(chSrv() && me.chMax >= 99) ? '' : 'none';
+  $('#trkSave').style.display = paid ? '' : 'none';
+  $('#trkSave').textContent = chSrv() && me.chMax >= 99 ? '내 역할 저장' : '내 채널로 정하기';   // 2.9.12 (오너: "내역할 저장이 없어졌어"): 전체 채널 회원(맘껏·관리자)도 저장 단추 · 누르면 그 역할로 들음
   $('#trkSet').querySelectorAll('.chips button').forEach(b => b.tabIndex = paid ? 0 : -1);
   const tn = (me.tries || []).length, tm = me.triesMax || 0, now = (LIB && LIB.track) || null;
   $('#trkNote').textContent = chSrv() ? chNoteTxt(me, paid) : paid ? (now ? '지금 트랙: ' + now.label + (LIB.trackNote ? ' (준비 중 · 지금은 ' + trkName(now.served) + ' 이야기)' : '') + '\n' : '') +
@@ -6955,6 +6970,20 @@ function myRoleTxt() { try { return (MYROLE && MYROLE.t) || (safeJSON(localStora
 function myChOk() { const me = LIB && LIB.me; return flSel() !== 'ja' && !!me && !!AUTH.t && myRoleOk(me); }
 function myHasEp() { return !!(LIB && (LIB.folders || []).some(x => x.key === 'my' && x.files && x.files.length)); }
 function chMine() { const me = LIB && LIB.me; if (!me) return []; if (chSrv()) return me.chans.filter(Boolean); const k = me.track || ((me.role || 'pmc') + '_' + ((me.disc || [])[0] || 'arch')); return [k]; }
+/* 2.9.12 (오너: "채널을 돌리면 엔지니어링 비지니스 이렇게 큰거만 나오고 작은역할은 설정에서 바꾸라고 안내해줘"):
+   ‹ › 는 큰 분야만 넘김 (건설·엔지니어링 · 비즈니스 일반 · IT·테크 …) · 그 분야 안의 세부 역할 = 지금 듣는 것 → 내 채널 → 처음 열린 것 */
+function chFields() {
+  const all = chList(), cur = chCur(), fo = k => fldOf(String(k).split('_')[0]), fn = f => (FLD.find(x => x[0] === f) || [])[1] || f;
+  const L = all.filter(c => c.k === 'my'), seen = {};
+  const order = all.filter(c => c.k !== 'my' && c.own).map(c => fo(c.k)).concat(FLD.map(x => x[0]));
+  const one = (r, f) => { const nm = fn(f), t = trkName(r.k); L.push({ k: r.k, n: nm, sub: t.indexOf(nm + ' · ') === 0 ? t.slice(nm.length + 3) : t, own: r.own, f }); };
+  const allCh = chSrv() && LIB.me.chMax >= 99;
+  order.forEach(f => { if (seen[f]) return; seen[f] = 1; const g = all.filter(c => c.k !== 'my' && fo(c.k) === f); if (!g.length) return;
+    const mine = g.filter(c => c.own);
+    if (!allCh && mine.length) { mine.forEach(r => one(r, f)); return; }   // 내 채널은 하나하나 (같은 분야에 2개여도 둘 다 넘겨 볼 수 있게)
+    one(g.find(c => c.k === cur) || mine[0] || g[0], f); });
+  return L;
+}
 function chList() {
   const me = LIB && LIB.me; if (!me || flSel() === 'ja' || !AUTH.t) return [];
   const mine = chMine(), all = chSrv() && me.chMax >= 99, L = [];
@@ -6964,20 +6993,57 @@ function chList() {
   return L;
 }
 function chCur() { const me = LIB && LIB.me; if (S.tab === 'my' && myChOk() && u2Key() === 'my') return 'my'; return (chSrv() && (me.view || (LIB.track && LIB.track.view))) || chMine()[0] || ''; }
-async function chFlip(d) {
-  const L = chList(); if (L.length < 2) return; if (CH_BUSY) { toast('채널 여는 중…', 1200); return; }
-  const i = Math.max(0, L.findIndex(c => c.k === chCur())); await chView(L[(i + d + L.length) % L.length].k);
+/* 2.9.12 채널 바: 드라마 다이어리 화면 (#u2Ch) · 목록 (#lCh, 오너: "목록에서도 채널을 돌리게 해줘") 같은 모양 */
+function chBarHTML(id, CL, key) {
+  if (!CL || CL.length < 2) return '';
+  const ck = (typeof CH_TGT !== 'undefined' && CH_TGT) || (key === 'my' ? 'my' : chCur()), ci = Math.max(0, CL.findIndex(c => c.k === ck)), cc = CL[ci], pv = !!(cc && !cc.own);
+  return `<div class="u2Ch${CH_BUSY ? ' busy' : ''}" id="${id}" role="group" aria-label="드라마 채널 (좌우로 밀어서 넘기기)"><button type="button" class="u2ChB" data-d="-1" aria-label="이전 채널">‹</button><div class="u2ChN"><small><i class="u2ChSw" aria-hidden="true">👆</i> 채널 ${ci + 1} / ${CL.length} · ${pv ? '👀 미리 듣기' + (LIB.preview ? ' Day 1' + (LIB.preview > 1 ? '~' + LIB.preview : '') : '') : '✔ 내 채널'}</small><b>${esc(cc.n)}</b>${ck === 'my' && myRoleTxt() ? `<em>${esc(myRoleTxt().slice(0, 40))}</em>` : cc.sub ? `<em>세부: ${esc(cc.sub)}</em>` : ''}</div><button type="button" class="u2ChB" data-d="1" aria-label="다음 채널">›</button></div>`;
 }
+function chBarBind(ce) {
+  if (!ce) return; ce.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));
+  let x0 = null; ce.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true }); ce.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) chFlip(dx < 0 ? 1 : -1); });
+}
+function lChUI() {
+  const box = $('#lCh'); if (!box) return;
+  const on = flSel() !== 'ja' && !!(LIB && LIB.me && AUTH.t) && !(typeof TK !== 'undefined' && $('#tkSide') && $('#tkSide').style.display !== 'none');
+  box.innerHTML = on ? chBarHTML('lChB', chFields(), S.tab === 'my' ? 'my' : '') + (chFields().length >= 2 ? '<button type="button" class="lChSet" id="lChSet">세부 역할은 설정에서 바꾸세요 ›</button>' : '') : ''; chBarBind($('#lChB'));
+  if ($('#lChSet')) $('#lChSet').onclick = () => { closeAll(); chToSet(S.tab === 'my' ? 'my' : ''); };
+}
+/* 2.9.12 (오너: "채널 돌릴때마다 너무 시간이 오래걸리면 안되고 채널 마무리되면 불러와야지"):
+   ‹ › · 밀기 = 이름만 바로 바뀜 · 0.7초 멈추면 그 채널만 불러옴 · 한 번 연 채널은 기억해 두었다가 바로 보여 줌 (뒤에서 새로 확인) */
+var CH_TGT = null, CH_T = 0, CH_LC = {};
+function chFlip(d) {
+  const L = chFields(); if (L.length < 2) return;
+  const base = CH_TGT || chCur(); let i = L.findIndex(c => c.k === base); if (i < 0) i = 0;
+  const j = (i + d + L.length) % L.length, c = L[j]; CH_TGT = c.k; CH_BUSY = 1;
+  document.querySelectorAll('.u2Ch').forEach(ce => {
+    const sm = ce.querySelector('.u2ChN small'), b = ce.querySelector('.u2ChN b'); let em = ce.querySelector('.u2ChN em');
+    if (sm) sm.innerHTML = `<i class="u2ChSw" aria-hidden="true">👆</i> 채널 ${j + 1} / ${L.length} · ${c.own ? '✔ 내 채널' : '👀 미리 듣기'}`;
+    if (b) b.textContent = c.n;
+    const t = c.k === 'my' ? (myRoleTxt() || '').slice(0, 40) : c.sub ? '세부: ' + c.sub : '';
+    if (t) { if (!em) { em = document.createElement('em'); b.after(em); } em.textContent = t; } else if (em) em.remove();
+    ce.classList.add('busy'); });
+  clearTimeout(CH_T); CH_T = setTimeout(() => { const k = CH_TGT; CH_TGT = null; chView(k); }, 700);
+}
+function chRender() { if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { } trkUI(); }
 async function chView(k) {
-  const me = LIB && LIB.me; if (!me) return;
-  if (k === 'my') { if (!myRoleTxt()) { chToSet('my'); return; } S.tab = 'my'; saveS(); homeRender(); trkUI(); return; }
+  const me = LIB && LIB.me; if (!me) { CH_BUSY = 0; return; }
+  if (k === 'my') { CH_BUSY = 0; if (!myRoleTxt()) { chToSet('my'); return; } S.tab = 'my'; saveS(); chRender(); return; }
   if (S.tab === 'my') S.tab = 'continuous'; saveS();
   const v = (chSrv() && me.view) || chMine()[0];
-  if (!chSrv() || k === v) { homeRender(); trkUI(); return; }
-  CH_BUSY = 1; { const ce = $('#u2Ch'); if (ce) { ce.classList.add('busy'); const b = ce.querySelector('.u2ChN b'); if (b) b.textContent = trkName(k); } }
-  try { const r = await gs('viewChan', k); if (r && (r.chans || r.plan)) LIB.me = r; for (let n = 0; syncing && n < 60; n++) await new Promise(ok => setTimeout(ok, 300)); await sync(true); }
-  catch (e) { toast('채널을 열지 못했어요: ' + (e.message || e), 3500); }
-  finally { CH_BUSY = 0; if (MODE === 'home') homeRender(); trkUI(); }
+  if (!chSrv() || k === v) { CH_BUSY = 0; chRender(); return; }
+  CH_BUSY = 1;
+  try {
+    let c = CH_LC[k]; if (!c) try { c = await DB.get('kv', 'chl:' + k); } catch (e) { }
+    if (c && c.me && !CH_TGT) { LIB = Object.assign({}, c, { me: Object.assign({}, me, { view: k }) }); chRender(); }   // 기억해 둔 목록 = 바로
+    const r = await gs('viewChan', k); if (CH_TGT) return;   // 그새 또 넘겼으면 이 채널은 그만
+    if (r && (r.chans || r.plan) && LIB) LIB.me = r;
+    for (let n = 0; syncing && n < 60; n++) await new Promise(ok => setTimeout(ok, 300));
+    if (CH_TGT) return;
+    sync(2);   // 목록만 먼저 오면 바로 그림 (소리 파일은 들을 때 받음)
+    for (let n = 0; n < 150 && syncing && !(LIB && LIB.track && LIB.track.view === k); n++) await new Promise(ok => setTimeout(ok, 100));
+  } catch (e) { toast('채널을 열지 못했어요: ' + (e.message || e), 3500); }
+  finally { if (!CH_TGT) { CH_BUSY = 0; chRender(); } }
 }
 function chToSet(k) {
   if (k === 'my') { myRoleGo(); return; }
@@ -6998,7 +7064,7 @@ function chMineUI() {
   const L = (my ? ['my'] : []).concat(all ? [] : mine).map(k => (k === on ? '▶ ' : '') + (k === 'my' ? '✨ 내가 정한 역할' : trkName(k)));
   box.textContent = '내 채널' + (all ? ': 전체' + (L.length ? ' · ' + L.join(' · ') : '') : (chSrv() ? ' (' + mine.length + ' / ' + (me.chMax || 1) + (my ? ' + ✨' : '') + ')' : '') + ': ' + L.join(' · '))
     + (chSrv() && !all && me.paid ? '\n' + (me.chDay === kstDay() ? '오늘 바꾸기를 썼어요 · 내일 다시 바꿀 수 있어요' : '오늘 바꾸기 1번 남음') : '')
-    + (chList().length >= 2 ? '\n드라마 다이어리 화면에서 ‹ › 로 채널을 넘겨 볼 수 있어요' + (on && !all ? ' (▶ = 지금 듣는 채널)' : '') : '');
+    + (chFields().length >= 2 ? '\n드라마 다이어리 화면에서 ‹ › 로 채널을 넘겨 볼 수 있어요' + (on && !all ? ' (▶ = 지금 듣는 채널)' : '') : '');
 }
 function chNoteTxt(me, paid) {
   if (!paid) return me.lite ? '무료 회원은 처음 고른 채널로 들어요 · 채널 바꾸기는 구독 회원부터예요' : '내 역할은 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
@@ -7009,6 +7075,12 @@ function chNoteTxt(me, paid) {
 async function chSave() {
   const me = LIB.me, to = trk.role + '_' + (trk.disc[0] || ''), mine = chMine();
   const done = async (m, msg) => { if (m && (m.chans || m.plan)) LIB.me = m; if (S.tab === 'my') S.tab = 'continuous'; S.trkHint = 1; saveS(); $('#chRep').innerHTML = ''; trkUI(); toast(msg, 3500); for (let n = 0; syncing && n < 60; n++) await new Promise(ok => setTimeout(ok, 300)); await sync(true); trkUI(); if (MODE === 'home') homeRender(); };
+  if (me.chMax >= 99) {   // 2.9.12 전체 채널: 저장 = 그 역할로 듣기 (하루 1번 제한 없음)
+    if (me.view === to && S.tab !== 'my') { toast('이미 ' + trkName(to) + ' 역할로 듣고 있어요'); return; }
+    $('#trkSave').disabled = true;
+    try { const m = await gs('viewChan', to); await done(m, '내 역할을 저장했어요 · ' + trkName(to) + ' 이야기로 들어요'); } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); } finally { $('#trkSave').disabled = false; }
+    return;
+  }
   if (mine.includes(to)) {
     if (me.view === to) { if (S.tab === 'my') S.tab = 'continuous'; saveS(); trkUI(); if (MODE === 'home') homeRender(); toast('이미 내 채널이에요 · ' + trkName(to)); return; }
     try { const m = await gs('viewChan', to); await done(m, trkName(to) + ' 채널로 들어요 (이미 내 채널)'); } catch (e) { toast('채널을 열지 못했어요: ' + (e.message || e), 3500); }
@@ -7575,7 +7647,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.11';
+const VER = '2.9.12';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 // 2.9.4 설정 설명 접기 (오너: "아이콘 하나만 남겨놓고 그걸누르면 설명이 있겠구나라고 인식하게만하고 접어줘 설정 모든항목에 대해서 그렇개 해줘")
