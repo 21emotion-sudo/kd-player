@@ -46,7 +46,7 @@ const PATCHES = [
   ['index.html', 'const q = new URLSearchParams(API_FN[fn](args));', "const q = new URLSearchParams(API_FN[fn](args)); if (window.KDP_NATIVE) q.set('app', '1');", 1],
   ['index.html', "body: JSON.stringify(Object.assign({}, body, { fn, t: AUTH.t || '' }))", "body: JSON.stringify(Object.assign({}, body, { fn, t: AUTH.t || '', app: window.KDP_NATIVE ? 1 : 0 }))", 1],   // 2.3.17: 열쇠가 언제나 마지막
   // 앱 안에서 다른 결제 방법 안내 금지 (애플 3.1.1). 횟수 -1 = 1번 이상. 마지막에 '관리자에게' 가 하나라도 남으면 멈춤
-  ['index.html', ' · 추가 분야 월 3,000원 · 관리자에게 문의', '', -1],
+  ['index.html', ' · 추가 분야 월 3,000원 · 관리자에게 문의', '', 0],   // 0 = 있으면 고치고 없어도 됨 (웹판에서 '추가 분야' 요금이 없어지는 중 – 12-20 오너 결정)
   ['index.html', '계속 들으려면 관리자에게 문의', '계속 들으려면 설정 › 멤버십 · 후원에서 구독', -1],
   ['index.html', '구독은 관리자에게 문의', '구독은 설정 › 멤버십 · 후원에서', -1],
   ['index.html', "'(관리자에게 문의)'", "''", -1],
@@ -102,7 +102,8 @@ for (const [file, from, to, n] of PATCHES) {
   const p = join(OUT, file);
   const s = readFileSync(p, 'utf8');
   const got = s.split(from).length - 1;
-  if (n === -1 ? got < 1 : got !== n) { console.error(`✗ ${file}: "${from.slice(0, 60)}" ${got}번 (기대 ${n === -1 ? '1번 이상' : n + '번'})`); process.exit(1); }
+  // n: 정확한 횟수 · -1 = 1번 이상 · 0 = 0번 이상(있으면 고침, 웹판에서 없어질 예정인 문구)
+  if (n === 0 ? false : n === -1 ? got < 1 : got !== n) { console.error(`✗ ${file}: "${from.slice(0, 60)}" ${got}번 (기대 ${n === -1 ? '1번 이상' : n + '번'})`); process.exit(1); }
   writeFileSync(p, s.split(from).join(to));
 }
 
