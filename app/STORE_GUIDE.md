@@ -62,7 +62,7 @@
   - **app-ads.txt**: AdMob 이 알려 주는 한 줄을 '개발자 웹사이트'의 **최상위 주소**에 올려야 광고 수익이 제대로 남. `21emotion-sudo.github.io/kd-player/`는 최상위가 아니므로 → `21emotion-sudo.github.io` 저장소를 만들어 `app-ads.txt`·개발자 페이지를 올려 둠(12/15). 저장소를 **공개(Public)**로 바꾸고 Settings › Pages 에서 main / (root)를 켜야 열림. AdMob 게시자 ID 는 계정 생성 뒤 채움. 스토어의 개발자 웹사이트도 같은 주소로
   - 개인정보 동의(GDPR) 창: 한국 출시만이면 필요 없음. 유럽에 낼 때 AdMob '개인정보 보호 및 메시지'에서 동의 메시지를 켜고 앱에 동의 창 연결
 ☑ **공식 연락처 메일 `review.maltong@gmail.com`** (오너 12-20) – 스토어 연락처·지원 메일, Play Console 연락처, 약관·개인정보처리방침 문의 메일
-☑ 심사관 로그인 계정은 그대로 `review.airportdiaries@gmail.com` (`REVIEW_EMAIL`, 12-13 만듦) – 공개 연락처로는 쓰지 않음
+☑ 심사관 로그인 계정도 `review.maltong@gmail.com` (오너 12-20: 예전 review.airportdiaries 계정은 해지함) → 🧑 Apps Script 스크립트 속성 `REVIEW_EMAIL` 을 이 주소로 바꿈 (REVIEW_CODE 는 오너만 앎). 로그인은 비밀 6자리 코드가 있어야 하므로 공개 메일과 같아도 안전
   - 주소가 공개되므로 서버(Store.gs)는 심사 코드를 1시간에 10번 틀리면 그 시간 동안 심사 코드를 받지 않음. 메일로 받는 일반 인증코드는 그대로 됨
   - `REVIEW_CODE` 6자리는 오너가 직접 정해 스크립트 속성에만 넣음 (채팅·파일·커밋에 적지 않음). 심사 제출 때 심사 메모 칸에만 입력
 

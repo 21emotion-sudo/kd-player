@@ -23,7 +23,7 @@
  *
  * Script Properties (프로젝트 설정 ⚙ → 스크립트 속성)
  *   RC_HOOK_KEY   = 아무도 모르는 긴 문자열 (RevenueCat 웹훅 주소 끝에 &k= 로 붙임)
- *   REVIEW_EMAIL  = 심사용 메일 주소 (예: review.airportdiaries@gmail.com) – 명단에 무료로 자동 추가됨
+ *   REVIEW_EMAIL  = 심사용 메일 주소 (예: review.maltong@gmail.com) – 명단에 무료로 자동 추가됨
  *   REVIEW_CODE   = 심사용 6자리 코드 (예: 246810)
  *   RC_API_KEY    = RevenueCat → Project settings → API keys → Secret API key (sk_ 로 시작, v1) – 앱에 넣지 않음, 서버에만
  *

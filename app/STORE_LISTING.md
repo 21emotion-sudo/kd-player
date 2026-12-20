@@ -18,7 +18,7 @@
 | (참고) 예전 간단한 설명 | 중동 공항 건설 현장 드라마를 매일 한 화씩. 듣고 따라 하며 현장 영어까지. | 쓰지 않음 (12-15 R38로 교체) |
 | 카테고리 | 교육 (보조: 도서 또는 엔터테인먼트) | |
 | 연령 등급 | 4+ / 전체이용가 (폭력·선정성 없음, 사용자 간 채팅 없음) | |
-| 연락처 메일 · 지원 (두 스토어) | review.maltong@gmail.com (공식 문의 메일, 오너 12-20) | 심사관 로그인 계정은 따로: review.airportdiaries@gmail.com |
+| 연락처 메일 · 지원 (두 스토어) | review.maltong@gmail.com (공식 문의 메일, 오너 12-20) | 심사관 로그인 계정도 같은 주소 (12-20) |
 | 지원 URL · 마케팅 URL | https://21emotion-sudo.github.io/kd-player/ | |
 | 개인정보처리방침 URL | https://21emotion-sudo.github.io/kd-player/legal/privacy.html | |
 
@@ -81,7 +81,7 @@
 6. 설정 › 멤버십 · 후원 (구독·커피 응원)
 
 ## 심사 메모 (App Review Information, 영어)
-- Sign-in: email code. Review account: review.airportdiaries@gmail.com / code: (the 6-digit REVIEW_CODE – typed only into the store's review form) – tap "코드 받기" (Get code), then type the code above and tap "시작" (Start) or "확인" (OK); no email needed. If the app asks for a name (new sign-ups need one), type any name, e.g. App Review. The account always has full access but still shows the subscription buttons in Settings › Membership.
+- Sign-in: email code. Review account: review.maltong@gmail.com / code: (the 6-digit REVIEW_CODE – typed only into the store's review form) – tap "코드 받기" (Get code), then type the code above and tap "시작" (Start) or "확인" (OK); no email needed. If the app asks for a name (new sign-ups need one), type any name, e.g. App Review. The account always has full access but still shows the subscription buttons in Settings › Membership.
 - On first launch a two-minute guided tour walks through the player (AI tutor, Korean/English switch, vocabulary list); it can be replayed from Settings; long-press any dialogue line for options (ask the AI tutor, repeat this sentence, select several sentences).
 - Story content is fictional: a construction drama set at a fictional new airport ("Terminal B") in an unnamed desert city; no real countries, airports, agencies or companies are named.
 - Audio keeps playing in the background (UIBackgroundModes: audio) for listening practice; the microphone is used only for the shadowing (repeat-after) feature.
