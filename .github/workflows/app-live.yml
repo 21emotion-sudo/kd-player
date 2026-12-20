@@ -1,0 +1,65 @@
+# 스토어 앱(말통) 안 실시간 웹 갱신 – 앱을 다시 내지 않고 웹 화면을 바꿉니다.
+#   1) main 의 공개판(index.html·lib·vocab·fonts …)과 claude/store-app 의 app/(앱 전용 패치·native/store.js)로
+#      앱용 웹 파일(app/www)을 만들고 (app/scripts/build-www.mjs)
+#   2) app-live/ 에 복사하고 manifest.json(파일별 sha256 · minNative)을 함께 둔 뒤
+#   3) 바뀐 것이 있을 때만 main 과 gh-pages 에 올립니다.
+# 앱은 https://21emotion-sudo.github.io/kd-player/app-live/manifest.json 을 보고 바뀐 파일만 받아(sha256 확인) 다음 실행 때 씁니다.
+# 패치가 맞지 않는 등 만들기에 실패하면 여기서 멈추고(실패 메일) app-live 는 그대로 둡니다 → 앱은 이전 판을 계속 씁니다.
+# 네이티브 플러그인을 바꾸면 build-www.mjs 의 MIN_NATIVE 를 올려서, 그 앱판(versionCode) 미만은 받지 않게 합니다.
+name: 스토어 앱 실시간 웹 갱신
+on:
+  workflow_run:
+    workflows: ['공개판·사용 설명서 자동 갱신']
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/app-live.yml']
+  schedule:
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: guide
+  cancel-in-progress: false
+jobs:
+  live:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 앱 코드 가져오기 (claude/store-app 의 app/)
+        run: |
+          git fetch -q origin claude/store-app
+          git checkout FETCH_HEAD -- app
+          git reset -q -- app
+      - name: 앱용 웹 만들기
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/build-www.mjs
+      - name: app-live 채우기
+        run: |
+          rm -rf app-live
+          cp -r app/www app-live
+          mv app-live/live-base.json app-live/manifest.json
+          node -e "const m=require('./app-live/manifest.json');console.log('app-live',m.id,'minNative',m.minNative,'files',Object.keys(m.files).length)"
+      - name: 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A app-live
+          if git diff --cached --quiet; then echo "app-live 바뀐 것 없음"; exit 0; fi
+          git commit -q -m "자동: 스토어 앱 실시간 웹 $(node -p "require('./app-live/manifest.json').id")"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main && git push origin HEAD:gh-pages; then exit 0; fi
+            sleep $((i*5)); git pull -q --rebase origin main
+          done
+          exit 1

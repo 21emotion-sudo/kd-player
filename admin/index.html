@@ -78,6 +78,7 @@ html.embed header.top h1 { display: none; }
   .app small { font-size: 11px; }
   .tabs { flex: 1 0 100%; order: 1; }
   .tab { flex: 1; min-height: 46px; font-size: 16px; padding: 0 4px; white-space: nowrap; }
+  #mtTabs .tab { flex: 1 1 auto; font-size: 14px; padding: 0 3px; white-space: normal; word-break: keep-all; line-height: 1.2; }   /* 탭 5개 (제작 현황) */
   header.top .sp { display: none; }
   #upd { order: 2; flex: 1; }
   #reload, #logout { order: 3; min-height: 36px; }
@@ -301,6 +302,33 @@ details.ll td.c-m { display: none; }
 }
 .hide { display: none !important; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 30; }
+/* 제작 현황 (v5.17.0) */
+.viz-root { --st-ok: #2f9e44; --st-part: #e8a200; --st-miss: #c62f30; --st-none: #eceff3; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { --st-ok: #0aac23; --st-part: #d28e05; --st-miss: #eb6263; --st-none: #2c2c30; } }
+.pfilt { gap: 8px 12px; }
+.pfx input { width: 80px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-1); }
+.tile .v.sm { font-size: 18px; line-height: 1.35; }
+.pbars { display: grid; grid-template-columns: minmax(150px, auto) 1fr auto; gap: 5px 10px; align-items: center; font-size: 13px; }
+.pbars .grp { grid-column: 1 / -1; font-weight: 700; font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
+.pbars .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbars .stk { display: flex; height: 12px; gap: 2px; }
+.pbars .stk span { display: block; height: 100%; min-width: 2px; }
+.pbars .stk span:last-child { border-radius: 0 4px 4px 0; }
+.pbars .val { font-variant-numeric: tabular-nums; text-align: right; color: var(--text-secondary); white-space: nowrap; }
+.pratio .bar { display: flex; height: 22px; gap: 2px; margin: 10px 0 8px; }
+.pratio .bar span { display: block; height: 100%; }
+.pratio .bar span:first-child { border-radius: 4px 0 0 4px; } .pratio .bar span:last-child { border-radius: 0 4px 4px 0; }
+.pratio .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.pratio .row i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.pheat { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pheat svg text { font-size: 11px; fill: var(--text-secondary); }
+.pheat .cell { cursor: pointer; }
+.legend .ic { font-weight: 700; margin-right: 4px; }
+.ptbl td.wrap { white-space: normal; min-width: 180px; }
+.st-ok { color: var(--good-ink); font-weight: 600; } .st-bad { color: var(--danger); font-weight: 600; } .st-part { color: var(--warn-ink); font-weight: 600; }
+@media (max-width: 640px) { .pbars { grid-template-columns: 1fr auto; } .pbars .lab { grid-column: 1 / -1; white-space: normal; } }
+.uch { margin: 6px 0 2px; font-size: 13px; }
+.uch b { font-weight: 600; }
 </style>
 </head>
 <body>
@@ -323,6 +351,7 @@ details.ll td.c-m { display: none; }
         <button class="tab" role="tab" data-tab="users" aria-selected="false">이용자 관리</button>
         <button class="tab" role="tab" data-tab="drama" aria-selected="false">제작비</button>
         <button class="tab" role="tab" data-tab="list" aria-selected="false">드라마 목록</button>
+        <button class="tab" role="tab" data-tab="prod" aria-selected="false">제작 현황</button>
       </div>
       <div class="sp"></div>
       <span class="sub" id="upd"></span>
@@ -525,6 +554,58 @@ details.ll td.c-m { display: none; }
         <p class="note" id="lNote"></p>
         <div id="lPlay" class="lplay hide" role="region" aria-label="미리 듣기"><div class="lpt" id="lPlayT"></div><audio id="lAud" controls preload="none"></audio><button type="button" class="btn sm" id="lPlayX">닫기</button></div>
       </section>
+
+      <!-- ===================== 제작 현황 (서버 v5.17.0 fn prodScan · 2026-12-20 오너: 트랙별 B1/B2/C1 · 날짜별 · 빠진 것 · 제작 기록 · TTS 비용) ===================== -->
+      <section id="tab-prod" class="hide">
+        <div class="filters pfilt">
+          <div class="chips" id="pScope" role="group" aria-label="건설 · 새 분야"></div>
+          <div class="chips" id="pRole" role="group" aria-label="역할"></div>
+          <div class="chips" id="pLv" role="group" aria-label="단계"></div>
+          <div class="chips" id="pPer" role="group" aria-label="기간"></div>
+          <div class="sp"></div>
+          <label class="note pfx">환율 <input id="pFx" type="number" inputmode="numeric" min="500" max="5000" step="10" aria-label="달러 환율 (원)"> 원/$</label>
+        </div>
+        <div id="pMsg"></div>
+        <div class="tiles">
+          <div class="tile"><div class="k">전체 오디오</div><div class="v" id="pAud">–</div><div class="s" id="pAudS"></div></div>
+          <div class="tile"><div class="k" id="pNewK">오늘 만든 것</div><div class="v" id="pNew">–</div><div class="s" id="pNewS"></div></div>
+          <div class="tile"><div class="k">마지막 제작</div><div class="v sm" id="pRun">–</div><div class="s" id="pRunS"></div></div>
+          <div class="tile"><div class="k">빠진 것</div><div class="v" id="pMis">–</div><div class="s" id="pMisS"></div></div>
+          <div class="tile"><div class="k" id="pCostK">이번 달 TTS 비용 <span class="nw">(추정)</span></div><div class="v" id="pCost">–</div><div class="s" id="pCostS"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="hd"><h2 id="pDaysT">날짜별 만든 오디오</h2><span class="note">파일을 마지막으로 고친 날 기준</span><span class="sp"></span><button type="button" class="btn sm" id="pDaysBtn">표로 보기</button></div>
+            <div class="legend" id="pDaysLg"></div>
+            <div id="pDays" class="chart"></div>
+            <div id="pDaysTbl" class="tscroll hide"></div>
+          </div>
+          <div class="card">
+            <div class="hd"><h2>건설 · 새 분야 비율</h2><span class="note">오디오 파일 수</span></div>
+            <div id="pRatio"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>트랙별 오디오</h2><span class="note">B1 · B2 · C1 Day 수 · 막대에 올리면 자세히</span><span class="sp"></span><button type="button" class="btn sm" id="pBarsBtn">표로 보기</button></div>
+          <div class="legend" id="pBarsLg"></div>
+          <div id="pBars" class="pbars"></div>
+          <div id="pBarsTbl" class="tscroll hide"></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2 id="pHeatT">트랙 × Day 상태</h2><span class="note" id="pHeatN"></span></div>
+          <div class="legend" id="pHeatLg"></div>
+          <div id="pHeat" class="pheat"></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>빠진 것</h2><span class="note">만든 Day 사이에 비어 있는 것 · 아직 안 만든 단계는 빼고</span></div>
+          <div class="tscroll"><table class="ptbl"><thead><tr><th>트랙</th><th>단계</th><th>빠진 것</th><th>Day</th></tr></thead><tbody id="pMiss"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>제작 기록</h2><span class="note" id="pRunsN">최근 것부터</span></div>
+          <div class="tscroll"><table class="ptbl"><thead><tr><th>시작</th><th>끝</th><th>종류</th><th>결과</th><th>만든 것</th><th>트랙 · Day</th><th>단계</th><th>모델</th><th class="num">TTS 토큰 (입력 / 출력)</th><th class="num">비용 (추정)</th><th>메일</th><th>문제 · 다음</th></tr></thead><tbody id="pRuns"></tbody></table></div>
+        </div>
+        <p class="note" id="pNote"></p>
+      </section>
     </main>
   </div>
   <div class="tip" id="tip"></div>
@@ -601,6 +682,7 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   if (st.tab === 'users' && !st.users) loadUsers();
   if ((st.tab === 'drama' || st.tab === 'list') && !st.drama) loadDrama();
   else if (st.tab === 'list') renderList();
+  if (st.tab === 'prod') { if (!st.prod) loadProd(); else renderProd(); }
 });
 document.querySelectorAll('.app').forEach(b => b.onclick = () => {
   if (st.app === b.dataset.app) return;
@@ -615,14 +697,14 @@ function applyView() {
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === st.tab));
   $('#mtTabs').classList.toggle('hide', !mt || !st.mtAuth);
   $('#loginBox').classList.toggle('hide', !mt || st.mtAuth);
-  ['cost', 'users', 'drama', 'list'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
+  ['cost', 'users', 'drama', 'list', 'prod'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
   $('#tab-g2').classList.toggle('hide', mt);
   $('#logout').classList.toggle('hide', !mt || !st.mtAuth);
   $('#msg').classList.toggle('hide', !mt);
 }
 $('#mPrev').onclick = () => { if (st.ym <= SPLIT_YM) return; st.ym = ymAdd(st.ym, -1); st.day = ''; loadDash(); };
 $('#mNext').onclick = () => { if (st.ym < st.cur) { st.ym = ymAdd(st.ym, 1); st.day = ''; loadDash(); } };
-$('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'drama' || st.tab === 'list' ? loadDrama(true) : loadDash(); };
+$('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'prod' ? loadProd(true) : st.tab === 'drama' || st.tab === 'list' ? loadDrama(true) : loadDash(); };
 $('#dayTblBtn').onclick = () => { const h = $('#dayTbl').classList.toggle('hide'); $('#dayChart').classList.toggle('hide', !h); $('#dayTblBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 
 async function loadMt() { try { await loadDash(); } catch (e) { } }
@@ -934,19 +1016,22 @@ function renderUsers() {
       <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">영구 · 출시 전</em>' : '<em class="bd bd-comp">영구 회원</em>') : r.kind === 'max' ? '<em class="bd bd-max">맘껏 회원</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}${r.grp ? '<em class="bd bd-grp">그룹 회원</em>' : admShr(r) && 'grp' in r ? '<em class="bd bd-nogrp">그룹 미가입</em>' : ''}
         <span class="sp"></span>${W[r.email] ? `<button type="button" class="lnk" data-cost="${esc(r.email)}" title="이용요금 표에서 보기">이번 달 ${won1(W[r.email])}</button>` : ''}</div>
       <div class="uc2 note">${esc(info)}${r.mail && r.mail !== r.email ? ' · 받는 메일 ' + esc(r.mail) : ''}${admShr(r) && admPre(r) && 'grp' in r ? ' · 출시 때 ' + (r.grp ? '영구 유지' : '30일 체험으로') : ''}</div>
+      ${chBox(r)}
       ${useBox(u, r)}
       ${iss.length ? `<ul class="uiss">${iss.map(x => `<li${x.w < 2 ? ' class="lo"' : ''}>${esc(x.t)}</li>`).join('')}</ul>` : ''}
       <div class="uc3"><select data-k="plan" aria-label="등급">${opt(u.plans, r.plan)}</select><select data-k="st" aria-label="상태" title="정지 = 그 회원의 앱 접속과 매일 메일을 멈춤 (명단에는 남음)">${opt(u.states, r.st)}</select><button type="button" class="btn pri sm" data-save>저장</button><button type="button" class="btn sm del" data-del aria-label="${esc(r.email)} 삭제">삭제</button></div>
       ${iss.length ? `<p class="sthelp">도움말: 상태를 '정지'로 바꾸고 저장하면 그 회원의 앱 접속과 매일 메일이 멈춰요 (명단에는 남음)</p>` : ''}
       ${r.grp ? `<div class="ugrp muted">테스터 그룹 회원${r.ga && r.ga !== r.email ? ' (' + esc(r.ga) + ')' : ''}<button type="button" class="btn sm" data-ungrp="${esc(r.ga || r.email)}">그룹에서 빼기</button></div>` : ''}
-      <details${iss.some(x => x.w >= 3) ? ' open' : ''}><summary>받을 메일 · 만료일 · 시작일 · 분야 수 · 메모 · 주인공 이름</summary>
+      <details${iss.some(x => x.w >= 3) ? ' open' : ''}><summary>받을 메일 · 만료일 · 시작일 · ${'chans' in r ? '채널' : '분야 수'} · 메모 · 주인공 이름</summary>
         <label>받을 메일 <input data-k="mail" type="email" value="${esc(r.mail && r.mail !== r.email ? r.mail : '')}" placeholder="비우면 로그인 메일 (${esc(r.email)})" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label>만료일 <input data-k="exp" type="date" value="${esc(r.exp)}"></label>
         <label>시작일 <input data-k="start" value="${esc(r.start)}" placeholder="2026-12-14 또는 전체"></label>
-        <label>분야 수 <input data-k="nd" type="number" min="1" max="6" inputmode="numeric" value="${esc(r.nd || '')}" placeholder="1 (추가 분야마다 +1)"></label>
+        ${'chans' in r ? `<label>채널 <input data-k="chans" value="${esc((r.chans || []).join(', '))}" placeholder="pmc_arch, it_dev (맨 앞 = 주 채널)" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label>채널 수 <input data-k="nd" type="number" min="1" max="6" inputmode="numeric" value="${esc(r.nd || '')}" placeholder="비우면 등급대로 (${r.chMax >= 99 ? '전부' : r.chMax || 1}개)"></label>` :
+        `<label>분야 수 <input data-k="nd" type="number" min="1" max="6" inputmode="numeric" value="${esc(r.nd || '')}" placeholder="1 (추가 분야마다 +1)"></label>`}
         <label>메모 <input data-k="memo" value="${esc(r.memo)}"></label>
         <div class="row2"><button type="button" class="btn sm pri" data-save>저장</button>${admShr(r) && r.grp === false ? '<button type="button" class="btn sm" data-invite>그룹 가입 안내 다시 보내기</button>' : ''}</div>
-        <p class="hint">받을 메일 = 매일 메일만 이 주소로 가요 · 로그인 메일은 그대로.</p>
+        <p class="hint">받을 메일 = 매일 메일만 이 주소로 가요 · 로그인 메일은 그대로.${'chans' in r ? ' 채널 = 쉼표로 나눔 · 맨 앞이 주 채널 (매일 메일) · 채널 수 = 등급보다 더 줄 때만 (최대 6, 무료·체험은 1)' : ''}</p>
         ${heroBox(r)}
       </details></div>`;
   }).join('') || '<div class="card note">해당하는 사람이 없습니다</div>';
@@ -960,11 +1045,13 @@ $('#uList').onclick = async e => {
   const ug = e.target.closest('[data-ungrp]'); if (ug) { grpOut(ug.dataset.ungrp); return; }
   const iv = e.target.closest('[data-invite]'); if (iv) { admInvite(iv); return; }
   const hc = e.target.closest('[data-hero-clear]'); if (hc) { admHeroClear(hc); return; }
+  const cr = e.target.closest('[data-chreset]'); if (cr) { admChReset(cr); return; }
   const op = e.target.closest('[data-open]'); if (op) { const em = op.dataset.open; st.uf = ''; $('#uSearch').value = ''; renderUsers(); flash([...document.querySelectorAll('#uList .uc')].find(x => x.dataset.e === em)); return; }
   const b = e.target.closest('[data-save]'); if (!b) return;
   const card = b.closest('.uc'), em = card.dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
   const p = { email: em };
-  card.querySelectorAll('[data-k]').forEach(x => { const k = x.dataset.k, v = x.value.trim(), o = k === 'mail' ? (r.mail && r.mail !== r.email ? r.mail : '') : String(r[k] || ''); if (v !== o) p[k] = k === 'mail' ? v.toLowerCase() : v; });
+  card.querySelectorAll('[data-k]').forEach(x => { const k = x.dataset.k, v = x.value.trim(), o = k === 'mail' ? (r.mail && r.mail !== r.email ? r.mail : '') : k === 'chans' ? (r.chans || []).join(', ') : String(r[k] || ''), v2 = k === 'chans' ? v.toLowerCase().split(/[\s,;]+/).filter(Boolean).join(', ') : v; if (v2 !== o) p[k] = k === 'mail' ? v.toLowerCase() : v2; });
+  if (p.chans === '') { toast('채널을 하나 이상 넣어 주세요'); return; }
   if (p.mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)) { toast('받을 메일 주소를 확인해 주세요'); return; }
   if (Object.keys(p).length < 2) { toast('바뀐 내용이 없습니다'); return; }
   if (p.st === '활성' && admWait(r) && !confirm(em + ' 님을 승인하고 승인 안내 메일을 보낼까요?')) return;
@@ -974,6 +1061,20 @@ $('#uList').onclick = async e => {
   try { const res = await call('adminSet', p); if (res.list) st.users = res.list; renderUsers(); toast('저장했습니다' + (res.mailed ? ' · 승인 메일을 보냈습니다' : '')); }
   catch (e2) { toast('저장 실패: ' + e2.message); b.disabled = false; }
 };
+/* 서버 v5.17.0 채널 (등급별 개수 · 하루 한 번 바꿈) – 관리자는 여기서 채널을 바로 고치거나 '오늘 바꾼 것'을 풀어 줌 */
+const chLab = k => { const t = st.prod && (st.prod.tracks || []).find(x => x.k === k); if (t) return pLab(t); const [a, b] = String(k).split('_'); return P_ROLE[a] ? P_ROLE[a] + ' · ' + (P_DISC[b] || b) : k; };
+function chBox(r) {
+  if (!('chans' in r)) return '';
+  const c = r.chans || [], mx = r.chMax >= 99 ? '전부' : (r.chMax || 1) + '개', today = seoulDay(Date.now());
+  return `<div class="uch">채널 ${c.length ? c.map((k, i) => `<b title="${esc(k)}">${esc(chLab(k))}</b>${i ? '' : ' <span class="muted">(주)</span>'}`).join(' · ') : '<span class="muted">아직 안 고름</span>'}` +
+    ` <span class="muted">· ${c.length}/${mx}${r.chDay ? ' · 바꾼 날 ' + esc(r.chDay) : ''}</span>${r.chDay === today ? ' <button type="button" class="btn sm" data-chreset title="오늘 바꾼 것을 지워서 오늘 한 번 더 바꿀 수 있게">오늘 한 번 더 바꾸게</button>' : ''}</div>`;
+}
+async function admChReset(btn) {
+  const em = btn.closest('.uc').dataset.e; if (!confirm(em + ' 님이 오늘 채널을 한 번 더 바꿀 수 있게 할까요?')) return;
+  btn.disabled = true;
+  try { const res = await call('adminSet', { email: em, chReset: 1 }); if (res.list) st.users = res.list; renderUsers(); toast('오늘 한 번 더 바꿀 수 있어요'); }
+  catch (e2) { toast('실패: ' + e2.message); btn.disabled = false; }
+}
 async function admHeroClear(btn) {
   const em = btn.closest('.uc').dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
   if (!confirm(em + ' 님의 주인공 이름 (' + String(r.hero || '').split('/').slice(0, 2).join(' ').replace(/\s+/g, ' ').trim() + ') 을 지울까요?\n회원이 앱에서 이름을 한 번 다시 넣을 수 있어요.')) return;
@@ -1595,7 +1696,258 @@ function openOut(url) {
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ext]'); if (a && openOut(a.href)) e.preventDefault(); });
 
 /* ---------- 새 화면이 올라오면 저절로 바꿈 (앱 안 창은 오래 열려 있어 예전 화면이 남던 것) ---------- */
-const DASH_V = '2026-12-20b';   // 이 파일을 고칠 때마다 바꿈
+
+/* ===================== 제작 현황 (서버 v5.17.0 fn prodScan · 관리자 전용) ===================== */
+// 2026-12-20 오너: 트랙별 B1/B2/C1 · 날짜별 · 건설/새 분야 비율 · 트랙×Day · 빠진 것 · 제작 기록 (english/data/prod_runs.json) · TTS 비용
+const P_LV = { b1: 'B1', b2: 'B2', c1: 'C1' }, P_KO = { b1: 'ko', b2: 'kob2', c1: 'koc1' }, P_COL = { b1: 'var(--s1)', b2: 'var(--s2)', c1: 'var(--s3)' };
+const P_ROLE = { pmc: '발주자대리인', contractor: '시공자', supervision: '감리자', design: '설계자', operator: '운영자' };
+const P_DISC = { arch: '건축', civil: '토목', airfield: '비행장', mep: 'MEP', plant: '플랜트', systems: '공항시스템' };
+const P_PER = { d: ['오늘', 1], w: ['7일', 7], m: ['30일', 30] };
+const P_ST = { done: ['✓', '완료', 'st-ok'], stopped: ['⏸', '멈춤', 'st-part'], failed: ['✕', '실패', 'st-bad'] };
+// gemini-3.8-flash-tts (표준): 2026-12-31 까지 100만 토큰당 입력 $0.50 · 출력(오디오) $9 → 2027-01-01 부터 $1.00 · $18 (오디오 1초 = 25 토큰)
+const P_PRICE = d => d < '2027-01-01' ? { i: 0.5, o: 9 } : { i: 1, o: 18 };
+Object.assign(st, { prod: null, pScope: '', pRole: '', pLv: '', pPer: 'w' });
+st.pFx = +localStorage.getItem('kdp.dash.fx') || 1450;
+const pMs = v => v == null || v === '' ? 0 : typeof v === 'number' ? v : (Date.parse(v) || 0);
+const pWhen = ms => ms ? new Date(ms + 9 * 3600e3).toISOString().slice(5, 16).replace('-', '/').replace('T', ' ') : '–';
+const pNum = n => (n || 0).toLocaleString('ko-KR');
+const pLab = t => t.label || ((P_ROLE[t.k.split('_')[0]] || t.k.split('_')[0]) + ' · ' + (P_DISC[t.k.split('_')[1]] || t.k.split('_')[1]));
+function pRange(ds) {   // [1,2,3,5,7,8] → "1–3, 5, 7–8"
+  const a = ds.slice().sort((x, y) => x - y), out = []; let s = a[0], p = a[0];
+  for (let i = 1; i <= a.length; i++) { if (a[i] === p + 1) { p = a[i]; continue; } out.push(s === p ? s : s + '–' + p); s = p = a[i]; }
+  return out.join(', ');
+}
+function pDays() {   // 기간에 드는 날 (서울 날짜)
+  const n = P_PER[st.pPer][1], t = Date.now(), out = [];
+  for (let i = n - 1; i >= 0; i--) out.push(seoulDay(t - i * 864e5));
+  return out;
+}
+const pTrk = t => (!st.pScope || (st.pScope === 'f') === !!t.field) && (!st.pRole || (!t.field && t.role === st.pRole));
+const pLvs = () => st.pLv ? [st.pLv] : ['b1', 'b2', 'c1'];
+function pRunHit(r) {
+  const ks = Object.keys((r && r.tracks) || {}); if (!ks.length || (!st.pScope && !st.pRole)) return true;
+  const T = st.prod.tracks; return ks.some(k => { const t = T.find(x => x.k === k) || { k, field: !P_ROLE[k.split('_')[0]], role: k.split('_')[0] }; return pTrk(t); });
+}
+function pCost(r) {   // 한 번 돌린 것의 TTS 비용 (원) · 토큰 기록이 없으면 null
+  const tk = r && r.tts_tokens; if (!tk || (tk.in == null && tk.out == null)) return null;
+  const p = P_PRICE(seoulDay(pMs(r.start) || pMs(r.end)) || '2026-12-31');
+  return ((+tk.in || 0) * p.i + (+tk.out || 0) * p.o) / 1e6 * st.pFx;
+}
+/* 트랙 하나, 단계 하나의 Day 상태 (오디오 · 한국어 · 그림 – 그림은 트랙에 하나라 B1 에서만 봄) */
+function pStat(t, l) {
+  const A = new Map(t[l] || []), K = new Set((t[P_KO[l]] || []).map(x => x[0])), I = new Set((t.img || []).map(x => x[0]));
+  const max = Math.max(0, ...A.keys(), ...(A.size ? K : []), ...(l === 'b1' && A.size ? I : []));
+  return { A, K, I, max, img: l === 'b1' };
+}
+function pMissing(T) {
+  const out = [];
+  T.forEach(t => ['b1', 'b2', 'c1'].forEach(l => {
+    if (!pLvs().includes(l) || !(t[l] || []).length) return;
+    const s = pStat(t, l), m = { a: [], k: [], i: [] };
+    for (let d = 1; d <= s.max; d++) {
+      if (!s.A.has(d)) { m.a.push(d); continue; }
+      if (!s.K.has(d)) m.k.push(d);
+      if (s.img && !s.I.has(d)) m.i.push(d);
+    }
+    [['a', '오디오'], ['k', '한국어'], ['i', '그림']].forEach(([k, lab]) => { if (m[k].length) out.push({ t, l, k, lab, days: m[k] }); });
+  }));
+  return out;
+}
+
+function loadProd(fresh) { return st.pLoad || (st.pLoad = loadProd1(fresh).finally(() => { st.pLoad = null; })); }
+async function loadProd1(fresh) {
+  $('#upd').textContent = '세는 중…';
+  if (!st.prod) $('#pMsg').innerHTML = '<div class="note" style="margin:8px 0">트랙 폴더를 세는 중이에요 · 처음엔 1분쯤 걸려요 (그 뒤 10분 동안은 바로 나와요)</div>';
+  try {
+    st.prod = await call('prodScan', fresh ? { fresh: 1 } : {}); st.prodErr = '';
+  } catch (e) {
+    if (e.auth) { showLogin(/관리자 전용/.test(e.message) ? '관리자 메일로 로그인해 주세요.' : '다시 로그인해 주세요.'); return; }
+    st.prodErr = /unknown fn/.test(e.message) ? 'old' : e.message;
+  }
+  renderProd();
+  updFor('mt', '제작 현황 ' + new Date().toTimeString().slice(0, 5));
+}
+function pChips(sel, list, cur, key) {
+  $(sel).innerHTML = list.map(([v, lab, n]) => `<button type="button" data-${key}="${v}" aria-pressed="${cur === v}">${esc(lab)}${n != null ? ` <span>${n}</span>` : ''}</button>`).join('');
+}
+function renderProd() {
+  if (st.prodErr) {
+    $('#pMsg').innerHTML = st.prodErr === 'old' ? '<div class="warn">제작 현황은 <b>말통 서버 v5.17.0</b>을 배포하면 보여요.</div>' : '<div class="warn">제작 현황을 못 불러왔어요: ' + esc(st.prodErr) + '</div>';
+    if (!st.prod) return;
+  } else $('#pMsg').innerHTML = '';
+  const P = st.prod; if (!P) return;
+  const all = P.tracks || [], T = all.filter(pTrk), L = pLvs(), days = pDays(), inPer = ms => ms && days.includes(seoulDay(ms));
+  $('#pFx').value = st.pFx;
+  pChips('#pScope', [['', '전체', all.length], ['c', '건설', all.filter(t => !t.field).length], ['f', '새 분야', all.filter(t => t.field).length]], st.pScope, 'scope');
+  $('#pRole').classList.toggle('hide', st.pScope === 'f');
+  pChips('#pRole', [['', '모든 역할']].concat(Object.keys(P_ROLE).map(k => [k, P_ROLE[k], all.filter(t => !t.field && t.role === k).length])), st.pRole, 'role');
+  pChips('#pLv', [['', '모든 단계'], ['b1', 'B1'], ['b2', 'B2'], ['c1', 'C1']], st.pLv, 'lv');
+  pChips('#pPer', Object.keys(P_PER).map(k => [k, P_PER[k][0]]), st.pPer, 'per');
+  const perLab = P_PER[st.pPer][0];
+  // 1. 요약 칸
+  const cnt = l => T.reduce((a, t) => a + (t[l] || []).length, 0), tot = L.reduce((a, l) => a + cnt(l), 0);
+  const d0 = T.reduce((a, t) => a + (t.d0 || []).filter(k => L.includes(k)).length, 0);
+  $('#pAud').textContent = pNum(tot) + '개';
+  $('#pAudS').textContent = L.map(l => P_LV[l] + ' ' + pNum(cnt(l))).join(' · ') + ' · 트랙 ' + T.length + '개' + (d0 ? ' · 프롤로그 ' + d0 + '개 따로' : '');
+  const perN = (k, f) => T.reduce((a, t) => a + (t[k] || []).filter(x => inPer(x[1])).length, 0);
+  $('#pNewK').textContent = (st.pPer === 'd' ? '오늘' : '최근 ' + perLab) + ' 만든 오디오';
+  $('#pNew').textContent = pNum(L.reduce((a, l) => a + perN(l), 0)) + '개';
+  $('#pNewS').textContent = '한국어 ' + pNum(L.reduce((a, l) => a + perN(P_KO[l]), 0)) + (L.includes('b1') ? ' · 그림 ' + pNum(perN('img')) : '') + ' · 파일 고친 날 기준';
+  const runs = Array.isArray(P.runs) ? P.runs.slice().sort((a, b) => (pMs(b.end) || pMs(b.start)) - (pMs(a.end) || pMs(a.start))) : null;
+  const lastF = Math.max(0, ...all.map(t => t.last || 0));
+  if (runs && runs.length) {
+    const r = runs[0], s = P_ST[r.status] || ['•', r.status || '?', ''];
+    $('#pRun').innerHTML = esc(pWhen(pMs(r.end) || pMs(r.start))) + ` <span class="${s[2]}">${s[0]} ${esc(s[1])}</span>`;
+    $('#pRunS').textContent = (r.why ? r.why : (r.kind || '')) + (r.end ? '' : ' · 끝난 시각 없음');
+  } else {
+    $('#pRun').textContent = '기록 없음';
+    $('#pRunS').textContent = (P.runsErr ? '기록 파일 오류: ' + P.runsErr + ' · ' : '') + '파일 기준 마지막 ' + pWhen(lastF);
+  }
+  const miss = pMissing(T), mc = k => miss.filter(x => x.k === k).reduce((a, x) => a + x.days.length, 0);
+  $('#pMis').innerHTML = miss.length ? `<span class="st-bad">✕ ${pNum(miss.reduce((a, x) => a + x.days.length, 0))}</span>` : '<span class="st-ok">✓ 0</span>';
+  $('#pMisS').textContent = miss.length ? `오디오 ${mc('a')} · 한국어 ${mc('k')} · 그림 ${mc('i')}` : '만든 Day 사이에 빈 곳 없음';
+  const ym = seoulDay(Date.now()).slice(0, 7);
+  $('#pCostK').innerHTML = (+ym.slice(5)) + '월 TTS 비용 <span class="nw">(추정)</span>';
+  if (runs) {
+    const mon = runs.filter(r => seoulDay(pMs(r.start) || pMs(r.end)).slice(0, 7) === ym), cs = mon.map(pCost).filter(v => v != null);
+    const out = mon.reduce((a, r) => a + (+((r.tts_tokens || {}).out) || 0), 0);
+    $('#pCost').textContent = cs.length ? won(cs.reduce((a, v) => a + v, 0)) : '–';
+    $('#pCostS').textContent = cs.length ? `${mon.length}번 · 오디오 약 ${Math.round(out / 25 / 60)}분 · 환율 ${pNum(st.pFx)}원` + (ym >= '2027-01' ? '' : ' · 1월부터 값 2배') : '이번 달 토큰 기록 없음';
+  } else { $('#pCost').textContent = '기록 없음'; $('#pCostS').textContent = '제작 기록 파일이 생기면 계산해요'; }
+  // 2. 날짜별
+  pDayChart(T, L);
+  // 3. 건설 · 새 분야
+  const R = all.filter(t => !st.pRole || t.field || t.role === st.pRole), sc = (f, per) => R.filter(t => !!t.field === f).reduce((a, t) => a + L.reduce((b, l) => b + (t[l] || []).filter(x => !per || inPer(x[1])).length, 0), 0);
+  const bar = (lab, c, f) => { const s = c + f; return `<div class="note" style="margin-top:6px">${lab}</div>` + (s ? `<div class="bar" role="img" aria-label="${lab} 건설 ${c} 새 분야 ${f}">${c ? `<span style="flex:${c} 0 0;background:var(--s7)" title="건설 ${c}"></span>` : ''}${f ? `<span style="flex:${f} 0 0;background:var(--s5)" title="새 분야 ${f}"></span>` : ''}</div>` +
+    `<div class="row"><span><i style="background:var(--s7)"></i>건설</span><span>${pNum(c)}개 · ${Math.round(100 * c / s)}%</span></div><div class="row"><span><i style="background:var(--s5)"></i>새 분야</span><span>${pNum(f)}개 · ${Math.round(100 * f / s)}%</span></div>` : '<div class="note">없음</div>'); };
+  $('#pRatio').className = 'pratio';
+  $('#pRatio').innerHTML = bar('전체', sc(false), sc(true)) + bar((st.pPer === 'd' ? '오늘' : '최근 ' + perLab) + ' 만든 것', sc(false, 1), sc(true, 1));
+  // 4. 트랙별 막대
+  pTrackBars(T, L);
+  // 5. 트랙 × Day
+  pHeat(T);
+  // 6. 빠진 것
+  $('#pMiss').innerHTML = miss.map(x => `<tr><td>${esc(pLab(x.t))}${pLab(x.t) !== x.t.k ? ` <span class="muted">${esc(x.t.k)}</span>` : ''}</td><td>${P_LV[x.l]}</td><td><span class="st-bad">✕</span> ${x.lab} 없음</td><td>Day ${pRange(x.days)}</td></tr>`).join('') ||
+    '<tr><td colspan="4"><span class="st-ok">✓</span> 빠진 것 없음</td></tr>';
+  // 7. 제작 기록
+  const rr = runs ? runs.filter(r => days.includes(seoulDay(pMs(r.start) || pMs(r.end))) && pRunHit(r)) : null;
+  $('#pRunsN').textContent = runs ? `최근 것부터 · ${perLab} ${rr.length}번 (기록 전체 ${runs.length}번)` : '';
+  $('#pRuns').innerHTML = !runs ? `<tr><td colspan="12" class="muted">기록 없음${P.runsErr ? ' · ' + esc(P.runsErr) : ' · english/data/prod_runs.json 이 아직 없어요'}</td></tr>`
+    : rr.map(pRunRow).join('') || `<tr><td colspan="12" class="muted">${perLab} 안에 돌린 기록이 없어요</td></tr>`;
+  $('#pNote').textContent = (P.cached ? '10분 안에 센 것 · ' : '') + '센 시각 ' + pWhen(P.at) + (P.runsAt ? ' · 제작 기록 파일 ' + pWhen(P.runsAt) : '') + ' · ↻ 새로 고침 = 폴더를 다시 셈 (1분쯤) · 비용은 Gemini 3.8 Flash TTS 표준 요금으로 계산한 추정';
+}
+function pRunRow(r) {
+  const s = P_ST[r.status] || ['•', r.status || '–', ''], m = r.made || {}, lv = r.levels || {}, md = r.model || {}, tk = r.tts_tokens || {}, ml = r.mails || {}, c = pCost(r);
+  const made = [['mp3', '오디오'], ['ko', '한국어'], ['img', '그림'], ['named', '이름'], ['gender', '성별'], ['retag', '다시 태그']].filter(([k]) => +m[k]).map(([k, lab]) => lab + ' ' + m[k]).join(' · ');
+  const tr = Object.keys(r.tracks || {}), trs = tr.map(k => k + (Array.isArray(r.tracks[k]) && r.tracks[k].length ? ' ' + pRange(r.tracks[k].map(Number).filter(n => n > 0)) : ''));
+  const prob = (Array.isArray(r.problems) ? r.problems : []).map(String);
+  return `<tr><td>${pWhen(pMs(r.start))}</td><td>${pWhen(pMs(r.end))}</td><td>${esc(r.kind || '–')}</td>` +
+    `<td><span class="${s[2]}">${s[0]} ${esc(s[1])}</span>${r.why ? '<div class="muted">' + esc(r.why) + '</div>' : ''}</td>` +
+    `<td class="wrap">${esc(made) || '–'}</td><td class="wrap" title="${esc(trs.join(' · '))}">${tr.length ? esc(trs.slice(0, 4).join(' · ')) + (tr.length > 4 ? ` <span class="muted">외 ${tr.length - 4}개</span>` : '') : '–'}</td>` +
+    `<td>${['b1', 'b2', 'c1'].filter(k => +lv[k]).map(k => P_LV[k] + ' ' + lv[k]).join(' · ') || '–'}</td>` +
+    `<td class="wrap muted">${[md.tts, md.img, md.text].filter(Boolean).map(esc).join(' · ') || '–'}</td>` +
+    `<td class="num">${tk.in != null || tk.out != null ? pNum(+tk.in) + ' / ' + pNum(+tk.out) : '–'}${r.img_count ? `<div class="muted">그림 ${r.img_count}장</div>` : ''}</td>` +
+    `<td class="num">${c == null ? '–' : won(c)}</td><td>${ml.sent != null || ml.failed != null ? '보냄 ' + (+ml.sent || 0) + (+ml.failed ? ` · <span class="st-bad">실패 ${ml.failed}</span>` : '') : '–'}</td>` +
+    `<td class="wrap">${prob.length ? '<span class="st-bad">⚠</span> ' + esc(prob.join(' · ')) : ''}${r.next ? (prob.length ? '<br>' : '') + '<span class="muted">다음: ' + esc(r.next) + '</span>' : ''}${!prob.length && !r.next ? '–' : ''}</td></tr>`;
+}
+function pLegend(sel, L) { $(sel).innerHTML = L.map(l => `<span><i style="background:${P_COL[l]}"></i>${P_LV[l]}</span>`).join(''); }
+function pDayChart(T, L) {
+  const n = Math.max(7, P_PER[st.pPer][1]), t0 = Date.now(), ds = []; for (let i = n - 1; i >= 0; i--) ds.push(seoulDay(t0 - i * 864e5));
+  const G = ds.map(d => ({ d, v: {} })), at = {}; ds.forEach((d, i) => at[d] = G[i]);
+  T.forEach(t => L.forEach(l => (t[l] || []).forEach(x => { const g = at[seoulDay(x[1])]; if (g) g.v[l] = (g.v[l] || 0) + 1; })));
+  G.forEach(g => g.tot = L.reduce((a, l) => a + (g.v[l] || 0), 0));
+  $('#pDaysT').textContent = '날짜별 만든 오디오 · 최근 ' + n + '일';
+  pLegend('#pDaysLg', L);
+  const box = $('#pDays'), Wt = Math.max(300, box.clientWidth || 620), Ht = 220, Lf = 40, Rt = 8, Tp = 10, B = 24, W = Wt - Lf - Rt, H = Ht - Tp - B;
+  const max = niceMax(Math.max(4, ...G.map(g => g.tot))), bw = W / n, gap = Math.max(2, bw * .28), w = Math.max(2, bw - gap);
+  let s = `<svg width="${Wt}" height="${Ht}" role="img" aria-label="날짜별 만든 오디오 수">` + axisY(null, W, H, Lf, Tp, max);
+  G.forEach((g, i) => {
+    const x0 = Lf + i * bw + gap / 2;
+    if (n <= 7 || i % 5 === 0 || i === n - 1) s += `<text x="${x0 + w / 2}" y="${Tp + H + 16}" text-anchor="middle">${+g.d.slice(5, 7)}/${+g.d.slice(8)}</text>`;
+    let y = Tp + H; const segs = L.filter(l => g.v[l]);
+    segs.forEach((l, j) => { const h = H * g.v[l] / max, top = j === segs.length - 1;
+      s += top ? `<path d="${topRound(x0, y - h, w, Math.max(1, h), 4)}" fill="${P_COL[l]}"/>` : `<rect x="${x0}" y="${y - h + 2}" width="${w}" height="${Math.max(0, h - 2)}" fill="${P_COL[l]}"/>`; y -= h; });
+    s += `<rect class="hit" data-i="${i}" x="${Lf + i * bw}" y="${Tp}" width="${bw}" height="${H}"/>`;
+  });
+  box.innerHTML = s + '</svg>';
+  box.querySelectorAll('.hit').forEach(h => { const g = G[+h.dataset.i];
+    h.addEventListener('mousemove', ev => showTip(ev, `<div class="t">${+g.d.slice(5, 7)}월 ${+g.d.slice(8)}일 · ${g.tot}개</div>` + L.map(l => `<div class="r"><span><i style="background:${P_COL[l]}"></i>${P_LV[l]}</span><span>${g.v[l] || 0}</span></div>`).join('')));
+    h.addEventListener('mouseleave', hideTip); });
+  $('#pDaysTbl').innerHTML = `<table><thead><tr><th>날짜</th><th class="num">합계</th>${L.map(l => `<th class="num">${P_LV[l]}</th>`).join('')}</tr></thead><tbody>` +
+    G.slice().reverse().map(g => `<tr><td>${g.d.slice(5)}</td><td class="num">${g.tot}</td>${L.map(l => `<td class="num">${g.v[l] || 0}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
+}
+function pTrackBars(T, L) {
+  pLegend('#pBarsLg', L);
+  const max = Math.max(1, ...T.map(t => L.reduce((a, l) => a + (t[l] || []).length, 0)));
+  let h = '', grp = null;
+  T.forEach((t, i) => {
+    const g = t.field ? '새 분야' : '건설'; if (g !== grp && !st.pScope) { h += `<div class="grp">${g}</div>`; grp = g; }
+    const sum = L.reduce((a, l) => a + (t[l] || []).length, 0);
+    h += `<div class="lab" title="${esc(t.k)}">${esc(pLab(t))}</div><div class="stk" data-i="${i}" style="width:${Math.max(sum ? 1 : 0, 100 * sum / max)}%">` +
+      L.filter(l => (t[l] || []).length).map(l => `<span style="flex:${t[l].length} 0 0;background:${P_COL[l]}"></span>`).join('') + `</div>` +
+      `<div class="val">${L.length > 1 ? L.map(l => (t[l] || []).length).join(' · ') : sum}</div>`;
+  });
+  $('#pBars').innerHTML = h || '<div class="note" style="grid-column:1/-1">해당하는 트랙이 없어요</div>';
+  $('#pBars').querySelectorAll('.stk').forEach(el => { const t = T[+el.dataset.i];
+    el.addEventListener('mousemove', ev => showTip(ev, pTrackTip(t)));
+    el.addEventListener('mouseleave', hideTip); });
+  const last = (a) => a && a.length ? a[a.length - 1][0] : '–';
+  $('#pBarsTbl').innerHTML = `<table><thead><tr><th>트랙</th><th class="num">B1</th><th class="num">B2</th><th class="num">C1</th><th class="num">한국어 B1·B2·C1</th><th class="num">그림</th><th>프롤로그</th><th class="num">이름 폴더</th><th>성별 F·M</th><th>마지막 고친 날</th></tr></thead><tbody>` +
+    T.map(t => `<tr><td>${esc(pLab(t))} <span class="muted">${esc(t.k)}</span></td><td class="num">${t.b1.length} <span class="muted">~${last(t.b1)}</span></td><td class="num">${t.b2.length}</td><td class="num">${t.c1.length}</td>` +
+      `<td class="num">${t.ko.length} · ${t.kob2.length} · ${t.koc1.length}</td><td class="num">${t.img.length}</td><td>${(t.d0 || []).map(k => P_LV[k] || ({ ko: '한국어', kob2: '한국어 B2', koc1: '한국어 C1', img: '그림' })[k] || k).join(' · ') || '–'}</td>` +
+      `<td class="num">${t.named || 0}</td><td>${t.gF ? 'F' : '–'} · ${t.gM ? 'M' : '–'}</td><td>${pWhen(t.last)}</td></tr>`).join('') + '</tbody></table>';
+}
+function pTrackTip(t) {
+  return `<div class="t">${esc(pLab(t))}</div><div class="muted" style="margin-bottom:4px">${esc(t.k)}</div>` +
+    ['b1', 'b2', 'c1'].map(l => `<div class="r"><span><i style="background:${P_COL[l]}"></i>${P_LV[l]}</span><span>${(t[l] || []).length} · 한국어 ${(t[P_KO[l]] || []).length}</span></div>`).join('') +
+    `<div class="r"><span>그림</span><span>${(t.img || []).length}</span></div><div class="r"><span>이름 폴더 · 성별</span><span>${t.named || 0} · ${t.gF ? 'F' : '–'}${t.gM ? 'M' : '–'}</span></div>` +
+    `<div class="r"><span>마지막</span><span>${pWhen(t.last)}</span></div>`;
+}
+function pHeat(T) {
+  const l = st.pLv || 'b1', rows = T.map(t => ({ t, s: pStat(t, l) })), maxD = Math.max(5, ...rows.map(r => r.s.max));
+  $('#pHeatT').textContent = '트랙 × Day 상태 · ' + P_LV[l];
+  $('#pHeatN').textContent = (st.pLv ? '' : '단계를 고르면 B2 · C1 도 봐요 · ') + (l === 'b1' ? '다 있음 = 오디오 + 한국어 + 그림' : '다 있음 = 오디오 + 한국어');
+  $('#pHeatLg').innerHTML = [['--st-ok', '✓', '다 있음'], ['--st-part', '◐', '일부만 (오디오는 있음)'], ['--st-miss', '✕', '빠짐'], ['--st-none', '', '아직 안 만듦']].map(([c, ic, lab]) => `<span><i style="background:var(${c})"></i>${ic ? `<span class="ic">${ic}</span>` : ''}${lab}</span>`).join('');
+  const box = $('#pHeat'), LW = 150, avail = Math.max(300, (box.clientWidth || 900) - LW - 8), cw = Math.max(9, Math.min(18, Math.floor(avail / maxD))), ch = 14, top = 18;
+  const Wt = LW + maxD * cw + 4, Ht = top + rows.length * (ch + 2) + 2;
+  let s = `<svg width="${Wt}" height="${Ht}" role="img" aria-label="트랙별 Day 상태 (${P_LV[l]})">`;
+  for (let d = 1; d <= maxD; d++) if (d === 1 || d % 5 === 0) s += `<text x="${LW + (d - 1) * cw + cw / 2}" y="12" text-anchor="middle">${d}</text>`;
+  rows.forEach((r, i) => {
+    const y = top + i * (ch + 2), nm = pLab(r.t);
+    s += `<text x="${LW - 6}" y="${y + ch - 3}" text-anchor="end">${esc(nm.length > 16 ? nm.slice(0, 15) + '…' : nm)}</text>`;
+    for (let d = 1; d <= maxD; d++) {
+      const st2 = pCell(r.s, d), c = { ok: '--st-ok', part: '--st-part', miss: '--st-miss', none: '--st-none' }[st2];
+      s += `<rect class="cell" data-r="${i}" data-d="${d}" x="${LW + (d - 1) * cw + 1}" y="${y}" width="${cw - 2}" height="${ch}" rx="2" fill="var(${c})"/>`;
+    }
+  });
+  box.innerHTML = rows.length ? s + '</svg>' : '<div class="note">해당하는 트랙이 없어요</div>';
+  box.querySelectorAll('.cell').forEach(el => { const r = rows[+el.dataset.r], d = +el.dataset.d;
+    el.addEventListener('mousemove', ev => showTip(ev, pCellTip(r, d, l)));
+    el.addEventListener('mouseleave', hideTip); });
+}
+function pCell(s, d) {
+  if (!s.A.has(d)) return d <= s.max ? 'miss' : 'none';
+  return s.K.has(d) && (!s.img || s.I.has(d)) ? 'ok' : 'part';
+}
+function pCellTip(r, d, l) {
+  const s = r.s, k = pCell(s, d), lab = { ok: ['st-ok', '✓ 다 있음'], part: ['st-part', '◐ 일부만'], miss: ['st-bad', '✕ 빠짐'], none: ['muted', '아직 안 만듦'] }[k];
+  const yn = v => v ? '<span class="st-ok">있음</span>' : '<span class="st-bad">없음</span>';
+  return `<div class="t">${esc(pLab(r.t))} · ${P_LV[l]} Day ${d}</div><div class="${lab[0]}" style="margin-bottom:4px">${lab[1]}</div>` +
+    `<div class="r"><span>오디오</span><span>${yn(s.A.has(d))}</span></div><div class="r"><span>한국어</span><span>${yn(s.K.has(d))}</span></div>` +
+    (s.img ? `<div class="r"><span>그림</span><span>${yn(s.I.has(d))}</span></div>` : '') + (s.A.has(d) ? `<div class="r"><span>고친 날</span><span>${pWhen(s.A.get(d))}</span></div>` : '');
+}
+$('#tab-prod').addEventListener('click', e => {
+  const b = e.target.closest('[data-scope],[data-role],[data-lv],[data-per]'); if (!b) return;
+  if ('scope' in b.dataset) { st.pScope = b.dataset.scope; if (st.pScope === 'f') st.pRole = ''; }
+  else if ('role' in b.dataset) { st.pRole = b.dataset.role; if (st.pRole && st.pScope === 'f') st.pScope = ''; }
+  else if ('lv' in b.dataset) st.pLv = b.dataset.lv; else st.pPer = b.dataset.per;
+  hideTip(); renderProd();
+});
+$('#pFx').addEventListener('change', e => { const v = Math.round(+e.target.value); if (!(v >= 500 && v <= 5000)) { e.target.value = st.pFx; return; } st.pFx = v; localStorage.setItem('kdp.dash.fx', v); renderProd(); });
+$('#pDaysBtn').onclick = () => { const h = $('#pDaysTbl').classList.toggle('hide'); $('#pDays').classList.toggle('hide', !h); $('#pDaysBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
+$('#pBarsBtn').onclick = () => { const h = $('#pBarsTbl').classList.toggle('hide'); $('#pBars').classList.toggle('hide', !h); $('#pBarsBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
+
+const DASH_V = '2026-12-20c';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
@@ -1615,7 +1967,7 @@ checkNew(); setInterval(() => { if (!document.hidden) checkNew(); }, 5 * 60e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); });
 
 /* ---------- 시작 ---------- */
-let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (st.dash && st.tab === 'cost') renderCost(); }, 150); });
+let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (st.dash && st.tab === 'cost') renderCost(); if (st.prod && st.tab === 'prod') renderProd(); }, 150); });
 setInterval(() => { if (!document.hidden && st.app === 'mt' && st.mtAuth && st.tab === 'cost' && st.dash && st.dash.cost.cur) loadDash().catch(() => { }); }, 30000);   // 이번 달은 30초마다 (앱 설정창과 같게)
 applyView();
 if (st.app === 'g2') loadG2(); else if (st.mtAuth) loadMt();
