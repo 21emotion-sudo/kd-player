@@ -2803,7 +2803,7 @@ const FLD = [
   ['med', '의료·제약', [['hospital', '병원', '의사 / 간호 / 국제진료'], ['pharma', '제약·임상'], ['device', '의료기기']]],
   ['sports', '스포츠·엔터', [['club', '구단 운영', '축구 / 야구 / 골프 / e스포츠'], ['player', '선수·코치', '축구 / 야구 / 골프 / e스포츠'], ['mkt', '스포츠 마케팅·에이전트'], ['show', '공연·방송']]],
   ['life', '일상·유학·이민', [['study', '유학 생활'], ['settle', '해외 정착'], ['trip', '여행자']]]];
-const FLD_LAUNCH = [];
+const FLD_LAUNCH = ['biz_meeting', 'it_dev', 'fin_bank', 'travel_hotel', 'trade_export', 'med_hospital', 'sports_club', 'life_settle'];   // 2.9.8: 새 분야 8개 Day 1~5 (AHEAD RUN 2 [2] DONE 12-20)
 function trkHasSub(k) { return k === 'con' || FLD_LAUNCH.some(x => x.indexOf(k + '_') === 0); }   // 2.3.9 자리·세부가 있는 분야 = ▼로 펼침
 const fldOf = role => FLD.some(f => f[0] === role && f[2]) ? role : 'con';
 const HERO_DEF = { pmc_arch: ['Joe', 'Joe Lee', 'Mr. Lee'] };
@@ -6830,7 +6830,7 @@ function trkUI() {
     : me.lite ? '무료 회원은 지금 트랙으로 듣습니다 · 트랙 변경은 구독 회원 전용' : '내 역할은 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
 }
 $('#trkSave').onclick = async () => {
-  if (trk.fld && trk.fld !== 'con' && !FLD_LAUNCH.includes(trk.role + '_' + (trk.disc[0] || ''))) { toast(trkName(trk.role + '_' + (trk.disc[0] || '')) + ' 이야기는 준비 중입니다 · 12월 28일부터 차례로 열립니다', 3500); return; }
+  if (trk.fld && trk.fld !== 'con' && !FLD_LAUNCH.includes(trk.role + '_' + (trk.disc[0] || ''))) { toast(trkName(trk.role + '_' + (trk.disc[0] || '')) + ' 이야기는 준비 중입니다 · 열리면 알려 드릴게요', 3500); return; }
   $('#trkSave').disabled = true;
   try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; S.trkHint = 1; saveS(); trkUI(); toast('내 역할을 저장했습니다 · 오늘 에피소드부터 새 이야기가 나와요'); await sync(true); trkUI(); if (MODE === 'home') homeRender(); }
   catch (e) { toast('저장 실패: ' + (e.message || e)); }
@@ -7376,7 +7376,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.7';
+const VER = '2.9.8';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 // 2.9.4 설정 설명 접기 (오너: "아이콘 하나만 남겨놓고 그걸누르면 설명이 있겠구나라고 인식하게만하고 접어줘 설정 모든항목에 대해서 그렇개 해줘")
 // 설명 글마다 제목(또는 바로 앞 스위치) 옆에 ⓘ 하나 – 누르면 그 항목의 설명이 펼쳐지고 다시 누르면 접힘. 설명이 비어 있으면 ⓘ도 숨김.
