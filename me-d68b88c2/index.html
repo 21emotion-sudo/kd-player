@@ -2052,6 +2052,36 @@ html body .u2Dial .dW{transform-origin:24px 24px;transform-box:view-box;animatio
 html body .u2Dial.sm .dW{animation-delay:-1.2s}
 @keyframes u2Dw{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
 @media (prefers-reduced-motion: reduce){html body .u2Dial .dW{animation:none}html body .u2Dial .dR{transition:none}}
+html body .u2Tun{padding:10px 10px 8px}
+html body .u2Tun .tunWin{position:relative;height:76px;border-radius:14px;overflow:hidden;background:linear-gradient(#2c2622,#1b1714);box-shadow:inset 0 2px 7px rgba(0,0,0,.55),0 0 0 2px #5d5048;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+html body .u2Tun .tunWin::before{content:'';position:absolute;left:0;right:0;bottom:3px;height:8px;background:repeating-linear-gradient(90deg,rgba(255,236,214,.5) 0 1px,transparent 1px 11px);pointer-events:none}
+html body .u2Tun .tunWin::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,14,.92),rgba(20,16,14,0) 26%,rgba(20,16,14,0) 74%,rgba(20,16,14,.92));pointer-events:none}
+html body .u2Tun .tunStrip{position:absolute;left:50%;top:0;height:100%;display:flex;transition:transform .45s cubic-bezier(.25,1.25,.4,1)}
+html body .u2Tun .tunC{flex:none;width:132px;box-sizing:border-box;padding:6px 10px 14px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;color:#d9cbbc;opacity:.5;transition:opacity .25s}
+html body .u2Tun .tunC::after{content:'';position:absolute;right:-9px;top:46%;width:18px;border-top:2px dashed rgba(217,203,188,.55)}
+html body .u2Tun .tunC:last-child::after{display:none}
+html body .u2Tun .tunC.on{opacity:1}
+html body .u2Tun .tunC em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.6px;color:#f0a47f}
+html body .u2Tun .tunC small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .u2Tun .tunC b{font-size:13.5px;color:#fff6ec;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .u2Tun .tunC.pv em::after{content:' · 미리';color:#c9b8a8}
+html body .u2Tun .tunNdl{position:absolute;left:50%;top:3px;bottom:3px;width:3px;margin-left:-1.5px;border-radius:2px;background:linear-gradient(#e8432f 0 13px,rgba(232,67,47,.28) 13px calc(100% - 15px),#e8432f calc(100% - 15px));box-shadow:0 0 6px rgba(232,67,47,.6);pointer-events:none;z-index:2}
+html body .u2Tun .tunRow{display:flex;align-items:center;gap:8px;margin-top:9px}
+html body .u2Tun .u2ChB:disabled{opacity:.35;cursor:default}
+html body .u2Tun .tunWheel{flex:1;position:relative;height:42px;border-radius:12px;overflow:hidden;background:#6e625a;box-shadow:inset 0 0 0 2px #4a3f39,0 3px 0 rgba(0,0,0,.18);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+html body .u2Tun .tunRid{position:absolute;top:0;bottom:0;left:-26px;right:-26px;background:repeating-linear-gradient(90deg,#3b332e 0 3px,#a3968c 3px 6px,#ddd2c9 6px 11px,#a3968c 11px 13px);transition:background-position .45s cubic-bezier(.25,1.25,.4,1);animation:tunIdle 2.6s ease-in-out infinite}
+html body .u2Tun .tunWheel::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,0) 24%,rgba(255,255,255,.14) 50%,rgba(0,0,0,0) 76%,rgba(0,0,0,.6));pointer-events:none}
+html body .u2Tun .tunLb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;padding:2px 9px;border-radius:9px;background:rgba(30,25,22,.72);color:#fff3e6;font:700 10.5px/1.4 var(--sans);letter-spacing:1.5px;white-space:nowrap;pointer-events:none}
+html body .u2Tun.turn .tunRid{animation:none}
+html body .u2Tun.turn .tunWin,html body .u2Tun.turn .tunWheel{cursor:grabbing}
+html body .u2Tun .tunInfo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding:0 2px}
+html body .u2Tun .tunInfo small{font-size:12px;color:var(--u2m)}
+html body .u2Tun .tunSet{flex:none;border:1.5px solid var(--u2l);background:var(--u2s);color:var(--u2a);border-radius:14px;padding:6px 11px;font:700 13px/1.2 var(--sans);cursor:pointer}
+html body .u2Tun.busy .tunInfo small{opacity:.55}
+@keyframes tunIdle{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@media (prefers-reduced-motion: reduce){html body .u2Tun .tunRid{animation:none}html body .u2Tun .tunStrip{transition:none}}
+html body #lCh .u2Tun{padding:8px}
+html body #lCh .u2Tun .tunWin{height:66px}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2331,7 +2361,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div id="jaSerN" style="font-size:12px;color:var(--mute);margin-top:6px"></div>
       <button class="btn g" id="jaToEn" type="button" style="margin-top:8px">English로 바꾸고 영어 역할 보기</button>
     </div>
-    <div class="set" id="trkSet" style="display:none"><div class="lb"><div><span class="myRoleHd">내 역할 선택</span><em class="lockb">🔒 구독 회원</em><b class="myGrade"></b><div class="myPerm"></div></div></div>
+    <div class="set" id="trkSet" style="display:none"><div class="lb"><div><span class="myRoleHd">채널 설정</span><em class="lockb">🔒 구독 회원</em><b class="myGrade"></b><div class="myPerm"></div></div></div>
       <div id="trkPlan"></div><div id="ptipSet"></div>
       <div id="chMine"></div>
       <div class="chips" id="trkField"></div>
@@ -4589,7 +4619,7 @@ function useUI() {
 setInterval(useTick, 15000);
 setInterval(useFlush, 5 * 60000);
 document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
-function openSet() { useTick(); useUI(); try { msPrep(); } catch (e) { } tipOnce('set', '설정: 글자 크기 · 트랙 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
+function openSet() { useTick(); useUI(); try { msPrep(); } catch (e) { } tipOnce('set', '설정: 글자 크기 · 채널 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 /* 2.4.15 (오너: "목록에서 그냥 닫기를 누르면 드라마 다이어리로 가야 되는데 플레이어가 돼"): 처음 화면의 '모든 Day 목록'으로 연 목록을
@@ -6719,9 +6749,9 @@ function u2Render() {
 function u2Drama() {
   const fja = flSel() === 'ja', H = $('#homeMain'), key = u2Key(), adv = u2HasAdv(), p = u2Pick(key), v = (LVL[fja ? 'ja' : 'en'] || {})[key];
   const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
-  const CL = fja ? [] : chFields(), ck = key === 'my' ? 'my' : chCur(), cc = (chRoles(ck).find(c => c.k === ck)) || CL[chIdx(CL, ck)], pv = !!(cc && !cc.own);
-  const chBar = chBarHTML('u2Ch', CL, key);
-  const chTip = !fja && LIB && LIB.me && AUTH.t ? `<div class="u2ChTip">${pv ? '<span>나머지 편은 내 채널로 정하면 들을 수 있어요</span><button type="button" class="u2ChGo" id="u2ChGo">이 역할을 내 채널로 ›</button>' : ck === 'my' && !myRoleTxt() ? '<button type="button" class="u2ChGo" id="u2ChMy">설정에서 내 역할 적기 ›</button>' : ''}</div>` : '';
+  const CL = fja ? [] : chFields(), ck = key === 'my' || CH_MY0 ? 'my' : chCur(), cc = CL[chIdx(CL, ck)], pv = !!(cc && !cc.own);
+  const chBar = chBarHTML('u2Ch', CL, CH_MY0 ? 'my' : key);
+  const chTip = !fja && LIB && LIB.me && AUTH.t ? `<div class="u2ChTip">${pv ? '<span>나머지 편은 [⚙ 채널 설정]에서 내 채널로 정하면 들을 수 있어요</span>' : ck === 'my' && !myRoleTxt() ? '<span>✨ 내가 정한 역할은 역할을 적으면 드라마가 만들어져요</span><button type="button" class="u2ChGo" id="u2ChMy">내 역할 적기 ›</button>' : ''}</div>` : '';
   H.innerHTML = `<div class="u2">
     <div class="u2H">드라마 다이어리</div>
     ${chBar || `<div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : key === 'my' ? '✨ 나만의 드라마: ' + esc(((MYROLE && MYROLE.t) || '직접 적은 역할').slice(0, 40)) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>`}${chTip}
@@ -6731,7 +6761,7 @@ function u2Drama() {
     <div class="u2Rows">
       <button class="u2Row" id="u2L" type="button">${U2I.list}<span>모든 Day 목록<small>날짜 고르기 · 재생목록 만들기 · 여러 날 출력</small></span><i>›</i></button>
       <button class="u2Row" id="u2W" type="button">${U2I.w}<span>${fja ? '일본어 단어장' : '단어 복습'}<small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 단어 카드'}</small></span><i>›</i></button>
-      ${fja ? '' : `<button class="u2Row" id="u2Me" type="button">${U2I.me}<span>내 역할 · 분야 바꾸기<small>고른 자리의 주인공 이야기로 바뀌어요</small></span><i>›</i></button>`}
+      ${fja ? '' : `<button class="u2Row" id="u2Me" type="button">${U2I.me}<span>채널 설정<small>내 채널 정하기 (분야+역할) · 바꾸기는 하루 1번</small></span><i>›</i></button>`}
     </div>
     <div class="u2Note">Day를 듣는 화면 위쪽 단추: <b>AI 강사</b>(모르는 문장 묻기) · <b>출력</b>(PDF · 인쇄) · <b>단어 복습</b></div>
   </div>`;
@@ -7346,18 +7376,14 @@ function myRoleTxt() { try { return (MYROLE && MYROLE.t) || (safeJSON(localStora
 function myChOk() { const me = LIB && LIB.me; return flSel() !== 'ja' && !!me && !!AUTH.t && myRoleOk(me); }
 function myHasEp() { return !!(LIB && (LIB.folders || []).some(x => x.key === 'my' && x.files && x.files.length)); }
 function chMine() { const me = LIB && LIB.me; if (!me) return []; if (chSrv()) return me.chans.filter(Boolean); const k = me.track || ((me.role || 'pmc') + '_' + ((me.disc || [])[0] || 'arch')); return [k]; }
-/* 2.9.12 (오너: "채널을 돌리면 엔지니어링 비지니스 이렇게 큰거만 나오고 작은역할은 설정에서 바꾸라고 안내해줘"):
-   ‹ › 는 큰 분야만 넘김 (건설·엔지니어링 · 비즈니스 일반 · IT·테크 …) · 그 분야 안의 세부 역할 = 지금 듣는 것 → 내 채널 → 처음 열린 것 */
+/* 2.9.31 (오너: "채널의 정의가 필요할거 같은데, 분야+역할인건가? 그렇다면 채널은 (분야+역할)1 ---- (분야+역할)2 ---- (분야+역할)3 이렇게 위 이미지(라디오 눈금판)처럼 구성해서 돌아가게"):
+   채널 = 분야+역할 하나 · ✨ 내가 정한 역할 → 내 채널 → 나머지 (분야 순서) · 2.9.12의 '큰 분야만 넘김'은 그만 */
 function chFields() {
-  const all = chList(), cur = (typeof CH_TGT !== 'undefined' && CH_TGT) || chCur(), fo = k => fldOf(String(k).split('_')[0]), fn = f => (FLD.find(x => x[0] === f) || [])[1] || f;
-  const L = all.filter(c => c.k === 'my'), seen = {};
-  const order = all.filter(c => c.k !== 'my' && c.own).map(c => fo(c.k)).concat(FLD.map(x => x[0]));
-  const one = (r, f) => { const nm = fn(f), t = trkName(r.k); L.push({ k: r.k, n: nm, sub: t.indexOf(nm + ' · ') === 0 ? t.slice(nm.length + 3) : t, own: r.own, f }); };
-  const allCh = chSrv() && LIB.me.chMax >= 99;
-  order.forEach(f => { if (seen[f]) return; seen[f] = 1; const g = all.filter(c => c.k !== 'my' && fo(c.k) === f); if (!g.length) return;
-    const mine = g.filter(c => c.own);
-    if (!allCh && mine.length) { mine.forEach(r => one(r, f)); return; }   // 내 채널은 하나하나 (같은 분야에 2개여도 둘 다 넘겨 볼 수 있게)
-    one(g.find(c => c.k === cur) || mine[0] || g[0], f); });
+  const all = chList(); if (!all.length) return [];
+  const ord = FLD.map(x => x[0]), fi = k => { const i = ord.indexOf(chFldOf(k)); return i < 0 ? 99 : i; }, fn = k => (FLD.find(x => x[0] === chFldOf(k)) || [])[1] || '';
+  const L = all.filter(c => c.k === 'my').map(c => ({ k: 'my', n: '✨ 내가 정한 역할', sub: myRoleTxt() ? myRoleTxt().slice(0, 30) : '아직 안 적었어요', own: 1 }));
+  all.filter(c => c.k !== 'my').map((c, i) => ({ c, i })).sort((x, y) => (y.c.own - x.c.own) || (fi(x.c.k) - fi(y.c.k)) || (x.i - y.i))
+    .forEach(({ c }) => L.push({ k: c.k, n: fn(c.k) || trkName(c.k), sub: chSub(c.k), own: c.own }));
   return L;
 }
 function chList() {
@@ -7370,63 +7396,66 @@ function chList() {
 }
 function chCur() { const me = LIB && LIB.me; if (S.tab === 'my' && myChOk() && u2Key() === 'my') return 'my'; return (chSrv() && (me.view || (LIB.track && LIB.track.view))) || chMine()[0] || ''; }
 /* 2.9.12 채널 바: 드라마 다이어리 화면 (#u2Ch) · 목록 (#lCh, 오너: "목록에서도 채널을 돌리게 해줘") 같은 모양 */
-/* 2.9.30 (오너: "채널 밑에 역할도 하나 넣어줘 · 설정 가서 하지 말고" · "손가락 왔다 갔다 말고 다이얼처럼 아이콘을 크게, 밑에 작게"):
-   위 = 큰 다이얼 (큰 분야 채널 ‹ ›) · 밑 = 작은 다이얼 (그 분야 안의 역할 ‹ ›) · 둘 다 1.5초 멈추면 그 역할만 불러옴 */
-var CH_ROT = 0, CH_ROT2 = 0;
-const chDial = cls => `<svg class="u2Dial ${cls}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" class="dO"/>${Array.from({ length: 12 }, (_, i) => `<line x1="24" y1="3.5" x2="24" y2="${i % 3 ? 6 : 8}" transform="rotate(${i * 30} 24 24)" class="dT"/>`).join('')}<g class="dR"><g class="dW"><circle cx="24" cy="24" r="13.5" class="dK"/><line x1="24" y1="13" x2="24" y2="20" class="dP"/></g></g></svg>`;
+/* 2.9.31 라디오 튜너 (오너 사진: 라디오 눈금판 · "튜닝 움직이는 아이콘(세로 아니고 가로로)을 돌리면 위에 채널이(좌우 채널이 보이는 상태) 돌아가고"
+   · "채널설정은 버튼으로만 · 누르면 설정에서 채널설정으로 안내"):
+   위 = 눈금판 창 (가운데 빨간 바늘 · 좌우 채널이 보임) · 밑 = 가로 튜닝 휠 (끌어 돌리기 · ‹ › 한 칸씩) · [⚙ 채널 설정] */
+const TUN_W = 132;   // 눈금판 한 칸 너비 (px)
 function chFldOf(k) { return k === 'my' ? 'my' : fldOf(String(k).split('_')[0]); }
 function chIdx(L, k) { let i = L.findIndex(c => c.k === k); if (i < 0) i = L.findIndex(c => chFldOf(c.k) === chFldOf(k)); return Math.max(0, i); }
-function chRoles(k) { if (!k || k === 'my') return []; const f = chFldOf(k); return chList().filter(c => c.k !== 'my' && chFldOf(c.k) === f); }
 function chSub(k) { const f = chFldOf(k), nm = (FLD.find(x => x[0] === f) || [])[1] || '', t = trkName(k); return nm && t.indexOf(nm + ' · ') === 0 ? t.slice(nm.length + 3) : t; }
+function chTunInfo(c, i, n) { return `채널 ${i + 1} / ${n} · ${!c || c.own ? '✔ 내 채널' : '👀 미리 듣기' + (LIB && LIB.preview ? ' Day 1' + (LIB.preview > 1 ? '~' + LIB.preview : '') : '')}`; }
 function chBarHTML(id, CL, key) {
   if (!CL || CL.length < 2) return '';
   const ck = (typeof CH_TGT !== 'undefined' && CH_TGT) || (key === 'my' ? 'my' : chCur()), ci = chIdx(CL, ck), cc = CL[ci];
-  const RL = chRoles(ck), ri = Math.max(0, RL.findIndex(c => c.k === ck)), rc = RL[ri] || null, own = ck === 'my' || !!(rc ? rc.own : cc && cc.own);
-  const r2 = ck === 'my' ? `<div class="u2ChR2 one">${chDial('sm')}<span class="u2ChRN"><small>내 역할</small><b>${esc((myRoleTxt() || '아직 안 적었어요').slice(0, 40))}</b></span></div>`
-    : rc ? `<div class="u2ChR2${RL.length < 2 ? ' one' : ''}" role="group" aria-label="역할 (좌우로 밀어서 넘기기)">${RL.length > 1 ? '<button type="button" class="u2ChB2" data-r="-1" aria-label="이전 역할">‹</button>' : ''}${chDial('sm')}<span class="u2ChRN"><small>역할${RL.length > 1 ? ' ' + (ri + 1) + ' / ' + RL.length : ''}</small><b>${esc(chSub(rc.k))}</b></span>${RL.length > 1 ? '<button type="button" class="u2ChB2" data-r="1" aria-label="다음 역할">›</button>' : ''}</div>` : '';
-  return `<div class="u2Ch${CH_BUSY ? ' busy' : ''}" id="${id}"><div class="u2ChR1" role="group" aria-label="드라마 채널 (좌우로 밀어서 넘기기)"><button type="button" class="u2ChB" data-d="-1" aria-label="이전 채널">‹</button>${chDial('lg')}<div class="u2ChN"><small>채널 ${ci + 1} / ${CL.length} · ${own ? '✔ 내 채널' : '👀 미리 듣기' + (LIB.preview ? ' Day 1' + (LIB.preview > 1 ? '~' + LIB.preview : '') : '')}</small><b>${esc(cc.n)}</b></div><button type="button" class="u2ChB" data-d="1" aria-label="다음 채널">›</button></div>${r2}</div>`;
+  return `<div class="u2Ch u2Tun${CH_BUSY ? ' busy' : ''}" id="${id}" data-i="${ci}">
+    <div class="tunWin" aria-hidden="true"><div class="tunStrip" style="transform:translateX(${-(ci * TUN_W + TUN_W / 2)}px)">${CL.map((c, i) => `<div class="tunC${i === ci ? ' on' : ''}${c.own ? '' : ' pv'}"><em>CH ${i + 1}</em><small>${esc(c.n)}</small><b>${esc(c.sub || '')}</b></div>`).join('')}</div><span class="tunNdl"></span></div>
+    <div class="tunRow"><button type="button" class="u2ChB" data-d="-1" aria-label="이전 채널"${ci ? '' : ' disabled'}>‹</button><div class="tunWheel" role="slider" tabindex="0" aria-label="채널 튜닝 (좌우로 돌리기)" aria-valuemin="1" aria-valuemax="${CL.length}" aria-valuenow="${ci + 1}" aria-valuetext="${esc(cc.n + ' ' + (cc.sub || ''))}"><span class="tunRid"></span><span class="tunLb">◀ TUNING ▶</span></div><button type="button" class="u2ChB" data-d="1" aria-label="다음 채널"${ci < CL.length - 1 ? '' : ' disabled'}>›</button></div>
+    <div class="tunInfo"><small class="tunN">${chTunInfo(cc, ci, CL.length)}</small><button type="button" class="tunSet">⚙ 채널 설정</button></div></div>`;
+}
+/* 눈금판·휠을 i 번째 채널로 (그 자리에서 · 다시 그리지 않음) */
+function chTunSet(ce, i, L, live) {
+  const st = ce.querySelector('.tunStrip'); if (!st) return;
+  const x = -(i * TUN_W + TUN_W / 2); st.style.transition = live ? 'none' : ''; st.style.transform = `translateX(${x}px)`;
+  const r = Math.round(Math.max(0, Math.min(L.length - 1, i)));
+  ce.querySelectorAll('.tunC').forEach((c, k) => c.classList.toggle('on', k === r));
+  const rid = ce.querySelector('.tunRid'); if (rid) { rid.style.transition = live ? 'none' : ''; rid.style.backgroundPositionX = (-i * 26) + 'px'; }
+  if (!live) { ce.dataset.i = r; const n = ce.querySelector('.tunN'); if (n) n.textContent = chTunInfo(L[r], r, L.length);
+    const w = ce.querySelector('.tunWheel'); if (w) { w.setAttribute('aria-valuenow', r + 1); w.setAttribute('aria-valuetext', L[r].n + ' ' + (L[r].sub || '')); }
+    const bs = ce.querySelectorAll('.u2ChB'); if (bs[0]) bs[0].disabled = r <= 0; if (bs[1]) bs[1].disabled = r >= L.length - 1; }
 }
 function chBarBind(ce) {
   if (!ce) return;
   ce.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));
-  ce.querySelectorAll('.u2ChB2').forEach(b => b.onclick = () => chRoleFlip(+b.dataset.r));
-  ce.querySelectorAll('.u2Dial.lg .dR').forEach(g => g.style.transform = `rotate(${CH_ROT}deg)`);
-  ce.querySelectorAll('.u2Dial.sm .dR').forEach(g => g.style.transform = `rotate(${CH_ROT2}deg)`);
-  const swipe = (el, fn) => { if (!el) return; let x0 = null; el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true }); el.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) fn(dx < 0 ? 1 : -1); }); };
-  swipe(ce.querySelector('.u2ChR1'), chFlip); const r2 = ce.querySelector('.u2ChR2:not(.one)'); swipe(r2, chRoleFlip);
-}
-/* 넘길 때 두 다이얼을 다시 그리고 손잡이를 그쪽으로 돌림 */
-function chBarsUpd(big, d) {
-  const o1 = CH_ROT, o2 = CH_ROT2; if (big) CH_ROT += d * 45; CH_ROT2 += d * 45;
-  document.querySelectorAll('.u2Ch').forEach(ce => {
-    const tmp = document.createElement('div'); tmp.innerHTML = chBarHTML(ce.id, chFields(), S.tab === 'my' && !CH_TGT ? 'my' : '');
-    const n = tmp.firstElementChild; if (!n) return; n.classList.add('busy'); ce.replaceWith(n);
-    n.querySelectorAll('.u2Dial.lg .dR').forEach(g => g.style.transform = `rotate(${o1}deg)`); n.querySelectorAll('.u2Dial.sm .dR').forEach(g => g.style.transform = `rotate(${o2}deg)`);
-    chBarBind(n); n.querySelectorAll('.u2Dial.lg .dR').forEach(g => g.style.transform = `rotate(${o1}deg)`); n.querySelectorAll('.u2Dial.sm .dR').forEach(g => g.style.transform = `rotate(${o2}deg)`);
-    requestAnimationFrame(() => requestAnimationFrame(() => { n.querySelectorAll('.u2Dial.lg .dR').forEach(g => g.style.transform = `rotate(${CH_ROT}deg)`); n.querySelectorAll('.u2Dial.sm .dR').forEach(g => g.style.transform = `rotate(${CH_ROT2}deg)`); }));
-  });
+  const L = () => chFields(), set = ce.querySelector('.tunSet');
+  if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
+  const rid = ce.querySelector('.tunRid'); if (rid) rid.style.backgroundPositionX = (-(+ce.dataset.i || 0) * 26) + 'px';
+  /* 끌어서 돌리기: 휠은 26px = 한 칸 (손가락 조금만) · 눈금판 창은 한 칸 너비 그대로 · 놓으면 가까운 채널에 딱 */
+  const drag = (el, per) => { if (!el) return; let x0 = null, i0 = 0, moved = false;
+    el.addEventListener('pointerdown', e => { if (e.button > 0) return; x0 = e.clientX; i0 = +ce.dataset.i || 0; moved = false; try { el.setPointerCapture(e.pointerId); } catch (x) { } ce.classList.add('turn'); });
+    el.addEventListener('pointermove', e => { if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true; const l = L(); chTunSet(ce, Math.max(-.4, Math.min(l.length - .6, i0 - dx / per)), l, true); });
+    const up = e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; ce.classList.remove('turn'); const l = L(); const j = Math.round(Math.max(0, Math.min(l.length - 1, i0 - dx / per)));
+      if (!moved || j === i0) { chTunSet(ce, i0, l); return; } chGo(l[j].k); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); };
+  drag(ce.querySelector('.tunWheel'), 26); drag(ce.querySelector('.tunWin'), TUN_W);
+  const w = ce.querySelector('.tunWheel'); if (w) w.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); chFlip(e.key === 'ArrowLeft' ? -1 : 1); } });
 }
 function lChUI() {
   const box = $('#lCh'); if (!box) return;
   const on = flSel() !== 'ja' && !!(LIB && LIB.me && AUTH.t) && !(typeof TK !== 'undefined' && $('#tkSide') && $('#tkSide').style.display !== 'none');
-  box.innerHTML = on ? chBarHTML('lChB', chFields(), S.tab === 'my' ? 'my' : '') : ''; chBarBind($('#lChB'));
+  box.innerHTML = on ? chBarHTML('lChB', chFields(), S.tab === 'my' || CH_MY0 ? 'my' : '') : ''; chBarBind($('#lChB'));
 }
 /* 2.9.12 (오너: "채널 돌릴때마다 너무 시간이 오래걸리면 안되고 채널 마무리되면 불러와야지"):
    ‹ › · 밀기 = 이름만 바로 바뀜 · 1.5초 멈추면 그 채널만 불러옴 · 한 번 연 채널은 기억해 두었다가 바로 보여 줌 (뒤에서 새로 확인) */
-var CH_TGT = null, CH_T = 0, CH_LC = {};
+var CH_TGT = null, CH_T = 0, CH_LC = {}, CH_MY0 = 0;
 function chFlip(d) {
   const L = chFields(); if (L.length < 2) return;
-  const base = CH_TGT || (S.tab === 'my' && myChOk() ? 'my' : chCur()), i = chIdx(L, base), j = (i + d + L.length) % L.length;
-  chGo(L[j].k, true, d);
+  const base = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()), i = chIdx(L, base), j = Math.max(0, Math.min(L.length - 1, i + d));
+  if (j !== i) chGo(L[j].k);
 }
-function chRoleFlip(d) {
-  const base = CH_TGT || chCur(), RL = chRoles(base); if (RL.length < 2) return;
-  const i = Math.max(0, RL.findIndex(c => c.k === base)), j = (i + d + RL.length) % RL.length;
-  chGo(RL[j].k, false, d);
-}
-function chGo(k, big, d) {
-  CH_TGT = k; CH_BUSY = 1; SYNC_STOP = 1;   // 2.9.30 받던 것 멈춤
-  chBarsUpd(big, d);
+function chGo(k) {
+  const L = chFields(), j = chIdx(L, k);
+  CH_TGT = k; CH_BUSY = 1; SYNC_STOP = 1; CH_MY0 = 0;   // 2.9.30 받던 것 멈춤
+  document.querySelectorAll('.u2Tun').forEach(ce => { ce.classList.add('busy'); chTunSet(ce, j, L); });
   chWait(1); clearTimeout(CH_T); CH_T = setTimeout(() => { const t = CH_TGT; CH_TGT = null; chView(t); }, 1500);   // 2.9.13 (오너: "채널 돌리는거 멈추고 조금 기다렸다가 불러와 한1~2초?"): 1.5초
 }
 function chWait(on) { document.body.classList.toggle('chWait', !!on); }   // 넘기는 동안 아래 칸은 흐리게 (아직 전 채널 내용)
@@ -7436,7 +7465,8 @@ function chResume() { if (!SYNC_STOP) return; SYNC_STOP = 0; (async () => { for 
 async function chView(k) {
   const me = LIB && LIB.me; if (!me) { CH_BUSY = 0; chWait(0); chResume(); return; }
   /* 2.9.24 (오너 화면 "갑자기 이건왜그렇지?": 드라마 다이어리 아래 칸이 흐린 채로 멈춤): '내 역할' 채널에서 설정으로 갈 때 흐림을 안 풀었음 → 어느 길로 나가도 풂 */
-  if (k === 'my') { CH_BUSY = 0; SYNC_STOP = 0; if (!myRoleTxt()) { chWait(0); chToSet('my'); return; } S.tab = 'my'; saveS(); chRender(); return; }
+  /* 2.9.31 (오너: "채널돌리다 보면 설정창이 뜨는거 같던데"): ✨ 채널에서 역할을 안 적었으면 설정을 저절로 열지 않음 · 화면의 [내 역할 적기 ›]만 */
+  if (k === 'my') { CH_BUSY = 0; SYNC_STOP = 0; if (!myRoleTxt()) { CH_MY0 = 1; chRender(); return; } S.tab = 'my'; saveS(); chRender(); return; }
   if (S.tab === 'my') S.tab = 'continuous'; saveS();
   const v = (chSrv() && me.view) || chMine()[0];
   if (!chSrv() || k === v) { CH_BUSY = 0; chResume(); chRender(); return; }
@@ -7456,7 +7486,7 @@ async function chView(k) {
 function chToSet(k) {
   if (k === 'my') { myRoleGo(); return; }
   CH_PRE = k || null; openSet();
-  setTimeout(() => { const h = $('#trkSet'), e = k ? $('#trkSave') : h; if (e && h && h.style.display !== 'none') { e.scrollIntoView({ block: k ? 'center' : 'start', behavior: 'smooth' }); h.classList.add('hi'); setTimeout(() => h.classList.remove('hi'), 2200); } if (k) toast('[내 채널로 정하기]를 누르면 ' + trkName(k) + ' 이야기를 매일 받아요 · 바꾸기는 하루 1번', 4000); }, 380);
+  setTimeout(() => { const h = $('#trkSet'), e = k ? $('#trkSave') : h; if (e && h && h.style.display !== 'none') { e.scrollIntoView({ block: k ? 'center' : 'start', behavior: 'smooth' }); h.classList.add('hi'); setTimeout(() => h.classList.remove('hi'), 2200); } if (k && !chMine().includes(k)) toast('[내 채널로 정하기]를 누르면 ' + trkName(k) + ' 이야기를 매일 받아요 · 바꾸기는 하루 1번', 4000); else toast('채널 설정: 분야와 역할을 골라 내 채널로 정해요 · 바꾸기는 하루 1번', 3500); }, 650);   // 2.9.31 설정 처음 안내(0.4초)에 덮이지 않게
 }
 function myChPick() {
   const me = LIB && LIB.me;
@@ -7472,7 +7502,7 @@ function chMineUI() {
   const L = (my ? ['my'] : []).concat(all ? [] : mine).map(k => (k === on ? '▶ ' : '') + (k === 'my' ? '✨ 내가 정한 역할' : trkName(k)));
   box.textContent = '내 채널' + (all ? ': 전체' + (L.length ? ' · ' + L.join(' · ') : '') : (chSrv() ? ' (' + mine.length + ' / ' + (me.chMax || 1) + (my ? ' + ✨' : '') + ')' : '') + ': ' + L.join(' · '))
     + (chSrv() && !all && me.paid ? '\n' + (me.chDay === kstDay() ? '오늘 바꾸기를 썼어요 · 내일 다시 바꿀 수 있어요' : '오늘 바꾸기 1번 남음') : '')
-    + (chFields().length >= 2 ? '\n드라마 다이어리 화면에서 ‹ › 로 채널을 넘겨 볼 수 있어요' + (on && !all ? ' (▶ = 지금 듣는 채널)' : '') : '');
+    + (chFields().length >= 2 ? '\n드라마 다이어리 화면의 튜닝 휠을 돌려 채널을 넘겨 볼 수 있어요' + (on && !all ? ' (▶ = 지금 듣는 채널)' : '') : '');
 }
 function chNoteTxt(me, paid) {
   if (!paid) return me.lite ? '무료 회원은 처음 고른 채널로 들어요 · 채널 바꾸기는 구독 회원부터예요' : '내 역할은 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
@@ -8056,7 +8086,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.30';
+const VER = '2.9.31';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
