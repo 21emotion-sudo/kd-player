@@ -1941,6 +1941,9 @@ html body #chMine{font-size:13px;line-height:1.5;color:var(--u2ink);margin:0 0 1
 html body #chRep{margin-top:8px}
 html body #chRep .chRepT{font-size:13px;font-weight:700;margin-bottom:6px;word-break:keep-all}
 html body #chRep .btn{margin:0 6px 6px 0}
+html body{word-break:keep-all;overflow-wrap:break-word}
+html body #lyrIn .dlErr small{display:inline-block;margin:6px 0;font-size:13px;color:var(--mute);word-break:break-all}
+html body #lyrIn .dlErr .btn{margin:8px 0}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -3170,7 +3173,8 @@ async function openTrack1(f, opt) {
     if (!HAVE[f.id]) toast('내려받는 중…');
     await Promise.all([HAVE[f.id] ? null : download(f, true), koFor(f)]);   // 1.21.0: the sound is fetched now (not by sync), its translation first in line
     rec = await DB.get('files', f.id);
-    if (!rec) throw new Error('파일 없음');
+    if (!rec && HAVE[f.id] && !opt.reGet) { delete HAVE[f.id]; await DB.put('kv', 'have', HAVE); return openTrack1(f, Object.assign({}, opt, { reGet: 1 })); }   // 2.9.10 받은 줄 알았는데 휴대폰에 파일이 없으면 한 번 다시 받음
+    if (!rec) throw new Error('파일 없음 (휴대폰 저장 공간에 저장되지 않았어요)');
     meta = await DB.get('kv', 'lyr:' + f.id) || { lyr: [] };
     }
     let blob = null;
@@ -3194,7 +3198,15 @@ async function openTrack1(f, opt) {
     if (opt.at) au.currentTime = opt.at;
     if (opt.play) play();
     status();
-  } catch (e) { console.error(e); toast('열 수 없음: ' + (e.message || e)); $('#tSub').textContent = '오류'; }
+  } catch (e) { console.error(e); const m = String((e && e.message) || e || '알 수 없는 오류').slice(0, 200); toast('열 수 없음: ' + m, 6000); $('#tSub').textContent = '오류 · ' + m; openErr(f, m); }
+}
+/* 2.9.10 (오너 12-20: "드라마가 다운로드 되지않아 … 오류만 나오고 원인은 처음에만 뜨고 그 다음부턴 오류원인도 뜨지않아"): 못 열면 이유를 화면 가운데에 남기고 [다시 받기] */
+function openErr(f, m) {
+  try {
+    if (MODE !== 'diary' || !f) return;
+    $('#lyrIn').innerHTML = `<div class="empty notice dlErr">⚠️ 이 Day를 열지 못했어요<br><small>${esc(label(f).t1 || '')}<br>이유: ${esc(m)}</small><br><button type="button" class="btn" id="dlRetry">다시 받기</button><br><small>계속 안 되면 이 화면을 캡처해서 review.maltong@gmail.com 으로 보내 주세요.</small></div>`;
+    $('#dlRetry').onclick = async () => { $('#dlRetry').disabled = true; try { await removeLocal(f.id); await DB.put('kv', 'have', HAVE); } catch (x) { } openTrack(f, { play: true }); };
+  } catch (x) { console.warn('openErr', x); }
 }
 
 /* ---------- playback ---------- */
@@ -7452,7 +7464,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.9';
+const VER = '2.9.10';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
 // 2.9.4 설정 설명 접기 (오너: "아이콘 하나만 남겨놓고 그걸누르면 설명이 있겠구나라고 인식하게만하고 접어줘 설정 모든항목에 대해서 그렇개 해줘")
 // 설명 글마다 제목(또는 바로 앞 스위치) 옆에 ⓘ 하나 – 누르면 그 항목의 설명이 펼쳐지고 다시 누르면 접힘. 설명이 비어 있으면 ⓘ도 숨김.
