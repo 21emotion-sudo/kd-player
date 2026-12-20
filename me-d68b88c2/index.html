@@ -2601,6 +2601,24 @@ function walkGRoam(w) {
    칸이 다 차면 가장 먼저 온 캐릭터가 폴짝 떠나고 새 캐릭터가 그 칸으로 · 칸이 다시 그려져도(homeRender) 그 칸에 다시 붙음
    (오너: "화면 … 스와이프 하면 다 날라가게") 처음 화면에서 손가락으로 휙 밀면 아래 캐릭터가 모두 날아감 */
 const WALK_TILES = { u2Td: '드라마 틀어!', hmT: '말 걸어 줘!', hmIt: '통역해 줄게!', u2Tw: '외워 볼까?' };
+/* 2.9.20 (오너: "말도 가끔 바꿔도 될거 같애 임의로 시간대별로 밤이라 피곤해 아직안자? 배고프다 뭐 이런거 등등", "계절도 넣어도되고", "날씨등등"): 칸 말 반, 시간대·요일·계절·날씨(묻는 말)·오늘 진도 말 반 */
+const WALK_TALK = [
+  [0, 5, ['아직 안 자?', '졸려…', '쉿, 다들 자요', '하나만 듣고 자요', '눈이 감겨요…']],
+  [5, 9, ['좋은 아침!', '출근길에 한 편!', '커피 마셨어요?', '일찍 일어났네요!', '오늘도 힘내요!']],
+  [9, 12, ['오늘도 화이팅!', '회의 전에 한 마디!', '집중 집중!', '물 한 잔 마셔요']],
+  [12, 14, ['배고프다…', '점심 뭐 먹어요?', '밥 먹고 한 편!', '꼬르륵…']],
+  [14, 18, ['나른하다…', '간식 먹을래요?', '조금만 더 힘내요!', '퇴근 언제예요?', '졸음 쫓기!']],
+  [18, 21, ['퇴근했어요?', '저녁 먹었어요?', '오늘 수고했어요!', '집에 가는 길?']],
+  [21, 24, ['밤이라 피곤해…', '아직 안 자?', '자기 전에 한 편?', '오늘 하루 어땠어요?', '내일 또 만나요']]];
+function walkTalk() { const d = new Date(), h = d.getHours(), wd = d.getDay(), L = (WALK_TALK.find(x => h >= x[0] && h < x[1]) || WALK_TALK[0])[2].slice();
+  const mo = d.getMonth() + 1, md = mo * 100 + d.getDate();   // 계절 · 특별한 날 (오너: "계절도 넣어도되고")
+  L.push(...(mo >= 3 && mo <= 5 ? ['봄바람 좋다!', '꽃 보러 갈래요?', '꽃가루 조심!'] : mo >= 6 && mo <= 8 ? ['덥다 더워…', '아이스크림 먹고 싶다', '휴가 가요?', mo === 7 ? '장마 조심해요' : '시원한 물 마셔요'] : mo >= 9 && mo <= 11 ? ['하늘이 높아요!', '단풍 구경 갈래요?', '책 읽기 좋은 날'] : ['춥다…', '따뜻하게 입어요!', '눈 왔으면 좋겠다', '붕어빵 먹고 싶다']));
+  if (md === 1224 || md === 1225) L.push('메리 크리스마스!', '메리 크리스마스!'); else if (md === 1231) L.push('올해도 수고했어요!'); else if (md === 101) L.push('새해 복 많이 받아요!', '새해 복 많이 받아요!');
+  L.push(...(mo >= 6 && mo <= 8 ? ['우산 챙겼어요?', '밖에 많이 더워요?'] : mo === 12 || mo <= 2 ? ['밖에 많이 추워요?', '눈 와요?'] : ['밖에 날씨 어때요?', '하늘 한번 봐요!']));   // 날씨 (오너: "날씨등등") · 실제 날씨는 모르니 묻는 말로
+  try { const G = goalsNow(), dn = G.filter(g => g.ok).length, st = streak();   // 오늘 공부 진도
+    if (dn >= G.length) L.push('오늘 목표 다 했어요!', '오늘 최고예요!'); else if (h >= 18 && !G[0].ok) L.push('오늘 드라마 아직이에요!'); else if (h >= 18 && !G[1].ok) L.push('오늘 대화 한 번 해요!'); if (st >= 3) L.push(st + '일째 연속이에요!'); } catch (e) { }
+  if (wd === 0 || wd === 6) L.push('주말이다!', '쉬는 날엔 드라마!'); else if (wd === 5 && h >= 12) L.push('불금이다!'); else if (wd === 1 && h < 14) L.push('월요일 힘내요!');
+  return L[Math.floor(Math.random() * L.length)]; }
 function walkTileEls() { return Object.keys(WALK_TILES).map(id => document.getElementById(id)).filter(e => e && e.offsetWidth && e.querySelector('svg')); }
 function walkTileSpot(tile) { const ir = tile.querySelector('svg').getBoundingClientRect(), tr = tile.getBoundingClientRect(), x0 = Math.round(ir.right - tr.left + 6);
   return { x0, x1: Math.max(x0, Math.round(tr.width - 48)), y: Math.round(ir.bottom - tr.top + 3 - 53) }; }
@@ -2619,7 +2637,7 @@ function walkTileLoop(w) {
   const at = `translate(${w.x}px,${w.y}px)`, r = Math.random(); let a;
   if (r < 0.62) {   // 콩콩콩
     a = w.el.animate([0, -9, 0, -9, 0, -9, 0].map(d => ({ transform: `translate(${w.x}px,${w.y + d}px)` })), { duration: 720, easing: 'ease-in-out', fill: 'forwards' });
-    if (Math.random() < 0.4) { w.el.classList.add('rest'); setTimeout(() => w.el.classList.remove('rest'), 1900); }
+    if (Math.random() < 0.4) { const em = w.el.querySelector('em'); if (em) em.textContent = Math.random() < 0.5 ? WALK_TILES[w.tile] || '' : walkTalk(); w.el.classList.add('rest'); setTimeout(() => w.el.classList.remove('rest'), 1900); }
   } else {   // 아이콘을 넘지 않는 안에서 몇 걸음
     const tx = Math.round(sp.x0 + Math.random() * (sp.x1 - sp.x0)); w.el.classList.add('mv');
     a = w.el.animate([{ transform: at }, { transform: `translate(${tx}px,${w.y}px)` }], { duration: Math.max(500, Math.abs(tx - w.x) * 32), easing: 'ease-in-out', fill: 'forwards' }); w.x = tx;
@@ -7852,7 +7870,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.19';
+const VER = '2.9.20';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
