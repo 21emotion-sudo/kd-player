@@ -18,7 +18,7 @@
 | (참고) 예전 간단한 설명 | 중동 공항 건설 현장 드라마를 매일 한 화씩. 듣고 따라 하며 현장 영어까지. | 쓰지 않음 (12-15 R38로 교체) |
 | 카테고리 | 교육 (보조: 도서 또는 엔터테인먼트) | |
 | 연령 등급 | 4+ / 전체이용가 (폭력·선정성 없음, 사용자 간 채팅 없음) | |
-| 연락처 메일 · 지원 (두 스토어) | review.airportdiaries@gmail.com (문의·심사 겸용) | |
+| 연락처 메일 · 지원 (두 스토어) | review.maltong@gmail.com (공식 문의 메일, 오너 12-20) | 심사관 로그인 계정은 따로: review.airportdiaries@gmail.com |
 | 지원 URL · 마케팅 URL | https://21emotion-sudo.github.io/kd-player/ | |
 | 개인정보처리방침 URL | https://21emotion-sudo.github.io/kd-player/legal/privacy.html | |
 

@@ -61,7 +61,8 @@
 ☐ **AdMob 계정** (보상형 광고, 무료): admob.google.com 에서 Google 계정으로 가입 → 결제(수익 지급) 정보·세금 정보 입력 → 앱 2개 추가 (Android `com.airportdiaries.app`, iOS – 스토어에 올린 뒤 연결) → 각 앱에 **광고 단위 '보상형'** 하나씩 (이름 예: `ad_reward`, 보상 1개 '회') → 받은 ID 4개(앱 ID 2개 `ca-app-pub-…~…`, 광고 단위 2개 `ca-app-pub-…/…`)를 Claude 에게 알려 주기 (공개되어도 되는 값) → 🤖 `native/config.js`(광고 단위, `test: false`)·`strings.xml`·`Info.plist`(앱 ID)에 넣음. 그 전까지는 Google 공식 테스트 ID라 수익 없음
   - **app-ads.txt**: AdMob 이 알려 주는 한 줄을 '개발자 웹사이트'의 **최상위 주소**에 올려야 광고 수익이 제대로 남. `21emotion-sudo.github.io/kd-player/`는 최상위가 아니므로 → `21emotion-sudo.github.io` 저장소를 만들어 `app-ads.txt`·개발자 페이지를 올려 둠(12/15). 저장소를 **공개(Public)**로 바꾸고 Settings › Pages 에서 main / (root)를 켜야 열림. AdMob 게시자 ID 는 계정 생성 뒤 채움. 스토어의 개발자 웹사이트도 같은 주소로
   - 개인정보 동의(GDPR) 창: 한국 출시만이면 필요 없음. 유럽에 낼 때 AdMob '개인정보 보호 및 메시지'에서 동의 메시지를 켜고 앱에 동의 창 연결
-☑ 문의·심사 겸용 메일 `review.airportdiaries@gmail.com` (2026-12-13 오너 결정, 계정 만듦) – 스토어 연락처·약관·개인정보처리방침의 문의 메일이자 심사관 로그인 계정(`REVIEW_EMAIL`)
+☑ **공식 연락처 메일 `review.maltong@gmail.com`** (오너 12-20) – 스토어 연락처·지원 메일, Play Console 연락처, 약관·개인정보처리방침 문의 메일
+☑ 심사관 로그인 계정은 그대로 `review.airportdiaries@gmail.com` (`REVIEW_EMAIL`, 12-13 만듦) – 공개 연락처로는 쓰지 않음
   - 주소가 공개되므로 서버(Store.gs)는 심사 코드를 1시간에 10번 틀리면 그 시간 동안 심사 코드를 받지 않음. 메일로 받는 일반 인증코드는 그대로 됨
   - `REVIEW_CODE` 6자리는 오너가 직접 정해 스크립트 속성에만 넣음 (채팅·파일·커밋에 적지 않음). 심사 제출 때 심사 메모 칸에만 입력
 
