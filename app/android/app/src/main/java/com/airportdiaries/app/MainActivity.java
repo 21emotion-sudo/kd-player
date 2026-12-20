@@ -1,5 +1,32 @@
 package com.airportdiaries.app;
 
+import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.ProcessedRoute;
+import java.io.File;
 
-public class MainActivity extends BridgeActivity {}
+public class MainActivity extends BridgeActivity {
+    private volatile File liveDir;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        // 앱 실시간 갱신: 받은 웹 파일이 있으면 그것을, 없으면 앱에 든 파일을 보여 줌 (LiveLayer · native/live.js)
+        final File files = getFilesDir();
+        bridgeBuilder.setRouteProcessor((basePath, path) -> {
+            if ("/index.html".equals(path)) liveDir = LiveLayer.prepare(files);   // 페이지를 열 때마다 새 판 반영 · 되돌림 판단
+            ProcessedRoute r = new ProcessedRoute();
+            File f = LiveLayer.fileFor(liveDir, path);
+            if (f != null) {
+                r.setPath(f.getAbsolutePath());
+                r.setAsset(false);
+                r.setIgnoreAssetPath(true);
+            } else {
+                r.setPath(basePath + path);
+                r.setAsset(true);
+                r.setIgnoreAssetPath(false);
+            }
+            return r;
+        });
+        super.onCreate(savedInstanceState);
+    }
+}

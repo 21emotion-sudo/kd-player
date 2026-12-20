@@ -42,3 +42,84 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return config
     }
 }
+
+// MARK: - 앱 실시간 갱신 (native/live.js · Android LiveLayer.java 와 짝)
+// Library/live/ 아래: next(JS 가 다 받은 새 판 id, "-" = 앱에 든 판으로) · active(지금 판) · trial(시험 중) · bad(되돌린 판)
+// 페이지(index.html)를 열 때마다 next → active 반영, 시험 중인 판이 두 번 확인 없이 열리면 앱에 든 판으로 되돌림.
+// 파일 요청마다 Library/live/<active>/<경로> 가 있으면 그 파일, 없으면 앱에 든 파일.
+enum LiveLayer {
+    static var root: URL {
+        return FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("live")
+    }
+
+    static func read(_ u: URL) -> String {
+        return (try? String(contentsOf: u, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+
+    static func write(_ u: URL, _ s: String) {
+        try? s.write(to: u, atomically: true, encoding: .utf8)
+    }
+
+    static func okId(_ s: String) -> Bool {
+        return !s.isEmpty && s.count <= 80 && s.range(of: "^[A-Za-z0-9._-]+$", options: .regularExpression) != nil
+    }
+
+    static func isDir(_ u: URL) -> Bool {
+        var d: ObjCBool = false
+        return FileManager.default.fileExists(atPath: u.path, isDirectory: &d) && d.boolValue
+    }
+
+    static func prepare() -> String? {
+        let fm = FileManager.default
+        let r = root
+        guard isDir(r) else { return nil }
+        let next = r.appendingPathComponent("next"), active = r.appendingPathComponent("active")
+        let trial = r.appendingPathComponent("trial"), bad = r.appendingPathComponent("bad")
+        if fm.fileExists(atPath: next.path) {
+            let id = read(next)
+            try? fm.removeItem(at: next)
+            if id == "-" {
+                try? fm.removeItem(at: active)
+                try? fm.removeItem(at: trial)
+            } else if okId(id) && isDir(r.appendingPathComponent(id)) {
+                write(active, id)
+                write(trial, "0")
+            }
+        } else if fm.fileExists(atPath: trial.path) {
+            let n = Int(read(trial)) ?? 9
+            if n >= 1 {
+                let id = read(active), old = read(bad)
+                write(bad, old.isEmpty ? id : old + "\n" + id)
+                try? fm.removeItem(at: active)
+                try? fm.removeItem(at: trial)
+            } else {
+                write(trial, String(n + 1))
+            }
+        }
+        let id = read(active)
+        guard okId(id) else { return nil }
+        let d = r.appendingPathComponent(id)
+        return isDir(d) ? d.path : nil
+    }
+}
+
+final class LiveRouter: Router {
+    var basePath: String = ""
+    private var liveDir: String?
+
+    func route(for path: String) -> String {
+        let page = URL(fileURLWithPath: path).pathExtension.isEmpty
+        let p = page ? "/index.html" : path
+        if p == "/index.html" { liveDir = LiveLayer.prepare() }
+        if let d = liveDir, !p.contains(".."), !p.hasPrefix("/."), FileManager.default.fileExists(atPath: d + p) {
+            return d + p
+        }
+        return basePath + p
+    }
+}
+
+class MainViewController: CAPBridgeViewController {
+    override func router() -> Router {
+        return LiveRouter()
+    }
+}

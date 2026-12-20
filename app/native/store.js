@@ -8,6 +8,8 @@ import { App } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { STORE } from './config.js';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { liveUpdate, liveConfirm, capFs, fetchNet } from './live.js';
 
 const NATIVE = Capacitor.isNativePlatform();
 const IOS = Capacitor.getPlatform() === 'ios';
@@ -406,3 +408,30 @@ window.__kdpBack = backStep;   // 시험용
 if (NATIVE && Capacitor.getPlatform() === 'android') App.addListener('backButton', () => { try { backStep(); } catch (e) { } }).catch(() => { });
 
 if (NATIVE) init().catch(() => { });     // 가격을 미리 받아 둠
+
+/* ------------------------------------------------------------ 2026-12-20 앱 실시간 갱신 (native/live.js): 웹판이 바뀌면 바뀐 파일만 받아 다음에 열 때부터 씀 */
+let liveBusy = false, liveAt = 0, livePaused = 0, liveReady = false;
+async function liveRun(fs) {
+  if (liveBusy || Date.now() - liveAt < 3 * 3600e3) return; liveBusy = true; liveAt = Date.now();
+  try {
+    const base = await (await fetch('live-base.json', { cache: 'no-store' })).json();
+    const info = await App.getInfo();
+    const r = await liveUpdate({ fs, net: fetchNet, base, build: info.build });
+    if (r && r.done) liveReady = true;
+  } catch (e) { liveAt = Date.now() - 2 * 3600e3; }   // 실패 → 1시간 뒤 다시
+  finally { liveBusy = false; }
+}
+function liveIdle() { const a = [...document.querySelectorAll('audio,video')]; return !a.some(x => !x.paused && !x.ended); }
+if (NATIVE) {
+  const fs = capFs(Filesystem, Directory, Capacitor.getPlatform());
+  // 화면이 제대로 떴으면 '시험 중' 표시를 지움 (새 판이 깨졌으면 여기까지 오지 못해 네이티브가 되돌림)
+  setTimeout(() => { if (typeof window.openSet === 'function' && document.querySelector('#sheetSet')) liveConfirm(fs).catch(() => { }); }, 4000);
+  setTimeout(() => liveRun(fs), 8000);
+  App.addListener('pause', () => { livePaused = Date.now(); }).catch(() => { });
+  App.addListener('resume', () => {
+    const away = livePaused ? Date.now() - livePaused : 0;
+    // 새 판을 받아 두었고 30분 넘게 다른 앱에 있다 돌아왔으면, 듣는 중이 아닐 때 새 판으로 다시 엶
+    if (liveReady && away > 30 * 60e3 && liveIdle()) { location.reload(); return; }
+    liveRun(fs);
+  }).catch(() => { });
+}

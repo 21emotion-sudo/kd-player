@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = join(APP, '..');
@@ -112,5 +113,19 @@ if (left) { console.error('✗ 앱 화면에 "관리자에게 문의" 안내가 
 await build({ entryPoints: [join(APP, 'native', 'store.js')], bundle: true, format: 'iife', target: ['es2019', 'safari14'], minify: true, outfile: join(OUT, 'native', 'store.js'), logLevel: 'warning' });
 
 const v = JSON.parse(readFileSync(join(ROOT, 'version.json'), 'utf8')).v;
-console.log(`www/ 준비 완료 (웹판 v${v} + 스토어 결제)`);
+// 4. 앱 실시간 갱신용 목록 (native/live.js): 파일마다 sha256. 앱에 든 것 = live-base.json, 공개판 app-live/manifest.json 도 같은 내용
+//    MIN_NATIVE = 이 www 가 필요로 하는 가장 낮은 앱 빌드 번호(versionCode). 새 네이티브 플러그인을 쓰게 되면 그 AAB 의 versionCode 로 올림
+const MIN_NATIVE = 2;
+const files = {};
+(function walk(d) {
+  for (const e of readdirSync(join(OUT, d), { withFileTypes: true })) {
+    const p = d ? d + '/' + e.name : e.name;
+    if (e.isDirectory()) walk(p);
+    else if (p !== 'live-base.json' && p !== 'manifest.json') files[p] = createHash('sha256').update(readFileSync(join(OUT, p))).digest('hex');
+  }
+})('');
+const sorted = Object.fromEntries(Object.keys(files).sort().map(k => [k, files[k]]));
+const id = v + '-' + createHash('sha256').update(JSON.stringify(sorted)).digest('hex').slice(0, 10);
+writeFileSync(join(OUT, 'live-base.json'), JSON.stringify({ id, v, minNative: MIN_NATIVE, files: sorted }));
+console.log(`www/ 준비 완료 (웹판 v${v} + 스토어 결제 · 실시간 갱신 id ${id})`);
 if (!existsSync(join(OUT, 'native', 'store.js'))) process.exit(1);
