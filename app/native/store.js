@@ -241,7 +241,8 @@ function celebrate(k) {
 function mount() {
   const acct = document.getElementById('acctSet'); if (!acct || document.getElementById('memSet')) return;
   const st = document.createElement('style');
-  st.textContent = `#memSet .mplan{font-size:14px;margin-bottom:6px}
+  st.textContent = `html body .setfoot .lgl{display:none}
+#memSet .mplan{font-size:14px;margin-bottom:6px}
 #memSet .mcup{font-size:17px;font-weight:700;color:#7a4a12;background:#fff4e6;border:1px solid #f1d3a8;border-radius:12px;padding:8px 12px;margin:6px 0 10px}
 #memSet .mcup span{font-weight:400;font-size:13px}
 #memSet .mper{display:flex;gap:0;margin:8px 0 2px;border:1.5px solid var(--accent);border-radius:12px;overflow:hidden}
