@@ -1984,11 +1984,20 @@ html body :is(#walk,#walkG) .wk::after{content:'';position:absolute;left:8px;rig
 @keyframes wkWave{0%,100%{transform:rotate(0)}25%{transform:translateY(-4px) rotate(-3deg)}75%{transform:translateY(-4px) rotate(3deg)}}
 html body #walkG{position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none;z-index:0}
 html body #walkG .wk{top:0;bottom:auto;width:40px;height:53px}
+html.ui2 body #homeMain .u2Tile{position:relative}
+html.ui2 body #homeMain .u2Tile .wk{position:absolute;left:0;top:0;width:40px;height:53px;pointer-events:none;z-index:2;will-change:transform}
+html.ui2 body #homeMain .u2Tile .wk i{display:block;width:100%;height:100%;background:center bottom/contain no-repeat;transform-origin:50% 100%}
+html.ui2 body #homeMain .u2Tile .wk.mv i{animation:wkBob .3s ease-in-out infinite alternate}
+html.ui2 body #homeMain .u2Tile .wk.rest i{animation:wkWave 1.1s ease-in-out 1}
+html.ui2 body #homeMain .u2Tile .wk::after{content:'';position:absolute;left:8px;right:8px;bottom:-2px;height:5px;border-radius:50%;background:rgba(120,70,40,.14)}
+html.ui2 body #homeMain .u2Tile .wk em{position:absolute;left:50%;bottom:100%;margin-bottom:-10px;transform:translate(-50%,4px) scale(.6);opacity:0;padding:3px 8px;border-radius:10px;background:#fff;color:#5a463a;font:700 11px/1.2 var(--sans);font-style:normal;white-space:nowrap;box-shadow:0 2px 6px rgba(80,40,20,.18);transition:opacity .25s,transform .25s}
+html.ui2 body #homeMain .u2Tile .wk.rest em{opacity:1;transform:translate(-50%,0) scale(1)}
+html.dark.ui2 body #homeMain .u2Tile .wk em{background:#3a302b;color:#f3e6dc}
 html body #walkS{position:fixed;overflow:hidden;pointer-events:none;z-index:40}
 html body #walkS .wk{position:absolute;left:0;top:0;width:38px;height:50px;transform-origin:50% 100%}
 html body #walkS .wk i{display:block;width:100%;height:100%;background:center bottom/contain no-repeat}
 html body.wkG #homeMain{background:transparent!important;position:relative;z-index:1}
-@media (prefers-reduced-motion: reduce){html body #walk,html body #walkG,html body #walkS{display:none}}
+@media (prefers-reduced-motion: reduce){html body #walk,html body #walkG,html body #walkS,html.ui2 body #homeMain .u2Tile .wk{display:none}}
 html body.chWait #homeMain .u2Today,html body.chWait #homeMain .u2Seg,html body.chWait #homeMain .u2Lv,html body.chWait #side #tabs,html body.chWait #side #sbody{opacity:.35;transition:opacity .2s;pointer-events:none}
 html.bigtx body .obGo{height:auto;min-height:56px;padding:9px 14px;flex-wrap:wrap;line-height:1.25;column-gap:6px}
 html.bigtx body .obGo small{flex-basis:100%;font-size:.78em}
@@ -2543,7 +2552,7 @@ function walkGOut(w) {
   w.alive = false; clearTimeout(w.t); const g = $('#walkG'), W = g ? g.clientWidth : 400, tx = w.x < W / 2 ? -60 : W + 20;
   w.el.getAnimations().forEach(a => a.cancel());
   const a = w.el.animate([{ transform: `translate(${w.x}px,${w.y}px)` }, { transform: `translate(${tx}px,${w.y}px)` }], { duration: Math.max(800, Math.abs(tx - w.x) * 30), easing: 'linear', fill: 'forwards' });
-  const gone = () => { w.el.remove(); WALK_G = WALK_G.filter(v => v !== w); if (!WALK_G.length) document.body.classList.remove('wkG'); };
+  const gone = () => { w.el.remove(); WALK_G = WALK_G.filter(v => v !== w); if (!WALK_G.some(v => !v.tile)) document.body.classList.remove('wkG'); };
   a.onfinish = gone; a.oncancel = gone;
 }
 /* 아래 캐릭터가 설 자리: 메뉴 카드 사이 빈 줄(바탕이 보이는 줄)을 찾아 그 아래 카드 윗선에 발을 둠 → 메뉴 뒤에서 고개를 내밀고 다님 */
@@ -2566,9 +2575,69 @@ function walkGRoam(w) {
   a.onfinish = () => { if (!w.alive) return; w.x = tx; w.y = ty; const hi = Math.random() < 0.3; if (hi) w.el.classList.add('rest');
     w.t = setTimeout(() => { w.el.classList.remove('rest'); walkGRoam(w); }, hi ? 2200 : 1200 + Math.random() * 2500); };
 }
+/* 2.9.17 (오너: "네개 메뉴 모서리 아이콘 위로 각각 내려와서 조르는 모습을 해줘 … 아이콘은 안가리게 … 아이콘 옆에서 콩콩콩 조르는건 어때"):
+   내려온 캐릭터는 처음 화면 큰 칸 4개(드라마 다이어리·AI와 대화·통역·단어 · 표현)에 하나씩 올라가 아이콘 오른쪽에서 콩콩콩 뛰며 조름
+   칸이 다 차면 가장 먼저 온 캐릭터가 폴짝 떠나고 새 캐릭터가 그 칸으로 · 칸이 다시 그려져도(homeRender) 그 칸에 다시 붙음
+   (오너: "화면 … 스와이프 하면 다 날라가게") 처음 화면에서 손가락으로 휙 밀면 아래 캐릭터가 모두 날아감 */
+const WALK_TILES = { u2Td: '들어 봐요!', hmT: '말 걸어 줘!', hmIt: '통역해 줄게!', u2Tw: '외워 볼까?' };
+function walkTileEls() { return Object.keys(WALK_TILES).map(id => document.getElementById(id)).filter(e => e && e.offsetWidth && e.querySelector('svg')); }
+function walkTileSpot(tile) { const ir = tile.querySelector('svg').getBoundingClientRect(), tr = tile.getBoundingClientRect(), x0 = Math.round(ir.right - tr.left + 6);
+  return { x0, x1: Math.max(x0, Math.round(tr.width - 48)), y: Math.round(ir.bottom - tr.top + 3 - 53) }; }
+function walkTileFull() { const T = walkTileEls(); return T.length > 0 && T.every(t => WALK_G.some(w => w.alive && w.tile === t.id)); }
+function walkTileAdd(w, land) {
+  const tile = document.getElementById(w.tile); if (!tile || !w.alive) return false; const sp = walkTileSpot(tile);
+  w.el.remove(); w.el = document.createElement('span'); w.el.className = 'wk'; w.el.setAttribute('aria-hidden', 'true');
+  w.el.innerHTML = `<i style="background-image:url(img/ui/${w.pic}.webp)"></i><em>${esc(WALK_TILES[w.tile])}</em>`; tile.appendChild(w.el);
+  w.x = Math.round(sp.x0 + Math.random() * (sp.x1 - sp.x0) * 0.4); w.y = sp.y;
+  if (land) { const a = w.el.animate([{ transform: `translate(${w.x}px,${w.y + 30}px)`, opacity: 0 }, { transform: `translate(${w.x}px,${w.y - 14}px)`, opacity: 1, offset: 0.6 }, { transform: `translate(${w.x}px,${w.y}px)` }], { duration: 520, easing: 'ease-out', fill: 'forwards' }); a.onfinish = () => walkTileLoop(w); }
+  else { w.el.style.transform = `translate(${w.x}px,${w.y}px)`; walkTileLoop(w); }
+  return true;
+}
+function walkTileLoop(w) {
+  clearTimeout(w.t); if (!w.alive || !w.el.isConnected) return; const tile = w.el.parentElement, sp = walkTileSpot(tile); w.y = sp.y; w.x = Math.max(sp.x0, Math.min(sp.x1, w.x));
+  const at = `translate(${w.x}px,${w.y}px)`, r = Math.random(); let a;
+  if (r < 0.62) {   // 콩콩콩
+    a = w.el.animate([0, -9, 0, -9, 0, -9, 0].map(d => ({ transform: `translate(${w.x}px,${w.y + d}px)` })), { duration: 720, easing: 'ease-in-out', fill: 'forwards' });
+    if (Math.random() < 0.4) { w.el.classList.add('rest'); setTimeout(() => w.el.classList.remove('rest'), 1900); }
+  } else {   // 아이콘을 넘지 않는 안에서 몇 걸음
+    const tx = Math.round(sp.x0 + Math.random() * (sp.x1 - sp.x0)); w.el.classList.add('mv');
+    a = w.el.animate([{ transform: at }, { transform: `translate(${tx}px,${w.y}px)` }], { duration: Math.max(500, Math.abs(tx - w.x) * 32), easing: 'ease-in-out', fill: 'forwards' }); w.x = tx;
+  }
+  a.onfinish = () => { w.el.classList.remove('mv'); w.t = setTimeout(() => walkTileLoop(w), 900 + Math.random() * 2200); };
+}
+function walkTileOut(w) { w.alive = false; clearTimeout(w.t); const el = w.el; el.getAnimations().forEach(a => a.cancel());
+  const a = el.animate([{ transform: `translate(${w.x}px,${w.y}px)`, opacity: 1 }, { transform: `translate(${w.x + 10}px,${w.y - 34}px)`, opacity: 1, offset: 0.4 }, { transform: `translate(${w.x + 30}px,${w.y + 20}px)`, opacity: 0 }], { duration: 650, easing: 'ease-in', fill: 'forwards' });
+  const gone = () => { el.remove(); WALK_G = WALK_G.filter(v => v !== w); }; a.onfinish = gone; a.oncancel = gone; }
+function walkFly() {   // 휙 밀면 모두 날아감
+  const L = WALK_G.filter(w => w.alive); if (!L.length) return;
+  L.forEach((w, k) => { w.alive = false; clearTimeout(w.t); const el = w.el; el.getAnimations().forEach(a => a.cancel()); el.classList.remove('rest');
+    const dx = (Math.random() < 0.5 ? -1 : 1) * (140 + Math.random() * 160), rot = dx > 0 ? 540 : -540;
+    const a = el.animate([{ transform: `translate(${w.x}px,${w.y}px) rotate(0)`, opacity: 1 }, { transform: `translate(${w.x + dx * 0.5}px,${w.y - 120}px) rotate(${rot / 2}deg)`, opacity: 1, offset: 0.45 }, { transform: `translate(${w.x + dx}px,${w.y - 260}px) rotate(${rot}deg) scale(.5)`, opacity: 0 }], { duration: 850 + k * 60, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+    const gone = () => { el.remove(); WALK_G = WALK_G.filter(v => v !== w); if (!WALK_G.some(v => !v.tile)) document.body.classList.remove('wkG'); }; a.onfinish = gone; a.oncancel = gone; });
+  walkPlan();
+}
+{ let sx = 0, sy = 0, st = 0; const H0 = document.getElementById('homeMain');
+  if (H0) { H0.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+    H0.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (!t || !st) return; const d = Math.hypot(t.clientX - sx, t.clientY - sy), dt = Date.now() - st; st = 0; if (d >= 50 && dt <= 450) walkFly(); }, { passive: true });
+    new MutationObserver(() => { WALK_G.forEach(w => { if (w.alive && w.tile && !w.el.isConnected && !w.moving) walkTileAdd(w, false); }); }).observe(H0, { childList: true }); } }
 function walkDown(pic, hi, x0) {
   if (!walkOk()) return; const g = walkGBox(); if (!g) return;
-  while (WALK_G.filter(v => v.alive).length >= WALK_GMAX) walkGOut(WALK_G.find(v => v.alive));
+  const T = walkTileEls();
+  if (T.length) {   // 큰 칸으로: 메뉴 뒤로 떨어져 내려가다가 칸 위로 폴짝
+    let tile = T.find(t => !WALK_G.some(w => w.alive && w.tile === t.id));
+    if (!tile) { const old = WALK_G.find(w => w.alive && w.tile); if (old) { tile = document.getElementById(old.tile); walkTileOut(old); } }
+    if (tile) {
+      const gr = g.getBoundingClientRect(), tr = tile.getBoundingClientRect(), sp = walkTileSpot(tile), x = Math.max(4, Math.min(g.clientWidth - 44, x0));
+      const ex = Math.round(tr.left - gr.left + sp.x0), ey = Math.round(tr.top - gr.top + sp.y + 30);
+      const el = document.createElement('div'); el.className = 'wk'; el.innerHTML = `<i style="background-image:url(img/ui/${pic}.webp)"></i>`; g.appendChild(el);
+      const w = { el, x, y: -60, pic, tile: tile.id, alive: true, moving: true, t: 0 }; WALK_G.push(w);
+      const a = el.animate([{ transform: `translate(${x}px,-60px)` }, { transform: `translate(${ex}px,${ey}px)` }], { duration: Math.max(800, Math.min(1700, Math.hypot(ex - x, ey + 60) * 2.2)), easing: 'ease-in', fill: 'forwards' });
+      a.onfinish = () => { w.moving = false; if (!walkTileAdd(w, true)) { el.remove(); w.alive = false; WALK_G = WALK_G.filter(v => v !== w); } };
+      a.oncancel = () => { w.moving = false; };
+      return;
+    }
+  }
+  while (WALK_G.filter(v => v.alive && !v.tile).length >= WALK_GMAX) walkGOut(WALK_G.find(v => v.alive && !v.tile));
   const W = g.clientWidth, Hh = g.clientHeight, x = Math.max(4, Math.min(W - 44, x0)), y = walkLaneY(Hh);
   const el = document.createElement('div'); el.className = 'wk'; el.innerHTML = `<i style="background-image:url(img/ui/${pic}.webp)"></i><b>${esc(hi)}</b>`; g.appendChild(el);
   const w = { el, x, y, pic, alive: true, t: 0 }; WALK_G.push(w);
@@ -2621,7 +2690,7 @@ function walkSlide(pic, hi, s0, lr, tr) {
   const fin = done => { el.remove(); WALK_ON = 0; if (done) { try { walkDown(pic, hi, Math.round(xe + tr.left - hr.left)); } catch (e) { } walkPlan(); } };
   an.onfinish = () => fin(1); an.oncancel = () => fin(0);
 }
-function walkPlan(first) { clearTimeout(WALK_T); WALK_T = setTimeout(() => { walkGo(); if (!WALK_ON && typeof MODE !== 'undefined' && MODE === 'home') walkPlan(2); }, first === true ? 2500 + Math.random() * 2500 : first === 2 ? 8000 : 1000 + Math.random() * 1000); }
+function walkPlan(first) { clearTimeout(WALK_T); WALK_T = setTimeout(() => { walkGo(); if (!WALK_ON && typeof MODE !== 'undefined' && MODE === 'home') walkPlan(2); }, first === true ? 2500 + Math.random() * 2500 : first === 2 ? 8000 : walkTileFull() ? 20000 + Math.random() * 20000 : 1000 + Math.random() * 1000); }   // 칸 4개가 다 차면 20~40초마다 하나씩 교대
 function walkStop() { clearTimeout(WALK_T); document.querySelectorAll('#walk .wk, #walkS .wk').forEach(e => e.getAnimations().forEach(a => a.cancel())); walkGClear(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) walkStop(); else if (typeof MODE !== 'undefined' && MODE === 'home') walkPlan(true); });
 addEventListener('resize', () => { if (WALK_G.length) walkGBox(); });
@@ -7734,7 +7803,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.16';
+const VER = '2.9.17';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
