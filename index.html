@@ -2012,6 +2012,11 @@ html.bigtx body .dnRow .obGo{min-height:50px}
 html.bigtx body .dnQ{flex-direction:column;align-items:flex-start;gap:3px}
 html.bigtx body .dnQ span{margin-left:0;text-align:left}
 html.bigtx body .dnN small{display:block;line-height:1.3}
+html body .akbtn{align-items:stretch;margin:8px 0 4px}
+html body .akbtn #akMic{width:auto;flex:1.4;margin:0;padding-top:12px;padding-bottom:12px}
+html body .akbtn #akGo{flex:1}
+html body #akHint{font-size:12.5px;line-height:1.45;color:var(--mute);margin:0 2px 8px}
+html body #akHint b{color:var(--coralD)}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2261,8 +2266,9 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div id="akEn"></div><div id="akKo"></div>
     </div>
     <textarea id="akQ" rows="3" placeholder="예) 이 문장을 ○○○ 이렇게 말하면 안 돼?"></textarea>
-    <button class="btn" id="akMic"><span id="akMicT">🎤 누르고 있는 동안 말하기 · 떼면 바로 질문</span></button>
-    <div class="akbtn"><button class="btn" id="akGo">AI 강사에게 묻기</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
+    <!-- 2.9.25 (오너: "이 세개 버튼의 관계를 정리할 필요가 있을듯"): 질문은 칸 하나 · 넣는 방법 둘 (글 / 🎤) · 보내기 하나 -->
+    <div class="akbtn"><button class="btn" id="akMic"><span id="akMicT">🎤 누른 채 말하기</span></button><button class="btn" id="akGo">묻기 ➤</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
+    <div id="akHint">✍️ 글로 적었으면 <b>[묻기]</b> · 🎤 말로 할 땐 누른 채 말하고 떼면 받아 적어 바로 물어봐요</div>
     <div id="akNoKey">앱 안에서 바로 답을 받으려면 <b>본인</b> Gemini 키가 필요해요 (무료로 만들 수 있어요). 키가 없어도 "Claude 앱에서 묻기"는 됩니다. <button class="btn g" id="akToSet">설정에서 키 넣기</button></div>
     <div id="akLeft"></div><div id="akWait"></div><div id="akAns"></div>
   </div>
@@ -4674,7 +4680,7 @@ function akKeyUI() {
   if (LIB && LIB.me && LIB.me.ended) { $('#akGo').style.display = 'none'; $('#akNoKey').style.display = ''; $('#akLeft').textContent = nl(LIB.me.endText || ''); return; }
   const k = localStorage.getItem('kdp.gk') || '', on = !!k || srvAI();
   $('#akKeyBox').style.display = srvAI() && !k ? 'none' : '';   // 2.9.16 (오너: "이건이제 지워도될듯"): 서버 AI가 있으면 키 칸을 숨김 · 이미 키를 넣은 사람은 지울 수 있게 보임
-  $('#akGo').style.display = on ? '' : 'none';
+  $('#akGo').style.display = on ? '' : 'none'; $('#akHint').style.display = on ? '' : 'none';
   $('#akClaude').classList.toggle('g', on);
   const used = !k && !!(aiLeft && aiLeft.max) && aiLeft.left <= 0;   // 1.16.5: Gemini answers in the app, so one button is enough
   $('#akClaude').style.display = on && !used ? 'none' : '';
@@ -6944,7 +6950,7 @@ async function recToWav(blob) {   // any recorded format -> 16 kHz mono WAV (Gem
   return out.buffer;
 }
 /* push to talk: hold the button and speak, let go and the question is asked */
-const MIC_IDLE = '🎤 누르고 있는 동안 말하기 · 떼면 바로 질문';
+const MIC_IDLE = '🎤 누른 채 말하기';
 var micSt = null, micDown = false, micAsk = null;
 function micT(t) { $('#akMicT').textContent = t; }
 function micLive() { return micSt && micSt.getTracks().some(t => t.readyState === 'live'); }
@@ -6967,11 +6973,11 @@ async function micStart() {
     tap = !micDown;   // the finger left the button to tap "allow": record now anyway, a second tap asks
   }
   if ((!micDown && !tap) || rec) return;
-  const mr = new MediaRecorder(micSt), ch = [], t0 = Date.now(), msg = tap ? '다시 누르면 바로 질문' : '떼면 바로 질문';
-  const rec0 = rec = { mr, ch, t0, tap, iv: setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); micT(`● 말하는 중… ${msg} · ${s}초`); if (s >= 60) micUp(true); }, 250) };
+  const mr = new MediaRecorder(micSt), ch = [], t0 = Date.now(), msg = tap ? '다시 누르면 질문' : '떼면 질문';
+  const rec0 = rec = { mr, ch, t0, tap, iv: setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); micT(`● ${s}초 · ${msg}`); if (s >= 60) micUp(true); }, 250) };
   mr.ondataavailable = e => e.data && e.data.size && ch.push(e.data);
   mr.onstop = () => { if (!rec0.cancel) micDone(ch, mr.mimeType); };
-  mr.start(); $('#akMic').classList.add('rec'); micT(`● 말하는 중… ${msg} · 0초`); micSnd(true);   // 2.4.3 켜짐 알림음
+  mr.start(); $('#akMic').classList.add('rec'); micT(`● 0초 · ${msg}`); micSnd(true);   // 2.4.3 켜짐 알림음
 }
 function micStop() {
   if (!rec) return; const r = rec; rec = null; clearInterval(r.iv);
@@ -6980,11 +6986,11 @@ function micStop() {
 function micUp(force) {
   micDown = false; if (!rec || (rec.tap && force !== true)) return;
   if (!rec.tap && Date.now() - rec.t0 < 700) { rec.cancel = true; micStop(); micT(MIC_IDLE); toast('버튼을 누른 채로 말하고, 다 말한 뒤 떼세요'); return; }
-  const r = rec; clearInterval(r.iv); micT('Gemini가 받아쓰는 중…');
+  const r = rec; clearInterval(r.iv); micT('받아 적는 중…');
   setTimeout(() => { if (rec === r) micStop(); }, 350);   // keep the last word
 }
 async function micDone(ch, type) {
-  let dictOk = false; const btn = $('#akMic'); btn.disabled = true; micT('Gemini가 받아쓰는 중…');
+  let dictOk = false; const btn = $('#akMic'); btn.disabled = true; micT('받아 적는 중…');
   try {
     const buf = await new Blob(ch, { type: type || 'audio/webm' }).arrayBuffer(); if (buf.byteLength < 1000) throw new Error('녹음이 너무 짧아요');
     const wav = await recToWav(buf);
@@ -7010,7 +7016,7 @@ async function micDone(ch, type) {
 })();
 $('#akClaude').onclick = () => {
   const q = $('#akQ').value.trim(); if (!q) { toast('질문을 입력하세요'); return; }
-  const FN = cur && cur.f.ja ? '일본어' : '영어', txt = `${FN} 공부 중 질문이에요 (${cur && cur.f.ja ? '일본어 드라마' : 'Airport Diaries'} 오디오). 질문은 음성 입력이라 ${FN}가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 ${FN} 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;   // 1.63.0 일본어 Day면 일본어
+  const FN = cur && cur.f.ja ? '일본어' : '영어', txt = `${FN} 공부 중 질문이에요 (${cur && cur.f.ja ? '일본어 드라마' : '말통 영어 드라마'} 오디오). 질문은 음성 입력이라 ${FN}가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 ${FN} 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;   // 1.63.0 일본어 Day면 일본어
   window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
 };
 /* ---------- 출력: the open day (or the days ticked in the list) as a clean page – English, Korean, words.
@@ -7928,7 +7934,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.24';
+const VER = '2.9.25';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
