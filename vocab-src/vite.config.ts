@@ -86,7 +86,7 @@ const JA_HTML: [string, string, number][] = [
   ['영어→한글 / 한글→영어로 확인해요', '일본어→한글 / 한글→일본어로 확인해요', 1],
   ['placeholder="영어·한글 검색"', 'placeholder="일본어·한글 검색"', 1],
   ['>일상 영어<', '>자주 쓰는 단어<', 2],
-  ['>에어포트 다이어리</button>', '>하루의 성지 여행</button>', 1],
+  ['>드라마 다이어리</button>', '>하루의 성지 여행</button>', 1],
   ['>알파벳 순</button>', '>가나 순</button>', 1],
   ['<option value="all">전체 (일상·업무 섞어서)</option>', '<option value="all">전체</option>', 1],
   ['<button data-v="en" aria-pressed="false">영어</button>', '<button data-v="en" aria-pressed="false">일본어</button>', 1],

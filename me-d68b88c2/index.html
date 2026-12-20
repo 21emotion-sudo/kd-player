@@ -3607,7 +3607,7 @@ async function openTrack1(f, opt) {
     if (MODE === 'diary') { $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · '); }
     flipUI(); renderLyrics(); fillSpeakers(); renderList(); setTimeout(() => tutStart(false), 900);   // 1.22.0 · 1.62.0 한글/日本語
     if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
-    if (f.ja) jaStSet(s => { if (f.jaA === 2) s.lastC = f.ja; else if (f.jaA) s.lastA = f.ja; else s.last = f.ja; }); else { localStorage.setItem('kdp.last', f.id); localStorage.setItem('kdp.lastL' + isAdv(f.name), f.id); }   // 2.6.3 등급마다 마지막으로 연 Day
+    if (f.ja) jaStSet(s => { if (f.jaA === 2) s.lastC = f.ja; else if (f.jaA) s.lastA = f.ja; else s.last = f.ja; }); else { localStorage.setItem('kdp.last', f.id); localStorage.setItem('kdp.lastL' + isAdv(f.name), f.id); const dn = /Day0*(\d+)/i.exec(f.name || ''); if (dn) localStorage.setItem('kdp.lastDay', dn[1]); }   // 2.6.3 · 2.9.24 단어장 주말 안내의 '마지막으로 들은 드라마 Day N' 등급마다 마지막으로 연 Day
     if (f.jaA >= (verGE(AUTH.v, '5.14.0') ? 2 : 1) || (f.folder || (fileById(f.id) || {}).folder) === (verGE(AUTH.v, '5.14.0') ? 'c1' : 'adv')) useLog('adv');   // 1.44.0 · 1.63.0 일본어 상급도 · 2.5.0 상급 구독 권유 = 상급(C1)을 들은 날 (서버 5.14.0부터 중급(B2)는 기본 구독)
     setMediaMeta();
     await new Promise(r => { if (au.readyState >= 1) r(); else au.addEventListener('loadedmetadata', r, { once: true }); });
@@ -6507,6 +6507,7 @@ function bListSub() {
   b.title = fs.length ? '재생목록 · ' + fs.map(f => enLv(f.key, f.label) + ' ' + f.files.length + '편').join(' · ') : '재생목록';
 }
 function homeRender() {
+  if (!CH_TGT && !CH_BUSY) chWait(0);   // 2.9.24 채널을 넘기는 중이 아니면 흐림 풂 (남아 있지 않게)
   jaProgSend();   // 1.61.4
   if (MODE !== 'home') return; try { bListSub(); } catch (e) { }
   if (ui2()) { try { flUI(); } catch (e) { } u2Render(); return; }   // 2.0.0 새 처음 화면 · 2.3.12 일본어로 열어도 설정이 일본어 항목으로 (flja)
@@ -7354,8 +7355,9 @@ function chFlip(d) {
 function chWait(on) { document.body.classList.toggle('chWait', !!on); }   // 넘기는 동안 아래 칸은 흐리게 (아직 전 채널 내용)
 function chRender() { chWait(0); if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { } trkUI(); }
 async function chView(k) {
-  const me = LIB && LIB.me; if (!me) { CH_BUSY = 0; return; }
-  if (k === 'my') { CH_BUSY = 0; if (!myRoleTxt()) { chToSet('my'); return; } S.tab = 'my'; saveS(); chRender(); return; }
+  const me = LIB && LIB.me; if (!me) { CH_BUSY = 0; chWait(0); return; }
+  /* 2.9.24 (오너 화면 "갑자기 이건왜그렇지?": 드라마 다이어리 아래 칸이 흐린 채로 멈춤): '내 역할' 채널에서 설정으로 갈 때 흐림을 안 풀었음 → 어느 길로 나가도 풂 */
+  if (k === 'my') { CH_BUSY = 0; if (!myRoleTxt()) { chWait(0); chToSet('my'); return; } S.tab = 'my'; saveS(); chRender(); return; }
   if (S.tab === 'my') S.tab = 'continuous'; saveS();
   const v = (chSrv() && me.view) || chMine()[0];
   if (!chSrv() || k === v) { CH_BUSY = 0; chRender(); return; }
@@ -7975,7 +7977,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.23';
+const VER = '2.9.24';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드

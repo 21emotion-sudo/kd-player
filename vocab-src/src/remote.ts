@@ -77,7 +77,7 @@ async function call(have: string): Promise<Remote & { same?: boolean }> {
   if (!tok) throw new Error('auth:login')
   const q = new URLSearchParams({ fn: 'vocab', t: tok, v: have })
   const ctl = new AbortController()
-  const timer = setTimeout(() => ctl.abort(), 30000)
+  const timer = setTimeout(() => ctl.abort(), 60000)   // 2.9.24: 처음 받는 자료가 커서 30초 → 60초
   let r: Response
   try {
     r = await fetch(API + '?' + q, { cache: 'no-store', redirect: 'follow', signal: ctl.signal })
