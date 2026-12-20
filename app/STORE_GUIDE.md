@@ -200,7 +200,7 @@ npx cap sync ios               # iOS 프로젝트 갱신 (Mac/클라우드 빌�
 ### 앱 안 실시간 웹 갱신 (1.0.1 / versionCode 2 부터) – 웹만 바뀌면 앱을 다시 내지 않음
 - **오너가 할 일 없음.** 서버(code.gs)·웹판이 바뀌면 → main 의 '공개판·사용 설명서 자동 갱신'이 끝난 뒤 **'스토어 앱 실시간 웹 갱신'(.github/workflows/app-live.yml)** 이 앱용 웹을 다시 만들어 `app-live/`(gh-pages)에 올림. 매일 한 번(04:17 KST)도 확인. 바뀐 게 없으면 아무것도 안 올림.
 - 앱은 켜고 8초 뒤(3시간에 한 번) `https://21emotion-sudo.github.io/kd-player/app-live/manifest.json` 을 보고 **바뀐 파일만** 받아 sha256 을 맞춘 뒤 저장 → **다음에 앱을 켤 때**(또는 30분 넘게 나갔다 돌아왔고 소리·영상이 멈춰 있을 때) 새 화면이 뜸.
-- 안전장치: 새 화면이 뜬 뒤 4초 안에 설정 화면이 준비되지 않으면 그 판은 실패로 적고 내장판(또는 이전 판)으로 돌아감 · 파일 하나라도 sha 가 틀리면 그 판은 안 씀 · 한 파일 25MB / 합계 80MB 한도.
+- 안전장치: 새 판으로 켠 뒤 4초 안에 화면(설정 화면)이 준비돼야 "정상"으로 확정 – 확정이 안 된 채 다시 켜면 그 판을 실패 목록에 적고 내장판으로 돌아감(그 판은 다시 받지 않음) · 파일 하나라도 sha 가 틀리면 그 판은 안 씀 · 한 파일 25MB / 합계 80MB 한도.
 - 코드: `native/live.js`(받기), `native/store.js` 끝(언제 받고 언제 새로 고칠지), Android `LiveLayer.java`·`MainActivity`(RouteProcessor), iOS `AppDelegate.swift`(LiveRouter·MainViewController), `scripts/build-www.mjs` 4번(live-base.json).
 - **네이티브(플러그인·권한·Java/Swift)를 바꿀 때만** 새 AAB/IPA 를 냄. 이때 새 웹이 새 플러그인을 쓰면 `build-www.mjs` 의 `MIN_NATIVE` 를 새 versionCode 로 올려 → 옛 앱판은 그 웹을 받지 않음. 앱(versionCode)과 iOS 빌드 번호를 같이 맞출 것.
 - 정책: Google Play(웹뷰 안 JS 는 '기기·네트워크 악용' 예외), Apple 3.3.1(B)·2.5.2(앱의 주목적을 바꾸지 않고 결제 우회 없음)에 맞춤 – 결제·광고·권한은 네이티브에 있어 웹 갱신으로 바뀌지 않음.
