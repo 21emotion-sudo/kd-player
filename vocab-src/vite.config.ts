@@ -76,7 +76,7 @@ const JA_MANIFEST = {
 }
 /** index.html 의 영어 단어장 글 → 일본어 단어장 글 [원래, 바꿀 것, 개수] (원래 글이 바뀌면 빌드가 멈춤 — 고쳐 맞출 것) */
 const JA_HTML: [string, string, number][] = [
-  ['<title>단어장</title>', '<title>말통 일본어 단어장</title>', 1],
+  ['<title>말통 영어 단어장</title>', '<title>말통 일본어 단어장</title>', 1],
   ['content="일상 영어 + 건축·공사·회의 영어 단어장 — 간격 반복으로 외우기"', 'content="자주 쓰는 일본어 단어 + 드라마 표현 단어장 — 간격 반복으로 외우기"', 1],
   ['<meta name="apple-mobile-web-app-title" content="단어장" />', '<meta name="apple-mobile-web-app-title" content="일본어 단어장" />', 1],
   ['<html lang="ko">', '<html lang="ko" class="ja">', 1],
