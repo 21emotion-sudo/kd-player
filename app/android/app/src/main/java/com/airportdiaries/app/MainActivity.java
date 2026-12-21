@@ -27,6 +27,7 @@ public class MainActivity extends BridgeActivity {
             }
             return r;
         });
+        registerPlugin(SttPlugin.class);   // 휴대폰 음성 인식 (native/stt.js)
         super.onCreate(savedInstanceState);
     }
 }

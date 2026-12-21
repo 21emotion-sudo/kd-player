@@ -42,6 +42,13 @@
 
     <!-- Permissions -->
 
+    <!-- 휴대폰 음성 인식 서비스 찾기 (안드로이드 11+ 패키지 공개 범위) – SttPlugin -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- AI 질문 🎤 받아쓰기 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

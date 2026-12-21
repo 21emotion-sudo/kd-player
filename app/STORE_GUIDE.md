@@ -197,6 +197,12 @@ npx cap sync ios               # iOS 프로젝트 갱신 (Mac/클라우드 빌�
 ```
 웹판이 바뀌면 `npm run www` 가 최신 index.html 을 가져와 앱용으로 고칩니다. 고칠 곳의 기준 문장이 바뀌어 멈추면 `scripts/build-www.mjs` 의 PATCHES 를 맞춥니다.
 
+### 휴대폰 음성 인식 (1.0.3 / versionCode 4 부터 · 안드로이드)
+- 오너 12-21 ②: AI 회화 연습·따라 말하기에서 **말하는 동안 글자가 뜨고, 말이 끝나면 글만** 서버로 보냄 (스픽처럼). 전에는 말이 끝나고 1.5초 기다린 뒤 녹음 전체를 서버(Gemini)로 올렸음.
+- 코드: 안드로이드 `SttPlugin.java`(SpeechRecognizer, 이벤트 stt: start·speech·partial·final·error·end) + `native/stt.js`(index.html head 에서 window.SpeechRecognition 을 채우고 앱에서는 tkVOn 을 끔). 웹 코드의 SpeechRecognition 길(tkMic·rd)을 그대로 탐 → [🎤 영어로]·[🎤 한국어로] 단추.
+- 플러그인이 없는 옛 앱판(1.0.2 이하)·웹은 stt.js 가 아무것도 하지 않음 → 실시간 갱신으로 받아도 안전 (MIN_NATIVE 그대로 2).
+- iOS: 아직 없음 (SFSpeechRecognizer 플러그인은 iOS 빌드 때 – 그때까지 녹음을 서버로 보내는 길). 개인정보처리방침에 '앱의 말하기' 문단 넣음.
+
 ### 앱 안 실시간 웹 갱신 (1.0.1 / versionCode 2 부터) – 웹만 바뀌면 앱을 다시 내지 않음
 - **오너가 할 일 없음.** 서버(code.gs)·웹판이 바뀌면 → main 의 '공개판·사용 설명서 자동 갱신'이 끝난 뒤 **'스토어 앱 실시간 웹 갱신'(.github/workflows/app-live.yml)** 이 앱용 웹을 다시 만들어 `app-live/`(gh-pages)에 올림. 매일 한 번(04:17 KST)도 확인. 바뀐 게 없으면 아무것도 안 올림.
 - 앱은 켜고 8초 뒤(3시간에 한 번) `https://21emotion-sudo.github.io/kd-player/app-live/manifest.json` 을 보고 **바뀐 파일만** 받아 sha256 을 맞춘 뒤 저장 → **다음에 앱을 켤 때**(또는 30분 넘게 나갔다 돌아왔고 소리·영상이 멈춰 있을 때) 새 화면이 뜸.
