@@ -42,7 +42,7 @@ const PATCHES = [
   ['index.html', '</body>', '<script src="native/store.js"></script>\n</body>', 1],
   ['index.html', '</head>', '<script src="native/stt.js"></script>\n</head>', 1],   // 12-21 휴대폰 음성 인식 – 웹 스크립트보다 먼저 SpeechRecognition 을 채움 (native/stt.js)
   // 앱 안에서는 Google 로그인 버튼을 쓰지 않음 (앱 내장 화면에서 Google 이 막고, 애플은 Google 로그인이 있으면 Apple 로그인도 요구)
-  ['index.html', "if (!AUTH.gid) { box.style.display = 'none'; return; }", "if (!AUTH.gid || window.KDP_NATIVE) { box.style.display = 'none'; return; }", 1],
+  ['index.html', "if (!AUTH.gid) { box.style.display = 'none'; return; }", "if (!AUTH.gid || window.KDP_NATIVE) { box.style.display = 'none'; return; }", 0],   // 2.9.49 부터 웹이 직접 Capacitor 에서 숨김 → 0번이어도 됨,
   // 모든 서버 요청에 app=1 → 서버가 승인 없이 가입시키고, 잠금 안내를 앱용 문구로
   ['index.html', 'const q = new URLSearchParams(API_FN[fn](args));', "const q = new URLSearchParams(API_FN[fn](args)); if (window.KDP_NATIVE) q.set('app', '1');", 1],
   ['index.html', "body: JSON.stringify(Object.assign({}, body, { fn, t: AUTH.t || '' }))", "body: JSON.stringify(Object.assign({}, body, { fn, t: AUTH.t || '', app: window.KDP_NATIVE ? 1 : 0 }))", 1],   // 2.3.17: 열쇠가 언제나 마지막
