@@ -2205,7 +2205,7 @@ html body.swDrag #top{z-index:296}
 html body.swDrag #moreHint{visibility:hidden}
 /* 말N말: 로고 글자의 N은 작게 · 글자 가운데 높이 */
 html body .nN{font-size:.58em;vertical-align:.32em;margin:0 .05em;color:#e8584a;font-style:normal}
-/* 2.9.44 말풍선 선택 읽기 체크 = B1·B2·C1 튜닝 오른쪽 · 2.9.45 이름 '말풍선 누르면 듣기' */
+/* 2.9.44 말풍선 선택 읽기 체크 = B1·B2·C1 튜닝 오른쪽 · 2.9.45 이름 '말풍선 누르면 듣기' · 2.9.47 오너: "말풍선 소리로바꿔달라는 말이었어 체크하면 말풍선 소리나게" → '말풍선 소리' */
 html body .u2Tun .tunInfo{align-items:center;gap:10px}
 html body .u2Tun .bubRdL{display:flex;align-items:center;gap:4px;flex:none;font-size:10.5px;line-height:1.15;color:var(--u2m);cursor:pointer;-webkit-tap-highlight-color:transparent}
 html body .u2Tun .bubRdL input{width:16px;height:16px;margin:0;accent-color:#e8584a}
@@ -2572,7 +2572,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
     <div class="setfoot"><div><span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span> (Mal N Mal) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="ctc">문의 메일: <a href="mailto:review.maltong@gmail.com">review.maltong@gmail.com</a></div>
       <div class="ctc lgl"><a href="https://21emotion-sudo.github.io/kd-player/legal/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="https://21emotion-sudo.github.io/kd-player/legal/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>
-      <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생 (튜닝 옆 '말풍선 누르면 듣기'를 끄면 위치만 옮김)</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
+      <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생 (튜닝 옆 '말풍선 소리'를 끄면 위치만 옮김)</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
   </div>
@@ -7701,7 +7701,7 @@ function chBarHTML(id, CL, key) {
 const LV_K = [['continuous', 'B1'], ['adv', 'B2'], ['c1', 'C1']];
 /* 2.9.44 (오너: "말풍선을 누르면 읽을건지 위치만이동할건지 선택하게해줘 말풍선 선택읽기(체크) B1 B2 C1 튜닝 우측에"):
    체크 켬(기본) = 말풍선을 누르면 그 문장부터 읽음 · 끔 = 그 문장으로 위치만 옮기고 소리는 멈춤 */
-function bubRdHTML() { return `<label class="bubRdL"><input type="checkbox" class="bubRd"${S.bubRead !== false ? ' checked' : ''}><span>말풍선<br>누르면 듣기</span></label>`; }
+function bubRdHTML() { return `<label class="bubRdL"><input type="checkbox" class="bubRd"${S.bubRead !== false ? ' checked' : ''}><span>말풍선<br>소리</span></label>`; }
 document.addEventListener('change', e => { const c = e.target.closest && e.target.closest('.bubRd'); if (!c) return; S.bubRead = c.checked; saveS();
   document.querySelectorAll('.bubRd').forEach(x => { x.checked = c.checked; }); toast(c.checked ? '말풍선을 누르면 그 문장부터 들려줘요' : '말풍선을 누르면 위치만 옮겨요 (소리 없음)'); });
 function lvPickHTML(key) {
@@ -8493,7 +8493,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.46';
+const VER = '2.9.47';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
