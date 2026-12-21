@@ -7,7 +7,7 @@
 // HTML·JS·CSS·그림 같은 웹 자원만 바뀐다 (WebView 가 실행 – Google Play 기기·네트워크 남용 정책의 WebView JavaScript 예외, Apple 3.3.1(B)).
 // 새 네이티브 기능이 필요한 판은 manifest.minNative 를 올려서 그보다 낮은 앱 빌드에는 보내지 않는다 (그때는 새 AAB).
 
-export const LIVE_WEB = 'https://21emotion-sudo.github.io/kd-player/app-live/';
+export const LIVE_WEB = 'https://malnmal.com/app-live/';
 const MAX_FILE = 25 * 1024 * 1024, MAX_TOTAL = 80 * 1024 * 1024;
 
 const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');

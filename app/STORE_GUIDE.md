@@ -1,6 +1,6 @@
 # 말N말 (Mal N Mal · 옛 이름 말통) – 앱스토어·플레이스토어 출시 안내서
 
-> ✅ **2026-12-20 약관·개인정보처리방침 공개** (오너 "올려"): https://21emotion-sudo.github.io/kd-player/legal/privacy.html · /legal/terms.html – 시행일 2026-12-21, 문의 review.maltong@gmail.com, 통신판매업 신고번호는 "신고 중" → 번호가 나오면 main·gh-pages 의 legal/terms.html 고쳐 올림 (gh-pages 자동 작업은 legal/ 을 보내지 않으므로 직접 push)
+> ✅ **2026-12-20 약관·개인정보처리방침 공개** (오너 "올려"): https://malnmal.com/legal/privacy.html (12/21 부터 새 주소 · 예전 github.io 주소는 자동 이동) · /legal/terms.html – 시행일 2026-12-21, 문의 review.maltong@gmail.com, 통신판매업 신고번호는 "신고 중" → 번호가 나오면 main·gh-pages 의 legal/terms.html 고쳐 올림 (gh-pages 자동 작업은 legal/ 을 보내지 않으므로 직접 push)
 
 이 문서는 **계정 만들기 → 상품 등록 → 결제 연결 → 서버 반영 → 심사 제출** 순서대로 따라 하는 안내서입니다.
 ☐ 를 하나씩 채우면 됩니다. "🧑 직접" = 본인이 해야 하는 일, "🤖 Claude" = 세션에 맡기면 되는 일.
@@ -61,7 +61,7 @@
 
 ### 1-4. 그 밖에
 ☐ **AdMob 계정** (보상형 광고, 무료): admob.google.com 에서 Google 계정으로 가입 → 결제(수익 지급) 정보·세금 정보 입력 → 앱 2개 추가 (Android `com.airportdiaries.app`, iOS – 스토어에 올린 뒤 연결) → 각 앱에 **광고 단위 '보상형'** 하나씩 (이름 예: `ad_reward`, 보상 1개 '회') → 받은 ID 4개(앱 ID 2개 `ca-app-pub-…~…`, 광고 단위 2개 `ca-app-pub-…/…`)를 Claude 에게 알려 주기 (공개되어도 되는 값) → 🤖 `native/config.js`(광고 단위, `test: false`)·`strings.xml`·`Info.plist`(앱 ID)에 넣음. 그 전까지는 Google 공식 테스트 ID라 수익 없음
-  - **app-ads.txt**: AdMob 이 알려 주는 한 줄을 '개발자 웹사이트'의 **최상위 주소**에 올려야 광고 수익이 제대로 남. `21emotion-sudo.github.io/kd-player/`는 최상위가 아니므로 → `21emotion-sudo.github.io` 저장소를 만들어 `app-ads.txt`·개발자 페이지를 올려 둠(12/15). 저장소를 **공개(Public)**로 바꾸고 Settings › Pages 에서 main / (root)를 켜야 열림. AdMob 게시자 ID 는 계정 생성 뒤 채움. 스토어의 개발자 웹사이트도 같은 주소로
+  - **app-ads.txt**: AdMob 이 알려 주는 한 줄을 '개발자 웹사이트'의 **최상위 주소**에 올려야 광고 수익이 제대로 남. 12/21 부터 웹 주소가 **https://malnmal.com/** (자기 도메인 · 최상위)이므로 → kd-player 저장소 main 의 **루트에 `app-ads.txt`** 를 올리면 `https://malnmal.com/app-ads.txt` 로 열림. 스토어의 개발자 웹사이트도 `https://malnmal.com/` 으로. (예전 안: 21emotion-sudo.github.io 저장소 – 이제 필요 없음.) AdMob 게시자 ID 는 계정 생성 뒤 채움
   - 개인정보 동의(GDPR) 창: 한국 출시만이면 필요 없음. 유럽에 낼 때 AdMob '개인정보 보호 및 메시지'에서 동의 메시지를 켜고 앱에 동의 창 연결
 ☑ **공식 연락처 메일 `review.maltong@gmail.com`** (오너 12-20) – 스토어 연락처·지원 메일, Play Console 연락처, 약관·개인정보처리방침 문의 메일
 ☑ 심사관 로그인 계정도 `review.maltong@gmail.com` (오너 12-20: 예전 review.airportdiaries 계정은 해지함) → 🧑 Apps Script 스크립트 속성 `REVIEW_EMAIL` 을 이 주소로 바꿈 (REVIEW_CODE 는 오너만 앎). 로그인은 비밀 6자리 코드가 있어야 하므로 공개 메일과 같아도 안전
@@ -205,12 +205,12 @@ npx cap sync ios               # iOS 프로젝트 갱신 (Mac/클라우드 빌�
 
 ### 앱 안 실시간 웹 갱신 (1.0.1 / versionCode 2 부터) – 웹만 바뀌면 앱을 다시 내지 않음
 - **오너가 할 일 없음.** 서버(code.gs)·웹판이 바뀌면 → main 의 '공개판·사용 설명서 자동 갱신'이 끝난 뒤 **'스토어 앱 실시간 웹 갱신'(.github/workflows/app-live.yml)** 이 앱용 웹을 다시 만들어 `app-live/`(gh-pages)에 올림. 매일 한 번(04:17 KST)도 확인. 바뀐 게 없으면 아무것도 안 올림.
-- 앱은 켜고 8초 뒤(3시간에 한 번) `https://21emotion-sudo.github.io/kd-player/app-live/manifest.json` 을 보고 **바뀐 파일만** 받아 sha256 을 맞춘 뒤 저장 → **다음에 앱을 켤 때**(또는 30분 넘게 나갔다 돌아왔고 소리·영상이 멈춰 있을 때) 새 화면이 뜸.
+- 앱은 켜고 8초 뒤(3시간에 한 번) `https://malnmal.com/app-live/manifest.json` 을 보고 **바뀐 파일만** 받아 sha256 을 맞춘 뒤 저장 → **다음에 앱을 켤 때**(또는 30분 넘게 나갔다 돌아왔고 소리·영상이 멈춰 있을 때) 새 화면이 뜸.
 - 안전장치: 새 판으로 켠 뒤 4초 안에 화면(설정 화면)이 준비돼야 "정상"으로 확정 – 확정이 안 된 채 다시 켜면 그 판을 실패 목록에 적고 내장판으로 돌아감(그 판은 다시 받지 않음) · 파일 하나라도 sha 가 틀리면 그 판은 안 씀 · 한 파일 25MB / 합계 80MB 한도.
 - 코드: `native/live.js`(받기), `native/store.js` 끝(언제 받고 언제 새로 고칠지), Android `LiveLayer.java`·`MainActivity`(RouteProcessor), iOS `AppDelegate.swift`(LiveRouter·MainViewController), `scripts/build-www.mjs` 4번(live-base.json).
 - **네이티브(플러그인·권한·Java/Swift)를 바꿀 때만** 새 AAB/IPA 를 냄. 이때 새 웹이 새 플러그인을 쓰면 `build-www.mjs` 의 `MIN_NATIVE` 를 새 versionCode 로 올려 → 옛 앱판은 그 웹을 받지 않음. 앱(versionCode)과 iOS 빌드 번호를 같이 맞출 것.
 - 정책: Google Play(웹뷰 안 JS 는 '기기·네트워크 악용' 예외), Apple 3.3.1(B)·2.5.2(앱의 주목적을 바꾸지 않고 결제 우회 없음)에 맞춤 – 결제·광고·권한은 네이티브에 있어 웹 갱신으로 바뀌지 않음.
-- 확인: `curl -s https://21emotion-sudo.github.io/kd-player/app-live/manifest.json | head -c 80` → id 가 최신 웹판인지.
+- 확인: `curl -s https://malnmal.com/app-live/manifest.json | head -c 80` → id 가 최신 웹판인지.
 
 ---
 

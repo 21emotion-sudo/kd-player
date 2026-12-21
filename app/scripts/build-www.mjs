@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = join(APP, '..');
 const OUT = join(APP, 'www');
-const WEB = 'https://21emotion-sudo.github.io/kd-player/';
+const WEB = 'https://malnmal.com/';
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

@@ -36,7 +36,7 @@ export const STORE = {
   share: {
     playUrl: 'https://play.google.com/store/apps/details?id=com.airportdiaries.app',
     appStoreUrl: '',
-    siteUrl: 'https://21emotion-sudo.github.io/',
+    siteUrl: 'https://malnmal.com/',
     text: '말N말 – 내 일터가 무대인 영어·일본어 드라마를 매일 듣고 AI와 말해 봐요.',
   },
 
@@ -51,6 +51,6 @@ export const STORE = {
   },
 
   // 스토어 등록 정보에도 같은 주소를 넣어야 함 (애플 3.1.2: 앱 안 + 스토어 설명 양쪽)
-  termsUrl: 'https://21emotion-sudo.github.io/kd-player/legal/terms.html',
-  privacyUrl: 'https://21emotion-sudo.github.io/kd-player/legal/privacy.html',
+  termsUrl: 'https://malnmal.com/legal/terms.html',
+  privacyUrl: 'https://malnmal.com/legal/privacy.html',
 };
