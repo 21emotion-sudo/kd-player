@@ -2208,7 +2208,7 @@ html body.swDrag #top{z-index:296}
 html body.swDrag #moreHint{visibility:hidden}
 /* 말N말: 로고 글자의 N은 작게 · 글자 가운데 높이 */
 html body .nN{font-size:.58em;vertical-align:.32em;margin:0 .05em;color:#e8584a;font-style:normal}
-/* 2.9.44 말풍선 선택 읽기 체크 = B1·B2·C1 튜닝 오른쪽 · 2.9.45 이름 '말풍선 누르면 듣기' · 2.9.47 오너: "말풍선 소리로바꿔달라는 말이었어 체크하면 말풍선 소리나게" → '말풍선 소리' */
+/* 2.9.44 말풍선 선택 읽기 체크 = B1·B2·C1 튜닝 오른쪽 · 2.9.45 이름 '말풍선 누르면 듣기' · 2.9.50 '말풍선 음소거'(체크 = 소리 없음) · 2.9.47 오너: "말풍선 소리로바꿔달라는 말이었어 체크하면 말풍선 소리나게" → '말풍선 소리' */
 html body .u2Tun .tunInfo{align-items:center;gap:10px}
 html body .u2Tun .bubRdL{display:flex;align-items:center;gap:4px;flex:none;font-size:10.5px;line-height:1.15;color:var(--u2m);cursor:pointer;-webkit-tap-highlight-color:transparent}
 html body .u2Tun .bubRdL input{width:16px;height:16px;margin:0;accent-color:#e8584a}
@@ -2216,6 +2216,14 @@ html body .u2Tun .bubRdL input{width:16px;height:16px;margin:0;accent-color:#e85
    (그림 img/ui/maltong.webp 새로 · 글자는 새 로고처럼 아주 굵은 고딕 남색 #0c2a56 · N은 빨강 #e41b2b 기울임, 글자 높이 가운데) */
 html body .mtl b,html body .lgHome small{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-weight:900;color:#0c2a56;letter-spacing:-.02em}
 html body .nN{font-size:.8em;vertical-align:.06em;margin:0 .03em;color:#e41b2b;font-weight:900;font-style:italic}
+/* 2.9.50 말풍선 누르면 듣기 · 음소거 단추 */
+html body #tkLog .tb[data-i],html body #tkView .tb[data-i]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body .tm .bt[data-i]{cursor:pointer}
+html body .tkTap{animation:tkTap .35s ease}
+@keyframes tkTap{0%{transform:scale(1)}40%{transform:scale(.97);filter:brightness(.95)}100%{transform:scale(1)}}
+html body .tkMute{border:1.5px solid var(--line,#e5d9cf);background:#fff;color:var(--cocoa);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+html body .tkMute.on{background:#fde8e4;border-color:#e8584a;color:#c2412f}
+html.dark body .tkMute{background:#2a2a2e;color:#eee;border-color:#555}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2384,7 +2392,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
   <div id="tkFoot" style="display:none">
     <div class="tkin"><textarea id="tkIn" rows="2" placeholder="영어 또는 한국어로 말해 보세요"></textarea><button class="btn" id="tkSend">보내기</button></div>
     <div class="tkin"><button class="btn" id="tkMic" style="display:none">🎤 말하기</button><button class="btn g" id="tkMicE">🎤 영어로</button><button class="btn g" id="tkMicK">🎤 한국어로</button><button class="btn g" id="tkEnd">끝내기</button><span class="tkLvB"><button id="tkDn" aria-label="수준 더 낮게">－</button><b id="tkLvN"></b><button id="tkUp" aria-label="수준 더 높게">＋</button></span></div>
-    <div class="tkHf"><label><input type="checkbox" id="tkHands"> 🎤 자동 대화 <small id="tkHandsS">AI가 말한 뒤 마이크가 저절로 켜져요</small></label><a id="tkMicHelp" role="button">마이크가 안 돼요?</a></div>
+    <div class="tkHf"><label><input type="checkbox" id="tkHands"> 🎤 자동 대화 <small id="tkHandsS">AI가 말한 뒤 마이크가 저절로 켜져요</small></label><button type="button" id="tkMute" class="tkMute" aria-pressed="false">🔊 소리 켬</button><a id="tkMicHelp" role="button">마이크가 안 돼요?</a></div>
     <div id="tkLeft" class="tkh"></div>
     <div class="aiNote"></div>
   </div>
@@ -2575,7 +2583,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
     <div class="setfoot"><div><span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span> (Mal N Mal) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="ctc">문의 메일: <a href="mailto:review.maltong@gmail.com">review.maltong@gmail.com</a></div>
       <div class="ctc lgl"><a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>
-      <div class="h">조작</div><ul><li>말풍선 탭 = 그 문장부터 재생 (튜닝 옆 '말풍선 소리'를 끄면 위치만 옮김)</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
+      <div class="h">조작</div><ul><li>말풍선 탭 = 소리 듣기 (멈춰 있으면 그 문장 하나만 · 재생 중이면 그 문장부터 이어서 · 튜닝 옆 '말풍선 음소거'를 체크하면 위치만 옮김)</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
   </div>
@@ -3838,7 +3846,7 @@ function play(user) {
   if (!want && user !== true) return;
   want = true; au.playbackRate = S.rate; const p = au.play(); if (p && p.catch) p.catch(e => console.warn(e));
 }
-function pause() { want = false; cancelGap(); au.pause(); }
+function pause() { want = false; bubOne = null; cancelGap(); au.pause(); }
 function readyHint() { if (!want) toast(S.office ? '준비됐어요 · ▶를 두 번 누르면 재생' : '준비됐어요 · ▶를 누르면 재생'); }
 function playBtn() {   // office mode: the first tap only arms the button, the second within 3 s plays
   if (!au.paused || gw) { pause(); return; }
@@ -3870,9 +3878,12 @@ function curIdx(t) {
   while (lo <= hi) { const m = (lo + hi) >> 1; if (bs[m].start <= t + 0.05) { ans = m; lo = m + 1; } else hi = m - 1; }
   return ans;
 }
+/* 2.9.50 말풍선 하나만 듣기: 그 말풍선 끝에서 멈춤 */
+let bubOne = null;
+function bubEnd(i) { const B = cur.bubbles, b = B[i], n = B[i + 1]; return isFinite(b.end) ? b.end : n ? n.start : au.duration; }
 function seekTo(i, andPlay) {
   if (!cur || i < 0 || i >= cur.bubbles.length) return;
-  cancelGap(); gapLine = -1;
+  bubOne = null; cancelGap(); gapLine = -1;
   au.currentTime = cur.bubbles[i].start + 0.01; tick(true, true);
   if (andPlay) play();
 }
@@ -4044,6 +4055,7 @@ let lastStat = 0;
 function tick(force, jump) {
   if (!cur) return;
   const t = au.currentTime;
+  if (bubOne && !au.paused && t >= bubOne.end - 0.12) { const k = bubOne.i; pause(); au.currentTime = cur.bubbles[k].start + 0.01; }   // 2.9.50 그 말풍선 하나만 듣고 멈춤 (다시 누르면 같은 문장)
   if (!gw && !au.paused) {
     let lend = Infinity;
     if (loop && loop.moving) return;
@@ -4274,7 +4286,8 @@ function bddToggle(d, on) {
     const i = +el.dataset.i;
     if (selMode) { bddHide(); sel.has(i) ? sel.delete(i) : (sel.add(i), selLast = i); if (!sel.size) selMode = false; markSel(); return; }
     if (loop) stopLoop();
-    bubPop(el); if (S.bubRead === false) { pause(); seekTo(i, false); } else { seekTo(i, false); play(true); } tutOn('tap'); bddShow(el, i);   // 2.9.44 끔 = 위치만 · 2.9.45 (오너: "말풍선을 누르면 음성이 나오게 해줘 말풍선 선택읽기가 체크되어있으면 소리나오게"): 켬 = 멈춰 있어도 그 문장부터 소리
+    /* 2.9.50 (오너: "우선 플레이 버튼을 안누른 상태에서는 말풍선을 누르면 그거 하나만 소리가 나게 해줘 그랬을때 위에 체크는 말풍선 음소거로 하고 체크하면 말풍선 눌러도 소리가 안나는거야"): 음소거 체크 = 위치만 · 재생 중 = 그 문장부터 이어서 · 멈춰 있음 = 그 문장 하나만 듣고 멈춤 */
+    { const on = (!au.paused || !!gw) && !bubOne; bubPop(el); if (S.bubRead === false) { pause(); seekTo(i, false); } else if (on) { seekTo(i, false); play(true); } else { seekTo(i, false); bubOne = { i, end: bubEnd(i) }; play(true); } } tutOn('tap'); bddShow(el, i);   // 2.9.44 끔 = 위치만 · 2.9.45 (오너: "말풍선을 누르면 음성이 나오게 해줘 말풍선 선택읽기가 체크되어있으면 소리나오게"): 켬 = 멈춰 있어도 그 문장부터 소리
   });
   const box = $('#lyr');
   ['touchmove', 'wheel'].forEach(ev => box.addEventListener(ev, () => userScrollT = Date.now(), { passive: true }));
@@ -5077,7 +5090,7 @@ function openTalk() {
   const fv = tkFav(), used = Object.keys(S.tkUse || {}).length;   // 1.31.0: 자주 하는 상황이 맨 앞 · 누르면 바로 시작
   $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).slice(0, 10).map((i, k) => `<button data-i="${i}"><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
   $('#tkPre').querySelectorAll('button').forEach(b => b.onclick = () => tkPick(+b.dataset.i, true));
-  $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; tkDice(); tkWordsUI(); tkMicUI(); $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('.tkHf').style.display = TK_SR ? '' : 'none';
+  $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; tkDice(); tkWordsUI(); tkMicUI(); $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('label').style.display = TK_SR ? '' : 'none'; tkMuteUI();
   const hero = LIB.me.hero || null;
   tkSeg('tkMeG', P.mg || (hero && hero.g) || ''); tkSeg('tkAiG', P.ag || ''); tkSeg('tkLv', P.lv || 'mid');
   $('#tkLv [data-v=top]').style.display = LIB.me.plan === 'owner' ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
@@ -5340,20 +5353,22 @@ function tkRvRun(rv) {
 function tkVoiceHint() {
   if (!(LIB && LIB.me && LIB.me.voice)) return '';
   return tkSayOff === new Date().toDateString() ? '<div class="tkh tkVh">🔊 오늘 원어민 목소리를 다 써서 휴대폰 음성으로 읽어요 · 내일 다시 원어민 목소리</div>'
-    : '<div class="tkh tkVh">🔊 누르면 <b>원어민 목소리</b>로 읽어 줘요 · AI가 만든 목소리예요</div>';
+    : '<div class="tkh tkVh">💬 말풍선을 누르면 <b>원어민 목소리</b>로 읽어 줘요 · AI가 만든 목소리예요</div>';
 }
+function tkTapFx(el) { el.classList.remove('tkTap'); void el.offsetWidth; el.classList.add('tkTap'); }
 function tkRender(box, turns, set, sum) {
   const nmA = (set.ai && set.ai.role) || 'AI', nmM = '나';
   let h = turns.map((t, i) => t.who === 'ai'
     ? (TK.rv && TK.rv.i === i && turns === TK.turns ? (() => { const U = tkUnits(t.en), K = t.kana ? tkUnits(t.kana) : null, fk = K && K.length === U.length; TK.rv.U = U;   // 1.59.4 읽는 문장까지만
         return `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb" data-rv="1"><div class="nm">${esc(nmA)}</div>${U.map((u, k) => `<span class="tkU${k >= TK.rv.n ? ' h' : ''}" data-u="${k}"${t.kana ? ' lang="ja"' : ''}>${fk ? furi(u, K[k]) : esc(u)}</span>`).join('')}<span class="tkDots${TK.rv.n ? ' h' : ''}" aria-label="말하는 중">•••</span>${t.ko ? `<div class="ko h">${esc(t.ko)}</div>` : ''}</div></div>`; })()
-      : `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb"><div class="nm">${esc(nmA)}</div>${t.kana ? `<span lang="ja">${furi(t.en, t.kana)}</span>` : esc(t.en)}<button class="sp" data-i="${i}" title="원어민 목소리로 듣기 (AI 음성)">🔊</button>${t.ko ? `<div class="ko">${esc(t.ko)}</div>` : ''}</div></div>`)
-    : `<div class="tm me"><div class="tb"><div class="nm">${nmM}</div>${t.said && t.said !== t.en ? `<div class="said">${esc(t.said)}</div>` : ''}${t.ok ? esc(t.en) : `<span class="to">${esc(t.en)}</span>`}<button class="sp" data-i="${i}" title="원어민 목소리로 듣기 (AI 음성)">🔊</button>
-      <div class="fx">${t.ok ? '<span class="ok">✓ 좋아요</span>' : ''}${t.note ? `<div>💡 ${esc(t.note)}</div>` : ''}${t.better && t.better !== t.en ? `<div class="bt"><span>👉 더 자연스럽게</span><b>${esc(t.better)}</b><button class="spb" data-i="${i}" title="원어민 목소리로 듣기 (AI 음성)">🔊</button></div>` : ''}</div></div></div>`).join('');
+      : `<div class="tm">${set.face ? `<span class="tkAv" style="${faceBg(set.face)}" aria-hidden="true"></span>` : ''}<div class="tb" data-i="${i}" role="button" title="누르면 원어민 목소리로 듣기 (AI 음성)"><div class="nm">${esc(nmA)}</div>${t.kana ? `<span lang="ja">${furi(t.en, t.kana)}</span>` : esc(t.en)}${t.ko ? `<div class="ko">${esc(t.ko)}</div>` : ''}</div></div>`)
+    : `<div class="tm me"><div class="tb" data-i="${i}" role="button" title="누르면 원어민 목소리로 듣기 (AI 음성)"><div class="nm">${nmM}</div>${t.said && t.said !== t.en ? `<div class="said">${esc(t.said)}</div>` : ''}${t.ok ? esc(t.en) : `<span class="to">${esc(t.en)}</span>`}
+      <div class="fx">${t.ok ? '<span class="ok">✓ 좋아요</span>' : ''}${t.note ? `<div>💡 ${esc(t.note)}</div>` : ''}${t.better && t.better !== t.en ? `<div class="bt" data-i="${i}" role="button" title="누르면 원어민 목소리로 듣기 (AI 음성)"><span>👉 더 자연스럽게</span><b>${esc(t.better)}</b></div>` : ''}</div></div></div>`).join('');
   if (sum) h += `<div class="tsum"><b>📌 ${esc(sum.title || '오늘의 대화')}</b>${(sum.fixes || []).length ? '<b>고칠 점</b>' + sum.fixes.map(f => `<div>${esc(f.from)} → <span style="color:#174a8b;font-weight:700">${esc(f.to)}</span><br><span style="color:#666">${esc(f.why)}</span></div>`).join('') : ''}${(sum.phrases || []).length ? '<b>익힐 표현</b>' + sum.phrases.map(p => `<div>${esc(p.en)} · <span style="color:#666">${esc(p.ko)}</span></div>`).join('') : ''}</div>`;
   box.innerHTML = (turns.length ? tkVoiceHint() : '') + h;
-  box.querySelectorAll('.sp').forEach(b => b.onclick = e => { e.stopPropagation(); const t = turns[+b.dataset.i]; tkSay(t.en, t.who, t.who === 'ai' ? set.ai.g : set.me.g); });
-  box.querySelectorAll('.spb').forEach(b => b.onclick = e => { e.stopPropagation(); const t = turns[+b.dataset.i]; tkRecOff(); tkSay(t.better, 'me', set.me.g); });   // 1.41.0
+  /* 2.9.50 (오너: "스피커 아이콘 빼고 그냥 말풍선누르면 소리가 나오게 해주고 맨밑에 음소거 버튼을 넣어줘") */
+  box.querySelectorAll('.tb[data-i]').forEach(b => b.onclick = e => { if (e.target.closest('a,button,input')) return; const bt = e.target.closest('.bt[data-i]'), t = turns[+b.dataset.i]; if (!t) return;
+    tkTapFx(bt || b); if (bt) { tkRecOff(); tkSay(t.better, 'me', set.me.g); } else tkSay(t.en, t.who, t.who === 'ai' ? set.ai.g : set.me.g); });
 }
 /* 2.4.2 (오너: "내가 말하고 받아쓰는거 먼저하고 문장 고쳐주면 안되나? 시간이 너무오래걸려서 자연스런 대화가 안돼"):
    받아쓴 내 말(또는 쓴 글)을 '나' 말풍선으로 먼저 보여 주고, 고치기·대답은 도착하면 그 자리에 채움. tkShow가 다시 그리면 저절로 사라짐 */
@@ -5458,7 +5473,7 @@ function tkAsk(on) { ['#tkMicE', '#tkMicK'].forEach(q => $(q).classList.remove('
 function tkListen() { if (!tkCanListen()) return; if (tkVOn()) { tkVListen(false); return; } if (TK_IOS) { tkAsk(true); return; } const ko = (S.tkLang || 'en-US') === 'ko-KR'; tkMic(ko ? 'ko-KR' : tkFR(), ko ? $('#tkMicK') : $('#tkMicE'), true); }
 async function tkAfterAi(en) {
   TK.miss = 0; const n = TK.turns.length;
-  if (TK.p.auto || tkHandsOn()) await tkSay(en, 'ai', TK.set.ai.g);
+  if ((TK.p.auto || tkHandsOn()) && !S.tkMute) await tkSay(en, 'ai', TK.set.ai.g);   // 2.9.50 음소거면 저절로 읽지 않음
   if (TK.turns.length === n) tkListen();
 }
 function tkMic(lang, btn, auto) {
@@ -5493,6 +5508,9 @@ function tkMic(lang, btn, auto) {
   try { r.start(); } catch (e) { tkRec = null; btn.textContent = lab; btn.classList.remove('rec'); if (!auto) toast('음성 입력을 시작하지 못했어요'); }
 }
 $('#tkIn').addEventListener('input', () => { if ((tkRec || TKV.mr) && document.activeElement === $('#tkIn')) { tkRecOff(); $('#tkWait').textContent = ''; } });
+/* 2.9.50 음소거: 켜 두면 AI 답을 저절로 읽지 않음 (말풍선을 누르면 그때만 들림) */
+function tkMuteUI() { const b = $('#tkMute'); if (!b) return; const m = !!S.tkMute; b.textContent = m ? '🔇 음소거' : '🔊 소리 켬'; b.classList.toggle('on', m); b.setAttribute('aria-pressed', m ? 'true' : 'false'); }
+$('#tkMute').onclick = () => { S.tkMute = !S.tkMute; saveS(); tkMuteUI(); if (S.tkMute) { tkStop(); toast('음소거 · AI 답을 저절로 읽지 않아요 (말풍선을 누르면 들려요)', 2600); } else toast('소리 켬 · AI 답을 바로 읽어 줘요', 2000); };
 $('#tkHands').onchange = () => { S.tkHands = $('#tkHands').checked; saveS(); if (S.tkHands) { TK.miss = 0; toast('자동 대화를 켰어요 · AI가 말한 뒤 마이크가 저절로 켜져요', 3000); tkListen(); } else { tkRecOff(); $('#tkWait').textContent = ''; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) tkRecOff(); });
 /* 1.41.0 마이크 허용 방법 (오너: "폰설정에서 허용하는방법을 안내해줘") */
@@ -5534,7 +5552,7 @@ function jo(n, a, b) { return /[013678]$/.test(String(n)) ? a : b; }
 function tkVOn() { return verGE(AUTH.v, '5.8.4') && !!(navigator.mediaDevices && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext)); }
 function tkMicUI() {
   const v = tkVOn(); $('#tkMic').style.display = v ? '' : 'none'; $('#tkMicE').style.display = $('#tkMicK').style.display = v || !TK_SR ? 'none' : '';
-  $('#tkHands').closest('.tkHf').style.display = v || TK_SR ? '' : 'none';
+  $('#tkHands').closest('label').style.display = v || TK_SR ? '' : 'none';
   $('#tkHandsS').textContent = v ? `한국어·${tkFN()} 아무거나 · 저절로 들어요` : TK_IOS ? '🎤를 한 번 누르고 말하면 바로 보내요' : 'AI가 말한 뒤 마이크가 저절로 켜져요';
 }
 function tkVBtn(st) { const b = $('#tkMic'); b.classList.toggle('rec', st === 'rec'); b.classList.remove('ask'); b.disabled = st === 'busy'; b.classList.toggle('tkCut', st === 'say'); b.textContent = st === 'rec' ? '● 듣는 중 · 누르면 보내기' : st === 'busy' ? '받아쓰는 중…' : st === 'say' ? '✋ 끊고 말하기' : '🎤 말하기'; if (st !== 'rec') b.style.removeProperty('--lv'); }
@@ -6432,7 +6450,15 @@ const tkAu = new Audio(), tkWav = new Map();
 let tkSayOff = '';   // 1.43.0
 const TK_SAYC = 'adsay1';   // 1.41.0: 드라마 목소리를 이 휴대폰에 보관 (서비스 워커가 지우지 않는 이름) → 다시 들어도 AI 비용 없음
 function tkSayKey(k) { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return location.origin + '/adsay/' + (h >>> 0).toString(36) + '-' + k.length; }
-function tkStop() { tkMouth(false); tkSayEnd(); try { tkAu.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+/* 2.9.50 (오너: "말도 준비되면 바로 나오게 해줘"): 아이폰은 기다린 뒤 부르는 소리(audio.play)를 막을 때가 있음 →
+   막히면 손가락으로 켠 소리 장치(AudioContext)로 바로 틀어 줌 */
+let TK_ACS = null;
+async function tkAcPlay(url, onStart) {
+  const ac = sndAc(); if (!ac) throw new Error('no ac'); if (ac.state !== 'running') { try { await ac.resume(); } catch (e) { } } if (ac.state !== 'running') throw new Error('ac off');
+  const buf = await new Promise((res, rej) => { fetch(url).then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a, res, rej), rej); });
+  return new Promise(res => { const s = ac.createBufferSource(); s.buffer = buf; s.connect(ac.destination); TK_ACS = s; s.onended = () => { if (TK_ACS === s) TK_ACS = null; res(); }; s.start(); if (onStart) onStart(); });
+}
+function tkStop() { tkMouth(false); tkSayEnd(); try { tkAu.pause(); } catch (e) { } if (TK_ACS) { try { TK_ACS.onended = null; TK_ACS.stop(); } catch (e) { } TK_ACS = null; } try { speechSynthesis.cancel(); } catch (e) { } }
 /* 1.59.3 (오너: "말을 하면 중단이 안 되네?"): AI가 말하는 동안 ① 단추가 [✋ 끊고 말하기] (누르면 바로 멈추고 들음)
    ② 자동 대화가 켜져 있으면 마이크 소리를 살펴, 내가 또렷이 말하기 시작하면 AI 목소리를 멈추고 바로 들음.
    스피커로 나온 AI 목소리를 제 말로 잘못 알지 않도록: 처음 1.2초는 듣기만 · 바로 앞 1.5초 소리(중간값의 3배, 큰 소리의 1.6배)보다 크고 · 0.35초 이어질 때만 */
@@ -6522,7 +6548,11 @@ async function tkSay(text, who, g) {
   tkAu.src = url; tkAu.playbackRate = 1;
   const vc = !!url && !tkMsNew;
   tkAu.onplaying = () => { if (who === 'ai' && TK.ms && !TK.ms.vo && TK.ms.en === text) { TK.ms.vo = Date.now(); TK.ms.vc = vc; tkMsShow(); } if (TK.spk) { tkMouth(true); tkBarge(); } if (rv && TK.rv === rv) tkRvRun(rv); };
-  return new Promise(res => { tkAu.onended = tkAu.onerror = () => { tkMouth(false); tkSayEnd(); if (rv && TK.rv === rv) tkRvDone(); res(); }; tkAu.play().catch(() => { tkMouth(false); if (rv && TK.rv === rv) tkRvDone(); res(); }); });
+  return new Promise(res => { const fin = () => { tkMouth(false); tkSayEnd(); if (rv && TK.rv === rv) tkRvDone(); res(); };
+    tkAu.onended = tkAu.onerror = fin;
+    tkAu.play().catch(() => { tkAu.onended = tkAu.onerror = null; if (rv && TK.rv === rv) tkRvDone();
+      tkAcPlay(url, () => { if (who === 'ai' && TK.ms && !TK.ms.vo && TK.ms.en === text) { TK.ms.vo = Date.now(); TK.ms.vc = vc; tkMsShow(); } if (TK.spk) { tkMouth(true); tkBarge(); } })
+        .then(fin, () => { tkMouth(false); res(); }); }); });
 }
 /* 내 대화: 저장한 대화 목록 · 다시 보기 · 전체 듣기 · 보관 · 지우기 */
 async function tkListOpen() {
@@ -7705,9 +7735,9 @@ function chBarHTML(id, CL, key) {
 const LV_K = [['continuous', 'B1'], ['adv', 'B2'], ['c1', 'C1']];
 /* 2.9.44 (오너: "말풍선을 누르면 읽을건지 위치만이동할건지 선택하게해줘 말풍선 선택읽기(체크) B1 B2 C1 튜닝 우측에"):
    체크 켬(기본) = 말풍선을 누르면 그 문장부터 읽음 · 끔 = 그 문장으로 위치만 옮기고 소리는 멈춤 */
-function bubRdHTML() { return `<label class="bubRdL"><input type="checkbox" class="bubRd"${S.bubRead !== false ? ' checked' : ''}><span>말풍선<br>소리</span></label>`; }
-document.addEventListener('change', e => { const c = e.target.closest && e.target.closest('.bubRd'); if (!c) return; S.bubRead = c.checked; saveS();
-  document.querySelectorAll('.bubRd').forEach(x => { x.checked = c.checked; }); toast(c.checked ? '말풍선을 누르면 그 문장부터 들려줘요' : '말풍선을 누르면 위치만 옮겨요 (소리 없음)'); });
+function bubRdHTML() { return `<label class="bubRdL"><input type="checkbox" class="bubRd"${S.bubRead === false ? ' checked' : ''}><span>말풍선<br>음소거</span></label>`; }   // 2.9.50 체크 = 음소거 (S.bubRead = 체크 반대)
+document.addEventListener('change', e => { const c = e.target.closest && e.target.closest('.bubRd'); if (!c) return; S.bubRead = !c.checked; saveS();
+  document.querySelectorAll('.bubRd').forEach(x => { x.checked = c.checked; }); toast(c.checked ? '말풍선 음소거 · 눌러도 소리 없이 위치만 옮겨요' : '말풍선을 누르면 그 문장을 들려줘요 (재생 중이면 그 문장부터 이어서)'); });
 function lvPickHTML(key) {
   if (flSel() === 'ja' || key === 'my' || CH_MY0 || (S.tab === 'my' && myChOk())) return '';
   const cur = u2Key();
@@ -8497,7 +8527,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.49';
+const VER = '2.9.50';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
