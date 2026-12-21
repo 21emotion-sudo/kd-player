@@ -7783,7 +7783,7 @@ function gradeOf(me) {
   const all = '다이어리 전체 · 단어장 전체' + (lv ? ' · ' + lv : ''), till = me.exp ? ' (' + me.exp + '까지)' : '';
   if (me.paid) {
     if (me.plan === 'owner') return { n: '관리자', p: '모든 기능 · 무제한' };
-    if (me.plan === 'max') return { n: '관리자', p: '모든 기능 · 무제한' };   // 2.9.35 (오너: "맘껏회원은 그냥 관리자 권한이야. 맘껏회원은 판매하지 않을거야")
+    if (me.plan === 'max') return { n: '준관리자', p: '모든 기능 · 무제한' };   // 2.9.38 (오너: "맘껏 회원은 준관리자로") · 2.9.35 (오너: "맘껏회원은 그냥 관리자 권한이야. 맘껏회원은 판매하지 않을거야")
     if (me.cus) return { n: '맞춤형 회원', p: all + ' · ✍️ 직접 적는 역할 드라마' + till };
     const n = me.plan === 'comp' || me.plan === 'adv' ? '상급 구독 회원' : '기본 구독 회원';   // 2.9.35 (오너: "영구회원이라는 말은 안쓸거야. 권한은 상급이고 기한이 무제한")
     const up = me.plan === 'comp' || me.adv || !verGE(AUTH.v, '5.14.0') ? '' : ' (상급(C1)은 상급 구독 회원)';
