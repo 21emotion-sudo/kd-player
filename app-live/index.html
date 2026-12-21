@@ -2111,12 +2111,41 @@ html.ui2 body #homeMain .u2TodayS{cursor:pointer}
 html.ui2 body #homeMain .u2DRow{display:flex;align-items:stretch;gap:10px}
 html.ui2 body #homeMain .u2St.u2StIn{flex:1;min-width:0;margin:0;padding:8px 10px;gap:9px;border-radius:14px;background:var(--u2s);box-shadow:none}
 html.ui2 body #homeMain .u2St.u2StIn .sN{font-size:15px}
-html.ui2 body #homeMain .u2St.u2StIn .sN em{font-style:normal;font-size:20px;font-weight:900;color:var(--u2p)}
+html.ui2 body #homeMain .u2St.u2StIn .sN{display:inline-flex;align-items:center;gap:5px}
+html.ui2 body #homeMain .flpW{display:inline-flex;gap:2px;margin-right:1px}
+/* 2.9.36 오늘 할 일 [듣기/대화/복습] (오너: "안한거는 흐린색으로, 한거는 색을 바꿔서 굵게 칠해줘") */
+html.ui2 body #homeMain .u2Tk{opacity:.45;font-weight:500}
+html.ui2 body #homeMain .u2Tk.on{opacity:1;font-weight:900;color:#c8502e}
+html.dark.ui2 body #homeMain .u2Tk.on{color:#ff9a6b}
+/* 2.9.36 100일부터 세 자리: 칸을 조금 작게 (오너: "100일 넘어가면 크기 줄여서 세자리로") */
+html.ui2 body #homeMain .flpW.f3{zoom:.82}
+html.ui2 body #homeMain .flp{position:relative;display:inline-block;width:19px;height:27px;border-radius:4px;background:#2d2622;box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.06);perspective:120px;color:#fff3e6;font:900 19px/27px var(--sans);text-align:center}
+html.ui2 body #homeMain .flp>span:not(.fd){position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#2d2622;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+html.ui2 body #homeMain .flp .fd{display:block;height:27px;font:900 19px/27px var(--sans);color:#fff3e6}
+html.ui2 body #homeMain .flp .fU,html.ui2 body #homeMain .flp .fF1{top:0;border-radius:4px 4px 0 0;transform-origin:50% 100%}
+html.ui2 body #homeMain .flp .fD,html.ui2 body #homeMain .flp .fF2{bottom:0;border-radius:0 0 4px 4px;transform-origin:50% 0}
+html.ui2 body #homeMain .flp .fD .fd,html.ui2 body #homeMain .flp .fF2 .fd{margin-top:-13.5px}
+html.ui2 body #homeMain .flp .fU{background:#3a312c}
+html.ui2 body #homeMain .flp::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:rgba(0,0,0,.55);z-index:3}
+html.ui2 body #homeMain .flp .fF1{background:#3a312c;z-index:2;animation:flpA .38s ease-in .15s both}
+html.ui2 body #homeMain .flp .fF2{z-index:2;transform:rotateX(90deg);animation:flpB .3s ease-out .53s both}
+@keyframes flpA{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes flpB{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 html.ui2 body #homeMain .u2St.u2StIn .l{font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.ui2 body #homeMain .u2St.u2StIn i{font-size:12px}
 html.ui2 body #homeMain .u2DRow .u2Play{flex:none;height:auto;min-height:46px;padding:0 18px;border:0;font-size:15.5px;cursor:pointer}
 html.ui2 body #homeMain .u2DRow .u2Play svg{width:15px;height:15px}
 html.ui2 body #homeMain .u2TodayS+.u2Gl{margin-top:10px}
+/* 2.9.36 처음 화면 옆으로 밀기: 새 화면이 미는 쪽에서 들어옴 */
+html body .swpL{animation:swpIn .3s cubic-bezier(.2,.8,.3,1) both}
+html body .swpR{animation:swpIn .3s cubic-bezier(.2,.8,.3,1) both;--swpX:-36px}
+@keyframes swpIn{from{transform:translateX(var(--swpX,36px));opacity:.35}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){html body .swpL,html body .swpR{animation:none}}
+/* 2.9.36 지금 나오는 말풍선 테두리 = 네온 (오너: "말풍선 테두리를 색은 유지하고 채도를 높이고 두께를 키우고 네온느낌으로") – 같은 산호색 계열, 채도 ↑ · 4px · 빛 번짐 */
+html body #lyrIn:is(.dim,:not(.dim)) .b.on .bub,html body #lyrIn:is(.dim,:not(.dim)) .b.on.narr .en,html body #lyrIn:is(.dim,:not(.dim)) .b.on.title .en,html body #lyrIn:is(.dim,:not(.dim)) .b.on.expr .en,html body #lyrIn:is(.dim,:not(.dim)) .b.on.exhead .en{box-shadow:0 0 0 4px #ff5a26,0 0 10px 3px rgba(255,90,38,.7),0 0 26px 8px rgba(255,90,38,.35),inset 0 0 12px rgba(255,90,38,.25);animation:neonB 2.6s ease-in-out infinite}
+/* 어두운 화면: 자동 변환(dkCol)은 밝기 60% 넘는 그림자 색을 검게 바꿈 → 네온 색은 밝기 58% 이하만 써서 그대로 남게 */
+@keyframes neonB{50%{filter:brightness(1.06) saturate(1.1)}}
+@media (prefers-reduced-motion: reduce){html body #lyrIn .b.on .bub,html body #lyrIn .b.on .en{animation:none}}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2786,7 +2815,9 @@ function walkFly() {   // 휙 밀면 모두 날아감
 }
 { let sx = 0, sy = 0, st = 0; const H0 = document.getElementById('homeMain');
   if (H0) { H0.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
-    H0.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (!t || !st) return; const d = Math.hypot(t.clientX - sx, t.clientY - sy), dt = Date.now() - st; st = 0; if (d >= 50 && dt <= 450) walkFly(); }, { passive: true });
+    H0.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (!t || !st) return; const d = Math.hypot(t.clientX - sx, t.clientY - sy), dt = Date.now() - st; st = 0; const ax = Math.abs(t.clientX - sx);
+      if (ax >= 70 && ax >= Math.abs(t.clientY - sy) * 1.8 && swpCur() >= 0) return;
+      if (d >= 50 && dt <= 450) walkFly(); }, { passive: true });
     new MutationObserver(() => { WALK_G.forEach(w => { if (w.alive && w.tile && !w.el.isConnected && !w.moving) walkTileAdd(w, false); });
       if (WALK_L && WALK_L.parentNode !== H0 && WALK_G.some(w => w.alive && w.edge)) { H0.appendChild(WALK_L); WALK_G.forEach(w => { if (w.alive && w.edge && !w.moving) walkEdgeLoop(w); }); } }).observe(H0, { childList: true }); } }
 function walkDown(pic, hi, x0) {
@@ -6685,6 +6716,19 @@ function u2HasAdv() { return u2Has('adv'); }
 function u2Has(k) { if (flSel() === 'ja') return k === 'adv' ? !!jaN(1) : k === 'c1' && jaHasC1(); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || k === 'my' || x.files.length))); }
 /* 이어 들을 Day: { t1, t2, how, go } */
 /* 2.9.34 (오너: "저 날짜는 무슨의미지? 어차피 구독자는 저 날짜에 못보잖아?" → "카드에서만 날짜빼줘"): 오늘의 한 편 카드에서는 이야기 속 날짜를 뺌 (드라마 화면·목록은 그대로) */
+/* 2.9.35 (오너: "00일 연속공부는 옛날 점수판 느낌으로 넘기는 느낌으로 해줘"): 숫자 = 짙은 판 칸 · 바뀌면 위 반쪽이 착 넘어감
+   바뀐 숫자(지난번 본 값과 다름)는 옛 숫자 → 새 숫자 · 같은 값이면 앱을 연 뒤 처음 한 번만 착 넘김 · 움직임 줄이기 설정이면 넘기지 않음 */
+var FLP_ON = 0;
+function flpHTML(n, w) { return String(n).padStart(w || 1, '0').split('').map(d => `<span class="flp"><span class="fU"><span class="fd">${d}</span></span><span class="fD"><span class="fd">${d}</span></span></span>`).join(''); }
+function flpRun(box, n) {
+  if (!box) return; const old = +localStorage.getItem('kdp.stShow'), has = localStorage.getItem('kdp.stShow') !== null;
+  try { localStorage.setItem('kdp.stShow', String(n)); } catch (e) { }
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (has && old === n && FLP_ON) return; FLP_ON = 1;
+  const o = has ? old : n, w = Math.max(String(o).length, String(n).length), O = String(o).padStart(w, '0'), N = String(n).padStart(w, '0');
+  box.innerHTML = N.split('').map((d, i) => `<span class="flp go"><span class="fU"><span class="fd">${d}</span></span><span class="fD"><span class="fd">${O[i]}</span></span><span class="fF1"><span class="fd">${O[i]}</span></span><span class="fF2"><span class="fd">${d}</span></span></span>`).join('');
+  setTimeout(() => { box.innerHTML = flpHTML(n); }, 900);
+}
 function cardT2(t) { return String(t || '').replace(/(^|\s·\s)\d{1,2}\.\d{1,2} \([월화수목금토일]\)(?=$|\s·\s)/g, '').replace(/^\s·\s/, '').trim(); }
 function u2Pick(key) {
   const fja = flSel() === 'ja';
@@ -6745,7 +6789,7 @@ function u2Render() {
   H.innerHTML = `<div class="u2">
     <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말통 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
     <div class="u2Today u2TodayS" id="u2D"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span>
-      <span class="u2DRow"><button class="u2St u2StIn" id="u2St" type="button" aria-expanded="false"><span class="l"><b class="sN"><em>${st}일</em> 연속 공부</b><br>오늘 할 일 <b>${dn}/3</b> · 듣기·대화·복습</span><i>⌄</i></button><button class="u2Play" id="u2DP" type="button">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</button></span></div>
+      <span class="u2DRow"><button class="u2St u2StIn" id="u2St" type="button" aria-expanded="false"><span class="l"><b class="sN"><span class="flpW${String(st).length > 2 ? ' f3' : ''}" role="img" aria-label="${st}일">${flpHTML(st)}</span>일 연속 공부</b><br>오늘 할 일 [${G.map((g, i) => `<span class="u2Tk${g.ok ? ' on' : ''}" title="${g.t}${g.ok ? ' · 했어요' : ''}">${['듣기', '대화', '복습'][i]}</span>`).join('/')}]</span><i>⌄</i></button><button class="u2Play" id="u2DP" type="button">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</button></span></div>
     <div class="u2Gl" id="u2Gl" style="display:none"></div>
     <div class="u2Q">무엇을 할까요?</div>
     <div class="u2Grid">
@@ -6758,7 +6802,8 @@ function u2Render() {
     <button class="u2Sh" id="u2Sh" type="button"><img src="img/ui/share.webp" alt="" width="52" height="52"><span class="l"><b>말통 공유하기</b><br>친구에게 말통 앱 알려 주기</span><i>›</i></button>
     ${planTipHTML(1)}
   </div>`;
-  $('#u2D').onclick = e => { if (e.target.closest('#u2St')) return; U2SUB = ''; p.go(); };   // 2.9.35 카드 = 듣기 · 안의 연속 공부 칸은 목표 펼치기
+  $('#u2D').onclick = e => { if (e.target.closest('#u2St')) return; U2SUB = ''; p.go(); };
+  flpRun($('#u2St .flpW'), st);   // 2.9.35 카드 = 듣기 · 안의 연속 공부 칸은 목표 펼치기
   if ($('#u2R')) $('#u2R').onclick = e => { if (e.target.closest('.u2MyW')) myRoleGo(); else hmRoleGo(1); };
   $('#u2Td').onclick = () => { U2SUB = 'drama'; homeRender(); $('#homeMain').scrollTop = 0; };
   $('#hmT').onclick = () => { U2SUB = ''; openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
@@ -6853,6 +6898,48 @@ document.addEventListener('click', e => { const P = $('#flPop'); if (P && P.clas
 addEventListener('resize', () => flPopClose());
 flChipUI();
 /* 2.3.11 (오너: "말통아이콘은 모든 페이지마다 다 있어야되고 누르면 맨 초기화면으로 이동"): 어느 화면이든 왼쪽 위 말통 로고 = 처음 화면 (통역·단어장·일본어 드라마·창 모두 닫음) */
+/* 2.9.36 (오너: "홈화면에서 가로로 스와이프하면 차례로 드라마 다이어리 · AI와 대화 · 통역 · 단어표현 이렇게 나오게 해줘"):
+   처음 화면 ↔ 드라마 다이어리 ↔ AI와 대화 ↔ 통역 ↔ 단어·표현 – 손가락을 왼쪽으로 밀면 다음, 오른쪽으로 밀면 앞 (안드로이드·아이폰 같은 터치)
+   안 넘기는 때: 튜너·입력 칸·밀대 위에서 시작 · 화면 양 끝 18px (브라우저 뒤로 가기 몸짓) · 창·목록이 열림 · AI와 대화 중 · 통역 중 */
+const SWP = ['home', 'drama', 'talk', 'it', 'words'];
+function swpCur() {
+  if ($('#itp').classList.contains('on')) return 3;
+  if (MODE === 'talk') return 2;
+  if (MODE === 'home') return U2SUB === 'drama' ? 1 : U2SUB === 'words' ? 4 : U2SUB ? -1 : 0;
+  return -1;
+}
+function swpBusy(i) {
+  if (document.querySelector('.sheet.open, #side.open, #flPop.on, #micHelp.on, #ob.on, #dn.on, #vocWrap.show, #jaWrap.show, #coach.on')) return true;
+  if (i === 2) return $('#tkSet').style.display === 'none' || !!tkRec || !!TK.busy;
+  if (i === 3) return !!(IT.on || IT.mr || (typeof LV !== 'undefined' && (LV.on || LV.ss)));
+  return false;
+}
+function swpGo(j, d) {
+  const k = SWP[j], cur = swpCur(); if (!k) return;
+  if (cur === 3 && k !== 'it') itClose();
+  if (k === 'talk') { U2SUB = ''; openTalk(); if (MODE !== 'talk') return; $('#tkBd').scrollTop = 0; }
+  else if (k === 'it') { if (!itOn()) { toast('통역은 이 휴대폰(브라우저)에서는 아직 쓸 수 없어요', 3000); return; } itOpen(); if (!$('#itp').classList.contains('on')) return; }
+  else { U2SUB = k === 'home' ? '' : k; if (MODE !== 'home') setMode('home'); else homeRender(); const h = $('#homeMain'); if (h) h.scrollTop = 0; }
+  const el = k === 'talk' ? $('#talkMain') : k === 'it' ? $('#itp') : $('#homeMain');
+  if (el) { el.classList.remove('swpL', 'swpR'); void el.offsetWidth; el.classList.add(d > 0 ? 'swpL' : 'swpR'); setTimeout(() => el.classList.remove('swpL', 'swpR'), 400); }
+}
+(function () {
+  let x0 = null, y0 = 0, t0 = 0;
+  document.addEventListener('touchstart', e => {
+    x0 = null; if (e.touches.length !== 1) return; const t = e.touches[0], i = swpCur();
+    if (i < 0 || t.clientX < 18 || t.clientX > innerWidth - 18) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, .u2Tun, .tunWheel, .u2Seg, #itSens, .pBand, [data-noswipe]')) return;
+    for (let el = e.target; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return; }
+    if (swpBusy(i)) return; x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, dt = Date.now() - t0; x0 = null;
+    if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    const i = swpCur(); if (i < 0 || swpBusy(i)) return; const d = dx < 0 ? 1 : -1, j = i + d; if (j < 0 || j >= SWP.length) return;
+    swpGo(j, d);
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { x0 = null; }, { passive: true });
+})();
 function goHome() {
   try { if ($('#itp').classList.contains('on')) itClose(); } catch (e) { }
   try { closeVoc(); } catch (e) { } $('#jaWrap').classList.remove('show'); closeAll(); U2SUB = ''; setMode('home');
@@ -8161,7 +8248,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.35';
+const VER = '2.9.36';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
