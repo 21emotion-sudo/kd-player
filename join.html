@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><script>/* 2.9.48 새 주소 malnmal.com: 보안 인증서가 준비되면 자물쇠 없는 http 주소로 들어와도 https로 옮김 (인증서가 아직이면 그대로 둠) */
+if (location.protocol === 'http:' && /(^|\.)malnmal\.com$/.test(location.hostname)) fetch('https://' + location.host + '/version.json?' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(function () { location.replace('https://' + location.host + location.pathname + location.search + location.hash); }, function () {});
+</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말N말 테스터 가입</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="안드로이드 폰으로 1분이면 끝나요 · 파란 단추만 차례로 눌러 주세요">
 <meta property="og:type" content="website">
 <meta property="og:title" content="말N말 테스터 모집">
 <meta property="og:description" content="안드로이드 폰으로 1분이면 끝나요 · 파란 단추만 차례로 눌러 주세요">
-<meta property="og:image" content="https://21emotion-sudo.github.io/kd-player/img/join-og.png">
+<meta property="og:image" content="https://malnmal.com/img/join-og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:url" content="https://21emotion-sudo.github.io/kd-player/join.html">
+<meta property="og:url" content="https://malnmal.com/join.html">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 .mt{font-family:"Jua",sans-serif;font-weight:400;color:#25306a;letter-spacing:.03em}@media (prefers-color-scheme:dark){.mt{color:#c9d3ff}}
