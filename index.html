@@ -12,8 +12,8 @@ if (location.protocol === 'http:' && /(^|\.)malnmal\.com$/.test(location.hostnam
 <meta name="apple-mobile-web-app-title" content="말N말">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffeadf">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=mt4">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=mt4">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=mt5">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=mt5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="fonts/fonts.css"><!-- 1.50.0: 글꼴을 앱 안에 넣음 (Pretendard · Jua, 둘 다 SIL OFL 1.1 – fonts/OFL-*.txt) -->
 
@@ -2224,6 +2224,16 @@ html body .tkTap{animation:tkTap .35s ease}
 html body .tkMute{border:1.5px solid var(--line,#e5d9cf);background:#fff;color:var(--cocoa);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
 html body .tkMute.on{background:#fde8e4;border-color:#e8584a;color:#c2412f}
 html.dark body .tkMute{background:#2a2a2e;color:#eee;border-color:#555}
+/* 2.9.51 (오너: "로고와 바탕화면 아이콘 이모티콘 모두 이걸로 바꿀게" · "평면이미지도 참고해" · "다크모드"): 로고 = 두 친구 하트 + 말N말 글자 + 비행기가 한 장인 그림.
+   앱 안은 작게 보여 또렷한 평면 그림(img/ui/maltong.webp) · 다크모드는 흰 글자 그림(maltong-dark.webp) · 바탕화면 아이콘은 입체 그림. 그림에 글자가 있어 옆 글자는 숨김 */
+html body .mtl b,html body .lgHome small{display:none}
+html body .mtl i{width:3.2em;height:2.7em}
+html body #tTitle .mtl i{width:60px;height:50px}
+html body.hdH #top #tTitle .mtl i{width:86px;height:72px;margin-bottom:0}
+html body .lgHome i{width:52px;height:44px}
+html.ui2 body:not(.hdH) #top #u2Back.lgHome i{width:50px;height:42px}
+html.ui2 body:not(.hdH) #top #u2Back.lgHome{width:52px}
+html.dark body .mtl i,html.dark body .lgHome i{background-image:url(img/ui/maltong-dark.webp)}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -8527,7 +8537,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.50';
+const VER = '2.9.51';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
