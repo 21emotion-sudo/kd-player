@@ -3278,3 +3278,7 @@ html body .list .wkend .go-kd {
   font-size: calc(var(--fs) * 0.74);
   font-weight: 700;
 }
+/* 2.9.51 새 로고 그림 (말N말 글자 포함) → 옆 글자 숨김 · 다크모드는 흰 글자 그림 */
+html body .tabs .to-player .mt-logo{width:46px;height:39px}
+html body .tabs .to-player span{display:none}
+:root[data-theme='dark'] body .tabs .to-player .mt-logo{content:url(maltong-dark.webp)}
