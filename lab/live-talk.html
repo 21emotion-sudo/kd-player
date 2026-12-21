@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>말N말 · 빠른 대화 시험 (실시간 음성)</title>
+<style>
+:root{--ink:#0c2a56;--mute:#6b7a90;--bg:#f6f8fc;--card:#fff;--ac:#e2674a;--ok:#2e8b57}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard',sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px calc(150px + env(safe-area-inset-bottom))}
+h1{font-size:19px;margin:6px 0 2px}.sub{color:var(--mute);font-size:13px;margin:0 0 10px}
+.card{background:var(--card);border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 4px rgba(12,42,86,.08)}
+label{font-size:13px;color:var(--mute);display:block;margin:6px 0 3px}
+select,input[type=password],input[type=text]{width:100%;font-size:16px;padding:9px 10px;border:1px solid #cfd7e6;border-radius:10px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.ck{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:8px;color:var(--ink)}
+.log{min-height:120px}
+.m{margin:8px 0;padding:9px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;word-break:keep-all}
+.ai{background:#eef2f9}.me{background:#fde9e1;margin-left:auto}
+.m small{display:block;color:var(--mute);font-size:12px}
+.lat{font-size:12px;color:var(--ok);margin:-4px 0 6px 4px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3e8f2;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:560px;margin:0 auto}
+button{font-size:17px;font-weight:700;border:0;border-radius:14px;padding:13px;width:100%;background:var(--ac);color:#fff}
+button.stop{background:#8a95a8}
+.st{font-size:13px;color:var(--mute);margin:6px 2px 0;min-height:18px}
+.meter{height:6px;border-radius:3px;background:#e3e8f2;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+.sum{font-size:14px}.sum b{color:var(--ac)}
+.note{font-size:12px;color:var(--mute)}
+</style></head><body>
+<div class="wrap">
+  <h1>빠른 대화 시험 · 실시간 음성</h1>
+  <p class="sub">AI 대화를 '실시간 음성' 방식으로 해 보는 시험 페이지예요. 말이 끝난 뒤 AI 목소리가 나오기까지 몇 초인지 말풍선 아래에 보여요.</p>
+
+  <div class="card" id="setCard">
+    <label>Gemini 키 (이 휴대폰에만 저장 · Google로만 보냄)</label>
+    <input type="password" id="key" placeholder="AIza… 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="note" id="keyNote"></div>
+    <div class="row">
+      <div><label>상황</label><select id="sit">
+        <option value="cashier">마트 계산원</option><option value="cafe">카페 주문</option><option value="hotel">호텔 체크인</option><option value="airport">공항 체크인 카운터</option>
+      </select></div>
+      <div><label>언어</label><select id="lang"><option value="en">영어</option><option value="ja">일본어</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>수준</label><select id="lv"><option value="easy">쉽게</option><option value="mid">보통</option></select></div>
+      <div><label>AI 목소리</label><select id="voice"><option value="Kore">여자</option><option value="Puck">남자</option></select></div>
+    </div>
+    <label>모델 (안 되면 다음 것으로 저절로)</label>
+    <select id="model"><option value="gemini-4-live">gemini-4-live</option><option value="gemini-3.8-live">gemini-3.8-live</option><option value="gemini-2.5-flash-native-audio-latest">gemini-2.5-flash-native-audio-latest</option></select>
+    <label class="ck"><input type="checkbox" id="duck" checked> AI가 말하는 동안 내 마이크 잠시 쉬기 (스피커로 들을 때 켜기 · 이어폰이면 꺼도 됨)</label>
+  </div>
+
+  <div class="card log" id="log"><div class="note">[시작]을 누르면 AI가 먼저 말을 걸어요. 한국어로 말해도 알아듣고 영어로 대답해요.</div></div>
+  <div class="card sum" id="sum" style="display:none"></div>
+</div>
+<div class="bar"><div class="in">
+  <button id="go">▶ 시작</button>
+  <div class="meter"><i id="mt"></i></div>
+  <div class="st" id="st"></div>
+</div></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const WS = ['v1beta.GenerativeService.BidiGenerateContent', 'v1alpha.GenerativeService.BidiGenerateContent'];
+const MODELS = ['gemini-4-live', 'gemini-3.8-live', 'gemini-2.5-flash-native-audio-latest'];
+const SIT = {
+  cashier: { en: 'a friendly cashier at a supermarket checkout. Start by greeting and asking if the customer has a membership card.', ja: 'スーパーのレジの親切な店員。あいさつして、ポイントカードをお持ちか聞くところから始める。', ko: '마트 계산원' },
+  cafe: { en: 'a friendly barista at a coffee shop counter. Start by greeting and asking what the customer would like to order.', ja: 'カフェのカウンターの親切な店員。あいさつして、ご注文を聞くところから始める。', ko: '카페 직원' },
+  hotel: { en: 'a friendly hotel front desk clerk. Start by greeting and asking if the guest is checking in.', ja: 'ホテルのフロントの親切なスタッフ。あいさつして、チェックインか聞くところから始める。', ko: '호텔 프런트 직원' },
+  airport: { en: 'a friendly airline check-in agent at the airport counter. Start by greeting and asking for the passport and destination.', ja: '空港のチェックインカウンターの親切な係員。あいさつして、パスポートと行き先を聞くところから始める。', ko: '공항 체크인 직원' },
+};
+function sysText() {
+  const s = SIT[$('#sit').value], ja = $('#lang').value === 'ja', easy = $('#lv').value === 'easy';
+  if (ja) return `あなたは${s.ja}
+相手は日本語を練習している韓国人です（レベル: ${easy ? 'やさしい・初中級' : 'ふつう・中級'}）。
+- 自然な日本語で、1〜2文だけ短く話す。${easy ? 'ゆっくり、はっきり、やさしい言葉で。' : ''}
+- 相手が韓国語で話しても意味を理解して、日本語で会話を続ける。韓国語では話さない。
+- 相手が詰まったら、言えばいい日本語を一言だけ見本として言ってから、会話を続ける。
+- 役のまま話し、説明や講義はしない。`;
+  return `You are ${s.en}
+The user is a Korean learner of English (level: ${easy ? 'easy, around CEFR B1' : 'intermediate, around CEFR B2'}).
+- Speak natural, friendly English in 1-2 short sentences (under 20 words). ${easy ? 'Speak a little slowly and clearly, with simple words.' : ''}
+- If the user speaks Korean, understand it and keep the conversation going in English. Do not speak Korean.
+- If the user seems stuck, say one short example of what they could say, then continue.
+- Stay in your role. No lectures or long explanations.`;
+}
+/* 마이크 → 16 kHz 16-bit 100 ms 조각 (말N말 실시간 통역과 같은 필터) */
+function lvMkRs(rate, emit) {
+  const N = 63, fc = 7200 / rate, h = new Float32Array(N); let sum = 0;
+  for (let i = 0; i < N; i++) { const m = i - (N - 1) / 2, sn = m === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * m) / (Math.PI * m); h[i] = sn * (0.42 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)) + 0.08 * Math.cos(4 * Math.PI * i / (N - 1))); sum += h[i]; }
+  for (let i = 0; i < N; i++) h[i] /= sum;
+  const r = rate / 16000, ring = new Float32Array(64); let ix = 0, p = 1, py = 0, b = new Int16Array(1600), n = 0;
+  return x => {
+    for (let k = 0; k < x.length; k++) {
+      ix = (ix + 1) & 63; ring[ix] = x[k]; let y = 0; for (let j = 0; j < N; j++) y += h[j] * ring[(ix - j) & 63];
+      while (p <= 1) { let v = py + (y - py) * p; v = v > 1 ? 1 : v < -1 ? -1 : v; b[n++] = v < 0 ? v * 32768 : v * 32767; if (n === 1600) { emit(b.buffer); b = new Int16Array(1600); n = 0; } p += r; }
+      p -= 1; py = y;
+    }
+  };
+}
+const CAP = lvMkRs.toString() + `
+class C extends AudioWorkletProcessor{constructor(){super();this.f=lvMkRs(sampleRate,b=>this.port.postMessage(b,[b]))}process(i){const x=i[0]&&i[0][0];if(x)this.f(x);return true}}registerProcessor('lvcap',C);`;
+function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+
+const L = { on: false, ws: null, ac: null, stream: null, node: null, until: 0, srcs: [], lastV: 0, waitFirst: false, tStart: 0, turnAt: 0, nf: [], aiEl: null, meEl: null, aiT: '', meT: '', lats: [], t0: 0, aiSec: 0, model: '' };
+const st = t => $('#st').textContent = t;
+function add(cls, who) { const d = document.createElement('div'); d.className = 'm ' + cls; d.innerHTML = `<small>${who}</small><span></span>`; $('#log').appendChild(d); d.scrollIntoView({ block: 'end', behavior: 'smooth' }); return d; }
+function latLine(after, sec, label) { const d = document.createElement('div'); d.className = 'lat'; d.textContent = `⏱ ${label} ${sec.toFixed(1)}초`; after.after(d); }
+
+$('#key').value = localStorage.getItem('kdp.gk') || '';
+$('#keyNote').textContent = $('#key').value ? '이 휴대폰에 저장된 키를 씁니다.' : '말N말 설정의 내 Gemini 키와 같은 키예요. aistudio.google.com/apikey 에서 복사.';
+
+$('#go').onclick = () => L.on ? stop('멈췄어요') : start();
+
+async function start() {
+  const key = $('#key').value.trim(); if (!/^AIza/.test(key)) { st('Gemini 키를 넣어 주세요 (AIza…)'); return; }
+  localStorage.setItem('kdp.gk', key);
+  L.on = true; $('#go').textContent = '■ 끝내기'; $('#go').className = 'stop'; $('#setCard').style.display = 'none'; $('#log').innerHTML = ''; $('#sum').style.display = 'none';
+  L.lats = []; L.until = 0; L.srcs = []; L.aiSec = 0; L.t0 = Date.now();
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; L.ac = new AC(); await L.ac.resume();   // 누른 순간에 (아이폰)
+    st('마이크 여는 중…');
+    L.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    st('AI 연결 중…');
+    await connect(key);
+    await capOpen();
+    st('🎤 듣고 있어요 · 한국어·' + ($('#lang').value === 'ja' ? '일본어' : '영어') + ' 아무거나 · 말을 멈추면 AI가 바로 대답해요');
+    L.tStart = Date.now(); L.waitFirst = true; L.firstOpen = true;
+    L.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(손님이 왔어요. 역할대로 먼저 인사하고 첫 질문을 해 주세요.)' }] }], turnComplete: true } }));
+  } catch (e) { stop('시작하지 못했어요: ' + (e && e.message || e)); }
+}
+function connect(key) {
+  const pick = $('#model').value, order = [pick, ...MODELS.filter(m => m !== pick)];
+  const tries = []; order.forEach(m => WS.forEach(w => tries.push([m, w])));
+  const tryAt = j => new Promise((res, rej) => {
+    if (j >= tries.length) return rej(new Error('실시간 모델에 연결하지 못했어요 · ' + (L.why || '')));
+    const [model, path] = tries[j]; let done = false;
+    const w = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${path}?key=${encodeURIComponent(key)}`);
+    const fail = why => { if (done) return; done = true; clearTimeout(tm); try { w.close(); } catch (e) { } L.why = model + ': ' + why; tryAt(j + 1).then(res, rej); };
+    const tm = setTimeout(() => fail('시간 초과'), 8000);
+    w.onopen = () => w.send(JSON.stringify({ setup: {
+      model: 'models/' + model,
+      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: $('#voice').value } } } },
+      systemInstruction: { parts: [{ text: sysText() }] },
+      inputAudioTranscription: {}, outputAudioTranscription: {},
+      realtimeInputConfig: { automaticActivityDetection: { silenceDurationMs: 500 } } } }));
+    w.onerror = () => fail('연결 오류');
+    w.onclose = e => { if (!done) fail('닫힘 ' + e.code + ' ' + (e.reason || '')); else if (L.ws === w && L.on) stop('연결이 끊겼어요 (' + e.code + (e.reason ? ' ' + e.reason : '') + ')'); };
+    w.onmessage = async e => {
+      let m; try { m = JSON.parse(typeof e.data === 'string' ? e.data : e.data instanceof Blob ? await e.data.text() : new TextDecoder().decode(e.data)); } catch (x) { return; }
+      if (m.setupComplete && !done) { done = true; clearTimeout(tm); L.ws = w; L.model = model; res(); return; }
+      if (m.error && !done) { fail(String(m.error.message || 'error')); return; }
+      if (L.ws !== w) return;
+      onMsg(m);
+    };
+  });
+  return tryAt(0);
+}
+function onMsg(m) {
+  if (m.goAway) st('곧 연결이 끝나요 (시험 한 번 최대 약 10분)');
+  const sc = m.serverContent; if (!sc) return;
+  if (sc.interrupted) { L.srcs.forEach(s => { try { s.stop(); } catch (e) { } }); L.srcs = []; L.until = 0; }
+  if (sc.inputTranscription && sc.inputTranscription.text) {
+    if (!L.meEl) { L.meEl = add('me', '나'); L.meT = ''; }
+    L.meT += sc.inputTranscription.text; L.meEl.querySelector('span').textContent = L.meT.trim();
+    L.waitFirst = true;
+  }
+  ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => {
+    if (p.inlineData && p.inlineData.data) {
+      if (L.waitFirst) {   // 이번 차례의 첫 소리
+        L.waitFirst = false; const now = Date.now();
+        if (!L.aiEl) { L.aiEl = add('ai', SIT[$('#sit').value].ko + ' · AI'); L.aiT = ''; }
+        if (L.firstOpen) { L.firstOpen = false; L.aiEl.dataset.lat = ((now - L.tStart) / 1000).toFixed(2); L.aiEl.dataset.lab = '시작 → 첫 소리'; }
+        else if (L.lastV) { const s = (now - L.lastV) / 1000; L.aiEl.dataset.lat = s.toFixed(2); L.aiEl.dataset.lab = '말 멈춤 → AI 첫 소리'; L.lats.push(s); }
+      }
+      play(p.inlineData.data);
+    }
+  });
+  if (sc.outputTranscription && sc.outputTranscription.text) {
+    if (!L.aiEl) { L.aiEl = add('ai', SIT[$('#sit').value].ko + ' · AI'); L.aiT = ''; }
+    L.aiT += sc.outputTranscription.text; L.aiEl.querySelector('span').textContent = L.aiT.trim(); L.aiEl.scrollIntoView({ block: 'end' });
+  }
+  if (sc.turnComplete || sc.generationComplete) {
+    if (L.meEl) L.meEl = null;
+    if (L.aiEl && sc.turnComplete) { if (L.aiEl.dataset.lat) latLine(L.aiEl, +L.aiEl.dataset.lat, L.aiEl.dataset.lab); L.aiEl = null; L.waitFirst = true; }
+  }
+}
+function play(b64s) {
+  const bin = atob(b64s), n = bin.length >> 1; if (!n || !L.ac) return;
+  const f = new Float32Array(n); for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x > 32767) x -= 65536; f[i] = x / 32768; }
+  const bf = L.ac.createBuffer(1, n, 24000); bf.getChannelData(0).set(f); L.aiSec += bf.duration;
+  const src = L.ac.createBufferSource(); src.buffer = bf; src.connect(L.ac.destination);
+  const t = Math.max(L.ac.currentTime + 0.03, L.until); src.start(t); L.until = t + bf.duration; L.srcs.push(src);
+  src.onended = () => { L.srcs = L.srcs.filter(x => x !== src); };
+}
+async function capOpen() {
+  const ac = L.ac, src = ac.createMediaStreamSource(L.stream), z = ac.createGain(); z.gain.value = 0;
+  const got = buf => chunk(new Int16Array(buf));
+  try {
+    if (!window.AudioWorkletNode) throw 0;
+    const u = URL.createObjectURL(new Blob([CAP], { type: 'text/javascript' })); await ac.audioWorklet.addModule(u);
+    const n = new AudioWorkletNode(ac, 'lvcap'); n.port.onmessage = e => got(e.data); src.connect(n); n.connect(z); L.node = n;
+  } catch (e) {
+    const sq = ac.createScriptProcessor(4096, 1, 1), rs = lvMkRs(ac.sampleRate, got); sq.onaudioprocess = ev => rs(ev.inputBuffer.getChannelData(0)); src.connect(sq); sq.connect(z); L.node = sq;
+  }
+  z.connect(ac.destination); L.src = src; L.z = z;
+}
+function chunk(pcm) {
+  if (!L.on || !L.ws || L.ws.readyState !== 1) return;
+  let s2 = 0; for (let i = 0; i < pcm.length; i += 4) s2 += pcm[i] * pcm[i];
+  const v = Math.sqrt(s2 / (pcm.length / 4)) / 32768, nz = L.nf; nz.push(v); if (nz.length > 100) nz.shift();
+  const floor = nz.length >= 20 ? [...nz].sort((a, b) => a - b)[Math.floor(nz.length * 0.1)] : 0.002, th = Math.min(0.03, Math.max(0.006, floor * 2.5));
+  const aiTalking = L.ac && L.until > L.ac.currentTime - 0.3, duck = $('#duck').checked && aiTalking;
+  $('#mt').style.width = Math.min(100, v / (th * 4) * 100) + '%';
+  if (!duck && v > th) L.lastV = Date.now();
+  const out = duck ? new Int16Array(pcm.length) : pcm;   // AI가 말하는 동안은 조용한 소리 (스피커 소리가 다시 들어가 끊기지 않게)
+  L.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(out.buffer), mimeType: 'audio/pcm;rate=16000' } } }));
+}
+function stop(msg) {
+  L.on = false; $('#go').textContent = '▶ 다시 시작'; $('#go').className = ''; $('#setCard').style.display = '';
+  try { L.ws && L.ws.close(); } catch (e) { } L.ws = null;
+  try { L.node && L.node.disconnect(); L.src && L.src.disconnect(); } catch (e) { }
+  try { L.stream && L.stream.getTracks().forEach(t => t.stop()); } catch (e) { }
+  setTimeout(() => { try { L.ac && L.ac.close(); } catch (e) { } }, 300);
+  $('#mt').style.width = '0'; st(msg || '');
+  const a = L.lats; if (a.length || L.t0) {
+    const avg = a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, mins = (Date.now() - L.t0) / 60000;
+    $('#sum').style.display = ''; $('#sum').innerHTML = `<div>모델: <b>${L.model || '-'}</b></div>` + (a.length ? `<div>말 멈춤 → AI 첫 소리: 평균 <b>${avg.toFixed(1)}초</b> · 가장 빠름 ${Math.min(...a).toFixed(1)} · 가장 느림 ${Math.max(...a).toFixed(1)} (${a.length}번)</div>` : '') + `<div>쓴 시간 ${mins.toFixed(1)}분 · AI가 말한 시간 ${L.aiSec.toFixed(0)}초</div><div class="note">이 숫자를 캡처해서 보내 주세요. 지금 방식은 말 멈춘 뒤 글 12.7초 + 목소리 6.2초였어요.</div>`;
+  }
+}
+</script>
+</body></html>
