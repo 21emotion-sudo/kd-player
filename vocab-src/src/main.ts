@@ -504,6 +504,7 @@ let shown = 0
 const PAGE = 100
 const q = $<HTMLInputElement>('q')
 const list = $('list')
+document.getElementById('kdv-load')?.remove()
 const pGroup = $<HTMLSelectElement>('p-group')
 const pPos = $<HTMLSelectElement>('p-pos')
 
@@ -631,7 +632,18 @@ function renderWords(): void {
   $('hide').hidden ||= wk
   $('w-foot').hidden = wk
   if (wk)
-    list.innerHTML = `<li class="wkend"><b>주말에는 새 단어 없이 복습만 해요</b><span>이번 주(월~${WD[ymd(selDay).wd]})에 외운 단어를 다시 보며 굳혀요.</span><button class="primary go-rev" id="go-rev">이번 주 복습하기 →</button></li>`
+    list.innerHTML = `<li class="wkend"><b>주말에는 새 단어 없이 복습만 해요</b><span>이번 주(월~${WD[ymd(selDay).wd]})에 외운 단어를 다시 보며 굳혀요.</span><button class="primary go-rev" id="go-rev">이번 주 복습하기 →</button>${lastKdBtn()}</li>`
+}
+/** 2.9.24 (오너: "최종 열었던 드라마 단어가 나와야되는건지는 모르겠지만 제안해줘"): 주말 안내에 '마지막으로 들은 드라마 Day N 표현 보기' (플레이어가 'kdp.lastDay' 에 적어 둠) */
+function lastKd(): (typeof kdDays)[number] | null {
+  if (JA) return null
+  const n = Number(localStorage.getItem('kdp.lastDay') || 0)
+  const d = n > 0 ? kdDays.find((k) => k.day === n) : undefined
+  return d && d.dn <= Math.max(lastDay(), today()) ? d : null
+}
+function lastKdBtn(): string {
+  const d = lastKd()
+  return d ? `<button class="go-kd" id="go-kd">마지막으로 들은 드라마 Day ${d.day} 표현 보기</button>` : ''
 }
 
 /** 무료 구독: 다이어리 단어가 없는 평일의 안내 (Day 30 뒤의 날이면 유료 안내) */
@@ -743,7 +755,7 @@ function hintHtml(text: string): string {
 function kdHead(d: number): string {
   const k = kdFor(d)
   if (!k) return ''
-  return `<li class="kdh"><span class="kd-t">${JA ? '하루의 성지 여행' : '에어포트 다이어리'} <b>Day ${k.day}</b></span><span class="kd-s">${esc(k.title_ko || k.title)}</span></li>`
+  return `<li class="kdh"><span class="kd-t">${JA ? '하루의 성지 여행' : '드라마 다이어리'} <b>Day ${k.day}</b></span><span class="kd-s">${esc(k.title_ko || k.title)}</span></li>`
 }
 
 function chkHtml(it: Item): string {
@@ -805,6 +817,18 @@ function more(): void {
 // 아래로 내리면 더 붙임 (5천여 개를 한 번에 그리지 않음)
 new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && view === 'words' && more(), { rootMargin: '800px' }).observe($('more'))
 
+// 2.9.24 주말 안내의 '마지막으로 들은 드라마 Day N 표현 보기' → 그 Day 가 나온 날의 단어
+list.addEventListener('click', (e) => {
+  if (!(e.target as HTMLElement).closest('#go-kd')) return
+  const d = lastKd()
+  if (!d) return
+  // 주말 안내 아래에 그 Day 표현을 바로 펼침 (날짜를 옮기지 않음: 새 기기는 단어장 시작일 앞의 날로 못 감)
+  ;(e.target as HTMLElement).closest('#go-kd')!.remove()
+  results = d.items
+  dayNo = new Map(results.map((it, i) => [it.en, i + 1]))
+  shown = results.length
+  list.insertAdjacentHTML('beforeend', kdHead(d.dn) + results.map((it, i) => rowHtml(it, '', i + 1, true)).join(''))
+})
 // 주말 안내의 '이번 주 복습하기' → 복습 탭 (대상: 금주)
 list.addEventListener('click', (e) => {
   if (!(e.target as HTMLElement).closest('#go-rev')) return
@@ -1069,7 +1093,7 @@ function renderSettings(): void {
     `${fmt(dc.total)}개 — 일상 영어 ${fmt(dc.daily ?? 0)} (구동사·대화 표현·일상 단어, 자동 생성) · 회의 표현 ${fmt(dc.base)} · 건축·공사 ${fmt(dc.aec)} (Reply Coach ${source.commit || '?'} 용어집). ` +
     '순위·발음기호·품사·예문·소리는 자동으로 만든 것이라 틀린 곳이 있을 수 있어요.' +
     (ACCESS.free
-      ? ` 지금은 무료 회원이라 에어포트 다이어리 Day 1~${ACCESS.freeKd}의 단어(${fmt(items.length)}개)만 받아요.` +
+      ? ` 지금은 무료 회원이라 드라마 다이어리 Day 1~${ACCESS.freeKd}의 단어(${fmt(items.length)}개)만 받아요.` +
         (ACCESS.locked?.words ? ` 업무·일상 단어 ${fmt(ACCESS.locked.words)}개는 구독하면 열려요.` : '')
       : '')
   $('ver').textContent = `빌드 ${__BUILD__}`
@@ -1264,7 +1288,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const w = ACCESS.locked?.words ? ` ${fmt(ACCESS.locked.words)}개` : ''
     box.insertAdjacentHTML(
       'beforeend',
-      `<p class="note free-note">무료 회원은 에어포트 다이어리 Day 1~${ACCESS.freeKd}의 단어를 그날그날 받아요. 날마다 더하는 업무·일상 단어${w}와 목표·범위·품사 고르기는 🔒 구독하면 열려요.</p>`,
+      `<p class="note free-note">무료 회원은 드라마 다이어리 Day 1~${ACCESS.freeKd}의 단어를 그날그날 받아요. 날마다 더하는 업무·일상 단어${w}와 목표·범위·품사 고르기는 🔒 구독하면 열려요.</p>`,
     )
   }
   if (ACCESS.err) {

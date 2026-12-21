@@ -3265,3 +3265,16 @@ html body .tabs .to-prev:active b {
 :root[data-theme='dark'] body .tabs .to-prev span {
   color: #c9d2ff;
 }
+
+/* 2.9.24 받는 중 안내 · 주말 안내의 '마지막으로 들은 드라마' 단추 */
+.kdv-load p { color: var(--sub); }
+html body .list .wkend .go-kd {
+  margin-top: 0.2em;
+  padding: 0.6em 1.1em;
+  border: 1.5px solid var(--dk-stitch, #e9b9a4);
+  border-radius: 999px;
+  background: var(--card, #fff);
+  color: var(--cocoa, #5a463a);
+  font-size: calc(var(--fs) * 0.74);
+  font-weight: 700;
+}

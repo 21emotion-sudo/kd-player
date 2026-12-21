@@ -161,7 +161,7 @@ export const levels = JA ? [...new Set(items.map((it) => it.lv).filter((x): x is
 
 export const GROUP_LABEL: Record<Group, string> = JA
   ? { base: '회의 표현', aec: '건축·공사', daily: '자주 쓰는 단어', kd: '하루의 성지 여행' }
-  : { base: '회의 표현', aec: '건축·공사', daily: '일상 영어', kd: '에어포트 다이어리' }
+  : { base: '회의 표현', aec: '건축·공사', daily: '일상 영어', kd: '드라마 다이어리' }
 export const POS_LABEL: Record<Pos, string> = { v: '동사', n: '명사', a: '형용사·부사', x: '표현' }
 /** 순위 표시: 업무(회의·건축)와 일상 영어는 순위가 따로 */
 export const rankLabel = (it: Item) =>

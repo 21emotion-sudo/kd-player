@@ -76,7 +76,7 @@ const JA_MANIFEST = {
 }
 /** index.html 의 영어 단어장 글 → 일본어 단어장 글 [원래, 바꿀 것, 개수] (원래 글이 바뀌면 빌드가 멈춤 — 고쳐 맞출 것) */
 const JA_HTML: [string, string, number][] = [
-  ['<title>단어장</title>', '<title>말통 일본어 단어장</title>', 1],
+  ['<title>말통 영어 단어장</title>', '<title>말통 일본어 단어장</title>', 1],
   ['content="일상 영어 + 건축·공사·회의 영어 단어장 — 간격 반복으로 외우기"', 'content="자주 쓰는 일본어 단어 + 드라마 표현 단어장 — 간격 반복으로 외우기"', 1],
   ['<meta name="apple-mobile-web-app-title" content="단어장" />', '<meta name="apple-mobile-web-app-title" content="일본어 단어장" />', 1],
   ['<html lang="ko">', '<html lang="ko" class="ja">', 1],
@@ -86,7 +86,7 @@ const JA_HTML: [string, string, number][] = [
   ['영어→한글 / 한글→영어로 확인해요', '일본어→한글 / 한글→일본어로 확인해요', 1],
   ['placeholder="영어·한글 검색"', 'placeholder="일본어·한글 검색"', 1],
   ['>일상 영어<', '>자주 쓰는 단어<', 2],
-  ['>에어포트 다이어리</button>', '>하루의 성지 여행</button>', 1],
+  ['>드라마 다이어리</button>', '>하루의 성지 여행</button>', 1],
   ['>알파벳 순</button>', '>가나 순</button>', 1],
   ['<option value="all">전체 (일상·업무 섞어서)</option>', '<option value="all">전체</option>', 1],
   ['<button data-v="en" aria-pressed="false">영어</button>', '<button data-v="en" aria-pressed="false">일본어</button>', 1],
