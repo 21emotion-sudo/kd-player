@@ -2231,8 +2231,8 @@ html body .mtl i{width:3.2em;height:2.7em}
 html body #tTitle .mtl i{width:60px;height:50px}
 html body.hdH #top #tTitle .mtl i{width:86px;height:72px;margin-bottom:0}
 html body .lgHome i{width:52px;height:44px}
-html.ui2 body:not(.hdH) #top #u2Back.lgHome i{width:50px;height:42px}
-html.ui2 body:not(.hdH) #top #u2Back.lgHome{width:52px}
+html.ui2 body:not(.hdH) #top #u2Back.lgHome i{width:44px;height:37px}
+html.ui2 body:not(.hdH) #top #u2Back.lgHome{width:46px}
 html.dark body .mtl i,html.dark body .lgHome i{background-image:url(img/ui/maltong-dark.webp)}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
@@ -8537,7 +8537,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.51';
+const VER = '2.9.52';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
