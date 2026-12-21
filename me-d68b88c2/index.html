@@ -5437,15 +5437,28 @@ async function tkCall(said, end, audio) {
      → 목소리를 따로 부르지 않아 바로 들림. 옛 서버는 voice를 모르고 무시 → 예전처럼 따로 부름 */
   /* 2.9.15: 목소리를 talk 응답에 같이 담지 않음 (글이 목소리를 기다리지 않게) · 목소리는 tkSay가 fn say로 따로 받음 */
   const ms0 = Date.now();
-  const r = await gsPost('talk', { set: tkSetOut(), hist: tkHist(), said: said || '', end: !!end, audio: audio || undefined, lang: tkJa() ? 'ja' : undefined, voice: undefined });
+  /* 2.9.54 (오너: AI 첫 소리까지 너무 오래): 첫 마디만은 글과 목소리를 한 번에 받음 (서버 v5.10.1+ voice) · 둘째 마디부터는 2.9.15처럼 글 먼저 */
+  const v1 = !said && !end && !TK.turns.length && tkOpVoice();
+  const r = await gsPost('talk', { set: tkSetOut(), hist: tkHist(), said: said || '', end: !!end, audio: audio || undefined, lang: tkJa() ? 'ja' : undefined, voice: v1 ? { g: TK.set.ai.g } : undefined });
   if (r && r.say && r.say.pcm && r.reply_en) {
     try { const wb = pcmWav(r.say.pcm, r.say.rate || 24000), k = 'ai' + TK.set.ai.g + ':' + r.reply_en; tkWav.set(k, URL.createObjectURL(wb));
       caches.open(TK_SAYC).then(c => c.put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } }))).catch(() => { }); } catch (e) { }
   } else if (r && r.sayErr && /다 썼/.test(r.sayErr)) tkSayOff = new Date().toDateString();
   if (r && r.max) { aiLeft = { left: r.left, max: r.max }; try { akKeyUI(); } catch (e) { } }
   if (r && r.trialWeek != null) TK.tw = r.trialWeek;
-  TK.ms = { t0: ms0, tx: Date.now(), vo: 0, en: r && r.reply_en, au: !!audio, ms: r && r.ms, gms: r && r.gms, hms: r && r.hms }; tkMsShow();
+  TK.ms = { t0: ms0, tx: Date.now(), vo: 0, en: r && r.reply_en, au: !!audio, kb: audio ? Math.round(audio.length * 0.75 / 1024) : 0, ms: r && r.ms, gms: r && r.gms, hms: r && r.hms }; tkMsShow();
   return r;
+}
+function tkOpVoice() { return !!(LIB && LIB.me && LIB.me.voice) && !S.tkMute && !!(TK.p && (TK.p.auto || tkHandsOn())) && tkSayOff !== new Date().toDateString(); }
+/* 2.9.54 (오너: AI 첫 소리까지 6~7초): 같은 상황의 첫 마디를 이 휴대폰에 3개까지 기억 → 2개 이상이면 그중 하나로 바로 시작 (목소리도 보관된 것)
+   가끔(4번에 1번) 3개가 안 찼으면 새로 받아 채움 · 상황 · 역할 · 수준 · 언어 · 목소리 성별이 같을 때만 */
+const TK_OPK = 'kdp.tkOp';
+function tkOpKey() { try { return JSON.stringify([tkSetOut(), TK.set.ai.g]); } catch (e) { return ''; } }
+function tkOpGet() { const k = tkOpKey(), all = safeJSON(localStorage.getItem(TK_OPK)) || {}, L = (k && all[k]) || []; if (L.length < 2 || (L.length < 3 && Math.random() < 0.25)) return null; return L[Math.floor(Math.random() * L.length)]; }
+function tkOpPut(r) {
+  const k = tkOpKey(); if (!k || !r || !r.reply_en) return;
+  try { const all = safeJSON(localStorage.getItem(TK_OPK)) || {}, L = all[k] || []; if (L.some(x => x.en === r.reply_en)) return; L.push({ en: r.reply_en, ko: r.reply_ko || '', kana: r.reply_kana || '' }); all[k] = L.slice(-3);
+    const ks = Object.keys(all); while (ks.length > 40) delete all[ks.shift()]; localStorage.setItem(TK_OPK, JSON.stringify(all)); } catch (e) { }
 }
 /* 2.9.26 (오너: "반응속도가 여전히 좀 느려"): 관리자에게만 걸린 시간을 보여 줌 – 서버가 글을 주기까지 · 그 뒤 목소리가 나오기까지 */
 function tkMsShow() {
@@ -5453,7 +5466,7 @@ function tkMsShow() {
   if (!m || !(LIB && LIB.me && LIB.me.plan === 'owner')) { el.textContent = ''; return; }
   const f = n => (n / 1000).toFixed(1);
   const sv = m.ms > 0 ? ' (서버 ' + f(m.ms) + (m.hms > 0 ? ' · 받아쓰기 ' + f(m.hms) : '') + (m.gms > 0 ? ' · AI 답 ' + f(m.gms) : '') + ')' : '';
-  el.textContent = '⏱ ' + (m.au ? '받아쓰기+답 ' : '답 글 ') + f(m.tx - m.t0) + '초' + sv + (m.vo ? ' · 목소리 +' + f(m.vo - m.tx) + '초' + (m.ph ? ' (휴대폰 음성)' : m.vc ? ' (저장된 목소리)' : '') : m.sv ? ' · 목소리 받음 +' + f(m.sv - m.tx) + '초' : '');
+  el.textContent = '⏱ ' + (m.au ? '받아쓰기+답' + (m.kb ? '(소리 ' + m.kb + 'KB) ' : ' ') : m.op ? '휴대폰에 기억한 첫 마디 ' : '답 글 ') + f(m.tx - m.t0) + '초' + sv + (m.vo ? ' · 목소리 +' + f(m.vo - m.tx) + '초' + (m.ph ? ' (휴대폰 음성)' : m.vc ? ' (저장된 목소리)' : '') : m.sv ? ' · 목소리 받음 +' + f(m.sv - m.tx) + '초' : '');
 }
 $('#tkStart').onclick = async () => {
   if (!$('#tkSit').value.trim() && TK_PRE[TK.rnd]) {   // 1.41.1: 비워 두면 흐린 글씨(무작위 상황)로 시작
@@ -5474,7 +5487,10 @@ $('#tkStart').onclick = async () => {
   TK.turns = []; TK.sum = null; TK.saved = ''; TK.rv = null;
   tkPane('tkChat'); $('#tkTop').textContent = sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = 'AI가 말하려고 준비 중…'; tkTick(1, 'AI가 말하려고 준비 중…');
   $('#tkStart').disabled = true;
-  try { const r = await tkCall('', false); TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); tkAfterAi(r.reply_en); }
+  try { const c = tkOpGet(); let r;
+    if (c) { r = { reply_en: c.en, reply_ko: c.ko, reply_kana: c.kana }; TK.ms = { t0: Date.now(), tx: Date.now(), vo: 0, en: c.en, op: 1 }; tkMsShow(); }
+    else { r = await tkCall('', false); tkOpPut(r); }
+    TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); tkAfterAi(r.reply_en); }
   catch (e) { $('#tkLog').innerHTML = `<div class="qa err"><div class="a">시작하지 못했습니다: ${esc(e.message || e)}</div></div>`; $('#tkFoot').style.display = 'none'; }
   finally { tkTick(0); $('#tkStart').disabled = false; $('#tkWait').textContent = ''; }
 };
@@ -5666,7 +5682,7 @@ async function tkVSend(blob) {
   if (TK.busy) return; TK.busy = true; tkVBtn('busy'); $('#tkSend').disabled = true; $('#tkWait').textContent = '받아쓰고 답하는 중…'; tkTick(1, '받아쓰고 답하는 중…');
   let ok = '', miss = false;
   try {
-    const wav = await recToWav(await blob.arrayBuffer());
+    const wav = await recToWav(await blob.arrayBuffer(), true);
     if (wav.byteLength > 1000000) throw new Error('말이 너무 길어요 · 30초 안으로 말해 주세요');
     const au = b64(wav), my = TK.sendN = (TK.sendN || 0) + 1;
     /* 2.9.29 (오너: "받아쓰기 두 번 하는 거 한 번으로 줄여줘"): 따로 부르던 hear를 뺌 – talk(audio)가 받아쓴 말(heard)을 답과 함께 줌 · 그동안 내 말풍선 자리에 '받아 적는 중' */
@@ -7404,13 +7420,16 @@ async function tkSideLoad() {
 const DICT_SYS = "너는 받아쓰기 도우미다. 음성은 한국인 영어 학습자가 영어 문장에 대해 묻는 말로, 한국어와 영어가 섞여 있다. 들리는 그대로 받아 적어라. 영어로 말한 부분은 영어 알파벳으로, 한국어로 말한 부분은 한글로 적는다. 발음이 서툴러도 [참고 문장]을 참고해서 학습자가 실제로 말한 영어 단어를 알아내라. 단, 학습자가 참고 문장과 다르게 말한 단어는 참고 문장으로 고치지 말고 말한 그대로 적어라 (그 차이가 질문의 핵심이다). 답하거나 설명하지 말고 받아쓴 글만 출력하라. 말소리가 없으면 빈 줄만 출력하라.";
 var rec = null;
 function b64(buf) { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
-async function recToWav(blob) {   // any recorded format -> 16 kHz mono WAV (Gemini reads WAV everywhere)
+async function recToWav(blob, trim) {   // any recorded format -> 16 kHz mono WAV (Gemini reads WAV everywhere)
   const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
   const src = await new Promise((ok, no) => { const p = ac.decodeAudioData(blob, ok, no); if (p && p.then) p.then(ok, no); }).catch(() => null);
   try { ac.close(); } catch (e) { } if (!src) throw new Error('녹음을 읽지 못했습니다');
   const R = 16000, n = Math.max(1, Math.ceil(src.duration * R)), oc = new OfflineAudioContext(1, n, R);
   const bs = oc.createBufferSource(); bs.buffer = src; bs.connect(oc.destination); bs.start();
-  const d = (await oc.startRendering()).getChannelData(0), out = new DataView(new ArrayBuffer(44 + d.length * 2));
+  let d = (await oc.startRendering()).getChannelData(0);
+  /* 2.9.55 (오너 캡처: 녹음을 보내고 답까지 12.7초 · 서버 밖 8초): AI 대화는 말 앞뒤의 조용한 부분을 잘라 보내는 소리를 줄임 (말 앞 0.25초 · 뒤 0.35초는 남김) */
+  if (trim) d = wavTrim(d, R);
+  const out = new DataView(new ArrayBuffer(44 + d.length * 2));
   /* 2.3.12 작은 소리 키우기 (귀뜸 normalize 와 같음): 가장 큰 곳이 -3 dB 근처가 되게, 최대 8배 – 멀리서·작게 한 말을 받아쓰기가 더 잘 알아들음 */
   let pk = 1e-4; for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; }
   const gn = Math.min(8, 0.7 / pk); if (gn > 1.05) for (let i = 0; i < d.length; i++) d[i] *= gn;
@@ -7419,6 +7438,16 @@ async function recToWav(blob) {   // any recorded format -> 16 kHz mono WAV (Gem
   out.setUint32(24, R, true); out.setUint32(28, R * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, d.length * 2, true);
   for (let i = 0; i < d.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 0x7fff, true);
   return out.buffer;
+}
+function wavTrim(d, R) {
+  const F = Math.round(R * 0.02), nf = Math.floor(d.length / F); if (nf < 10) return d;
+  const rm = new Float32Array(nf); let mx = 0;
+  for (let f = 0; f < nf; f++) { let s2 = 0; for (let i = f * F; i < (f + 1) * F; i++) s2 += d[i] * d[i]; rm[f] = Math.sqrt(s2 / F); if (rm[f] > mx) mx = rm[f]; }
+  const th = Math.max(0.003, mx * 0.08); let a = -1, b = -1;
+  for (let f = 0; f < nf; f++) if (rm[f] > th) { if (a < 0) a = f; b = f; }
+  if (a < 0) return d;
+  const s0 = Math.max(0, a * F - Math.round(R * 0.25)), s1 = Math.min(d.length, (b + 1) * F + Math.round(R * 0.35));
+  return s1 - s0 >= R * 0.5 && s1 - s0 < d.length ? d.slice(s0, s1) : d;
 }
 /* push to talk: hold the button and speak, let go and the question is asked */
 const MIC_IDLE = '🎤 누른 채 말하기';
@@ -8589,7 +8618,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.53';
+const VER = '2.9.55';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드

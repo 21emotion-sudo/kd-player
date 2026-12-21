@@ -5402,7 +5402,9 @@ async function tkCall(said, end, audio) {
      → 목소리를 따로 부르지 않아 바로 들림. 옛 서버는 voice를 모르고 무시 → 예전처럼 따로 부름 */
   /* 2.9.15: 목소리를 talk 응답에 같이 담지 않음 (글이 목소리를 기다리지 않게) · 목소리는 tkSay가 fn say로 따로 받음 */
   const ms0 = Date.now();
-  const r = await gsPost('talk', { set: tkSetOut(), hist: tkHist(), said: said || '', end: !!end, audio: audio || undefined, lang: tkJa() ? 'ja' : undefined, voice: undefined });
+  /* 2.9.54 (오너: AI 첫 소리까지 너무 오래): 첫 마디만은 글과 목소리를 한 번에 받음 (서버 v5.10.1+ voice) · 둘째 마디부터는 2.9.15처럼 글 먼저 */
+  const v1 = !said && !end && !TK.turns.length && tkOpVoice();
+  const r = await gsPost('talk', { set: tkSetOut(), hist: tkHist(), said: said || '', end: !!end, audio: audio || undefined, lang: tkJa() ? 'ja' : undefined, voice: v1 ? { g: TK.set.ai.g } : undefined });
   if (r && r.say && r.say.pcm && r.reply_en) {
     try { const wb = pcmWav(r.say.pcm, r.say.rate || 24000), k = 'ai' + TK.set.ai.g + ':' + r.reply_en; tkWav.set(k, URL.createObjectURL(wb));
       caches.open(TK_SAYC).then(c => c.put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } }))).catch(() => { }); } catch (e) { }
@@ -5412,13 +5414,24 @@ async function tkCall(said, end, audio) {
   TK.ms = { t0: ms0, tx: Date.now(), vo: 0, en: r && r.reply_en, au: !!audio, ms: r && r.ms, gms: r && r.gms, hms: r && r.hms }; tkMsShow();
   return r;
 }
+function tkOpVoice() { return !!(LIB && LIB.me && LIB.me.voice) && !S.tkMute && !!(TK.p && (TK.p.auto || tkHandsOn())) && tkSayOff !== new Date().toDateString(); }
+/* 2.9.54 (오너: AI 첫 소리까지 6~7초): 같은 상황의 첫 마디를 이 휴대폰에 3개까지 기억 → 2개 이상이면 그중 하나로 바로 시작 (목소리도 보관된 것)
+   가끔(4번에 1번) 3개가 안 찼으면 새로 받아 채움 · 상황 · 역할 · 수준 · 언어 · 목소리 성별이 같을 때만 */
+const TK_OPK = 'kdp.tkOp';
+function tkOpKey() { try { return JSON.stringify([tkSetOut(), TK.set.ai.g]); } catch (e) { return ''; } }
+function tkOpGet() { const k = tkOpKey(), all = safeJSON(localStorage.getItem(TK_OPK)) || {}, L = (k && all[k]) || []; if (L.length < 2 || (L.length < 3 && Math.random() < 0.25)) return null; return L[Math.floor(Math.random() * L.length)]; }
+function tkOpPut(r) {
+  const k = tkOpKey(); if (!k || !r || !r.reply_en) return;
+  try { const all = safeJSON(localStorage.getItem(TK_OPK)) || {}, L = all[k] || []; if (L.some(x => x.en === r.reply_en)) return; L.push({ en: r.reply_en, ko: r.reply_ko || '', kana: r.reply_kana || '' }); all[k] = L.slice(-3);
+    const ks = Object.keys(all); while (ks.length > 40) delete all[ks.shift()]; localStorage.setItem(TK_OPK, JSON.stringify(all)); } catch (e) { }
+}
 /* 2.9.26 (오너: "반응속도가 여전히 좀 느려"): 관리자에게만 걸린 시간을 보여 줌 – 서버가 글을 주기까지 · 그 뒤 목소리가 나오기까지 */
 function tkMsShow() {
   const m = TK.ms, el = $('#tkMs'); if (!el) return;
   if (!m || !(LIB && LIB.me && LIB.me.plan === 'owner')) { el.textContent = ''; return; }
   const f = n => (n / 1000).toFixed(1);
   const sv = m.ms > 0 ? ' (서버 ' + f(m.ms) + (m.hms > 0 ? ' · 받아쓰기 ' + f(m.hms) : '') + (m.gms > 0 ? ' · AI 답 ' + f(m.gms) : '') + ')' : '';
-  el.textContent = '⏱ ' + (m.au ? '받아쓰기+답 ' : '답 글 ') + f(m.tx - m.t0) + '초' + sv + (m.vo ? ' · 목소리 +' + f(m.vo - m.tx) + '초' + (m.ph ? ' (휴대폰 음성)' : m.vc ? ' (저장된 목소리)' : '') : m.sv ? ' · 목소리 받음 +' + f(m.sv - m.tx) + '초' : '');
+  el.textContent = '⏱ ' + (m.au ? '받아쓰기+답 ' : m.op ? '휴대폰에 기억한 첫 마디 ' : '답 글 ') + f(m.tx - m.t0) + '초' + sv + (m.vo ? ' · 목소리 +' + f(m.vo - m.tx) + '초' + (m.ph ? ' (휴대폰 음성)' : m.vc ? ' (저장된 목소리)' : '') : m.sv ? ' · 목소리 받음 +' + f(m.sv - m.tx) + '초' : '');
 }
 $('#tkStart').onclick = async () => {
   if (!$('#tkSit').value.trim() && TK_PRE[TK.rnd]) {   // 1.41.1: 비워 두면 흐린 글씨(무작위 상황)로 시작
@@ -5439,7 +5452,10 @@ $('#tkStart').onclick = async () => {
   TK.turns = []; TK.sum = null; TK.saved = ''; TK.rv = null;
   tkPane('tkChat'); $('#tkTop').textContent = sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = 'AI가 말하려고 준비 중…'; tkTick(1, 'AI가 말하려고 준비 중…');
   $('#tkStart').disabled = true;
-  try { const r = await tkCall('', false); TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); tkAfterAi(r.reply_en); }
+  try { const c = tkOpGet(); let r;
+    if (c) { r = { reply_en: c.en, reply_ko: c.ko, reply_kana: c.kana }; TK.ms = { t0: Date.now(), tx: Date.now(), vo: 0, en: c.en, op: 1 }; tkMsShow(); }
+    else { r = await tkCall('', false); tkOpPut(r); }
+    TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); tkAfterAi(r.reply_en); }
   catch (e) { $('#tkLog').innerHTML = `<div class="qa err"><div class="a">시작하지 못했습니다: ${esc(e.message || e)}</div></div>`; $('#tkFoot').style.display = 'none'; }
   finally { tkTick(0); $('#tkStart').disabled = false; $('#tkWait').textContent = ''; }
 };
@@ -8542,7 +8558,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.53';
+const VER = '2.9.54';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
