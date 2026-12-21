@@ -2,7 +2,7 @@
 //  - 화면(index.html): 인터넷이 되면 늘 새것부터 받음 → 새로고침만 해도 새 버전. 안 되면(3초) 저장본으로
 //  - 앱 파일(js·css·아이콘): 처음 열 때 모두 저장. 이름에 해시가 붙어 있어 새 버전이면 새 파일을 받음
 //  - 소리(audio/*.mp3): 한 번 들으면 'vocab-audio' 에 저장 (새 버전이 와도 지우지 않음)
-const CACHE = 'jvocab-dac319383af8-mn1'
+const CACHE = 'jvocab-dac319383af8-mn2'
 const AUDIO = 'jvocab-audio'
 const FILES = ["./","./assets/index-B9jYHHeQ.css","./assets/index-M84dRA7r.js","./icons/apple-touch-icon.png","./icons/favicon-64.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./index.html","./maltong.webp","./manifest.webmanifest"]
 
