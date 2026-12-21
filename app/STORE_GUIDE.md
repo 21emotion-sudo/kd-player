@@ -1,4 +1,4 @@
-# 말통 (Maltong) – 앱스토어·플레이스토어 출시 안내서
+# 말N말 (Mal N Mal · 옛 이름 말통) – 앱스토어·플레이스토어 출시 안내서
 
 > ✅ **2026-12-20 약관·개인정보처리방침 공개** (오너 "올려"): https://21emotion-sudo.github.io/kd-player/legal/privacy.html · /legal/terms.html – 시행일 2026-12-21, 문의 review.maltong@gmail.com, 통신판매업 신고번호는 "신고 중" → 번호가 나오면 main·gh-pages 의 legal/terms.html 고쳐 올림 (gh-pages 자동 작업은 legal/ 을 보내지 않으므로 직접 push)
 
@@ -7,8 +7,8 @@
 
 | 항목 | 정한 값 |
 |---|---|
-| 앱 이름 (스토어) | 말통 – 드라마로 배우는 영어 회화 (12-16 사장님 결정. 같은 이름이 이미 있으면 뒤 설명을 바꿔 등록) |
-| 홈 화면 이름 | 말통 (영어 설정 기기: Maltong). 패키지·번들 ID `com.airportdiaries.app`은 그대로(사용자에게 안 보임) |
+| 앱 이름 (스토어) | 말N말 – 드라마로 배우는 영어 회화 (12-16 사장님 결정. 같은 이름이 이미 있으면 뒤 설명을 바꿔 등록) |
+| 홈 화면 이름 | 말N말 (영어 설정 기기: Maltong). 패키지·번들 ID `com.airportdiaries.app`은 그대로(사용자에게 안 보임) |
 | 앱 ID (번들 ID · 패키지 이름) | `com.airportdiaries.app` — **첫 업로드 뒤에는 못 바꿉니다.** 바꾸려면 그 전에 말씀해 주세요 |
 | 기본 구독 | `ad_basic_monthly` · 월 9,900원 · 자동 갱신 |
 | 상급 구독 | `ad_adv_monthly` · 월 13,900원 · 자동 갱신 |
@@ -74,7 +74,7 @@
 
 App Store·Google Play 결제를 한곳에서 확인해 주는 서비스입니다. 월 매출이 일정 금액(현재 US$2,500)을 넘기 전까지 무료입니다.
 
-☐ app.revenuecat.com 가입 → 프로젝트 "말통" 만들기
+☐ app.revenuecat.com 가입 → 프로젝트 "말N말" 만들기
 ☐ **Apps** 에 iOS 앱(번들 ID `com.airportdiaries.app`)과 Android 앱(패키지 `com.airportdiaries.app`) 추가
   - iOS: App Store Connect의 **In-App Purchase Key**(.p8)를 올림 (App Store Connect → 사용자 및 액세스 → 통합 → 앱 내 구입)
   - Android: Google Cloud 서비스 계정 JSON 을 올림 (RevenueCat 안내 화면을 그대로 따라 하면 됨 – 권한 반영까지 최대 36시간)
@@ -91,11 +91,11 @@ App Store·Google Play 결제를 한곳에서 확인해 주는 서비스입니�
 ## 3단계 – 스토어에 앱과 상품 만들기 (🧑 직접, 화면은 같이 보며)
 
 ### App Store Connect
-☐ 앱 → ＋ 신규 앱: 플랫폼 iOS, 이름 "말통 – 드라마로 배우는 영어 회화", 기본 언어 한국어, 번들 ID `com.airportdiaries.app` (먼저 developer.apple.com → Identifiers 에서 등록, In-App Purchase 기능 켬)
+☐ 앱 → ＋ 신규 앱: 플랫폼 iOS, 이름 "말N말 – 드라마로 배우는 영어 회화", 기본 언어 한국어, 번들 ID `com.airportdiaries.app` (먼저 developer.apple.com → Identifiers 에서 등록, In-App Purchase 기능 켬)
 ☐ **가격 및 사용 가능 여부 → 국가 또는 지역: 대한민국만** (오너 결정 2026-12-18 – EU 판매자(trader) 정보 공개 피함. 대한민국만이면 EU DSA trader 선언 없이 배포 가능). 구독·인앱 상품의 판매 국가도 대한민국만
   - ⚠️ 애플은 **개인 등록**이라 App Store 의 판매자 이름이 대표자 **본인 이름**으로 보임 (상호 아님). 애플은 법인만 조직으로 등록되므로 개인사업자는 바꿀 수 없음. 주소·전화는 EU 배포가 없으면 공개되지 않음
-☐ 앱을 만들면 **앱 정보 → Apple ID**(숫자)를 `app/native/config.js` 의 `share.appStoreUrl` 에 `https://apps.apple.com/kr/app/id숫자` 로 넣음 – 처음 화면 '말통 공유하기'가 아이폰에서 이 주소를 보냄 (비어 있으면 개발자 사이트 주소). 안드로이드는 Play 주소를 보냄. 앱에서는 웹앱 주소·추천 코드·'웹 가입 시 무료' 안내를 보내지 않음 (앱 밖 가입·결제로 이끄는 글은 심사 거절 사유 – 애플 3.1.1/3.1.3, Play 결제 정책)
-☐ 수익화 → **구독**: 구독 그룹 "말통 멤버십" 하나에 네 상품 (월간·연간을 같은 그룹에 넣어야 바꿀 때 이중 결제가 안 됨)
+☐ 앱을 만들면 **앱 정보 → Apple ID**(숫자)를 `app/native/config.js` 의 `share.appStoreUrl` 에 `https://apps.apple.com/kr/app/id숫자` 로 넣음 – 처음 화면 '말N말 공유하기'가 아이폰에서 이 주소를 보냄 (비어 있으면 개발자 사이트 주소). 안드로이드는 Play 주소를 보냄. 앱에서는 웹앱 주소·추천 코드·'웹 가입 시 무료' 안내를 보내지 않음 (앱 밖 가입·결제로 이끄는 글은 심사 거절 사유 – 애플 3.1.1/3.1.3, Play 결제 정책)
+☐ 수익화 → **구독**: 구독 그룹 "말N말 멤버십" 하나에 네 상품 (월간·연간을 같은 그룹에 넣어야 바꿀 때 이중 결제가 안 됨)
   - 순위 **1위**: `ad_custom_yearly` 맞춤형 연간 (1년, ₩349,000) – 판매 결정 전이면 만들지 않거나 '판매 안 함'으로 둠
   - 순위 2위: `ad_adv_yearly` 상급 연간 (1년, ₩139,000) · `ad_adv_monthly` 상급 (1개월, ₩13,900) – 같은 순위 = 월↔연 바꾸기는 다음 갱신일부터
   - 순위 3위: `ad_basic_yearly` 기본 연간 (1년, ₩99,000) · `ad_basic_monthly` 기본 (1개월, ₩9,900)
@@ -148,9 +148,9 @@ Claude 가 준비한 것: `app/server/Store.gs`(새 파일), `app/server/apply-s
 
 ☐ 개인정보처리방침·이용약관 (`legal/privacy.html`, `legal/terms.html` 초안 있음) → 노란 칸(운영자 정보·연락처·시행일) 채우고 웹에 올림
 ☐ 스크린샷: iPhone 6.9" (1320×2868) 3~10장, Android 폰 2~8장 → 🤖 Claude 가 실제 화면으로 만들어 드림
-☐ 앱 아이콘 (2026-12-17 말통 새 아이콘, 앱 빌드에는 이미 들어감): Google Play 앱 아이콘 512×512 = 저장소 `tools/icon/maltong/playstore-icon-512.png` 를 Play Console › 기본 스토어 등록정보에 올림. App Store 는 앱 빌드 안의 1024 아이콘을 그대로 씀 (따로 올릴 것 없음)
+☐ 앱 아이콘 (2026-12-17 말N말 새 아이콘, 앱 빌드에는 이미 들어감): Google Play 앱 아이콘 512×512 = 저장소 `tools/icon/maltong/playstore-icon-512.png` 를 Play Console › 기본 스토어 등록정보에 올림. App Store 는 앱 빌드 안의 1024 아이콘을 그대로 씀 (따로 올릴 것 없음)
 ☐ 설명문(한국어·영어), 키워드, 지원 URL
-  - 한 줄 소개 (R38, 2026-12-15 확정 – 사장님 수정 문구, 메일 틀 v4.5·플레이어 1.24.6과 같음. 처음 문구 "최빈도 순 영어 5,000단어로 …"는 쓰지 않음): "영어 5,000단어를 최빈도 순으로 공항 건설 드라마로 듣는 말통" → **Google Play 간단한 설명**에 그대로 (43/80자). App Store 부제는 30자 한도라 그대로 두고 **프로모션 텍스트 맨 앞**에 넣음. 앱 이름·홈 화면 아이콘 이름은 그대로
+  - 한 줄 소개 (R38, 2026-12-15 확정 – 사장님 수정 문구, 메일 틀 v4.5·플레이어 1.24.6과 같음. 처음 문구 "최빈도 순 영어 5,000단어로 …"는 쓰지 않음): "영어 5,000단어를 최빈도 순으로 공항 건설 드라마로 듣는 말N말" → **Google Play 간단한 설명**에 그대로 (43/80자). App Store 부제는 30자 한도라 그대로 두고 **프로모션 텍스트 맨 앞**에 넣음. 앱 이름·홈 화면 아이콘 이름은 그대로
 ☐ **애플 "앱 개인정보" (App Privacy)**: 수집함 – 이메일(앱 기능·계정), 구매 내역(앱 기능), 사용자 콘텐츠(AI 질문·대화·통역의 글과 음성, 앱 기능, 추적 없음) · **사진·기타 사용자 콘텐츠(나만의 드라마 참고 파일, 2.7.2 / 서버 v5.14.2+ – 맞춤형·맘껏·관리자만, 앱 기능, 추적 없음)** · iOS Info.plist 카메라·사진 보관함 안내 문구 넣음 (파일 고르기 창의 '사진 찍기'·'사진 보관함'), **광고 데이터 – Google AdMob: 기기 ID 아님(추적 허용을 묻지 않음 → IDFA 없음), 대략적 위치·제품 상호작용(타사 광고, 추적 없음)** · 추적 안 함 (ATT 창 없음, iOS는 맞춤이 아닌 광고만 요청)
 ☐ **구글 데이터 보안**: 위와 같은 내용(**사진 · 파일 및 문서** = 나만의 드라마 참고 파일, 사용자가 고른 것만, 앱 기능, 서버에 저장 · 지우기 가능 · 보관: 앱에서 지우면 바로, 계정 삭제 때 전부, 구독 끝난 날부터 90일 뒤 삭제 – 오너 결정 2026-12-19 "진행시켜") + **기기 또는 기타 ID(광고 ID) – 광고·마케팅, Google AdMob 과 공유**, 대략적 위치·앱 상호작용(광고), 전송 중 암호화 예, 삭제 요청 가능 예(앱 안 계정 삭제)
 ☐ 심사 메모(App Review Information)에 적을 것
@@ -186,7 +186,7 @@ Claude 가 준비한 것: `app/server/Store.gs`(새 파일), `app/server/apply-s
 | 무엇 | 어디서 | 상태 |
 |---|---|---|
 | Android 디버그 APK (결제 키 없이 화면 확인용) | 이 클라우드 환경 | ✅ 만들어 봄 |
-| Android 출시용 AAB (서명 키 필요) | 이 클라우드 환경 | ✅ 12-20 업로드 키 만듦: 오너 드라이브 **비공개 폴더 '말통_서명키_비공개'** (공유 없음 – 스토어 폴더는 공유돼 있어 넣지 않음)에 maltong-upload.jks + 비밀번호 안내. 별칭 maltong-upload, SHA-256 81:AA:2B:2D:…:8D:6A. 새 세션에서는 이 두 파일을 받아 app/android/ 에 두고 keystore.properties(storeFile=maltong-upload.jks …) 를 만든 뒤 `./gradlew bundleRelease` – 둘 다 .gitignore 됨. Play 앱 서명(구글 보관 키) 사용. 만든 AAB 는 **비공개 저장소 21emotion-sudo/maltong-builds** 의 android/ 에 올림 (드라이브 연결은 7MB 한도라 52MB AAB 불가) – 오너가 github.com 에서 내려받아 Play Console 에 업로드. 다음 빌드마다 versionCode 올리기 |
+| Android 출시용 AAB (서명 키 필요) | 이 클라우드 환경 | ✅ 12-20 업로드 키 만듦: 오너 드라이브 **비공개 폴더 '말N말_서명키_비공개'** (공유 없음 – 스토어 폴더는 공유돼 있어 넣지 않음)에 maltong-upload.jks + 비밀번호 안내. 별칭 maltong-upload, SHA-256 81:AA:2B:2D:…:8D:6A. 새 세션에서는 이 두 파일을 받아 app/android/ 에 두고 keystore.properties(storeFile=maltong-upload.jks …) 를 만든 뒤 `./gradlew bundleRelease` – 둘 다 .gitignore 됨. Play 앱 서명(구글 보관 키) 사용. 만든 AAB 는 **비공개 저장소 21emotion-sudo/maltong-builds** 의 android/ 에 올림 (드라이브 연결은 7MB 한도라 52MB AAB 불가) – 오너가 github.com 에서 내려받아 Play Console 에 업로드. 다음 빌드마다 versionCode 올리기 |
 | iOS 빌드 → TestFlight | Mac 이 없으므로 **GitHub Actions(macOS)** 또는 Codemagic | 애플 계정 생기면 – App Store Connect API 키 필요 |
 
 앱 다시 만들기 (app/ 폴더):
