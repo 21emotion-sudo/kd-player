@@ -2061,6 +2061,10 @@ html body .u2Tun .tunC{flex:none;width:132px;box-sizing:border-box;padding:6px 1
 html body .u2Tun .tunC::after{content:'';position:absolute;right:-9px;top:46%;width:18px;border-top:2px dashed rgba(217,203,188,.55)}
 html body .u2Tun .tunC:last-child::after{display:none}
 html body .u2Tun .tunC.on{opacity:1}
+html body .u2Tun .tunC.tunUp{opacity:.9;color:#f3cfae;cursor:pointer;gap:0}
+html body .u2Tun .tunC.tunUp:first-child{margin-left:-132px}
+html body .u2Tun .tunC.tunUp small{font-size:10.5px}
+html body .u2Tun .tunC.tunUp b{font-size:12.5px;color:#ffdcbd}
 html body .u2Tun .tunC em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.6px;color:#f0a47f}
 html body .u2Tun .tunC small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body .u2Tun .tunC b{font-size:13.5px;color:#fff6ec;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2099,7 +2103,7 @@ html body .pFd>.pSl{grid-template-rows:0fr}
 html body .pFd>.pSl>.pSlI{opacity:0;visibility:hidden;transition:transform .42s cubic-bezier(.3,.85,.3,1),opacity .32s ease,visibility 0s .42s}
 html body #pChW.pFd>.pSl>.pSlI{transform:translateY(-45%)}
 html body #ctl.pFd>.pSl>.pSlI{transform:translateY(45%)}
-html body .pBand{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none;cursor:pointer;font:700 11.5px/1 var(--sans);letter-spacing:2px;-webkit-tap-highlight-color:transparent}
+html body .pBand{touch-action:none;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none;cursor:pointer;font:700 11.5px/1 var(--sans);letter-spacing:2px;-webkit-tap-highlight-color:transparent}
 html body .pBand b{font-weight:800}
 html body .pBand small{font-size:11px;font-weight:600;letter-spacing:.2px;opacity:.85;max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body #pChW:not(.pFd) #pChN{display:none}
@@ -6530,16 +6534,23 @@ function newestDay(key) { const fo = LIB && (LIB.folders || []).find(x => x.key 
 function homeOpen(f, go) {
   if (!f) { toast('아직 받을 에피소드가 없어요 · 잠시 뒤 다시'); return; }
   pause(); setMode('diary');
-  if (go) { const pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id ? pos[1] : 0 }); return; }   // 1.30.0: 큰 단추 = 바로 재생 (듣던 곳부터)
+  if (go) { const pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id && !finOf()[f.id] ? pos[1] : 0 }); return; }   // 2.9.33 다 들은 편은 처음부터   // 1.30.0: 큰 단추 = 바로 재생 (듣던 곳부터)
   if (S.tn !== 1) startQueue([f.id]); else openTrack(f, {}).then(readyHint);
 }
 /* 1.30.0: 다이어리 큰 단추가 틀 것 – 오늘 새 에피소드를 아직 안 열었으면 그것, 아니면 듣던 것 */
+/* 2.9.33 (오너: "내가 들은 마지막이 나오면 좋을거 같애 끝까지 다들었으면 그 다음화를 보여주고"): 오늘의 한 편 = 마지막으로 들은 편 → 끝까지 들었으면 다음 화
+   끝까지 들음 = kdp.fin (끝 4초 안까지 재생 또는 끝남) · 다음 화가 아직 없으면 그 편 다시 듣기 · 한 번도 안 들었으면 최신 편 */
+function finOf() { return safeJSON(localStorage.getItem('kdp.fin')) || {}; }
+function finMark(id) { if (!id) return; const m = finOf(); if (m[id]) return; m[id] = 1; try { localStorage.setItem('kdp.fin', JSON.stringify(m)); } catch (e) { } }
+function dayFiles(f) { const fo = f && LIB && (LIB.folders || []).find(x => x.files.some(y => y.id === f.id)); return fo ? fo.files.filter(y => { const r = dayRange(y.name); return r && r[0] === r[1]; }).slice().sort(sortFiles).map(y => fileById(y.id)).filter(Boolean) : []; }
+function pickLast(lp) {
+  if (!lp) return null; if (!finOf()[lp.id]) return { f: lp, how: '이어 듣기' };
+  const fs = dayFiles(lp), i = fs.findIndex(f => f.id === lp.id), nx = i >= 0 ? fs[i + 1] : null;
+  return nx ? { f: nx, how: '다음 화' } : { f: lp, how: '다 들었어요 · 다시 듣기' };
+}
 function homePick(b1) {   // 2.6.3 b1: 중급(B1) 칸 – 다른 등급에서 연 Day는 빼고 B1에서 마지막으로 연 Day
   const g = localStorage.getItem('kdp.last'), gf = g && fileById(g), last = b1 ? localStorage.getItem('kdp.lastL0') || (gf && !isAdv(gf.name) ? g : '') : g, lf = last && fileById(last), nf = newestDay('continuous');
-  const seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
-  if (nf && (!lf || (nf.id !== lf.id && !seen[nf.id]))) return { f: nf, how: '새 에피소드' };
-  if (lf) return { f: lf, how: '이어 듣기' };
-  return { f: nf, how: '최신 에피소드' };
+  return pickLast(lf) || { f: nf, how: '새 에피소드' };
 }
 /* 1.30.0: AI와 대화 큰 단추가 고를 상황 – 내가 가장 많이 한 상황 → 지난번 상황 → 내 트랙에 맞는 상황 */
 function tkFav() {
@@ -6712,12 +6723,12 @@ function u2Pick(key) {
     const fo = (LIB.folders || []).find(x => x.key === 'my'), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
     const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [], lv = localStorage.getItem('kdp.lastL3'), lp = lv && fileById(lv);
     if (!fs.length) return { t1: '나만의 드라마 준비 중', t2: MYROLE && MYROLE.t ? '적은 역할로 첫 편을 만들고 있어요 · 보통 다음 날 올라와요' : '설정 › 내 역할을 직접 적기에 내 상황을 적어 주세요', how: EN_LV.my, go: () => { openSet(); setTimeout(() => { const e = $('#myRoleSet'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } };
-    p = lp && isAdv(lp.name) === 3 ? { f: lp, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: fs.some(f => !seen[f.id]) ? '다음 편' : LIB.me && LIB.me.myEnd ? '🎁 맛보기 끝 · 다시 듣기' : '다시 듣기' };
+    p = lp && isAdv(lp.name) === 3 ? pickLast(lp) : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: fs.some(f => !seen[f.id]) ? '다음 편' : LIB.me && LIB.me.myEnd ? '🎁 맛보기 끝 · 다시 듣기' : '다시 듣기' };
   } else if (key === 'adv' || key === 'c1') {
     const E = key === 'c1' ? 2 : 1, last = localStorage.getItem('kdp.last'), lf = last && fileById(last), fo = (LIB.folders || []).find(x => x.key === key), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
     const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [];
     const lv = localStorage.getItem('kdp.lastL' + E), lvf = lv && fileById(lv), lp = lvf || lf;
-    p = lp && isAdv(lp.name) === E ? { f: lp, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: enLv(key) };
+    p = lp && isAdv(lp.name) === E ? pickLast(lp) : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: enLv(key) };
   } else p = homePick(true);
   if (!p.f) return { t1: '에피소드 고르기', t2: '목록에서 Day를 골라 주세요', how: '드라마 다이어리', go: () => homeList(key) };
   const L = label(p.f); return { f: p.f, t1: L.t1, t2: L.t2 || '', cm: key === 'continuous' ? u2Common(p.f) : '', how: p.how, go: () => homeOpen(p.f, true) };
@@ -7438,11 +7449,18 @@ function chFldOf(k) { return k === 'my' ? 'my' : fldOf(String(k).split('_')[0]);
 function chIdx(L, k) { let i = L.findIndex(c => c.k === k); if (i < 0) i = L.findIndex(c => chFldOf(c.k) === chFldOf(k)); return Math.max(0, i); }
 function chSub(k) { const f = chFldOf(k), nm = (FLD.find(x => x[0] === f) || [])[1] || '', t = trkName(k); return nm && t.indexOf(nm + ' · ') === 0 ? t.slice(nm.length + 3) : t; }
 function chTunInfo(c, i, n) { return `채널 ${i + 1} / ${n} · ${!c || c.own ? '✔ 내 채널' : '👀 미리 듣기' + (LIB && LIB.preview ? ' Day 1' + (LIB.preview > 1 ? '~' + LIB.preview : '') : '')}`; }
+/* 2.9.32 (오너: "대부분의 사람은 1채널이나 2채널일거기 때문에 옆 채널 빈자리에는 00구독(클러드가판단)으로 더 많은 채널 시청하세요를 써줘"):
+   눈금판 양 끝 빈자리 = 채널이 더 많은 다음 등급 · 무료·기본 → 상급 구독(2) · 상급·영구 → 맞춤형(3) · 맞춤형 → 맘껏(전체) · 맘껏·관리자 = 없음 */
+function chUp() {
+  const me = LIB && LIB.me; if (!me || (me.chMax || 0) >= 99 || me.plan === 'max' || me.plan === 'owner') return '';
+  if (me.paid && me.cus) return '맘껏 회원으로'; if (me.paid && (me.plan === 'comp' || me.plan === 'adv')) return '맞춤형 회원으로'; return '상급 구독으로';
+}
 function chBarHTML(id, CL, key) {
-  if (!CL || CL.length < 2) return '';
+  const up = chUp(), uc = up ? `<div class="tunC tunUp" role="button" tabindex="-1"><small>${up}</small><b>더 많은 채널</b><small>시청하세요</small></div>` : '';
+  if (!CL || !CL.length || (CL.length < 2 && !up)) return '';
   const ck = (typeof CH_TGT !== 'undefined' && CH_TGT) || (key === 'my' ? 'my' : chCur()), ci = chIdx(CL, ck), cc = CL[ci];
   return `<div class="u2Ch u2Tun${CH_BUSY ? ' busy' : ''}" id="${id}" data-i="${ci}">
-    <div class="tunWin" aria-hidden="true"><div class="tunStrip" style="transform:translateX(${-(ci * TUN_W + TUN_W / 2)}px)">${CL.map((c, i) => `<div class="tunC${i === ci ? ' on' : ''}${c.own ? '' : ' pv'}"><em>CH ${i + 1}</em><small>${esc(c.n)}</small><b>${esc(c.sub || '')}</b></div>`).join('')}</div><span class="tunNdl"></span></div>
+    <div class="tunWin" aria-hidden="true"><div class="tunStrip" style="transform:translateX(${-(ci * TUN_W + TUN_W / 2)}px)">${uc}${CL.map((c, i) => `<div class="tunC${i === ci ? ' on' : ''}${c.own ? '' : ' pv'}"><em>CH ${i + 1}</em><small>${esc(c.n)}</small><b>${esc(c.sub || '')}</b></div>`).join('')}${uc}</div><span class="tunNdl"></span></div>
     <div class="tunRow"><button type="button" class="u2ChB" data-d="-1" aria-label="이전 채널"${ci ? '' : ' disabled'}>‹</button><div class="tunWheel" role="slider" tabindex="0" aria-label="채널 튜닝 (좌우로 돌리기)" aria-valuemin="1" aria-valuemax="${CL.length}" aria-valuenow="${ci + 1}" aria-valuetext="${esc(cc.n + ' ' + (cc.sub || ''))}"><span class="tunRid"></span><span class="tunLb">◀ TUNING ▶</span></div><button type="button" class="u2ChB" data-d="1" aria-label="다음 채널"${ci < CL.length - 1 ? '' : ' disabled'}>›</button></div>
     <div class="tunInfo"><small class="tunN">${chTunInfo(cc, ci, CL.length)}</small><button type="button" class="tunSet">⚙ 채널 설정</button></div></div>`;
 }
@@ -7451,7 +7469,7 @@ function chTunSet(ce, i, L, live) {
   const st = ce.querySelector('.tunStrip'); if (!st) return;
   const x = -(i * TUN_W + TUN_W / 2); st.style.transition = live ? 'none' : ''; st.style.transform = `translateX(${x}px)`;
   const r = Math.round(Math.max(0, Math.min(L.length - 1, i)));
-  ce.querySelectorAll('.tunC').forEach((c, k) => c.classList.toggle('on', k === r));
+  ce.querySelectorAll('.tunC:not(.tunUp)').forEach((c, k) => c.classList.toggle('on', k === r));
   const rid = ce.querySelector('.tunRid'); if (rid) { rid.style.transition = live ? 'none' : ''; rid.style.backgroundPositionX = (-i * 26) + 'px'; }
   if (!live) { ce.dataset.i = r; if (ce.id === 'pChB') pChName(L[r], r); const n = ce.querySelector('.tunN'); if (n) n.textContent = chTunInfo(L[r], r, L.length);
     const w = ce.querySelector('.tunWheel'); if (w) { w.setAttribute('aria-valuenow', r + 1); w.setAttribute('aria-valuetext', L[r].n + ' ' + (L[r].sub || '')); }
@@ -7461,6 +7479,7 @@ function chBarBind(ce) {
   if (!ce) return;
   ['pointerdown', 'keydown'].forEach(t => ce.addEventListener(t, () => { CH_SRC = ce.id; }, true));   // 2.9.32 어느 튜너에서 넘겼는지
   ce.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));
+  ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 회원 1 · 상급 구독 회원·영구 회원 2 · 맞춤형 회원 3 (+✨ 내가 정한 역할) · 맘껏 회원 전체', 4500));
   const L = () => chFields(), set = ce.querySelector('.tunSet');
   if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
   const rid = ce.querySelector('.tunRid'); if (rid) rid.style.backgroundPositionX = (-(+ce.dataset.i || 0) * 26) + 'px';
@@ -7478,8 +7497,8 @@ function chBarBind(ce) {
 var CH_PL = 0, CH_SRC = '';
 function pChUI() {
   const w = $('#pChW'), box = $('#pCh'); if (!w || !box) return;
-  const on = flSel() !== 'ja' && !!(LIB && LIB.me && AUTH.t); w.hidden = !on;
-  box.innerHTML = on ? chBarHTML('pChB', chFields(), S.tab === 'my' || CH_MY0 ? 'my' : '') : ''; if (on) { chBarBind($('#pChB')); const ce = $('#pChB'), L = chFields(), i = +(ce && ce.dataset.i) || 0; pChName(L[i], i); }
+  const on = flSel() !== 'ja' && !!(LIB && LIB.me && AUTH.t);
+  box.innerHTML = on ? chBarHTML('pChB', chFields(), S.tab === 'my' || CH_MY0 ? 'my' : '') : ''; w.hidden = !box.firstElementChild; if ($('#pChB')) { chBarBind($('#pChB')); const ce = $('#pChB'), L = chFields(), i = +(ce && ce.dataset.i) || 0; pChName(L[i], i); }
 }
 function pChName(c, i) { const n = $('#pChN'); if (n) n.textContent = c ? 'CH ' + (i + 1) + ' · ' + (c.sub || c.n) : ''; }
 function pFold(el, key, on) {
@@ -7493,8 +7512,30 @@ function pFold(el, key, on) {
   const w = $('#pChW'), c = $('#ctl'); if (!w || !c) return;
   if (localStorage.getItem('kdp.pChF') === '1') pFold(w, 'kdp.pChF', true);
   if (localStorage.getItem('kdp.ctlF') === '1') pFold(c, 'kdp.ctlF', true);
-  $('#pChT').onclick = () => pFold(w, 'kdp.pChF'); $('#ctlT').onclick = () => pFold(c, 'kdp.ctlF');
+  $('#pChT').onclick = () => { if (w._dg) { w._dg = 0; return; } pFold(w, 'kdp.pChF'); }; $('#ctlT').onclick = () => { if (c._dg) { c._dg = 0; return; } pFold(c, 'kdp.ctlF'); };
+  pDrag(w, 'kdp.pChF', 1); pDrag(c, 'kdp.ctlF', -1);
 })();
+/* 2.9.32 (오너: "채널과 재생관련은 손가락으로 밀어넣고 꺼내는 느낌이 좋을거 같아"): 띠를 끌면 칸이 손가락을 따라 들어가고 나옴
+   [채널] 띠 (튜너 아래) = 위로 밀면 들어감 · 아래로 당기면 나옴 (dir 1) · [재생] 띠 (재생 칸 위) = 아래로 밀면 들어감 · 위로 당기면 나옴 (dir -1) · 절반을 넘기거나 빠르게 밀면 그쪽으로 */
+function pDrag(el, key, dir) {
+  const b = el.querySelector('.pBand'), sl = el.querySelector('.pSl'), inn = el.querySelector('.pSlI'); if (!b || !sl || !inn) return;
+  let y0 = null, h0 = 0, H = 0, h = 0, mv = 0, t1 = 0, y1 = 0, v = 0;
+  b.addEventListener('pointerdown', e => { if (e.button) return; y0 = y1 = e.clientY; t1 = performance.now(); v = 0; mv = 0; H = inn.scrollHeight; h0 = el.classList.contains('pFd') ? 0 : H; h = h0; try { b.setPointerCapture(e.pointerId); } catch (x) { } });
+  b.addEventListener('pointermove', e => {
+    if (y0 === null) return; const dy = e.clientY - y0; if (!mv && Math.abs(dy) < 6) return;
+    if (!mv) { mv = 1; el.classList.add('pAn'); sl.style.transition = 'none'; inn.style.transition = 'none'; inn.style.visibility = 'visible'; inn.style.transform = 'none'; }
+    const now = performance.now(); if (now > t1) v = (e.clientY - y1) / (now - t1); y1 = e.clientY; t1 = now;
+    h = Math.max(0, Math.min(H, h0 + dir * dy)); sl.style.gridTemplateRows = h + 'px'; inn.style.opacity = String(.25 + .75 * (H ? h / H : 0)); e.preventDefault();
+  });
+  const up = () => {
+    if (y0 === null) return; y0 = null; if (!mv) return; el._dg = 1; setTimeout(() => { el._dg = 0; }, 400);
+    const fold = Math.abs(v) > .5 ? dir * v < 0 : h < H / 2;
+    sl.style.transition = 'grid-template-rows .22s ease-out'; inn.style.transition = 'opacity .22s ease-out'; sl.style.gridTemplateRows = (fold ? 0 : H) + 'px'; inn.style.opacity = fold ? '0' : '1';
+    setTimeout(() => { sl.style.transition = 'none'; inn.style.transition = 'none'; sl.style.gridTemplateRows = ''; inn.style.opacity = ''; inn.style.visibility = ''; inn.style.transform = '';
+      pFold(el, key, fold); void sl.offsetHeight; sl.style.transition = ''; inn.style.transition = ''; }, 240);
+  };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+}
 /* 2.9.32 다이어리 화면에서 채널을 넘겼으면: 그 채널의 들을 편을 불러옴 (듣던 중이었으면 이어서 재생) */
 function chDiary() {
   CH_PL = 0; if (MODE !== 'diary' || flSel() === 'ja') return;
@@ -8149,10 +8190,11 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'r' || e.key === 'R') $('#bLoop').click();
   else if (e.key === 'Escape') { closeAll(); clearSel(); setFocus(false); }
 });
-setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
+setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); if (!cur.f.ja && au.duration && au.currentTime >= au.duration - 4) finMark(cur.f.id); } }, 3000);
+au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.32';
+const VER = '2.9.33';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
