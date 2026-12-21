@@ -2104,6 +2104,7 @@ html body #ctlT{height:17px;margin:-4px auto 5px;width:auto;padding:0 18px;backg
 html body #ctlT .pChev{transform:translateY(-2px) rotate(45deg)}
 html body #ctl.pFd #ctlT{margin-bottom:0}
 html body #ctl.pFd #ctlT .pChev{transform:translateY(2px) rotate(-135deg)}
+html body .pNow>.pSl,html body .pNow>.pSl>.pSlI,html body .pNow .pChev{transition:none!important}
 @media (prefers-reduced-motion: reduce){html body .pSl,html body .pSl>.pSlI,html body .pChev{transition:none!important}}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
@@ -6672,6 +6673,8 @@ function u2HasAdv() { return u2Has('adv'); }
 /* 2.5.0: 상급(C1)은 폴더가 오면 (비어 있어도 · 잠겨 있어도) 단추를 보여 줌 – 목록에서 안내·잠금 문구 */
 function u2Has(k) { if (flSel() === 'ja') return k === 'adv' ? !!jaN(1) : k === 'c1' && jaHasC1(); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || k === 'my' || x.files.length))); }
 /* 이어 들을 Day: { t1, t2, how, go } */
+/* 2.9.34 (오너: "저 날짜는 무슨의미지? 어차피 구독자는 저 날짜에 못보잖아?" → "카드에서만 날짜빼줘"): 오늘의 한 편 카드에서는 이야기 속 날짜를 뺌 (드라마 화면·목록은 그대로) */
+function cardT2(t) { return String(t || '').replace(/(^|\s·\s)\d{1,2}\.\d{1,2} \([월화수목금토일]\)(?=$|\s·\s)/g, '').replace(/^\s·\s/, '').trim(); }
 function u2Pick(key) {
   const fja = flSel() === 'ja';
   if (fja && key !== 'adv' && key !== 'c1') { const x = jaNext(), L = jaLabel(x.n); return { t1: L.t1, t2: L.t2, how: x.done ? '이어 듣기' : '첫 Day', go: () => jaOpen(x.n, true) }; }
@@ -6730,7 +6733,7 @@ function u2Render() {
   const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
   H.innerHTML = `<div class="u2">
     <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말통 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
-    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</span></button>
+    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</span></button>
     <div class="u2Q">무엇을 할까요?</div>
     <div class="u2Grid">
       <button class="u2Tile" id="u2Td" type="button">${U2I.d}<b>드라마 다이어리</b><small>${fja ? '중급(B1) · 중급(B2) · 상급(C1)' : '매일 한 편 · 내 현장 이야기'}</small></button>
@@ -6766,7 +6769,7 @@ function u2Drama() {
     ${chBar || `<div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : key === 'my' ? '✨ 나만의 드라마: ' + esc(((MYROLE && MYROLE.t) || '직접 적은 역할').slice(0, 40)) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>`}${chTip}
     ${(adv || u2Has('c1') || (!fja && (u2Has('my') || key === 'my'))) ? `<div class="u2Seg${[adv, u2Has('c1'), !fja && u2Has('my')].filter(Boolean).length >= 3 ? ' u2S4' : u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.concat(fja ? [] : ['my']).filter(k => k === 'continuous' || u2Has(k) || k === key).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
     ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
-    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${p.t2 ? `<span class="u2T2">${esc(p.t2)}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
+    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
     <div class="u2Rows">
       <button class="u2Row" id="u2L" type="button">${U2I.list}<span>모든 Day 목록<small>날짜 고르기 · 재생목록 만들기 · 여러 날 출력</small></span><i>›</i></button>
       <button class="u2Row" id="u2W" type="button">${U2I.w}<span>${fja ? '일본어 단어장' : '단어 복습'}<small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 단어 카드'}</small></span><i>›</i></button>
@@ -7465,8 +7468,9 @@ function pChUI() {
   box.innerHTML = on ? chBarHTML('pChB', chFields(), S.tab === 'my' || CH_MY0 ? 'my' : '') : ''; w.hidden = !box.firstElementChild; if ($('#pChB')) { chBarBind($('#pChB')); const ce = $('#pChB'), L = chFields(), i = +(ce && ce.dataset.i) || 0; pChName(L[i], i); }
 }
 function pChName(c, i) { const n = $('#pChN'); if (n) n.textContent = c ? 'CH ' + (i + 1) + ' · ' + (c.sub || c.n) : ''; }
-function pFold(el, key, on) {
+function pFold(el, key, on, now) {   // 2.9.34 (오너: "눌렀을때는 바로, 끌었을때는 천천히"): now = 누르기 → 바로 접고 폄
   if (!el) return; if (on === undefined) on = !el.classList.contains('pFd');
+  if (now) { el.classList.add('pNow'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('pNow'))); }
   el.classList.add('pAn'); el.classList.toggle('pFd', on);
   const b = el.querySelector('.pBand'); if (b) { b.setAttribute('aria-expanded', on ? 'false' : 'true'); b.title = (on ? '펼치기' : '접기'); }
   try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) { }
@@ -7474,9 +7478,9 @@ function pFold(el, key, on) {
 }
 (function () {
   const w = $('#pChW'), c = $('#ctl'); if (!w || !c) return;
-  if (localStorage.getItem('kdp.pChF') === '1') pFold(w, 'kdp.pChF', true);
-  if (localStorage.getItem('kdp.ctlF') === '1') pFold(c, 'kdp.ctlF', true);
-  $('#pChT').onclick = () => { if (w._dg) { w._dg = 0; return; } pFold(w, 'kdp.pChF'); }; $('#ctlT').onclick = () => { if (c._dg) { c._dg = 0; return; } pFold(c, 'kdp.ctlF'); };
+  if (localStorage.getItem('kdp.pChF') === '1') pFold(w, 'kdp.pChF', true, 1);
+  if (localStorage.getItem('kdp.ctlF') === '1') pFold(c, 'kdp.ctlF', true, 1);
+  $('#pChT').onclick = () => { if (w._dg) { w._dg = 0; return; } pFold(w, 'kdp.pChF', undefined, 1); }; $('#ctlT').onclick = () => { if (c._dg) { c._dg = 0; return; } pFold(c, 'kdp.ctlF', undefined, 1); };
   pDrag(w, 'kdp.pChF', 1); pDrag(c, 'kdp.ctlF', -1);
 })();
 /* 2.9.32 (오너: "채널과 재생관련은 손가락으로 밀어넣고 꺼내는 느낌이 좋을거 같아"): 띠를 끌면 칸이 손가락을 따라 들어가고 나옴
@@ -7494,9 +7498,9 @@ function pDrag(el, key, dir) {
   const up = () => {
     if (y0 === null) return; y0 = null; if (!mv) return; el._dg = 1; setTimeout(() => { el._dg = 0; }, 400);
     const fold = Math.abs(v) > .5 ? dir * v < 0 : h < H / 2;
-    sl.style.transition = 'grid-template-rows .22s ease-out'; inn.style.transition = 'opacity .22s ease-out'; sl.style.gridTemplateRows = (fold ? 0 : H) + 'px'; inn.style.opacity = fold ? '0' : '1';
+    sl.style.transition = 'grid-template-rows .32s ease-out'; inn.style.transition = 'opacity .32s ease-out'; sl.style.gridTemplateRows = (fold ? 0 : H) + 'px'; inn.style.opacity = fold ? '0' : '1';
     setTimeout(() => { sl.style.transition = 'none'; inn.style.transition = 'none'; sl.style.gridTemplateRows = ''; inn.style.opacity = ''; inn.style.visibility = ''; inn.style.transform = '';
-      pFold(el, key, fold); void sl.offsetHeight; sl.style.transition = ''; inn.style.transition = ''; }, 240);
+      pFold(el, key, fold, 1); void sl.offsetHeight; sl.style.transition = ''; inn.style.transition = ''; }, 340);
   };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
 }
@@ -8146,7 +8150,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.33';
+const VER = '2.9.34';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
