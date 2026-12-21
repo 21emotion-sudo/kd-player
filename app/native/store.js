@@ -193,7 +193,8 @@ function planLine(me) {
   if (!AUTH.t) return '로그인하면 구독·후원을 할 수 있습니다.';
   if (!me) return '';
   if (me.plan === 'owner') return '관리자 · 모든 기능';
-  if (me.plan === 'comp') return '영구 회원 · 모든 기능 (구독 필요 없음)';
+  if (me.plan === 'max') return '모든 기능 · 기한 없음 (구독 필요 없음)';   // 오너 12-21: '맘껏'은 판매하지 않는 관리자 권한 – 회원에게 이름을 보이지 않음
+  if (me.plan === 'comp') return '상급 구독 회원 · 기한 없음 (구독 필요 없음)';   // 오너 12-21: '영구 회원'이라는 말은 쓰지 않음
   const md = d => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
   if (subOf(me)) { const te = trialEnd(), s0 = STORE.subs.find(x => x.id === subOf(me)) || {}, nm = s0.hidden ? '맞춤형' : s0.plan === 'adv' ? '상급 구독' : '기본 구독', yr = s0.per === 'year' ? ' (연간)' : '';   // 2.8.1 회원 등급 이름 (오너 12-19): 기본 구독 회원 · 상급 구독 회원 · 맞춤형 회원
     return te ? `${nm}${yr} · 무료 체험 중 (${md(te)}까지) · 그날부터 ${price(subOf(me), '')} 자동 결제, 그 전에 해지하면 청구되지 않습니다`
@@ -219,7 +220,7 @@ let per = '';                          // 결제 화면에서 고른 주기 'mon
 function render() {
   const box = document.getElementById('memSet'); if (!box) return;
   const me = LIB && LIB.me, n = cups();
-  const comp = me && (me.plan === 'comp' || me.plan === 'owner') && !review;
+  const comp = me && (me.plan === 'comp' || me.plan === 'owner' || me.plan === 'max') && !review;
   const curId = comp ? '' : subOf(me), cur0 = STORE.subs.find(s => s.id === curId);
   const pr = per || (cur0 && cur0.per) || 'month', list = STORE.subs.filter(s => (s.per || 'month') === pr && (!s.hidden || s.id === curId));
   box.innerHTML = `<div class="lb">멤버십 · 후원</div>
@@ -233,7 +234,7 @@ function render() {
     <div class="mrow"><button class="btn g" data-act="restore" ${busy ? 'disabled' : ''}>구매 복원</button>${comp ? '' : '<button class="btn g" data-act="manage">구독 관리</button>'}</div>
     <div class="mlb">후원하기 <span>기능은 그대로, 만드는 사람에게 커피 한 잔 응원</span></div>
     <div class="mtip">${STORE.tips.map(t => `<button class="mbtn t" data-tip="${t.id}" ${busy ? 'disabled' : ''}><b>${esc(t.name)}</b><small>${esc(price(t.id, t.fallback))}</small></button>`).join('')}</div>
-    <div class="mnote">후원은 한 번만 결제되는 응원이며 기능이 추가로 열리지 않습니다. 영구 회원도 후원할 수 있습니다.</div>
+    <div class="mnote">후원은 한 번만 결제되는 응원이며 기능이 추가로 열리지 않습니다. 구독 기한이 없는 회원도 후원할 수 있습니다.</div>
     <div class="mlinks"><a href="#" data-url="${STORE.termsUrl}">이용약관</a> · <a href="#" data-url="${STORE.privacyUrl}">개인정보처리방침</a></div>`;
 }
 function celebrate(k) {
