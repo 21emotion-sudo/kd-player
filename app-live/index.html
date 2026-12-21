@@ -2106,6 +2106,17 @@ html body #ctl.pFd #ctlT{margin-bottom:0}
 html body #ctl.pFd #ctlT .pChev{transform:translateY(2px) rotate(-135deg)}
 html body .pNow>.pSl,html body .pNow>.pSl>.pSlI,html body .pNow .pChev{transition:none!important}
 @media (prefers-reduced-motion: reduce){html body .pSl,html body .pSl>.pSlI,html body .pChev{transition:none!important}}
+/* 2.9.35 (오너: "이어듣기 밑에 맨밑에 있는 학업성과를 같이 넣어줘. 재생버튼 사이즈를 줄여서 현재 큰박스를 벗어나지 않게 합쳐줘"): 오늘의 한 편 카드 아래 줄 = [연속 공부 · 오늘 목표] + 작은 [▶ 듣기] */
+html.ui2 body #homeMain .u2TodayS{cursor:pointer}
+html.ui2 body #homeMain .u2DRow{display:flex;align-items:stretch;gap:10px}
+html.ui2 body #homeMain .u2St.u2StIn{flex:1;min-width:0;margin:0;padding:8px 10px;gap:9px;border-radius:14px;background:var(--u2s);box-shadow:none}
+html.ui2 body #homeMain .u2St.u2StIn .sN{font-size:15px}
+html.ui2 body #homeMain .u2St.u2StIn .sN em{font-style:normal;font-size:20px;font-weight:900;color:var(--u2p)}
+html.ui2 body #homeMain .u2St.u2StIn .l{font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ui2 body #homeMain .u2St.u2StIn i{font-size:12px}
+html.ui2 body #homeMain .u2DRow .u2Play{flex:none;height:auto;min-height:46px;padding:0 18px;border:0;font-size:15.5px;cursor:pointer}
+html.ui2 body #homeMain .u2DRow .u2Play svg{width:15px;height:15px}
+html.ui2 body #homeMain .u2TodayS+.u2Gl{margin-top:10px}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2481,7 +2492,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <div id="gGoogle" style="display:none"><div id="gGBtn"></div><div class="gor">또는 이메일 인증코드로</div></div>
       <div class="gfield"><input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="구독 등록된 메일 주소"><button class="btn" id="gSend">코드 받기</button></div>
       <div id="gSign" style="display:none">
-        <div class="gsignh" id="gRefN" style="display:none">🎁 친구가 보낸 링크로 오셨어요. 가입하면 <b>바로</b> 쓸 수 있고, <b>정식 출시 전까지 영구 회원</b>이라 모든 기능이 무료예요.</div>
+        <div class="gsignh" id="gRefN" style="display:none">🎁 친구가 보낸 링크로 오셨어요. 가입하면 <b>바로</b> 쓸 수 있고, <b>정식 출시 전에 가입하면 상급 구독 회원 권한을 기한 없이</b> 무료로 써요.</div>
         <div class="gsignh">처음 오셨네요. <b>실명</b>을 적어 주세요.</div>
         <div class="gfield"><input id="gName" autocomplete="name" maxlength="40" placeholder="실명 (필수)"></div>
         <div class="gfield"><input id="gVia" maxlength="80" placeholder="소개해 준 분 (선택)"></div>
@@ -2701,7 +2712,7 @@ function walkTalk() { const d = new Date(), h = d.getHours(), wd = d.getDay(), L
   if (md === 1224 || md === 1225) L.push('메리 크리스마스!', '메리 크리스마스!'); else if (md === 1231) L.push('올해도 수고했어요!'); else if (md === 101) L.push('새해 복 많이 받아요!', '새해 복 많이 받아요!');
   L.push(...(mo >= 6 && mo <= 8 ? ['우산 챙겼어요?', '밖에 많이 더워요?'] : mo === 12 || mo <= 2 ? ['밖에 많이 추워요?', '눈 와요?'] : ['밖에 날씨 어때요?', '하늘 한번 봐요!']));   // 날씨 (오너: "날씨등등") · 실제 날씨는 모르니 묻는 말로
   try { const G = goalsNow(), dn = G.filter(g => g.ok).length, st = streak();   // 오늘 공부 진도
-    if (dn >= G.length) L.push('오늘 목표 다 했어요!', '오늘 최고예요!'); else if (h >= 18 && !G[0].ok) L.push('오늘 드라마 아직이에요!'); else if (h >= 18 && !G[1].ok) L.push('오늘 대화 한 번 해요!'); if (st >= 3) L.push(st + '일째 연속이에요!'); } catch (e) { }
+    if (dn >= G.length) L.push('오늘 할 일 다 했어요!', '오늘 최고예요!'); else if (h >= 18 && !G[0].ok) L.push('오늘 드라마 아직이에요!'); else if (h >= 18 && !G[1].ok) L.push('오늘 대화 한 번 해요!'); if (st >= 3) L.push(st + '일째 연속이에요!'); } catch (e) { }
   if (wd === 0 || wd === 6) L.push('주말이다!', '쉬는 날엔 드라마!'); else if (wd === 5 && h >= 12) L.push('불금이다!'); else if (wd === 1 && h < 14) L.push('월요일 힘내요!');
   return L[Math.floor(Math.random() * L.length)]; }
 /* 2.9.22 (오너: "캐릭터끼리는 자기들 끼리 대화 하는것 처럼 하다가 자기 홍보를 하는걸로 해줘. 일상 대화하다가..그래도 드라마지~, AI도 말잘해 뭐 이렇게 귀엽게 홍보대사 역할을 하는 컨셉으로 해줘."):
@@ -3142,7 +3153,7 @@ $('#gSend').onclick = async () => {
     const isNew = r && r.member === false;
     $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew ? '' : 'none'; $('#gRefN').style.display = isNew && refPre() ? '' : 'none'; $('#gApply').style.display = 'none';
     $('#gOk').textContent = isNew ? '시작' : '확인';
-    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.' + (r && r.ml ? '\n메일(스팸함 포함)에서 6자리 코드를 확인해 아래에 입력해 주세요.\n(메일의 [바로 로그인] 단추는 앱이 아니라 웹판을 엽니다)' : '\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.') + (isNew ? (refPre() ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 바로 시작해요 (정식 출시 전까지 영구 회원).' : '\n처음 오셨네요. 실명과 코드를 넣고 "시작"을 누르면 바로 무료 체험이 시작됩니다.') : '')); $('#gCode').focus();
+    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.' + (r && r.ml ? '\n메일(스팸함 포함)에서 6자리 코드를 확인해 아래에 입력해 주세요.\n(메일의 [바로 로그인] 단추는 앱이 아니라 웹판을 엽니다)' : '\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.') + (isNew ? (refPre() ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 바로 시작해요 (정식 출시 전 가입 = 상급 구독 회원 권한 · 기한 없음).' : '\n처음 오셨네요. 실명과 코드를 넣고 "시작"을 누르면 바로 무료 체험이 시작됩니다.') : '')); $('#gCode').focus();
   } catch (e) { gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 };
@@ -4717,7 +4728,7 @@ function htSteps() { return [
   ['#hmD', '<b>드라마 다이어리</b>: 매일 새 에피소드를 드라마로 듣고, 문장마다 따라 말해요.'],
   ['#hmT', '<b>AI와 대화</b>: 상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 영어로 바꿔 줘요.'],
   ['#hmIt', '<b>통역</b>: 마주 앉은 사람과 말하면 한국어↔영어 글로 바로 옮겨 보여 줘요.'],
-  ['.hmCard.g', '<b>오늘의 목표</b>: 셋 중 하나만 해도 연속 공부 1일이에요.'],
+  ['.hmCard.g', '<b>오늘 할 일</b>: 드라마 3분 듣기 · AI와 대화 1번 · 표현 3개 복습 · 셋 중 하나만 해도 연속 공부 1일이에요.'],
   ['#bVoc', '<b>단어 복습</b>: 드라마에 나온 단어를 카드로 외우고 복습해요.<br>모르는 문장은 말풍선을 길게 꾹 → <b>✨ AI 강사</b>']].filter(x => $(x[0])); }
 function htPlace() {
   const st = HT.L[HT.k]; if (!st) return; const el = $(st[0]), C = $('#coach'), ring = C.querySelector('.ring'), tip = C.querySelector('.tip');
@@ -6718,7 +6729,7 @@ function u2Common(f) {
 const SHARE_URL = 'https://21emotion-sudo.github.io/kd-player/';
 async function appShare() {
   const ref = LIB && LIB.me && LIB.me.ref, url = SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : '');   // 서버 5.13.7: me.ref (내 추천 코드) → 받은 사람은 바로 가입
-  const d = { title: '말통', text: '말통 – 내 일터가 무대인 영어·일본어 드라마를 매일 듣고 AI와 말해 봐요.' + (verGE(AUTH.v, '5.13.7') ? ' 메일 주소로 가입하면 정식 출시 전까지 영구 회원으로 모든 기능이 무료예요.' : '') + ' 열어서 홈 화면에 추가하면 앱처럼 쓸 수 있어요.', url };
+  const d = { title: '말통', text: '말통 – 내 일터가 무대인 영어·일본어 드라마를 매일 듣고 AI와 말해 봐요.' + (verGE(AUTH.v, '5.13.7') ? ' 정식 출시 전에 메일 주소로 가입하면 상급 구독 회원 권한을 기한 없이 무료로 써요.' : '') + ' 열어서 홈 화면에 추가하면 앱처럼 쓸 수 있어요.', url };
   try { if (navigator.share) { await navigator.share(d); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(d.text + '\n' + d.url); toast('말통 주소를 복사했어요 · 카톡이나 문자에 붙여 넣어 보내세요', 3500); }
   catch (e) { window.prompt('이 주소를 복사해서 보내 주세요', url); }
@@ -6733,7 +6744,9 @@ function u2Render() {
   const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
   H.innerHTML = `<div class="u2">
     <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말통 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
-    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</span></button>
+    <div class="u2Today u2TodayS" id="u2D"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span>
+      <span class="u2DRow"><button class="u2St u2StIn" id="u2St" type="button" aria-expanded="false"><span class="l"><b class="sN"><em>${st}일</em> 연속 공부</b><br>오늘 할 일 <b>${dn}/3</b> · 듣기·대화·복습</span><i>⌄</i></button><button class="u2Play" id="u2DP" type="button">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</button></span></div>
+    <div class="u2Gl" id="u2Gl" style="display:none"></div>
     <div class="u2Q">무엇을 할까요?</div>
     <div class="u2Grid">
       <button class="u2Tile" id="u2Td" type="button">${U2I.d}<b>드라마 다이어리</b><small>${fja ? '중급(B1) · 중급(B2) · 상급(C1)' : '매일 한 편 · 내 현장 이야기'}</small></button>
@@ -6742,12 +6755,10 @@ function u2Render() {
       <button class="u2Tile" id="u2Tw" type="button">${U2I.w}<b>단어 · 표현</b><small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 말 복습'}</small></button>
     </div>
     <div class="u2Ai">${esc(aiNoteText())}</div>
-    <button class="u2St" id="u2St" type="button" aria-expanded="false"><span class="n">${st}일</span><span class="l">${st ? '<b>연속 공부 중</b>' : '연속 공부'} · 오늘 목표 <b>${dn} / 3</b><br>3분 듣기나 대화 1번이면 1일</span><i>⌄</i></button>
-    <div class="u2Gl" id="u2Gl" style="display:none"></div>
     <button class="u2Sh" id="u2Sh" type="button"><img src="img/ui/share.webp" alt="" width="52" height="52"><span class="l"><b>말통 공유하기</b><br>친구에게 말통 앱 알려 주기</span><i>›</i></button>
     ${planTipHTML(1)}
   </div>`;
-  $('#u2D').onclick = () => { U2SUB = ''; p.go(); };
+  $('#u2D').onclick = e => { if (e.target.closest('#u2St')) return; U2SUB = ''; p.go(); };   // 2.9.35 카드 = 듣기 · 안의 연속 공부 칸은 목표 펼치기
   if ($('#u2R')) $('#u2R').onclick = e => { if (e.target.closest('.u2MyW')) myRoleGo(); else hmRoleGo(1); };
   $('#u2Td').onclick = () => { U2SUB = 'drama'; homeRender(); $('#homeMain').scrollTop = 0; };
   $('#hmT').onclick = () => { U2SUB = ''; openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
@@ -6914,7 +6925,7 @@ function hmGoals() {
     return `<div><i class="${on ? 'on' : ''}${td ? ' td' : ''}">${on ? '✓' : td ? '오늘' : ''}</i>${W[new Date(t).getDay()]}</div>`; }).join('');
   return `<div class="hmCard g"><div class="hmSt"><span class="n">${st}일</span><span class="l"><b>${st ? '연속 공부 중' : '오늘부터 시작해요'}</b>${st ? '하루라도 쉬면 다시 1일부터예요' : '드라마 1분 · 대화 1번 · 복습 1개 중 하나만 해도 1일'}</span></div>
     <div class="hmWk">${wk}</div>
-    <div class="hmQh">오늘의 목표 <span>${dn} / 3</span></div>
+    <div class="hmQh">오늘 할 일 <span>${dn} / 3</span></div>
     ${G.map(g => `<button class="hmQ${g.ok ? ' ok' : ''}" data-q="${g.k}"><span class="d">${g.ok ? '✓' : ''}</span><span class="m"><b>${g.t}</b><u><em style="width:${Math.round(g.v / g.max * 100)}%"></em></u></span><span class="c">${goalTxt(g)}</span></button>`).join('')}</div>`;
 }
 function hmGoalsBind() {
@@ -6974,7 +6985,7 @@ function dnOpen() {
   <div class="dnBd"><div class="dnTop">${f ? `<span class="dnF" style="background-image:url(img/talk/${f}.jpg)" aria-hidden="true"></span>` : ''}
     <h1>잘했어요!<br>오늘 대화를 끝냈어요</h1><span class="dnSt">${st}일 연속 공부 중</span></div>
     <div class="dnN"><div><b>${me.length}</b><small>내가 한 말</small></div><div><b>${ok}</b><small>자연스러운 문장</small></div><div><b>${(TK.sum.phrases || []).length}</b><small>익힐 표현</small></div></div>
-    <div class="dnQ"><b>오늘의 목표 ${dn} / 3</b><span>${dn === 3 ? '오늘 목표를 모두 채웠어요' : '남은 것: ' + esc(left)}</span></div>
+    <div class="dnQ"><b>오늘 할 일 ${dn} / 3</b><span>${dn === 3 ? '오늘 할 일을 모두 했어요' : '남은 것: ' + esc(left)}</span></div>
     ${L.length ? `<div class="dnH">오늘 배운 표현</div>${L.map((x, i) => `<div class="dnX"><div class="tx"><b>${esc(x.en)}</b><small>${x.fix ? '고친 문장 · ' : ''}${esc(x.ko)}</small></div><button class="sp" data-i="${i}" aria-label="원어민 목소리로 듣기 (AI 음성)">🔊</button><button class="sv on" data-i="${i}">저장됨</button></div>`).join('')}
     <p class="dnNt">표현은 <b>내 표현</b>에 저장돼서 홈의 [저장한 표현 복습]에서 다시 볼 수 있어요. 필요 없는 것은 [저장됨]을 눌러 빼세요.</p>` : '<p class="dnNt">이번 대화에는 따로 정리된 표현이 없어요.</p>'}</div>
   <div class="dnFt">${me.length ? `<button class="obGo" id="dnRedo">🎤 방금 대화 다시 말해 보기 <small>(AI 한도 안 씀)</small></button>` : ''}${(S.xp || []).length ? `<button class="obGo${me.length ? ' g' : ''}" id="dnRv">표현 복습하고 목표 채우기</button>` : ''}
@@ -7420,7 +7431,7 @@ function chTunInfo(c, i, n) { return `채널 ${i + 1} / ${n} · ${!c || c.own ? 
    눈금판 양 끝 빈자리 = 채널이 더 많은 다음 등급 · 무료·기본 → 상급 구독(2) · 상급·영구 → 맞춤형(3) · 맞춤형 → 맘껏(전체) · 맘껏·관리자 = 없음 */
 function chUp() {
   const me = LIB && LIB.me; if (!me || (me.chMax || 0) >= 99 || me.plan === 'max' || me.plan === 'owner') return '';
-  if (me.paid && me.cus) return '맘껏 회원으로'; if (me.paid && (me.plan === 'comp' || me.plan === 'adv')) return '맞춤형 회원으로'; return '상급 구독으로';
+  if (me.paid && me.cus) return ''; if (me.paid && (me.plan === 'comp' || me.plan === 'adv')) return '맞춤형 회원으로'; return '상급 구독으로';   // 2.9.35 맘껏은 판매하지 않음 → 맞춤형이 끝
 }
 function chBarHTML(id, CL, key) {
   const up = chUp(), uc = up ? `<div class="tunC tunUp" role="button" tabindex="-1"><small>${up}</small><b>더 많은 채널</b><small>시청하세요</small></div>` : '';
@@ -7446,7 +7457,7 @@ function chBarBind(ce) {
   if (!ce) return;
   ['pointerdown', 'keydown'].forEach(t => ce.addEventListener(t, () => { CH_SRC = ce.id; }, true));   // 2.9.32 어느 튜너에서 넘겼는지
   ce.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));
-  ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 회원 1 · 상급 구독 회원·영구 회원 2 · 맞춤형 회원 3 (+✨ 내가 정한 역할) · 맘껏 회원 전체', 4500));
+  ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 회원 1 · 상급 구독 회원 2 · 맞춤형 회원 3 (+✨ 내가 정한 역할)', 4500));
   const L = () => chFields(), set = ce.querySelector('.tunSet');
   if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
   const rid = ce.querySelector('.tunRid'); if (rid) rid.style.backgroundPositionX = (-(+ce.dataset.i || 0) * 26) + 'px';
@@ -7565,7 +7576,7 @@ function chToSet(k) {
 }
 function myChPick() {
   const me = LIB && LIB.me;
-  if (!myChOk()) { toast('직접 적은 역할 드라마는 맞춤형 회원 전용이에요 (구독 회원·영구 회원은 맛보기 3편)', 3500); return; }
+  if (!myChOk()) { toast('직접 적은 역할 드라마는 맞춤형 회원 전용이에요 (구독 회원은 맛보기 3편)', 3500); return; }
   if (!myRoleTxt()) { const e = $('#myRoleT'); if (e) { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { try { e.focus(); } catch (x) { } }, 450); } toast('위 칸에 내 역할을 적고 [직접 적은 역할 저장]을 눌러 주세요', 3500); return; }
   S.tab = 'my'; saveS(); trkUI(); if (MODE === 'home') homeRender();
   toast(myHasEp() ? '✨ 내가 정한 역할 드라마로 들어요 · 드라마 다이어리 화면에서 ‹ › 로 넘겨 볼 수 있어요' : '✨ 내가 정한 역할로 골랐어요 · 첫 편이 올라오면 바로 들을 수 있어요 (보통 다음 날)' + (me && myTaste(me) ? ' · 맛보기 3편' : ''), 4000);
@@ -7582,7 +7593,7 @@ function chMineUI() {
 function chNoteTxt(me, paid) {
   if (!paid) return me.lite ? '무료 회원은 처음 고른 채널로 들어요 · 채널 바꾸기는 구독 회원부터예요' : '내 역할은 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
   return '내 채널로 정하면 오늘 에피소드부터 그 역할의 주인공 이야기가 매일 올라와요. 전 채널의 진도는 그대로 남아요.\n'
-    + '채널 수: 기본 구독 회원 1 · 상급 구독 회원·영구 회원 2 · 맞춤형 회원 3 (+✨ 내가 정한 역할) · 맘껏 회원 전체 · 바꾸기는 하루 1번\n'
+    + '채널 수: 기본 구독 회원 1 · 상급 구독 회원 2 · 맞춤형 회원 3 (+✨ 내가 정한 역할) · 바꾸기는 하루 1번\n'
     + '다른 채널은 드라마 다이어리 화면에서 미리 들을 수 있어요 (구독 회원 Day 1~2 · 무료 Day 1) · 점선 = 준비 중';
 }
 async function chSave() {
@@ -7638,11 +7649,11 @@ function gradeOf(me) {
   const all = '다이어리 전체 · 단어장 전체' + (lv ? ' · ' + lv : ''), till = me.exp && !(window.kdpStoreSub && window.kdpStoreSub(me)) ? ' (' + me.exp + '까지)' : '';
   if (me.paid) {
     if (me.plan === 'owner') return { n: '관리자', p: '모든 기능 · 무제한' };
-    if (me.plan === 'max') return { n: '맘껏 회원', p: '모든 기능 무제한 · ✍️ 직접 적는 역할 드라마' };
+    if (me.plan === 'max') return { n: '관리자', p: '모든 기능 · 무제한' };   // 2.9.35 (오너: "맘껏회원은 그냥 관리자 권한이야. 맘껏회원은 판매하지 않을거야")
     if (me.cus) return { n: '맞춤형 회원', p: all + ' · ✍️ 직접 적는 역할 드라마' + till };
-    const n = me.plan === 'comp' ? '영구 회원' : me.plan === 'adv' ? '상급 구독 회원' : '기본 구독 회원';
+    const n = me.plan === 'comp' || me.plan === 'adv' ? '상급 구독 회원' : '기본 구독 회원';   // 2.9.35 (오너: "영구회원이라는 말은 안쓸거야. 권한은 상급이고 기한이 무제한")
     const up = me.plan === 'comp' || me.adv || !verGE(AUTH.v, '5.14.0') ? '' : ' (상급(C1)은 상급 구독 회원)';
-    return { n, p: all + up + (myRoleOk(me) && myTaste(me) ? ' · 🎁 직접 적는 역할 맛보기 3편' : '') + (me.plan === 'comp' ? '' : till) };
+    return { n, p: all + up + (myRoleOk(me) && myTaste(me) ? ' · 🎁 직접 적는 역할 맛보기 3편' : '') + (me.plan === 'comp' ? ' · 기한 없음' : till) };
   }
   if (me.trial && me.trial.on) return { n: '무료 체험', p: '모든 기능' + (me.trial.end ? ' · ' + mdK(me.trial.end) + '까지' : '') };
   return { n: '무료 회원', p: '' };
@@ -7736,7 +7747,7 @@ $('#myRoleSave').onclick = async () => {
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
   finally { $('#myRoleSave').disabled = false; }
 };
-['#myRoleSet'].forEach(sel => $(sel).addEventListener('click', e => { if ($(sel).classList.contains('free') && e.target.closest('textarea')) toast('맞춤형 회원 전용이에요 (구독 회원·영구 회원은 맛보기 3편) · 직접 적은 역할로 나만의 드라마를 받아요'); }, true));
+['#myRoleSet'].forEach(sel => $(sel).addEventListener('click', e => { if ($(sel).classList.contains('free') && e.target.closest('textarea')) toast('맞춤형 회원 전용이에요 (구독 회원은 맛보기 3편) · 직접 적은 역할로 나만의 드라마를 받아요'); }, true));
 
 /* 1.18 메일 받을 주소 (server v5.5 fn mailto: a confirm link goes to that address; the sheet changes on the click) */
 let MAIL_PEND = '';
@@ -7808,7 +7819,7 @@ function heroUI() {
     ? '🔒 <b>이름은 한 번 정하면 바꿀 수 없어요.</b> 지난 화까지 모두 이 이름으로 다시 녹음하기 때문이에요. 철자가 틀렸다면 review.maltong@gmail.com 으로 알려 주세요.'
     : ok
     ? (me.plan === 'owner' ? '' : '<b>⚠️ 한 번 저장하면 바꿀 수 없어요.</b> ') + '<b>저장하면 다음 제작 때(보통 다음 날 아침) 이미 나온 화까지 모두</b> 주인공(' + esc(f0[0]) + ')을 내 이름으로 부르는 녹음이 옵니다 – 목소리는 같고 이름만 바뀝니다. 성별이 이야기 주인공과 다르면 주인공을 그 성별로 바꾼 이야기로 들려 드립니다. 녹음이 준비되기 전까지는 원래 이름으로 들리고, 내 이름으로 녹음된 화는 번역과 말풍선 이름도 내 이름으로 보입니다.'
-    : '구독 회원(기본·상급 구독)과 영구 회원은 주인공 대신 내 이름(같은 목소리)으로 녹음된 이야기를 들을 수 있습니다. 무료 체험 중에는 쓸 수 없습니다.';
+    : '구독 회원(기본·상급 구독)은 주인공 대신 내 이름(같은 목소리)으로 녹음된 이야기를 들을 수 있습니다. 무료 체험 중에는 쓸 수 없습니다.';
 }
 async function heroSave(clear) {
   const nm = x => x.trim().replace(/\s+/g, ' ');
@@ -8150,7 +8161,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.34';
+const VER = '2.9.35';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
