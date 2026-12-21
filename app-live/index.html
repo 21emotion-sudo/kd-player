@@ -5617,7 +5617,7 @@ async function tkVListen(tap) {
     await micSndWait(true); if (TKV.mr !== w || w._cancel) return; TKV.mr = null; if (TK.busy || TK.sum || MODE !== 'talk' || !micLive()) return; }
   TKV.quiet = false;
   let mr; try { mr = new MediaRecorder(micSt, { audioBitsPerSecond: 32000 }); } catch (e) { try { mr = new MediaRecorder(micSt); } catch (e2) { toast('녹음을 시작하지 못했어요'); return; } }   // 2.9.56 말소리만이라 32kbps면 충분 (보내는 소리 작게)
-  const ch = [], t0 = Date.now(), buf = new Float32Array(TKV.an.fftSize); let floor = 0, nf = 0, sp = 0, quiet = 0;
+  const ch = [], t0 = Date.now(), buf = new Float32Array(TKV.an.fftSize); let floor = 0, nf = 0, sp = 0, quiet = 0, vmx = 0;
   TKV.mr = mr;
   const end = () => { clearInterval(TKV.iv); try { if (mr.state !== 'inactive') mr.stop(); } catch (e) { } };
   mr.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
@@ -5633,6 +5633,10 @@ async function tkVListen(tap) {
     if (!TKV.an) { mr._cancel = true; end(); return; }
     TKV.an.getFloatTimeDomainData(buf); let s2 = 0; for (let i = 0; i < buf.length; i++) s2 += buf[i] * buf[i];
     const v = Math.sqrt(s2 / buf.length), el = Date.now() - t0;
+    if (v > vmx) vmx = v;
+    /* 2.9.57 (오너 캡처: '듣는 중'인데 멈춘 듯 – 다른 페이지가 마이크를 쥐고 있어 소리가 0으로만 들어옴): 8초 동안 소리가 0(완전한 무음)이면 마이크를 놓고 알려 줌 */
+    if (el > 8000 && sp < 300 && vmx < 0.00005) { mr._cancel = true; end(); TKV.mr = null; try { TKV.src && TKV.src.disconnect(); } catch (e) { } TKV.src = TKV.an = null; TKV.srcSt = null; try { micRelease(); } catch (e) { }
+      tkVAsk('🎤 마이크에 소리가 안 들어와요 · 다른 앱이나 다른 창(통화·녹음·인터넷 창)이 마이크를 쓰고 있으면 닫고 [🎤 말하기]를 눌러 주세요'); return; }
     if (el < 250) { floor += v; nf++; return; }
     const th = Math.max(0.006, Math.min(0.03, floor / Math.max(1, nf)) * 2.5);   /* 2.3.12 바닥 0.012 → 0.006 (귀뜸처럼 작은 말소리도) */
     $('#tkMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2));
@@ -8573,7 +8577,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.56';
+const VER = '2.9.57';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
