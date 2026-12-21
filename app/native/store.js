@@ -193,7 +193,7 @@ function planLine(me) {
   if (!AUTH.t) return '로그인하면 구독·후원을 할 수 있습니다.';
   if (!me) return '';
   if (me.plan === 'owner') return '관리자 · 모든 기능';
-  if (me.plan === 'max') return '모든 기능 · 기한 없음 (구독 필요 없음)';   // 오너 12-21: '맘껏'은 판매하지 않는 관리자 권한 – 회원에게 이름을 보이지 않음
+  if (me.plan === 'max') return '준관리자 · 모든 기능';   // 오너 12-21: 맘껏 = 판매하지 않는 준관리자 (앱 gradeOf 와 같은 말)
   if (me.plan === 'comp') return '상급 구독 회원 · 기한 없음 (구독 필요 없음)';   // 오너 12-21: '영구 회원'이라는 말은 쓰지 않음
   const md = d => d ? +d.slice(5, 7) + '/' + +d.slice(8, 10) : '';
   if (subOf(me)) { const te = trialEnd(), s0 = STORE.subs.find(x => x.id === subOf(me)) || {}, nm = s0.hidden ? '맞춤형' : s0.plan === 'adv' ? '상급 구독' : '기본 구독', yr = s0.per === 'year' ? ' (연간)' : '';   // 2.8.1 회원 등급 이름 (오너 12-19): 기본 구독 회원 · 상급 구독 회원 · 맞춤형 회원
