@@ -24,7 +24,7 @@ function applyLook(): void {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#12161C' : '#FFF4EB')
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyLook)
-// 2026-12-16 다꾸: 말통 본 화면의 글꼴(Pretendard · Jua)을 같이 씀 (빌드에 넣지 않고 ../fonts/ 를 그대로)
+// 2026-12-16 다꾸: 말N말 본 화면의 글꼴(Pretendard · Jua)을 같이 씀 (빌드에 넣지 않고 ../fonts/ 를 그대로)
 if (!document.querySelector('link[data-kdfont]')) {
   const l = document.createElement('link')
   l.rel = 'stylesheet'
@@ -1229,8 +1229,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 
 /* =====================================================================
-   말통 안의 단어장
-   - 말통의 [단어 복습] 단추로 열림 (같은 주소라 로그인도 같이 씀). 아래 탭의 '처음 화면'으로 말통 처음 화면에 돌아감
+   말N말 안의 단어장
+   - 말N말의 [단어 복습] 단추로 열림 (같은 주소라 로그인도 같이 씀). 아래 탭의 '처음 화면'으로 말N말 처음 화면에 돌아감
    - 무료 구독: 다이어리 Day 1~30 단어만. 유료 기능(목표·범위·품사, 업무·일상 단어)은 숨기지 않고 🔒 로 잠가 보여 줌 / 유료: 목표·범위 마음대로
    ===================================================================== */
 {
@@ -1238,16 +1238,16 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   document.body.classList.toggle('embedded', embedded)
   const tabs = document.querySelector('.tabs')!
   const back = document.createElement('button')
-  // 2026-12-16 (오너: "AD플레이어도 없애주고 … 처음화면으로 바꿔줘"): 말통 처음 화면으로 돌아가는 스티커 단추
-  //  home:1 → 새 말통는 처음 화면으로 넘어감 (옛 말통는 kdv:'close' 만 보고 단어장만 닫음)
+  // 2026-12-16 (오너: "AD플레이어도 없애주고 … 처음화면으로 바꿔줘"): 말N말 처음 화면으로 돌아가는 스티커 단추
+  //  home:1 → 새 말N말는 처음 화면으로 넘어감 (옛 말N말는 kdv:'close' 만 보고 단어장만 닫음)
   back.className = 'to-player'
-  // 2026-12-17 (오너: "처음화면이 남아있으면 안 되는 거지 말통 아이콘이 와야지"): '처음 화면' 글자 → 말통 로고 (누르면 말통 처음 화면)
-  back.innerHTML = '<img class="mt-logo" src="maltong.webp" alt="" aria-hidden="true"><span>말통</span>'
-  back.title = '말통 처음 화면으로'
-  back.setAttribute('aria-label', '말통 처음 화면으로')
+  // 2026-12-17 (오너: "처음화면이 남아있으면 안 되는 거지 말통 아이콘이 와야지"): '처음 화면' 글자 → 말N말 로고 (누르면 말N말 처음 화면)
+  back.innerHTML = '<img class="mt-logo" src="maltong.webp" alt="" aria-hidden="true"><span>말N말</span>'
+  back.title = '말N말 처음 화면으로'
+  back.setAttribute('aria-label', '말N말 처음 화면으로')
   back.addEventListener('click', () => (embedded ? parent.postMessage({ kdv: 'close', home: 1 }, location.origin) : (location.href = '../')))
   tabs.insertBefore(back, tabs.firstChild)
-  // 2026-12-18 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말통우측옆에 하나 만들어줘"): 말통 안에서 열렸을 때만 로고 옆 ‹ 이전 = 단어장을 닫고 열기 전 화면으로
+  // 2026-12-18 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말통우측옆에 하나 만들어줘"): 말N말 안에서 열렸을 때만 로고 옆 ‹ 이전 = 단어장을 닫고 열기 전 화면으로
   if (embedded) {
     const prev = document.createElement('button')
     prev.className = 'to-prev'
@@ -1293,7 +1293,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   if (ACCESS.err) {
     const msg: Record<string, string> = {
-      login: '단어장은 말통 구독 회원 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
+      login: '단어장은 말N말 구독 회원 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
       lite: `🔒 일본어 단어장은 구독 회원 전용입니다<br>영어·일본어 구독 하나로 모두 열려요${ACCESS.price ? `<br><b class="kdv-price">${esc(ACCESS.price)}</b>` : ''}`,
       denied: '구독 명단에 없는 계정이에요.<br>플레이어에서 구독 상태를 확인해 주세요.',
       expired: '구독 기간이 끝났어요.<br>외운 기록은 이 기기에 그대로 남아 있어요.',
