@@ -4,8 +4,9 @@
 import sys, os
 from PIL import Image, ImageDraw
 ROOT = sys.argv[1]; APP = os.path.join(ROOT, 'app')
-full = Image.open(os.path.join(ROOT, 'icon-512.png')).convert('RGB')
-mask = Image.open(os.path.join(ROOT, 'icon-maskable-512.png')).convert('RGB')
+# 2.9.46 새 로고부터는 1024 원본에서 모두 만듦 (드라이브 40_AI관련/AD_Airport_Diaries 의 말N말_새로고_아이콘_1024 · 안드로이드_1024)
+full = Image.open(os.path.join(APP, 'resources', 'icon-1024.png')).convert('RGB')
+mask = Image.open(os.path.join(APP, 'resources', 'icon-maskable-1024.png')).convert('RGB')
 BG = mask.getpixel((0, 0))
 RES = os.path.join(APP, 'android/app/src/main/res')
 def rs(im, n): return im.resize((n, n), Image.LANCZOS)
@@ -22,9 +23,9 @@ for d, k in dens.items():
     fg.save(os.path.join(dd, 'ic_launcher_foreground.png'))
 open(os.path.join(RES, 'values/ic_launcher_background.xml'), 'w').write(
     '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#%02X%02X%02X</color>\n</resources>\n' % BG)
-# 스플래시 (안드로이드 11 이하 · iOS): 배경색 + 가운데 maskable 그림 (짧은 변의 40%)
+# 스플래시 (안드로이드 11 이하 · iOS): 배경색 + 가운데 maskable 그림 (짧은 변의 60% · 새 로고엔 글자가 있어 크게)
 def splash(w, h):
-    im = Image.new('RGB', (w, h), BG); s = int(min(w, h) * 0.42); im.paste(rs(mask, s), ((w - s) // 2, (h - s) // 2)); return im
+    im = Image.new('RGB', (w, h), BG); s = int(min(w, h) * 0.6); im.paste(rs(mask, s), ((w - s) // 2, (h - s) // 2)); return im
 for f in ['drawable/splash.png'] + ['drawable-%s-%s/splash.png' % (o, d) for o in ('port', 'land') for d in dens]:
     p = os.path.join(RES, f); w, h = Image.open(p).size; splash(w, h).save(p)
 IOS = os.path.join(APP, 'ios/App/App/Assets.xcassets')
