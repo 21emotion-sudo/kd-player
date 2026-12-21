@@ -3704,7 +3704,27 @@ async function toWav(buf) {
 }
 const WAV_MAX = 7.5e6; // bytes of source audio (~15 min) – larger files play the mp3 directly
 
+/* 2.9.41 (오너: "오프라인으로 다운받아놓은건 무료이용자라 하더라도 제한없이 들을 수 있어서 수익성이 없을거 같은데" → "무료 7일, 구독 30일로 해줘"):
+   받아 둔 편은 마지막으로 서버와 연결된 뒤 무료 체험·무료 회원 7일 · 구독 회원(기본·상급·기한 없음) 30일까지 · 관리자·준관리자는 제한 없음.
+   지나면 열 때 한 번 연결을 확인하고, 연결이 안 되면 '인터넷에 한 번 연결해 주세요' 창 (연결되면 바로 다시 들을 수 있음).
+   권한 밖의 편은 예전처럼 연결될 때마다 지움 (sync) · 구독이 끝나면 모두 지움 (authFail) */
+function offSeen() { try { localStorage.setItem('kdp.onAt', String(Date.now())); } catch (e) { } }
+function offDays() { const me = LIB && LIB.me; if (!me || me.plan === 'owner' || me.plan === 'max') return 0; return /^(paid|adv|comp)$/.test(me.plan || '') && !me.lite && !me.lapsed ? 30 : 7; }
+function offOver() { const d = offDays(); if (!d) return 0; const t = +localStorage.getItem('kdp.onAt') || 0; if (!t) { offSeen(); return 0; } const n = (Date.now() - t) / 864e5; return n > d ? Math.floor(n) : 0; }
+async function offCheck() {
+  if (!offOver()) return true;
+  if (navigator.onLine !== false) { toast('연결을 확인하는 중…', 2000); for (let i = 0; i < 50 && syncing; i++) await new Promise(r => setTimeout(r, 200)); try { await sync(); } catch (e) { } if (!offOver()) return true; }
+  const n = offOver(), d = offDays();
+  let P = $('#lvUp'); if (!P) { P = document.createElement('div'); P.id = 'lvUp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); document.body.appendChild(P); }
+  P.innerHTML = `<div class="luBox"><div class="luIc" aria-hidden="true">📶</div><h3>인터넷에 한 번 연결해 주세요</h3>
+    <p>받아 둔 편은 마지막 연결 뒤 <b>${d === 30 ? '구독 회원 30일' : '무료 회원 7일'}</b>까지 들을 수 있어요.</p>
+    <ul><li>마지막 연결 · ${n}일 전</li><li>연결되면 바로 다시 들을 수 있어요</li></ul>
+    <small>와이파이나 데이터를 켜고 다시 눌러 주세요.</small><button type="button" class="luOk">알겠어요</button></div>`;
+  P.onclick = e => { if (e.target === P || e.target.closest('.luOk')) P.classList.remove('on'); };
+  P.classList.add('on'); return false;
+}
 async function openTrack(f, opt) {
+  if (!(await offCheck())) return;
   LSTH = '';   // 2.4.15 목록에서 Day를 골랐으면 닫아도 플레이어에 남음
   if (f && f.ja) { if (!JIDX) await jaIdx(); if (!jaOk(f)) { toast('🔒 ' + jaLockTxt(f.ja, jaLvOf(f)), 6000); return; } }   // 1.63.0 잠긴 일본어 Day는 재생목록·이어 듣기로도 안 열림
   try { const sn = safeJSON(localStorage.getItem('kdp.seen')) || {}; if (f && !sn[f.id]) { sn[f.id] = 1; localStorage.setItem('kdp.seen', JSON.stringify(sn)); } } catch (e) { }   // 1.30.0
@@ -8364,7 +8384,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.40';
+const VER = '2.9.41';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
