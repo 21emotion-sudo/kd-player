@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="말N말">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffeadf">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=mt3">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=mt3">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=mt4">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=mt4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="fonts/fonts.css"><!-- 1.50.0: 글꼴을 앱 안에 넣음 (Pretendard · Jua, 둘 다 SIL OFL 1.1 – fonts/OFL-*.txt) -->
 
@@ -2209,6 +2209,10 @@ html body .nN{font-size:.58em;vertical-align:.32em;margin:0 .05em;color:#e8584a;
 html body .u2Tun .tunInfo{align-items:center;gap:10px}
 html body .u2Tun .bubRdL{display:flex;align-items:center;gap:4px;flex:none;font-size:10.5px;line-height:1.15;color:var(--u2m);cursor:pointer;-webkit-tap-highlight-color:transparent}
 html body .u2Tun .bubRdL input{width:16px;height:16px;margin:0;accent-color:#e8584a}
+/* 2.9.46 (오너: "로고는 이걸로 할게 바탕화면 이모티콘하고 앱에들어가는 로고 정리좀해줘"): 새 로고 = 지구·태극 하트 악수 그림 + 굵은 남색 '말' · 빨간 N
+   (그림 img/ui/maltong.webp 새로 · 글자는 새 로고처럼 아주 굵은 고딕 남색 #0c2a56 · N은 빨강 #e41b2b 기울임, 글자 높이 가운데) */
+html body .mtl b,html body .lgHome small{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-weight:900;color:#0c2a56;letter-spacing:-.02em}
+html body .nN{font-size:.8em;vertical-align:.06em;margin:0 .03em;color:#e41b2b;font-weight:900;font-style:italic}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -8489,7 +8493,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.45';
+const VER = '2.9.46';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
