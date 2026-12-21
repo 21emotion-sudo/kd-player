@@ -4,7 +4,7 @@
 import sys, os
 from PIL import Image, ImageDraw
 ROOT = sys.argv[1]; APP = os.path.join(ROOT, 'app')
-# 2.9.46 새 로고부터는 1024 원본에서 모두 만듦 (드라이브 40_AI관련/AD_Airport_Diaries 의 말N말_새로고_아이콘_1024 · 안드로이드_1024)
+# 2.9.46 새 로고부터는 1024 원본에서 모두 만듦 (드라이브 40_AI관련/AD_Airport_Diaries 의 말N말_최종_아이콘_1024 · 최종_안드로이드_1024 · 2.9.51)
 full = Image.open(os.path.join(APP, 'resources', 'icon-1024.png')).convert('RGB')
 mask = Image.open(os.path.join(APP, 'resources', 'icon-maskable-1024.png')).convert('RGB')
 BG = mask.getpixel((0, 0))
