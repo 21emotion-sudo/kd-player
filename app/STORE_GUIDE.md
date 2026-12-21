@@ -1,6 +1,6 @@
 # 말N말 (Mal N Mal · 옛 이름 말통) – 앱스토어·플레이스토어 출시 안내서
 
-> ✅ **2026-12-20 약관·개인정보처리방침 공개** (오너 "올려"): https://malnmal.com/legal/privacy.html (12/21 부터 새 주소 · 예전 github.io 주소는 자동 이동) · /legal/terms.html – 시행일 2026-12-21, 문의 review.maltong@gmail.com, 통신판매업 신고번호는 "신고 중" → 번호가 나오면 main·gh-pages 의 legal/terms.html 고쳐 올림 (gh-pages 자동 작업은 legal/ 을 보내지 않으므로 직접 push)
+> ✅ **2026-12-20 약관·개인정보처리방침 공개** (오너 "올려"): https://malnmal.com/legal/privacy.html (12/21 부터 새 주소 · 예전 github.io 주소는 자동 이동) · /legal/terms.html – 시행일 2026-12-21, 문의 review.maltong@gmail.com, 통신판매업 신고번호는 "신고 중" → 번호가 나오면 main 의 legal/terms.html 만 고쳐 올림 (12/21 부터 자동 작업이 main 을 gh-pages 로 보냄 · **gh-pages 에 직접 push 하지 말 것** – 갈라지면 자동 작업이 실패함)
 
 이 문서는 **계정 만들기 → 상품 등록 → 결제 연결 → 서버 반영 → 심사 제출** 순서대로 따라 하는 안내서입니다.
 ☐ 를 하나씩 채우면 됩니다. "🧑 직접" = 본인이 해야 하는 일, "🤖 Claude" = 세션에 맡기면 되는 일.
