@@ -3143,7 +3143,7 @@ function purgeAll() {
     for (const k of Object.keys(FACE)) delete FACE[k];
     try { await DB.clear('files'); await DB.clear('kv'); } catch (e) { console.warn('purge', e); }
     try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); indexedDB.deleteDatabase('kdvj'); } catch (e) { }
-    localStorage.removeItem('kdp.last'); localStorage.removeItem('kdp.sync'); ['0', '1', '2'].forEach(k => localStorage.removeItem('kdp.lastL' + k));
+    localStorage.removeItem('kdp.last'); localStorage.removeItem('kdp.chLast'); localStorage.removeItem('kdp.posM'); localStorage.removeItem('kdp.sync'); ['0', '1', '2'].forEach(k => localStorage.removeItem('kdp.lastL' + k));
     try { $('#lyrIn').innerHTML = '<div class="empty">회원 로그인이 필요합니다.</div>'; renderTabs(); renderList(); usage(); syncInfo(); } catch (e) { }
     purging = null;
   })());
@@ -3747,7 +3747,7 @@ async function openTrack1(f, opt) {
     if (MODE === 'diary') { $('#tTitle').textContent = L.t1; $('#tSub').textContent = [f.flabel, L.t2].filter(Boolean).join(' · '); }
     flipUI(); renderLyrics(); fillSpeakers(); renderList(); setTimeout(() => tutStart(false), 900);   // 1.22.0 · 1.62.0 한글/日本語
     if (S.tmode === 'group' && !(multi && multi.ids.includes(f.id))) syncMulti(false);
-    if (f.ja) jaStSet(s => { if (f.jaA === 2) s.lastC = f.ja; else if (f.jaA) s.lastA = f.ja; else s.last = f.ja; }); else { localStorage.setItem('kdp.last', f.id); localStorage.setItem('kdp.lastL' + isAdv(f.name), f.id); const dn = /Day0*(\d+)/i.exec(f.name || ''); if (dn) localStorage.setItem('kdp.lastDay', dn[1]); }   // 2.6.3 · 2.9.24 단어장 주말 안내의 '마지막으로 들은 드라마 Day N' 등급마다 마지막으로 연 Day
+    if (f.ja) jaStSet(s => { if (f.jaA === 2) s.lastC = f.ja; else if (f.jaA) s.lastA = f.ja; else s.last = f.ja; }); else { localStorage.setItem('kdp.last', f.id); localStorage.setItem('kdp.lastL' + isAdv(f.name), f.id); chLastSet(f); const dn = /Day0*(\d+)/i.exec(f.name || ''); if (dn) localStorage.setItem('kdp.lastDay', dn[1]); }   // 2.6.3 · 2.9.24 단어장 주말 안내의 '마지막으로 들은 드라마 Day N' 등급마다 마지막으로 연 Day
     if (f.jaA >= (verGE(AUTH.v, '5.14.0') ? 2 : 1) || (f.folder || (fileById(f.id) || {}).folder) === (verGE(AUTH.v, '5.14.0') ? 'c1' : 'adv')) useLog('adv');   // 1.44.0 · 1.63.0 일본어 상급도 · 2.5.0 상급 구독 권유 = 상급(C1)을 들은 날 (서버 5.14.0부터 중급(B2)는 기본 구독)
     setMediaMeta();
     await new Promise(r => { if (au.readyState >= 1) r(); else au.addEventListener('loadedmetadata', r, { once: true }); });
@@ -4471,7 +4471,7 @@ function trialToast(me) {
 }
 async function endedNow(me) {
   try { if (loop) stopLoop(); if (cur) pause(); } catch (e) { }
-  localStorage.removeItem('kdp.last'); ['0', '1', '2'].forEach(k => localStorage.removeItem('kdp.lastL' + k));
+  localStorage.removeItem('kdp.last'); localStorage.removeItem('kdp.chLast'); localStorage.removeItem('kdp.posM'); ['0', '1', '2'].forEach(k => localStorage.removeItem('kdp.lastL' + k));
   $('#tTitle').innerHTML = MK_HTML; $('#tSub').textContent = '구독이 필요합니다'; $('#tCur').textContent = $('#tDur').textContent = '0:00'; $('#seek').value = 0;
   try { if (cur) { au.pause(); au.removeAttribute('src'); const id = cur.f.id; cur = null; if (HAVE[id]) await removeLocal(id); await DB.put('kv', 'have', HAVE); } } catch (e) { console.warn('ended', e); }
   try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); indexedDB.deleteDatabase('kdvj'); } catch (e) { }
@@ -6577,7 +6577,7 @@ function newestDay(key) { const fo = LIB && (LIB.folders || []).find(x => x.key 
 function homeOpen(f, go) {
   if (!f) { toast('아직 받을 에피소드가 없어요 · 잠시 뒤 다시'); return; }
   pause(); setMode('diary');
-  if (go) { const pos = safeJSON(localStorage.getItem('kdp.pos')) || []; openTrack(f, { play: true, at: pos[0] === f.id && !finOf()[f.id] ? pos[1] : 0 }); return; }   // 2.9.33 다 들은 편은 처음부터   // 1.30.0: 큰 단추 = 바로 재생 (듣던 곳부터)
+  if (go) { openTrack(f, { play: true, at: posOf(f.id) }); return; }   // 2.9.37 편마다 듣던 곳   // 2.9.33 다 들은 편은 처음부터   // 1.30.0: 큰 단추 = 바로 재생 (듣던 곳부터)
   if (S.tn !== 1) startQueue([f.id]); else openTrack(f, {}).then(readyHint);
 }
 /* 1.30.0: 다이어리 큰 단추가 틀 것 – 오늘 새 에피소드를 아직 안 열었으면 그것, 아니면 듣던 것 */
@@ -6586,13 +6586,25 @@ function homeOpen(f, go) {
 function finOf() { return safeJSON(localStorage.getItem('kdp.fin')) || {}; }
 function finMark(id) { if (!id) return; const m = finOf(); if (m[id]) return; m[id] = 1; try { localStorage.setItem('kdp.fin', JSON.stringify(m)); } catch (e) { } }
 function dayFiles(f) { const fo = f && LIB && (LIB.folders || []).find(x => x.files.some(y => y.id === f.id)); return fo ? fo.files.filter(y => { const r = dayRange(y.name); return r && r[0] === r[1]; }).slice().sort(sortFiles).map(y => fileById(y.id)).filter(Boolean) : []; }
+/* 2.9.37 (오너: "채널 바꾸면 내가 들었던 마지막 드라마 회차가 열리면 좋겠어"): 채널마다 마지막으로 연 편을 따로 기억 (kdp.chLast)
+   a = 그 채널에서 마지막 · L0~L3 = 등급별 마지막. 그 채널 기록이 없으면 예전처럼 전체 마지막 (같이 듣는 편이면 그대로 이어짐)
+   듣던 자리도 편마다 기억 (kdp.posM · 최근 40편) – 다른 채널에 갔다 와도 그 편 듣던 곳부터 */
+function chLastOf() { return safeJSON(localStorage.getItem('kdp.chLast')) || {}; }
+function chLastSet(f) { try { const k = chCur(); if (!k || !f || !f.id) return; const m = chLastOf(), o = m[k] || {}; o.a = f.id; o['L' + isAdv(f.name)] = f.id; m[k] = o; localStorage.setItem('kdp.chLast', JSON.stringify(m)); } catch (e) { } }
+function lastGet(sl) {
+  let o = null; try { o = chLastOf()[chCur()]; } catch (e) { }
+  const v = o && o[sl === 'last' ? 'a' : sl]; if (v && fileById(v)) return v;
+  return localStorage.getItem('kdp.' + (sl === 'last' ? 'last' : 'last' + sl));
+}
+function posOf(id) { if (!id || finOf()[id]) return 0; const m = safeJSON(localStorage.getItem('kdp.posM')) || {}; if (m[id]) return m[id]; const p = safeJSON(localStorage.getItem('kdp.pos')) || []; return p[0] === id ? p[1] : 0; }
+function posSet(id, t) { try { const m = safeJSON(localStorage.getItem('kdp.posM')) || {}; delete m[id]; m[id] = Math.round(t); const ks = Object.keys(m); ks.slice(0, Math.max(0, ks.length - 40)).forEach(x => delete m[x]); localStorage.setItem('kdp.posM', JSON.stringify(m)); } catch (e) { } }
 function pickLast(lp) {
   if (!lp) return null; if (!finOf()[lp.id]) return { f: lp, how: '이어 듣기' };
   const fs = dayFiles(lp), i = fs.findIndex(f => f.id === lp.id), nx = i >= 0 ? fs[i + 1] : null;
   return nx ? { f: nx, how: '다음 화' } : { f: lp, how: '다 들었어요 · 다시 듣기' };
 }
 function homePick(b1) {   // 2.6.3 b1: 중급(B1) 칸 – 다른 등급에서 연 Day는 빼고 B1에서 마지막으로 연 Day
-  const g = localStorage.getItem('kdp.last'), gf = g && fileById(g), last = b1 ? localStorage.getItem('kdp.lastL0') || (gf && !isAdv(gf.name) ? g : '') : g, lf = last && fileById(last), nf = newestDay('continuous');
+  const g = lastGet('last'), gf = g && fileById(g), last = b1 ? lastGet('L0') || (gf && !isAdv(gf.name) ? g : '') : g, lf = last && fileById(last), nf = newestDay('continuous');
   return pickLast(lf) || { f: nf, how: '새 에피소드' };
 }
 /* 1.30.0: AI와 대화 큰 단추가 고를 상황 – 내가 가장 많이 한 상황 → 지난번 상황 → 내 트랙에 맞는 상황 */
@@ -6779,13 +6791,13 @@ function u2Pick(key) {
   let p;
   if (key === 'my') {   // 2.6.9 (오너: "맞춤드라마 목록" → "단계 옆 4번째 칸") 나만의 드라마: 이어 듣기 → 안 들은 첫 편 → 마지막 편
     const fo = (LIB.folders || []).find(x => x.key === 'my'), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
-    const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [], lv = localStorage.getItem('kdp.lastL3'), lp = lv && fileById(lv);
+    const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [], lv = lastGet('L3'), lp = lv && fileById(lv);
     if (!fs.length) return { t1: '나만의 드라마 준비 중', t2: MYROLE && MYROLE.t ? '적은 역할로 첫 편을 만들고 있어요 · 보통 다음 날 올라와요' : '설정 › 내 역할을 직접 적기에 내 상황을 적어 주세요', how: EN_LV.my, go: () => { openSet(); setTimeout(() => { const e = $('#myRoleSet'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } };
     p = lp && isAdv(lp.name) === 3 ? pickLast(lp) : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: fs.some(f => !seen[f.id]) ? '다음 편' : LIB.me && LIB.me.myEnd ? '🎁 맛보기 끝 · 다시 듣기' : '다시 듣기' };
   } else if (key === 'adv' || key === 'c1') {
-    const E = key === 'c1' ? 2 : 1, last = localStorage.getItem('kdp.last'), lf = last && fileById(last), fo = (LIB.folders || []).find(x => x.key === key), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
+    const E = key === 'c1' ? 2 : 1, last = lastGet('last'), lf = last && fileById(last), fo = (LIB.folders || []).find(x => x.key === key), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
     const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [];
-    const lv = localStorage.getItem('kdp.lastL' + E), lvf = lv && fileById(lv), lp = lvf || lf;
+    const lv = lastGet('L' + E), lvf = lv && fileById(lv), lp = lvf || lf;
     p = lp && isAdv(lp.name) === E ? pickLast(lp) : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: enLv(key) };
   } else p = homePick(true);
   if (!p.f) return { t1: '에피소드 고르기', t2: '목록에서 Day를 골라 주세요', how: '드라마 다이어리', go: () => homeList(key) };
@@ -7645,8 +7657,7 @@ function chDiary() {
   const p = u2Pick(u2Key()); if (!p.f) { toast('이 채널은 아직 들을 편이 없어요 · 목록에서 골라 주세요', 3000); return; }
   if (cur && cur.f && cur.f.id === p.f.id) return;
   const was = !au.paused || !!gw; pause();
-  const pos = safeJSON(localStorage.getItem('kdp.pos')) || [];
-  openTrack(p.f, { stay: true, play: was, at: pos[0] === p.f.id ? pos[1] : 0 });
+  openTrack(p.f, { stay: true, play: was, at: posOf(p.f.id) });   // 2.9.37 그 채널에서 듣던 편 · 듣던 곳
 }
 function lChUI() {
   const box = $('#lCh'); if (!box) return;
@@ -8292,11 +8303,11 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'r' || e.key === 'R') $('#bLoop').click();
   else if (e.key === 'Escape') { closeAll(); clearSel(); setFocus(false); }
 });
-setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); if (!cur.f.ja && au.duration && au.currentTime >= au.duration - 4) finMark(cur.f.id); } }, 3000);
+setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); if (!cur.f.ja) posSet(cur.f.id, au.currentTime); if (!cur.f.ja && au.duration && au.currentTime >= au.duration - 4) finMark(cur.f.id); } }, 3000);
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.36';
+const VER = '2.9.37';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
