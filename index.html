@@ -2070,11 +2070,36 @@ html body .u2Tun.turn .tunRid{animation:none}
 html body .u2Tun.turn .tunWin,html body .u2Tun.turn .tunWheel{cursor:grabbing}
 html body .u2Tun .tunInfo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding:0 2px}
 html body .u2Tun .tunInfo small{font-size:12px;color:var(--u2m);min-width:0}
-html body .u2Tun .tunLv{flex:none;display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:var(--u2l,#f2d8c8)}
-html body .u2Tun .tunLvB{position:relative;min-width:30px;height:26px;padding:0 6px;border:0;border-radius:9px;background:none;font:800 12.5px/26px var(--sans);color:var(--u2m);cursor:pointer}
-html body .u2Tun .tunLvB.on{background:var(--u2a);color:#fff;box-shadow:0 1px 3px rgba(60,30,20,.25)}
-html body .u2Tun .tunLvB.lk b{font-weight:800;opacity:.45}
-html body .u2Tun .tunLvB i{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;font-style:normal;pointer-events:none;filter:drop-shadow(0 0 1.5px var(--u2l,#f2d8c8))}
+/* 2.9.39 (오너: "b1 b2 c1도 채널과 같은 아이콘으로 하되 아이콘에 음각돼서 불이켜진느낌으로"): 채널 눈금판과 같은 검은 판 · 글자는 판에 새긴 모양
+   · 들을 수 있는 수준 = 불 켜짐 (고른 수준은 더 밝게 · 가운데 빨간 세로 바늘 아래) · 잠긴 수준 = 불 꺼짐 */
+html body .u2Tun .tunLv{flex:none;position:relative;width:144px;height:30px;border-radius:9px;overflow:hidden;background:#6e625a;box-shadow:inset 0 0 0 2px #4a3f39,0 3px 0 rgba(0,0,0,.18);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+html body .u2Tun .tunLv::before{content:'';position:absolute;top:0;bottom:0;left:-26px;right:-26px;background:repeating-linear-gradient(90deg,#3b332e 0 3px,#a3968c 3px 6px,#ddd2c9 6px 11px,#a3968c 11px 13px);background-position:calc(var(--li,0) * -30px) 0;transition:background-position .28s ease-out}
+html body .u2Tun .tunLv::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,0) 22%,rgba(255,255,255,.12) 50%,rgba(0,0,0,0) 78%,rgba(0,0,0,.6));pointer-events:none;z-index:2}
+html body .u2Tun .lvStrip{position:absolute;left:50%;top:4px;bottom:4px;display:flex;z-index:1;transform:translateX(calc(var(--li,0) * -30px - 15px));transition:transform .28s ease-out}
+html body .u2Tun .tunLv.drag::before,html body .u2Tun .tunLv.drag .lvStrip{transition:none}
+html body .u2Tun .tunLvB{position:relative;flex:none;width:30px;height:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html body .u2Tun .tunLvB b{display:block;margin:0 2px;border-radius:6px;background:rgba(30,25,22,.78);box-shadow:inset 0 1px 3px rgba(0,0,0,.8),0 1px 0 rgba(122,104,92,.5);font:900 12.5px/22px var(--sans);letter-spacing:.3px;color:#2a231f;text-shadow:0 1px 0 rgba(122,104,92,.55),0 -1px 0 rgba(0,0,0,.9);transition:color .25s,text-shadow .25s}
+html body .u2Tun .tunLvB:not(.lk) b{color:#d59573;text-shadow:0 0 3px rgba(255,90,38,.45),0 -1px 0 rgba(0,0,0,.7)}
+html body .u2Tun .tunLvB.on b{color:#fff1e4;text-shadow:0 0 3px #ff5a26,0 0 9px rgba(255,90,38,.85),0 0 16px rgba(255,90,38,.45)}
+html body .u2Tun .tunLvB:not(.lk).hold b{color:#fff1e4;text-shadow:0 0 3px #ff5a26,0 0 12px rgba(255,90,38,.9),0 0 20px rgba(255,90,38,.5);transition:color .45s,text-shadow .45s}
+html body .u2Tun .tunLvB i{position:absolute;right:1px;top:-3px;font-size:8.5px;font-style:normal;opacity:.8;filter:grayscale(.5);pointer-events:none}
+html body .u2Tun .lvNdl{position:absolute;left:50%;top:1px;bottom:1px;width:2px;margin-left:-1px;border-radius:2px;background:linear-gradient(#e8432f 0 5px,rgba(232,67,47,.18) 5px calc(100% - 5px),#e8432f calc(100% - 5px));box-shadow:0 0 6px rgba(232,67,47,.7);pointer-events:none;z-index:3}
+@media (prefers-reduced-motion:reduce){html body .u2Tun .tunLv::before,html body .u2Tun .lvStrip{transition:none}}
+/* 2.9.39 (오너: "채널2/15 내채널 이것도 필요 없을거 같애"): 채널 번호 글자는 화면에서 뺌 (읽어 주기용으로만 남김) · 수준 튜닝 판은 왼쪽 끝부터 채널 설정 앞까지 */
+html body .u2Tun .tunInfo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+html body .u2Tun .tunInfo .tunLv{grid-column:1;width:auto}
+html body .u2Tun .tunInfo .tunSet{grid-column:2;justify-self:end;white-space:nowrap}
+.srOnly{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#side.lvOnly #tabs button:not(.on){display:none}
+#lvUp{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(20,14,10,.45)}
+#lvUp.on{display:flex}
+#lvUp .luBox{width:100%;max-width:320px;box-sizing:border-box;padding:22px 20px 18px;border-radius:20px;background:var(--card,#fff);color:var(--ink,#3a2a22);text-align:center;box-shadow:0 12px 32px rgba(40,20,10,.35);word-break:keep-all}
+#lvUp .luIc{font-size:30px;line-height:1}
+#lvUp h3{margin:8px 0 6px;font-size:18px;font-weight:900}
+#lvUp p{margin:0 0 10px;font-size:14.5px;line-height:1.5}
+#lvUp ul{list-style:none;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--u2l,#f6e6db);font-size:13px;line-height:1.7;text-align:left}
+#lvUp small{display:block;margin-bottom:14px;font-size:12px;color:var(--u2m,#8a6f61)}
+#lvUp .luOk{width:100%;height:44px;border:0;border-radius:14px;background:var(--u2a,#c8502e);color:#fff;font:800 15px var(--sans);cursor:pointer}
 html body .u2Tun .tunSet{flex:none;border:1.5px solid var(--u2l);background:var(--u2s);color:var(--u2a);border-radius:14px;padding:6px 11px;font:700 13px/1.2 var(--sans);cursor:pointer}
 html body .u2Tun.busy .tunInfo small{opacity:.55}
 @media (prefers-reduced-motion: reduce){html body .u2Tun .tunRid{animation:none}html body .u2Tun .tunStrip{transition:none}}
@@ -2648,7 +2673,8 @@ const DK_FIX = `html.dark{color-scheme:dark}
 html.dark,html.dark body{background-color:#1b1613}
 html.dark img:not([src$=".svg"]),html.dark .u2Pic{filter:brightness(.9)}
 html.dark #lyr{--lyrOv:rgba(27,22,19,.88)}
-html.dark.ui2 body,html.dark.ui2 body #homeMain,html.dark.ui2 body #talkMain,html.dark.ui2 body .sheet,html.dark.ui2 body #side,html.dark.ui2 body #itp,html.dark.ui2 body #ob,html.dark.ui2 body #dn,html.dark.ui2 body #xr,html.dark.ui2 body #u2Why.on,html.dark.ui2 body #vocWrap{background-image:var(--u2tex)!important}`;   // 2.4.9 다크는 아주 옅은 빗금
+html.dark.ui2 body,html.dark.ui2 body #homeMain,html.dark.ui2 body #talkMain,html.dark.ui2 body .sheet,html.dark.ui2 body #side,html.dark.ui2 body #itp,html.dark.ui2 body #ob,html.dark.ui2 body #dn,html.dark.ui2 body #xr,html.dark.ui2 body #u2Why.on,html.dark.ui2 body #vocWrap{background-image:var(--u2tex)!important}
+html.dark body .u2Tun .tunLvB.lk b{color:#3b322c!important}`;   // 2.4.9 다크는 아주 옅은 빗금
 let DK_ON = false;
 function themeDark() { const t = S.theme || 'auto'; return t === 'dark' || (t === 'auto' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)); }
 function themeApply() {
@@ -4611,7 +4637,7 @@ function dmShow() { const r = $('#dmRow'); if (r) r.classList.remove('show'); } 
 $('#bSyncNow').onclick = () => { if (flSel() === 'ja') { jaIdxP = null; jaIdx().then(() => { renderTabs(); renderList(); }); } sync(true); };   // 1.63.0 일본어 목록도 새로
 
 /* ---------- sheets ---------- */
-function openList() { if (MODE !== 'talk') tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('#plist .row.cur'), pl = $('#plist');
+function openList() { $('#side').classList.remove('lvOnly'); if (MODE !== 'talk') tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('#plist .row.cur'), pl = $('#plist');
   if (r && pl) pl.scrollTop += r.getBoundingClientRect().top - pl.getBoundingClientRect().top - (pl.clientHeight - r.offsetHeight) / 2;   // 1.24.3: not scrollIntoView – on iPhone it also scrolled the whole page
   pageFix(); }
 /* 1.24.3 (owner 12-14: "왜 때때로 화면이 이렇게 되지?"): iPhone Safari sometimes leaves the WHOLE page scrolled (after the keyboard closes,
@@ -4669,7 +4695,7 @@ setInterval(useTick, 15000);
 setInterval(useFlush, 5 * 60000);
 document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
 function openSet() { useTick(); useUI(); try { msPrep(); } catch (e) { } tipOnce('set', '설정: 글자 크기 · 채널 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
-function closeAll() { const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
+function closeAll() { const lu = $('#lvUp'); if (lu) lu.classList.remove('on'); const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 /* 2.4.15 (오너: "목록에서 그냥 닫기를 누르면 드라마 다이어리로 가야 되는데 플레이어가 돼"): 처음 화면의 '모든 Day 목록'으로 연 목록을
    Day를 고르지 않고 닫으면(닫기 · 바깥 누르기) 목록을 연 처음 화면(드라마 다이어리 등)으로 돌아감 */
@@ -6925,7 +6951,7 @@ function swpCur() {
   return -1;
 }
 function swpBusy(i) {
-  if (document.querySelector('.sheet.open, #side.open, #flPop.on, #micHelp.on, #ob.on, #dn.on, #vocWrap.show, #jaWrap.show, #coach.on')) return true;
+  if (document.querySelector('.sheet.open, #side.open, #flPop.on, #micHelp.on, #ob.on, #dn.on, #vocWrap.show, #jaWrap.show, #coach.on, #lvUp.on')) return true;
   if (i === 2) return $('#tkSet').style.display === 'none' || !!tkRec || !!TK.busy;
   if (i === 3) return !!(IT.on || IT.mr || (typeof LV !== 'undefined' && (LV.on || LV.ss)));
   return false;
@@ -7543,7 +7569,7 @@ function chBarHTML(id, CL, key) {
   return `<div class="u2Ch u2Tun${CH_BUSY ? ' busy' : ''}" id="${id}" data-i="${ci}">
     <div class="tunWin" aria-hidden="true"><div class="tunStrip" style="transform:translateX(${-(ci * TUN_W + TUN_W / 2)}px)">${uc}${CL.map((c, i) => `<div class="tunC${i === ci ? ' on' : ''}${c.own ? '' : ' pv'}"><em>CH ${i + 1}</em><small>${esc(c.n)}</small><b>${esc(c.sub || '')}</b></div>`).join('')}${uc}</div><span class="tunNdl"></span></div>
     <div class="tunRow"><button type="button" class="u2ChB" data-d="-1" aria-label="이전 채널"${ci ? '' : ' disabled'}>‹</button><div class="tunWheel" role="slider" tabindex="0" aria-label="채널 튜닝 (좌우로 돌리기)" aria-valuemin="1" aria-valuemax="${CL.length}" aria-valuenow="${ci + 1}" aria-valuetext="${esc(cc.n + ' ' + (cc.sub || ''))}"><span class="tunRid"></span><span class="tunLb">◀ TUNING ▶</span></div><button type="button" class="u2ChB" data-d="1" aria-label="다음 채널"${ci < CL.length - 1 ? '' : ' disabled'}>›</button></div>
-    <div class="tunInfo"><small class="tunN">${chTunInfo(cc, ci, CL.length)}</small>${lvPickHTML(key)}<button type="button" class="tunSet">⚙ 채널 설정</button></div></div>`;
+    <div class="tunInfo"><small class="tunN srOnly">${chTunInfo(cc, ci, CL.length)}</small>${lvPickHTML(key)}<button type="button" class="tunSet">⚙ 채널 설정</button></div></div>`;
 }
 /* 2.9.38 (오너: "가운데 빈자리에 b1 b2 c1을 선택할수 있게 해줘"): 채널 카드 아래 줄 가운데 = 수준 고르기 B1 · B2 · C1
    권한 없는 수준은 🔒 흐리게 (누르면 안내) · ✨ 내가 정한 역할 채널에서는 숨김 · 다이어리 화면 채널 줄에서 고르면 그 수준의 편을 바로 엶 */
@@ -7551,15 +7577,59 @@ const LV_K = [['continuous', 'B1'], ['adv', 'B2'], ['c1', 'C1']];
 function lvPickHTML(key) {
   if (flSel() === 'ja' || key === 'my' || CH_MY0 || (S.tab === 'my' && myChOk())) return '';
   const cur = u2Key();
-  return `<span class="tunLv" role="group" aria-label="수준 고르기">${LV_K.map(([k, t]) => { const ok = k === 'continuous' || u2Has(k);
-    return `<button type="button" class="tunLvB${cur === k ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" aria-pressed="${cur === k}" title="${EN_LV[k]}${ok ? '' : ' · 잠김'}">${ok ? t : '<b>' + t + '</b><i aria-hidden="true">🔒</i>'}</button>`; }).join('')}</span>`;
+  const ci = Math.max(0, LV_K.findIndex(x => x[0] === cur));
+  return `<span class="tunLv" role="slider" tabindex="0" aria-label="수준 튜닝 – 좌우로 밀기 · 글자 톡 = 목록 · 길게 = 이 수준으로" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${ci + 1}" aria-valuetext="${LV_K[ci][1]}" style="--li:${ci}"><span class="lvStrip">${LV_K.map(([k, t]) => { const ok = k === 'continuous' || u2Has(k);
+    return `<button type="button" tabindex="-1" class="tunLvB${cur === k ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" aria-label="${EN_LV[k]}${ok ? ' – 누르면 목록 · 길게 누르면 이 수준으로' : ' · 잠김'}"><b>${t}</b>${ok ? '' : '<i aria-hidden="true">🔒</i>'}</button>`; }).join('')}</span><span class="lvNdl" aria-hidden="true"></span></span>`;
 }
 function lvPick(k, ce) {
-  if (k !== 'continuous' && !u2Has(k)) { toast(k === 'adv' ? '🔒 중급(B2)는 구독 회원이 들을 수 있어요' : '🔒 상급(C1)는 상급 구독 회원이 들을 수 있어요', 3500); return; }
+  if (k !== 'continuous' && !u2Has(k)) { const g = ce && ce.querySelector('.tunLv'), i = LV_K.findIndex(x => x[0] === k); if (g) g.style.setProperty('--li', i); setTimeout(() => lvUpPop(k, g), 320); return; }
   if (u2Key() === k) return;
   S.tab = k; saveS();
   if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { }
   if (ce && ce.id === 'pChB' && MODE === 'diary') chDiary();
+}
+/* 2.9.39 (오너: "권한없는 사람은 불이 꺼진채로 있고 그쪽으로 돌리면 안내멘트를 팝업해줘 업그레이드가 필요하다고"):
+   잠긴 수준을 누르면 빨간 바늘이 그쪽으로 갔다가 안내 창 · 닫으면 바늘이 지금 수준으로 돌아옴 */
+/* 2.9.39 (오너: "라디오 다이얼로해줘 그리고 글자를 누르면 해당목록만 팝업해줘"): 글자(B1 · B2 · C1) 톡 = 그 수준의 Day 목록만 띄움 (위 수준 탭은 그 수준 하나만 보임)
+   · 잠긴 수준은 글자 줄이 그쪽으로 갔다가 업그레이드 안내 · 다음/이전 수준 (키보드 화살표) */
+function lvStep(d, ce) { const i = Math.max(0, LV_K.findIndex(x => x[0] === u2Key())), j = Math.max(0, Math.min(LV_K.length - 1, i + d)); if (j !== i) lvPick(LV_K[j][0], ce); }
+/* 2.9.39 (오너: "다이얼이 아니라 튜닝같은걸" · "튜닝버튼에 음각" · "세로 빨강은 가만히 있고 글자가 움직여야지"):
+   TUNING 단추 같은 줄무늬 판에 글자를 새김 · 가운데 빨간 세로 바늘은 그대로, 글자 줄이 좌우로 움직임 · 판을 밀면 글자가 따라오다가 가까운 수준에 멈춤 */
+function lvTunBind(ce) {
+  const g = ce.querySelector('.tunLv'); if (!g) return; let x0 = null, i0 = 0;
+  g.addEventListener('pointerdown', e => { x0 = e.clientX; i0 = Math.max(0, LV_K.findIndex(x => x[0] === u2Key())); g._drag = 0; });
+  g.addEventListener('pointermove', e => { if (x0 === null) return; const dx = e.clientX - x0; if (!g._drag && Math.abs(dx) < 8) return;
+    if (!g._drag) { g._drag = 1; g.classList.add('drag'); g.querySelectorAll('.tunLvB').forEach(b => b._stop && b._stop()); try { g.setPointerCapture(e.pointerId); } catch (er) { } }
+    g.style.setProperty('--li', Math.max(-.4, Math.min(LV_K.length - .6, i0 - dx / 30))); });
+  const end = e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (!g._drag) return; g.classList.remove('drag');
+    const j = Math.max(0, Math.min(LV_K.length - 1, Math.round(i0 - dx / 30))); g.style.setProperty('--li', j); setTimeout(() => { g._drag = 0; }, 0);
+    if (j !== i0) lvPick(LV_K[j][0], ce); };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); lvStep(1, ce); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); lvStep(-1, ce); } else if (e.key === 'Enter') { e.preventDefault(); lvList(u2Key(), ce); } };
+}
+/* 2.9.39 (오너: "누르고 있는 상태는 난이도 변경 톡 누르면 목록"): 글자를 0.45초 누르고 있으면 그 수준으로 바꿈 (누르는 동안 불이 차오름) · 톡 = 그 수준 목록 */
+function lvBtnBind(b, ce) {
+  let t = 0, long = 0; const k = b.dataset.k, stop = () => { clearTimeout(t); t = 0; b.classList.remove('hold'); }; b._stop = stop;
+  b.addEventListener('pointerdown', () => { long = 0; stop(); b.classList.add('hold'); t = setTimeout(() => { t = 0; long = 1; b.classList.remove('hold'); try { navigator.vibrate && navigator.vibrate(12); } catch (e) { } lvPick(k, ce); }, 450); });
+  ['pointerup', 'pointercancel'].forEach(e => b.addEventListener(e, stop));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.onclick = () => { const g = b.closest('.tunLv'); if (long || (g && g._drag)) { long = 0; return; } lvList(k, ce); };
+}
+function lvList(k, ce) {
+  if (k !== 'continuous' && !u2Has(k)) return lvPick(k, ce);
+  homeList(k); $('#side').classList.add('lvOnly');
+}
+function lvUpPop(k, g) {
+  let P = $('#lvUp'); if (!P) { P = document.createElement('div'); P.id = 'lvUp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); document.body.appendChild(P); }
+  const c1 = k === 'c1', paid = !!(LIB && LIB.me && LIB.me.paid && !LIB.me.lite);
+  P.innerHTML = `<div class="luBox"><div class="luIc" aria-hidden="true">🔒</div><h3>업그레이드가 필요해요</h3>
+    <p><b>${c1 ? '상급(C1)' : '중급(B2)'}</b>는 <b>${c1 ? '상급 구독 회원' : '구독 회원'}</b>이 들을 수 있어요.</p>
+    <ul><li>기본 구독 회원 · B1 · B2</li><li>상급 구독 회원 · B1 · B2 · C1</li></ul>
+    <small>${paid ? '바꾸기: 구독한 곳(스토어 앱의 구독 관리)에서 바꿀 수 있어요.' : '구독하면 바로 들을 수 있어요.'}</small>
+    <button type="button" class="luOk">알겠어요</button></div>`;
+  const shut = () => { P.classList.remove('on'); if (g) g.style.setProperty('--li', Math.max(0, LV_K.findIndex(x => x[0] === u2Key()))); };
+  P.onclick = e => { if (e.target === P || e.target.closest('.luOk')) shut(); };
+  P.classList.add('on'); const b = P.querySelector('.luOk'); if (b) b.focus();
 }
 /* 눈금판·휠을 i 번째 채널로 (그 자리에서 · 다시 그리지 않음) */
 function chTunSet(ce, i, L, live) {
@@ -7576,7 +7646,8 @@ function chBarBind(ce) {
   if (!ce) return;
   ['pointerdown', 'keydown'].forEach(t => ce.addEventListener(t, () => { CH_SRC = ce.id; }, true));   // 2.9.32 어느 튜너에서 넘겼는지
   ce.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));
-  ce.querySelectorAll('.tunLvB').forEach(b => b.onclick = () => lvPick(b.dataset.k, ce));
+  ce.querySelectorAll('.tunLvB').forEach(b => lvBtnBind(b, ce));
+  lvTunBind(ce);
   ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 회원 1 · 상급 구독 회원 3 · 맞춤형 회원 7 (+✨ 내가 정한 역할)', 4500));
   const L = () => chFields(), set = ce.querySelector('.tunSet');
   if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
@@ -7639,10 +7710,21 @@ function pDrag(el, key, dir) {
 function chDiary() {
   CH_PL = 0; if (MODE !== 'diary' || flSel() === 'ja') return;
   if (CH_MY0) { toast('✨ 내가 정한 역할은 역할을 적으면 드라마가 만들어져요 · [⚙ 채널 설정]에서 적어요', 3500); return; }
-  const p = u2Pick(u2Key()); if (!p.f) { toast('이 채널은 아직 들을 편이 없어요 · 목록에서 골라 주세요', 3000); return; }
+  let p = u2Pick(u2Key()); if (!p.f) { toast('이 채널은 아직 들을 편이 없어요 · 목록에서 골라 주세요', 3000); return; }
+  const q = chHave(p.f); if (q && q !== p.f) { toast('📥 이 휴대폰에 받아 둔 ' + label(q).t1 + '을 열었어요 · 새 편은 목록에서', 3000); p = { f: q }; }
   if (cur && cur.f && cur.f.id === p.f.id) return;
   const was = !au.paused || !!gw; pause();
   openTrack(p.f, { stay: true, play: was, at: posOf(p.f.id) });   // 2.9.37 그 채널에서 듣던 편 · 듣던 곳
+}
+/* 2.9.39 (오너: "채널을 돌리면 내가 다운받아놓은 마지막에피소드를 띄워줘 그래야 로딩속도가 빠를거 같애"):
+   고른 편이 아직 안 받아졌으면 이 채널·이 수준에서 받아 둔 편 – 마지막으로 들은 편이 받아져 있으면 그 편, 아니면 받아 둔 편 가운데 가장 늦은 Day.
+   받아 둔 편이 없으면 원래 고른 편 (그때만 내려받음) */
+function chHave(f) {
+  if (!f || HAVE[f.id]) return f;
+  const k = u2Key(), fo = (LIB && LIB.folders || []).find(x => x.key === k); if (!fo) return f;
+  const fs = fo.files.slice().sort(sortFiles).map(x => fileById(x.id)).filter(x => x && HAVE[x.id]); if (!fs.length) return f;
+  const lv = lastGet(k === 'continuous' ? 'L0' : k === 'adv' ? 'L1' : k === 'c1' ? 'L2' : 'L3'), lf = lv && fs.find(x => x.id === lv);
+  return lf || fs[fs.length - 1];
 }
 function lChUI() {
   const box = $('#lCh'); if (!box) return;
@@ -8280,7 +8362,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.38';
+const VER = '2.9.39';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
