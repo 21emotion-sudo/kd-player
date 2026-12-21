@@ -4399,7 +4399,7 @@ function setChip() {
   else if (syncMsg === '⟳') { ic = ICON('sync'); t = LIB && LIB.folders ? '새 에피소드 확인 중' : '학습할 파일을 불러오는 중'; }   // 1.46.0: 이미 받은 목록이 있으면 짧게
   else if (syncMsg === '🔒') { ic = '🔒'; t = '로그인 필요'; }
   else if (syncMsg) { ic = '⚠'; t = syncMsg.replace(/^⚠\s*/, ''); }
-  const fst = n || (syncMsg === '⟳' && !(LIB && LIB.folders)), mb = t && fst ? totalMB() : '', note = t && fst ? '학습 진행 정도에 따라 데이터 소모량이 많을 수 있습니다' + (mb ? ` (총 약 ${mb})` : '') : '';
+  const fst = n, mb = t && fst ? totalMB() : '', note = t && fst ? '학습 진행 정도에 따라 데이터 소모량이 많을 수 있습니다' + (mb ? ` (총 약 ${mb})` : '') : '';
   $('#tStat').innerHTML = t ? `<span class="sMain"><span class="sIc">${ic}</span><span class="sTx">${esc(t)}</span></span>` + (note ? `<span class="sNote">${esc(note).replace('소모량이 ', '소모량이<br>')}</span>` : '') : '';
   $('#tStat').classList.toggle('note', !!note); $('#tStat').classList.toggle('on', !!t); $('#tStat').classList.toggle('warn', !!t && !n && syncMsg !== '⟳');
   const bar = $('#syncBar'); bar.className = n ? 'dl' : syncMsg === '⟳' ? 'run' : ''; bar.style.width = n ? Math.max(4, pct) + '%' : '';
@@ -4434,6 +4434,7 @@ const dayDesc = (a, b) => ((dayRange(b.name) || [0])[0]) - ((dayRange(a.name) ||
 let syncLeft = 0;
 async function sync(manual) {
   if (syncing) return; syncing = true; SYNC_STOP = 0; syncMsg = '⟳'; setChip();
+  if (!(LIB && LIB.folders) && typeof MODE !== 'undefined' && MODE === 'home') try { homeRender(); } catch (e) { }
   try {
     const lib = await gs('listLibrary', manual);
     if (SYNC_STOP) return;   // 2.9.30 넘기는 동안 전 채널 목록은 버림   // 1.46.0: 손으로 새로 고침 = 서버 목록 캐시를 건너뜀
@@ -4489,7 +4490,7 @@ async function sync(manual) {
     if (/^auth:/.test(e.message || '')) syncMsg = '🔒';
     else { syncMsg = '⚠ 오프라인'; if (manual) toast('동기화 실패: ' + (e.message || e)); if (gateMode === 'stale') gateMsg('아직 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.', true); }
   }
-  finally { syncing = false; syncBytes = 0; setChip(); syncInfo(); usage(); }
+  finally { syncing = false; syncBytes = 0; setChip(); syncInfo(); usage(); if (!(LIB && LIB.folders) && typeof MODE !== 'undefined' && MODE === 'home') try { homeRender(); } catch (e) { } }
 }
 function syncInfo() {
   const t = +localStorage.getItem('kdp.sync') || 0;
@@ -6939,6 +6940,8 @@ function u2Pick(key) {
     const lv = lastGet('L' + E), lvf = lv && fileById(lv), lp = lvf || lf;
     p = lp && isAdv(lp.name) === E ? pickLast(lp) : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: enLv(key) };
   } else p = homePick(true);
+  if (!p.f && !(LIB && LIB.folders) && (syncing || syncMsg === '⟳')) return { t1: '오늘의 한 편 준비 중…', t2: '처음 한 번만 조금 걸려요 · 잠시만 기다려 주세요', how: '드라마 다이어리', go: () => toast('오늘의 한 편을 불러오는 중이에요 · 잠시만요', 2500) };
+  // 2.9.53 (오너: 앱을 켤 때 "학습할 파일을 불러오는 중"으로 오래 걸림): 목록이 아직 없을 때는 '에피소드 고르기' 대신 준비 중
   if (!p.f) return { t1: '에피소드 고르기', t2: '목록에서 Day를 골라 주세요', how: '드라마 다이어리', go: () => homeList(key) };
   const L = label(p.f); return { f: p.f, t1: L.t1, t2: L.t2 || '', cm: key === 'continuous' ? u2Common(p.f) : '', how: p.how, go: () => homeOpen(p.f, true) };
 }
@@ -8586,7 +8589,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.52';
+const VER = '2.9.53';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
