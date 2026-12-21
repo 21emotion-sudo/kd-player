@@ -5432,14 +5432,14 @@ function tkPend(said) {
   TK_WB = ''; $('#tkWait').textContent = ''; tkTickNow(); const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30);
 }
 function tkShow() { $('#tkBarS').textContent = TK.set ? TK.set.sit : ''; tkRender($('#tkLog'), TK.turns, TK.set, TK.sum); $('#tkLeft').textContent = tkLeftText(); const bd = $('#tkBd'); setTimeout(() => bd.scrollTop = bd.scrollHeight, 30); }
-async function tkCall(said, end, audio) {
+async function tkCall(said, end, audio, amime) {
   /* 1.59.1 (오너: "문장이 나오고 음성이 나오는 시간이 너무 길어"): 상대 말을 저절로 듣는 중이면 서버(v5.10.1+)가 답의 목소리를 같은 응답에 담아 줌
      → 목소리를 따로 부르지 않아 바로 들림. 옛 서버는 voice를 모르고 무시 → 예전처럼 따로 부름 */
   /* 2.9.15: 목소리를 talk 응답에 같이 담지 않음 (글이 목소리를 기다리지 않게) · 목소리는 tkSay가 fn say로 따로 받음 */
   const ms0 = Date.now();
   /* 2.9.54 (오너: AI 첫 소리까지 너무 오래): 첫 마디만은 글과 목소리를 한 번에 받음 (서버 v5.10.1+ voice) · 둘째 마디부터는 2.9.15처럼 글 먼저 */
   const v1 = !said && !end && !TK.turns.length && tkOpVoice();
-  const r = await gsPost('talk', { set: tkSetOut(), hist: tkHist(), said: said || '', end: !!end, audio: audio || undefined, lang: tkJa() ? 'ja' : undefined, voice: v1 ? { g: TK.set.ai.g } : undefined });
+  const r = await gsPost('talk', { set: tkSetOut(), hist: tkHist(), said: said || '', end: !!end, audio: audio || undefined, amime: audio && amime || undefined, lang: tkJa() ? 'ja' : undefined, voice: v1 ? { g: TK.set.ai.g } : undefined });
   if (r && r.say && r.say.pcm && r.reply_en) {
     try { const wb = pcmWav(r.say.pcm, r.say.rate || 24000), k = 'ai' + TK.set.ai.g + ':' + r.reply_en; tkWav.set(k, URL.createObjectURL(wb));
       caches.open(TK_SAYC).then(c => c.put(tkSayKey(k), new Response(wb, { headers: { 'content-type': 'audio/wav' } }))).catch(() => { }); } catch (e) { }
@@ -5651,7 +5651,7 @@ async function tkVListen(tap) {
   if (!TKV.quiet) { const w = TKV.mr = { stop() { } }; TKV.stop = () => { w._cancel = true; if (TKV.mr === w) TKV.mr = null; tkVBtn('idle'); };
     await micSndWait(true); if (TKV.mr !== w || w._cancel) return; TKV.mr = null; if (TK.busy || TK.sum || MODE !== 'talk' || !micLive()) return; }
   TKV.quiet = false;
-  let mr; try { mr = new MediaRecorder(micSt); } catch (e) { toast('녹음을 시작하지 못했어요'); return; }
+  let mr; try { mr = new MediaRecorder(micSt, { audioBitsPerSecond: 32000 }); } catch (e) { try { mr = new MediaRecorder(micSt); } catch (e2) { toast('녹음을 시작하지 못했어요'); return; } }   // 2.9.56 말소리만이라 32kbps면 충분 (보내는 소리 작게)
   const ch = [], t0 = Date.now(), buf = new Float32Array(TKV.an.fftSize); let floor = 0, nf = 0, sp = 0, quiet = 0;
   TKV.mr = mr;
   const end = () => { clearInterval(TKV.iv); try { if (mr.state !== 'inactive') mr.stop(); } catch (e) { } };
@@ -5682,12 +5682,14 @@ async function tkVSend(blob) {
   if (TK.busy) return; TK.busy = true; tkVBtn('busy'); $('#tkSend').disabled = true; $('#tkWait').textContent = '받아쓰고 답하는 중…'; tkTick(1, '받아쓰고 답하는 중…');
   let ok = '', miss = false;
   try {
-    const wav = await recToWav(await blob.arrayBuffer(), true);
+    /* 2.9.56 (오너 캡처: 녹음 올리는 데 5~6초): 서버 v5.18.0+ 이면 휴대폰이 만든 압축 소리(아이폰 mp4 · 안드로이드 webm)를 그대로 보냄 – WAV의 약 1/10 */
+    const bt = String(blob.type || '').toLowerCase(), raw = verGE(AUTH.v, '5.18.0') && /^audio\/(mp4|aac|webm|ogg|mpeg)/.test(bt) && blob.size > 300 && blob.size < 1000000;
+    const wav = raw ? await blob.arrayBuffer() : await recToWav(await blob.arrayBuffer(), true), amime = raw ? bt.split(';')[0] : '';
     if (wav.byteLength > 1000000) throw new Error('말이 너무 길어요 · 30초 안으로 말해 주세요');
     const au = b64(wav), my = TK.sendN = (TK.sendN || 0) + 1;
     /* 2.9.29 (오너: "받아쓰기 두 번 하는 거 한 번으로 줄여줘"): 따로 부르던 hear를 뺌 – talk(audio)가 받아쓴 말(heard)을 답과 함께 줌 · 그동안 내 말풍선 자리에 '받아 적는 중' */
     tkPend('🎤 받아 적는 중…');
-    const r = await tkCall('', false, au), said = r.heard || r.said || '';
+    const r = await tkCall('', false, au, amime), said = r.heard || r.said || '';
     TK.turns.push({ who: 'me', said, en: r.said_en || said, ok: !!r.ok, note: r.note || '', better: r.better || '' });
     TK.turns.push({ who: 'ai', en: r.reply_en, ko: r.reply_ko, kana: r.reply_kana || '' }); tkRvStart(); tkShow(); ok = r.reply_en;
   } catch (e) { if (/못 들었/.test(e.message || '')) miss = true; else toast(e.message || String(e), 5000); tkShow(); }
@@ -8618,7 +8620,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.55';
+const VER = '2.9.56';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
