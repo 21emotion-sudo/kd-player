@@ -2044,7 +2044,7 @@ html body .u2Tun{padding:10px 10px 8px}
 html body .u2Tun .tunWin{position:relative;height:76px;border-radius:14px;overflow:hidden;background:linear-gradient(#2c2622,#1b1714);box-shadow:inset 0 2px 7px rgba(0,0,0,.55),0 0 0 2px #5d5048;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 html body .u2Tun .tunWin::before{content:'';position:absolute;left:0;right:0;bottom:3px;height:8px;background:repeating-linear-gradient(90deg,rgba(255,236,214,.5) 0 1px,transparent 1px 11px);pointer-events:none}
 html body .u2Tun .tunWin::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,14,.92),rgba(20,16,14,0) 26%,rgba(20,16,14,0) 74%,rgba(20,16,14,.92));pointer-events:none}
-html body .u2Tun .tunStrip{position:absolute;left:50%;top:0;height:100%;display:flex;transition:transform .45s cubic-bezier(.25,1.25,.4,1)}
+html body .u2Tun .tunStrip{position:absolute;left:50%;top:0;height:100%;display:flex;transition:transform .2s ease-out}
 html body .u2Tun .tunC{flex:none;width:132px;box-sizing:border-box;padding:6px 10px 14px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;color:#d9cbbc;opacity:.5;transition:opacity .25s}
 html body .u2Tun .tunC::after{content:'';position:absolute;right:-9px;top:46%;width:18px;border-top:2px dashed rgba(217,203,188,.55)}
 html body .u2Tun .tunC:last-child::after{display:none}
@@ -2054,22 +2054,52 @@ html body .u2Tun .tunC small{font-size:11px;max-width:100%;overflow:hidden;text-
 html body .u2Tun .tunC b{font-size:13.5px;color:#fff6ec;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body .u2Tun .tunC.pv em::after{content:' · 미리';color:#c9b8a8}
 html body .u2Tun .tunNdl{position:absolute;left:50%;top:3px;bottom:3px;width:3px;margin-left:-1.5px;border-radius:2px;background:linear-gradient(#e8432f 0 13px,rgba(232,67,47,.28) 13px calc(100% - 15px),#e8432f calc(100% - 15px));box-shadow:0 0 6px rgba(232,67,47,.6);pointer-events:none;z-index:2}
-html body .u2Tun .tunRow{display:flex;align-items:center;gap:8px;margin-top:9px}
+html body .u2Tun .tunRow{display:flex;align-items:center;gap:8px;margin-top:7px}
+/* 2.9.32 (오너: "튜닝은 높이 줄여주고 애니메이션은 빼줘"): 휠 낮게 · 가만히 있을 때 움직임 없음 · 튕김 없이 바로 */
+html body .u2Tun .u2ChB,html body #lCh .u2Tun .u2ChB,html body #pCh .u2Tun .u2ChB{width:32px;height:32px;font-size:19px}
 html body .u2Tun .u2ChB:disabled{opacity:.35;cursor:default}
-html body .u2Tun .tunWheel{flex:1;position:relative;height:42px;border-radius:12px;overflow:hidden;background:#6e625a;box-shadow:inset 0 0 0 2px #4a3f39,0 3px 0 rgba(0,0,0,.18);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-html body .u2Tun .tunRid{position:absolute;top:0;bottom:0;left:-26px;right:-26px;background:repeating-linear-gradient(90deg,#3b332e 0 3px,#a3968c 3px 6px,#ddd2c9 6px 11px,#a3968c 11px 13px);transition:background-position .45s cubic-bezier(.25,1.25,.4,1);animation:tunIdle 2.6s ease-in-out infinite}
+html body .u2Tun .tunWheel{flex:1;position:relative;height:26px;border-radius:9px;overflow:hidden;background:#6e625a;box-shadow:inset 0 0 0 2px #4a3f39,0 3px 0 rgba(0,0,0,.18);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+html body .u2Tun .tunRid{position:absolute;top:0;bottom:0;left:-26px;right:-26px;background:repeating-linear-gradient(90deg,#3b332e 0 3px,#a3968c 3px 6px,#ddd2c9 6px 11px,#a3968c 11px 13px);transition:background-position .2s ease-out}
 html body .u2Tun .tunWheel::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,0) 24%,rgba(255,255,255,.14) 50%,rgba(0,0,0,0) 76%,rgba(0,0,0,.6));pointer-events:none}
-html body .u2Tun .tunLb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;padding:2px 9px;border-radius:9px;background:rgba(30,25,22,.72);color:#fff3e6;font:700 10.5px/1.4 var(--sans);letter-spacing:1.5px;white-space:nowrap;pointer-events:none}
+html body .u2Tun .tunLb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;padding:2px 9px;border-radius:9px;background:rgba(30,25,22,.72);color:#fff3e6;font:700 9.5px/1.3 var(--sans);letter-spacing:1.5px;white-space:nowrap;pointer-events:none}
 html body .u2Tun.turn .tunRid{animation:none}
 html body .u2Tun.turn .tunWin,html body .u2Tun.turn .tunWheel{cursor:grabbing}
 html body .u2Tun .tunInfo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding:0 2px}
 html body .u2Tun .tunInfo small{font-size:12px;color:var(--u2m)}
 html body .u2Tun .tunSet{flex:none;border:1.5px solid var(--u2l);background:var(--u2s);color:var(--u2a);border-radius:14px;padding:6px 11px;font:700 13px/1.2 var(--sans);cursor:pointer}
 html body .u2Tun.busy .tunInfo small{opacity:.55}
-@keyframes tunIdle{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
 @media (prefers-reduced-motion: reduce){html body .u2Tun .tunRid{animation:none}html body .u2Tun .tunStrip{transition:none}}
 html body #lCh .u2Tun{padding:8px}
 html body #lCh .u2Tun .tunWin{height:66px}
+/* 2.9.32 (오너: "여기에도 채널을 고정/숨김 · 아래 재생관련도 고정/숨김 · 스르륵 들어가고 나오는 느낌 · 가늘고 얇은띠로 채널 재생 써줘 누르면 숨기고 나오게"): 다이어리 화면 채널 튜너 · 재생 칸을 얇은 띠로 접고 폄 */
+html body #pChW{flex:none;position:relative;z-index:4}
+html body #pChW[hidden],html body.mhome #pChW,html body.mtalk #pChW,html body.focus #pChW{display:none!important}
+html body #pCh{padding:6px 10px 2px}
+html body #pCh .u2Tun{margin:0;padding:7px 8px 6px}
+html body #pCh .u2Tun .tunWin{height:62px}
+html body #pCh .u2Tun .tunRow{margin-top:6px}
+html body #pCh .u2Tun .tunWheel{height:24px}
+html body #pCh .u2Tun .tunInfo{margin-top:5px}
+html body .pSl{display:grid;grid-template-rows:1fr;transition:grid-template-rows .42s cubic-bezier(.3,.85,.3,1)}
+html body .pSl>.pSlI{min-height:0;transition:transform .42s cubic-bezier(.3,.85,.3,1),opacity .32s ease,visibility 0s}
+html body .pAn>.pSl>.pSlI,html body .pFd>.pSl>.pSlI{overflow:hidden}
+html body .pFd>.pSl{grid-template-rows:0fr}
+html body .pFd>.pSl>.pSlI{opacity:0;visibility:hidden;transition:transform .42s cubic-bezier(.3,.85,.3,1),opacity .32s ease,visibility 0s .42s}
+html body #pChW.pFd>.pSl>.pSlI{transform:translateY(-45%)}
+html body #ctl.pFd>.pSl>.pSlI{transform:translateY(45%)}
+html body .pBand{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none;cursor:pointer;font:700 11.5px/1 var(--sans);letter-spacing:2px;-webkit-tap-highlight-color:transparent}
+html body .pBand b{font-weight:800}
+html body .pBand small{font-size:11px;font-weight:600;letter-spacing:.2px;opacity:.85;max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #pChW:not(.pFd) #pChN{display:none}
+html body .pChev{display:inline-block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transition:transform .42s cubic-bezier(.3,.85,.3,1)}
+html body #pChT{height:19px;background:linear-gradient(180deg,var(--cocoa2),var(--cocoa));color:#f6e7da;border-radius:0 0 12px 12px;width:calc(100% - 20px);margin:0 auto;box-shadow:0 3px 8px -4px rgba(60,40,32,.5)}
+html body #pChT .pChev{transform:translateY(2px) rotate(-135deg)}
+html body #pChW.pFd #pChT .pChev{transform:translateY(-2px) rotate(45deg)}
+html body #ctlT{height:17px;margin:-4px auto 5px;width:auto;padding:0 18px;background:rgba(255,255,255,.1);color:rgba(255,240,228,.8);border-radius:9px}
+html body #ctlT .pChev{transform:translateY(-2px) rotate(45deg)}
+html body #ctl.pFd #ctlT{margin-bottom:0}
+html body #ctl.pFd #ctlT .pChev{transform:translateY(2px) rotate(-135deg)}
+@media (prefers-reduced-motion: reduce){html body .pSl,html body .pSl>.pSlI,html body .pChev{transition:none!important}}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2270,9 +2300,12 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
   <p class="mhS">허용한 뒤에는 앱을 완전히 닫았다가 다시 여세요. 그래도 안 되면 키보드의 🎤로 말해도 돼요.</p>
   <button class="btn" id="mhX">알겠어요</button>
 </div></div>
+    <div id="pChW" hidden><div class="pSl" id="pChS"><div class="pSlI"><div id="pCh"></div></div></div><button type="button" class="pBand" id="pChT" aria-expanded="true" aria-controls="pChS"><b>채널</b><small id="pChN"></small><i class="pChev" aria-hidden="true"></i></button></div>
     <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 [목록]에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
     <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn" id="bSelAsk"><svg class="i"><use href="#i-ai"/></svg>AI 강사</button><button class="btn g" id="bSelClr">해제</button></div>
     <footer id="ctl">
+      <button type="button" class="pBand" id="ctlT" aria-expanded="true" aria-controls="ctlB"><b>재생</b><i class="pChev" aria-hidden="true"></i></button>
+      <div class="pSl" id="ctlB"><div class="pSlI">
       <div class="prog"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
       <div class="crow">
         <button class="ic sm" id="bPrev" title="처음으로 / 이전 날"><svg class="i"><use href="#i-prev"/></svg></button>
@@ -2289,6 +2322,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       </div>
       <div id="dmRow"><span class="dmL">여러 날짜</span><span class="seg" id="dmode" title="여러 날짜 반복 방식"><button data-v="each">EachDay</button><button data-v="group">AllDay</button></span><span id="dmTxt"></span></div>
       <div id="stat"></div>
+      </div></div>
     </footer>
   </main>
 </div>
@@ -4266,7 +4300,7 @@ async function usage() {
    Playlist UI
    ========================================================= */
 function renderTabs() {
-  try { lChUI(); } catch (e) { }   // 2.9.12 목록 위 채널 바
+  try { lChUI(); pChUI(); } catch (e) { }   // 2.9.12 목록 위 채널 바 · 2.9.32 다이어리 화면 채널
   if (flSel() === 'ja') {   // 1.63.0 (오너: "일본어도 영어처럼 중 상급 구분해주고 메뉴도 똑같이"): [중급 N][상급 N][재생목록 N] – 영어와 같은 탭
     const nA = jaEps(1).length, hC = jaHasC1(); if (JIDX && ((S.jtab === 'adv' && !nA) || (S.jtab === 'c1' && !hC))) S.jtab = 'continuous'; const t = lTab();   // 2.6.0 일본어 3단계: [중급(B1)][중급(B2)][상급(C1)]
     $('#tabs').innerHTML = `<button data-k="continuous" class="${t === 'continuous' ? 'on' : ''}">${JA_LV[0]} ${JIDX ? JIDX.eps.length : jaN()}</button>` + (nA ? `<button data-k="adv" class="${t === 'adv' ? 'on' : ''}">${JA_LV[1]} ${nA}</button>` : '') + (hC ? `<button data-k="c1" class="${t === 'c1' ? 'on' : ''}">${JA_LV[2]} ${jaEps(2).length}</button>` : '') +
@@ -6649,7 +6683,7 @@ function u2Pick(key) {
     p = lp && isAdv(lp.name) === E ? { f: lp, how: '이어 듣기' } : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: enLv(key) };
   } else p = homePick(true);
   if (!p.f) return { t1: '에피소드 고르기', t2: '목록에서 Day를 골라 주세요', how: '드라마 다이어리', go: () => homeList(key) };
-  const L = label(p.f); return { t1: L.t1, t2: L.t2 || '', cm: key === 'continuous' ? u2Common(p.f) : '', how: p.how, go: () => homeOpen(p.f, true) };
+  const L = label(p.f); return { f: p.f, t1: L.t1, t2: L.t2 || '', cm: key === 'continuous' ? u2Common(p.f) : '', how: p.how, go: () => homeOpen(p.f, true) };
 }
 /* 2.8.5 (테스터: "설계인데 발주자대리인으로 들어가 있고"): 새 역할의 Day 1~5는 모두 같이 듣는 첫 이야기(발주자대리인 Joe) –
    그 편이면 '내 역할 이야기는 Day N부터'를 알려 줌. N = 서버 ranges에서 내 트랙이 시작하는 Day, 없으면 다른 트랙 편 다음 Day */
@@ -7247,7 +7281,7 @@ function trkUI() {
   if (!me) return;
   const paid = !!me.paid || (!!me.lite && !me.picked), nd = chSrv() ? (paid ? 1 : 0) : me.ndisc || (paid ? 1 : 0);   // 1.24.0: a 무료 회원 may pick a track once
   trk = { role: me.role || 'pmc', disc: (me.disc && me.disc.length ? me.disc : ['arch']).slice() }; trk.fld = fldOf(trk.role);
-  if (CH_PRE) { const q = String(CH_PRE).split('_'); trk.role = q[0]; trk.disc = [q[1] || 'arch']; trk.fld = fldOf(q[0]); trk.given = 1; trk.xo = trkHasSub(trk.fld); CH_PRE = null; }   // 2.9.9 드라마 화면 [이 역할을 내 채널로 ›] = 그 역할이 골라진 채로
+  if (CH_PRE) { const q = String(CH_PRE).split('_'); trk.role = q[0]; trk.disc = [q[1] || 'arch']; trk.fld = fldOf(q[0]); trk.given = 1; trk.xo = false; CH_PRE = null; }   // 2.9.9 드라마 화면 [이 역할을 내 채널로 ›] = 그 역할이 골라진 채로 · 2.9.32 (오너: "채널설정으로 넘어갔을때 메뉴가 안펼쳐져있게"): 펼치지 않음
   $('#trkSet').classList.toggle('free', !paid);
   gradeUI();   // 2.8.7 등급·권한 = 제목 옆
   $('#trkPlan').textContent = me.paid ? ''
@@ -7382,12 +7416,13 @@ function chTunSet(ce, i, L, live) {
   const r = Math.round(Math.max(0, Math.min(L.length - 1, i)));
   ce.querySelectorAll('.tunC').forEach((c, k) => c.classList.toggle('on', k === r));
   const rid = ce.querySelector('.tunRid'); if (rid) { rid.style.transition = live ? 'none' : ''; rid.style.backgroundPositionX = (-i * 26) + 'px'; }
-  if (!live) { ce.dataset.i = r; const n = ce.querySelector('.tunN'); if (n) n.textContent = chTunInfo(L[r], r, L.length);
+  if (!live) { ce.dataset.i = r; if (ce.id === 'pChB') pChName(L[r], r); const n = ce.querySelector('.tunN'); if (n) n.textContent = chTunInfo(L[r], r, L.length);
     const w = ce.querySelector('.tunWheel'); if (w) { w.setAttribute('aria-valuenow', r + 1); w.setAttribute('aria-valuetext', L[r].n + ' ' + (L[r].sub || '')); }
     const bs = ce.querySelectorAll('.u2ChB'); if (bs[0]) bs[0].disabled = r <= 0; if (bs[1]) bs[1].disabled = r >= L.length - 1; }
 }
 function chBarBind(ce) {
   if (!ce) return;
+  ['pointerdown', 'keydown'].forEach(t => ce.addEventListener(t, () => { CH_SRC = ce.id; }, true));   // 2.9.32 어느 튜너에서 넘겼는지
   ce.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));
   const L = () => chFields(), set = ce.querySelector('.tunSet');
   if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
@@ -7401,6 +7436,37 @@ function chBarBind(ce) {
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); };
   drag(ce.querySelector('.tunWheel'), 26); drag(ce.querySelector('.tunWin'), TUN_W);
   const w = ce.querySelector('.tunWheel'); if (w) w.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); chFlip(e.key === 'ArrowLeft' ? -1 : 1); } });
+}
+/* 2.9.32 다이어리 화면 채널 튜너 (#pCh) + 얇은 띠로 접기 (채널 · 재생) – 접은 상태는 기억 */
+var CH_PL = 0, CH_SRC = '';
+function pChUI() {
+  const w = $('#pChW'), box = $('#pCh'); if (!w || !box) return;
+  const on = flSel() !== 'ja' && !!(LIB && LIB.me && AUTH.t); w.hidden = !on;
+  box.innerHTML = on ? chBarHTML('pChB', chFields(), S.tab === 'my' || CH_MY0 ? 'my' : '') : ''; if (on) { chBarBind($('#pChB')); const ce = $('#pChB'), L = chFields(), i = +(ce && ce.dataset.i) || 0; pChName(L[i], i); }
+}
+function pChName(c, i) { const n = $('#pChN'); if (n) n.textContent = c ? 'CH ' + (i + 1) + ' · ' + (c.sub || c.n) : ''; }
+function pFold(el, key, on) {
+  if (!el) return; if (on === undefined) on = !el.classList.contains('pFd');
+  el.classList.add('pAn'); el.classList.toggle('pFd', on);
+  const b = el.querySelector('.pBand'); if (b) { b.setAttribute('aria-expanded', on ? 'false' : 'true'); b.title = (on ? '펼치기' : '접기'); }
+  try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) { }
+  clearTimeout(el._pt); el._pt = setTimeout(() => { if (!el.classList.contains('pFd')) el.classList.remove('pAn'); }, 480);
+}
+(function () {
+  const w = $('#pChW'), c = $('#ctl'); if (!w || !c) return;
+  if (localStorage.getItem('kdp.pChF') === '1') pFold(w, 'kdp.pChF', true);
+  if (localStorage.getItem('kdp.ctlF') === '1') pFold(c, 'kdp.ctlF', true);
+  $('#pChT').onclick = () => pFold(w, 'kdp.pChF'); $('#ctlT').onclick = () => pFold(c, 'kdp.ctlF');
+})();
+/* 2.9.32 다이어리 화면에서 채널을 넘겼으면: 그 채널의 들을 편을 불러옴 (듣던 중이었으면 이어서 재생) */
+function chDiary() {
+  CH_PL = 0; if (MODE !== 'diary' || flSel() === 'ja') return;
+  if (CH_MY0) { toast('✨ 내가 정한 역할은 역할을 적으면 드라마가 만들어져요 · [⚙ 채널 설정]에서 적어요', 3500); return; }
+  const p = u2Pick(u2Key()); if (!p.f) { toast('이 채널은 아직 들을 편이 없어요 · 목록에서 골라 주세요', 3000); return; }
+  if (cur && cur.f && cur.f.id === p.f.id) return;
+  const was = !au.paused || !!gw; pause();
+  const pos = safeJSON(localStorage.getItem('kdp.pos')) || [];
+  openTrack(p.f, { stay: true, play: was, at: pos[0] === p.f.id ? pos[1] : 0 });
 }
 function lChUI() {
   const box = $('#lCh'); if (!box) return;
@@ -7417,12 +7483,12 @@ function chFlip(d) {
 }
 function chGo(k) {
   const L = chFields(), j = chIdx(L, k);
-  CH_TGT = k; CH_BUSY = 1; SYNC_STOP = 1; CH_MY0 = 0;   // 2.9.30 받던 것 멈춤
+  CH_TGT = k; CH_BUSY = 1; SYNC_STOP = 1; CH_MY0 = 0; CH_PL = MODE === 'diary' && CH_SRC === 'pChB' ? 1 : 0;   // 2.9.30 받던 것 멈춤 · 2.9.32 다이어리 화면 튜너면 그 채널 편을 불러옴
   document.querySelectorAll('.u2Tun').forEach(ce => { ce.classList.add('busy'); chTunSet(ce, j, L); });
   chWait(1); clearTimeout(CH_T); CH_T = setTimeout(() => { const t = CH_TGT; CH_TGT = null; chView(t); }, 1500);   // 2.9.13 (오너: "채널 돌리는거 멈추고 조금 기다렸다가 불러와 한1~2초?"): 1.5초
 }
 function chWait(on) { document.body.classList.toggle('chWait', !!on); }   // 넘기는 동안 아래 칸은 흐리게 (아직 전 채널 내용)
-function chRender() { chWait(0); if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { } trkUI(); }
+function chRender() { chWait(0); if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { } trkUI(); if (CH_PL && !CH_BUSY && !CH_TGT) chDiary(); }
 /* 2.9.30 같은 채널로 돌아왔거나 넘기기를 그만두면, 멈췄던 받기를 조용히 다시 */
 function chResume() { if (!SYNC_STOP) return; SYNC_STOP = 0; (async () => { for (let n = 0; syncing && n < 40; n++) await new Promise(ok => setTimeout(ok, 150)); if (!syncing && !CH_TGT) sync(2); })(); }
 async function chView(k) {
@@ -8037,7 +8103,7 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (cur && !au.paused) localStorage.setItem('kdp.pos', JSON.stringify([cur.f.id, au.currentTime])); }, 3000);
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.31';
+const VER = '2.9.32';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
