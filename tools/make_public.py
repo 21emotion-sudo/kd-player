@@ -26,7 +26,7 @@ s, na = re.subn(r"/\* admin:start.*?/\* admin:end \*/\n?", '', s, flags=re.S)
 s, nh = re.subn(r"[ \t]*<!-- admin:start -->.*?<!-- admin:end -->\n?", '', s, flags=re.S)
 if na < 4 or nh < 1: raise SystemExit(f'admin blocks: js/css {na}, html {nh}')
 # 2. public defaults: office mode off (owner's personal preference)
-sub1("wake: true, office: true, me: 'Joe'", "wake: true, office: false, me: 'Joe'", 'office')
+#    2.9.44: 관리자판 기본값도 office: false 가 되어 바꿀 것이 없음 (관리자판에서 한 번 끄는 줄은 관리자판 주소에서만 동작)
 for bad in ['kdp.k', 'ASK_CODE', 'owner lock', 'adminSet', 'admSet', 'admin:']:
     if bad in s: raise SystemExit('left over: ' + bad)
 (R / 'index.html').write_text(s, encoding='utf-8')
