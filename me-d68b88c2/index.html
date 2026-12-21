@@ -2081,7 +2081,12 @@ html body .u2Tun .tunLb{position:absolute;left:50%;top:50%;transform:translate(-
 html body .u2Tun.turn .tunRid{animation:none}
 html body .u2Tun.turn .tunWin,html body .u2Tun.turn .tunWheel{cursor:grabbing}
 html body .u2Tun .tunInfo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding:0 2px}
-html body .u2Tun .tunInfo small{font-size:12px;color:var(--u2m)}
+html body .u2Tun .tunInfo small{font-size:12px;color:var(--u2m);min-width:0}
+html body .u2Tun .tunLv{flex:none;display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:var(--u2l,#f2d8c8)}
+html body .u2Tun .tunLvB{position:relative;min-width:30px;height:26px;padding:0 6px;border:0;border-radius:9px;background:none;font:800 12.5px/26px var(--sans);color:var(--u2m);cursor:pointer}
+html body .u2Tun .tunLvB.on{background:var(--u2a);color:#fff;box-shadow:0 1px 3px rgba(60,30,20,.25)}
+html body .u2Tun .tunLvB.lk b{font-weight:800;opacity:.45}
+html body .u2Tun .tunLvB i{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;font-style:normal;pointer-events:none;filter:drop-shadow(0 0 1.5px var(--u2l,#f2d8c8))}
 html body .u2Tun .tunSet{flex:none;border:1.5px solid var(--u2l);background:var(--u2s);color:var(--u2a);border-radius:14px;padding:6px 11px;font:700 13px/1.2 var(--sans);cursor:pointer}
 html body .u2Tun.busy .tunInfo small{opacity:.55}
 @media (prefers-reduced-motion: reduce){html body .u2Tun .tunRid{animation:none}html body .u2Tun .tunStrip{transition:none}}
@@ -6871,7 +6876,7 @@ function u2Drama() {
   H.innerHTML = `<div class="u2">
     <div class="u2H">드라마 다이어리</div>
     ${chBar || `<div class="u2Hs">${fja ? '내 역할: ' + esc(jaSerOf().n) : key === 'my' ? '✨ 나만의 드라마: ' + esc(((MYROLE && MYROLE.t) || '직접 적은 역할').slice(0, 40)) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}</div>`}${chTip}
-    ${(adv || u2Has('c1') || (!fja && (u2Has('my') || key === 'my'))) ? `<div class="u2Seg${[adv, u2Has('c1'), !fja && u2Has('my')].filter(Boolean).length >= 3 ? ' u2S4' : u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.concat(fja ? [] : ['my']).filter(k => k === 'continuous' || u2Has(k) || k === key).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
+    ${!chBar && (adv || u2Has('c1') || (!fja && (u2Has('my') || key === 'my'))) ? `<div class="u2Seg${[adv, u2Has('c1'), !fja && u2Has('my')].filter(Boolean).length >= 3 ? ' u2S4' : u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.concat(fja ? [] : ['my']).filter(k => k === 'continuous' || u2Has(k) || k === key).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
     ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
     <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
     <div class="u2Rows">
@@ -7575,7 +7580,23 @@ function chBarHTML(id, CL, key) {
   return `<div class="u2Ch u2Tun${CH_BUSY ? ' busy' : ''}" id="${id}" data-i="${ci}">
     <div class="tunWin" aria-hidden="true"><div class="tunStrip" style="transform:translateX(${-(ci * TUN_W + TUN_W / 2)}px)">${uc}${CL.map((c, i) => `<div class="tunC${i === ci ? ' on' : ''}${c.own ? '' : ' pv'}"><em>CH ${i + 1}</em><small>${esc(c.n)}</small><b>${esc(c.sub || '')}</b></div>`).join('')}${uc}</div><span class="tunNdl"></span></div>
     <div class="tunRow"><button type="button" class="u2ChB" data-d="-1" aria-label="이전 채널"${ci ? '' : ' disabled'}>‹</button><div class="tunWheel" role="slider" tabindex="0" aria-label="채널 튜닝 (좌우로 돌리기)" aria-valuemin="1" aria-valuemax="${CL.length}" aria-valuenow="${ci + 1}" aria-valuetext="${esc(cc.n + ' ' + (cc.sub || ''))}"><span class="tunRid"></span><span class="tunLb">◀ TUNING ▶</span></div><button type="button" class="u2ChB" data-d="1" aria-label="다음 채널"${ci < CL.length - 1 ? '' : ' disabled'}>›</button></div>
-    <div class="tunInfo"><small class="tunN">${chTunInfo(cc, ci, CL.length)}</small><button type="button" class="tunSet">⚙ 채널 설정</button></div></div>`;
+    <div class="tunInfo"><small class="tunN">${chTunInfo(cc, ci, CL.length)}</small>${lvPickHTML(key)}<button type="button" class="tunSet">⚙ 채널 설정</button></div></div>`;
+}
+/* 2.9.38 (오너: "가운데 빈자리에 b1 b2 c1을 선택할수 있게 해줘"): 채널 카드 아래 줄 가운데 = 수준 고르기 B1 · B2 · C1
+   권한 없는 수준은 🔒 흐리게 (누르면 안내) · ✨ 내가 정한 역할 채널에서는 숨김 · 다이어리 화면 채널 줄에서 고르면 그 수준의 편을 바로 엶 */
+const LV_K = [['continuous', 'B1'], ['adv', 'B2'], ['c1', 'C1']];
+function lvPickHTML(key) {
+  if (flSel() === 'ja' || key === 'my' || CH_MY0 || (S.tab === 'my' && myChOk())) return '';
+  const cur = u2Key();
+  return `<span class="tunLv" role="group" aria-label="수준 고르기">${LV_K.map(([k, t]) => { const ok = k === 'continuous' || u2Has(k);
+    return `<button type="button" class="tunLvB${cur === k ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" aria-pressed="${cur === k}" title="${EN_LV[k]}${ok ? '' : ' · 잠김'}">${ok ? t : '<b>' + t + '</b><i aria-hidden="true">🔒</i>'}</button>`; }).join('')}</span>`;
+}
+function lvPick(k, ce) {
+  if (k !== 'continuous' && !u2Has(k)) { toast(k === 'adv' ? '🔒 중급(B2)는 구독 회원이 들을 수 있어요' : '🔒 상급(C1)는 상급 구독 회원이 들을 수 있어요', 3500); return; }
+  if (u2Key() === k) return;
+  S.tab = k; saveS();
+  if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { }
+  if (ce && ce.id === 'pChB' && MODE === 'diary') chDiary();
 }
 /* 눈금판·휠을 i 번째 채널로 (그 자리에서 · 다시 그리지 않음) */
 function chTunSet(ce, i, L, live) {
@@ -7592,6 +7613,7 @@ function chBarBind(ce) {
   if (!ce) return;
   ['pointerdown', 'keydown'].forEach(t => ce.addEventListener(t, () => { CH_SRC = ce.id; }, true));   // 2.9.32 어느 튜너에서 넘겼는지
   ce.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));
+  ce.querySelectorAll('.tunLvB').forEach(b => b.onclick = () => lvPick(b.dataset.k, ce));
   ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 회원 1 · 상급 구독 회원 3 · 맞춤형 회원 7 (+✨ 내가 정한 역할)', 4500));
   const L = () => chFields(), set = ce.querySelector('.tunSet');
   if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
