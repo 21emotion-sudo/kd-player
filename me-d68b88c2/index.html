@@ -7592,7 +7592,7 @@ function chBarBind(ce) {
   if (!ce) return;
   ['pointerdown', 'keydown'].forEach(t => ce.addEventListener(t, () => { CH_SRC = ce.id; }, true));   // 2.9.32 어느 튜너에서 넘겼는지
   ce.querySelectorAll('.u2ChB').forEach(b => b.onclick = () => chFlip(+b.dataset.d));
-  ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 회원 1 · 상급 구독 회원 3 · 맞춤형 회원 5 (+✨ 내가 정한 역할)', 4500));
+  ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 회원 1 · 상급 구독 회원 3 · 맞춤형 회원 7 (+✨ 내가 정한 역할)', 4500));
   const L = () => chFields(), set = ce.querySelector('.tunSet');
   if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
   const rid = ce.querySelector('.tunRid'); if (rid) rid.style.backgroundPositionX = (-(+ce.dataset.i || 0) * 26) + 'px';
@@ -7727,7 +7727,7 @@ function chMineUI() {
 function chNoteTxt(me, paid) {
   if (!paid) return me.lite ? '무료 회원은 처음 고른 채널로 들어요 · 채널 바꾸기는 구독 회원부터예요' : '내 역할은 이용 기간(무료 체험·구독) 중에 고를 수 있습니다.';
   return '내 채널로 정하면 오늘 에피소드부터 그 역할의 주인공 이야기가 매일 올라와요. 전 채널의 진도는 그대로 남아요.\n'
-    + '채널 수: 기본 구독 회원 1 · 상급 구독 회원 3 · 맞춤형 회원 5 (+✨ 내가 정한 역할) · 바꾸기는 하루 1번\n'
+    + '채널 수: 기본 구독 회원 1 · 상급 구독 회원 3 · 맞춤형 회원 7 (+✨ 내가 정한 역할) · 바꾸기는 하루 1번\n'
     + '다른 채널은 드라마 다이어리 화면에서 미리 들을 수 있어요 (구독 회원 Day 1~2 · 무료 Day 1) · 점선 = 준비 중';
 }
 async function chSave() {
