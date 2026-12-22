@@ -7226,7 +7226,9 @@ const KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js', KAK
 const IV_BADGE = [1, 3, 10];
 let IV_T = '', IV_POLL = 0;
 function ivKey() { return AUTH.kk || localStorage.getItem('kdp.ivkey') || ''; }
-function ivCan() { return !!(AUTH.t && ivKey() && verGE(AUTH.v, '5.19.1')); }
+function ivNat() { try { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); } catch (e) { return false; } }
+/* 2.9.67 (스토어 앱 대화방 알림): 안드로이드 앱 1.0.5 이하는 카톡이 안 열림 → 앱 안에서는 IntentLink 플러그인 (1.0.6+) 이 있을 때만 */
+function ivCan() { if (ivNat()) { try { if (!window.Capacitor.isPluginAvailable('IntentLink')) return false; } catch (e) { return false; } } return !!(AUTH.t && ivKey() && verGE(AUTH.v, '5.19.1')); }
 function ivMe() { return (LIB && LIB.me && LIB.me.iv) || null; }
 function ivLeft(v) { const ms = v && v.on && v.until ? v.until - Date.now() : 0; if (ms <= 0) return ''; const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000); return h ? `${h}시간 ${m}분` : `${Math.max(1, m)}분`; }
 function ivGift() { return LIB && LIB.me && LIB.me.lite ? '지난 Day 모두 24시간 열림' : '다음 Day 하루 먼저 듣기'; }
@@ -8908,7 +8910,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.66';
+const VER = '2.9.67';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
