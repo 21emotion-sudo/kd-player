@@ -8155,7 +8155,7 @@ function lvPickHTML(key) {
   const cur = u2Key();
   const ci = Math.max(0, LV_K.findIndex(x => x[0] === cur));
   return `<span class="tunLv" role="slider" tabindex="0" aria-label="수준 튜닝 – 좌우로 밀기 · 글자 톡 = 목록 · 길게 = 이 수준으로" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${ci + 1}" aria-valuetext="${LV_K[ci][1]}" style="--li:${ci}"><span class="lvStrip">${LV_K.map(([k, t]) => { const ok = k === 'continuous' || u2Has(k);
-    return `<button type="button" tabindex="-1" class="tunLvB${cur === k ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" aria-label="${EN_LV[k]}${ok ? ' – 누르면 목록 · 길게 누르면 이 수준으로' : ' · 잠김'}"><b>${t}</b>${ok ? '' : '<i aria-hidden="true">🔒</i>'}</button>`; }).join('')}</span><span class="lvNdl" aria-hidden="true"></span></span>`;
+    return `<button type="button" tabindex="-1" class="tunLvB${cur === k ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" aria-label="${EN_LV[k]}${ok ? ' – 누르면 목록 · 길게 누르면 이 수준으로' : lvRight(k) ? ' · 준비 중' : ' · 잠김'}"><b>${t}</b>${ok ? '' : `<i aria-hidden="true">${lvRight(k) ? '⏳' : '🔒'}</i>`}</button>`; }).join('')}</span><span class="lvNdl" aria-hidden="true"></span></span>`;
 }
 function lvPick(k, ce) {
   if (k !== 'continuous' && !u2Has(k)) { const g = ce && ce.querySelector('.tunLv'), i = LV_K.findIndex(x => x[0] === k); if (g) g.style.setProperty('--li', i); setTimeout(() => lvUpPop(k, g), 320); return; }
@@ -8195,10 +8195,16 @@ function lvList(k, ce) {
   if (k !== 'continuous' && !u2Has(k)) return lvPick(k, ce);
   homeList(k); $('#side').classList.add('lvOnly');
 }
+/* 2.9.70 (오너 스크린샷: 관리자인데 IT·테크 채널에서 "업그레이드가 필요해요"): 들을 자격은 있는데 그 채널에 아직 그 수준 편이 없으면 = 준비 중 (잠금 아님) */
+function lvRight(k) { const me = (LIB && LIB.me) || {}; if (/^(owner|comp|max|admin|adv)$/.test(me.plan || '') || me.admin || me.owner) return true; if (k === 'c1') return !!(me.c1 != null ? me.c1 : me.adv); return !!(me.paid && !me.lite); }
 function lvUpPop(k, g) {
   let P = $('#lvUp'); if (!P) { P = document.createElement('div'); P.id = 'lvUp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); document.body.appendChild(P); }
-  const c1 = k === 'c1', paid = !!(LIB && LIB.me && LIB.me.paid && !LIB.me.lite);
-  P.innerHTML = `<div class="luBox"><div class="luIc" aria-hidden="true">🔒</div><h3>업그레이드가 필요해요</h3>
+  const c1 = k === 'c1', paid = !!(LIB && LIB.me && LIB.me.paid && !LIB.me.lite), nm = c1 ? '상급(C1)' : '중급(B2)';
+  if (lvRight(k)) P.innerHTML = `<div class="luBox"><div class="luIc" aria-hidden="true">⏳</div><h3>${nm} 준비 중이에요</h3>
+    <p>이 채널의 <b>${nm}</b> 편은 아직 만들고 있어요.</p>
+    <small>지금은 중급(B1)으로 들어 주세요 · 올라오면 여기서 바로 열려요.</small>
+    <button type="button" class="luOk">알겠어요</button></div>`;
+  else P.innerHTML = `<div class="luBox"><div class="luIc" aria-hidden="true">🔒</div><h3>업그레이드가 필요해요</h3>
     <p><b>${c1 ? '상급(C1)' : '중급(B2)'}</b>는 <b>${c1 ? '상급 구독 회원' : '구독 회원'}</b>이 들을 수 있어요.</p>
     <ul><li>기본 구독 회원 · B1 · B2</li><li>상급 구독 회원 · B1 · B2 · C1</li></ul>
     <small>${paid ? '바꾸기: 구독한 곳(스토어 앱의 구독 관리)에서 바꿀 수 있어요.' : '구독하면 바로 들을 수 있어요.'}</small>
@@ -8939,7 +8945,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.69';
+const VER = '2.9.70';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
