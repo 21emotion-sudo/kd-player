@@ -3215,6 +3215,31 @@ document.addEventListener('click', async e => {
 });
 /* 2.4.16 (서버 5.13.7 · 오너 "로그인 링크로해"): 인증 메일의 [말N말 열기 · 바로 로그인] 단추 = 주소 끝 #ml=열쇠 → 주소에서 바로 지우고, 서버 확인(cfg) 뒤 login type=link 로 */
 let ML_K = '';
+/* 2.9.68 (오너: "홈 화면에 추가 하면은 ... 인증 코드를 또 물어 보는데 ... 브라우저에서 1번 만으로 끝내고 그거를 그대로 쓸 수는 없나"):
+   아이폰은 브라우저와 홈 화면 앱이 저장 공간을 따로 써서 로그인이 안 넘어감 → 브라우저에서 로그인해 있으면 1회용 열쇠 (서버 5.19.2 · 6시간) 를
+   주소 (?hk=) 와 홈 화면 설정 (manifest start_url) 에 넣어 둠 → 홈 화면에 추가한 앱이 처음 열릴 때 그 열쇠로 바로 로그인 (한 번 쓰면 없어짐) */
+const HK_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const hkStand = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+let HK_K = '', HK_AT = 0;
+(() => { try { const q = new URLSearchParams(location.search), k = q.get('hk'); if (!k) return; q.delete('hk'); const qs = q.toString();
+  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); if (hkStand() && /^[A-Za-z0-9]{32,60}$/.test(k)) HK_K = k; } catch (e) { } })();
+function hkUrl(k) { const q = new URLSearchParams(location.search); if (k) q.set('hk', k); else q.delete('hk'); const qs = q.toString(); return location.pathname + (qs ? '?' + qs : '') + location.hash; }
+async function hkPrep() {
+  if (!HK_IOS || hkStand() || !AUTH.t || !verGE(AUTH.v, '5.19.2') || !navigator.onLine) return;
+  if (HK_AT && Date.now() - HK_AT < 5 * 3600000) return;
+  try {
+    const r = await gsPost('homeKey', {}); if (!r || !r.k || !AUTH.t) return; HK_AT = Date.now();
+    history.replaceState(history.state, '', hkUrl(r.k));
+    const L = document.querySelector('link[rel="manifest"]'); if (!L) return;
+    const m = await (await fetch(L.dataset.src || L.getAttribute('href'), { cache: 'no-store' })).json(); L.dataset.src = L.dataset.src || L.getAttribute('href');
+    const base = new URL(L.dataset.src, location.href);
+    m.start_url = new URL(hkUrl(r.k), location.href).href; m.scope = new URL(m.scope || './', base).href; m.id = m.id || new URL('./', base).href;
+    (m.icons || []).forEach(ic => { ic.src = new URL(ic.src, base).href; });
+    const old = L.getAttribute('href'); L.setAttribute('href', URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' })));
+    if (/^blob:/.test(old)) URL.revokeObjectURL(old);
+  } catch (e) { }
+}
+function hkDrop() { try { if (/[?&]hk=/.test(location.search)) history.replaceState(history.state, '', hkUrl('')); HK_AT = 0; } catch (e) { } }
 (() => { const m = /^#ml=([\w-]{16,80})$/.exec(location.hash || ''); if (!m) return; ML_K = m[1]; history.replaceState(null, '', location.pathname + location.search); })();
 (() => { const u = new URL(location.href), r = u.searchParams.get('ref'); if (r && /^[\w-]{4,20}$/.test(r)) { if (!localStorage.getItem('kdp.ref')) localStorage.setItem('kdp.ref', r); u.searchParams.delete('ref'); history.replaceState(null, '', u.pathname + u.search + u.hash); } })();
 const PEND_MSG = '이용 신청이 접수되었습니다.\n관리자가 확인하면 메일로 알려 드립니다. 승인 후 "다시 확인"을 누르면 바로 다이어리를 받습니다.';   // without a successful check for this long, the downloaded diary is locked until online again
@@ -3226,7 +3251,7 @@ function authLocked() { return AUTH.req && (!AUTH.t || authStale()); }
 function authFail(code) {
   AUTH.req = true; localStorage.setItem('kdp.areq', '1');
   if (code === 'pending') { if (gateMode !== 'pending') showGate(PEND_MSG, false, 'pending'); else gateMsg(PEND_MSG + '\n(아직 승인 전입니다)'); return; }
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc');
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop();
   const who = AUTH.email ? ' (' + AUTH.email + ')' : '';
   if (code === 'denied' || code === 'expired') purgeAll();
   showGate(code === 'expired' ? '구독 기간이 끝났습니다' + who + '.\n이 기기에 받은 다이어리는 지웠습니다.'
@@ -3301,8 +3326,8 @@ async function doLogin(p) {
     AUTH.t = r.t; AUTH.email = r.email; AUTH.req = true;
     localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', r.email); localStorage.setItem('kdp.areq', '1');
     if (r.pending) { localStorage.removeItem('kdp.aok'); hideGate(); showGate(PEND_MSG, false, 'pending'); return; }
-    authOk(); hideGate(); toast((r.name || r.email) + ' 님, 환영합니다'); sync(true);
-  } catch (e) { if (/^need:name/.test(e.message || '')) askName(p); else gateMsg(e.message || String(e), true); }
+    authOk(); hideGate(); toast((r.name || r.email) + ' 님, 환영합니다'); sync(true); setTimeout(hkPrep, 1500);   /* 2.9.68 */
+  } catch (e) { if (/^need:name/.test(e.message || '')) askName(p); else if (/^home:/.test(e.message || '')) { showGate(); gateMsg('홈 화면 앱 첫 로그인 열쇠가 지났어요 (6시간) · 이번 한 번만 인증코드로 로그인해 주세요', true); } else gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 }
 $('#gSend').onclick = async () => {
@@ -3327,7 +3352,7 @@ $('#gOk').onclick = () => { const c = $('#gCode').value.replace(/\D/g, ''); if (
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
 $('#gEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gSend').click(); });
 $('#gRetry').onclick = () => { gateMsg('확인 중…'); sync(true); };
-$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); showGate(); };
+$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); showGate(); };
 function acctInfo() {
   const on = AUTH.req && !!AUTH.t;
   $('#acctSet').style.display = on ? '' : 'none';
@@ -3335,7 +3360,7 @@ function acctInfo() {
 }
 $('#bLogout').onclick = async () => {
   if (!confirm('로그아웃할까요? 이 기기에 받은 다이어리 파일도 지워집니다.')) return;
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc');
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop();
   await purgeAll(); showGate('로그아웃했습니다.');
 };
 /** asks the server whether a login is required (an older server answers "unknown fn" = open as before) */
@@ -3352,6 +3377,8 @@ async function authBoot() {
   acctInfo();
   if (ML_K && AUTH.t) { ML_K = ''; toast('이미 로그인되어 있어요'); }
   if (ML_K) { const k = ML_K; ML_K = ''; showGate('메일의 로그인 링크를 확인하는 중…'); doLogin({ type: 'link', k, ref: localStorage.getItem('kdp.ref') || '' }); return false; }
+  if (HK_K && !AUTH.t && verGE(AUTH.v, '5.19.2')) { const k = HK_K; HK_K = ''; showGate('브라우저에서 로그인한 그대로 여는 중…'); doLogin({ type: 'home', k }); return false; }   /* 2.9.68 */
+  HK_K = ''; setTimeout(hkPrep, 1500);
   if (AUTH.req && !AUTH.t) { showGate(); return false; }
   return true;
 }
@@ -8910,7 +8937,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.67';
+const VER = '2.9.68';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
