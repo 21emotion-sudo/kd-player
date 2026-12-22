@@ -2591,7 +2591,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
     <div class="setfoot"><div><span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span> (Mal N Mal) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
-      <div class="ctc">문의 메일: <a href="mailto:review.maltong@gmail.com">review.maltong@gmail.com</a></div>
+      <div class="ctc">문의 메일: <a href="mailto:help@malnmal.com">help@malnmal.com</a></div>
       <div class="ctc lgl"><a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 소리 듣기 (멈춰 있으면 그 문장 하나만 · 재생 중이면 그 문장부터 이어서 · 튜닝 옆 '말풍선 음소거'를 체크하면 위치만 옮김)</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
@@ -3842,7 +3842,7 @@ async function openTrack1(f, opt) {
 function openErr(f, m) {
   try {
     if (MODE !== 'diary' || !f) return;
-    $('#lyrIn').innerHTML = `<div class="empty notice dlErr">⚠️ 이 Day를 열지 못했어요<br><small>${esc(label(f).t1 || '')}<br>이유: ${esc(m)}</small><br><button type="button" class="btn" id="dlRetry">다시 받기</button><br><small>계속 안 되면 이 화면을 캡처해서 review.maltong@gmail.com 으로 보내 주세요.</small></div>`;
+    $('#lyrIn').innerHTML = `<div class="empty notice dlErr">⚠️ 이 Day를 열지 못했어요<br><small>${esc(label(f).t1 || '')}<br>이유: ${esc(m)}</small><br><button type="button" class="btn" id="dlRetry">다시 받기</button><br><small>계속 안 되면 이 화면을 캡처해서 help@malnmal.com 으로 보내 주세요.</small></div>`;
     $('#dlRetry').onclick = async () => { $('#dlRetry').disabled = true; try { await removeLocal(f.id); await DB.put('kv', 'have', HAVE); } catch (x) { } openTrack(f, { play: true }); };
   } catch (x) { console.warn('openErr', x); }
 }
@@ -8230,7 +8230,7 @@ function heroUI() {
   $('#heroSet').classList.toggle('lk', lk);
   /* 2.8.4 (오너: "저장하면 다음 날 아침 새 화부터 볼드처리해줘") */
   $('#heroNote').innerHTML = lk
-    ? '🔒 <b>이름은 한 번 정하면 바꿀 수 없어요.</b> 지난 화까지 모두 이 이름으로 다시 녹음하기 때문이에요. 철자가 틀렸다면 review.maltong@gmail.com 으로 알려 주세요.'
+    ? '🔒 <b>이름은 한 번 정하면 바꿀 수 없어요.</b> 지난 화까지 모두 이 이름으로 다시 녹음하기 때문이에요. 철자가 틀렸다면 help@malnmal.com 으로 알려 주세요.'
     : ok
     ? (me.plan === 'owner' ? '' : '<b>⚠️ 한 번 저장하면 바꿀 수 없어요.</b> ') + '<b>저장하면 다음 제작 때(보통 다음 날 아침) 이미 나온 화까지 모두</b> 주인공(' + esc(f0[0]) + ')을 내 이름으로 부르는 녹음이 옵니다 – 목소리는 같고 이름만 바뀝니다. 성별이 이야기 주인공과 다르면 주인공을 그 성별로 바꾼 이야기로 들려 드립니다. 녹음이 준비되기 전까지는 원래 이름으로 들리고, 내 이름으로 녹음된 화는 번역과 말풍선 이름도 내 이름으로 보입니다.'
     : '구독 회원(기본·상급 구독)은 주인공 대신 내 이름(같은 목소리)으로 녹음된 이야기를 들을 수 있습니다. 무료 체험 중에는 쓸 수 없습니다.';
@@ -8575,7 +8575,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.57';
+const VER = '2.9.58';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
