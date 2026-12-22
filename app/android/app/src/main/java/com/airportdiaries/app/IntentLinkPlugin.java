@@ -1,0 +1,73 @@
+package com.airportdiaries.app;
+
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+/**
+ * 앱 안 화면(WebView)에서 다른 앱을 여는 주소 처리 (1.0.6 · 웹판 2.9.65 카톡 초대).
+ * - intent://…#Intent;…;end  → Intent.parseUri 로 열기 (카카오 공유가 카카오톡을 여는 방식)
+ * - kakaolink:// · kakaotalk:// · market:// → 그 앱 열기
+ * - 앱이 없으면: browser_fallback_url(http/https) → 그것을 브라우저로, 없으면 Play 스토어의 그 앱 페이지
+ * Capacitor 기본 처리는 intent:// 를 ACTION_VIEW 로 열다가 실패하면 아무것도 안 함 → 그래서 따로 둠.
+ * 웹에서 확인: Capacitor.isPluginAvailable('IntentLink')
+ */
+@CapacitorPlugin(name = "IntentLink")
+public class IntentLinkPlugin extends Plugin {
+
+    @Override
+    public Boolean shouldOverrideLoad(Uri url) {
+        String s = url.getScheme();
+        if (s == null) return null;
+        s = s.toLowerCase();
+        if (s.equals("intent")) {
+            Intent i;
+            try {
+                i = Intent.parseUri(url.toString(), Intent.URI_INTENT_SCHEME);
+            } catch (Exception e) {
+                return true;
+            }
+            // 보안: 다른 앱의 내부 화면을 직접 부르지 못하게 – 브라우저에서 여는 것과 같은 범위만
+            i.addCategory(Intent.CATEGORY_BROWSABLE);
+            i.setComponent(null);
+            i.setSelector(null);
+            try {
+                getActivity().startActivity(i);
+            } catch (ActivityNotFoundException e) {
+                String fb = i.getStringExtra("browser_fallback_url");
+                if (fb != null && (fb.startsWith("https://") || fb.startsWith("http://"))) view(Uri.parse(fb));
+                else if (i.getPackage() != null) store(i.getPackage());
+            }
+            return true;
+        }
+        if (s.equals("kakaolink") || s.equals("kakaotalk") || s.equals("market")) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, url);
+                i.addCategory(Intent.CATEGORY_BROWSABLE);
+                getActivity().startActivity(i);
+            } catch (ActivityNotFoundException e) {
+                if (s.startsWith("kakao")) store("com.kakao.talk");
+                else if (s.equals("market")) view(Uri.parse("https://play.google.com/store/apps/" + (url.getEncodedSchemeSpecificPart() + "").replaceFirst("^//", "")));
+            }
+            return true;
+        }
+        return null;   // 나머지는 Capacitor 기본 처리
+    }
+
+    private void store(String pkg) {
+        try {
+            getActivity().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + Uri.encode(pkg))));
+        } catch (ActivityNotFoundException e) {
+            view(Uri.parse("https://play.google.com/store/apps/details?id=" + Uri.encode(pkg)));
+        }
+    }
+
+    private void view(Uri u) {
+        try {
+            getActivity().startActivity(new Intent(Intent.ACTION_VIEW, u));
+        } catch (ActivityNotFoundException ignored) {
+        }
+    }
+}

@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
             return r;
         });
         registerPlugin(SttPlugin.class);   // 휴대폰 음성 인식 (native/stt.js)
+        registerPlugin(IntentLinkPlugin.class);   // 카카오톡 등 다른 앱 열기 (intent:// · kakaolink://) – 1.0.6
         super.onCreate(savedInstanceState);
     }
 }
