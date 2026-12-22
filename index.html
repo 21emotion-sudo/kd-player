@@ -5768,10 +5768,12 @@ async function tkVSend(blob) {
    서버 v5.19.0+ 가 주는 1회용 열쇠(설정 고정)로 Google 실시간 모델에 바로 붙음 → 말을 멈추면 바로 AI 목소리.
    말풍선 = 받아쓴 글. '더 자연스럽게'·고칠 점·AI 말 번역은 한 번 주고받을 때마다 뒤에서 talkFix 로 채움 (대화는 안 막음).
    한도를 다 쓰거나 연결이 안 되면 보통 대화(fn talk)로 이어감. TK.live = 지금 빠른 대화 중 (안드로이드 앱: 이때는 TK_SR 안 씀) */
-function tlAvail() { return verGE(AUTH.v, '5.19.0') && !!(window.WebSocket && (window.AudioContext || window.webkitAudioContext) && navigator.mediaDevices && LIB && LIB.me) && TL.bad < 2 && TL.done !== new Date().toDateString(); }
+function tlAvail() { return verGE(AUTH.v, '5.19.0') && !!(window.WebSocket && (window.AudioContext || window.webkitAudioContext) && navigator.mediaDevices && LIB && LIB.me) && TL.bad < 2 && TL.done !== tlDoneKey(); }
+/* 2.9.71 무료 회원은 빠른 대화가 한 주 단위라, 다 쓰면 그 주(월요일부터) 동안 다시 서버에 묻지 않음 */
+function tlDoneKey() { const d = new Date(); if (!(LIB && LIB.me && LIB.me.tlWeek)) return d.toDateString(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return 'w' + d.toDateString(); }
 function tlNote(e) {
   const m = String((e && e.message) || e || '');
-  if (/다 썼|마감/.test(m)) { TL.done = new Date().toDateString(); toast(m + ' · 보통 대화로 이어가요', 5000); }
+  if (/다 썼|마감/.test(m)) { TL.done = tlDoneKey(); toast(m + ' · 보통 대화로 이어가요', 5000); }
   else { TL.bad++; toast('빠른 대화에 연결하지 못했어요 · 보통 대화로 이어가요', 4000); }
 }
 function tlOpen(tok, model, setup) {
@@ -7178,7 +7180,7 @@ const U2I = {
   me: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
 };
 /* 드라마 다이어리 안의 중급 · 상급: 지금 고른 쪽 */
-function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || k === 'c1' || (k === 'my' && !fja)) && (u2Has(k) || (k === 'my' && myChOk() && !!myRoleTxt())) ? k : 'continuous'; }
+function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || k === 'c1' || (k === 'my' && !fja)) && ((u2Has(k) && (k !== 'c1' || fja || lvRight('c1'))) || (k === 'my' && myChOk() && !!myRoleTxt())) ? k : 'continuous'; }
 function u2HasAdv() { return u2Has('adv'); }
 /* 2.5.0: 상급(C1)은 폴더가 오면 (비어 있어도 · 잠겨 있어도) 단추를 보여 줌 – 목록에서 안내·잠금 문구 */
 function u2Has(k) { if (flSel() === 'ja') return k === 'adv' ? !!jaN(1) : k === 'c1' && jaHasC1(); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || k === 'my' || x.files.length))); }
@@ -7260,11 +7262,11 @@ function ivNat() { try { const C = window.Capacitor; return !!(C && C.isNativePl
 function ivCan() { if (ivNat()) { try { if (!window.Capacitor.isPluginAvailable('IntentLink')) return false; } catch (e) { return false; } } return !!(AUTH.t && ivKey() && verGE(AUTH.v, '5.19.1')); }
 function ivMe() { return (LIB && LIB.me && LIB.me.iv) || null; }
 function ivLeft(v) { const ms = v && v.on && v.until ? v.until - Date.now() : 0; if (ms <= 0) return ''; const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000); return h ? `${h}시간 ${m}분` : `${Math.max(1, m)}분`; }
-function ivGift() { return LIB && LIB.me && LIB.me.lite ? '지난 Day 모두 24시간 열림' : '다음 Day 하루 먼저 듣기'; }
+function ivGift() { const me = (LIB && LIB.me) || {}; return me.unl || /^(owner|max)$/.test(me.plan || '') ? '' : me.lite ? '지난 Day 모두 24시간 열림' : '다음 Day 하루 먼저 듣기'; }   /* 2.9.71 무제한 회원은 열 Day 보상이 없음 */
 function ivCardHTML() {
   if (!ivCan()) return '';
   const v = ivMe() || {}, left = ivLeft(v), n = v.n || 0;
-  const st = left ? `🔓 ${v.on === 'all' ? '지난 Day 모두 열림' : '다음 Day 먼저 열림'} · ${left} 남음` : v.today ? '오늘 보상은 받았어요 · 내일 또 열 수 있어요' : `친구에게 보내면 🔓 ${ivGift()}`;
+  const st = left ? `🔓 ${v.on === 'all' ? '지난 Day 모두 열림' : '다음 Day 먼저 열림'} · ${left} 남음` : v.today ? '오늘 보상은 받았어요 · 내일 또 열 수 있어요' : ivGift() ? `친구에게 보내면 🔓 ${ivGift()}` : '친구에게 말N말을 알려 주세요';
   const bd = IV_BADGE.map(x => `<span class="ivB${n >= x ? ' on' : ''}">${n >= x ? '🎖️' : '🔒'} ${x}</span>`).join('');
   return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b>💬 카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b ? `<span class="ivBn">⚡ 빠른 대화 보너스 ${v.b}분 (친구 가입 보상)</span>` : ''}<i>›</i></button>`;
 }
@@ -8154,11 +8156,11 @@ function lvPickHTML(key) {
   if (flSel() === 'ja' || key === 'my' || CH_MY0 || (S.tab === 'my' && myChOk())) return '';
   const cur = u2Key();
   const ci = Math.max(0, LV_K.findIndex(x => x[0] === cur));
-  return `<span class="tunLv" role="slider" tabindex="0" aria-label="수준 튜닝 – 좌우로 밀기 · 글자 톡 = 목록 · 길게 = 이 수준으로" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${ci + 1}" aria-valuetext="${LV_K[ci][1]}" style="--li:${ci}"><span class="lvStrip">${LV_K.map(([k, t]) => { const ok = k === 'continuous' || u2Has(k);
+  return `<span class="tunLv" role="slider" tabindex="0" aria-label="수준 튜닝 – 좌우로 밀기 · 글자 톡 = 목록 · 길게 = 이 수준으로" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${ci + 1}" aria-valuetext="${LV_K[ci][1]}" style="--li:${ci}"><span class="lvStrip">${LV_K.map(([k, t]) => { const ok = lvOpen(k);
     return `<button type="button" tabindex="-1" class="tunLvB${cur === k ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" aria-label="${EN_LV[k]}${ok ? ' – 누르면 목록 · 길게 누르면 이 수준으로' : lvRight(k) ? ' · 준비 중' : ' · 잠김'}"><b>${t}</b>${ok ? '' : `<i aria-hidden="true">${lvRight(k) ? '⏳' : '🔒'}</i>`}</button>`; }).join('')}</span><span class="lvNdl" aria-hidden="true"></span></span>`;
 }
 function lvPick(k, ce) {
-  if (k !== 'continuous' && !u2Has(k)) { const g = ce && ce.querySelector('.tunLv'), i = LV_K.findIndex(x => x[0] === k); if (g) g.style.setProperty('--li', i); setTimeout(() => lvUpPop(k, g), 320); return; }
+  if (!lvOpen(k)) { const g = ce && ce.querySelector('.tunLv'), i = LV_K.findIndex(x => x[0] === k); if (g) g.style.setProperty('--li', i); setTimeout(() => lvUpPop(k, g), 320); return; }
   if (u2Key() === k) return;
   S.tab = k; saveS();
   if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { }
@@ -8192,11 +8194,13 @@ function lvBtnBind(b, ce) {
   b.onclick = () => { const g = b.closest('.tunLv'); if (long || (g && g._drag)) { long = 0; return; } lvList(k, ce); };
 }
 function lvList(k, ce) {
-  if (k !== 'continuous' && !u2Has(k)) return lvPick(k, ce);
+  if (!lvOpen(k)) return lvPick(k, ce);
   homeList(k); $('#side').classList.add('lvOnly');
 }
 /* 2.9.70 (오너 스크린샷: 관리자인데 IT·테크 채널에서 "업그레이드가 필요해요"): 들을 자격은 있는데 그 채널에 아직 그 수준 편이 없으면 = 준비 중 (잠금 아님) */
-function lvRight(k) { const me = (LIB && LIB.me) || {}; if (/^(owner|comp|max|admin|adv)$/.test(me.plan || '') || me.admin || me.owner) return true; if (k === 'c1') return !!(me.c1 != null ? me.c1 : me.adv); return !!(me.paid && !me.lite); }
+function lvRight(k) { const me = (LIB && LIB.me) || {}; if (me.unl || /^(owner|max|admin)$/.test(me.plan || '') || me.admin || me.owner) return true; if (me.lapsed) return false; if (k === 'c1') return !!(me.c1 != null ? me.c1 : me.adv); return !!(me.b2 != null ? me.b2 : me.paid && !me.lite); }   /* 2.9.71 구독이 끝난 상급 회원은 잠금 (준비 중 아님) */
+/* 2.9.71 상급(C1) 폴더는 서버가 늘 보내서 (비어 있어도) 권한 없는 회원도 C1이 켜져 보이던 것 고침: C1은 권한이 있을 때만 열림 */
+function lvOpen(k) { return k === 'continuous' || (u2Has(k) && (k !== 'c1' || flSel() === 'ja' || lvRight('c1'))); }
 function lvUpPop(k, g) {
   let P = $('#lvUp'); if (!P) { P = document.createElement('div'); P.id = 'lvUp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); document.body.appendChild(P); }
   const c1 = k === 'c1', paid = !!(LIB && LIB.me && LIB.me.paid && !LIB.me.lite), nm = c1 ? '상급(C1)' : '중급(B2)';
@@ -8431,6 +8435,7 @@ function gradeOf(me) {
   if (!me) return null;
   const lv = verGE(AUTH.v, '5.14.0') ? (me.adv ? '중급(B1·B2) · 상급(C1)' : '중급(B1·B2)') : (me.adv ? '상급' : '');
   const all = '다이어리 전체 · 단어장 전체' + (lv ? ' · ' + lv : ''), till = me.exp ? ' (' + me.exp + '까지)' : '';
+  if (me.trial && me.trial.on && me.plan === 'free') return { n: '무료 체험', p: '모든 기능' + (me.trial.end ? ' · ' + mdK(me.trial.end) + '까지' : '') };   /* 2.9.71 서버가 체험 중에도 paid=true 를 보내서 '기본 구독 회원'으로 보이던 것 고침 */
   if (me.paid) {
     if (me.plan === 'owner') return { n: '관리자', p: '모든 기능 · 무제한' };
     if (me.plan === 'max') return { n: '준관리자', p: '모든 기능 · 무제한' };   // 2.9.38 (오너: "맘껏 회원은 준관리자로") · 2.9.35 (오너: "맘껏회원은 그냥 관리자 권한이야. 맘껏회원은 판매하지 않을거야")
@@ -8450,7 +8455,8 @@ function gradeUI() {
 function myFull(me) { return !!me && (me.plan === 'owner' || me.plan === 'max' || !!me.cus); }
 function mySub(me) { return !!me && (me.plan === 'paid' || me.plan === 'adv') && !me.lapsed; }
 function myTaste(me) { return !!me && !myFull(me) && (me.plan === 'comp' || mySub(me) || !!me.myTaste); }
-function myRoleOk(me) { return !!me && (myFull(me) || (me.plan === 'comp' && verGE(AUTH.v, '5.14.1')) || ((mySub(me) || !!me.myTaste) && verGE(AUTH.v, MY_TASTE_V))); }   // 2.6.5 (오너: "테스터에게도 열어줘") 영구(베타 테스터) – 서버 5.14.1부터
+function myRoleOk(me) { if (me && me.myOk === 0 && !myFull(me)) return false;   /* 2.9.71 서버가 못 쓴다고 하면 (스토어 무료 체험 등) 잠금 */
+  return !!me && (myFull(me) || (me.plan === 'comp' && verGE(AUTH.v, '5.14.1')) || ((mySub(me) || !!me.myTaste) && verGE(AUTH.v, MY_TASTE_V))); }   // 2.6.5 (오너: "테스터에게도 열어줘") 영구(베타 테스터) – 서버 5.14.1부터
 function myRoleUI() {
   const me = LIB && LIB.me, box = $('#myRoleSet'); if (!box) return;
   { const host = $(flSel() === 'ja' ? '#jaTrk' : '#trkSet'), lb = host && host.querySelector(':scope > .lb'); if (lb && lb.nextElementSibling !== box) lb.after(box); }   // 2.6.5 '내 역할 선택' 제목 바로 밑
@@ -8468,7 +8474,8 @@ function myRoleUI() {
   myRfPaint(ok);
   if (AUTH.t && MY_REFS === null && verGE(AUTH.v, MY_REF_V)) { MY_REFS = []; gsPost('myRef', { op: 'list' }).then(r => { MY_REFS = (r && r.list) || []; myRfPaint(myRoleOk(LIB && LIB.me)); }).catch(() => { }); }
   $('#myRoleLk').textContent = mySub(me) || me.plan === 'comp' ? '🔒 곧 열려요 · 맛보기 3편' : '🔒 구독 회원 맛보기 3편';
-  $('#myRoleN').textContent = !ok && (me.plan === 'comp' || mySub(me)) ? '🔒 구독 회원에게 맛보기 3편이 열려요 · 서버가 새 버전으로 올라가면 바로 적을 수 있어요. ' + MY_UP + '.'
+  if (!ok && me.myLock) $('#myRoleLk').textContent = '🔒 지금은 잠겨 있어요';
+  $('#myRoleN').textContent = !ok && me.myLock ? '🔒 ' + me.myLock : !ok && (me.plan === 'comp' || mySub(me)) ? '🔒 구독 회원에게 맛보기 3편이 열려요 · 서버가 새 버전으로 올라가면 바로 적을 수 있어요. ' + MY_UP + '.'
     : !ok
     ? '🔒 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 ' + (ja ? '일본어' : '영어') + ' 드라마를 받을 수 있어요. 구독 회원은 맛보기로 3편, ' + MY_UP + '.\n예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조.'   // 2.6.8 (오너: "예제 텍스트도 이미지글로 써줘")
     : cur0.t && !MY_LVS.includes(cur0.lv) ? '지금: ' + cur0.t + '\n⚠️ 수준(A1~C2)을 아직 안 골랐어요. 위에서 수준을 고르고 다시 저장해 주세요 (맞춤형은 수준 선택이 필수예요).' + MYROLE_TASTE(me)
@@ -8945,7 +8952,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.70';
+const VER = '2.9.71';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
