@@ -15,7 +15,7 @@
   --tab-off: #eef2f7; --shadow: 0 1px 2px rgba(20, 35, 60, .08), 0 2px 8px rgba(20, 35, 60, .05);
   --text-primary: #191919; --text-secondary: #505050; --text-tertiary: #636363;
   --accent: #257de0; --accent-ink: #1757ac; --danger: #c62f30; --good-ink: #006c10; --warn-bg: #fff4d6; --warn-ink: #6b4a00;
-  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #0e8fa3;
   --neutral: #bdbdb8; --seq: #257de0;
   --sel: #1d66bd;   /* 고른 탭·칩 바탕 (흰 글씨 대비 5:1 이상) */
 }
@@ -26,7 +26,7 @@
     --tab-off: #26262a; --shadow: none;
     --text-primary: #efefef; --text-secondary: #b4b4b4; --text-tertiary: #969696;
     --accent: #338ced; --accent-ink: #84b9f3; --danger: #eb6263; --good-ink: #0aac23; --warn-bg: #3a2f10; --warn-ink: #f5d27a;
-    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #22b3c7;
     --neutral: #4d4d4d; --seq: #338ced;
   }
 }
@@ -622,8 +622,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const won = v => '₩' + Math.round(v || 0).toLocaleString('ko-KR');
 const won1 = v => (v || 0) < 10 && (v || 0) > 0 ? '₩' + (Math.round(v * 10) / 10).toLocaleString('ko-KR') : won(v);
-const KIND = { t: '회화', h: '말소리 받아쓰기', i: '통역', a: 'AI 강사 질문', d: '발음 받아쓰기', s: '원어민 목소리', l: '실시간 통역' };
-const ORDER = ['t', 'h', 'i', 'a', 'd', 's', 'l'];          // 색은 이 순서대로 고정 (s1…s7)
+const KIND = { t: '회화', h: '말소리 받아쓰기', i: '통역', a: 'AI 강사 질문', d: '발음 받아쓰기', s: '원어민 목소리', l: '실시간 통역', v: '빠른 대화' };
+const ORDER = ['t', 'h', 'i', 'a', 'd', 's', 'l', 'v'];          // 색은 이 순서대로 고정 (s1…s7)
 const COL = k => `var(--s${ORDER.indexOf(k) + 1})`;
 const PLAN_LAB = { owner: '관리자', max: '준관리자', comp: '상급 · 기한 없음', adv: '상급 구독·맞춤형', paid: '기본 구독', free: '무료 체험·무료 회원' };   // 2026-12-19 용어 정리   // 앱 설정창 'API 요금 · 사용자별'과 같은 이름
 const AC_NET = { paid: 6375, adv: 8951 };   // 한 달 순수입 (연간 기준 – 더 낮은 쪽, 부가세·수수료 뺀 값) – 앱 설정창과 같은 값
@@ -810,7 +810,7 @@ function renderCost() {
   const M = sumObj(sel, 'm');
   hbars('#modelBars', Object.keys(M).sort((a, b) => M[b] - M[a]).map(m => ({ lab: m, v: M[m], col: 'var(--seq)' })), st.legacy ? 'v5.13.3 배포 뒤부터 나와요' : '이 기간에는 모델별 기록이 없어요');
   userTable(c, sel);
-  $('#costNote').textContent = (c.note || '') + (c.note && !/실시간/.test(c.note) ? ' 실시간 통역은 연결된 1분에 약 60원으로 잡음 (Google 가격 기준 추정).' : '') +
+  $('#costNote').textContent = (c.note || '') + (c.note && !/실시간/.test(c.note) ? ' 실시간 통역은 연결된 1분에 약 60원으로 잡음 (Google 가격 기준 추정).' : '') + ' 빠른 대화 (AI 대화 실시간, 서버 v5.19.0+) 는 앱이 알려 준 토큰 수로 추정 (못 받으면 연결 시간으로).' +
     ' 순수입 대비 = 기본 한 달 순수입 6,375원 · 상급·맞춤 8,951원 (연간 기준 – 더 낮은 쪽, 부가세·수수료 뺀 값)에 견준 비율.' + (days.some(x => x.live) ? ' 오늘 것은 실시간 (다음 날 시트 \'API요금_일별\' 탭으로 옮겨짐).' : '');
   $('#srcNote').textContent = '말N말 서버 추정 요금 (귀뜸 · 개발 작업은 들어 있지 않음)';
 }
