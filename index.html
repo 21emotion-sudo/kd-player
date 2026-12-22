@@ -7353,7 +7353,7 @@ function scrUp() {
 $('#tkMineB').onclick = () => $('#tkMine').click();
 function swpEl(i) { return i === 2 ? $('#talkMain') : i === 3 ? $('#itp') : $('#homeMain'); }
 (function () {
-  let x0 = null, y0 = 0, t0 = 0, lk = 0, i = -1, el = null, gh = null, W = 0, dx = 0, gj = -1, hs = [];
+  let x0 = null, y0 = 0, t0 = 0, lk = 0, i = -1, el = null, gh = null, W = 0, dx = 0, gj = -1, hs = [], fing = 0;
   const ghFor = j => {
     if (gh && gj === j) return; if (!gh) { gh = document.createElement('div'); gh.id = 'swGh'; gh.setAttribute('aria-hidden', 'true'); document.body.appendChild(gh); }
     gj = j; const h = $('#homeMain'), cs = h && getComputedStyle(h); if (cs) { gh.style.backgroundColor = cs.backgroundColor; gh.style.backgroundImage = cs.backgroundImage; gh.style.backgroundSize = cs.backgroundSize; }
@@ -7368,18 +7368,23 @@ function swpEl(i) { return i === 2 ? $('#talkMain') : i === 3 ? $('#itp') : $('#
   };
   const clean = () => { if (el) { el.style.transition = el.style.transform = el.style.willChange = ''; } document.body.classList.remove('swDrag'); };
   const fin = (ok, dir) => {
-    const e = el, g = gh, j = i + dir; gh = null; gj = -1;
+    const e = el, g = gh, j = i + dir; gh = null; gj = -1; fing = 1;
     const T = 'transform .2s cubic-bezier(.2,.8,.3,1)'; e.style.transition = T; if (g) g.style.transition = T;
     if (ok) { e.style.transform = `translateX(${-dir * W}px)`; if (g) g.style.transform = 'translateX(0)'; }
     else { e.style.transform = 'translateX(0)'; if (g) g.style.transform = `translateX(${dir * W * 1.2}px)`; }
     setTimeout(() => {
-      clean(); el = null;
+      clean(); el = null; fing = 0;
       if (ok) { try { swpGo(j, dir, 1); } catch (er) { } }
       if (g) { g.style.transition = 'opacity .14s'; g.style.opacity = '0'; setTimeout(() => g.remove(), 160); }
     }, 210);
   };
+  /* 2.9.64 (오너: "이렇게 멈추는경우도있네?" – 화면이 반쯤 넘어간 채 멈춤): 끄는 중에 두 번째 손가락이 닿거나 손 뗀 신호를 못 받으면
+     끌던 화면이 그대로 남고 다음 넘기기도 막혔음 → 그때는 제자리로 돌려놓음 (화면 전환 · 앱 나갔다 옴도 같음) */
+  const stuck = () => { if (el && lk === 1 && !fing) { x0 = null; lk = 0; fin(false, dx < 0 ? 1 : -1); } };
+  ['blur', 'pagehide'].forEach(n => addEventListener(n, stuck)); document.addEventListener('visibilitychange', stuck);
   document.addEventListener('touchstart', e => {
-    x0 = null; lk = 0; if (el || e.touches.length !== 1) return; const t = e.touches[0]; i = swpCur();
+    if (el) { stuck(); return; }
+    x0 = null; lk = 0; if (e.touches.length !== 1) return; const t = e.touches[0]; i = swpCur();
     if (i < 0 || t.clientX < 18 || t.clientX > innerWidth - 18) return;
     if (e.target.closest && e.target.closest('input, textarea, select, .u2Tun, .tunWheel, .u2Seg, #itSens, .pBand, [data-noswipe], #swDots, #top')) return;
     for (let n = e.target; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return; }
@@ -8803,7 +8808,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.63';
+const VER = '2.9.64';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
