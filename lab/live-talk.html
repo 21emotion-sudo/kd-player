@@ -33,7 +33,7 @@ button.stop{background:#8a95a8}
 
   <div class="card" id="setCard">
     <label>Gemini 키 (이 휴대폰에만 저장 · Google로만 보냄)</label>
-    <input type="password" id="key" placeholder="AIza… 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input type="password" id="key" placeholder="Gemini API 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="note" id="keyNote"></div>
     <div class="row">
       <div><label>상황</label><select id="sit">
@@ -113,7 +113,7 @@ $('#keyNote').textContent = $('#key').value ? '이 휴대폰에 저장된 키를
 $('#go').onclick = () => L.on ? stop('멈췄어요') : start();
 
 async function start() {
-  const key = $('#key').value.trim(); if (!/^AIza/.test(key)) { st('Gemini 키를 넣어 주세요 (AIza…)'); return; }
+  const key = $('#key').value.replace(/\s+/g, ''); if (key.length < 20) { st('Gemini 키를 넣어 주세요 (aistudio.google.com/apikey 에서 복사)'); return; }   // 키 모양(AIza…)은 따지지 않음 – 새 키는 다른 글자로 시작할 수 있음
   localStorage.setItem('kdp.gk', key);
   L.on = true; $('#go').textContent = '■ 끝내기'; $('#go').className = 'stop'; $('#setCard').style.display = 'none'; $('#log').innerHTML = ''; $('#sum').style.display = 'none';
   L.lats = []; L.until = 0; L.srcs = []; L.aiSec = 0; L.t0 = Date.now();
