@@ -27,6 +27,8 @@
   function Rec() { this.lang = 'en-US'; this.interimResults = false; this.continuous = false; this.maxAlternatives = 1; }
   Rec.prototype.start = function () {
     var self = this;
+    // 2.9.59 빠른 대화(TK.live) 중에는 웹이 마이크를 직접 씀 → 휴대폰 음성 인식은 켜지 않음 (마이크 겹침 방지)
+    if (typeof TK !== 'undefined' && TK && TK.live) { setTimeout(function () { fire(self, 'error', { error: 'aborted' }); fire(self, 'end', {}); }, 0); return; }
     if (cur && cur !== this) { var old = cur; cur = null; fire(old, 'end', {}); }
     cur = this; this._started = false;
     Stt.start({ lang: this.lang || 'en-US' }).catch(function (e) {
