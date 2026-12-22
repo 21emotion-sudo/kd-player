@@ -1,6 +1,6 @@
 # 말N말 (Mal N Mal · 옛 이름 말통) – 앱스토어·플레이스토어 출시 안내서
 
-> ✅ **2026-12-20 약관·개인정보처리방침 공개** (오너 "올려"): https://malnmal.com/legal/privacy.html (12/21 부터 새 주소 · 예전 github.io 주소는 자동 이동) · /legal/terms.html – 시행일 2026-12-21, 문의 review.maltong@gmail.com, 통신판매업 신고번호는 "신고 중" → 번호가 나오면 main 의 legal/terms.html 만 고쳐 올림 (12/21 부터 자동 작업이 main 을 gh-pages 로 보냄 · **gh-pages 에 직접 push 하지 말 것** – 갈라지면 자동 작업이 실패함)
+> ✅ **2026-12-20 약관·개인정보처리방침 공개** (오너 "올려"): https://malnmal.com/legal/privacy.html (12/21 부터 새 주소 · 예전 github.io 주소는 자동 이동) · /legal/terms.html – 시행일 2026-12-21, 문의 help@malnmal.com (12-22 부터 · 예전 review.maltong@gmail.com), 통신판매업 신고번호는 "신고 중" → 번호가 나오면 main 의 legal/terms.html 만 고쳐 올림 (12/21 부터 자동 작업이 main 을 gh-pages 로 보냄 · **gh-pages 에 직접 push 하지 말 것** – 갈라지면 자동 작업이 실패함)
 
 이 문서는 **계정 만들기 → 상품 등록 → 결제 연결 → 서버 반영 → 심사 제출** 순서대로 따라 하는 안내서입니다.
 ☐ 를 하나씩 채우면 됩니다. "🧑 직접" = 본인이 해야 하는 일, "🤖 Claude" = 세션에 맡기면 되는 일.
@@ -63,8 +63,8 @@
 ☐ **AdMob 계정** (보상형 광고, 무료): admob.google.com 에서 Google 계정으로 가입 → 결제(수익 지급) 정보·세금 정보 입력 → 앱 2개 추가 (Android `com.airportdiaries.app`, iOS – 스토어에 올린 뒤 연결) → 각 앱에 **광고 단위 '보상형'** 하나씩 (이름 예: `ad_reward`, 보상 1개 '회') → 받은 ID 4개(앱 ID 2개 `ca-app-pub-…~…`, 광고 단위 2개 `ca-app-pub-…/…`)를 Claude 에게 알려 주기 (공개되어도 되는 값) → 🤖 `native/config.js`(광고 단위, `test: false`)·`strings.xml`·`Info.plist`(앱 ID)에 넣음. 그 전까지는 Google 공식 테스트 ID라 수익 없음
   - **app-ads.txt**: AdMob 이 알려 주는 한 줄을 '개발자 웹사이트'의 **최상위 주소**에 올려야 광고 수익이 제대로 남. 12/21 부터 웹 주소가 **https://malnmal.com/** (자기 도메인 · 최상위)이므로 → kd-player 저장소 main 의 **루트에 `app-ads.txt`** 를 올리면 `https://malnmal.com/app-ads.txt` 로 열림. 스토어의 개발자 웹사이트도 `https://malnmal.com/` 으로. (예전 안: 21emotion-sudo.github.io 저장소 – 이제 필요 없음.) AdMob 게시자 ID 는 계정 생성 뒤 채움
   - 개인정보 동의(GDPR) 창: 한국 출시만이면 필요 없음. 유럽에 낼 때 AdMob '개인정보 보호 및 메시지'에서 동의 메시지를 켜고 앱에 동의 창 연결
-☑ **공식 연락처 메일 `review.maltong@gmail.com`** (오너 12-20) – 스토어 연락처·지원 메일, Play Console 연락처, 약관·개인정보처리방침 문의 메일
-☑ 심사관 로그인 계정도 `review.maltong@gmail.com` (오너 12-20: 예전 review.airportdiaries 계정은 해지함) → 🧑 Apps Script 스크립트 속성 `REVIEW_EMAIL` 을 이 주소로 바꿈 (REVIEW_CODE 는 오너만 앎). 로그인은 비밀 6자리 코드가 있어야 하므로 공개 메일과 같아도 안전
+☑ **공식 연락처 메일 `help@malnmal.com`** (12-22 도메인 메일로 바꿈 · 예전 review.maltong@gmail.com, 오너 12-20) – 스토어 연락처·지원 메일, Play Console 연락처, 약관·개인정보처리방침 문의 메일
+☑ 심사관 로그인 계정은 `review.maltong@gmail.com` 그대로 (12-22: 문의 메일만 help@malnmal.com 으로 · 로그인 계정 바꿀지는 오너 결정) (오너 12-20: 예전 review.airportdiaries 계정은 해지함) → 🧑 Apps Script 스크립트 속성 `REVIEW_EMAIL` 을 이 주소로 바꿈 (REVIEW_CODE 는 오너만 앎). 로그인은 비밀 6자리 코드가 있어야 하므로 공개 메일과 같아도 안전
   - 주소가 공개되므로 서버(Store.gs)는 심사 코드를 1시간에 10번 틀리면 그 시간 동안 심사 코드를 받지 않음. 메일로 받는 일반 인증코드는 그대로 됨
   - `REVIEW_CODE` 6자리는 오너가 직접 정해 스크립트 속성에만 넣음 (채팅·파일·커밋에 적지 않음). 심사 제출 때 심사 메모 칸에만 입력
 
