@@ -7021,9 +7021,13 @@ function pickLast(lp) {
   const fs = dayFiles(lp), i = fs.findIndex(f => f.id === lp.id), nx = i >= 0 ? fs[i + 1] : null;
   return nx ? { f: nx, how: '다음 화' } : { f: lp, how: '다 들었어요 · 다시 듣기' };
 }
+/* 2.9.69 (오너: "최초실행하면 다이어리 10이 기본으로 되어있어 다이어리0 으로 해줘"): 아직 아무 편도 안 들었으면 가장 앞 Day (Day 0 이 있으면 Day 0) */
+function firstDay(key) { const fo = LIB && (LIB.folders || []).find(x => x.key === key); if (!fo || !fo.files.length) return null; const fs = fo.files.filter(f => dayRange(f.name)).sort((a, b) => dayRange(a.name)[0] - dayRange(b.name)[0]); return fs.length ? fileById(fs[0].id) : null; }
 function homePick(b1) {   // 2.6.3 b1: 중급(B1) 칸 – 다른 등급에서 연 Day는 빼고 B1에서 마지막으로 연 Day
   const g = lastGet('last'), gf = g && fileById(g), last = b1 ? lastGet('L0') || (gf && !isAdv(gf.name) ? g : '') : g, lf = last && fileById(last), nf = newestDay('continuous');
-  return pickLast(lf) || { f: nf, how: '새 에피소드' };
+  const p = pickLast(lf); if (p) return p;
+  const ff = !g && firstDay('continuous'); if (ff) return { f: ff, how: '첫 에피소드' };
+  return { f: nf, how: '새 에피소드' };
 }
 /* 1.30.0: AI와 대화 큰 단추가 고를 상황 – 내가 가장 많이 한 상황 → 지난번 상황 → 내 트랙에 맞는 상황 */
 function tkFav() {
@@ -8937,7 +8941,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.68';
+const VER = '2.9.69';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
