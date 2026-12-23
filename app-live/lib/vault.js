@@ -6,7 +6,7 @@
    비밀번호·비밀 열쇠·풀린 내용은 이 파일 밖(서버·localStorage·로그)으로 나가지 않음. 하나뿐인 예외 = 받은 사람이 누른 '신고' */
 (() => {
 'use strict';
-const VER = '1.1.0', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PW_MIN = 8, DAY = 86400000, LOG_N = 80;
+const VER = '1.1.1', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
 const te = new TextEncoder(), td = new TextDecoder(), SC = crypto.subtle;
 let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [];
 
@@ -72,7 +72,7 @@ async function safety(c, pk) { const a = [st.code + '|' + b64u(K.pk), c + '|' + 
 async function make(pw, reset) {
   await loadPq();
   const { kem, x25519 } = window.VaultPQ, acc = await accId(), salt = rnd(16), mkRaw = rnd(32), xs = rnd(32), kp = kem.keygen(), pk = cat(x25519.getPublicKey(xs), kp.publicKey);
-  const mk = await aes(mkRaw), a = { k: acc, v: 1, salt, it: ITER, mk: await seal(await kek(pw, salt, ITER), mkRaw, 'mk|' + acc), sec: await seal(mk, cat(xs, kp.secretKey), 'sec|' + acc), pk: b64u(pk), fails: 0, until: 0 };
+  const mk = await aes(mkRaw), a = { k: acc, v: 1, salt, it: ITER, mk: await seal(await kek(pw, salt, ITER), mkRaw, 'mk|' + acc), pin: PIN.test(pw) ? 1 : 0, sec: await seal(mk, cat(xs, kp.secretKey), 'sec|' + acc), pk: b64u(pk), fails: 0, until: 0 };
   a.box = await seal(mk, te.encode(JSON.stringify({ pins: {}, folders: [], rooms: {}, open: {} })), 'box|' + acc); mkRaw.fill(0);
   await wipe(acc); await putA(a);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
@@ -95,7 +95,7 @@ async function unlock(pw) {
 }
 async function rekey(oldPw, pw) {
   const a = await getA(K.acc); let raw; try { raw = await unseal(await kek(oldPw, a.salt, a.it), a.mk, 'mk|' + K.acc); } catch (e) { throw new Error('지금 비밀번호가 달라요'); }
-  a.salt = rnd(16); a.it = ITER; a.mk = await seal(await kek(pw, a.salt, ITER), raw, 'mk|' + K.acc); raw.fill(0); await putA(a);
+  a.salt = rnd(16); a.it = ITER; a.pin = PIN.test(pw) ? 1 : 0; a.mk = await seal(await kek(pw, a.salt, ITER), raw, 'mk|' + K.acc); raw.fill(0); await putA(a);
 }
 /* 받았지만 아직 안 본 글·자료 수 */
 const localN = () => [...items.values()].filter(o => !o.mine && !o.h && !o.sn).length;
@@ -163,6 +163,7 @@ async function sync0(s0) {
   for (const [k, t] of notes) { await note(k, t); if (!live()) return; }
   if (dirty) await saveBox();
   await purge();
+  if (early) { early = false; try { paint(); } catch (e) { } }   /* 1.1.1 목록부터 먼저 보여 주고 새 자료는 이어서 받음 */
   for (const m of s.inbox) {
     if (!live()) return;
     try { if (!items.has(m.id)) { say2('받는 중…'); await receive(m, live); } if (!live()) return; await H.call({ op: 'got', id: m.id }); delete bad[m.id]; }
@@ -493,7 +494,7 @@ const PG = {
   },
   set() {
     head('자료함 관리', 1);
-    body(`<form class="c" data-f="pw"><b>자료함 비밀번호 바꾸기</b><input type="password" id="p0" aria-label="지금 비밀번호" placeholder="지금 비밀번호" autocomplete="off"><input type="password" id="p1" aria-label="새 비밀번호" placeholder="새 비밀번호 (${PW_MIN}자 이상)" autocomplete="new-password"><input type="password" id="p2" aria-label="새 비밀번호 한 번 더" placeholder="새 비밀번호 한 번 더" autocomplete="new-password"><div class="e" role="alert"></div><button>바꾸기</button></form>
+    body(`<form class="c" data-f="pw"><b>자료함 비밀번호 바꾸기</b><input type="password" id="p0" aria-label="지금 비밀번호" placeholder="지금 비밀번호" autocomplete="off"><input type="password" id="p1" aria-label="새 비밀번호" placeholder="새 비밀번호 (숫자 6자리)" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"><input type="password" id="p2" aria-label="새 비밀번호 한 번 더" placeholder="새 비밀번호 한 번 더" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"><div class="e" role="alert"></div><button>바꾸기</button></form>
     <div class="c"><b>차단한 사람</b>${(st.blocked || []).map(b => `<div class="r"><span class="g">${esc(b.name)}</span><button data-act="unblock" data-v="${b.c}">차단 풀기</button></div>`).join('') || '<small>없어요</small>'}</div>
     <div class="c"><b>알아 두세요</b><small>· 글과 자료는 휴대폰에서 암호화해 보내서, 말N말 서버와 관리자도 내용을 볼 수 없어요. 누가 누구에게 언제 얼마 크기를 보냈는지, 누가 같은 공부방에 있는지만 남아요.<br>· 신고한 자료는 그 하나만 풀린 채로 관리자에게 가요.<br>· 안 받아 간 자료는 ${st.keep || 7}일 뒤 서버에서 지워져요.<br>· 열쇠는 이 기기에만 있어요. 앱 데이터를 지우거나 휴대폰을 바꾸면 대화와 받은 자료를 다시 볼 수 없어요.<br>· 화면 캡처나 다른 카메라로 찍는 것은 막을 수 없어요.</small></div>
     <div class="c"><b>자료함 새로 시작</b><small>이 기기의 대화 · 자료 · 열쇠를 모두 지우고 새로 만들어요. 되돌릴 수 없어요.</small><button data-act="reset">새로 시작하기</button></div>`);
@@ -519,17 +520,20 @@ async function show(o) {
   } catch (e) { const v = on(); if (v) v.innerHTML = `<p class="e">이 자료를 열 수 없어요</p>`; }
 }
 /* 잠금 화면 · 처음 만들기 */
+/* 1.1.1 비밀번호를 적는 동안 미리 받아 둔 서버 상태 (한 번만 · 1분 안) */
+let pre = null, early = false;
+async function takePre() { const x = pre; pre = null; if (!x || !K || x.acc !== K.acc || Date.now() - x.at > 60000) return undefined; return (await x.p) || undefined; }
 function gate(mode, info) {
   q('nav').hidden = q('footer').hidden = true; head('자료함'); view.gate = mode;
-  const mk = `<input type="password" id="p1" aria-label="자료함 비밀번호" placeholder="비밀번호 (${PW_MIN}자 이상)" autocomplete="new-password"><input type="password" id="p2" aria-label="비밀번호 한 번 더" placeholder="한 번 더" autocomplete="new-password">`;
-  body(mode === 'open' ? `<form class="c" data-f="open"><b>자료함 비밀번호</b><input type="password" id="p1" aria-label="자료함 비밀번호" autocomplete="off"><div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgot">비밀번호를 잊었어요</button>`
+  const mk = `<input type="password" id="p1" aria-label="자료함 비밀번호 (숫자 6자리)" placeholder="숫자 6자리" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"><input type="password" id="p2" aria-label="비밀번호 한 번 더" placeholder="한 번 더" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">`;
+  body(mode === 'open' ? `<form class="c" data-f="open"><b>자료함 비밀번호</b><input type="password" id="p1" aria-label="자료함 비밀번호"${info ? ' placeholder="숫자 6자리" inputmode="numeric" pattern="[0-9]*" maxlength="6"' : ''} autocomplete="off"><div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgot">비밀번호를 잊었어요</button>`
     : `<form class="c" data-f="make"><b>${info ? '이 기기에서 자료함 새로 시작' : '자료함 만들기'}</b>${info ? '<div class="n">이미 만든 자료함이 있어요 (다른 기기이거나, 이 기기의 데이터가 지워졌어요). 여기서 새로 시작하면 전에 받은 자료는 이 기기로 옮겨지지 않고, 아직 받지 않은 자료는 사라지며, 친구에게 \'열쇠가 바뀜\' 표시가 나옵니다.</div>' : '<p>친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요. 말N말 서버와 관리자도 내용을 볼 수 없어요.</p>'}${mk}<div class="n">비밀번호를 잊으면 관리자도 찾아 줄 수 없고, 받은 자료를 다시 볼 수 없어요.</div><label class="x"><input type="checkbox" id="agree"><span>공부 자료만 주고받고, 불법 자료나 남의 저작물은 보내지 않을게요</span></label><div class="e" role="alert"></div><button class="a">${info ? '새로 시작하기' : '만들기'}</button></form>`);
-  const i = q('#p1'); if (i) i.focus();
+  const i = q('#p1'); if (i) { i.focus(); if (mode === 'open' && info) i.addEventListener('input', () => { if (PIN.test(i.value)) { const f = i.form, b = f && f.querySelector('button.a'); if (b && !b.disabled) f.requestSubmit ? f.requestSubmit(b) : b.click(); } }); }
 }
 async function start() {
   head('자료함'); q('nav').hidden = q('footer').hidden = true; body('<p class="m" role="status">여는 중…</p>');
   try {
-    const acc = await accId(); await purgeLocked(acc); const a = await getA(acc); if (a) { gate('open'); return; }
+    const acc = await accId(); await purgeLocked(acc); const a = await getA(acc); if (a) { gate('open', a.pin); pre = { p: H.call({ op: 'state' }).catch(() => null), at: Date.now(), acc }; loadPq().catch(() => { }); return; }
     const s = await H.call({ op: 'state' }); if (!host.isConnected) return;
     if (s.closed) { body('<div class="c"><b>관리자가 이 자료함을 닫았어요</b><p>궁금한 점은 관리자에게 문의해 주세요.</p></div>'); return; }
     gate('make', s.reg ? 1 : 0);
@@ -542,7 +546,7 @@ async function enter() {
 }
 /* 글을 적는 중에는 화면을 다시 그리지 않음 */
 async function refresh(first) {
-  try { await sync(); } catch (e) { say2(''); if (first && K && !st.code) { body(`<div class="c"><p class="e">${esc(errT(e))}</p><button data-act="again">다시 하기</button></div>`); return; } toast(errT(e)); }
+  try { if (first) early = true; await sync(first ? await takePre() : undefined); early = false; } catch (e) { say2(''); if (first && K && !st.code) { body(`<div class="c"><p class="e">${esc(errT(e))}</p><button data-act="again">다시 하기</button></div>`); return; } toast(errT(e)); } early = false;
   if (K && !st.closed && view.pg === 'room') { const h = q('header h1'); if (h) h.textContent = roomName(view.k); pin(); paintLog(); paintBar(); }
   else if (K && (st.closed || first || !view.pg)) { const a = root.activeElement; if (first || !(a && a.id === 'fc' && a.value)) paint(); }
   V.badge(true);
@@ -657,7 +661,7 @@ async function onSubmit(e) {
   const f = e.target.dataset.f; if (!f) return; e.preventDefault();
   const er = e.target.querySelector('.e'), b = e.target.querySelector('button:not([type=button])'), p1 = q('#p1'), p2 = q('#p2'), bt = b.textContent;
   if (f === 'add') { const c = q('#fc').value.trim(); if (!c) return; act(async () => { const r = await H.call({ op: 'add', c }); view.vf = ''; return r; }, '요청을 보냈어요'); return; }
-  if (f !== 'open') { if (p1.value.length < PW_MIN) { er.textContent = `비밀번호는 ${PW_MIN}자 이상으로 해 주세요`; return; } if (p1.value !== p2.value) { er.textContent = '두 비밀번호가 서로 달라요'; return; } if (f === 'make' && !q('#agree').checked) { er.textContent = '아래 약속에 표시해 주세요'; return; } }
+  if (f !== 'open') { if (!PIN.test(p1.value)) { er.textContent = '비밀번호는 숫자 6자리로 해 주세요'; return; } if (p1.value !== p2.value) { er.textContent = '두 비밀번호가 서로 달라요'; return; } if (f === 'make' && !q('#agree').checked) { er.textContent = '아래 약속에 표시해 주세요'; return; } }
   er.textContent = ''; b.disabled = true; b.textContent = '잠시만요…'; await wait(30);
   try {
     if (f === 'pw') { await rekey(q('#p0').value, p1.value); go(view.bk || { tab: 'ch' }); toast('비밀번호를 바꿨어요'); return; }
