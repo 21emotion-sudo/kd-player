@@ -2292,6 +2292,42 @@ html body #swGh.snap>#itp{top:0!important}
 /* 2.9.94 윗줄에 공부방 단추까지 보이면 (자료함 작업 대화방 잰 값: 폭 360·390에서 설정 단추가 4~5px 밖으로) 단추 폭·간격을 조금 줄임 */
 html.ui2 body.hdH.vlt2 #top :is(#bCh,#bVlt,#bSet){width:50px}
 @media (max-width:380px){html.ui2 body.hdH.vlt2 #top{gap:3px}html.ui2 body.hdH.vlt2 #top :is(#bCh,#bVlt,#bSet){width:46px}}
+/* 2.9.95 새 디자인 ① 오늘 (시안: 큰 카드 하나 + 4칸 한 줄 + 오늘의 학습 막대) */
+html.ui2 body #homeMain .u2.nd{display:flex;flex-direction:column;gap:12px}
+html.ui2 body #homeMain .nd .ndHero{position:relative;display:block;padding:16px 16px 14px;border-radius:22px;background:linear-gradient(150deg,#fff7ef 0%,#ffe7da 60%,#ffd9c7 100%);box-shadow:0 6px 18px rgba(214,120,80,.16),inset 0 0 0 1.5px rgba(255,255,255,.7);cursor:pointer;overflow:hidden}
+html.ui2 body #homeMain .nd .ndK{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 8px;border-radius:999px;background:#fff;color:#d2542c;font-size:12.5px;font-weight:800;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+html.ui2 body #homeMain .nd .ndStar{color:#ffb21e}
+html.ui2 body #homeMain .nd .ndT{display:block;margin:10px 84px 2px 0;font:900 21px/1.25 var(--sans);letter-spacing:-.6px;color:#3a2620;word-break:keep-all}
+html.ui2 body #homeMain .nd .ndS{display:block;margin-right:84px;font-size:13.5px;line-height:1.4;color:#7d5f53;word-break:keep-all}
+html.ui2 body #homeMain .nd .ndClap{position:absolute;right:14px;top:30px;font-size:56px;line-height:1;transform:rotate(-8deg);filter:drop-shadow(0 6px 8px rgba(90,40,20,.2))}
+html.ui2 body #homeMain .nd .ndRole{display:inline-block;max-width:100%;margin:10px 0 0;padding:5px 10px;border:0;border-radius:999px;background:rgba(255,255,255,.75);color:#5b4037;font:700 12.5px/1.3 var(--sans);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ui2 body #homeMain .nd .ndRole i{font-style:normal;color:#8a4fd8;font-weight:800;margin-left:4px}
+html.ui2 body #homeMain .nd .ndPlay{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 0;padding:13px 0;border:0;border-radius:16px;background:linear-gradient(180deg,#ff8752,#ef5a2f);color:#fff;font:900 17px/1 var(--sans);box-shadow:0 4px 0 #c9441f,0 8px 16px rgba(239,90,47,.28)}
+html.ui2 body #homeMain .nd .ndPlay svg{width:16px;height:16px}
+html.ui2 body #homeMain .nd .ndPlay:active{transform:translateY(2px);box-shadow:0 2px 0 #c9441f}
+html.ui2 body #homeMain .nd .ndGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+html.ui2 body #homeMain .nd .ndTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 2px 8px;border:0;border-radius:18px;background:#fff;color:#4a352d;box-shadow:0 3px 10px rgba(140,90,60,.1);font:inherit}
+html.ui2 body #homeMain .nd .ndTile svg{width:30px;height:30px;stroke:#ef5a2f}
+html.ui2 body #homeMain .nd .ndTile.t svg{stroke:#2f7ee8}
+html.ui2 body #homeMain .nd .ndTile.it svg{stroke:#f08a1c}
+html.ui2 body #homeMain .nd .ndTile.w svg{stroke:#7a55d8}
+html.ui2 body #homeMain .nd .ndTile b{font-size:12.5px;line-height:1.2;font-weight:800;text-align:center;word-break:keep-all}
+html.ui2 body #homeMain .nd .ndTile:active{transform:scale(.96)}
+html.ui2 body #homeMain .nd .ndProg{display:block;width:100%;padding:13px 16px 12px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(140,90,60,.1);text-align:left;font:inherit;color:#4a352d}
+html.ui2 body #homeMain .nd .ndPT{display:flex;justify-content:space-between;align-items:baseline}
+html.ui2 body #homeMain .nd .ndPT b{font-size:15px;font-weight:900}
+html.ui2 body #homeMain .nd .ndPN{font-size:14px;font-weight:800;color:#9a8378}
+html.ui2 body #homeMain .nd .ndPN em{font-style:normal;color:#ef5a2f;font-size:16px}
+html.ui2 body #homeMain .nd .ndBar{display:block;height:9px;margin:9px 0 8px;border-radius:9px;background:#f1e6df;overflow:hidden}
+html.ui2 body #homeMain .nd .ndBar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffb21e,#ef5a2f)}
+html.ui2 body #homeMain .nd .ndPS{display:flex;align-items:center;gap:4px;font-size:12.5px;color:#8b7368}
+html.ui2 body #homeMain .nd .ndPS>b{color:#ef5a2f;font-weight:900}
+html.ui2 body #homeMain .nd .ndPS .u2Tk.on{color:#2f9a5c;font-weight:800}
+html.ui2 body #homeMain .nd .ndPS>i{margin-left:auto;font-style:normal}
+html.ui2 body #homeMain .nd .u2Ai{margin:0;text-align:center}
+html.dark.ui2 body #homeMain .nd .ndHero{background:linear-gradient(150deg,#3a2c26,#4a3128);box-shadow:none}
+html.dark.ui2 body #homeMain .nd .ndT{color:#f6e8de}html.dark.ui2 body #homeMain .nd .ndS{color:#d8c2b6}
+html.dark.ui2 body #homeMain .nd :is(.ndTile,.ndProg,.ndK,.ndRole){background:#2e2622;color:#f1e4da;box-shadow:none}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -7377,6 +7413,32 @@ function u2Render() {
   if (U2SUB === 'words') return u2Words();
   const key = !fja && S.tab === 'my' && u2Key() === 'my' ? 'my' : 'continuous', p = u2Pick(key), st = streak(), G = goalsNow(), dn = G.filter(g => g.ok).length;
   const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
+  const roleT = fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''));
+  if (ndOn()) {   /* 2.9.95 새 디자인 (오너가 준 시안 ① 오늘 · 관리자 먼저): 한 장 큰 카드(오늘의 한 편 + 이어 듣기) → 기능 4칸 한 줄 → 오늘의 학습 막대 */
+    const pr = Math.round(G.reduce((a, g) => a + Math.min(1, g.v / g.max), 0) / G.length * 100);
+    H.innerHTML = `<div class="u2 nd">
+    ${scrT(0)}
+    <div class="ndHero" id="u2D" role="button" tabindex="0">
+      <span class="ndK"><span class="ndStar" aria-hidden="true">★</span> 오늘의 한 편 · ${esc(p.how)}</span>
+      <b class="ndT">${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b>
+      <span class="ndS">${esc(p.t1)}${cardT2(p.t2) ? ' · ' + esc(cardT2(p.t2)) : ''}</span>
+      <span class="ndClap" aria-hidden="true">🎬</span>
+      <button class="ndRole" id="u2R" type="button"><span class="u2Nm">${esc(heroNmNow())}</span> · ${roleT} <i>${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</i></button>
+      <button class="ndPlay" id="u2DP" type="button">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</button>
+    </div>
+    <div class="ndGrid">
+      <button class="ndTile d" id="u2Td" type="button">${U2I.d}<b>드라마<br>다이어리</b></button>
+      <button class="ndTile t" id="hmT" type="button">${U2I.t}<b>AI와 대화</b></button>
+      <button class="ndTile it" id="hmIt" type="button">${U2I.it}<b>통역</b></button>
+      <button class="ndTile w" id="u2Tw" type="button">${U2I.w}<b>단어 · 표현</b></button>
+    </div>
+    <button class="ndProg" id="u2St" type="button" aria-expanded="false"><span class="ndPT"><b>오늘의 학습</b><span class="ndPN"><em>${dn}</em>/${G.length}</span></span><span class="ndBar"><i style="width:${pr}%"></i></span><span class="ndPS"><b>🔥 ${st}일 연속</b> · ${G.map((g, i) => `<span class="u2Tk${g.ok ? ' on' : ''}">${g.ok ? '✓ ' : ''}${['듣기', '대화', '복습'][i]}</span>`).join(' · ')}<i>⌄</i></span></button>
+    <div class="u2Gl" id="u2Gl" style="display:none"></div>
+    <div class="u2Ai">${esc(aiNoteText())}</div>
+    ${ivCardHTML()}
+    ${planTipHTML(1)}
+  </div>`;
+  } else
   H.innerHTML = `<div class="u2">
     ${scrT(0)}
     <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말N말 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
@@ -7394,19 +7456,21 @@ function u2Render() {
     ${ivCardHTML()}
     ${planTipHTML(1)}
   </div>`;
-  $('#u2D').onclick = e => { if (e.target.closest('#u2St')) return; U2SUB = ''; p.go(); };
-  flpRun($('#u2St .flpW'), st);   // 2.9.35 카드 = 듣기 · 안의 연속 공부 칸은 목표 펼치기
-  if ($('#u2R')) $('#u2R').onclick = e => { if (e.target.closest('.u2MyW')) myRoleGo(); else hmRoleGo(1); };
+  $('#u2D').onclick = e => { if (e.target.closest('#u2St, #u2R')) return; U2SUB = ''; p.go(); };
+  if ($('#u2St .flpW')) flpRun($('#u2St .flpW'), st);   // 2.9.35 카드 = 듣기 · 안의 연속 공부 칸은 목표 펼치기
+  if ($('#u2R')) $('#u2R').onclick = e => { e.stopPropagation(); if (e.target.closest('.u2MyW')) myRoleGo(); else hmRoleGo(1); };
   $('#u2Td').onclick = () => { U2SUB = 'drama'; homeRender(); $('#homeMain').scrollTop = 0; };
   $('#hmT').onclick = () => { U2SUB = ''; openTalk(); if (MODE === 'talk') $('#tkBd').scrollTop = 0; };
   $('#hmIt').onclick = () => { if (!itB) { toast('통역은 이 휴대폰(브라우저)에서는 아직 쓸 수 없어요 · 앱을 새로 고친 뒤 다시', 4000); return; } itOpen(); };
   $('#u2Tw').onclick = () => { U2SUB = 'words'; homeRender(); $('#homeMain').scrollTop = 0; };
-  $('#u2St').onclick = () => { const g = $('#u2Gl'), on = g.style.display === 'none'; if (on && !g.innerHTML) { g.innerHTML = hmGoals(); hmGoalsBind(); } g.style.display = on ? '' : 'none'; $('#u2St').setAttribute('aria-expanded', on); $('#u2St i').textContent = on ? '⌃' : '⌄'; };
+  $('#u2St').onclick = () => { const g = $('#u2Gl'), on = g.style.display === 'none'; if (on && !g.innerHTML) { g.innerHTML = hmGoals(); hmGoalsBind(); } g.style.display = on ? '' : 'none'; $('#u2St').setAttribute('aria-expanded', on); const ic = $('#u2St .ndPS > i') || $('#u2St i'); if (ic) ic.textContent = on ? '⌃' : '⌄'; };
   if ($('#u2Sh')) $('#u2Sh').onclick = appShare;   /* 2.9.74 (오너: "카톡공유만 남겨주고 지금있는 공유는 없애줘") 카드 뺌 */
   if ($('#ivGo')) { $('#ivGo').onclick = ivSend; setTimeout(ivPrep, 1500); }   /* 2.9.65 카톡 초대 · 2.9.84 미리 준비 */
   planTipBind(H);
   setTimeout(u2WhyMaybe, 300);
 }
+/* 2.9.95 새 디자인 (오너: "챗지피티가 디자인 한건데 이걸바탕으로 ui를 개선 할 수 있으면 개선해줘" → "관리자만 먼저"): 관리자·준관리자에게만 먼저 보임 */
+function ndOn() { const me = LIB && LIB.me; return !!(me && /^(owner|max)$/.test(me.plan || '') && S.nd !== false && ui2()); }
 function u2Drama() {
   const fja = flSel() === 'ja', H = $('#homeMain'), key = u2Key(), adv = u2HasAdv(), p = u2Pick(key), v = (LVL[fja ? 'ja' : 'en'] || {})[key];
   const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
@@ -9078,7 +9142,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.94';
+const VER = '2.9.95';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
