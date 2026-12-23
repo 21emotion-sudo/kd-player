@@ -8091,7 +8091,7 @@ async function vltInvite(o) {   /* 2.9.91 공부방 친구 초대를 카톡으�
   try {
     await ivSdk(); if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
     window.Kakao.Share.sendDefault({ objectType: 'feed',
-      content: { title: '말N말 공부방 초대', description: String(o.text || '').replace(/\s*·\s*/g, '\n').slice(0, 100)   /* 2.9.92 ' · ' 자리에서 줄바꿈 */, imageUrl: SHARE_URL + 'icon-512.png', link: { mobileWebUrl: o.url, webUrl: o.url } },
+      content: { title: '말N말 공부방 초대', description: String(o.text || '').replace(/\s*·\s*/g, '\n').slice(0, 100)   /* 2.9.92 ' · ' 자리에서 줄바꿈 */, imageUrl: SHARE_URL + 'img/study-card.png', imageWidth: 800, imageHeight: 400 /* 2.9.93 (오너: "공부방 카톡링크는 이모티콘 사이즈를 1/3로 줄여줘"): 로고를 1/3로 줄인 가로 그림 */, link: { mobileWebUrl: o.url, webUrl: o.url } },
       buttons: [{ title: '공부방 열기', link: { mobileWebUrl: o.url, webUrl: o.url } }] });
     return true;
   } catch (e) { return false; }
@@ -9072,7 +9072,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.92';
+const VER = '2.9.93';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
