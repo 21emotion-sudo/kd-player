@@ -8188,10 +8188,11 @@ async function vltInvite(o) {   /* 2.9.91 공부방 친구 초대를 카톡으�
   if (!o || !/^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}$/.test(o.url) || !ivCan() || !navigator.onLine) return false;
   try {
     await ivSdk(); if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
+    const ref = LIB && LIB.me && LIB.me.ref, u = o.url + (ref && /^[\w-]{4,20}$/.test(ref) ? '&ref=' + ref : '');   /* 2.10.4 (오너: "소개자 넣어줘") 공부방 초대 링크에도 내 추천 코드 → 받은 친구가 가입하면 보낸 사람 +10분 (처음 화면 카톡 초대와 같은 방식) */
     window.Kakao.Share.sendDefault({ objectType: 'feed',
       content: { imageUrl: SHARE_URL + 'img/study-card.png?v=2', imageWidth: 800, imageHeight: 500,   /* 2.9.94 (오너: "이모티콘 사이즈를 1/3로" · "글자는 가운데정렬"): 카톡 카드는 글 정렬 설정이 없어 제목·설명을 그림 안 가운데에 넣고 카드 글은 뺌 · 그림 주소를 바꿔(?v=2) 카톡이 기억한 예전 그림을 안 씀 */
-        link: { mobileWebUrl: o.url, webUrl: o.url } },
-      buttons: [{ title: '공부방 열기', link: { mobileWebUrl: o.url, webUrl: o.url } }] });
+        link: { mobileWebUrl: u, webUrl: u } },
+      buttons: [{ title: '공부방 열기', link: { mobileWebUrl: u, webUrl: u } }] });
     return true;
   } catch (e) { return false; }
 }
@@ -9171,7 +9172,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.3';
+const VER = '2.10.4';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
