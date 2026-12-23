@@ -2415,8 +2415,8 @@ html.ui2 body.nd #itNav button.on{color:#ef5a2f}
 html.ui2 body.nd #itNav button:active{transform:scale(.92)}
 /* 2.10.15 새 디자인 첫 화면 아래 메뉴 (관리자·준관리자 먼저 · 자료함 작업 대화방 모양 값) */
 #ndNav{display:none}
-html.ui2 body.nd.mhome.u2top.vlt2:not(.itOn) #ndNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;justify-content:space-around;padding:6px 4px calc(6px + var(--safe-b));background:#fffaf7;border-top:1px solid rgba(150,100,70,.16)}
-html.ui2 body.nd.mhome.u2top.vlt2:not(.itOn) #homeMain{padding-bottom:calc(84px + var(--safe-b))}
+html.ui2 body.nd.swOn.vlt2 #ndNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;justify-content:space-around;padding:6px 4px calc(6px + var(--safe-b));background:#fffaf7;border-top:1px solid rgba(150,100,70,.16)}
+html.ui2 body.nd.swOn.vlt2 :is(#homeMain,#tkBd){padding-bottom:calc(84px + var(--safe-b))}
 #ndNav button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;border:0;background:none;color:#8b7368;font:700 12.5px/1.2 var(--sans);-webkit-tap-highlight-color:transparent}
 #ndNav svg{width:24px;height:24px;stroke:currentColor}
 #ndNav button.on{color:#d8401f}
@@ -2488,6 +2488,21 @@ html.ui2 body.nd #tkSet>#tkOwn{order:3}
 html.ui2 body.nd #tkStep2>.tkQ,html.ui2 body.nd #tkStep2>#tkAll{display:none}
 html.ui2 body.nd .tkTiles .tkOwnT{color:#6b5a52}
 html.ui2 body.nd .tkTiles .tkOwnT .tkIc{font-size:30px;font-weight:300;color:#8b7368}
+/* 2.10.22 (오너: "메인화면 다섯개의 상부 아이콘도 정리해줘 / 하부도 통일해주고" + 시안): 다섯 화면 윗줄 = 로고 · 언어 · 🔔 · 설정 (글자 없이)
+   · 공부방·자료함은 아래 메뉴로 · 🔔 = 공부방 새 글 수 · 아래 메뉴는 다섯 화면 모두 같은 것 (통역의 따로 있던 아래 줄 대신) */
+#bBell{display:none!important}
+#bBellN{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#e8251a;color:#fff;font:700 10.5px/17px system-ui,sans-serif;font-style:normal;text-align:center}
+#bBellN[hidden]{display:none}
+html.ui2 body.nd.swOn.vlt2 #top #bBell{display:flex!important;position:relative}
+html.ui2 body.nd.swOn #top :is(#bCh,#bVlt){display:none!important}
+html.ui2 body.nd.swOn #top :is(#bBell,#bSet)>span{display:none!important}
+html.ui2 body.nd.swOn #top :is(#bBell,#bSet) .i{width:44px;height:44px;padding:11px;border-radius:50%;background:#fff;color:var(--cocoa);box-shadow:0 2px 8px rgba(140,90,60,.14)}
+html.ui2 body.nd.swOn.vlt2 #itNav{display:none!important}
+html.ui2 body.nd.swOn.vlt2.itOn #ndNav{z-index:295}
+html.ui2 body.nd.swOn.vlt2 #itp{padding-bottom:calc(70px + var(--safe-b))}
+html.ui2 body.nd.swOn.vlt2 #moreHint{bottom:calc(64px + var(--safe-b));height:72px;padding-bottom:8px}
+#ndNav button.on svg path.pl{fill:#fff;stroke:#fff}
+#ndNav svg path.pl{fill:currentColor}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2618,13 +2633,14 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <button id="u2Lang" type="button" title="공부할 외국어" aria-haspopup="true" aria-expanded="false"></button><div id="u2LangP" role="menu"></div>
       <button class="ic" id="bCh" type="button" title="공부방" style="display:none"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.6-1.3-4-2-7-2v12c3 0 5.4.7 7 2 1.6-1.3 4-2 7-2V5c-3 0-5.4.7-7 2z"/><path d="M12 7v12"/></svg><span>공부방</span><i id="vltN" hidden></i></button>
       <button class="ic" id="bVlt" type="button" title="자료함" style="display:none"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>자료함</span></button>
+      <button class="ic" id="bBell" type="button" title="알림 · 공부방 새 글" aria-label="알림"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>알림</span><i id="bBellN" hidden></i></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
       <nav id="swDots" aria-label="화면 넘기기"></nav>
     </header>
     <div id="modeBar" role="tablist"><button data-m="home">처음으로</button><button data-m="diary" class="on">다이어리</button><button data-m="talk">AI와 대화</button><button data-m="it" style="display:none">통역</button></div>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
 <div id="homeMain"></div>
-<nav id="ndNav" aria-label="아래 메뉴"><button type="button" data-g="home" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>오늘</span></button><button type="button" data-g="ch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>공부방</span><i id="ndNavN" hidden></i></button><button type="button" data-g="vt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>자료함</span></button><button type="button" data-g="fr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg><span>친구</span></button><button type="button" data-g="me"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/></svg><span>내정보</span></button></nav>
+<nav id="ndNav" aria-label="아래 메뉴"><button type="button" data-g="home" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="pl" d="M10 8.3l5.6 3.7-5.6 3.7z"/></svg><span>오늘</span></button><button type="button" data-g="ch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>공부방</span><i id="ndNavN" hidden></i></button><button type="button" data-g="vt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>자료함</span></button><button type="button" data-g="fr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg><span>친구</span></button><button type="button" data-g="me"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/></svg><span>내정보</span></button></nav>
 <div id="moreHint" aria-hidden="true"><button type="button" tabindex="-1">아래에 더 있어요 <i>⌄</i></button></div>
 <div id="talkMain">
   <div class="tkbar"><b>AI와 대화</b><button type="button" class="flChip" id="tkLang" aria-haspopup="true" aria-expanded="false"></button><span id="tkBarS"></span><button class="btn g" id="tkMine">📒 지난 대화 다시 보기</button></div>
@@ -7788,6 +7804,7 @@ function scrUp() {
   if (!D.children.length) { D.innerHTML = SWP.map((k, j) => `<button type="button" data-j="${j}" aria-label="${scrInfo(j)[0]}"><i aria-hidden="true"></i></button>`).join('');
     D.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const c = swpCur(), j = +b.dataset.j; if (c < 0 || j === c) return; if (swpBusy(c)) { toast('지금 하던 것을 마친 뒤에 넘길 수 있어요'); return; } swpGo(j, j > c ? 1 : -1); }); }
   D.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-current', j === i ? 'true' : 'false'); });
+  { const h = $('#ndNav [data-g="home"]'); if (h) { h.classList.toggle('on', i === 0); if (i === 0) h.setAttribute('aria-current', 'page'); else h.removeAttribute('aria-current'); } }
   const f = scrInfo(2)[1], g = scrInfo(3)[1], a = $('.scrT[data-scr="2"] p'), b = $('.scrT[data-scr="3"] p');
   if (a && a.textContent !== f) a.textContent = f; if (b && b.textContent !== g) b.textContent = g;
   const h = $('#top'); if (h && h.offsetHeight) document.documentElement.style.setProperty('--hdH', h.offsetHeight + 'px');
@@ -8381,11 +8398,11 @@ function vltUI() {
   vltAcc = acc; $('#vltN').hidden = true;
   if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltOpen('ch'); } }).catch(() => { }), 3000);
 }
-$('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch');
+$('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'); $('#bBell').onclick = () => vltOpen('ch');
 /* 2.10.15 첫 화면 아래 메뉴 (자료함 작업 대화방 전달 · 오너 확인: 관리자·준관리자 먼저): 오늘 · 공부방 · 자료함 · 친구 · 내정보 · 공부방 칸에 빨간 숫자 그대로 */
 $('#ndNav').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; const g = b.dataset.g;
-  if (g === 'home') { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } else if (g === 'me') openSet(); else vltOpen(g); };
-try { new MutationObserver(() => { const s = $('#vltN'), d = $('#ndNavN'); d.textContent = s.textContent; d.hidden = s.hidden; }).observe($('#vltN'), { attributes: true, childList: true, characterData: true, subtree: true }); } catch (e) { }   /* 2.9.91 (오너: "앱 첫 화면에 공부방 단추 따로 만들어줘") */
+  if (g === 'home') { if (swpCur() !== 0) { goHome(); return; } const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } else if (g === 'me') openSet(); else vltOpen(g); };
+try { new MutationObserver(() => { const s = $('#vltN'), d = $('#ndNavN'), e = $('#bBellN'); d.textContent = e.textContent = s.textContent; d.hidden = e.hidden = s.hidden; }).observe($('#vltN'), { attributes: true, childList: true, characterData: true, subtree: true }); } catch (e) { }   /* 2.9.91 (오너: "앱 첫 화면에 공부방 단추 따로 만들어줘") */
 addEventListener('popstate', () => { if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
 setInterval(vltUI, 4000); setTimeout(vltUI, 800);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
@@ -9403,7 +9420,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.21';
+const VER = '2.10.22';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
