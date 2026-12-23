@@ -1,5 +1,7 @@
 import UIKit
 import Capacitor
+import CryptoKit
+import Security
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -121,5 +123,138 @@ final class LiveRouter: Router {
 class MainViewController: CAPBridgeViewController {
     override func router() -> Router {
         return LiveRouter()
+    }
+
+    override open func capacitorDidLoad() {
+        bridge?.registerPluginInstance(VaultKeyPlugin())   // 비밀 자료함 보안 칩 열쇠 (native/vaultkey.js) – 1.0.7
+    }
+}
+
+/**
+ 비밀 자료함 – 방 열쇠를 Secure Enclave 열쇠로 한 번 더 잠그기 (1.0.7 · 자료함 1.9.0) ※ Mac 에서 아직 빌드·시험 안 함
+ - 방마다 Secure Enclave P-256 열쇠 (태그 com.airportdiaries.app.vk.<id>) · 꺼낼 수 없음
+ - kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly → 이 기기에서만 · iCloud 동기화·백업 제외
+ - 감싸기: ECIES (eciesEncryptionCofactorVariableIVX963SHA256AESGCM) · 잠긴 값 = base64( 1바이트 판 번호 1 | ECIES 결과 )
+ - 앱을 지워도 키체인이 남을 수 있음 → 새로 설치한 첫 실행 때 옛 열쇠 모두 지움 (UserDefaults 는 앱과 함께 지워짐)
+ - 열쇠 값·내용은 기록하지 않음. 브리지는 앱 화면에서만 열림.
+ */
+@objc(VaultKeyPlugin)
+public class VaultKeyPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "VaultKeyPlugin"
+    public let jsName = "VaultKey"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "make", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "wrap", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "unwrap", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "drop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "list", returnType: CAPPluginReturnPromise)
+    ]
+    static let pfx = "com.airportdiaries.app.vk."
+    static let alg = SecKeyAlgorithm.eciesEncryptionCofactorVariableIVX963SHA256AESGCM
+    static let ver: UInt8 = 1
+
+    override public func load() {
+        let d = UserDefaults.standard
+        if !d.bool(forKey: "mnm.vk.installed") {
+            for id in VaultKeyPlugin.ids() { VaultKeyPlugin.del(id) }
+            d.set(true, forKey: "mnm.vk.installed")
+        }
+    }
+
+    static func validId(_ call: CAPPluginCall) -> String? {
+        guard let s = call.getString("id"), s.range(of: "^[A-Za-z0-9]{1,40}$", options: .regularExpression) != nil else { return nil }
+        return s
+    }
+    static func tag(_ id: String) -> Data { return Data((pfx + id).utf8) }
+
+    static func priv(_ id: String) -> SecKey? {
+        let q: [String: Any] = [
+            kSecClass as String: kSecClassKey,
+            kSecAttrApplicationTag as String: tag(id),
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecReturnRef as String: true
+        ]
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &item) == errSecSuccess, let it = item else { return nil }
+        return (it as! SecKey)
+    }
+
+    static func del(_ id: String) {
+        let q: [String: Any] = [kSecClass as String: kSecClassKey, kSecAttrApplicationTag as String: tag(id)]
+        SecItemDelete(q as CFDictionary)
+    }
+
+    static func ids() -> [String] {
+        let q: [String: Any] = [
+            kSecClass as String: kSecClassKey,
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitAll
+        ]
+        var items: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &items) == errSecSuccess, let arr = items as? [[String: Any]] else { return [] }
+        var out: [String] = []
+        for a in arr {
+            if let t = a[kSecAttrApplicationTag as String] as? Data, let s = String(data: t, encoding: .utf8), s.hasPrefix(pfx) {
+                let id = String(s.dropFirst(pfx.count)); if !out.contains(id) { out.append(id) }
+            }
+        }
+        return out
+    }
+
+    @objc func available(_ call: CAPPluginCall) {
+        call.resolve(["value": SecureEnclave.isAvailable, "strongBox": SecureEnclave.isAvailable])
+    }
+
+    @objc func make(_ call: CAPPluginCall) {
+        guard let id = VaultKeyPlugin.validId(call) else { call.reject("bad id", "BAD_ID"); return }
+        if VaultKeyPlugin.priv(id) != nil { call.resolve(["existed": true, "strongBox": true]); return }
+        guard SecureEnclave.isAvailable else { call.reject("no secure enclave", "MAKE_FAILED"); return }
+        var err: Unmanaged<CFError>?
+        guard let ac = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, .privateKeyUsage, &err) else {
+            call.reject("make failed", "MAKE_FAILED"); return
+        }
+        let attrs: [String: Any] = [
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecAttrKeySizeInBits as String: 256,
+            kSecAttrTokenID as String: kSecAttrTokenIDSecureEnclave,
+            kSecPrivateKeyAttrs as String: [
+                kSecAttrIsPermanent as String: true,
+                kSecAttrApplicationTag as String: VaultKeyPlugin.tag(id),
+                kSecAttrAccessControl as String: ac
+            ]
+        ]
+        guard SecKeyCreateRandomKey(attrs as CFDictionary, &err) != nil else { call.reject("make failed", "MAKE_FAILED"); return }
+        call.resolve(["existed": false, "strongBox": true])
+    }
+
+    @objc func wrap(_ call: CAPPluginCall) {
+        guard let id = VaultKeyPlugin.validId(call) else { call.reject("bad id", "BAD_ID"); return }
+        guard let b = call.getString("data"), let plain = Data(base64Encoded: b), plain.count == 32 else { call.reject("data must be 32 bytes", "BAD_DATA"); return }
+        guard let k = VaultKeyPlugin.priv(id), let pub = SecKeyCopyPublicKey(k) else { call.reject("no key", "NO_KEY"); return }
+        var err: Unmanaged<CFError>?
+        guard let ct = SecKeyCreateEncryptedData(pub, VaultKeyPlugin.alg, plain as CFData, &err) as Data? else { call.reject("wrap failed", "WRAP_FAILED"); return }
+        var out = Data([VaultKeyPlugin.ver]); out.append(ct)
+        call.resolve(["value": out.base64EncodedString()])
+    }
+
+    @objc func unwrap(_ call: CAPPluginCall) {
+        guard let id = VaultKeyPlugin.validId(call) else { call.reject("bad id", "BAD_ID"); return }
+        guard let b = call.getString("data"), let inp = Data(base64Encoded: b), inp.count > 1, inp.first == VaultKeyPlugin.ver else { call.reject("bad data", "BAD_DATA"); return }
+        guard let k = VaultKeyPlugin.priv(id) else { call.reject("no key", "NO_KEY"); return }
+        var err: Unmanaged<CFError>?
+        guard let pt = SecKeyCreateDecryptedData(k, VaultKeyPlugin.alg, inp.dropFirst() as CFData, &err) as Data? else { call.reject("unwrap failed", "UNWRAP_FAILED"); return }
+        call.resolve(["value": pt.base64EncodedString()])
+    }
+
+    @objc func drop(_ call: CAPPluginCall) {
+        guard let id = VaultKeyPlugin.validId(call) else { call.reject("bad id", "BAD_ID"); return }
+        VaultKeyPlugin.del(id)
+        call.resolve()
+    }
+
+    @objc func list(_ call: CAPPluginCall) {
+        call.resolve(["ids": VaultKeyPlugin.ids()])
     }
 }

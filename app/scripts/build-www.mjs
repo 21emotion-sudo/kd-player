@@ -40,7 +40,7 @@ const PATCHES = [
   ['index.html', ' 웹앱 주소 보내기</span>', ' 앱 알려 주기</span>', 0],   // 2.9.74 처음 화면 공유 카드 없어짐(오너: 카톡 공유만) → 0번이어도 됨   // 앱 이름(말통→말N말 2.9.43)이 바뀌어도 맞도록 이름 뒤만 고침   // 2.4.13 공유 단추 (앱은 스토어 주소를 보냄 – store.js appShareApp)
   ['index.html', '\n<head>\n', '\n<head>\n<script>window.KDP_NATIVE = 1;</script>\n', 1],   // 2.4.0: 주석 안에도 <head> 글자가 생겨 줄 단위로 찾음
   ['index.html', '</body>', '<script src="native/store.js"></script>\n</body>', 1],
-  ['index.html', '</head>', '<script src="native/stt.js"></script>\n</head>', 1],   // 12-21 휴대폰 음성 인식 – 웹 스크립트보다 먼저 SpeechRecognition 을 채움 (native/stt.js)
+  ['index.html', '</head>', '<script src="native/stt.js"></script>\n<script src="native/vaultkey.js"></script>\n</head>', 1],   // 12-24 비밀 자료함 보안 칩 열쇠 (window.KDP_VKEY)   // 12-21 휴대폰 음성 인식 – 웹 스크립트보다 먼저 SpeechRecognition 을 채움 (native/stt.js)
   // 앱 안에서는 Google 로그인 버튼을 쓰지 않음 (앱 내장 화면에서 Google 이 막고, 애플은 Google 로그인이 있으면 Apple 로그인도 요구)
   ['index.html', "if (!AUTH.gid) { box.style.display = 'none'; return; }", "if (!AUTH.gid || window.KDP_NATIVE) { box.style.display = 'none'; return; }", 0],   // 2.9.49 부터 웹이 직접 Capacitor 에서 숨김 → 0번이어도 됨,
   // 모든 서버 요청에 app=1 → 서버가 승인 없이 가입시키고, 잠금 안내를 앱용 문구로
@@ -112,7 +112,7 @@ const left = readFileSync(join(OUT, 'index.html'), 'utf8').match(/.{0,50}관리�
 if (left) { console.error('✗ 앱 화면에 "관리자에게 문의" 안내가 남음 → PATCHES 에 추가:\n  ' + left.join('\n  ')); process.exit(1); }
 
 // 3. 스토어 결제 코드 묶기
-mkdirSync(join(OUT, 'native'), { recursive: true }); cpSync(join(APP, 'native', 'stt.js'), join(OUT, 'native', 'stt.js'));   // 묶지 않고 그대로 (head 에서 바로 읽힘)
+mkdirSync(join(OUT, 'native'), { recursive: true }); cpSync(join(APP, 'native', 'stt.js'), join(OUT, 'native', 'stt.js')); cpSync(join(APP, 'native', 'vaultkey.js'), join(OUT, 'native', 'vaultkey.js'));   // 묶지 않고 그대로 (head 에서 바로 읽힘)
 await build({ entryPoints: [join(APP, 'native', 'store.js')], bundle: true, format: 'iife', target: ['es2019', 'safari14'], minify: true, outfile: join(OUT, 'native', 'store.js'), logLevel: 'warning' });
 
 const v = JSON.parse(readFileSync(join(ROOT, 'version.json'), 'utf8')).v;
