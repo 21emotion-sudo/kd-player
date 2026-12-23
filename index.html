@@ -2281,7 +2281,9 @@ html body #itMic .itE,html body #itMic.rec .itE,html body #itMic.busy .itE,html 
 html body .ivCard{transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html body .ivCard:active{transform:scale(.96);box-shadow:0 1px 0 #f3dc9c}
 /* 2.9.85 통역 마이크: 연결·준비 중 = 오너가 고른 움직이는 마이크 그림 · 듣는 중 = 들어온 소리 크기만큼 커졌다 작아졌다 */
-html body #itMic.busy .itE,html body #itMic.warm .itE{background:#fff url(img/ui/micwait.webp) center/88% no-repeat;opacity:1;animation:none}
+html body #itMic.busy .itE,html body #itMic.warm .itE{background:transparent url(img/ui/micwait.webp) center/100% no-repeat;box-shadow:none;opacity:1;animation:none;filter:none}
+/* 2.9.88 (오너: "마이크 연결중 구름은 없애줘 마이크를 가리고있어"): 연결 중 단추가 '누를 수 없음'으로 흐려지던 것(반투명)과 하얀 동그라미를 없앰 */
+html body #itMic:disabled,html body #itMic.busy,html body #itMic.warm{opacity:1}
 html body #itMic.busy .itE>*,html body #itMic.warm .itE>*{visibility:hidden}
 html body #itMic.rec.rdy:not(.spk) .itE{animation:none;transform:scale(calc(1 + var(--lv, 0) * .45));transition:transform .09s linear}
 /* 2.9.87 넘기는 동안 옆 화면 = 실제 화면을 복사한 모습 (빈 상자 대신) */
@@ -9047,7 +9049,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.87';
+const VER = '2.9.88';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
