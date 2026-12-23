@@ -8271,6 +8271,8 @@ function vltUI() {
   const b = $('#bVlt'); if (!b) return;
   const see = vltSee(), acc = see ? String(AUTH.email || '') : '';
   b.style.display = see ? '' : 'none'; $('#bCh').style.display = see ? '' : 'none'; document.body.classList.toggle('vlt2', see);
+  /* 2.10.14 (오너: "카카오톡으로 친구 수락해도 앱에서 친구가 연결이 안돼"): 공부방을 아직 못 여는 회원이 초대 링크로 들어오면 조용히 넘기지 않고 까닭을 알림 (초대 코드는 하루 동안 기억) */
+  if (!see && vltVf && AUTH.t && LIB && LIB.me && verGE(AUTH.v, '5.19.5')) { vltVf = false; toast('공부방 친구 초대 링크예요. 공부방은 지금 시험 중이라 아직 열 수 없어요. 열리면 이 링크를 다시 눌러 주세요.', 6000); }
   if (acc === vltAcc) return;
   if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
@@ -9238,7 +9240,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.13';
+const VER = '2.10.14';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
