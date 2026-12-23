@@ -8241,7 +8241,7 @@ flipUI();
 if (!$('#bLoop').innerHTML) try { status(); } catch (e) {}
 $('#bSet').onclick = openSet; $('#veil').onclick = listShut;
 /* 2.9.75 자료함 연결: 화면·암호는 lib/vault.js, 서버는 Vault.gs (자료함 작업 대화방이 만듦) */
-const VLT_ALL = false; /* 시험 기간: 관리자·준관리자에게만 보임. 오너가 열자고 하면 true */
+const VLT_ALL = true; /* 2.10.16 (오너: "응 모든 회원에게 열어줘"): 로그인한 모든 회원에게 공부방·자료함·친구 (전화·영상 통화만 구독 회원 전용) */
 function vltOk() { const me = LIB && LIB.me; return !!(me && AUTH.t && me.plan); }   /* 2.9.78 무료 회원도 모두 씀 (전화·영상 통화만 구독 회원 전용, 아직 없음) */
 function vltSee() { const me = LIB && LIB.me; return !!(me && AUTH.t && verGE(AUTH.v, '5.19.5') && (VLT_ALL || me.plan === 'owner' || me.plan === 'max')); }
 let vltP = null, vltAcc = '', vltVf = /[?&]vf=/.test(location.search);
@@ -9259,7 +9259,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.15';
+const VER = '2.10.16';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
