@@ -2460,6 +2460,9 @@ html.ui2 body.nd #akSug button:active{transform:scale(.97)}
 html.dark.ui2 body.nd #akSug,html.dark.ui2 body.nd #sheetAsk .akctx{background:#2e2622}
 html.dark.ui2 body.nd #akSug button{background:#28201c;border-color:#3d322d;color:#eadbd3}
 html.dark.ui2 body.nd #akHero b{color:#9fb2ff}
+/* 2.10.18 새 디자인 드라마 화면 윗줄 (관리자 먼저 · 시안 ①): 단어 복습 · AI 강사 · 출력 그림도 첫 화면처럼 흰 동그라미 + 갈색 선 그림 (노랑 · 민트 · 하늘 바탕 대신) */
+html.ui2 body.nd #top :is(#bVoc,#bAsk,#bPrint) .i{background:#fff;color:var(--cocoa)}
+html.ui2 body.nd #top #bAsk .i{color:#ef5a2f}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -9338,7 +9341,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.17';
+const VER = '2.10.18';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
