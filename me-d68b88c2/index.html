@@ -2153,8 +2153,13 @@ html body #ctlT{height:17px;margin:-4px auto 5px;width:auto;padding:0 18px;backg
 html body #ctlT .pChev{transform:translateY(-2px) rotate(45deg)}
 html body #ctl.pFd #ctlT{margin-bottom:0}
 html body #ctl.pFd #ctlT .pChev{transform:translateY(2px) rotate(-135deg)}
+/* 2.10.21 (오너: "채널 재생에서 위아래 화살표에 애니메이션을 넣어줘"): 화살표가 가리키는 쪽으로 살짝 통통 */
+html body #pChT .pChev,html body #ctl.pFd #ctlT .pChev{--bob:-4px}
+html body #pChW.pFd #pChT .pChev,html body #ctlT .pChev{--bob:4px}
+html body .pBand .pChev{animation:pBob 1.8s ease-in-out infinite}
+@keyframes pBob{0%,55%,100%{translate:0 0}25%{translate:0 var(--bob)}40%{translate:0 calc(var(--bob) * -.25)}}
 html body .pNow>.pSl,html body .pNow>.pSl>.pSlI,html body .pNow .pChev{transition:none!important}
-@media (prefers-reduced-motion: reduce){html body .pSl,html body .pSl>.pSlI,html body .pChev{transition:none!important}}
+@media (prefers-reduced-motion: reduce){html body .pSl,html body .pSl>.pSlI,html body .pChev{transition:none!important;animation:none!important}}
 /* 2.9.35 (오너: "이어듣기 밑에 맨밑에 있는 학업성과를 같이 넣어줘. 재생버튼 사이즈를 줄여서 현재 큰박스를 벗어나지 않게 합쳐줘"): 오늘의 한 편 카드 아래 줄 = [연속 공부 · 오늘 목표] + 작은 [▶ 듣기] */
 html.ui2 body #homeMain .u2TodayS{cursor:pointer}
 html.ui2 body #homeMain .u2DRow{display:flex;align-items:stretch;gap:10px}
@@ -9084,7 +9089,7 @@ function openVoc() {
   if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독 회원 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
   closeAll();
   $('#vocTt').textContent = '영어 단어장'; const f = $('#vocFrame'); if (f.getAttribute('src') !== VOC_URL) f.src = VOC_URL;
-  $('#vocWrap').classList.add('show'); tutOn('voc');   // 1.23.0
+  $('#vocWrap').classList.add('show'); tutOn('voc'); ndVoc();   // 1.23.0
 }
 /* 1.61.6 (오너: "매일 단어 20+10 · 일본어도 마찬가지로 · 자주 쓰는 단어 5000개"): 일본어 단어장 (ja/voc/) – 영어 단어장과 같은 앱의 일본어판
    같은 단어장 창(#vocFrame)에 주소만 바꿔 띄움 · 무료 회원은 잠금 · 구독 상태는 'kdj.acc' 로 넘김 */
@@ -9097,6 +9102,62 @@ function openJv() {
   $('#vocWrap').classList.add('show');
 }
 function closeVoc() { $('#vocWrap').classList.remove('show'); }
+/* 2.10.21 새 디자인 단어장 (관리자 먼저 · 오너 시안: "단어장도 시안을 최대한 따라가"): 단어장 앱(별도 작업 대화방 담당)은 그대로 두고 여기서 모양만 덧입힘
+   – 위 탭은 아이콘 칸 · 단어 칸은 영어 위 / 뜻 아래 두 줄 · 줄마다 🔊 (단어장 자세히의 듣기 단추를 대신 누름) */
+const ND_VOC_CSS = `:root{--tabbar-h:76px!important}
+.tabs{height:var(--tabbar-h)!important}
+.tabbar{background:#fbeee6!important;border:0!important;box-shadow:0 2px 8px rgba(150,90,60,.08)}
+.tabs{height:auto!important;padding:8px 10px!important;gap:8px;align-items:center}
+.tabs button:not(.to-player):not(.to-prev){flex:0 0 70px!important;height:60px!important;min-height:60px!important;padding:5px 0 4px!important;border-radius:18px!important;background:rgba(255,255,255,.75)!important;background-image:none!important;outline:0!important;box-shadow:none!important;color:#4a3a33!important;font-size:12.5px!important;font-weight:800!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important}
+.tabs button:not(.to-player):not(.to-prev)::before{content:'';width:24px;height:24px;background:currentColor;-webkit-mask:var(--ndI) center/contain no-repeat;mask:var(--ndI) center/contain no-repeat}
+.tabs button:not(.to-player):not(.to-prev)::after{display:none!important}
+.tabs button:not(.to-player):not(.to-prev)>span{color:inherit!important}
+html body .tabs button[aria-selected='true']:not(.to-prev),html body .tabs button.on:not(.to-prev){background:#fff!important;color:#ef5a2f!important;box-shadow:0 0 0 1.5px #ffd2bf,0 4px 12px rgba(239,90,47,.2)!important}
+.tabs button.to-player{margin-right:auto!important}
+.tabs button.to-prev{flex:0 0 auto!important;padding:0 4px!important}
+main>.view{margin-top:24px!important}
+.tabs .ic{display:none!important}
+.tabs button:nth-last-of-type(3){--ndI:url("data:image/svg+xml,%3Csvg xmlns='http:\/\/www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='3'/%3E%3Cpath d='M9 15l3-8 3 8M10 12.5h4'/%3E%3C/svg%3E")}
+.tabs button:nth-last-of-type(2){--ndI:url("data:image/svg+xml,%3Csvg xmlns='http:\/\/www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3Cpath d='M8 9h8M8 12h5'/%3E%3C/svg%3E")}
+.tabs button:nth-last-of-type(1){--ndI:url("data:image/svg+xml,%3Csvg xmlns='http:\/\/www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E")}
+#w-cal,#w-search{opacity:.75}
+.list{border-radius:22px!important;background:#fff!important;box-shadow:0 4px 14px rgba(150,90,60,.1)!important;padding:4px 0}
+.list .row{font-size:16px}
+.list .line{display:grid!important;grid-template-columns:1.9em minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:10px;row-gap:1px;align-items:center;padding:10px 12px 10px 8px!important;white-space:nowrap}
+.list .line .n{grid-row:1/3;grid-column:1;align-self:center;font-size:15px!important;color:#8d7b72!important}
+.list .line .en{grid-row:1;grid-column:2;max-width:none!important;font-size:18px;font-weight:800!important;color:#2e2420}
+.list .line .en-h{grid-row:1;grid-column:2}
+.list .line .ko{grid-row:2;grid-column:2;font-size:14.5px;color:#6b5a52}
+.list .line .ko-h{grid-row:2;grid-column:2}
+.list .line .mk{grid-row:1/3;grid-column:3}
+.list .line .ndSpk{grid-row:1/3;grid-column:3;width:34px;height:34px;border:0;border-radius:50%;background:none;padding:0;color:#ef5a2f;display:grid;place-items:center;cursor:pointer}
+.list .line .ndSpk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.list .line .ndSpk:active{transform:scale(.88)}
+.list .line .chk{grid-row:1/3;grid-column:4}
+.list.numbered .row+.row::before{left:12px!important;right:12px!important;border-top-color:#f1e6df!important}
+html[data-theme=dark] .tabbar{background:#2a221e!important}
+html[data-theme=dark] .tabs button:not(.to-player):not(.to-prev){background:rgba(255,255,255,.06)!important;color:#e6d6cd!important}
+html[data-theme=dark] body .tabs button[aria-selected='true']{background:#3a2a22!important;color:#ff8a5c!important}
+html[data-theme=dark] .list{background:#2e2622!important}
+html[data-theme=dark] .list .line .en{color:#f1e4dc}
+html[data-theme=dark] .list .line .ko{color:#c9b6ac}`;
+function ndVoc() {
+  try {
+    const f = $('#vocFrame'), d = f && f.contentDocument; if (!d || !d.head || f.getAttribute('src') !== VOC_URL) return;
+    const on = ndOn(); let st = d.getElementById('ndVoc'); if (!st) { st = d.createElement('style'); st.id = 'ndVoc'; d.head.appendChild(st); }
+    st.textContent = on ? ND_VOC_CSS : ''; d.documentElement.classList.toggle('ndV', on);
+    const L = d.getElementById('list'); if (!L || L.dataset.nd) return; L.dataset.nd = '1';
+    const SV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>';
+    const add = () => { if (!d.documentElement.classList.contains('ndV')) return; L.querySelectorAll('.row>.line').forEach(ln => { if (ln.querySelector('.ndSpk')) return; const c = ln.querySelector('.chk'); if (!c) return;
+      const b = d.createElement('button'); b.type = 'button'; b.className = 'ndSpk'; b.setAttribute('aria-label', '듣기'); b.innerHTML = SV; ln.insertBefore(b, c); }); };
+    new MutationObserver(add).observe(L, { childList: true }); add();
+    L.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.ndSpk'); if (!b) return; e.stopPropagation();
+      const row = b.closest('.row'), was = row.classList.contains('open'), k = row.querySelector('.line .ko');
+      if (!was && k) k.click(); const sp = row.querySelector('.detail .spk'); if (sp) sp.click();
+      if (!was) { row.classList.remove('open'); const dt = row.querySelector('.detail'); if (dt) dt.remove(); } }, true);
+  } catch (e) { }
+}
+{ const f = $('#vocFrame'); if (f) f.addEventListener('load', ndVoc); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) goHome(); } });   // 2.3.12 단어장 맨 위 말N말 로고 = 처음 화면 (위의 말N말 줄은 숨김)   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말N말 처음 화면
 $('#bVoc').onclick = openVoc;
 /* 1.59.0 일본어 맛보기 (../ja/): 다온의 2주 출장 10화 – 소리·글은 저장소의 정적 파일, 서버·로그인 없이 누구나. 매일 새로 만들지 않음 */
@@ -9391,7 +9452,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.20';
+const VER = '2.10.21';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
