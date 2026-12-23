@@ -2293,7 +2293,7 @@ html body #itMic .itE,html body #itMic.rec .itE,html body #itMic.busy .itE,html 
 html body .ivCard{transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html body .ivCard:active{transform:scale(.96);box-shadow:0 1px 0 #f3dc9c}
 /* 2.9.85 통역 마이크: 연결·준비 중 = 오너가 고른 움직이는 마이크 그림 · 듣는 중 = 들어온 소리 크기만큼 커졌다 작아졌다 */
-html body #itMic.busy .itE,html body #itMic.warm .itE{background:transparent url(img/ui/micwait.webp) center/100% no-repeat;box-shadow:none;opacity:1;animation:none;filter:none}
+html body #itMic.busy .itE,html body #itMic.warm .itE{background:transparent url(img/ui/micwait.webp?v=2) center/100% no-repeat;box-shadow:none;opacity:1;animation:none;filter:none}
 /* 2.9.88 (오너: "마이크 연결중 구름은 없애줘 마이크를 가리고있어"): 연결 중 단추가 '누를 수 없음'으로 흐려지던 것(반투명)과 하얀 동그라미를 없앰 */
 html body #itMic:disabled,html body #itMic.busy,html body #itMic.warm{opacity:1}
 html body #itMic.busy .itE>*,html body #itMic.warm .itE>*{visibility:hidden}
@@ -6656,7 +6656,7 @@ function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은
 }
 function lvClose(ss) { if (!ss) return; ['F', 'K', 'T'].forEach(k => { const s = ss[k]; if (!s || !s.ws) return; s.ready = false; try { s.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch (e) { } try { s.ws.close(); } catch (e) { } }); }
 async function lvStart() {
-  if (LV.on) return; LV.on = true; IT.on = true; itBtn('busy'); $('#itMic .itT').textContent = '연결 중…'; itSt('실시간 통역 연결 중…');
+  if (LV.on) return; LV.on = true; IT.on = true; itBtn('warm'); itSt('실시간 통역 준비 중…');   /* 2.9.89 (오너: "준비중이 있으니 이건빼도 되지 않아?"): '연결 중' 단계 없이 처음부터 '준비 중' */
   try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // 2.1.4 아이폰: 무음 모드에서도 통역 소리
   LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, sT: 0, rF: 0, rK: 0, rT: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0; LV.seg = null; LV.busyAt = 0; LV.fixing = false; LV.ph = 'lis'; LV.tt = null; LV.tLate = null; LV.tu = null; LV.tLast = null; LV.nz = null; LV.nf = null; LV.tOn = false;
   try {
@@ -9098,7 +9098,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.88';
+const VER = '2.9.89';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
