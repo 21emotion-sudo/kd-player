@@ -2348,6 +2348,8 @@ html.ui2 body.nd #homeMain .ndXp>span:last-child{font-size:13.5px;color:#8b7368}
 html.dark.ui2 body.nd #homeMain .u2Today{background:linear-gradient(150deg,#26303e,#2c3646);box-shadow:none}
 html.dark.ui2 body.nd #homeMain .ndXp{background:#2e2622;border-color:#4a3a30;color:#f1e4da}
 html.dark.ui2 body.nd #homeMain .u2Row>svg{background:#3a2e28}
+/* 2.10.2 화면 넘길 때 미리 그린 통역 그림에도 통역 창 자체 로고 줄은 빼 둠 */
+html.ui2 body #swGh #itTop{display:none!important}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -3113,7 +3115,7 @@ function walkEdgeLoop(w) {
   a.onfinish = () => { el.classList.remove('mv'); w.t = setTimeout(() => walkEdgeLoop(w), 900 + Math.random() * 2400); };
 }
 function walkGClear() { WALK_G.forEach(w => { w.alive = false; clearTimeout(w.t); w.el.remove(); }); WALK_G = []; document.body.classList.remove('wkG'); }
-function walkOk() { return S.walk !== false && typeof MODE !== 'undefined' && MODE === 'home' && document.body.classList.contains('mhome') && !document.hidden && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !!document.getElementById('top') && !document.querySelector('.sheet.open, #side.open, #dn.on, #ob.on'); }
+function walkOk() { return S.walk !== false && !$('#itp').classList.contains('on') && typeof MODE !== 'undefined' && MODE === 'home' && document.body.classList.contains('mhome') && !document.hidden && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !!document.getElementById('top') && !document.querySelector('.sheet.open, #side.open, #dn.on, #ob.on'); }
 function walkLogo() { return [...document.querySelectorAll('#top .lgHome i, #tTitle .mtl i')].find(e => e.offsetWidth && e.getBoundingClientRect().width > 20) || null; }
 function walkGo() {
   if (WALK_ON || !walkOk()) return;
@@ -6152,7 +6154,7 @@ function itOpen() {
   if (!itOn()) { toast('통역은 서버를 새로 고친 뒤에 쓸 수 있어요'); return; }
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || ''), 6000); return; }
   try { tkVRelease(); tkStop(); } catch (e) { }
-  $('#itp').classList.add('on'); $('#itp').classList.toggle('flip', $('#itFlip').checked);
+  $('#itp').classList.add('on'); hdUp(); try { walkStop(); } catch (e) { } $('#itp').classList.toggle('flip', $('#itFlip').checked);   /* 2.10.2 (오너: "통역화면은 로고가 하나 더 있다가 올라가") 열자마자 윗줄을 공통 윗줄로 → 통역 창 자체 로고 줄이 잠깐 보이지 않게 */
   $('#itLvL').style.display = lvAvail() ? '' : 'none'; $('#itLv').checked = S.itLv !== false;
   IT.on = false; IT.miss = 0; itBtn('idle'); itLeftSet(); itFl(); itShow(); itNote(); itSensUI(); $('#itDbg').textContent = '';
   IT.earMan = false; itEarCheck();
@@ -6194,7 +6196,7 @@ function itClose() {
   IT.on = false; IT.cur = null; itCut(); try { speechSynthesis.cancel(); } catch (e) { } IT.say && IT.say(); itFixClose(); if (IT.fix) itFixEnd();
   try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.an = null; IT.srcSt = null;
   if (micSt && !$('#sheetAsk').classList.contains('open')) micRelease();
-  $('#itp').classList.remove('on');
+  $('#itp').classList.remove('on'); hdUp(); try { if (MODE === 'home') walkPlan(true); } catch (e) { }
 }
 async function itPrep() {   // 손가락으로 누른 순간 (아이폰: 마이크·소리 열기)
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -9167,7 +9169,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.1';
+const VER = '2.10.2';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
