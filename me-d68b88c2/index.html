@@ -6407,9 +6407,11 @@ function meEdOpen() {
   E.querySelector('.meX').onclick = close; E.onclick = e => { if (e.target === E) close(); };
   E.querySelector('.meSv').onclick = () => {
     const n = { face, photo: face === 'photo' ? photo : '', name: $('#meNm').value.trim().slice(0, 12), bio: $('#meBio').value.trim().slice(0, 30), online: $('#meOn').checked };
-    localStorage.setItem('kdp.prof', JSON.stringify(n)); let sent = false;
-    try { if (window.Vault && typeof Vault.setProfile === 'function') { Vault.setProfile(n); sent = true; } } catch (e) { }
-    close(); meCardUI(); toast(sent ? '내 정보를 저장했어요' : '저장했어요 · 친구 목록에는 공부방 새 판부터 보여요', 3500);
+    localStorage.setItem('kdp.prof', JSON.stringify(n));
+    /* 2.10.27 공부방 1.6.0: 저장하면 Vault.setProfile 로 서버에도 (공부방을 아직 안 불렀으면 불러서) · 공부방을 못 쓰는 분은 이 기기에만 */
+    const put = () => { try { if (window.Vault && typeof Vault.setProfile === 'function') Vault.setProfile(n); } catch (e) { } };
+    if (window.Vault) put(); else if (vltOk()) vltLoad().then(put).catch(() => { });
+    close(); meCardUI(); toast('내 정보를 저장했어요', 3000);
   };
   E.hidden = false;
 }
@@ -8554,7 +8556,7 @@ function vltLoad() {
     s.src = base + 'lib/vault.js?v=' + VER;
     s.onload = () => { Vault.init({ call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
-      invite: vltInvite, refUrl: vltRefUrl, profile: meProf }); ok(); };   /* 2.10.5 refUrl: vault.js 가 공유 창 · 링크 복사로 보낼 때도 소개자 코드를 붙이도록 (자료함 작업 대화방에 넘김) */
+      invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어') });   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */ ok(); };   /* 2.10.5 refUrl: vault.js 가 공유 창 · 링크 복사로 보낼 때도 소개자 코드를 붙이도록 (자료함 작업 대화방에 넘김) */
     s.onerror = () => { vltP = null; s.remove(); no(new Error('자료함을 불러오지 못했어요 (인터넷 연결 확인)')); };
     document.head.appendChild(s);
   }));
@@ -8594,7 +8596,7 @@ function vltUI() {
   if (acc === vltAcc) return;
   if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
-  if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltOpen('ch'); } }).catch(() => { }), 3000);
+  if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltOpen('ch'); } }).catch(() => { }), 3000);
 }
 $('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'); $('#bBell').onclick = () => vltOpen('ch');
 /* 2.10.15 첫 화면 아래 메뉴 (자료함 작업 대화방 전달 · 오너 확인: 관리자·준관리자 먼저): 오늘 · 공부방 · 자료함 · 친구 · 내정보 · 공부방 칸에 빨간 숫자 그대로 */
@@ -9648,7 +9650,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.26';
+const VER = '2.10.27';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
