@@ -6,10 +6,10 @@
    비밀번호·비밀 열쇠·풀린 내용은 이 파일 밖(서버·localStorage·로그)으로 나가지 않음. 하나뿐인 예외 = 받은 사람이 누른 '신고' */
 (() => {
 'use strict';
-const VER = '1.5.0', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
+const VER = '1.5.1', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
 const te = new TextEncoder(), td = new TextDecoder(), SC = crypto.subtle;
 let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [], home = '', VK = null, vids = new Set();   /* home: 어느 단추로 열었는지 ch 공부방 · vt 자료함 · VK: 자료함 열쇠 (비밀번호를 넣었을 때만) · vids: 잠긴 자료함에만 있는 자료 번호 */
-const first1 = () => ({ tab: home || 'ch' }), title1 = () => home === 'ch' ? '공부방' : '자료함';
+const first1 = () => ({ tab: home || 'ch' }), title1 = () => ({ vt: '자료함', fr: '친구' }[home] || '공부방');
 
 /* ---------- 작은 도구 ---------- */
 const rnd = n => crypto.getRandomValues(new Uint8Array(n));
@@ -829,8 +829,8 @@ setInterval(async () => {
 const V = window.Vault = {
   ver: VER,
   init(h) { H = Object.assign({ base: '', badge() { }, onLocked() { } }, h); },
-  /* tab: 'ch' 공부방부터 · 'vt' 자료함부터 */
-  open(tab) { if (!H.ok()) { H.onLocked(); return; } if (host && host.isConnected) return; home = tab === 'ch' || tab === 'vt' ? tab : ''; view = first1(); mount(); if (!host.isConnected) document.body.appendChild(host); dark(); q('header').setAttribute('tabindex', '-1'); start(); },
+  /* tab: 'ch' 공부방부터 · 'vt' 자료함부터 · 'fr' 친구부터 */
+  open(tab) { if (!H.ok()) { H.onLocked(); return; } if (host && host.isConnected) return; home = ['ch', 'vt', 'fr'].includes(tab) ? tab : ''; view = first1(); mount(); if (!host.isConnected) document.body.appendChild(host); dark(); q('header').setAttribute('tabindex', '-1'); start(); },
   /* 휴대폰의 '뒤로': 안쪽 화면이면 한 칸 뒤로, 아니면 닫기 */
   back() { if (!host || !host.isConnected) return; const d = root.querySelector('.dlg [data-no]'); if (d) d.click(); else if (K && (view.pg || view.folder)) ACT.back(); else V.close(); },
   /* force: 로그아웃처럼 보내는 중이라도 꼭 닫아야 할 때 */
