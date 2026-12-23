@@ -2287,6 +2287,8 @@ html body .ivPop button{min-height:46px;padding:0 26px;border:0;border-radius:14
 #top #bVlt{position:relative}
 #vltN{position:absolute;top:1px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e8251a;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
 #vltN[hidden]{display:none}
+/* 2.9.81 통역 마이크는 소리를 받을 준비가 됐을 때만 커졌다 작아졌다 (그 전·연결 중·옮긴 말 소리 중에는 멈춤) */
+html body #itMic .itE,html body #itMic.rec .itE,html body #itMic.busy .itE,html body #itMic.rec.spk .itE,html body #itMic.rec.rdy:not(.spk) .itT{animation:none}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -8235,11 +8237,11 @@ function lvPickHTML(key) {
   if (flSel() === 'ja' || key === 'my' || CH_MY0 || (S.tab === 'my' && myChOk())) return '';
   const cur = u2Key();
   const ci = Math.max(0, LV_K.findIndex(x => x[0] === cur));
-  return `<span class="tunLv" role="slider" tabindex="0" aria-label="수준 튜닝 – 좌우로 밀기 · 글자 톡 = 목록 · 길게 = 이 수준으로" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${ci + 1}" aria-valuetext="${LV_K[ci][1]}" style="--li:${ci}"><span class="lvStrip">${LV_K.map(([k, t]) => { const ok = lvOpen(k);
+  return `<span class="tunLv" role="slider" tabindex="0" aria-label="수준 튜닝 – 좌우로 밀기 · 글자 톡 = 목록 · 길게 = 이 수준으로" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${ci + 1}" aria-valuetext="${LV_K[ci][1]}" style="--li:${ci}"><span class="lvStrip">${LV_K.map(([k, t]) => { const ok = lvlOpen(k);
     return `<button type="button" tabindex="-1" class="tunLvB${cur === k ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" aria-label="${EN_LV[k]}${ok ? ' – 누르면 목록 · 길게 누르면 이 수준으로' : lvRight(k) ? ' · 준비 중' : ' · 잠김'}"><b>${t}</b>${ok ? '' : `<i aria-hidden="true">${lvRight(k) ? '⏳' : '🔒'}</i>`}</button>`; }).join('')}</span><span class="lvNdl" aria-hidden="true"></span></span>`;
 }
 function lvPick(k, ce) {
-  if (!lvOpen(k)) { const g = ce && ce.querySelector('.tunLv'), i = LV_K.findIndex(x => x[0] === k); if (g) g.style.setProperty('--li', i); setTimeout(() => lvUpPop(k, g), 320); return; }
+  if (!lvlOpen(k)) { const g = ce && ce.querySelector('.tunLv'), i = LV_K.findIndex(x => x[0] === k); if (g) g.style.setProperty('--li', i); setTimeout(() => lvUpPop(k, g), 320); return; }
   if (u2Key() === k) return;
   S.tab = k; saveS();
   if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { }
@@ -8273,13 +8275,14 @@ function lvBtnBind(b, ce) {
   b.onclick = () => { const g = b.closest('.tunLv'); if (long || (g && g._drag)) { long = 0; return; } lvList(k, ce); };
 }
 function lvList(k, ce) {
-  if (!lvOpen(k)) return lvPick(k, ce);
+  if (!lvlOpen(k)) return lvPick(k, ce);
   homeList(k); $('#side').classList.add('lvOnly');
 }
 /* 2.9.70 (오너 스크린샷: 관리자인데 IT·테크 채널에서 "업그레이드가 필요해요"): 들을 자격은 있는데 그 채널에 아직 그 수준 편이 없으면 = 준비 중 (잠금 아님) */
 function lvRight(k) { const me = (LIB && LIB.me) || {}; if (me.unl || /^(owner|max|admin)$/.test(me.plan || '') || me.admin || me.owner) return true; if (me.lapsed) return false; if (k === 'c1') return !!(me.c1 != null ? me.c1 : me.adv); return !!(me.b2 != null ? me.b2 : me.paid && !me.lite); }   /* 2.9.71 구독이 끝난 상급 회원은 잠금 (준비 중 아님) */
 /* 2.9.71 상급(C1) 폴더는 서버가 늘 보내서 (비어 있어도) 권한 없는 회원도 C1이 켜져 보이던 것 고침: C1은 권한이 있을 때만 열림 */
-function lvOpen(k) { return k === 'continuous' || (u2Has(k) && (k !== 'c1' || flSel() === 'ja' || lvRight('c1'))); }
+/* 2.9.81 이름 바꿈: 예전 이름 lvOpen 이 실시간 통역 연결 함수(lvOpen)를 덮어써서 2.9.71부터 통역이 시작되지 않았음 */
+function lvlOpen(k) { return k === 'continuous' || (u2Has(k) && (k !== 'c1' || flSel() === 'ja' || lvRight('c1'))); }
 function lvUpPop(k, g) {
   let P = $('#lvUp'); if (!P) { P = document.createElement('div'); P.id = 'lvUp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); document.body.appendChild(P); }
   const c1 = k === 'c1', paid = !!(LIB && LIB.me && LIB.me.paid && !LIB.me.lite), nm = c1 ? '상급(C1)' : '중급(B2)';
@@ -9043,7 +9046,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.80';
+const VER = '2.9.81';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
