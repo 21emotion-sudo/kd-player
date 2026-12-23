@@ -751,7 +751,7 @@ html,body{background:var(--paper);color:var(--ink)}
 .obC button.on{background:var(--dusk);color:#fff;box-shadow:none}
 .obRow{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:9px 12px;border:1.5px solid var(--line);border-radius:16px;background:#fff;text-align:left;color:var(--ink)}
 .obRow b{display:block;font-size:16px;font-weight:700;letter-spacing:-.3px}.obRow small{display:block;font-size:12.5px;color:var(--mute)}
-.obF{flex:none;display:block;width:46px;height:46px;border-radius:50%;background:#efe7dc url(img/faces.jpg) no-repeat;background-size:1000% 800%}
+.obF{flex:none;display:block;width:46px;height:46px;border-radius:50%;background:#efe7dc url(img/faces.webp) no-repeat;background-size:1000% 800%}
 .obOwn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border:1.5px dashed #d8d2ca;border-radius:16px;background:none;font-size:15px;font-weight:700;color:var(--dusk)}
 .obP{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .obP button{display:flex;flex-direction:column;padding:0;border:1.5px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;text-align:left;color:var(--ink)}
@@ -773,7 +773,7 @@ html,body{background:var(--paper);color:var(--ink)}
 #tkStage.spk #tkFace{box-shadow:0 0 0 3px var(--coral),0 2px 10px rgba(201,79,48,.3)}
 #tkStage .tw{min-width:0;flex:1}#tkStage b{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px}
 #tkStage .tkh{margin:2px 0 0;font-size:13px;line-height:1.4}
-.tm .tkAv{flex:none;width:34px;height:34px;border-radius:50%;margin-top:2px;background:#efe7dc url(img/faces.jpg) no-repeat;background-size:1000% 800%}
+.tm .tkAv{flex:none;width:34px;height:34px;border-radius:50%;margin-top:2px;background:#efe7dc url(img/faces.webp) no-repeat;background-size:1000% 800%}
 /* 1.34.0 대화 끝 화면 · 오늘의 홈(연속 공부 · 오늘의 목표) · 내 표현 복습 */
 #dn,#xr{position:fixed;inset:0;z-index:87;background:var(--bg);display:none;overflow:hidden}
 #dn.on,#xr.on{display:block}
@@ -2577,6 +2577,7 @@ html.dark.ui2 body.nd #itInfo{border-color:#c9b6ac;color:#c9b6ac}
 html.dark #meCard,html.dark #meEd .meGrid,html.dark #meEd .meTg{background:#2e2622;color:#f1e4dc}
 html.dark #meEd .meIn{background:#231c19;color:#f1e4dc}
 html.dark #meEd input:not([type]){background:#2e2622;color:#f1e4dc;border-color:#4a3c35}
+#vocFrame.ndWait{visibility:hidden}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2641,6 +2642,12 @@ body{letter-spacing:-.2px}
 <script>/* 2.4.0 다크모드: 지난번 어둡게였으면 저장해 둔 어두운 규칙을 먼저 붙임 (하얗게 번쩍이지 않게) */
 try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.getItem('kdp.dk') || 'null'); document.documentElement.classList.add('dark'); if (dk0 && dk0.css) { var st0 = document.createElement('style'); st0.id = 'dkCss'; st0.setAttribute('data-v', dk0.v); st0.textContent = dk0.css; document.head.appendChild(st0); } } } catch (e) { }
 </script>
+<style>/* 2.10.26 (오너: "화면이 하난데 두 개로 나눠 뜬다든지"): 켤 때 첫 화면이 준비되기 전에는 예전 재생 화면이 잠깐 보이던 것 → 로고만 보이다가 첫 화면이 한 번에 나옴 */
+html.boot body{visibility:hidden}
+html.boot{background:#fff4ee url(img/ui/maltong.webp) 50% 42%/112px auto no-repeat}
+html.boot.dark{background-color:#1d1a18}
+</style>
+<script>document.documentElement.classList.add('boot'); setTimeout(function () { document.documentElement.classList.remove('boot'); }, 4000);</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3783,7 +3790,14 @@ let toastT;
 function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms || 2500); }
 const HIDDEN_FOLDERS = { compc: 1 };   // 모음 tab removed (2026-12-07): saved playlists replace it
 function allFiles(lib) { const out = []; (lib && lib.folders || []).filter(fo => !HIDDEN_FOLDERS[fo.key]).forEach(fo => fo.files.forEach(f => out.push(Object.assign({ folder: fo.key, flabel: fo.label }, f)))); return out; }
-function fileById(id) { if (/^ja[AC]?:\d+$/.test(id || '')) return jaFileId(id); return allFiles(LIB).find(f => f.id === id); }   // 1.63.0 일본어 Day (ja:N 중급 · jaA:N 상급)도 같은 목록·재생목록·출력 길로
+/* 2.10.26 속도: Day를 찾을 때마다 전체 목록을 새로 만들던 것(목록이 길면 드라마 화면 한 번에 수천 번) → 찾아보기 표를 한 번 만들어 둠 (목록이 바뀌면 새로) */
+let FBI = null;
+function fileById(id) {
+  if (/^ja[AC]?:\d+$/.test(id || '')) return jaFileId(id);
+  const fs = (LIB && LIB.folders) || []; let n = 0; fs.forEach(fo => { n += fo.files.length; });
+  if (!FBI || FBI.lib !== LIB || FBI.fs !== fs || FBI.n !== n) { const m = new Map(); fs.filter(fo => !HIDDEN_FOLDERS[fo.key]).forEach(fo => fo.files.forEach(f => { if (!m.has(f.id)) m.set(f.id, [fo, f]); })); FBI = { lib: LIB, fs, n, m }; }
+  const x = FBI.m.get(id); return x && x[1].id === id ? Object.assign({ folder: x[0].key, flabel: x[0].label }, x[1]) : undefined;
+}   // 1.63.0 일본어 Day (ja:N 중급 · jaA:N 상급)도 같은 목록·재생목록·출력 길로
 /* 상급 (v1.12): file names with "_ADV_"; their translations are KO['a' + day] */
 /* 2.5.0 (오너: "다이어리를 하나더 만들어줘 … 중급(B1) 중급(B2) 상급(C1) 이렇게 구분"): 영어 다이어리 3단계 – 폴더 continuous = 중급(B1) · adv ("_ADV_") = 중급(B2) · c1 ("_C1_") = 상급(C1)
    isAdv = 0 중급(B1) · 1 중급(B2) · 2 상급(C1) (참·거짓으로 써도 그대로: B2·C1은 둘 다 발주자대리인·건축 이야기) · 번역 KO 열쇠 d · 'a'+d · 'c'+d */
@@ -4859,7 +4873,7 @@ async function sync(manual) {
     if (SYNC_STOP) return;
     syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
     if ((manual && manual !== 2) || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');   // 2 = 채널 넘기기 (조용히)
-    trialToast(lib.me); a2Daily();
+    trialToast(lib.me); a2Daily(); setTimeout(preToday, 1500);
   } catch (e) {
     console.warn(e);
     if (/^auth:/.test(e.message || '')) syncMsg = '🔒';
@@ -4894,11 +4908,15 @@ function renderTabs() {
   $('#tabs').innerHTML = fs.map(f => `<button data-k="${f.key}" class="${f.key === S.tab ? 'on' : ''}">${esc(enLv(f.key, f.label))}${f.files ? ' ' + f.files.length : ''}</button>`).join('') +
     `<button data-k="pl" class="${S.tab === 'pl' ? 'on' : ''}">재생목록 ${plsFor().length}</button>`;
 }
+let LDIRTY = 0;
 function renderList() {
   if (typeof MODE !== 'undefined' && MODE === 'home') try { homeRender(); } catch (e) { }   // 1.28.0: new days / sign-in → refresh the first screen
   const pl = $('#plist');
   document.body.classList.toggle('lja', flSel() === 'ja');   // 1.62.0 일본어 목록 · 1.63.0 아래 단추(날짜 선택 · 재생목록 · 출력 · 동기화)는 영어와 같이 보임
-  if (lTab() === 'pl') renderPls(pl); else if (flSel() === 'ja') renderJaFiles(pl, JA_K.indexOf(lTab()) > 0 ? JA_K.indexOf(lTab()) : 0); else renderFiles(pl);
+  /* 2.10.26 (오너: "앱을 실행시키고 사용하면서 느리다고 생각될 수 있는 요소들 … 면밀하게 개선"): 휴대폰에서 목록 창이 닫혀 있으면 긴 Day 목록은 그리지 않고 열 때 그림
+     (켤 때마다 안 보이는 목록을 두 번 그려 보통 휴대폰에서 0.5초쯤 걸리던 것) */
+  if (innerWidth < 900 && !$('#side').classList.contains('open')) LDIRTY = 1;
+  else { LDIRTY = 0; if (lTab() === 'pl') renderPls(pl); else if (flSel() === 'ja') renderJaFiles(pl, JA_K.indexOf(lTab()) > 0 ? JA_K.indexOf(lTab()) : 0); else renderFiles(pl); }
   $('#pickN').textContent = '날짜 선택 ' + pick.length; $('#tagL').textContent = flSel() === 'ja' ? '일본어' : '영어';
   $('#plist').classList.toggle('choosing', pick.length > 0 && lTab() !== 'pl');
   renderOrder();
@@ -5146,7 +5164,7 @@ function dmShow() { const r = $('#dmRow'); if (r) r.classList.remove('show'); } 
 $('#bSyncNow').onclick = () => { if (flSel() === 'ja') { jaIdxP = null; jaIdx().then(() => { renderTabs(); renderList(); }); } sync(true); };   // 1.63.0 일본어 목록도 새로
 
 /* ---------- sheets ---------- */
-function openList() { $('#side').classList.remove('lvOnly'); if (MODE !== 'talk') tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } const r = document.querySelector('#plist .row.cur'), pl = $('#plist');
+function openList() { $('#side').classList.remove('lvOnly'); if (MODE !== 'talk') tipOnce('list', '목록: Day를 누르면 그때 받아서 재생합니다'); if (innerWidth < 900) { $('#side').classList.add('open'); $('#veil').classList.add('show'); } if (LDIRTY) renderList(); const r = document.querySelector('#plist .row.cur'), pl = $('#plist');
   if (r && pl) pl.scrollTop += r.getBoundingClientRect().top - pl.getBoundingClientRect().top - (pl.clientHeight - r.offsetHeight) / 2;   // 1.24.3: not scrollIntoView – on iPhone it also scrolled the whole page
   pageFix(); }
 /* 1.24.3 (owner 12-14: "왜 때때로 화면이 이렇게 되지?"): iPhone Safari sometimes leaves the WHOLE page scrolled (after the keyboard closes,
@@ -5203,7 +5221,8 @@ function useUI() {
 setInterval(useTick, 15000);
 setInterval(useFlush, 5 * 60000);
 document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
-function openSet() { useTick(); useUI(); try { msPrep(); } catch (e) { } tipOnce('set', '설정: 글자 크기 · 채널 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); meCardUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
+function openSet() { useTick(); useUI(); setTimeout(() => { try { msPrep(); } catch (e) { } }, 700);   /* 2.10.26 속도: 알림음 미리 듣기 소리는 설정 창이 열린 뒤에 만듦 */
+  tipOnce('set', '설정: 글자 크기 · 채널 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); meCardUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const lu = $('#lvUp'); if (lu) lu.classList.remove('on'); const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 /* 2.4.15 (오너: "목록에서 그냥 닫기를 누르면 드라마 다이어리로 가야 되는데 플레이어가 돼"): 처음 화면의 '모든 Day 목록'으로 연 목록을
@@ -7462,6 +7481,16 @@ function pickLast(lp) {
 }
 /* 2.9.69 (오너: "최초실행하면 다이어리 10이 기본으로 되어있어 다이어리0 으로 해줘"): 아직 아무 편도 안 들었으면 가장 앞 Day (Day 0 이 있으면 Day 0) */
 function firstDay(key) { const fo = LIB && (LIB.folders || []).find(x => x.key === key); if (!fo || !fo.files.length) return null; const fs = fo.files.filter(f => dayRange(f.name)).sort((a, b) => dayRange(a.name)[0] - dayRange(b.name)[0]); return fs.length ? fileById(fs[0].id) : null; }
+/* 2.10.26 (오너: "초기 실행 시 에피소드를 불러오는 시간을 줄이는 방법이 있는지"): 첫 화면 '오늘' 편 하나만 목록을 받은 뒤 뒤에서 미리 받아 둠 → [듣기]를 누르면 바로 재생
+   (나머지 Day는 예전처럼 들을 때 받음 · 데이터 절약 모드·2G에서는 안 받음) */
+function preToday() {
+  try {
+    const c = navigator.connection;
+    if (!AUTH.t || flSel() === 'ja' || !LIB || !LIB.me || LIB.me.ended || (c && (c.saveData || /2g/.test(c.effectiveType || '')))) return;
+    const p = u2Pick(u2Key()), f = p && p.f;
+    if (f && f.id && !f.lock && !HAVE[f.id] && !INFL[f.id] && f.size > 0 && f.size < 40e6) download(f).catch(() => { });
+  } catch (e) { }
+}
 function homePick(b1) {   // 2.6.3 b1: 중급(B1) 칸 – 다른 등급에서 연 Day는 빼고 B1에서 마지막으로 연 Day
   const g = lastGet('last'), gf = g && fileById(g), last = b1 ? lastGet('L0') || (gf && !isAdv(gf.name) ? g : '') : g, lf = last && fileById(last), nf = newestDay('continuous');
   const p = pickLast(lf); if (p) return p;
@@ -7869,6 +7898,7 @@ function u2Drama() {
   if ($('#u2Me')) $('#u2Me').onclick = hmRoleGo;
 }
 function u2Words() {
+  vocPre();   /* 2.10.26 단어장 미리 열기 */
   const fja = flSel() === 'ja', H = $('#homeMain'), nx = (S.xp || []).length;
   H.innerHTML = `<div class="u2">
     ${scrT(4)}
@@ -9236,7 +9266,7 @@ function openVoc() {
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || '무료 체험이 끝났습니다'), 6000); return; }
   if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독 회원 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
   closeAll();
-  $('#vocTt').textContent = '영어 단어장'; const f = $('#vocFrame'); if (f.getAttribute('src') !== VOC_URL) f.src = VOC_URL;
+  $('#vocTt').textContent = '영어 단어장'; vocLoad();
   $('#vocWrap').classList.add('show'); tutOn('voc'); ndVoc();   // 1.23.0
 }
 /* 1.61.6 (오너: "매일 단어 20+10 · 일본어도 마찬가지로 · 자주 쓰는 단어 5000개"): 일본어 단어장 (ja/voc/) – 영어 단어장과 같은 앱의 일본어판
@@ -9306,6 +9336,24 @@ function ndVoc() {
   } catch (e) { }
 }
 { const f = $('#vocFrame'); if (f) f.addEventListener('load', ndVoc); }
+/* 2.10.26 (오너: "화면이 하난데 두 개로 나눠 뜬다든지 · 데이터를 불러오느라 지연"):
+   ① 새 디자인 단어장은 원래 모양이 잠깐 보였다가 바뀌던 것 → 새 모양을 입힐 때까지 가렸다가 한 번에 보임
+   ② '단어' 화면(다섯째 칸)에 오면 단어장을 뒤에서 미리 열어 둠 → [단어장]을 누르면 바로 */
+function vocLoad() {
+  const f = $('#vocFrame'); if (!f || f.getAttribute('src') === VOC_URL) return;
+  const w = ndOn(); f.classList.toggle('ndWait', w); f.src = VOC_URL; if (!w) return;
+  const t0 = Date.now(), tick = () => {
+    if (f.getAttribute('src') !== VOC_URL || Date.now() - t0 > 4000) { f.classList.remove('ndWait'); return; }
+    let d = null; try { d = f.contentDocument; } catch (e) { }
+    if (d && d.head && String(d.URL || '').indexOf(VOC_URL) === 0 && d.body) { ndVoc(); requestAnimationFrame(() => f.classList.remove('ndWait')); return; }
+    setTimeout(tick, 30);
+  };
+  setTimeout(tick, 30);
+}
+function vocPre() {
+  if (flSel() === 'ja' || !AUTH.t || !LIB || !LIB.me || LIB.me.lite || LIB.me.ended || (AUTH.req && !AUTH.t)) return;
+  setTimeout(() => { if (swpCur() === 4) vocLoad(); }, 600);
+}
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) goHome(); } });   // 2.3.12 단어장 맨 위 말N말 로고 = 처음 화면 (위의 말N말 줄은 숨김)   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말N말 처음 화면
 $('#bVoc').onclick = openVoc;
 /* 1.59.0 일본어 맛보기 (../ja/): 다온의 2주 출장 10화 – 소리·글은 저장소의 정적 파일, 서버·로그인 없이 누구나. 매일 새로 만들지 않음 */
@@ -9600,7 +9648,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.25';
+const VER = '2.10.26';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
@@ -9653,9 +9701,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 if ('serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {
   navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
 }
+/* 2.10.26 첫 화면이 다 그려진 뒤 한 번에 보여 줌 (아래 메뉴 · 종 단추까지 같은 때) */
+function bootDone() { const h = document.documentElement; if (!h.classList.contains('boot')) return; try { vltUI(); scrUp(); } catch (e) { } requestAnimationFrame(() => h.classList.remove('boot')); }
 /* ---------- start ---------- */
 (async function init() {
-  applyStyle(); renderTabs(); setChip();
+  try { applyStyle(); renderTabs(); setChip(); } catch (e) { bootDone(); throw e; }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
   try {
     // 1.46.0 (오너: "앱을 실행시켰을때 약 5초정도 딜레이"): 저장된 것을 하나씩 꺼내지 않고 한 번에 읽음
@@ -9677,6 +9727,7 @@ if ('serviceWorker' in navigator && window.isSecureContext && !(window.google &&
   else if (LIB && LIB.me && LIB.me.ended) $('#lyrIn').innerHTML = `<div class="empty notice">🔒 ${noticeHTML(nl(LIB.me.endText || '무료 체험이 끝났습니다\n구독은 관리자에게 문의'))}</div>`;
   else if (lf && HAVE[lf.id]) openTrack(lf, { at: pos[0] === lf.id ? pos[1] : 0, stay: true });
   if (!(LIB && LIB.me && LIB.me.ended)) setMode('home');   // 1.28.0: 첫 화면 = 다이어리 / AI와 대화
+  bootDone();
   checkUpdate();
   /* 1.46.0: 예전에는 서버 확인(cfg, 약 2초)이 끝난 뒤에야 목록(약 3초)을 받기 시작해 5초쯤 걸렸음.
      로그인해 둔 사람은 둘을 함께 시작함 (목록이 로그인 문제로 실패하면 예전처럼 🔒) */
