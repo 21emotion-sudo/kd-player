@@ -36,10 +36,8 @@ jobs:
         run: python3 tools/make_public.py .
       - name: 사용 설명서 만들기
         run: node tools/guide/guide.cjs
-      - name: 공개판 가볍게 (설명 주석 빼기 · 실패하면 그대로 둠)
-        run: |
-          npm install --no-save --no-package-lock terser@5 || true
-          node tools/minify_public.cjs index.html || true
+      # 2.10.26 의 '공개판 가볍게'(terser) 는 2.10.30 에서 뺌: 스토어 앱 빌드(app/scripts/build-www.mjs)가 공개판 index.html 의
+      # 코드 줄을 글자 그대로 찾아 고치는데, 줄여 쓰면 그 줄이 달라져 스토어 앱 실시간 웹 갱신이 멈췄음 (tools/minify_public.cjs 는 남겨 둠)
       - name: 올리기
         run: |
           git config user.name "github-actions[bot]"
