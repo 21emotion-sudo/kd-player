@@ -6752,7 +6752,7 @@ function useLog(k, v) {
   Object.keys(U).sort().slice(0, -30).forEach(x => delete U[x]);
   try { localStorage.setItem('kdp.use', JSON.stringify(U)); } catch (e) { }
 }
-const PT_B = '기본 구독 (월 9,900원 · 연 99,000원)', PT_A = '상급 구독 (월 13,900원 · 연 139,000원)';
+const PT_B = '기본 구독 (월 9,900원 · 연 99,000원)', PT_A = '상급 구독 (월 13,900원 · 연 139,000원)', PT_C = '맞춤형 (연 349,000원)';   /* 2.9.73 (오너: "맞춤형 가격도 보여줘") */
 const PT_BG = '다이어리 중급(B1·B2) 전체 · 단어장 · AI 하루 20번 · AI 대화 원어민 목소리 하루 40문장 · 통역 하루 50문장', PT_AG = '상급(C1) 에피소드 전체 · AI 하루 30번 · AI 대화 원어민 목소리 하루 120문장 · 통역 하루 100문장';
 function planTip() {
   const me = LIB && LIB.me; if (!me || me.plan === 'owner' || me.plan === 'max' || me.plan === 'comp' || me.cus || me.ended) return null;
@@ -8021,7 +8021,7 @@ function trkUI() {
     : me.lite ? nl(me.endText || '') + '\n\n' + nl(me.liteText || '')
     : '무료 체험' + (me.trial && me.trial.end ? ' · ' + mdK(me.trial.end) + '까지' : '') + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
   $('#ptipSet').innerHTML = planTipHTML(0);   // 1.44.0
-  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리 3단계(중급 B1·B2 · 상급 C1)·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '';
+  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리 3단계(중급 B1·B2 · 상급 C1)·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' · 맞춤형 연 349,000원 (직접 적는 역할) ' : '') + '';
   const fl = () => FLD.find(f => f[0] === trk.fld) || FLD[0];
   const soon = () => { if (trk.fld === 'con') $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
   const chips = () => {   // 1.26.0: 분야 › 자리 › 세부 · 1.61.0 (오너: "건설엔지니어링을 선택할 때만 자리와 세부가 보이게 · 확장 메뉴로"): 자리·세부 = 건설 단추 바로 밑에 펼쳐지는 판
@@ -8214,7 +8214,7 @@ function lvUpPop(k, g) {
     <button type="button" class="luOk">알겠어요</button></div>`;
   else P.innerHTML = `<div class="luBox"><div class="luIc" aria-hidden="true">🔒</div><h3>업그레이드가 필요해요</h3>
     <p><b>${c1 ? '상급(C1)' : '중급(B2)'}</b>는 <b>${c1 ? '상급 구독 회원' : '구독 회원'}</b>이 들을 수 있어요.</p>
-    <ul><li>기본 구독 회원 · B1 · B2</li><li>상급 구독 회원 · B1 · B2 · C1</li></ul>
+    <ul><li>기본 구독 회원 · B1 · B2 · 월 9,900원</li><li>상급 구독 회원 · B1 · B2 · C1 · 월 13,900원</li><li>맞춤형 회원 · B1 · B2 · C1 · ✍️ 직접 적는 역할 · 연 349,000원</li></ul>
     <small>${paid ? '바꾸기: 구독한 곳(스토어 앱의 구독 관리)에서 바꿀 수 있어요.' : '구독하면 바로 들을 수 있어요.'}</small>
     <button type="button" class="luOk">알겠어요</button></div>`;
   const shut = () => { P.classList.remove('on'); if (g) g.style.setProperty('--li', Math.max(0, LV_K.findIndex(x => x[0] === u2Key()))); };
@@ -8239,7 +8239,7 @@ function chBarBind(ce) {
   const ls = ce.querySelector('.tunLs'); if (ls) ls.onclick = () => homeList(S.tab === 'my' && myChOk() ? 'my' : u2Key());
   ce.querySelectorAll('.tunLvB').forEach(b => lvBtnBind(b, ce));
   lvTunBind(ce);
-  ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 회원 1 · 상급 구독 회원 3 · 맞춤형 회원 7 (+✨ 내가 정한 역할)', 4500));
+  ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 1 (월 9,900원) · 상급 구독 3 (월 13,900원) · 맞춤형 7 (+✨ 내가 정한 역할 · 연 349,000원)', 5000));
   const L = () => chFields(), set = ce.querySelector('.tunSet');
   if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
   const rid = ce.querySelector('.tunRid'); if (rid) rid.style.backgroundPositionX = (-(+ce.dataset.i || 0) * 26) + 'px';
@@ -8956,7 +8956,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.72';
+const VER = '2.9.73';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
