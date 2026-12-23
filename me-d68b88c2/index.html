@@ -466,8 +466,8 @@ html body .sheet .hd #admDash:active{transform:translateY(1px) scale(.97);box-sh
 #tTitle{color:#fff;font-size:17px}
 #tSub{color:rgba(255,255,255,.72)}
 #top .ic{color:#fff}
-#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet{flex:none;width:54px;height:52px;margin:0;padding:3px 0 0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:var(--tile);border:1px solid var(--tileB);color:#fff;font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:-.3px}
-#top #bList .i,#top #bVoc .i,#top #bAsk .i,#top #bPrint .i,#top #bSet .i{width:27px;height:27px}
+#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet,#top #bVlt{flex:none;width:54px;height:52px;margin:0;padding:3px 0 0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:var(--tile);border:1px solid var(--tileB);color:#fff;font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:-.3px}
+#top #bList .i,#top #bVoc .i,#top #bAsk .i,#top #bPrint .i,#top #bSet .i,#top #bVlt .i{width:27px;height:27px}
 #top #bAsk span,#top #bVoc span{display:inline}
 #top #bAsk{background:linear-gradient(135deg,var(--ai1),var(--ai2));border-color:rgba(255,255,255,.4);box-shadow:0 2px 8px rgba(110,80,240,.5)}
 /* 1.20.3 (오너): 단어장 = 눈에 띄는 주황 낱말카드 타일 */
@@ -510,7 +510,7 @@ html body .sheet .hd #admDash:active{transform:translateY(1px) scale(.97);box-sh
 .aihd{display:flex;align-items:center;gap:6px}
 .aihd .i{width:22px;height:22px;color:var(--ai1)}
 @media (min-width:900px){#top #bList{display:none}}
-@media (max-width:380px){#top{gap:4px;padding-left:5px;padding-right:5px}#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet{width:48px;font-size:11px}#top #tTitle{font-size:15px}.crow,.trow{gap:6px}#ctl .trow>button{font-size:14px}}
+@media (max-width:380px){#top{gap:4px;padding-left:5px;padding-right:5px}#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet,#top #bVlt{width:48px;font-size:11px}#top #tTitle{font-size:15px}.crow,.trow{gap:6px}#ctl .trow>button{font-size:14px}}
 /* 1.20.3 (오너): 목록 단추 + 제목 = 한 칸 (아이콘 | Day · 날짜). 누르면 어디든 목록. 글자 "목록"은 숨김 (설명서 이름표용으로만 남김) */
 #top #bList{width:38px;padding:0 0 0 6px;border-right:0;border-radius:12px 0 0 12px;margin-right:-6px;align-items:flex-end}
 #top #bList span{display:none}
@@ -584,7 +584,7 @@ html,body{background:var(--paper);color:var(--ink)}
 .seg button.on{background:var(--night);color:var(--cream)}
 /* header: no boxes, cream line icons on the night sky */
 #top{background:linear-gradient(180deg,#22203a,#2d2a45);box-shadow:0 8px 20px -10px rgba(20,16,40,.55)}
-#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet{background:transparent;border-color:transparent;box-shadow:none;color:var(--cream);font-weight:600;text-shadow:none;letter-spacing:0}
+#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet,#top #bVlt{background:transparent;border-color:transparent;box-shadow:none;color:var(--cream);font-weight:600;text-shadow:none;letter-spacing:0}
 #top .ic span{opacity:.8}
 #top .ic:active,#top #bVoc:active{background:rgba(255,255,255,.08);filter:none}
 #top #bAsk .i{color:#ffcf9e}
@@ -864,13 +864,13 @@ html body{background:var(--bg)}
 html body #top{background:linear-gradient(180deg,#ffeadf,#ffdccc);box-shadow:none;border-bottom:0}
 html body #tTitle{font-family:var(--cute);font-weight:400;font-size:21px;color:var(--cocoa);letter-spacing:0}
 html body #tSub{color:#b48b7b}
-html body #top .ic,html body #top #bList,html body #top #bVoc,html body #top #bAsk,html body #top #bPrint,html body #top #bSet{color:var(--cocoa);text-shadow:none}
+html body #top .ic,html body #top #bList,html body #top #bVoc,html body #top #bAsk,html body #top #bPrint,html body #top #bSet,html body #top #bVlt{color:var(--cocoa);text-shadow:none}
 html body #top .ic span{opacity:1;font-weight:700;font-size:11px}
-html body #top #bVoc .i,html body #top #bAsk .i,html body #top #bPrint .i,html body #top #bSet .i{box-sizing:border-box;width:34px;height:34px;padding:5px;border-radius:50%;filter:none;box-shadow:0 2px 0 rgba(91,64,55,.14)}
+html body #top #bVoc .i,html body #top #bAsk .i,html body #top #bPrint .i,html body #top #bSet .i,html body #top #bVlt .i{box-sizing:border-box;width:34px;height:34px;padding:5px;border-radius:50%;filter:none;box-shadow:0 2px 0 rgba(91,64,55,.14)}
 html body #top #bVoc .i{background:var(--butter)}
 html body #top #bAsk .i{background:var(--mint);color:#2f7a5a}
 html body #top #bPrint .i{background:var(--sky)}
-html body #top #bSet .i{background:#fff}
+html body #top #bSet .i,html body #top #bVlt .i{background:#fff}
 html body #top .ic:active,html body #top #bVoc:active{background:rgba(255,255,255,.5)}
 html body #syncChip{background:rgba(255,255,255,.7);color:var(--cocoa)}
 html body #upd{color:var(--cocoa)}
@@ -1572,7 +1572,7 @@ html.ui2 body #homeMain .u2{max-width:560px;margin:0 auto;color:var(--u2ink)}
 html.ui2 body #homeMain .u2Lead{margin:2px 2px 14px}
 html.ui2 body #homeMain .u2Lead b{display:block;font-size:21px;font-weight:900;line-height:1.4;letter-spacing:-.6px;word-break:keep-all}
 html.ui2 body #homeMain .u2Lead span{display:block;font-size:14px;color:var(--u2m);margin-top:2px}
-html.ui2 body #homeMain .u2Today{display:flex;flex-direction:column;gap:12px;width:100%;box-sizing:border-box;text-align:left;background:#fff;border:0;border-radius:22px;padding:18px;color:var(--u2ink);box-shadow:0 3px 0 #f1ddd1;outline:1.5px dashed rgba(140,100,80,.35);outline-offset:-7px}
+html.ui2 body #homeMain .u2Today{display:flex;flex-direction:column;gap:12px;width:100%;box-sizing:border-box;text-align:left;background:#fff;border:0;border-radius:22px;padding:18px;color:var(--u2ink);box-shadow:0 3px 0 #f1ddd1;outline:1.5px dashed rgba(140,100,80,.35);outline-offset:-11px}
 html.ui2 body #homeMain .u2Tr{display:flex;align-items:center;gap:12px;min-width:0}
 html.ui2 body #homeMain .u2Pic{flex:none;width:60px;height:60px;border-radius:16px;background:#fde3d6 center/cover no-repeat}
 html.ui2 body #homeMain .u2Tx{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -1969,8 +1969,8 @@ html body #trkRole>button,html body #trkDisc>button{min-width:0;min-height:40px;
 html body #trkSet .chips button.soon:not(.on){background-color:#f7f4f0;background-image:none;color:#a0958a;border:1.5px dashed #d8cdc1}
 html body #trkSet .chips button.soon::after{content:'준비 중';display:inline-block;margin-left:5px;padding:1px 6px;border-radius:8px;background:#ebe4db;color:#857869;font-size:11px;font-weight:700;line-height:1.5;vertical-align:1px;white-space:nowrap}
 html body #trkSet .chips button.soon.on::after{background:rgba(255,255,255,.28);color:#fff}
-html.bigtx body #top #bList,html.bigtx body #top #bAsk,html.bigtx body #top #bVoc,html.bigtx body #top #bPrint,html.bigtx body #top #bSet,html.bigtx body #top #u2Back{font-size:calc(11px / var(--tz))!important}
-html.bigtx body #top :is(#bList,#bAsk,#bVoc,#bPrint,#bSet,#u2Back) span{font-size:inherit!important}
+html.bigtx body #top #bList,html.bigtx body #top #bAsk,html.bigtx body #top #bVoc,html.bigtx body #top #bPrint,html.bigtx body #top #bSet,html.bigtx body #top #bVlt,html.bigtx body #top #u2Back{font-size:calc(11px / var(--tz))!important}
+html.bigtx body #top :is(#bList,#bAsk,#bVoc,#bPrint,#bSet,#bVlt,#u2Back) span{font-size:inherit!important}
 html.bigtx body #ctl .cap{font-size:calc(9.5px * min(var(--tz), 1.1) / var(--tz))!important;white-space:nowrap}
 html.bigtx body #ctl .stp span{font-size:calc(13px * min(var(--tz), 1.1) / var(--tz))!important;white-space:nowrap}
 html.bigtx body #ctl .stp button{font-size:calc(17px * min(var(--tz), 1.1) / var(--tz))!important}
@@ -2254,17 +2254,17 @@ html body .emo.m{background-image:url(data:image/webp;base64,UklGRnYPAABXRUJQVlA
 html body .emo.x{background-image:url(data:image/webp;base64,UklGRg4VAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSFUHAAABCQdtJDmSqrvu4wx/wBcwRPR/AmB3d/A82pag60VSLQrkr59ymZjk7vxgHszMCAWwraCCXKCOJiek0jAUtG0jOfxp338EImIChAraxqGzxoN/VWwjSZEzy3mP8g9FicnHXqBKbsQETIA3bNsOSdK2bTuOMwpdU5XtsW1ctm3btm3btm3bHNv2VLNclV0V57n/iDMzsiMGfyNiAoh/7gZKN14hRQHm8cbJKDnwkLHliy7F0ECh5BHP3QdY+v8Xf4QXczOxheU9Pw8kcPjZ87eWcgkSsFiKHXf+EBEPoEQ444FSKKxw0Amrn3nvNUTbCYysQcHIrwz9pkFh+fh3HAhf+drXXz3GThwawei3LB6XQkPC8jOfA0lR7HPf3bFBjRhG39Ff7qkZvvLE+1KGYCGwwtouGpBRV3arw+VNcPZ9gzRM1ozZLk2Nw3egESG9nHKIfqfmTfVsICVH0a87PhjD76NA/1uWvZYY0HrUwxCU8kG49g3UnsRUY8AloqeJ2x2dbo1sAKY9r5yQ1WA7jTTWoxy7veGrXz/1a+84lIHwP6sjY6oRUJC3ud1IMclufwhWC7b8ejTVAEtbmqGcL/6M0oOFyJph6ofldx0evQ62YxbVsY/+o0hUnTiH6mC7PQWrJduxmcU3igDjXueEHLC8ndquw9dhdRAzMwgmY01GHP93Yg+xZTOqIWOcgU49EDywTLa41+vDSg/gismg/sBAg+C1iUeknH107UWUvcT/SlSDorzvL1elWhaAJA5jJAdaW9KH3WlBXoeifOB319YiAQKvehlLCcuRiiM3WS2K8u5/qFfawOit/Tx5f24orDwoYU3zjBnVoQ6Ww251Jf06CWBoZSipWWIeU0gSAWDDrskyptVpyXsYiQPudJsD1nZWnfq9caxJ0MU8sn4DEhjHTsgqYEdeQN4Sd3nF/SaoHnbrsWYZ6yE94GUnnP+DRyIDHkje1Jld9Axjj36UEWUYicZHSy/4POy+673vjuNxr/vIK2C7n052/Ham5EYrRVdHflKlFCMLIL/u/ZYyzgl3kSPTMKUbLTUmeNRwLMzMxYko2Rcu91Qh8mgw274NM1orZjlcRlXhhpMMX/iaKeM8YDR6/AetNsYoUYZk397s4uvTQRkdeGvit2ddbRJz/MsspzD16US4/hfECtHuDR/1RLu7/PickDIk+4IM+xmeMe7EyNmt6zD3tDmU82smonTiVlfu8DUnlE7Llxk68z2erILZnTHf8n9Sbq/D7zSU2laS/DOXhpSJPBScE1FGxdFHoHYZ64m++DmUce5cRDgLr5A4YH+sXVBCsp/OB1WMg/YELuq6Ksbeu7dNzOLi6lNIGY0fDExuJgN7OK0fJxE4EVVI7A/MT/aaoP3TuOAyLCP2AGeKrNFpnbEaIa7FM9ABYzZ34ziCgERvAejGRFTXkXqUIMZ7xQGqRofemyGxNiemBzAwOARlnOuBkXGsArPtxDRG5I5YRR4vBzaGXpvbwTCY9jsBz3DDErA/6nFVO2MVch62S7TceXjiOCJV43LpJpaxNPICjPzf8cgdycrKiz9IvYwRQnrakdErCit/Qmn8BDzD1ecv0HpZudvz5VSTne4muzUKGTufmfaZxc8Riwz2BULSY4k9/sskal35euIw1VRcdrqltPpeONXAPzkba9v8A++WCrLy9xGkRxKHKilctMC/u65WOSe8gZ5x+MSLvbTwYvLJ/0Bx3ilKrYIO8oy8+0rcyyeShjKh/CFKXzBaLpyq0tArCCWd18ioxnCyWWk/OSvEdhnZlEY/SbGjWHkrscgYnyMk1+2Ojt6qnkOsCjLxq2UTWb1hNFmMcJeg9ildd25MyC682kXV01FPkZPtUKTQrsQ538Yk23YBImt62ViyionJBSjNLKeKmgXla1IBXEtPT8fcS05W8O+/PCRQO6pJMj1FBfOoBzydfo0zbv2ou+7XMZAvdQ20NRipQfDV7v04m16mu+2dvA9kgvGOCaxbYbc7fXCW2KShX09f+K+QyHrc9S4y+k7uUfT9/zesPfxUygbROeXopUDvuzJIwyrKmBdcfyWNltHnIUOyAdSUkpifw9QchPXYe20ymijTNNagnsLGaKqMbaCGDbEI1hQwpvCdIdVTeeUcjTamd+yMAcbiym2oUYKllYHJpq6tpVdeeTDeqOp8QoNJfvF9EuqPvS/5QWoeS4sMVrZ9oViH9ed6+OHJG0d3YBcbG9aoP0vDt8WaR1xAA4BzGWGvXZL1g9itDWIhMcCg/xFKdnesH5RoZzlbL/mFC2YRDkP9uF2MWsGS6oUvEiST7Uuficn/ktpBmqlRjp5xisUIpIk9+4j+kamgdohuF9SrHJ19JZ4EmDobICalGId+8SlPtHbHDJRuJpJRrsXoHb5xT7JzIdHmlTPeNgEy4KzN9F88+fHHdLaf/s0urZZxxIvut++oNp/+1fOomWB1Z2oeaxfyyOi+Gxav3SpUw1wJ3NQycIsAHkR9M4kbQzOTJG4pAwBWUDggkg0AALA3AJ0BKmAAYAA+MRSHQqIhC8WnkhABglsAMNnhQefwH4ufkd8kVP/nH3Q/b/+7+6B4ZxYuwH7x+Xf95+BH+q9lv5o/3XuAfov/ZPyk/tf//73/mc/nX9l/3P+q92H/Oeqr+4eoB/NP791iv7kewB+1XpRf+D/PfAt+03/i/yHwCfzP+t/878+PkA9AD0AOxL/qv4AfqB8ePAr8t9VXsP4zfgGdNXHYP/6ri54BHsTgPOdf2n/Z/lz5u2qngm/rXEmeQewH/MP7v/tPZa/mf+1/lfOJ+bf4b/u/5n91foD/lH9I/3v5u/4n/////7h/YL+x/sZfqepOKKGOG+KOknfbrz52hJeAPq/EQoFNcu8C9Gbm+qllHeQws/bXKXiRF0W/zp/PNLrv0ZAyXGvNk7/N0rXpbuz3eW2G1iPMtY7TPJVdiam8YF5v6ud6BTwcx97qP/JVfzkxGh+qWyF6ZZ6QnRRwUNUbo6peM3lW0QU5T9mlW36fsk8aCFti7fJkzsplPqhTkEqrPBrZer5RcFS3ixRs1ktTV5mK/NkjxpI+DdOqduAJ8j1MF3DwXQ4SFKjdTBuN79HWUwkLjYQ82en/O24AgIAA/utbz+i7G38y6N+3zZPQfEjVnduJsYv9KeycRLy7r/qt4kEvP5iyyLNBFruVv0tL4RiV+bKFgT5TwFB2wJH0xu2b0+vSI4KYYuUBUALC9/x3fiwWxTlWzopIRaQuMYgQDofl7TNwk3y6TmpjWXRyIpa4F92VnTBY67zgDY4+uYivvtPQFuA1uNnEb7x8A52nKdvIsCpxQolx+EcaHV0sVMaHegmYw+LcdOifPqSlv9jOcBEyvYo9dVGbZ1/yfEklQdO+9b+8luMeUozFMNp7JSKChCEINCQ4K6Spp3AFzINUP5EXLAOJlyfWEoUHrH2e4KkMF5+Oh/ref7AlfLRarMU7xSisn9R6FVkvwLLT1Wl+1uzEBuKuUeBUHu84lKTepXl5wvJGm0zzyXAvlM9LGVWqY/y5qY12hi0ZfNp1mL26UIhN3sFgz1SpECv+VMNQBYG6g5Hv58NcDa5+K69oT4W+SH0uXZ+Gkx7vGbviZCTa4jrtzZiLTjiC/0ebMQ1b10TBlgZp6sLZ/gX98tK5sLQevZ2zQ83OMDiZ18UAHUYZYLNyC5D8z6ulGJnzhJ6N4Nya5VRwSf6gBIaS1FNSH/Fl3fm//7QJLlcgFPqvh903y6bsTynUR4XuP1RyNT1cJq+FjcwqIQqdSMELPpCYAk57H3Njry/mnhn2goMJZNn+0hty83bAU+PmaqFo3/tFBlBjwwnUHRpEC+m2d1/0fzaq1gv8Wf94pS4VdqtIJtTEwJXtuqKP1uw2zRaJ6SHTng9Ss0yAQZgwqoEhvNsPLSZzn/scqFW2LFPHAVohttCOV1xyV4L+8MEjRyJnh6/zp21W1gPwCxHLm+cn8I389lsLv6XXhRsbay94qcP5PjeDFzZo0/eAXcVK0UQPlCZDNHb/+XzPz22xqgWiir/y8GXf+XNP/yUi+PDfFHGW4li7Bn7wLLr+D2/7zpRATpW3BUoc38gXTLSe+NsR4h7yjdJTdNolCuzhy6u91hqaJTEp8or6IxW/PGRfHJTA2+HUs0Z1Zr6hsYKTaH0lS9SwdLcSJaFqQ46v5HLyD5gYyWCzjpHO/Ry9OaIaQDzDS1Fyc2ITwQDzA/VLVPo+WIKGAgYS4KNnxIPWlMCtrPT74teTywCtSz9hTJI+9ztzw382IHj/0KsriBPzulkzBSoFGQOix+xodK1QWwNWE64RKH5mD/hXaLZhadaEO2b1XG4tnUGZQb4hqy4AveE4xeqoHGCyemscYB2lCUypJPdR0gnyHhJSjc0LVfI1jppe2OP3BIwwhDIe+CwGPRFFD+3rgY/3zzmPbP9IEX/C+GqitIX/xpi/t5j+ZtQ96ZnvfKyac39dmECx1+575o9B91agxTBJiCYFKVCe86mvJGIVTfvTThdSu24NLDaJXtDfLdFNwIldPrzgtFybRZfnxLXcToaDwSlWxyW547DFs9BXCNL+VPUYKStRVBgVSl9UWK7y6bHV+DBfTcNFpLCrxU3KBdy/31seYSysOK7g61miW4MXsajPTP5qhE72FvJeRQxiFX1g4Bj/7G3FwbypBJqh/Hot5j1P+CV4++OzKih46U+R6xV/vVjSBjzrfgUoAcsb1F76/cdKK7hZJ2qml7yHxKPSRYNaQVxOmJ+zrXWyXAkhPfRoPemHkIe91lmPAQDlaqRWM68/GsKPoF41e/m3GRM7j/tlASrKeYEm1ErFsR+cDq2o6kLglmS6Quajnr6SrELQcHZv4v6r/5/LJqcvJD1vO2IMqy/kYOwNFGFsp+eGiSkLK74tRuwIuHqYt2tcvkMMZFKapl5BypnqLaR/JyMICzSuakFXmPEFLPg13sYIjCFgDlGlPqLKn2QA89bpJJYHmUOvf07j+/ooPK8NFjTn675lPqxJPHZ+Kc137/FEcQwRGbiU9co0YsZZ3JZOoI/MKPRYwB0GpRevxD+/SdrLv/FcGM+69N786PnONtjHveCllbjT3i6aC9uRMsy/SDWBp6/poff/8nnD2qxilwm6WFd72YqHwXtPZW+4fWgZrBVSb2a50sNJosKEDI4tPSkMotKH0HPPPJBElgCnjHuGtLjoEIEBE0LIDoAXuCV8cqluZpCYH9wL2bOCqFOCymwStaHYDEwhuxg0hVcS2c+719JBDkpR0eH6CwWIePMNZNWYhO+fx8ar2ZXdzUYOs4uX5W11aZmX/CR0wNacdsD1ZZzcJTkDIY0sVDQOa+RKbmUBf7mQkcdM6euqatajmzq0KYK13LUTcAo7umbVWtH5OQXnW7yEsxNJvccgiM518gv/7Qp1GyFJlu9S6NMLSgovlhIeP28V0F3tARzltrGY1zdPNbN2Q2HsUAVeii+U4pbJjMejP+55S9MiSq4BBBbqPH0qokBBKXZ6va8O3B69WO8Is2iPDSjGXcwuuTbsiH9djGzUV3kNpox5f467E/JwCfyekvKkFUXLizaJo6ijq3MJb9rSmSjMUo20flrRDSIdi1q8OB2H0NKdA5WBpcVxvuq+TEWJ5u/Ng9kStluZAIK9yU6FLGJHnUVLLzW2EmdZxBwF06g6jKZeiF2ss+DNKu21Nv//3Qw4Wwpme+7vHYKqL0Zpsiv7t1KQiNxVvypAOFhWiycCTobGmTzCMUECNJCABr0gAA55XN9mc34DQ3hrk04hLH3I6CawHOe0BatYtc0cvLi1qQ/Ap72Ck9sLk7rSZhrvKYiWME9L/8X/rkQwzFReE5clR4H/SrYefnhzH+0B0/SXcT9CKCqo+p/ZuHwNkywQ6FLW0LRK7yhw3lsKFemg92xBJUnODqkFlTuGbLdevxXQD8sXuIwGXCln/r01yhmGYUOyyj0qk+hZBAsBDsWR+yNQx4+wZbjK7zgicEpGx7ib0Ede77+66nAplHzqLk0+u7zo59j8clQBKJm6sNsDnBkhpY67iW57YQQlpH6guLlThXBkztx15AHHzjtR0tD83fbOH1slPg4T0uy3WfS1+2sQcoEQ3HKJLmXE98IEtbYeLJBndfY5FcG8+BdrVrrUeOc3VI5lW65fLob/ZNbg2aSooQEoO7eI4dVHksgITYoJ9vV87wGvbCmAWtyFo8Y180+6rJc/2m6/XnauZNLb1D+TaQiUgAoeS1ehG+aSslrsB2gnwiGmiQr+q2lE1iQE23B/wF+eqW/l8ZKRV9iiLcoaQk6wHdBDRMtWfeuGHDvnNwQcpgNiLbShDFNM13a+MNcAMZ/VCfvdOqhjcXUTeLNblAS/F3TyUz8H0eDj2z1BPRzY/6P0IqVH0S2/r6dwma0ujMAQMJvh2v5KPUZ2SCzQ7rb+CV2HPgf4XpkAjOAwkhq/ZhH14JZ6NSpjEWFfp3siAMSTXkWjJVD+kmCgBqInHEGB3m3S5FjMYCw73FQycE9pUc3OQsFtrUMaMA/3HOPLdXP2ISkkk1sefA9prZ2hxdt/x+wwJy1augP/HSusxt/1GqXmiPa+v0Sgrs8VtYy8Q++G5ZVhBTrNu0gFsd2JhUv/PrIFpyGzPZUQw8dSBLYgabg+mXI1pMu7R9aT2aReqQAABVjEI/O6iPJhADKukzlufsEOacv85aWKK9SJYWZkQsa+GRMmo8Vf0547VUqYX+UKOupfQS/JXtmOMpuwKmdBrREw38LWnfaka3WyENB9xgUzRv/pmvdf4mAdTmhTNiyg9OJxiFMe4xRh4HzcqOOjDIOx6kV5CEwHRmckDxUMALrhhPhMGgZs1mAq7LSuRCuITRiT5aEFVhEcUIN4cp3m7mF3x2FoRTpH6Bk7GWHiDyxHGZNo33a2YxbdClfw6nssll2UPwcqIy75grlrmbND//GsMbP/cqIZcsJoKLj7065nQq+Mkbe3gSKm3UTEeQH+f/HI7O+PiXoUF0UYD72wfasSwuiF7nMH3fmqY/BPPZHyfbn/KMPa9bUdd9R9fFmNizU8HzKfwaNwr0jIAGtXhiB1f+GGLq8JUmts3O+gP/RQ0AdL0KhjUuNwo+oQ+yZIh/j4IKURAfzYuJ6bugYdbehHYshLrpbf8ihAAA==)}
 html body .emo.s{background-image:url(data:image/webp;base64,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)}
 /* 2.9.65 카톡 초대 보상 카드 · 자물쇠 풀림 창 */
-html body .ivCard{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;box-sizing:border-box;margin:10px 0 0;padding:12px 34px 12px 16px;border:2px dashed #f2bf3c;border-radius:16px;background:#fffbea;color:#3a2e28;text-align:left;font:inherit;cursor:pointer}
-html body .ivCard.on{border-style:solid;border-color:#5cc27a;background:#ecfbf0}
+html body .ivCard{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;box-sizing:border-box;margin:14px 0 0;padding:15px 38px 15px 20px;border:0;outline:2px dashed #f2bf3c;outline-offset:-8px;box-shadow:0 3px 0 #f3dc9c;border-radius:18px;background:#fffbea;color:#3a2e28;text-align:left;font:inherit;cursor:pointer}
+html body .ivCard.on{outline-color:#5cc27a;box-shadow:0 3px 0 #bfe6cb;background:#ecfbf0}
 html body .ivCard .ivK{flex:1 1 55%;display:flex;flex-direction:column;font-size:13.5px;line-height:1.45;color:#7a6a60;word-break:keep-all}
 html body .ivCard .ivK b{font-size:15.5px;color:#3a2e28}
 html body .ivCard .ivBs{display:flex;gap:4px;flex:none}
 html body .ivCard .ivB{font-size:12px;padding:2px 7px;border-radius:999px;background:#eee8e2;color:#9a8c82;white-space:nowrap}
 html body .ivCard .ivB.on{background:#ffe39a;color:#6d4a00;font-weight:700}
 html body .ivCard .ivBn{flex-basis:100%;font-size:12.5px;color:#0e8fa3;font-weight:700}
-html body .ivCard i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:#9a8c82;font-size:18px}
-html.dark body .ivCard{background:#3a3220;border-color:#a8862c;color:#f1e8dc}
-html.dark body .ivCard.on{background:#1f3a29;border-color:#3f9a5a}
+html body .ivCard i{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-style:normal;color:#9a8c82;font-size:18px}
+html.dark body .ivCard{background:#3a3220;outline-color:#a8862c;box-shadow:0 3px 0 #2a2418;color:#f1e8dc}
+html.dark body .ivCard.on{background:#1f3a29;outline-color:#3f9a5a}
 html.dark body .ivCard .ivK{color:#cbbfb2}
 html.dark body .ivCard .ivK b{color:#f6efe6}
 html.dark body .ivCard .ivB{background:#4a4038;color:#b3a698}
@@ -2283,6 +2283,10 @@ html.dark body .ivPop p{color:#cbbfb2}
 html body .ivPop button{min-height:46px;padding:0 26px;border:0;border-radius:14px;background:#e0603a;color:#fff;font:inherit;font-weight:700;font-size:16px}
 @keyframes ivU{0%{transform:scale(.3) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes ivF{from{opacity:0}}
+/* 2.9.75 비밀 자료함 자물쇠 단추의 빨간 숫자 */
+#top #bVlt{position:relative}
+#vltN{position:absolute;top:1px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e8251a;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+#vltN[hidden]{display:none}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2414,6 +2418,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <button class="ic" id="bAsk" title="AI 강사에게 질문"><svg class="i"><use href="#i-ai"/></svg><span>AI 강사</span></button>
       <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg><span>출력</span></button>
       <button id="u2Lang" type="button" title="공부할 외국어" aria-haspopup="true" aria-expanded="false"></button><div id="u2LangP" role="menu"></div>
+      <button class="ic" id="bVlt" type="button" title="비밀 자료함" style="display:none"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>자료함</span><i id="vltN" hidden></i></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
       <nav id="swDots" aria-label="화면 넘기기"></nav>
     </header>
@@ -3250,6 +3255,31 @@ document.addEventListener('click', async e => {
 });
 /* 2.4.16 (서버 5.13.7 · 오너 "로그인 링크로해"): 인증 메일의 [말N말 열기 · 바로 로그인] 단추 = 주소 끝 #ml=열쇠 → 주소에서 바로 지우고, 서버 확인(cfg) 뒤 login type=link 로 */
 let ML_K = '';
+/* 2.9.68 (오너: "홈 화면에 추가 하면은 ... 인증 코드를 또 물어 보는데 ... 브라우저에서 1번 만으로 끝내고 그거를 그대로 쓸 수는 없나"):
+   아이폰은 브라우저와 홈 화면 앱이 저장 공간을 따로 써서 로그인이 안 넘어감 → 브라우저에서 로그인해 있으면 1회용 열쇠 (서버 5.19.2 · 6시간) 를
+   주소 (?hk=) 와 홈 화면 설정 (manifest start_url) 에 넣어 둠 → 홈 화면에 추가한 앱이 처음 열릴 때 그 열쇠로 바로 로그인 (한 번 쓰면 없어짐) */
+const HK_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const hkStand = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+let HK_K = '', HK_AT = 0;
+(() => { try { const q = new URLSearchParams(location.search), k = q.get('hk'); if (!k) return; q.delete('hk'); const qs = q.toString();
+  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); if (hkStand() && /^[A-Za-z0-9]{32,60}$/.test(k)) HK_K = k; } catch (e) { } })();
+function hkUrl(k) { const q = new URLSearchParams(location.search); if (k) q.set('hk', k); else q.delete('hk'); const qs = q.toString(); return location.pathname + (qs ? '?' + qs : '') + location.hash; }
+async function hkPrep() {
+  if (!HK_IOS || hkStand() || !AUTH.t || !verGE(AUTH.v, '5.19.2') || !navigator.onLine) return;
+  if (HK_AT && Date.now() - HK_AT < 5 * 3600000) return;
+  try {
+    const r = await gsPost('homeKey', {}); if (!r || !r.k || !AUTH.t) return; HK_AT = Date.now();
+    history.replaceState(history.state, '', hkUrl(r.k));
+    const L = document.querySelector('link[rel="manifest"]'); if (!L) return;
+    const m = await (await fetch(L.dataset.src || L.getAttribute('href'), { cache: 'no-store' })).json(); L.dataset.src = L.dataset.src || L.getAttribute('href');
+    const base = new URL(L.dataset.src, location.href);
+    m.start_url = new URL(hkUrl(r.k), location.href).href; m.scope = new URL(m.scope || './', base).href; m.id = m.id || new URL('./', base).href;
+    (m.icons || []).forEach(ic => { ic.src = new URL(ic.src, base).href; });
+    const old = L.getAttribute('href'); L.setAttribute('href', URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' })));
+    if (/^blob:/.test(old)) URL.revokeObjectURL(old);
+  } catch (e) { }
+}
+function hkDrop() { try { if (/[?&]hk=/.test(location.search)) history.replaceState(history.state, '', hkUrl('')); HK_AT = 0; } catch (e) { } }
 (() => { const m = /^#ml=([\w-]{16,80})$/.exec(location.hash || ''); if (!m) return; ML_K = m[1]; history.replaceState(null, '', location.pathname + location.search); })();
 (() => { const u = new URL(location.href), r = u.searchParams.get('ref'); if (r && /^[\w-]{4,20}$/.test(r)) { if (!localStorage.getItem('kdp.ref')) localStorage.setItem('kdp.ref', r); u.searchParams.delete('ref'); history.replaceState(null, '', u.pathname + u.search + u.hash); } })();
 const PEND_MSG = '이용 신청이 접수되었습니다.\n관리자가 확인하면 메일로 알려 드립니다. 승인 후 "다시 확인"을 누르면 바로 다이어리를 받습니다.';   // without a successful check for this long, the downloaded diary is locked until online again
@@ -3261,7 +3291,7 @@ function authLocked() { return AUTH.req && (!AUTH.t || authStale()); }
 function authFail(code) {
   AUTH.req = true; localStorage.setItem('kdp.areq', '1');
   if (code === 'pending') { if (gateMode !== 'pending') showGate(PEND_MSG, false, 'pending'); else gateMsg(PEND_MSG + '\n(아직 승인 전입니다)'); return; }
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc');
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close();
   const who = AUTH.email ? ' (' + AUTH.email + ')' : '';
   if (code === 'denied' || code === 'expired') purgeAll();
   showGate(code === 'expired' ? '구독 기간이 끝났습니다' + who + '.\n이 기기에 받은 다이어리는 지웠습니다.'
@@ -3336,8 +3366,8 @@ async function doLogin(p) {
     AUTH.t = r.t; AUTH.email = r.email; AUTH.req = true;
     localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', r.email); localStorage.setItem('kdp.areq', '1');
     if (r.pending) { localStorage.removeItem('kdp.aok'); hideGate(); showGate(PEND_MSG, false, 'pending'); return; }
-    authOk(); hideGate(); toast((r.name || r.email) + ' 님, 환영합니다'); sync(true);
-  } catch (e) { if (/^need:name/.test(e.message || '')) askName(p); else gateMsg(e.message || String(e), true); }
+    authOk(); hideGate(); toast((r.name || r.email) + ' 님, 환영합니다'); sync(true); setTimeout(hkPrep, 1500);   /* 2.9.68 */
+  } catch (e) { if (/^need:name/.test(e.message || '')) askName(p); else if (/^home:/.test(e.message || '')) { showGate(); gateMsg('홈 화면 앱 첫 로그인 열쇠가 지났어요 (6시간) · 이번 한 번만 인증코드로 로그인해 주세요', true); } else gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 }
 $('#gSend').onclick = async () => {
@@ -3362,7 +3392,7 @@ $('#gOk').onclick = () => { const c = $('#gCode').value.replace(/\D/g, ''); if (
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
 $('#gEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gSend').click(); });
 $('#gRetry').onclick = () => { gateMsg('확인 중…'); sync(true); };
-$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); showGate(); };
+$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(); showGate(); };
 function acctInfo() {
   const on = AUTH.req && !!AUTH.t;
   $('#acctSet').style.display = on ? '' : 'none';
@@ -3370,7 +3400,7 @@ function acctInfo() {
 }
 $('#bLogout').onclick = async () => {
   if (!confirm('로그아웃할까요? 이 기기에 받은 다이어리 파일도 지워집니다.')) return;
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc');
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close();
   await purgeAll(); showGate('로그아웃했습니다.');
 };
 /** asks the server whether a login is required (an older server answers "unknown fn" = open as before) */
@@ -3387,6 +3417,8 @@ async function authBoot() {
   acctInfo();
   if (ML_K && AUTH.t) { ML_K = ''; toast('이미 로그인되어 있어요'); }
   if (ML_K) { const k = ML_K; ML_K = ''; showGate('메일의 로그인 링크를 확인하는 중…'); doLogin({ type: 'link', k, ref: localStorage.getItem('kdp.ref') || '' }); return false; }
+  if (HK_K && !AUTH.t && verGE(AUTH.v, '5.19.2')) { const k = HK_K; HK_K = ''; showGate('브라우저에서 로그인한 그대로 여는 중…'); doLogin({ type: 'home', k }); return false; }   /* 2.9.68 */
+  HK_K = ''; setTimeout(hkPrep, 1500);
   if (AUTH.req && !AUTH.t) { showGate(); return false; }
   return true;
 }
@@ -4477,6 +4509,7 @@ async function sync(manual) {
     const lib = await gs('listLibrary', manual);
     if (SYNC_STOP) return;   // 2.9.30 넘기는 동안 전 채널 목록은 버림   // 1.46.0: 손으로 새로 고침 = 서버 목록 캐시를 건너뜀
     LIB = lib; await DB.put('kv', 'lib', lib); jaAccSave();   // 1.61.5
+    try { vltUI(); } catch (e) { }   /* 2.9.75 비밀 자료함 단추 */
     if (lib.track && lib.track.view) { CH_LC[lib.track.view] = lib; DB.put('kv', 'chl:' + lib.track.view, lib).catch(() => { }); }   // 2.9.12 채널별 목록 기억
     // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
     // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
@@ -5205,7 +5238,7 @@ function openTalk() {
   $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; tkDice(); tkWordsUI(); tkMicUI(); $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('label').style.display = TK_SR ? '' : 'none'; tkMuteUI();
   const hero = LIB.me.hero || null;
   tkSeg('tkMeG', P.mg || (hero && hero.g) || ''); tkSeg('tkAiG', P.ag || ''); tkSeg('tkLv', P.lv || 'mid');
-  $('#tkLv [data-v=top]').style.display = LIB.me.plan === 'owner' ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
+  $('#tkLv [data-v=top]').style.display = tkTopOk() ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
   $('#tkAuto').checked = P.auto !== false;
   $('#tkVoiceN').textContent = LIB.me.voice ? '🔊 상대 목소리: 원어민 목소리 (AI가 만든 목소리)' : '🔊 상대 목소리: 휴대폰 음성 (구독하면 원어민 목소리)';
   $('#tkLeftS').textContent = tkLeftText() + (LIB.me.trial && LIB.me.trial.on && !verGE(AUTH.v, '5.8.5') ? ' · 무료 체험 중 회화는 맛보기: 이번 주 ' + (TK.tw != null ? TK.tw + '번 남음' : '3번') + ' · 한 대화에 10번 주고받기' : '');   // 1.27.1 (서버 v5.8.1)
@@ -5220,7 +5253,9 @@ const TK_LV = [
   ['아주 쉽게', 'mid', '[말하기 수준: 아주 쉽게] 상대는 한 번에 한 문장만, 8단어 이하로 말한다. 가장 흔한 기초 단어만 쓰고 관용어·전문 용어·긴 숫자는 쓰지 않는다.'],
   ['쉽게', 'mid', '[말하기 수준: 쉽게] 상대는 1~2문장, 문장마다 12단어 이하로 말한다. 흔한 단어만 쓰고 관용어는 쓰지 않는다. 전문 용어는 꼭 필요할 때만.'],
   ['보통', 'mid', ''], ['실무', 'adv', ''], ['원어민', 'top', '']];
-function tkLvMax() { return LIB && LIB.me && LIB.me.plan === 'owner' ? 4 : 3; }
+function tkLvMax() { return tkTopOk() ? 4 : 3; }
+/* 2.9.72 (오너: "준관리자에게도 열어줘"): AI 대화 '최상급' = 관리자 · 준관리자(맘껏) */
+function tkTopOk() { const me = LIB && LIB.me; return !!me && (me.plan === 'owner' || me.plan === 'max' || !!me.unl); }
 function tkLvFrom(lv) { return lv === 'adv' ? 3 : lv === 'top' ? tkLvMax() : 1; }   // 처음 고른 '중급 · 쉬운 말' = 쉽게
 /* 1.59.0 일본어 (서버 v5.10.0+): 처음 화면 구석의 [English | 日本語] → S.fl. 'ja'이면 AI와 대화·통역이 한↔일, 드라마 큰 단추는 일본어 맛보기.
    한 대화의 말(영어/일본어)은 시작할 때 TK.set.lang에 적어 두고 끝까지 그대로 (내 대화 다시 보기·다시 말해 보기도 그 말로) */
@@ -5305,7 +5340,7 @@ function obRender() {
     <div class="obBd fill"><div class="obCh"><button class="t" data-k="t"><span class="e hmE t"></span><span><b>AI와 대화</b><small>상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></span><i>›</i></button>
       <button class="d" data-k="d"><span class="e hmE d"></span><span><b>드라마 다이어리</b><small>매일 새 에피소드를 드라마로 듣고, 문장마다 따라 말해요.</small></span><i>›</i></button></div></div>`;
   } else if (n === 2) {
-    const g = TK_G[OB.grp], own = LIB && LIB.me && LIB.me.plan === 'owner';
+    const g = TK_G[OB.grp], own = tkTopOk();
     h = `<div class="obH"><h1>어떤 상황을 연습할까요?</h1><p>상황을 고르면 다음에서 대화 상대를 골라요.</p>
       <div class="obLv"><b>내 영어</b><div class="obSeg">${[['mid', '중급 · 쉬운 말'], ['adv', '상급 · 실무 표현']].concat(own ? [['top', '최상급']] : []).map(([v, t]) => `<button data-v="${v}" class="${OB.lv === v ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>
     <div class="obC">${TK_G.map((x, k) => `<button data-c="${k}" class="${k === OB.grp ? 'on' : ''}">${esc(x[0])}</button>`).join('')}</div>
@@ -5778,10 +5813,12 @@ async function tkVSend(blob) {
    서버 v5.19.0+ 가 주는 1회용 열쇠(설정 고정)로 Google 실시간 모델에 바로 붙음 → 말을 멈추면 바로 AI 목소리.
    말풍선 = 받아쓴 글. '더 자연스럽게'·고칠 점·AI 말 번역은 한 번 주고받을 때마다 뒤에서 talkFix 로 채움 (대화는 안 막음).
    한도를 다 쓰거나 연결이 안 되면 보통 대화(fn talk)로 이어감. TK.live = 지금 빠른 대화 중 (안드로이드 앱: 이때는 TK_SR 안 씀) */
-function tlAvail() { return verGE(AUTH.v, '5.19.0') && !!(window.WebSocket && (window.AudioContext || window.webkitAudioContext) && navigator.mediaDevices && LIB && LIB.me) && TL.bad < 2 && TL.done !== new Date().toDateString(); }
+function tlAvail() { return verGE(AUTH.v, '5.19.0') && !!(window.WebSocket && (window.AudioContext || window.webkitAudioContext) && navigator.mediaDevices && LIB && LIB.me) && TL.bad < 2 && TL.done !== tlDoneKey(); }
+/* 2.9.71 무료 회원은 빠른 대화가 한 주 단위라, 다 쓰면 그 주(월요일부터) 동안 다시 서버에 묻지 않음 */
+function tlDoneKey() { const d = new Date(); if (!(LIB && LIB.me && LIB.me.tlWeek)) return d.toDateString(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return 'w' + d.toDateString(); }
 function tlNote(e) {
   const m = String((e && e.message) || e || '');
-  if (/다 썼|마감/.test(m)) { TL.done = new Date().toDateString(); toast(m + ' · 보통 대화로 이어가요', 5000); }
+  if (/다 썼|마감/.test(m)) { TL.done = tlDoneKey(); toast(m + ' · 보통 대화로 이어가요', 5000); }
   else { TL.bad++; toast('빠른 대화에 연결하지 못했어요 · 보통 대화로 이어가요', 4000); }
 }
 function tlOpen(tok, model, setup) {
@@ -6756,7 +6793,7 @@ function useLog(k, v) {
   Object.keys(U).sort().slice(0, -30).forEach(x => delete U[x]);
   try { localStorage.setItem('kdp.use', JSON.stringify(U)); } catch (e) { }
 }
-const PT_B = '기본 구독 (월 9,900원 · 연 99,000원)', PT_A = '상급 구독 (월 13,900원 · 연 139,000원)';
+const PT_B = '기본 구독 (월 9,900원 · 연 99,000원)', PT_A = '상급 구독 (월 13,900원 · 연 139,000원)', PT_C = '맞춤형 (연 349,000원)';   /* 2.9.73 (오너: "맞춤형 가격도 보여줘") */
 const PT_BG = '다이어리 중급(B1·B2) 전체 · 단어장 · AI 하루 20번 · AI 대화 원어민 목소리 하루 40문장 · 통역 하루 50문장', PT_AG = '상급(C1) 에피소드 전체 · AI 하루 30번 · AI 대화 원어민 목소리 하루 120문장 · 통역 하루 100문장';
 function planTip() {
   const me = LIB && LIB.me; if (!me || me.plan === 'owner' || me.plan === 'max' || me.plan === 'comp' || me.cus || me.ended) return null;
@@ -7029,9 +7066,13 @@ function pickLast(lp) {
   const fs = dayFiles(lp), i = fs.findIndex(f => f.id === lp.id), nx = i >= 0 ? fs[i + 1] : null;
   return nx ? { f: nx, how: '다음 화' } : { f: lp, how: '다 들었어요 · 다시 듣기' };
 }
+/* 2.9.69 (오너: "최초실행하면 다이어리 10이 기본으로 되어있어 다이어리0 으로 해줘"): 아직 아무 편도 안 들었으면 가장 앞 Day (Day 0 이 있으면 Day 0) */
+function firstDay(key) { const fo = LIB && (LIB.folders || []).find(x => x.key === key); if (!fo || !fo.files.length) return null; const fs = fo.files.filter(f => dayRange(f.name)).sort((a, b) => dayRange(a.name)[0] - dayRange(b.name)[0]); return fs.length ? fileById(fs[0].id) : null; }
 function homePick(b1) {   // 2.6.3 b1: 중급(B1) 칸 – 다른 등급에서 연 Day는 빼고 B1에서 마지막으로 연 Day
   const g = lastGet('last'), gf = g && fileById(g), last = b1 ? lastGet('L0') || (gf && !isAdv(gf.name) ? g : '') : g, lf = last && fileById(last), nf = newestDay('continuous');
-  return pickLast(lf) || { f: nf, how: '새 에피소드' };
+  const p = pickLast(lf); if (p) return p;
+  const ff = !g && firstDay('continuous'); if (ff) return { f: ff, how: '첫 에피소드' };
+  return { f: nf, how: '새 에피소드' };
 }
 /* 1.30.0: AI와 대화 큰 단추가 고를 상황 – 내가 가장 많이 한 상황 → 지난번 상황 → 내 트랙에 맞는 상황 */
 function tkFav() {
@@ -7184,7 +7225,7 @@ const U2I = {
   me: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
 };
 /* 드라마 다이어리 안의 중급 · 상급: 지금 고른 쪽 */
-function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || k === 'c1' || (k === 'my' && !fja)) && (u2Has(k) || (k === 'my' && myChOk() && !!myRoleTxt())) ? k : 'continuous'; }
+function u2Key() { const fja = flSel() === 'ja', k = fja ? S.jtab : S.tab; return (k === 'adv' || k === 'c1' || (k === 'my' && !fja)) && ((u2Has(k) && (k !== 'c1' || fja || lvRight('c1'))) || (k === 'my' && myChOk() && !!myRoleTxt())) ? k : 'continuous'; }
 function u2HasAdv() { return u2Has('adv'); }
 /* 2.5.0: 상급(C1)은 폴더가 오면 (비어 있어도 · 잠겨 있어도) 단추를 보여 줌 – 목록에서 안내·잠금 문구 */
 function u2Has(k) { if (flSel() === 'ja') return k === 'adv' ? !!jaN(1) : k === 'c1' && jaHasC1(); return !!(LIB && (LIB.folders || []).some(x => x.key === k && (k === 'c1' || k === 'my' || x.files.length))); }
@@ -7266,11 +7307,11 @@ function ivNat() { try { const C = window.Capacitor; return !!(C && C.isNativePl
 function ivCan() { if (ivNat()) { try { if (!window.Capacitor.isPluginAvailable('IntentLink')) return false; } catch (e) { return false; } } return !!(AUTH.t && ivKey() && verGE(AUTH.v, '5.19.1')); }
 function ivMe() { return (LIB && LIB.me && LIB.me.iv) || null; }
 function ivLeft(v) { const ms = v && v.on && v.until ? v.until - Date.now() : 0; if (ms <= 0) return ''; const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000); return h ? `${h}시간 ${m}분` : `${Math.max(1, m)}분`; }
-function ivGift() { return LIB && LIB.me && LIB.me.lite ? '지난 Day 모두 24시간 열림' : '다음 Day 하루 먼저 듣기'; }
+function ivGift() { const me = (LIB && LIB.me) || {}; return me.unl || /^(owner|max)$/.test(me.plan || '') ? '' : me.lite ? '지난 Day 모두 24시간 열림' : '다음 Day 하루 먼저 듣기'; }   /* 2.9.71 무제한 회원은 열 Day 보상이 없음 */
 function ivCardHTML() {
   if (!ivCan()) return '';
   const v = ivMe() || {}, left = ivLeft(v), n = v.n || 0;
-  const st = left ? `🔓 ${v.on === 'all' ? '지난 Day 모두 열림' : '다음 Day 먼저 열림'} · ${left} 남음` : v.today ? '오늘 보상은 받았어요 · 내일 또 열 수 있어요' : `친구에게 보내면 🔓 ${ivGift()}`;
+  const st = left ? `🔓 ${v.on === 'all' ? '지난 Day 모두 열림' : '다음 Day 먼저 열림'} · ${left} 남음` : v.today ? '오늘 보상은 받았어요 · 내일 또 열 수 있어요' : ivGift() ? `친구에게 보내면 🔓 ${ivGift()}` : '친구에게 말N말을 알려 주세요';
   const bd = IV_BADGE.map(x => `<span class="ivB${n >= x ? ' on' : ''}">${n >= x ? '🎖️' : '🔒'} ${x}</span>`).join('');
   return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b>💬 카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b ? `<span class="ivBn">⚡ 빠른 대화 보너스 ${v.b}분 (친구 가입 보상)</span>` : ''}<i>›</i></button>`;
 }
@@ -7338,7 +7379,6 @@ function u2Render() {
       <button class="u2Tile" id="u2Tw" type="button">${U2I.w}<b>단어 · 표현</b><small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 말 복습'}</small></button>
     </div>
     <div class="u2Ai">${esc(aiNoteText())}</div>
-    <button class="u2Sh" id="u2Sh" type="button"><img src="img/ui/share.webp" alt="" width="52" height="52"><span class="l"><b>말N말 공유하기</b><br>친구에게 말N말 웹앱 주소 보내기</span><i>›</i></button>
     ${ivCardHTML()}
     ${planTipHTML(1)}
   </div>`;
@@ -7350,7 +7390,7 @@ function u2Render() {
   $('#hmIt').onclick = () => { if (!itB) { toast('통역은 이 휴대폰(브라우저)에서는 아직 쓸 수 없어요 · 앱을 새로 고친 뒤 다시', 4000); return; } itOpen(); };
   $('#u2Tw').onclick = () => { U2SUB = 'words'; homeRender(); $('#homeMain').scrollTop = 0; };
   $('#u2St').onclick = () => { const g = $('#u2Gl'), on = g.style.display === 'none'; if (on && !g.innerHTML) { g.innerHTML = hmGoals(); hmGoalsBind(); } g.style.display = on ? '' : 'none'; $('#u2St').setAttribute('aria-expanded', on); $('#u2St i').textContent = on ? '⌃' : '⌄'; };
-  $('#u2Sh').onclick = appShare;
+  if ($('#u2Sh')) $('#u2Sh').onclick = appShare;   /* 2.9.74 (오너: "카톡공유만 남겨주고 지금있는 공유는 없애줘") 카드 뺌 */
   if ($('#ivGo')) $('#ivGo').onclick = ivSend;   /* 2.9.65 카톡 초대 */
   planTipBind(H);
   setTimeout(u2WhyMaybe, 300);
@@ -7998,6 +8038,39 @@ $('#bFlip').onclick = () => {
 flipUI();
 if (!$('#bLoop').innerHTML) try { status(); } catch (e) {}
 $('#bSet').onclick = openSet; $('#veil').onclick = listShut;
+/* 2.9.75 비밀 자료함 연결: 화면·암호는 lib/vault.js, 서버는 Vault.gs (자료함 작업 대화방이 만듦) */
+const VLT_ALL = false; /* 시험 기간: 관리자·준관리자에게만 보임. 오너가 열자고 하면 true */
+function vltOk() { const me = LIB && LIB.me; return !!(me && AUTH.t && me.named); }
+function vltSee() { const me = LIB && LIB.me; return !!(me && AUTH.t && verGE(AUTH.v, '5.19.5') && (VLT_ALL || me.plan === 'owner' || me.plan === 'max')); }
+let vltP = null, vltAcc = '', vltVf = /[?&]vf=/.test(location.search);
+function vltLocked() { toast('🔒 비밀 자료함은 구독 회원 전용입니다 · 친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요' + (LIB && LIB.me && LIB.me.price ? ' · ' + LIB.me.price : ''), 6000); }
+function vltLoad() {
+  return vltP || (vltP = new Promise((ok, no) => {
+    const base = location.pathname.includes('/me-') ? '../' : '', s = document.createElement('script');
+    s.src = base + 'lib/vault.js?v=' + VER;
+    s.onload = () => { Vault.init({ call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
+      badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; } }); ok(); };
+    s.onerror = () => { vltP = null; s.remove(); no(new Error('자료함을 불러오지 못했어요 (인터넷 연결 확인)')); };
+    document.head.appendChild(s);
+  }));
+}
+async function vltOpen() {
+  if (!vltOk()) { vltLocked(); return; }
+  try { await vltLoad(); Vault.open(); if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
+  catch (e) { toast(e.message); }
+}
+function vltUI() {
+  const b = $('#bVlt'); if (!b) return;
+  const see = vltSee(), acc = see ? String(AUTH.email || '') : '';
+  b.style.display = see ? '' : 'none';
+  if (acc === vltAcc) return;
+  if (vltAcc && window.Vault) Vault.close();
+  vltAcc = acc; $('#vltN').hidden = true;
+  if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltOpen(); } }).catch(() => { }), 3000);
+}
+$('#bVlt').onclick = vltOpen;
+addEventListener('popstate', () => { if (document.getElementById('vaultHost') && window.Vault) { Vault.close(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
+setInterval(vltUI, 4000); setTimeout(vltUI, 800);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max') + `<span>${on ? '원래대로' : '크게'}</span>`; $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
 $('#bFocus').onclick = () => setFocus(!document.body.classList.contains('focus'));
@@ -8021,7 +8094,7 @@ function trkUI() {
     : me.lite ? nl(me.endText || '') + '\n\n' + nl(me.liteText || '')
     : '무료 체험' + (me.trial && me.trial.end ? ' · ' + mdK(me.trial.end) + '까지' : '') + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
   $('#ptipSet').innerHTML = planTipHTML(0);   // 1.44.0
-  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리 3단계(중급 B1·B2 · 상급 C1)·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + ' ' : '') + '(관리자에게 문의)';
+  if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리 3단계(중급 B1·B2 · 상급 C1)·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + (/맞춤형/.test(me.price) ? ' ' : ' · 맞춤형 연 349,000원 (직접 적는 역할) ') : '') + '(관리자에게 문의)';
   const fl = () => FLD.find(f => f[0] === trk.fld) || FLD[0];
   const soon = () => { if (trk.fld === 'con') $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
   const chips = () => {   // 1.26.0: 분야 › 자리 › 세부 · 1.61.0 (오너: "건설엔지니어링을 선택할 때만 자리와 세부가 보이게 · 확장 메뉴로"): 자리·세부 = 건설 단추 바로 밑에 펼쳐지는 판
@@ -8160,11 +8233,11 @@ function lvPickHTML(key) {
   if (flSel() === 'ja' || key === 'my' || CH_MY0 || (S.tab === 'my' && myChOk())) return '';
   const cur = u2Key();
   const ci = Math.max(0, LV_K.findIndex(x => x[0] === cur));
-  return `<span class="tunLv" role="slider" tabindex="0" aria-label="수준 튜닝 – 좌우로 밀기 · 글자 톡 = 목록 · 길게 = 이 수준으로" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${ci + 1}" aria-valuetext="${LV_K[ci][1]}" style="--li:${ci}"><span class="lvStrip">${LV_K.map(([k, t]) => { const ok = k === 'continuous' || u2Has(k);
-    return `<button type="button" tabindex="-1" class="tunLvB${cur === k ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" aria-label="${EN_LV[k]}${ok ? ' – 누르면 목록 · 길게 누르면 이 수준으로' : ' · 잠김'}"><b>${t}</b>${ok ? '' : '<i aria-hidden="true">🔒</i>'}</button>`; }).join('')}</span><span class="lvNdl" aria-hidden="true"></span></span>`;
+  return `<span class="tunLv" role="slider" tabindex="0" aria-label="수준 튜닝 – 좌우로 밀기 · 글자 톡 = 목록 · 길게 = 이 수준으로" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${ci + 1}" aria-valuetext="${LV_K[ci][1]}" style="--li:${ci}"><span class="lvStrip">${LV_K.map(([k, t]) => { const ok = lvOpen(k);
+    return `<button type="button" tabindex="-1" class="tunLvB${cur === k ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" aria-label="${EN_LV[k]}${ok ? ' – 누르면 목록 · 길게 누르면 이 수준으로' : lvRight(k) ? ' · 준비 중' : ' · 잠김'}"><b>${t}</b>${ok ? '' : `<i aria-hidden="true">${lvRight(k) ? '⏳' : '🔒'}</i>`}</button>`; }).join('')}</span><span class="lvNdl" aria-hidden="true"></span></span>`;
 }
 function lvPick(k, ce) {
-  if (k !== 'continuous' && !u2Has(k)) { const g = ce && ce.querySelector('.tunLv'), i = LV_K.findIndex(x => x[0] === k); if (g) g.style.setProperty('--li', i); setTimeout(() => lvUpPop(k, g), 320); return; }
+  if (!lvOpen(k)) { const g = ce && ce.querySelector('.tunLv'), i = LV_K.findIndex(x => x[0] === k); if (g) g.style.setProperty('--li', i); setTimeout(() => lvUpPop(k, g), 320); return; }
   if (u2Key() === k) return;
   S.tab = k; saveS();
   if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { }
@@ -8198,15 +8271,23 @@ function lvBtnBind(b, ce) {
   b.onclick = () => { const g = b.closest('.tunLv'); if (long || (g && g._drag)) { long = 0; return; } lvList(k, ce); };
 }
 function lvList(k, ce) {
-  if (k !== 'continuous' && !u2Has(k)) return lvPick(k, ce);
+  if (!lvOpen(k)) return lvPick(k, ce);
   homeList(k); $('#side').classList.add('lvOnly');
 }
+/* 2.9.70 (오너 스크린샷: 관리자인데 IT·테크 채널에서 "업그레이드가 필요해요"): 들을 자격은 있는데 그 채널에 아직 그 수준 편이 없으면 = 준비 중 (잠금 아님) */
+function lvRight(k) { const me = (LIB && LIB.me) || {}; if (me.unl || /^(owner|max|admin)$/.test(me.plan || '') || me.admin || me.owner) return true; if (me.lapsed) return false; if (k === 'c1') return !!(me.c1 != null ? me.c1 : me.adv); return !!(me.b2 != null ? me.b2 : me.paid && !me.lite); }   /* 2.9.71 구독이 끝난 상급 회원은 잠금 (준비 중 아님) */
+/* 2.9.71 상급(C1) 폴더는 서버가 늘 보내서 (비어 있어도) 권한 없는 회원도 C1이 켜져 보이던 것 고침: C1은 권한이 있을 때만 열림 */
+function lvOpen(k) { return k === 'continuous' || (u2Has(k) && (k !== 'c1' || flSel() === 'ja' || lvRight('c1'))); }
 function lvUpPop(k, g) {
   let P = $('#lvUp'); if (!P) { P = document.createElement('div'); P.id = 'lvUp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); document.body.appendChild(P); }
-  const c1 = k === 'c1', paid = !!(LIB && LIB.me && LIB.me.paid && !LIB.me.lite);
-  P.innerHTML = `<div class="luBox"><div class="luIc" aria-hidden="true">🔒</div><h3>업그레이드가 필요해요</h3>
+  const c1 = k === 'c1', paid = !!(LIB && LIB.me && LIB.me.paid && !LIB.me.lite), nm = c1 ? '상급(C1)' : '중급(B2)';
+  if (lvRight(k)) P.innerHTML = `<div class="luBox"><div class="luIc" aria-hidden="true">⏳</div><h3>${nm} 준비 중이에요</h3>
+    <p>이 채널의 <b>${nm}</b> 편은 아직 만들고 있어요.</p>
+    <small>지금은 중급(B1)으로 들어 주세요 · 올라오면 여기서 바로 열려요.</small>
+    <button type="button" class="luOk">알겠어요</button></div>`;
+  else P.innerHTML = `<div class="luBox"><div class="luIc" aria-hidden="true">🔒</div><h3>업그레이드가 필요해요</h3>
     <p><b>${c1 ? '상급(C1)' : '중급(B2)'}</b>는 <b>${c1 ? '상급 구독 회원' : '구독 회원'}</b>이 들을 수 있어요.</p>
-    <ul><li>기본 구독 회원 · B1 · B2</li><li>상급 구독 회원 · B1 · B2 · C1</li></ul>
+    <ul><li>기본 구독 회원 · B1 · B2 · 월 9,900원</li><li>상급 구독 회원 · B1 · B2 · C1 · 월 13,900원</li><li>맞춤형 회원 · B1 · B2 · C1 · ✍️ 직접 적는 역할 · 연 349,000원</li></ul>
     <small>${paid ? '바꾸기: 구독한 곳(스토어 앱의 구독 관리)에서 바꿀 수 있어요.' : '구독하면 바로 들을 수 있어요.'}</small>
     <button type="button" class="luOk">알겠어요</button></div>`;
   const shut = () => { P.classList.remove('on'); if (g) g.style.setProperty('--li', Math.max(0, LV_K.findIndex(x => x[0] === u2Key()))); };
@@ -8231,7 +8312,7 @@ function chBarBind(ce) {
   const ls = ce.querySelector('.tunLs'); if (ls) ls.onclick = () => homeList(S.tab === 'my' && myChOk() ? 'my' : u2Key());
   ce.querySelectorAll('.tunLvB').forEach(b => lvBtnBind(b, ce));
   lvTunBind(ce);
-  ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 회원 1 · 상급 구독 회원 3 · 맞춤형 회원 7 (+✨ 내가 정한 역할)', 4500));
+  ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 1 (월 9,900원) · 상급 구독 3 (월 13,900원) · 맞춤형 7 (+✨ 내가 정한 역할 · 연 349,000원)', 5000));
   const L = () => chFields(), set = ce.querySelector('.tunSet');
   if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
   const rid = ce.querySelector('.tunRid'); if (rid) rid.style.backgroundPositionX = (-(+ce.dataset.i || 0) * 26) + 'px';
@@ -8431,6 +8512,7 @@ function gradeOf(me) {
   if (!me) return null;
   const lv = verGE(AUTH.v, '5.14.0') ? (me.adv ? '중급(B1·B2) · 상급(C1)' : '중급(B1·B2)') : (me.adv ? '상급' : '');
   const all = '다이어리 전체 · 단어장 전체' + (lv ? ' · ' + lv : ''), till = me.exp ? ' (' + me.exp + '까지)' : '';
+  if (me.trial && me.trial.on && me.plan === 'free') return { n: '무료 체험', p: '모든 기능' + (me.trial.end ? ' · ' + mdK(me.trial.end) + '까지' : '') };   /* 2.9.71 서버가 체험 중에도 paid=true 를 보내서 '기본 구독 회원'으로 보이던 것 고침 */
   if (me.paid) {
     if (me.plan === 'owner') return { n: '관리자', p: '모든 기능 · 무제한' };
     if (me.plan === 'max') return { n: '준관리자', p: '모든 기능 · 무제한' };   // 2.9.38 (오너: "맘껏 회원은 준관리자로") · 2.9.35 (오너: "맘껏회원은 그냥 관리자 권한이야. 맘껏회원은 판매하지 않을거야")
@@ -8450,7 +8532,8 @@ function gradeUI() {
 function myFull(me) { return !!me && (me.plan === 'owner' || me.plan === 'max' || !!me.cus); }
 function mySub(me) { return !!me && (me.plan === 'paid' || me.plan === 'adv') && !me.lapsed; }
 function myTaste(me) { return !!me && !myFull(me) && (me.plan === 'comp' || mySub(me) || !!me.myTaste); }
-function myRoleOk(me) { return !!me && (myFull(me) || (me.plan === 'comp' && verGE(AUTH.v, '5.14.1')) || ((mySub(me) || !!me.myTaste) && verGE(AUTH.v, MY_TASTE_V))); }   // 2.6.5 (오너: "테스터에게도 열어줘") 영구(베타 테스터) – 서버 5.14.1부터
+function myRoleOk(me) { if (me && me.myOk === 0 && !myFull(me)) return false;   /* 2.9.71 서버가 못 쓴다고 하면 (스토어 무료 체험 등) 잠금 */
+  return !!me && (myFull(me) || (me.plan === 'comp' && verGE(AUTH.v, '5.14.1')) || ((mySub(me) || !!me.myTaste) && verGE(AUTH.v, MY_TASTE_V))); }   // 2.6.5 (오너: "테스터에게도 열어줘") 영구(베타 테스터) – 서버 5.14.1부터
 function myRoleUI() {
   const me = LIB && LIB.me, box = $('#myRoleSet'); if (!box) return;
   { const host = $(flSel() === 'ja' ? '#jaTrk' : '#trkSet'), lb = host && host.querySelector(':scope > .lb'); if (lb && lb.nextElementSibling !== box) lb.after(box); }   // 2.6.5 '내 역할 선택' 제목 바로 밑
@@ -8468,7 +8551,8 @@ function myRoleUI() {
   myRfPaint(ok);
   if (AUTH.t && MY_REFS === null && verGE(AUTH.v, MY_REF_V)) { MY_REFS = []; gsPost('myRef', { op: 'list' }).then(r => { MY_REFS = (r && r.list) || []; myRfPaint(myRoleOk(LIB && LIB.me)); }).catch(() => { }); }
   $('#myRoleLk').textContent = mySub(me) || me.plan === 'comp' ? '🔒 곧 열려요 · 맛보기 3편' : '🔒 구독 회원 맛보기 3편';
-  $('#myRoleN').textContent = !ok && (me.plan === 'comp' || mySub(me)) ? '🔒 구독 회원에게 맛보기 3편이 열려요 · 서버가 새 버전으로 올라가면 바로 적을 수 있어요. ' + MY_UP + '.'
+  if (!ok && me.myLock) $('#myRoleLk').textContent = '🔒 지금은 잠겨 있어요';
+  $('#myRoleN').textContent = !ok && me.myLock ? '🔒 ' + me.myLock : !ok && (me.plan === 'comp' || mySub(me)) ? '🔒 구독 회원에게 맛보기 3편이 열려요 · 서버가 새 버전으로 올라가면 바로 적을 수 있어요. ' + MY_UP + '.'
     : !ok
     ? '🔒 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 ' + (ja ? '일본어' : '영어') + ' 드라마를 받을 수 있어요. 구독 회원은 맛보기로 3편, ' + MY_UP + '.\n예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조.'   // 2.6.8 (오너: "예제 텍스트도 이미지글로 써줘")
     : cur0.t && !MY_LVS.includes(cur0.lv) ? '지금: ' + cur0.t + '\n⚠️ 수준(A1~C2)을 아직 안 골랐어요. 위에서 수준을 고르고 다시 저장해 주세요 (맞춤형은 수준 선택이 필수예요).' + MYROLE_TASTE(me)
@@ -8957,7 +9041,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.67';
+const VER = '2.9.75';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
