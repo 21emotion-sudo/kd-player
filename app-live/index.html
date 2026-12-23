@@ -2281,6 +2281,10 @@ html body #itMic .itE,html body #itMic.rec .itE,html body #itMic.busy .itE,html 
 /* 2.9.84 카톡 초대 카드: 누르는 동안 조금 작게 */
 html body .ivCard{transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html body .ivCard:active{transform:scale(.96);box-shadow:0 1px 0 #f3dc9c}
+/* 2.9.85 통역 마이크: 연결·준비 중 = 오너가 고른 움직이는 마이크 그림 · 듣는 중 = 들어온 소리 크기만큼 커졌다 작아졌다 */
+html body #itMic.busy .itE,html body #itMic.warm .itE{background:#fff url(img/ui/micwait.webp) center/88% no-repeat;opacity:1;animation:none}
+html body #itMic.busy .itE>*,html body #itMic.warm .itE>*{visibility:hidden}
+html body #itMic.rec.rdy:not(.spk) .itE{animation:none;transform:scale(calc(1 + var(--lv, 0) * .45));transition:transform .09s linear}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -5714,7 +5718,7 @@ async function tkVPrep() {   // 손가락으로 누른 순간에 불러야 함 (
   } catch (e) { }
   return true;
 }
-function tkVRelease() { tlStop(); TL.pause = ''; tkRecOff(); try { TKV.src && TKV.src.disconnect(); } catch (e) { } TKV.src = TKV.an = null; TKV.srcSt = null; if (micSt && !$('#sheetAsk').classList.contains('open')) micRelease(); }
+function tkVRelease() { tlStop(); TL.pause = ''; tkRecOff(); try { TKV.src && TKV.src.disconnect(); } catch (e) { } TKV.src = TKV.an = null; TKV.srcSt = null; if (MODE !== 'talk' && TKV.ac) { const o = TKV.ac; TKV.ac = null; try { o.close(); } catch (e) { } }   /* 2.9.85 AI 대화를 떠나면 소리 장치도 닫음 (통역 마이크와 겹치지 않게) */ if (micSt && !$('#sheetAsk').classList.contains('open')) micRelease(); }
 async function tkVListen(tap) {
   if (TL.on || TL.pause || TKV.mr || TK.busy || TK.sum || MODE !== 'talk' || $('#tkChat').style.display === 'none') return;
   if (tap) { if (!(await tkVPrep())) return; }
@@ -6128,11 +6132,12 @@ async function itPrep() {   // 손가락으로 누른 순간 (아이폰: 마이�
   /* 2.9.23 (오너 화면: 실시간 통역 '듣는 중'인데 진단 '최고 0.000' = 마이크는 켜졌는데 빈 소리만 옴): 아이폰은 소리 장치·마이크를 열기 전에 '재생+녹음'으로 정해 둠 (예전엔 연 뒤에 바꿈) */
   try { if (navigator.audioSession && S.itLv !== false && lvAvail()) navigator.audioSession.type = 'play-and-record'; } catch (e) { }
   try {   // 2.4.3 멈춰 있는 소리 장치는 누른 순간 새로 (아이폰)
-    if (IT.ac && IT.ac.state !== 'running' && IT.ac.state !== 'closed' && !LV.on) { const old = IT.ac; IT.ac = null; try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.an = null; IT.srcSt = null; try { old.close(); } catch (e) { } }
+    /* 2.9.85 (오너 화면: 준비 중에 멈춤 · 진단 '최고 0.000'): 시작할 때마다 소리 장치를 새로 (오래된 장치는 아이폰에서 마이크 소리가 0으로만 옴) */
+    if (IT.ac && IT.ac.state !== 'closed' && !LV.on && !IT.on) { const old = IT.ac; IT.ac = null; try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.an = null; IT.srcSt = null; try { old.close(); } catch (e) { } }
     if (!IT.ac || IT.ac.state === 'closed') { IT.ac = new AC(); IT.srcSt = null; } IT.ac.resume();
   } catch (e) { }
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { }
-  if (micSt && micSt.getAudioTracks().some(t => t.muted)) { micSt.getTracks().forEach(t => t.stop()); micSt = null; }   // 2.1.2 아이폰: 끊긴 마이크는 새로
+  if (micSt && !LV.on && !IT.on) { micSt.getTracks().forEach(t => t.stop()); micSt = null; }   // 2.1.2 아이폰: 끊긴 마이크는 새로 · 2.9.85 시작할 때마다 마이크도 새로
   if (!(await micOpen())) { micHelpOpen(() => $('#itMic').click()); return false; }
   try {
     if (IT.srcSt !== micSt) { try { IT.src && IT.src.disconnect(); } catch (e) { } IT.src = IT.ac.createMediaStreamSource(micSt); IT.an = IT.ac.createAnalyser(); IT.an.fftSize = 1024; IT.src.connect(IT.an); IT.srcSt = micSt; }
@@ -9012,7 +9017,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.84';
+const VER = '2.9.85';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
