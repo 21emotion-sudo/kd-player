@@ -2540,6 +2540,43 @@ html.ui2 body.nd #itInfo{width:28px;height:28px;margin-left:2px;padding:0;border
 html.ui2 body.nd #itp>:is(#itLeft,.aiNote){display:none}
 html.dark.ui2 body.nd #itMid{background:rgba(46,38,34,.95)}
 html.dark.ui2 body.nd #itInfo{border-color:#c9b6ac;color:#c9b6ac}
+/* 2.10.24 내 정보 (새 디자인 '내정보' 맨 위 · 내 정보 수정 창) */
+.meF{display:block;flex:none;border-radius:50%;background:#fde8dc 50% 30%/140% auto no-repeat}
+.meF.meP{background-size:cover;background-position:center}
+#meCard{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:20px;background:#fff;box-shadow:0 3px 10px rgba(140,90,60,.12);text-align:left;color:#2e2420;font:inherit}
+#meCard[hidden]{display:none}
+#meCard .meF{width:54px;height:54px}
+#meCard .meTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#meCard .meTx b{font-size:17px;font-weight:900}
+#meCard .meTx small{font-size:12.5px;color:#7a685f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meCard em{font-style:normal;font-size:12.5px;font-weight:800;color:#ef5a2f;white-space:nowrap}
+#meCard:active{transform:scale(.98)}
+#meEd{position:fixed;inset:0;z-index:320;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,24,40,.4)}
+#meEd[hidden]{display:none}
+#meEd .meIn{width:100%;max-width:560px;max-height:90%;overflow-y:auto;padding:14px 16px calc(16px + var(--safe-b, 0px));border-radius:22px 22px 0 0;background:#fdf0ea;color:#2e2420;box-sizing:border-box}
+#meEd .meHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#meEd .meHd b{font-size:19px;font-weight:900}
+#meEd .meX{border:0;border-radius:999px;padding:7px 14px;background:#fff;color:#6b5a52;font-weight:800;box-shadow:0 2px 6px rgba(140,90,60,.12)}
+#meEd .meTop{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 10px}
+#meEd .meBig{width:96px;height:96px;box-shadow:0 0 0 4px #fff,0 4px 12px rgba(140,90,60,.2)}
+#meEd .meTop p{margin:0;font-size:12.5px;color:#7a685f}
+#meEd .meLb{display:block;margin:12px 2px 6px;font-size:14px;font-weight:900}
+#meEd .meGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:10px;border-radius:18px;background:#fff}
+#meEd .meGrid button{width:100%;aspect-ratio:1;border:0;padding:0;cursor:pointer}
+#meEd .meGrid button.on{box-shadow:0 0 0 3px #ef5a2f}
+#meEd .meGrid .mePh{border-radius:50%;background:#fff3ec center/cover no-repeat;border:1.5px dashed #ef9a78;color:#c4532c;font:800 9.5px/1.15 var(--sans);display:grid;place-items:center}
+#meEd .meGrid .mePh.has span,#meEd .meGrid .mePh[style] span{display:none}
+#meEd .meNote{margin:10px 2px 0;font-size:11.5px;color:#7a685f;line-height:1.45}
+#meEd .meGrid button:active{transform:scale(.9)}
+#meEd input:not([type]){width:100%;box-sizing:border-box;min-height:44px;padding:8px 14px;border:1px solid #ecdcd2;border-radius:14px;background:#fff;font-size:16px}
+#meEd .meTg{display:flex;align-items:flex-start;gap:10px;margin:14px 0 4px;padding:12px;border-radius:16px;background:#fff}
+#meEd .meTg input{width:20px;height:20px;margin:2px 0 0;accent-color:#ef5a2f;flex:none}
+#meEd .meTg span{display:flex;flex-direction:column;gap:3px}
+#meEd .meTg small{font-size:12px;color:#7a685f;line-height:1.4}
+#meEd .meSv{width:100%;margin-top:14px;min-height:50px;border-radius:16px;font-size:17px;font-weight:900}
+html.dark #meCard,html.dark #meEd .meGrid,html.dark #meEd .meTg{background:#2e2622;color:#f1e4dc}
+html.dark #meEd .meIn{background:#231c19;color:#f1e4dc}
+html.dark #meEd input:not([type]){background:#2e2622;color:#f1e4dc;border-color:#4a3c35}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2814,9 +2851,11 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
     <div id="akLeft"></div><div id="akWait"></div><div id="akAns"></div>
   </div>
 </div>
+<div id="meEd" role="dialog" aria-modal="true" aria-label="내 정보 수정" hidden></div>
 <div class="sheet" id="sheetSet">
   <div class="hd"><b>설정 <small id="setVer"></small></b><!-- admin:start --><button id="admDash" type="button" style="display:none" title="요금 · 이용자 관리 (회원 명단 · 등급 · 승인 · API 요금)"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="2"/><rect x="10" y="8" width="4" height="12" rx="2"/><rect x="16" y="4" width="4" height="16" rx="2"/></svg></i><span>요금·이용자 관리</span></button><!-- admin:end --><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
+    <button type="button" id="meCard" hidden><i class="meF" aria-hidden="true"></i><span class="meTx"><b id="meCN"></b><small id="meCB"></small></span><em>내 정보 수정 ›</em></button>
     <!-- 2.8.5 (오너: "설정에 홈화면에추가 메뉴를 만들어서 자동으로 해주면안돼? 브라우져를 인식해서"): 맨 위 · 이미 홈 화면 앱이면 안 보임 -->
     <!-- 2.8.8 (오너: "사용자별 월별및총누계이용시간 … 각자의 사용자에게도 설정 맨 윗줄에 넣어줘") -->
     <div id="useLine" style="display:none"></div>
@@ -5164,7 +5203,7 @@ function useUI() {
 setInterval(useTick, 15000);
 setInterval(useFlush, 5 * 60000);
 document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
-function openSet() { useTick(); useUI(); try { msPrep(); } catch (e) { } tipOnce('set', '설정: 글자 크기 · 채널 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
+function openSet() { useTick(); useUI(); try { msPrep(); } catch (e) { } tipOnce('set', '설정: 글자 크기 · 채널 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); meCardUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const lu = $('#lvUp'); if (lu) lu.classList.remove('on'); const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 /* 2.4.15 (오너: "목록에서 그냥 닫기를 누르면 드라마 다이어리로 가야 되는데 플레이어가 돼"): 처음 화면의 '모든 Day 목록'으로 연 목록을
@@ -6304,6 +6343,58 @@ function itBar() {
     if (!itBar.peek && m.scrollWidth > m.clientWidth + 20) { itBar.peek = 1; setTimeout(() => { m.scrollTo({ left: 90, behavior: 'smooth' }); setTimeout(() => m.scrollTo({ left: 0, behavior: 'smooth' }), 900); }, 700); } }
   else { if (o.parentNode === m) $('#itLeft').before(o); if (i.parentNode) i.remove(); delete m.dataset.noswipe; }
 }
+/* 2.10.24 (오너: "캐릭터얼굴등 내 정보 수정이 있어야겠네"): 새 디자인 '내정보' 맨 위 내 프로필 칸 → 내 정보 수정
+   (친구에게 보일 얼굴 캐릭터 28가지 · 이름 · 한 줄 소개 · 접속 상태 보이기) · 이 기기에 저장 + 공부방(vault.js)이 Vault.setProfile 을 주면 거기로도 보냄
+   (Vault.init 의 profile: meProf 로 공부방이 언제든 읽어 갈 수 있음 · 서버 저장과 친구 목록 표시는 자료함 작업 대화방 몫) */
+const ME_FACES = ['pmc_m', 'pmc_f', 'contractor_m', 'contractor_f', 'supervision_m', 'supervision_f', 'design_m', 'design_f', 'operator_m', 'operator_f', 'biz_m', 'biz_f', 'it_m', 'it_f',
+  'med_m', 'med_f', 'fin_m', 'fin_f', 'trade_m', 'trade_f', 'sports_m', 'sports_f', 'life_m', 'life_f', 'travel_m', 'travel_f', 'trip_m', 'haru_f'];
+function meProf() {
+  const p = safeJSON(localStorage.getItem('kdp.prof')) || {}; let h = ''; try { h = heroPic(); } catch (e) { }
+  const ph = typeof p.photo === 'string' && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.photo) && p.photo.length < 80000 ? p.photo : '';
+  return { face: p.face === 'photo' && ph ? 'photo' : ME_FACES.includes(p.face) ? p.face : ME_FACES.includes(h) ? h : 'travel_m', photo: ph, name: String(p.name || '').slice(0, 12), bio: String(p.bio || '').slice(0, 30), online: p.online !== false };
+}
+/* 2.10.24 (오너: "자기사진도 캐릭터로 사용할수있게해줘"): 사진은 가운데를 정사각형으로 잘라 256px · 이 기기에서 줄인 뒤 저장 (원본은 보내지 않음) */
+function meFace(f, ph) { return f === 'photo' ? `background-image:url(${ph})` : `background-image:url(img/ui/role/${f}.webp)`; }
+function mePhoto(file) {
+  return new Promise((res, rej) => { if (!file || !/^image\//.test(file.type || 'image/')) return rej(new Error('type'));
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { try { const w = im.naturalWidth, h = im.naturalHeight, z = Math.min(w, h), c = document.createElement('canvas'); c.width = c.height = 256;
+      c.getContext('2d').drawImage(im, (w - z) / 2, (h - z) / 2.6, z, z, 0, 0, 256, 256); URL.revokeObjectURL(u);
+      let d = c.toDataURL('image/webp', .8); if (!/^data:image\/webp/.test(d)) d = c.toDataURL('image/jpeg', .82); res(d); } catch (e) { rej(e); } };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('load')); }; im.src = u; });
+}
+function meCardUI() {
+  const c = $('#meCard'); if (!c) return; const on = ndOn() && !!AUTH.t; c.hidden = !on; if (!on) return;
+  const p = meProf(), mf = c.querySelector('.meF'); mf.setAttribute('style', meFace(p.face, p.photo)); mf.classList.toggle('meP', p.face === 'photo');
+  $('#meCN').textContent = p.name || '이름을 정해 주세요'; $('#meCB').textContent = p.bio || '친구에게 보일 얼굴 · 이름 · 한 줄 소개';
+}
+function meEdOpen() {
+  const E = $('#meEd'), p = meProf(); let face = p.face, photo = p.photo;
+  E.innerHTML = `<div class="meIn"><div class="meHd"><b>내 정보 수정</b><button type="button" class="meX" aria-label="닫기">닫기</button></div>
+    <div class="meTop"><i class="meF meBig" aria-hidden="true"></i><p>친구 목록과 공부방에 이렇게 보여요</p></div>
+    <div class="meLb">얼굴 고르기</div><div class="meGrid"><button type="button" class="mePh${face === 'photo' ? ' on' : ''}" aria-label="내 사진 쓰기"${photo ? ` style="background-image:url(${photo})"` : ''}><span>📷<br>내 사진</span></button><input type="file" id="mePhF" accept="image/*" hidden>${ME_FACES.map(f => `<button type="button" data-f="${f}" class="meF${f === face ? ' on' : ''}" style="${meFace(f)}" aria-label="캐릭터 ${f}"></button>`).join('')}</div>
+    <label class="meLb" for="meNm">친구에게 보일 이름</label><input id="meNm" maxlength="12" placeholder="예: 지원 · 별명도 돼요" value="${esc(p.name)}">
+    <label class="meLb" for="meBio">한 줄 소개</label><input id="meBio" maxlength="30" placeholder="예: 현장 영어 공부 중이에요" value="${esc(p.bio)}">
+    <label class="meTg"><input type="checkbox" id="meOn"${p.online ? ' checked' : ''}><span><b>내 접속 상태 보이기</b><small>끄면 친구에게 온라인·오프라인이 안 보이고, 나도 친구 상태를 볼 수 없어요</small></span></label>
+    <p class="meNote">사진은 이 휴대폰에서 작게 줄여 저장하고, 친구 목록과 공부방에만 보여요 · 원본은 보내지 않아요</p>
+    <button type="button" class="btn meSv">저장</button></div>`;
+  const big = E.querySelector('.meBig'), pb = E.querySelector('.mePh'), fi = E.querySelector('#mePhF');
+  const pv = () => { big.setAttribute('style', meFace(face, photo)); big.classList.toggle('meP', face === 'photo'); E.querySelectorAll('.meGrid .on').forEach(x => x.classList.remove('on')); (face === 'photo' ? pb : E.querySelector(`.meGrid [data-f="${face}"]`)).classList.add('on'); }; pv();
+  E.querySelectorAll('.meGrid button[data-f]').forEach(b => b.onclick = () => { face = b.dataset.f; pv(); });
+  pb.onclick = () => { if (photo && face !== 'photo') { face = 'photo'; pv(); return; } fi.click(); };
+  fi.onchange = async () => { const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return;
+    try { photo = await mePhoto(f); face = 'photo'; pb.setAttribute('style', `background-image:url(${photo})`); pb.classList.add('has'); pv(); } catch (e) { toast('사진을 열지 못했어요 · 다른 사진으로 해 주세요', 3500); } };
+  const close = () => { E.hidden = true; E.innerHTML = ''; };
+  E.querySelector('.meX').onclick = close; E.onclick = e => { if (e.target === E) close(); };
+  E.querySelector('.meSv').onclick = () => {
+    const n = { face, photo: face === 'photo' ? photo : '', name: $('#meNm').value.trim().slice(0, 12), bio: $('#meBio').value.trim().slice(0, 30), online: $('#meOn').checked };
+    localStorage.setItem('kdp.prof', JSON.stringify(n)); let sent = false;
+    try { if (window.Vault && typeof Vault.setProfile === 'function') { Vault.setProfile(n); sent = true; } } catch (e) { }
+    close(); meCardUI(); toast(sent ? '내 정보를 저장했어요' : '저장했어요 · 친구 목록에는 공부방 새 판부터 보여요', 3500);
+  };
+  E.hidden = false;
+}
+$('#meCard').onclick = meEdOpen;
 function itStopUI() { const x = $('#itStop'); if (x) x.hidden = !(IT.on || LV.on || IT.mr || IT.say); $('#itp').classList.toggle('itRun', !!(IT.on || LV.on || IT.mr || IT.say)); }
 function itSt(t) { $('#itSt').textContent = t; }
 /* 2.4.3 (오너: "모든앱에서 마이크가 준비되면 알림소리를 줘 꺼지면 그것도 알림소리를 줘"): 마이크 켜짐·꺼짐 알림음 4가지 (설정 › 마이크 알림음 · 기본 D · 2.4.4)
@@ -8433,7 +8524,7 @@ function vltLoad() {
     s.src = base + 'lib/vault.js?v=' + VER;
     s.onload = () => { Vault.init({ call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
-      invite: vltInvite, refUrl: vltRefUrl }); ok(); };   /* 2.10.5 refUrl: vault.js 가 공유 창 · 링크 복사로 보낼 때도 소개자 코드를 붙이도록 (자료함 작업 대화방에 넘김) */
+      invite: vltInvite, refUrl: vltRefUrl, profile: meProf }); ok(); };   /* 2.10.5 refUrl: vault.js 가 공유 창 · 링크 복사로 보낼 때도 소개자 코드를 붙이도록 (자료함 작업 대화방에 넘김) */
     s.onerror = () => { vltP = null; s.remove(); no(new Error('자료함을 불러오지 못했어요 (인터넷 연결 확인)')); };
     document.head.appendChild(s);
   }));
@@ -9505,7 +9596,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.23';
+const VER = '2.10.24';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
