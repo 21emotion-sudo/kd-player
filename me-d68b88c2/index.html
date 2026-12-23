@@ -2389,6 +2389,32 @@ html body #itMic.rec:not(.spk) .itE{animation:lsBeat 1.1s ease-in-out infinite!i
 html body #itMic.rec.rdy:not(.spk) .itE,html.ui2 body.nd #itMic.rec.rdy:not(.spk) .itE{transform:none}
 @keyframes lsBeat{0%,100%{transform:scale(.88)}50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){html body .lsI,html body #itMic.rec:not(.spk) .itE{animation:none!important}}
+/* 2.10.10 새 디자인 ③ AI와 대화 상황 칸 (관리자 먼저): 3칸 줄 · 칸마다 그림 · 'AI 상대' 줄은 숨김(누르면 위 칸에 나옴) */
+html body .tkTiles .tkIc{display:none}
+html.ui2 body.nd .tkTiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html.ui2 body.nd .tkTiles button{min-height:86px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;border-radius:18px;transform:none!important;background-image:none;background-color:#fff!important;border:0;box-shadow:0 3px 10px rgba(140,90,60,.1)}
+html.ui2 body.nd .tkTiles button .tkIc{display:block;font-style:normal;font-size:28px;line-height:1}
+html.ui2 body.nd .tkTiles button b{font-size:13px;line-height:1.25;font-weight:800;word-break:keep-all}
+html.ui2 body.nd .tkTiles button small{display:none}
+html.ui2 body.nd .tkTiles button em{position:absolute;top:-7px;right:6px;font-size:10px;padding:1px 6px;transform:none}
+html.ui2 body.nd .tkTiles button{position:relative}
+html.ui2 body.nd .tkTiles button:first-child{box-shadow:0 0 0 2px var(--coral2),0 3px 10px rgba(140,90,60,.1)}
+html.ui2 body.nd .tkTiles button.on{box-shadow:0 0 0 3px var(--coral),0 3px 10px rgba(140,90,60,.15)}
+html.ui2 body.nd .tkTiles button:active{transform:scale(.95)!important}
+html.dark.ui2 body.nd .tkTiles button{background-color:#2e2622!important}
+/* 2.10.11 새 디자인 통역 (관리자 먼저 · 오너: "밑에 있는 텍스트와 체크박스들을 다 가운데로 넣어주고 하단에는 바로가기를 넣어줘"): 상황 칸 · 마주 보기 · 이어폰 · 실시간 · 안내 글을 마이크 줄 바로 아래(가운데)로 · 맨 아래 바로가기 5칸 */
+html body #itNav{display:none}
+html.ui2 body.nd #itp>.itSide.me{order:3}
+html.ui2 body.nd #itp>#itNav{order:4}
+html.ui2 body.nd #itOpt{justify-content:center;flex-wrap:wrap;gap:4px 12px;margin:0}
+html.ui2 body.nd #itOpt #itTopic{flex:1 1 140px;max-width:220px;min-height:32px;padding:5px 10px;font-size:13px}
+html.ui2 body.nd #itOpt label{font-size:13px}
+html.ui2 body.nd #itp>#itLeft,html.ui2 body.nd #itp>.aiNote{text-align:center;margin:0;font-size:11px}
+html.ui2 body.nd #itNav{display:flex;justify-content:space-around;gap:2px;margin:2px -4px 0;padding:6px 2px 2px;border-top:1px solid rgba(150,100,70,.15)}
+html.ui2 body.nd #itNav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:0;background:none;color:#8b7368;font:700 11px/1.2 var(--sans);border-radius:12px;-webkit-tap-highlight-color:transparent}
+html.ui2 body.nd #itNav svg{width:23px;height:23px;stroke:currentColor}
+html.ui2 body.nd #itNav button.on{color:#ef5a2f}
+html.ui2 body.nd #itNav button:active{transform:scale(.92)}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2576,6 +2602,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어 글로 보여 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div><div class="itFixH" id="itFixH">💡 내 말풍선을 길게 누르면 대화를 수정할 수 있어요</div></div>
   <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label id="itReadL"><input type="checkbox" id="itRead"> 🎧 이어폰<small id="itEarS"></small></label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간</label></div>
   <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
+  <nav id="itNav" aria-label="바로가기"><button type="button" data-g="home"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>오늘</span></button><button type="button" data-g="drama"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h5"/></svg><span>드라마</span></button><button type="button" data-g="talk"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>AI 대화</span></button><button type="button" data-g="it" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>통역</span></button><button type="button" data-g="words"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>단어</span></button></nav>
 </div>
 <div id="micHelp" role="dialog" aria-modal="true" aria-labelledby="mhT"><div class="mhIn">
   <h2 id="mhT">마이크를 켤까요?</h2>
@@ -5334,6 +5361,9 @@ function tkSeg(id, v) { document.querySelectorAll('#' + id + ' button').forEach(
 const tkSegV = id => { const b = document.querySelector('#' + id + ' button.on'); return b ? b.dataset.v : ''; };
 ['tkAiG', 'tkMeG', 'tkLv'].forEach(id => document.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => tkSeg(id, b.dataset.v)));
 function tkPane(p) { if (p !== 'tkChat') { tkRecOff(); tlStop(); TL.pause = ''; } ['tkSet', 'tkChat', 'tkList', 'tkView'].forEach(x => $('#' + x).style.display = x === p ? '' : 'none'); $('#tkFoot').style.display = p === 'tkChat' && !TK.sum ? '' : 'none'; $('#tkMine').textContent = p === 'tkSet' ? '📒 지난 대화 다시 보기' : '✏️ 새 대화 시작'; /* 1.49.0 (오너: "내대화는 알아듣기 쉽게") */ document.body.classList.toggle('tkc', p === 'tkChat'); document.body.classList.toggle('tks', p === 'tkSet'); /* 1.52.0 대화 중엔 위 메뉴를 숨겨 대화창을 넓게 */ }
+/* 2.10.10 새 디자인 ③ AI와 대화 (관리자 먼저 · 시안: 상황 칸마다 그림 · 3칸 줄) 상황 이름으로 그림 고르기 */
+function tkIcon(t) { const M = [[/공항|기내|입국|비행/, '✈️'], [/호텔|숙소/, '🏨'], [/식당|주문|카페/, '🍽️'], [/병원|응급|약국|진료/, '🏥'], [/현장|공정|타설|안전|작업|장비/, '👷'], [/자재|납품|선적|배송|통관/, '📦'], [/가격|협상|계약|바이어|거래처|투자|고객|샘플/, '🤝'], [/은행|송금|세금|회계|계좌/, '🏦'], [/택시|길|투어/, '🗺️'], [/면접|자기소개|스몰토크/, '🙋'], [/발표|보고|회의|화상|의견/, '📊'], [/버그|개발|기술/, '💻'], [/전화/, '📞']];
+  const m = M.find(x => x[0].test(t || '')); return m ? m[1] : '💬'; }
 function openTalk() {
   if (!au.paused || gw) pause();
   closeAll(); TK.view = null; if (TK.sum) { TK.turns = []; TK.sum = null; }
@@ -5341,7 +5371,7 @@ function openTalk() {
   if (!tkOn()) { toast('AI 대화는 로그인한 회원용입니다 · 앱을 새로 고친 뒤 다시 눌러 주세요', 4000); setMode('diary'); return; }
   const P = TK.p || S.tkP || {};
   const fv = tkFav(), used = Object.keys(S.tkUse || {}).length;   // 1.31.0: 자주 하는 상황이 맨 앞 · 누르면 바로 시작
-  $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).slice(0, 10).map((i, k) => `<button data-i="${i}"><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
+  $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).slice(0, 10).map((i, k) => `<button data-i="${i}"><i class="tkIc" aria-hidden="true">${tkIcon(TK_PRE[i][0])}</i><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
   $('#tkPre').querySelectorAll('button').forEach(b => b.onclick = () => tkPick(+b.dataset.i, true));
   $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; tkDice(); tkWordsUI(); tkMicUI(); $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('label').style.display = TK_SR ? '' : 'none'; tkMuteUI();
   const hero = LIB.me.hero || null;
@@ -6469,6 +6499,8 @@ function itStopAll() {   // 2.3.9 옆 [멈춤]: 실시간 통역 · 문장 통�
   if (IT.mr) { IT.mr._cancel = true; try { IT.mr.stop(); } catch (e) { } IT.mr = null; clearInterval(IT.iv); }
   itBtn(IT.busy ? 'busy' : 'idle'); itSt('멈췄어요 · 다시 누르면 들어요'); micSnd(false);   // 2.4.3
 }
+$('#itNav').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; const g = b.dataset.g; if (g === 'it') return;   /* 2.10.11 통역 아래 바로가기 (오너: "하단에는 바로가기를 넣어줘") */
+  goHome(); if (g === 'talk') openTalk(); else if (g !== 'home') { U2SUB = g; homeRender(); } try { scrUp(); } catch (x) { } };
 $('#itX').onclick = itClose; $('#itBack').onclick = goHome;   // 2.3.6 닫기(X) 대신 위 줄 ‹ 처음 · 2.3.11 말N말 로고 = 처음 화면
 $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').checked);
 /* 2.1.0 실시간 통역 (오너: "통역용 api는 최신형 모델을 사용해서 일본어는 말하는 도중에라도 일본어로 음성 변환해 주고 그 반대도 마찬가지 ·
@@ -9250,7 +9282,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.9';
+const VER = '2.10.11';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
