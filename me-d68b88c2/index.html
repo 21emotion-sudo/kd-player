@@ -5232,7 +5232,7 @@ function openTalk() {
   $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; tkDice(); tkWordsUI(); tkMicUI(); $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('label').style.display = TK_SR ? '' : 'none'; tkMuteUI();
   const hero = LIB.me.hero || null;
   tkSeg('tkMeG', P.mg || (hero && hero.g) || ''); tkSeg('tkAiG', P.ag || ''); tkSeg('tkLv', P.lv || 'mid');
-  $('#tkLv [data-v=top]').style.display = LIB.me.plan === 'owner' ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
+  $('#tkLv [data-v=top]').style.display = tkTopOk() ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
   $('#tkAuto').checked = P.auto !== false;
   $('#tkVoiceN').textContent = LIB.me.voice ? '🔊 상대 목소리: 원어민 목소리 (AI가 만든 목소리)' : '🔊 상대 목소리: 휴대폰 음성 (구독하면 원어민 목소리)';
   $('#tkLeftS').textContent = tkLeftText() + (LIB.me.trial && LIB.me.trial.on && !verGE(AUTH.v, '5.8.5') ? ' · 무료 체험 중 회화는 맛보기: 이번 주 ' + (TK.tw != null ? TK.tw + '번 남음' : '3번') + ' · 한 대화에 10번 주고받기' : '');   // 1.27.1 (서버 v5.8.1)
@@ -5247,7 +5247,9 @@ const TK_LV = [
   ['아주 쉽게', 'mid', '[말하기 수준: 아주 쉽게] 상대는 한 번에 한 문장만, 8단어 이하로 말한다. 가장 흔한 기초 단어만 쓰고 관용어·전문 용어·긴 숫자는 쓰지 않는다.'],
   ['쉽게', 'mid', '[말하기 수준: 쉽게] 상대는 1~2문장, 문장마다 12단어 이하로 말한다. 흔한 단어만 쓰고 관용어는 쓰지 않는다. 전문 용어는 꼭 필요할 때만.'],
   ['보통', 'mid', ''], ['실무', 'adv', ''], ['원어민', 'top', '']];
-function tkLvMax() { return LIB && LIB.me && LIB.me.plan === 'owner' ? 4 : 3; }
+function tkLvMax() { return tkTopOk() ? 4 : 3; }
+/* 2.9.72 (오너: "준관리자에게도 열어줘"): AI 대화 '최상급' = 관리자 · 준관리자(맘껏) */
+function tkTopOk() { const me = LIB && LIB.me; return !!me && (me.plan === 'owner' || me.plan === 'max' || !!me.unl); }
 function tkLvFrom(lv) { return lv === 'adv' ? 3 : lv === 'top' ? tkLvMax() : 1; }   // 처음 고른 '중급 · 쉬운 말' = 쉽게
 /* 1.59.0 일본어 (서버 v5.10.0+): 처음 화면 구석의 [English | 日本語] → S.fl. 'ja'이면 AI와 대화·통역이 한↔일, 드라마 큰 단추는 일본어 맛보기.
    한 대화의 말(영어/일본어)은 시작할 때 TK.set.lang에 적어 두고 끝까지 그대로 (내 대화 다시 보기·다시 말해 보기도 그 말로) */
@@ -5332,7 +5334,7 @@ function obRender() {
     <div class="obBd fill"><div class="obCh"><button class="t" data-k="t"><span class="e hmE t"></span><span><b>AI와 대화</b><small>상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></span><i>›</i></button>
       <button class="d" data-k="d"><span class="e hmE d"></span><span><b>드라마 다이어리</b><small>매일 새 에피소드를 드라마로 듣고, 문장마다 따라 말해요.</small></span><i>›</i></button></div></div>`;
   } else if (n === 2) {
-    const g = TK_G[OB.grp], own = LIB && LIB.me && LIB.me.plan === 'owner';
+    const g = TK_G[OB.grp], own = tkTopOk();
     h = `<div class="obH"><h1>어떤 상황을 연습할까요?</h1><p>상황을 고르면 다음에서 대화 상대를 골라요.</p>
       <div class="obLv"><b>내 영어</b><div class="obSeg">${[['mid', '중급 · 쉬운 말'], ['adv', '상급 · 실무 표현']].concat(own ? [['top', '최상급']] : []).map(([v, t]) => `<button data-v="${v}" class="${OB.lv === v ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>
     <div class="obC">${TK_G.map((x, k) => `<button data-c="${k}" class="${k === OB.grp ? 'on' : ''}">${esc(x[0])}</button>`).join('')}</div>
@@ -9001,7 +9003,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.71';
+const VER = '2.9.72';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
