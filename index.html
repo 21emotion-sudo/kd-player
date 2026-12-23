@@ -8492,6 +8492,10 @@ function vltLoad() {
     document.head.appendChild(s);
   }));
 }
+function vltPq() {   /* 2.10.25 (오너: "공부방과 자료함 처음 띄울 때 시간이 너무 오래 걸려"): 열 때 기다리던 암호 도구(vault-pq.js)를 미리 받아 둠 */
+  if (window.VaultPQ || document.getElementById('vltPq')) return;
+  const s = document.createElement('script'); s.id = 'vltPq'; s.src = (location.pathname.includes('/me-') ? '../' : '') + 'lib/vault-pq.js'; s.onerror = () => s.remove(); document.head.appendChild(s);
+}
 function vltRefUrl(url) {   /* 2.10.4 (오너: "소개자 넣어줘") 공부방 초대 링크 + 내 추천 코드 → 받은 친구가 가입하면 보낸 사람 +10분 · 공부방 링크(?vf=)에만 붙임 */
   const ref = LIB && LIB.me && LIB.me.ref; url = String(url || '');
   if (!/^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}$/.test(url) || !(ref && /^[\w-]{4,20}$/.test(ref))) return url;
@@ -8523,7 +8527,7 @@ function vltUI() {
   if (acc === vltAcc) return;
   if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
-  if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltOpen('ch'); } }).catch(() => { }), 3000);
+  if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltOpen('ch'); } }).catch(() => { }), 3000);
 }
 $('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'); $('#bBell').onclick = () => vltOpen('ch');
 /* 2.10.15 첫 화면 아래 메뉴 (자료함 작업 대화방 전달 · 오너 확인: 관리자·준관리자 먼저): 오늘 · 공부방 · 자료함 · 친구 · 내정보 · 공부방 칸에 빨간 숫자 그대로 */
@@ -9547,7 +9551,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.24';
+const VER = '2.10.25';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
