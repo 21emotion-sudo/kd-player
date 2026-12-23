@@ -5883,8 +5883,10 @@ function tlFix(me, ai) {
   if (me) { delete me.raw; if (!me.said) { TK.turns.splice(TK.turns.indexOf(me), 1); me = null; } }
   if (!me && !ai) return;
   const hist = TK.turns.filter(t => t !== me && t !== ai && t.en).slice(-8).map(t => ({ who: t.who, en: t.en }));
+  if (ai && verGE(AUTH.v, '5.19.7')) gsPost('talkKo', { id: TL.fid, set: tkSetOut(), lang: tkJa() ? 'ja' : undefined, ai: ai.en, prev: me ? me.said : '' })   /* 2.9.80 상대 말 번역만 가벼운 모델로 먼저 */
+    .then(r => { if (r && r.ko) { ai.ko = r.ko; ai.kana = r.kana || ''; ai.fast = 1; tlDraw(); } }).catch(() => { });
   gsPost('talkFix', { id: TL.fid, set: tkSetOut(), lang: tkJa() ? 'ja' : undefined, hist, said: me ? me.said : '', ai: ai ? ai.en : '' })
-    .then(r => { if (me) Object.assign(me, { en: r.said_en || me.said, ok: !!r.ok, note: r.note || '', better: r.better || '' }); if (ai) { ai.ko = r.ai_ko || ''; ai.kana = r.ai_kana || ''; } })
+    .then(r => { if (me) Object.assign(me, { en: r.said_en || me.said, ok: !!r.ok, note: r.note || '', better: r.better || '' }); if (ai && !ai.fast) { ai.ko = r.ai_ko || ''; ai.kana = r.ai_kana || ''; } })
     .catch(() => { })
     .finally(() => { if (me) delete me.pend; tlDraw(); });
 }
@@ -8992,7 +8994,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.79';
+const VER = '2.9.80';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
