@@ -2515,6 +2515,31 @@ html.ui2 body.nd.swOn.vlt2 #itp{padding-bottom:calc(70px + var(--safe-b))}
 html.ui2 body.nd.swOn.vlt2 #moreHint{bottom:calc(64px + var(--safe-b));height:72px;padding-bottom:8px}
 #ndNav button.on svg path.pl{fill:#fff;stroke:#fff}
 #ndNav svg path.pl{fill:currentColor}
+/* 2.10.23 통역 가운데 한 줄 띠 (관리자 먼저) */
+html.ui2 body.nd #itp{gap:4px}
+html.ui2 body.nd #itp>#itDbg:empty{display:none}
+html.ui2 body.nd #itMid{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0;padding:5px 10px 5px 5px;border-radius:999px;background:rgba(255,250,247,.94);box-shadow:0 3px 12px rgba(150,90,60,.14);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+html.ui2 body.nd #itMid::-webkit-scrollbar{display:none}
+html.ui2 body.nd #itMid.end{-webkit-mask-image:none;mask-image:none}
+html.ui2 body.nd #itMid>*{flex:none}
+html.ui2 body.nd #itMic{padding:0;gap:6px}
+html.ui2 body.nd #itMic .itE{width:40px;height:40px;font-size:19px;background:radial-gradient(circle at 30% 25%,#ffd36b,#ff7a45 45%,#b83ad6 100%);box-shadow:0 3px 8px rgba(180,70,160,.3)}
+html.ui2 body.nd #itMic .itT{display:inline-block;padding:7px 13px;border-radius:999px;background:linear-gradient(180deg,#ff8a5c,#ef5a2f);color:#fff!important;font-size:14px;font-weight:900;outline:1.3px dashed rgba(255,255,255,.75);outline-offset:-4px;box-shadow:0 2px 6px rgba(239,90,47,.3)}
+html.ui2 body.nd #itMic:is(.warm,.busy) .itT{background:#e9ddd6;color:#8b7368!important;outline-color:rgba(255,255,255,.6)}
+html.ui2 body.nd #itMidR{flex:none;display:flex;flex-direction:row;align-items:center;gap:0}
+html.ui2 body.nd #itMidR #itSt{display:none}
+html.ui2 body.nd #itMidR #itSens{display:flex;align-items:center;gap:6px;padding-left:9px;border-left:1.5px solid #e6d6cc;font-size:13px;font-weight:800}
+html.ui2 body.nd #itMidR #itSensR{flex:0 0 70px;width:70px;accent-color:#ef5a2f}
+html.ui2 body.nd #itMidR #itSens :is(.isM,#itSensV){display:none}
+html.ui2 body.nd #itMid>#itOpt{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin:0;padding-left:9px;border-left:1.5px solid #e6d6cc;justify-content:flex-start}
+html.ui2 body.nd #itMid>#itOpt #itTopic{flex:0 0 150px;max-width:none;min-height:32px;padding:5px 12px;border-radius:999px;font-size:12.5px;background:#fff;border:1px solid #ecdcd2}
+html.ui2 body.nd #itMid>#itOpt label{white-space:nowrap;font-size:13px;font-weight:800;display:flex;align-items:center;gap:4px}
+html.ui2 body.nd #itMid>#itOpt input[type=checkbox]{accent-color:#ef5a2f;width:18px;height:18px;margin:0}
+html.ui2 body.nd #itMid>#itOpt small{display:none}
+html.ui2 body.nd #itInfo{width:28px;height:28px;margin-left:2px;padding:0;border-radius:50%;border:1.6px solid #6b5a52;background:none;color:#6b5a52;font:800 14px/1 Georgia,serif;font-style:italic;display:grid;place-items:center}
+html.ui2 body.nd #itp>:is(#itLeft,.aiNote){display:none}
+html.dark.ui2 body.nd #itMid{background:rgba(46,38,34,.95)}
+html.dark.ui2 body.nd #itInfo{border-color:#c9b6ac;color:#c9b6ac}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -6268,6 +6293,17 @@ function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 're
   b.classList.toggle('rdy', st === 'rec' && (!LV.on || !!LV.rdy));
   b.querySelector('.itE').textContent = st === 'rec' ? '' : st === 'busy' ? '💭' : st === 'say' ? '🔊' : '🎙️';   // 1.46.0 (오너: "통역시작버튼 좀더 귀엽게")
   b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중' : st === 'busy' ? '옮기는 중…' : st === 'warm' ? '준비 중…' : st === 'say' ? '읽는 중 · 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } try { lvPhUI(); } catch (e) { } itStopUI(); }
+/* 2.10.23 (오너: "통역은 중앙부를 한줄로 디자인해줘 · 마이크부는 상하단 대화창과 최대한 붙여줘" + 시안): 새 디자인에서는 마이크 · 통역 시작 · 감도 · 상황 · 마주 보기 · 이어폰 · 실시간 · ⓘ 를 한 줄 띠로
+   (#itOpt를 #itMid 안으로 옮김 · 폭이 모자라면 띠 안에서 옆으로 밀기) · 안내 글(지금 상태 · AI 모델 · 남은 횟수)은 ⓘ 를 누르면 */
+function itBar() {
+  const m = $('#itMid'), o = $('#itOpt'); if (!m || !o) return; const nd = ndOn();
+  let i = $('#itInfo'); if (!i) { i = document.createElement('button'); i.type = 'button'; i.id = 'itInfo'; i.setAttribute('aria-label', '안내'); i.textContent = 'i';
+    i.onclick = () => toast([$('#itSt'), $('#itLeft'), $('#itp .aiNote')].map(e => e && e.textContent.trim()).filter(Boolean).join('\n') || '말하면 한국어↔외국어 글로 바로 옮겨 보여 줘요', 6000); }
+  if (nd) { if (o.parentNode !== m) m.appendChild(o); if (i.parentNode !== m) m.appendChild(i); m.dataset.noswipe = '1';
+    if (!m.dataset.sc) { m.dataset.sc = '1'; const f = () => m.classList.toggle('end', m.scrollLeft + m.clientWidth >= m.scrollWidth - 4); m.addEventListener('scroll', f, { passive: true }); setTimeout(f, 50); }
+    if (!itBar.peek && m.scrollWidth > m.clientWidth + 20) { itBar.peek = 1; setTimeout(() => { m.scrollTo({ left: 90, behavior: 'smooth' }); setTimeout(() => m.scrollTo({ left: 0, behavior: 'smooth' }), 900); }, 700); } }
+  else { if (o.parentNode === m) $('#itLeft').before(o); if (i.parentNode) i.remove(); delete m.dataset.noswipe; }
+}
 function itStopUI() { const x = $('#itStop'); if (x) x.hidden = !(IT.on || LV.on || IT.mr || IT.say); $('#itp').classList.toggle('itRun', !!(IT.on || LV.on || IT.mr || IT.say)); }
 function itSt(t) { $('#itSt').textContent = t; }
 /* 2.4.3 (오너: "모든앱에서 마이크가 준비되면 알림소리를 줘 꺼지면 그것도 알림소리를 줘"): 마이크 켜짐·꺼짐 알림음 4가지 (설정 › 마이크 알림음 · 기본 D · 2.4.4)
@@ -6358,7 +6394,7 @@ function itOpen() {
   if (LIB && LIB.me && LIB.me.ended) { toast(nl(LIB.me.endText || ''), 6000); return; }
   try { tkVRelease(); tkStop(); } catch (e) { }
   $('#itp').classList.add('on'); hdUp(); try { walkStop(); } catch (e) { } $('#itp').classList.toggle('flip', $('#itFlip').checked);   /* 2.10.2 (오너: "통역화면은 로고가 하나 더 있다가 올라가") 열자마자 윗줄을 공통 윗줄로 → 통역 창 자체 로고 줄이 잠깐 보이지 않게 */
-  $('#itLvL').style.display = lvAvail() ? '' : 'none'; $('#itLv').checked = S.itLv !== false;
+  $('#itLvL').style.display = lvAvail() ? '' : 'none'; $('#itLv').checked = S.itLv !== false; itBar();
   IT.on = false; IT.miss = 0; itBtn('idle'); itLeftSet(); itFl(); itShow(); itNote(); itSensUI(); $('#itDbg').textContent = '';
   IT.earMan = false; itEarCheck();
 }
@@ -9469,7 +9505,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.22';
+const VER = '2.10.23';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
