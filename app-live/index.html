@@ -2285,6 +2285,9 @@ html body .ivCard:active{transform:scale(.96);box-shadow:0 1px 0 #f3dc9c}
 html body #itMic.busy .itE,html body #itMic.warm .itE{background:#fff url(img/ui/micwait.webp) center/88% no-repeat;opacity:1;animation:none}
 html body #itMic.busy .itE>*,html body #itMic.warm .itE>*{visibility:hidden}
 html body #itMic.rec.rdy:not(.spk) .itE{animation:none;transform:scale(calc(1 + var(--lv, 0) * .45));transition:transform .09s linear}
+/* 2.9.87 넘기는 동안 옆 화면 = 실제 화면을 복사한 모습 (빈 상자 대신) */
+html body #swGh.snap{padding:0}
+html body #swGh.snap>#itp{top:0!important}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -7524,13 +7527,34 @@ function scrUp() {
   addEventListener('resize', go); const nn = navNote; navNote = function () { const r = nn.apply(this, arguments); go(); return r; }; go(); }
 $('#tkMineB').onclick = () => $('#tkMine').click();
 function swpEl(i) { return i === 2 ? $('#talkMain') : i === 3 ? $('#itp') : $('#homeMain'); }
+/* 2.9.87 (오너: "화면 스와이프 할때 화면 넘어간뒤에 내용들이 뒤에 채워지는 느낌 · 버벅이는느낌"): 넘기는 동안 옆 화면 자리에 빈 상자 대신
+   그 화면의 실제 모습(마지막으로 본 모습을 복사해 둔 것)을 보여 줌 · 처음 화면에 머물면 드라마 다이어리 · 단어 화면도 미리 한 번 그려 둠 */
+const SWS = {};
+function swSnap(i) {
+  if (i == null) i = swpCur(); if (i < 0 || document.body.classList.contains('swDrag')) return; const e = swpEl(i); if (!e) return;
+  const d = getComputedStyle(e).display; if (d === 'none') return;
+  const c = e.cloneNode(true); c.classList.remove('swpL', 'swpR'); c.style.transform = c.style.transition = c.style.willChange = '';
+  SWS[i] = { c, d, fl: flSel(), st: e.scrollTop };
+}
+function swPre() {
+  if (!ui2() || MODE !== 'home' || U2SUB || swpCur() !== 0 || document.body.classList.contains('swDrag') || Date.now() - (useTouch || 0) < 1500) return;
+  if (document.querySelector('.sheet.open, #side.open, #homeMain [aria-expanded="true"]')) return;
+  const fl = flSel(); if ([1, 4].every(i => SWS[i] && SWS[i].fl === fl)) return;
+  const h = $('#homeMain'), top = h.scrollTop;
+  try { [['drama', 1], ['words', 4]].forEach(([k, i]) => { U2SUB = k; u2Render(); swSnap(i); }); }
+  catch (e) { } finally { U2SUB = ''; try { u2Render(); } catch (e) { } h.scrollTop = top; }
+}
+{ let tm = 0; const sch = () => { clearTimeout(tm); tm = setTimeout(() => { swSnap(); const r = window.requestIdleCallback || (f => setTimeout(f, 300)); r(swPre); }, 900); };
+  new MutationObserver(sch).observe(document.body, { attributes: true, attributeFilter: ['class'] }); ['#homeMain', '#talkMain', '#itp'].forEach(q => { const e = $(q); if (e) new MutationObserver(sch).observe(e, { childList: true, subtree: true }); }); sch(); }
 (function () {
   let x0 = null, y0 = 0, t0 = 0, lk = 0, i = -1, el = null, gh = null, W = 0, dx = 0, gj = -1, hs = [], fing = 0;
   const ghFor = j => {
     if (gh && gj === j) return; if (!gh) { gh = document.createElement('div'); gh.id = 'swGh'; gh.setAttribute('aria-hidden', 'true'); document.body.appendChild(gh); }
     gj = j; const h = $('#homeMain'), cs = h && getComputedStyle(h); if (cs) { gh.style.backgroundColor = cs.backgroundColor; gh.style.backgroundImage = cs.backgroundImage; gh.style.backgroundSize = cs.backgroundSize; }
     gh.style.top = Math.round($('#top').getBoundingClientRect().bottom) + 'px';
-    gh.innerHTML = j < 0 ? '' : scrT(j) + '<div class="gk"></div><div class="gk"></div>';
+    const sn = j >= 0 && SWS[j] && SWS[j].fl === flSel() ? SWS[j] : null; gh.classList.toggle('snap', !!sn);
+    if (sn) { gh.innerHTML = ''; const c = sn.c.cloneNode(true); c.style.setProperty('display', sn.d, 'important'); c.style.setProperty('position', 'absolute', 'important'); c.style.setProperty('inset', '0', 'important'); c.style.setProperty('overflow', 'hidden', 'important'); c.setAttribute('aria-hidden', 'true'); c.inert = true; gh.appendChild(c); }
+    else gh.innerHTML = j < 0 ? '' : scrT(j) + '<div class="gk"></div><div class="gk"></div>';
   };
   const put = d => {
     dx = d; const dir = d < 0 ? 1 : -1, j = i + dir, end = j < 0 || j >= SWP.length;
@@ -9025,7 +9049,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.86';
+const VER = '2.9.87';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
