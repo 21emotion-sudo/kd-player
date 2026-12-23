@@ -65,7 +65,7 @@ const SECTIONS = [
       { s: '#lyrIn .b.on', p: 'tr', pad: 4, t: '<b>말풍선</b>: 테두리가 진한 것 = 지금 나오는 문장. 아래 작은 글씨는 한글 번역입니다.<br>· <b>한 번 누르기</b> = 그 문장부터 재생<br>· <b>길게 꾹 누르기</b> = 메뉴: ✨ AI 강사 · 이 문장 반복 · 여러 문장 고르기 (→ <a href="#lp">길게 누르기 메뉴</a>)' }] }] },
   { id: 'sync', h: '새 다이어리 받기', how: '앱을 열면 <b>목록을 먼저</b> 보여 줍니다. 음성은 <b>날짜를 눌러 재생할 때</b> 그날 것만 받습니다 (한 번 받은 날은 인터넷 없이도 들을 수 있음). 받는 동안 위 제목 자리에 진행 상황이 보이고, 다 받으면 사라집니다. 미리 다 받아 두려면 설정 › 미리 받아 두기.',
     shots: [{ name: '01b_sync', prep: 'sync', clip: 'top', wide: true, items: [
-      { s: '#tStat', p: 'tr', pad: 3, t: '<b>학습할 파일을 불러오는 중</b>: 받을 파일을 확인하는 중입니다. 받기 시작하면 <b>⬇ 45% · 3개</b>처럼 진행률이 보입니다.<br>아래 작은 글씨 = 이번에 받을 <b>총 용량</b>. 데이터가 걱정되면 와이파이에서 여세요.<br><b>⚠ 오프라인</b> = 인터넷 없음 (받아 둔 날은 그대로 들을 수 있음) · <b>🔒 로그인 필요</b> = 다시 로그인.' }] }] },
+      { s: '#tStat', p: 'tr', pad: 3, t: '<b>⬇ 45% · 3개</b>: 음성을 받는 중입니다 (진행률 · 남은 개수). 새 에피소드 확인은 앱을 열 때 뒤에서 조용히 합니다.<br>아래 작은 글씨 = 이번에 받을 <b>총 용량</b>. 데이터가 걱정되면 와이파이에서 여세요.<br><b>⚠ 오프라인</b> = 인터넷 없음 (받아 둔 날은 그대로 들을 수 있음) · <b>🔒 로그인 필요</b> = 다시 로그인.' }] }] },
   { id: 'ctl', h: '아래 재생 단추', how: '화면 맨 아래에 있습니다.',
     shots: [{ name: '02_controls', prep: 'ctlOpen', clip: 'ctl', wide: true, items: [
       { s: '#seek', p: 'tc', pad: 3, t: '<b>재생 위치</b>: 동그라미를 끌어서 원하는 곳으로 옮깁니다. 왼쪽은 지난 시간, 오른쪽은 전체 길이.' },
@@ -232,7 +232,7 @@ const PREP = {
     await pg.evaluate(() => { closeAll(); Object.defineProperty(navigator, 'webdriver', { get: () => false, configurable: true });
       Object.assign(A2, { ios: true, and: false, inapp: false, other: false }); showGate(); clearTimeout(toastT); $('#toast').style.display = 'none'; });
   },
-  async sync(pg) { await PREP.main(pg); await pg.evaluate(() => { syncMsg = '⟳'; syncBytes = 14.2 * 1048576; setChip(); }); },
+  async sync(pg) { await PREP.main(pg); await pg.evaluate(() => { INFL.guideDemo = new Promise(() => { }); PROG.guideDemo = 0.45; syncLeft = 3; syncBytes = 14.2 * 1048576; setChip(); }); },   /* 2.10.30: '새 에피소드 확인 중'은 이제 안 보여서 받는 중 모습으로 */
   async lite(pg) {   // 1.24.2: the trial no longer locks – a 무료 회원 keeps today's Day (server 5.5.9+)
     await pg.evaluate(() => { try { closeVoc(); } catch (e) { } });
     await PREP.main(pg);
