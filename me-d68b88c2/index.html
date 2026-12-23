@@ -4751,6 +4751,7 @@ async function pool(items, n, fn) {
   if (bad) throw bad;
 }
 function download(f, hi) {
+  if (hi && QDL[f.id]) { delete QDL[f.id]; setChip(); }   /* 2.10.29 미리 받던 편을 직접 열면 그때부터 받는 정도를 보여 줌 */
   if (INFL[f.id]) return INFL[f.id];
   return INFL[f.id] = (async () => {
     try {
@@ -4775,22 +4776,25 @@ function download(f, hi) {
 }
 async function removeLocal(id) { await DB.del('files', /^ja[AC]?:\d+$/.test(id || '') ? jaSK(id) : id); await DB.del('kv', 'lyr:' + id); delete HAVE[id]; }
 let syncMsg = '';
+/* 2.10.29 (오너: "최초화면에서 에피소드 불러오는중이 너무 길게 떠 있어. 아예 안 띄워도 되는 거 아냐?"):
+   켤 때 '새 에피소드 확인 중'과 오늘 편 미리 받기(QDL)는 뒤에서 조용히 · 목록이 아직 하나도 없을 때만 머리 밑 가는 막대 · 직접 연 편 받기와 문제 알림은 그대로 */
+const QDL = {};
 function setChip() {
-  const n = Object.keys(INFL).length;
+  const ids = Object.keys(INFL).filter(id => !QDL[id]), n = ids.length;
   let s = '';
-  if (n) { const id = Object.keys(INFL)[0]; s = `⬇ ${Math.round((PROG[id] || 0) * 100)}%` + (syncLeft > 1 ? ` · ${syncLeft}개 남음` : ''); }
+  if (n) { const id = ids[0]; s = `⬇ ${Math.round((PROG[id] || 0) * 100)}%` + (syncLeft > 1 ? ` · ${syncLeft}개 남음` : ''); }
   else s = syncMsg;
   $('#syncChip').textContent = s; $('#syncChip').style.display = 'none';
   // 1.17.5: shown in the title's second line + a bar under the header
   let t = '', ic = '', pct = -1;
-  if (n) { const id = Object.keys(INFL)[0]; pct = Math.round((PROG[id] || 0) * 100); ic = '⬇'; t = `${pct}%` + (syncLeft > 1 ? ` · ${syncLeft}개` : ''); }
-  else if (syncMsg === '⟳') { ic = ICON('sync'); t = LIB && LIB.folders ? '새 에피소드 확인 중' : '학습할 파일을 불러오는 중'; }   // 1.46.0: 이미 받은 목록이 있으면 짧게
+  if (n) { const id = ids[0]; pct = Math.round((PROG[id] || 0) * 100); ic = '⬇'; t = `${pct}%` + (syncLeft > 1 ? ` · ${syncLeft}개` : ''); }
+  else if (syncMsg === '⟳') { t = ''; }   /* 1.46.0 → 2.10.29: 글은 띄우지 않음 (위 설명) */
   else if (syncMsg === '🔒') { ic = '🔒'; t = '로그인 필요'; }
   else if (syncMsg) { ic = '⚠'; t = syncMsg.replace(/^⚠\s*/, ''); }
   const fst = n, mb = t && fst ? totalMB() : '', note = t && fst ? '학습 진행 정도에 따라 데이터 소모량이 많을 수 있습니다' + (mb ? ` (총 약 ${mb})` : '') : '';
   $('#tStat').innerHTML = t ? `<span class="sMain"><span class="sIc">${ic}</span><span class="sTx">${esc(t)}</span></span>` + (note ? `<span class="sNote">${esc(note).replace('소모량이 ', '소모량이<br>')}</span>` : '') : '';
   $('#tStat').classList.toggle('note', !!note); $('#tStat').classList.toggle('on', !!t); $('#tStat').classList.toggle('warn', !!t && !n && syncMsg !== '⟳');
-  const bar = $('#syncBar'); bar.className = n ? 'dl' : syncMsg === '⟳' ? 'run' : ''; bar.style.width = n ? Math.max(4, pct) + '%' : '';
+  const bar = $('#syncBar'); bar.className = n ? 'dl' : syncMsg === '⟳' && !(LIB && LIB.folders) ? 'run' : ''; bar.style.width = n ? Math.max(4, pct) + '%' : '';
 }
 /* 1.17.9: total size of what is being fetched: this sync's new files, else the files downloading now, else (before the list arrives) what the last list still has to send */
 let syncBytes = 0;
@@ -7490,7 +7494,7 @@ function preToday() {
     const c = navigator.connection;
     if (!AUTH.t || flSel() === 'ja' || !LIB || !LIB.me || LIB.me.ended || (c && (c.saveData || /2g/.test(c.effectiveType || '')))) return;
     const p = u2Pick(u2Key()), f = p && p.f;
-    if (f && f.id && !f.lock && !HAVE[f.id] && !INFL[f.id] && f.size > 0 && f.size < 40e6) download(f).catch(() => { });
+    if (f && f.id && !f.lock && !HAVE[f.id] && !INFL[f.id] && f.size > 0 && f.size < 40e6) { QDL[f.id] = 1; download(f).catch(() => { }).finally(() => { delete QDL[f.id]; }); }
   } catch (e) { }
 }
 function homePick(b1) {   // 2.6.3 b1: 중급(B1) 칸 – 다른 등급에서 연 Day는 빼고 B1에서 마지막으로 연 Day
@@ -7792,6 +7796,9 @@ function ivPop(v, bd) {   /* 게임처럼: 자물쇠가 풀리는 작은 창 */
   d.querySelector('button').onclick = () => { d.remove(); try { if (ui2()) { U2SUB = 'drama'; setMode('home'); homeRender(); } } catch (e) { } };
   d.onclick = e => { if (e.target === d) d.remove(); };
 }
+/* 2.10.29 (오너: "아이콘들이 왜 깜박거리지?"): 켤 때 목록·진도가 오며 첫 화면을 6번쯤 새로 그려 그림·아이콘이 잠깐 사라졌다 나타남
+   → 그릴 내용이 같고 화면도 그대로면 건너뜀 (단추 연결은 그대로 다시 함) */
+function hSet(el, h) { if (!el) return 0; if (el._h === h && el._n && el._n === el.firstElementChild) return 0; el.innerHTML = h; el._h = h; el._n = el.firstElementChild; return 1; }
 function u2Render() {
   const fja = flSel() === 'ja', H = $('#homeMain'), itB = itOn();
   if (fja && !JIDX) jaIdx().then(x => { if (x && MODE === 'home' && flSel() === 'ja') homeRender(); });
@@ -7803,7 +7810,7 @@ function u2Render() {
   const roleT = fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''));
   if (ndOn()) {   /* 2.9.95 새 디자인 (오너가 준 시안 ① 오늘 · 관리자 먼저): 한 장 큰 카드(오늘의 한 편 + 이어 듣기) → 기능 4칸 한 줄 → 오늘의 학습 막대 */
     const pr = Math.round(G.reduce((a, g) => a + Math.min(1, g.v / g.max), 0) / G.length * 100);
-    H.innerHTML = `<div class="u2 nd">
+    hSet(H, `<div class="u2 nd">
     ${scrT(0)}
     <div class="ndHero" id="u2D" role="button" tabindex="0">
       <span class="ndK"><span class="ndStar" aria-hidden="true">★</span> 오늘의 한 편 · ${esc(p.how)}</span>
@@ -7824,9 +7831,9 @@ function u2Render() {
     ${ivCardHTML()}
     ${planTipHTML(1)}
     <div class="u2Ai">${esc(aiNoteText())}</div>
-  </div>`;
+  </div>`);
   } else
-  H.innerHTML = `<div class="u2">
+  hSet(H, `<div class="u2">
     ${scrT(0)}
     <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말N말 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
     <div class="u2Today u2TodayS" id="u2D"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span>
@@ -7842,7 +7849,7 @@ function u2Render() {
     <div class="u2Ai">${esc(aiNoteText())}</div>
     ${ivCardHTML()}
     ${planTipHTML(1)}
-  </div>`;
+  </div>`);
   $('#u2D').onclick = e => { if (e.target.closest('#u2St, #u2R')) return; U2SUB = ''; p.go(); };
   if ($('#u2St .flpW')) flpRun($('#u2St .flpW'), st);   // 2.9.35 카드 = 듣기 · 안의 연속 공부 칸은 목표 펼치기
   if ($('#u2R')) $('#u2R').onclick = e => { e.stopPropagation(); if (e.target.closest('.u2MyW')) myRoleGo(); else hmRoleGo(1); };
@@ -7875,7 +7882,7 @@ function u2Drama() {
   const chBar = chBarHTML('u2Ch', CL, CH_MY0 ? 'my' : key);
   const chTip = !fja && LIB && LIB.me && AUTH.t ? `<div class="u2ChTip">${pv ? '<span>나머지 편은 [⚙ 채널 설정]에서 내 채널로 정하면 들을 수 있어요</span>' : ck === 'my' && !myRoleTxt() ? '<span>✨ 내가 정한 역할은 역할을 적으면 드라마가 만들어져요</span><button type="button" class="u2ChGo" id="u2ChMy">내 역할 적기 ›</button>' : ''}</div>` : '';
   const nd = ndOn() && !fja;
-  H.innerHTML = `<div class="u2${nd ? ' ndDr' : ''}">
+  hSet(H, `<div class="u2${nd ? ' ndDr' : ''}">
     ${scrT(1, chBar ? '' : `${fja ? '내 역할: ' + esc(jaSerOf().n) : key === 'my' ? '✨ 나만의 드라마: ' + esc(((MYROLE && MYROLE.t) || '직접 적은 역할').slice(0, 40)) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}`)}${chBar || ''}${chTip}
     ${!chBar && (adv || u2Has('c1') || (!fja && (u2Has('my') || key === 'my'))) ? `<div class="u2Seg${[adv, u2Has('c1'), !fja && u2Has('my')].filter(Boolean).length >= 3 ? ' u2S4' : u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.concat(fja ? [] : ['my']).filter(k => k === 'continuous' || u2Has(k) || k === key).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
     ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
@@ -7887,7 +7894,7 @@ function u2Drama() {
       ${fja ? '' : `<button class="u2Row" id="u2Me" type="button">${U2I.me}<span>채널 설정<small>내 채널 정하기 (분야+역할) · 바꾸기는 하루 1번</small></span><i>›</i></button>`}
     </div>
     <div class="u2Note">Day를 듣는 화면 위쪽 단추: <b>AI 강사</b>(모르는 문장 묻기) · <b>출력</b>(PDF · 인쇄) · <b>단어 복습</b></div>
-  </div>`;
+  </div>`);
   H.querySelectorAll('.u2Seg button').forEach(b => b.onclick = () => { if (fja) S.jtab = b.dataset.k; else S.tab = b.dataset.k; saveS(); homeRender(); });
   chBarBind($('#u2Ch'));   // 2.9.9 채널 넘기기 (‹ › · 좌우로 밀기)
   if ($('#u2ChGo')) $('#u2ChGo').onclick = () => chToSet(ck);
@@ -7902,7 +7909,7 @@ function u2Drama() {
 function u2Words() {
   vocPre();   /* 2.10.26 단어장 미리 열기 */
   const fja = flSel() === 'ja', H = $('#homeMain'), nx = (S.xp || []).length;
-  H.innerHTML = `<div class="u2">
+  hSet(H, `<div class="u2">
     ${scrT(4)}
     <div class="u2Rows">
       <button class="u2Row" id="u2W" type="button">${U2I.w}<span>${fja ? '일본어 단어장' : '단어 카드 복습'}<small>${fja ? '매일 20 + 드라마 표현 10' : '드라마 Day에 나온 단어'}</small></span><i>›</i></button>
@@ -7911,7 +7918,7 @@ function u2Words() {
     </div>
     ${(() => { const L = S.xp || []; if (!ndOn() || fja || !L.length) return ''; const x = L[Math.floor((Date.now() + 324e5) / 864e5) % L.length];   /* 2.10.1 시안 ⑤ '오늘의 표현': 저장한 표현 중 하루 하나 */
       return `<button class="ndXp" id="u2Xd" type="button"><span class="ndXpK">💬 오늘의 표현</span><b lang="en">${esc(x.en)}</b><span>${esc(x.ko || '')}</span></button>`; })()}
-  </div>`;
+  </div>`);
   if ($('#u2Xd')) $('#u2Xd').onclick = xrOpen;
   $('#u2W').onclick = () => fja ? openJa('words') : $('#bVoc').click();
   $('#u2X').onclick = xrOpen;
@@ -7920,7 +7927,7 @@ function u2Words() {
 /* 위 줄 [영어 ▾] · [‹ 처음] */
 function u2LangUI() {
   const b = $('#u2Lang'); if (!b) return; const ja = flSel() === 'ja';
-  b.innerHTML = `${flagSvg(ja ? 'ja' : 'en')}${ja ? '일본어' : '영어'} <i aria-hidden="true">▼</i>`;
+  hSet(b, `${flagSvg(ja ? 'ja' : 'en')}${ja ? '일본어' : '영어'} <i aria-hidden="true">▼</i>`);
   document.querySelectorAll('#u2LangP button').forEach(x => x.classList.toggle('on', x.dataset.v === flSel()));
 }
 $('#u2Lang').onclick = e => { e.stopPropagation(); const P = $('#u2LangP'); if (!P.innerHTML) { P.innerHTML = `<button type="button" data-v="en">${flagSvg('en')}English · 영어</button><button type="button" data-v="ja">${flagSvg('ja')}日本語 · 일본어</button>`; P.querySelectorAll('button').forEach(x => x.onclick = () => { P.classList.remove('on'); $('#u2Lang').setAttribute('aria-expanded', 'false'); if (MODE !== 'home' || $('#itp').classList.contains('on')) flChange(x.dataset.v); else if (x.dataset.v !== flSel()) flSet(x.dataset.v); else homeRender(); }); } u2LangUI(); const on = !P.classList.contains('on'); P.classList.toggle('on', on); $('#u2Lang').setAttribute('aria-expanded', on); };
@@ -7929,7 +7936,7 @@ document.addEventListener('click', e => { const P = $('#u2LangP'); if (P && P.cl
    통역 중에 바꾸면 통역을 멈추고 새 말로 다시 열기 · 대화 중에 바꾸면 (물어보고) 새 대화 고르기로 */
 function flChipUI() {
   const ja = flSel() === 'ja';
-  document.querySelectorAll('.flChip').forEach(b => { b.innerHTML = `${flagSvg(ja ? 'ja' : 'en')}<span>${ja ? '일본어' : '영어'}</span><i aria-hidden="true">▼</i>`; b.title = '외국어 바꾸기'; });
+  document.querySelectorAll('.flChip').forEach(b => { hSet(b, `${flagSvg(ja ? 'ja' : 'en')}<span>${ja ? '일본어' : '영어'}</span><i aria-hidden="true">▼</i>`); b.title = '외국어 바꾸기'; });
 }
 function flPopClose() { const P = $('#flPop'); if (P) P.classList.remove('on'); document.querySelectorAll('.flChip').forEach(b => b.setAttribute('aria-expanded', 'false')); }
 function flPopOpen(btn) {
@@ -8025,8 +8032,10 @@ function swPre() {
   if (document.querySelector('.sheet.open, #side.open, #homeMain [aria-expanded="true"]')) return;
   const fl = flSel(); if ([1, 4].every(i => SWS[i] && SWS[i].fl === fl)) return;
   const h = $('#homeMain'), top = h.scrollTop;
+  /* 2.10.29 (오너: "아이콘들이 왜 깜박거리지?"): 지금 보이는 첫 화면은 떼어 두었다가 그대로 돌려놓음 (새로 그리면 그림이 잠깐 사라짐) */
+  const keep = document.createDocumentFragment(), kh = h._h, kn = h._n; while (h.firstChild) keep.appendChild(h.firstChild);
   try { [['drama', 1], ['words', 4]].forEach(([k, i]) => { U2SUB = k; u2Render(); swSnap(i); }); }
-  catch (e) { } finally { U2SUB = ''; try { u2Render(); } catch (e) { } h.scrollTop = top; }
+  catch (e) { } finally { U2SUB = ''; h.textContent = ''; h.appendChild(keep); h._h = kh; h._n = kn; try { u2Render(); } catch (e) { } h.scrollTop = top; }
 }
 { let tm = 0; const sch = () => { clearTimeout(tm); tm = setTimeout(() => { swSnap(); const r = window.requestIdleCallback || (f => setTimeout(f, 300)); r(swPre); }, 900); };
   new MutationObserver(sch).observe(document.body, { attributes: true, attributeFilter: ['class'] }); ['#homeMain', '#talkMain', '#itp'].forEach(q => { const e = $(q); if (e) new MutationObserver(sch).observe(e, { childList: true, subtree: true }); }); sch(); }
@@ -9650,7 +9659,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.28';
+const VER = '2.10.29';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
