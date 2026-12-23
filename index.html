@@ -2297,11 +2297,20 @@ html.ui2 body #homeMain .u2.nd{display:flex;flex-direction:column;gap:12px}
 html.ui2 body #homeMain .nd .ndHero{position:relative;display:block;padding:16px 16px 14px;border-radius:22px;background:linear-gradient(150deg,#fff7ef 0%,#ffe7da 60%,#ffd9c7 100%);box-shadow:0 6px 18px rgba(214,120,80,.16),inset 0 0 0 1.5px rgba(255,255,255,.7);cursor:pointer;overflow:hidden}
 html.ui2 body #homeMain .nd .ndK{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 8px;border-radius:999px;background:#fff;color:#d2542c;font-size:12.5px;font-weight:800;box-shadow:0 1px 0 rgba(0,0,0,.05)}
 html.ui2 body #homeMain .nd .ndStar{color:#ffb21e}
-html.ui2 body #homeMain .nd .ndT{display:block;margin:10px 84px 2px 0;font:900 21px/1.25 var(--sans);letter-spacing:-.6px;color:#3a2620;word-break:keep-all}
+html.ui2 body #homeMain .nd .ndT{display:block;margin:10px 84px 2px 0;font:900 22px/1.25 var(--sans);letter-spacing:-.6px;color:#3a2620;word-break:keep-all}
 html.ui2 body #homeMain .nd .ndS{display:block;margin-right:84px;font-size:13.5px;line-height:1.4;color:#7d5f53;word-break:keep-all}
 html.ui2 body #homeMain .nd .ndClap{position:absolute;right:14px;top:30px;font-size:56px;line-height:1;transform:rotate(-8deg);filter:drop-shadow(0 6px 8px rgba(90,40,20,.2))}
 html.ui2 body #homeMain .nd .ndRole{display:inline-block;max-width:100%;margin:10px 0 0;padding:5px 10px;border:0;border-radius:999px;background:rgba(255,255,255,.75);color:#5b4037;font:700 12.5px/1.3 var(--sans);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.ui2 body #homeMain .nd .ndRole i{font-style:normal;color:#8a4fd8;font-weight:800;margin-left:4px}
+/* 2.9.97 (오너: "내가주인공인 영어드라마는 광고식으로 흘러 위쪽에서 얇게 … 구독자중에서도 일부사람들한테만 해당") 위쪽 얇은 띠에서 옆으로 흐름 · 누르면 이름/역할 바꾸기 */
+html.ui2 body #homeMain .nd .ndAd{display:block;width:100%;height:30px;margin:0 0 -2px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px #f2d6c8;overflow:hidden;white-space:nowrap;text-align:left;font:700 12.5px/30px var(--sans);color:#6b4d42;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+html.ui2 body #homeMain .nd .ndAdR{display:inline-flex;animation:ndAd 22s linear infinite}
+html.ui2 body #homeMain .nd .ndAdR>span{padding:0 28px 0 14px}
+html.ui2 body #homeMain .nd .ndAd b{color:#d2542c;font-weight:900}
+html.ui2 body #homeMain .nd .ndAd i{font-style:normal;color:#8a4fd8;font-weight:800}
+@keyframes ndAd{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){html.ui2 body #homeMain .nd .ndAdR{animation:none}}
+html.dark.ui2 body #homeMain .nd .ndAd{background:#2e2622;color:#e8d8cc;box-shadow:none}
 html.ui2 body #homeMain .nd .ndPlay{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 0;padding:13px 0;border:0;border-radius:16px;background:linear-gradient(180deg,#ff8752,#ef5a2f);color:#fff;font:900 17px/1 var(--sans);box-shadow:0 4px 0 #c9441f,0 8px 16px rgba(239,90,47,.28)}
 html.ui2 body #homeMain .nd .ndPlay svg{width:16px;height:16px}
 html.ui2 body #homeMain .nd .ndPlay:active{transform:translateY(2px);box-shadow:0 2px 0 #c9441f}
@@ -7420,12 +7429,12 @@ function u2Render() {
     const pr = Math.round(G.reduce((a, g) => a + Math.min(1, g.v / g.max), 0) / G.length * 100);
     H.innerHTML = `<div class="u2 nd">
     ${scrT(0)}
+    <button class="ndAd" id="u2R" type="button" aria-label="${fja ? '내가 주인공인 일본어 드라마 · 역할 바꾸기' : '내가 주인공인 영어 드라마 · 이름/역할 바꾸기'}"><span class="ndAdR" aria-hidden="true">${[0, 1].map(() => `<span>✨ <b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b> · <span class="u2Nm">${esc(heroNmNow())}</span> · ${roleT} · <i>${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</i></span>`).join('')}</span></button>
     <div class="ndHero" id="u2D" role="button" tabindex="0">
       <span class="ndK"><span class="ndStar" aria-hidden="true">★</span> 오늘의 한 편 · ${esc(p.how)}</span>
-      <b class="ndT">${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b>
-      <span class="ndS">${esc(p.t1)}${cardT2(p.t2) ? ' · ' + esc(cardT2(p.t2)) : ''}</span>
+      <b class="ndT">${esc(p.t1)}</b>
+      ${cardT2(p.t2) ? `<span class="ndS">${esc(cardT2(p.t2))}</span>` : ''}
       <span class="ndClap" aria-hidden="true">🎬</span>
-      <button class="ndRole" id="u2R" type="button"><span class="u2Nm">${esc(heroNmNow())}</span> · ${roleT} <i>${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</i></button>
       <button class="ndPlay" id="u2DP" type="button">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</button>
     </div>
     <div class="ndGrid">
@@ -9144,7 +9153,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.96';
+const VER = '2.9.97';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
