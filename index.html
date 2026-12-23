@@ -2353,19 +2353,20 @@ html.ui2 body #swGh #itTop{display:none!important}
 html body .b.title>.d{display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 0 rgba(40,50,90,.35);transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 html body .b.title>.d::after{content:'';width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;opacity:.9;margin-left:2px}
 html body .b.title>.d:active{transform:scale(.94);box-shadow:0 0 0 rgba(40,50,90,.35)}
-/* 2.10.6 새 디자인 ④ 통역 (관리자 먼저 · 시안: 가운데 큰 둥근 마이크 + 아래 '통역 시작'): 마이크 단추만 모양을 바꿈 · 상태(준비 중 그림 · 듣는 중 크기)는 그대로 */
-html.ui2 body.nd #itMid{flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px}
-html.ui2 body.nd #itMic{flex:0 0 auto;min-width:0;min-height:0;width:auto;padding:4px 18px 2px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;background-image:none;box-shadow:none;outline:0;border-radius:24px;color:#e2502a;font-size:16px;font-weight:900;overflow:visible}
-html.ui2 body.nd #itMic .itE{width:78px;height:78px;font-size:34px;background:radial-gradient(circle at 35% 30%,#ffb08a,#ff7a45 55%,#ec5427);box-shadow:0 0 0 9px rgba(239,90,47,.12),0 0 0 18px rgba(239,90,47,.06),0 6px 14px rgba(239,90,47,.35)}
+/* 2.10.6 새 디자인 ④ 통역 (관리자 먼저 · 시안: 둥근 마이크) · 2.10.7 (오너: "중앙부 마이크 영역을 좁혀서 최대한 텍스트 영역을 많이 보여줘 · 감도나 이런것도 마이크옆으로"): 가운데 줄을 한 줄로 낮게 — 둥근 마이크 + 글 | 상태 글 · 감도 */
+html.ui2 body.nd #itMid{flex-wrap:nowrap;align-items:center;gap:10px}
+html.ui2 body.nd #itMic{flex:0 0 auto;min-width:0;min-height:0;width:auto;padding:2px 4px;display:flex;flex-direction:row;align-items:center;gap:8px;background:none;background-image:none;box-shadow:none;outline:0;border-radius:999px;color:#e2502a;font-size:15px;font-weight:900;overflow:visible}
+html.ui2 body.nd #itMic .itE{flex:none;width:46px;height:46px;font-size:22px;background:radial-gradient(circle at 35% 30%,#ffb08a,#ff7a45 55%,#ec5427);box-shadow:0 0 0 5px rgba(239,90,47,.13),0 4px 10px rgba(239,90,47,.32)}
 html.ui2 body.nd #itMic.warm{background:none;background-image:none;box-shadow:none}
-html.ui2 body.nd #itMic:is(.warm,.busy) .itE{background:#fff url(img/ui/micwait.webp?v=2) center/84% no-repeat;box-shadow:0 0 0 9px rgba(160,140,130,.12),0 4px 10px rgba(0,0,0,.08);color:transparent}
-html.ui2 body.nd #itMic.warm .itT,html.ui2 body.nd #itMic.busy .itT{color:#9a8378}
-html.ui2 body.nd #itMic.rec .itE{background:radial-gradient(circle at 35% 30%,#8fe0b0,#3cc276 55%,#22a35a);box-shadow:0 0 0 9px rgba(46,170,100,.14),0 0 0 18px rgba(46,170,100,.07),0 6px 14px rgba(46,170,100,.3)}
-html.ui2 body.nd #itMic.rec.rdy:not(.spk) .itE{transform:scale(calc(1 + var(--lv, 0) * .22))}
-html.ui2 body.nd #itMic:active .itE{transform:scale(.94)}
+html.ui2 body.nd #itMic:is(.warm,.busy) .itE{background:#fff url(img/ui/micwait.webp?v=2) center/84% no-repeat;box-shadow:0 0 0 5px rgba(160,140,130,.12),0 3px 8px rgba(0,0,0,.08);color:transparent}
+html.ui2 body.nd #itMic:is(.warm,.busy) .itT{color:#9a8378}
+html.ui2 body.nd #itMic.rec .itE{background:radial-gradient(circle at 35% 30%,#8fe0b0,#3cc276 55%,#22a35a);box-shadow:0 0 0 5px rgba(46,170,100,.15),0 4px 10px rgba(46,170,100,.3)}
+html.ui2 body.nd #itMic.rec.rdy:not(.spk) .itE{transform:scale(calc(1 + var(--lv, 0) * .2))}
+html.ui2 body.nd #itMic:active .itE{transform:scale(.92)}
 html.ui2 body.nd #itMic .itT{overflow:visible;white-space:nowrap}
-html.ui2 body.nd #itMidR{flex:1 1 100%;text-align:center}
-html.ui2 body.nd #itMidR #itSens{justify-content:center}
+html.ui2 body.nd #itMidR{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
+html.ui2 body.nd #itMidR #itSt{font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+html.ui2 body.nd #itMidR #itSens{margin:0;gap:6px}
 html.dark.ui2 body.nd #itMic{color:#ffb08a}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
@@ -9191,7 +9192,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.6';
+const VER = '2.10.7';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
