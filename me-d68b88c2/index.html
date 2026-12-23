@@ -2305,7 +2305,8 @@ html body #swGh.snap>#itp{top:0!important}
 html.ui2 body.hdH.vlt2 #top :is(#bCh,#bVlt,#bSet){width:50px}
 @media (max-width:380px){html.ui2 body.hdH.vlt2 #top{gap:3px}html.ui2 body.hdH.vlt2 #top :is(#bCh,#bVlt,#bSet){width:46px}}
 /* 2.9.95 새 디자인 ① 오늘 (시안: 큰 카드 하나 + 4칸 한 줄 + 오늘의 학습 막대) */
-html.ui2 body #homeMain .u2.nd{display:flex;flex-direction:column;gap:12px}
+html.ui2 body #homeMain .u2.nd{display:flex;flex-direction:column;gap:8px}
+html.ui2 body #homeMain .u2.nd>*{margin-top:0;margin-bottom:0}   /* 2.10.0 (오너: "박스끼리 너무 떨어져있어") 칸 사이를 8px로 · 각 칸의 따로 있던 위아래 여백 없앰 */
 html.ui2 body #homeMain .nd .ndHero{position:relative;display:block;padding:16px 16px 14px;border-radius:22px;background:linear-gradient(150deg,#fff7ef 0%,#ffe7da 60%,#ffd9c7 100%);box-shadow:0 6px 18px rgba(214,120,80,.16),inset 0 0 0 1.5px rgba(255,255,255,.7);cursor:pointer;overflow:hidden}
 html.ui2 body #homeMain .nd .ndK{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 8px;border-radius:999px;background:#fff;color:#d2542c;font-size:12.5px;font-weight:800;box-shadow:0 1px 0 rgba(0,0,0,.05)}
 html.ui2 body #homeMain .nd .ndStar{color:#ffb21e}
@@ -2317,7 +2318,7 @@ html.ui2 body #homeMain .nd .ndRole i{font-style:normal;color:#8a4fd8;font-weigh
 html.ui2 body #homeMain .nd .ndPlay{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 0;padding:13px 0;border:0;border-radius:16px;background:linear-gradient(180deg,#ff8752,#ef5a2f);color:#fff;font:900 17px/1 var(--sans);box-shadow:0 4px 0 #c9441f,0 8px 16px rgba(239,90,47,.28)}
 html.ui2 body #homeMain .nd .ndPlay svg{width:16px;height:16px}
 html.ui2 body #homeMain .nd .ndPlay:active{transform:translateY(2px);box-shadow:0 2px 0 #c9441f}
-html.ui2 body #homeMain .nd .ndGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:58px}   /* 2.9.99 귀요미가 서는 빈 줄 (오너: "오늘의 학습을 더 내리면 공간이 나올거") */
+html.ui2 body #homeMain .nd .ndGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:50px!important}   /* 2.9.99 귀요미가 서는 빈 줄 (오너: "오늘의 학습을 더 내리면 공간이 나올거") */
 html.ui2 body #homeMain .nd .ndTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 2px 8px;border:0;border-radius:18px;background:#fff;color:#4a352d;box-shadow:0 3px 10px rgba(140,90,60,.1);font:inherit}
 html.ui2 body #homeMain .nd .ndTile svg{width:30px;height:30px;stroke:#ef5a2f}
 html.ui2 body #homeMain .nd .ndTile.t svg{stroke:#2f7ee8}
@@ -2336,7 +2337,7 @@ html.ui2 body #homeMain .nd .ndPS{display:flex;align-items:center;gap:4px;font-s
 html.ui2 body #homeMain .nd .ndPS>b{color:#ef5a2f;font-weight:900}
 html.ui2 body #homeMain .nd .ndPS .u2Tk.on{color:#2f9a5c;font-weight:800}
 html.ui2 body #homeMain .nd .ndPS>i{margin-left:auto;font-style:normal}
-html.ui2 body #homeMain .nd .u2Ai{margin:18px 0 6px;text-align:center;opacity:.8}
+html.ui2 body #homeMain .nd .u2Ai{margin:-2px 0 6px!important;text-align:center;opacity:.8}
 html.dark.ui2 body #homeMain .nd .ndHero{background:linear-gradient(150deg,#3a2c26,#4a3128);box-shadow:none}
 html.dark.ui2 body #homeMain .nd .ndT{color:#f6e8de}html.dark.ui2 body #homeMain .nd .ndS{color:#d8c2b6}
 html.dark.ui2 body #homeMain .nd :is(.ndTile,.ndProg,.ndK,.ndRole){background:#2e2622;color:#f1e4da;box-shadow:none}
@@ -9194,7 +9195,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.99';
+const VER = '2.10.0';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
