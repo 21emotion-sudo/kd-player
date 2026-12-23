@@ -2421,8 +2421,37 @@ html.ui2 body.nd.mhome.u2top.vlt2:not(.itOn) #homeMain{padding-bottom:calc(84px 
 #ndNavN{position:absolute;top:-2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#e8251a;color:#fff;font:700 10.5px/17px system-ui,sans-serif;font-style:normal;text-align:center}
 #ndNavN[hidden]{display:none}
 html.dark #ndNav{background:#28201c;border-top-color:rgba(255,255,255,.1)}
+html body:has(.sheet.open) #ndNav,html body:has(#vaultHost) #ndNav{display:none!important}
 html.dark #ndNav button{color:#c9b3a8}
 html.dark #ndNav button.on{color:#ff7a52}
+/* 2.10.17 새 디자인 AI 강사 (관리자 먼저 · 시안 ③): 위 로봇 그림 띠 · 제목은 그림 아래 크게 · 말하기/묻기 나란히 · 이런 질문도 해보세요 */
+#akHero,#akSug{display:none}
+html.ui2 body.nd #sheetAsk .hd .aihd{visibility:hidden}
+html.ui2 body.nd #akHero{display:block;position:relative;margin:-8px 0 10px;padding:14px 0 10px;text-align:center;border-radius:22px;background:radial-gradient(70% 90% at 50% 20%,#dfe9ff 0%,#eef2ff 45%,rgba(255,240,232,0) 100%)}
+html.ui2 body.nd #akHero .bot{display:inline-block;font-size:62px;line-height:1;filter:drop-shadow(0 6px 8px rgba(80,90,200,.25));animation:akBob 2.6s ease-in-out infinite}
+html.ui2 body.nd #akHero .w{position:absolute;top:30px;font-style:normal;font-size:20px;padding:6px 9px;border-radius:16px;background:#fff;box-shadow:0 3px 8px rgba(90,100,200,.14)}
+html.ui2 body.nd #akHero .w.l{left:14%}
+html.ui2 body.nd #akHero .w.r{right:14%}
+html.ui2 body.nd #akHero b{display:block;margin-top:6px;font:900 22px/1.2 var(--sans);color:#2a3fb8;letter-spacing:-.3px}
+@keyframes akBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){html.ui2 body.nd #akHero .bot{animation:none}}
+html.ui2 body.nd #akTalk{border:1.5px dashed #f1a184!important;background:#fff6f1!important;color:#d8401f!important;font-size:14px!important;box-shadow:none!important;border-radius:16px}
+html.ui2 body.nd #sheetAsk .akctx{background:#fff;border-radius:18px;box-shadow:0 3px 10px rgba(140,90,60,.1)}
+html.ui2 body.nd #akQ{border-radius:16px;background:#fff}
+html.ui2 body.nd .akbtn #akMic{background:#fff!important;color:#3a63e0!important;border:1.5px dashed #f1a184!important;box-shadow:none!important;border-radius:16px}
+html.ui2 body.nd .akbtn #akGo{background:linear-gradient(#ff8752,#ef5a2f)!important;color:#fff!important;box-shadow:0 4px 0 #c9441f!important;border-radius:16px}
+html.ui2 body.nd .akbtn #akClaude{flex:0 0 100%;order:3;padding:6px;font-size:12px;background:none!important;box-shadow:none!important;color:#8b7368!important;text-decoration:underline}
+html.ui2 body.nd .akbtn{flex-wrap:wrap}
+html.ui2 body.nd #akSug{display:flex;flex-direction:column;gap:7px;margin:10px 0 6px;padding:12px;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(140,90,60,.1)}
+html.ui2 body.nd #akSug b{font:800 14px/1.3 var(--sans);color:#4a3a33;margin:0 2px 2px}
+html.ui2 body.nd #akSug button{text-align:left;padding:9px 12px;border:1px solid #f0e2da;border-radius:14px;background:#fffaf7;color:#4a3a33;font:600 13.5px/1.3 var(--sans)}
+html.ui2 body.nd #akSug button:active{transform:scale(.97)}
+html.dark.ui2 body.nd #akSug,html.dark.ui2 body.nd #sheetAsk .akctx{background:#2e2622}
+html.dark.ui2 body.nd #akSug button{background:#28201c;border-color:#3d322d;color:#eadbd3}
+html.dark.ui2 body.nd #akHero b{color:#9fb2ff}
+/* 2.10.18 새 디자인 드라마 화면 윗줄 (관리자 먼저 · 시안 ①): 단어 복습 · AI 강사 · 출력 그림도 첫 화면처럼 흰 동그라미 + 갈색 선 그림 (노랑 · 민트 · 하늘 바탕 대신) */
+html.ui2 body.nd #top :is(#bVoc,#bAsk,#bPrint) .i{background:#fff;color:var(--cocoa)}
+html.ui2 body.nd #top #bAsk .i{color:#ef5a2f}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2678,6 +2707,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
 <div class="sheet" id="sheetAsk">
   <div class="hd"><b class="aihd"><svg class="i"><use href="#i-ai"/></svg> AI 강사에게 질문</b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
+    <div id="akHero" aria-hidden="true"><i class="w l">🔊</i><span class="bot">🤖</span><i class="w r">🎧</i><b>AI 강사에게 질문</b></div>
     <button class="btn g" id="akTalk">💬 AI와 회화 연습 · 상황 대화 (말하면 고쳐 줘요)</button>
     <div class="akctx">
       <div class="nav"><button id="akPrev" title="앞 문장">◀</button><span id="akWho"></span><button id="akNext" title="뒤 문장">▶</button></div>
@@ -2688,6 +2718,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
     <div class="akbtn"><button class="btn" id="akMic"><span id="akMicT">🎤 누른 채 말하기</span></button><button class="btn" id="akGo">묻기 ➤</button><button class="btn g" id="akClaude">Claude 앱에서 묻기</button></div>
     <div id="akHint">✍️ 글로 적었으면 <b>[묻기]</b> · 🎤 말로 할 땐 누른 채 말하고 떼면 받아 적어 바로 물어봐요</div>
     <div id="akNoKey">앱 안에서 바로 답을 받으려면 <b>본인</b> Gemini 키가 필요해요 (무료로 만들 수 있어요). 키가 없어도 "Claude 앱에서 묻기"는 됩니다. <button class="btn g" id="akToSet">설정에서 키 넣기</button></div>
+    <div id="akSug"><b>이런 질문도 해보세요</b><button type="button" data-q="이 표현이 자연스러워요? 원어민도 이렇게 말해요?">💬 이 표현이 자연스러워요?</button><button type="button" data-q="더 공손한 표현으로 바꿔 주세요.">🔁 더 공손한 표현으로 바꿔 주세요</button><button type="button" data-q="비슷한 표현도 알려 주세요.">📖 비슷한 표현도 알려 주세요</button></div>
     <div id="akLeft"></div><div id="akWait"></div><div id="akAns"></div>
   </div>
 </div>
@@ -5369,6 +5400,8 @@ function openTalk() {
   setMode('talk');
 }
 $('#akTalk').onclick = openTalk;
+/* 2.10.17 새 디자인 AI 강사 (관리자 먼저 · 시안 ③): '이런 질문도 해보세요' 누르면 그 질문으로 바로 묻기 */
+$('#akSug').onclick = e => { const b = e.target.closest('button[data-q]'); if (!b) return; $('#akQ').value = b.dataset.q; if ($('#akGo').style.display !== 'none' && !$('#akGo').disabled) $('#akGo').onclick(); else $('#akQ').focus(); };
 /* 1.31.0: 상황 타일 → 칸 채우고 바로 시작 (성별을 아직 안 골랐으면 1번부터) */
 /* 1.36.0 (오너: "수준이 너무높아 수준 더 낮게 더 높게를 아래버튼빈자리쪽에 만들어줘") 대화 중 수준 5단계.
    서버는 mid·adv·top 세 가지만 알아서, 아주 쉽게·쉽게는 mid + 상황 앞에 붙이는 지시로 보냄 (서버 변경 없음, 300자 안에 들도록 앞에 붙임) */
@@ -9261,7 +9294,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.16';
+const VER = '2.10.18';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
