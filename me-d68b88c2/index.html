@@ -3291,7 +3291,7 @@ function authLocked() { return AUTH.req && (!AUTH.t || authStale()); }
 function authFail(code) {
   AUTH.req = true; localStorage.setItem('kdp.areq', '1');
   if (code === 'pending') { if (gateMode !== 'pending') showGate(PEND_MSG, false, 'pending'); else gateMsg(PEND_MSG + '\n(아직 승인 전입니다)'); return; }
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close();
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
   const who = AUTH.email ? ' (' + AUTH.email + ')' : '';
   if (code === 'denied' || code === 'expired') purgeAll();
   showGate(code === 'expired' ? '구독 기간이 끝났습니다' + who + '.\n이 기기에 받은 다이어리는 지웠습니다.'
@@ -3392,7 +3392,7 @@ $('#gOk').onclick = () => { const c = $('#gCode').value.replace(/\D/g, ''); if (
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
 $('#gEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gSend').click(); });
 $('#gRetry').onclick = () => { gateMsg('확인 중…'); sync(true); };
-$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(); showGate(); };
+$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true); showGate(); };
 function acctInfo() {
   const on = AUTH.req && !!AUTH.t;
   $('#acctSet').style.display = on ? '' : 'none';
@@ -3400,7 +3400,7 @@ function acctInfo() {
 }
 $('#bLogout').onclick = async () => {
   if (!confirm('로그아웃할까요? 이 기기에 받은 다이어리 파일도 지워집니다.')) return;
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close();
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
   await purgeAll(); showGate('로그아웃했습니다.');
 };
 /** asks the server whether a login is required (an older server answers "unknown fn" = open as before) */
@@ -8064,12 +8064,12 @@ function vltUI() {
   const see = vltSee(), acc = see ? String(AUTH.email || '') : '';
   b.style.display = see ? '' : 'none';
   if (acc === vltAcc) return;
-  if (vltAcc && window.Vault) Vault.close();
+  if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
   if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltOpen(); } }).catch(() => { }), 3000);
 }
 $('#bVlt').onclick = vltOpen;
-addEventListener('popstate', () => { if (document.getElementById('vaultHost') && window.Vault) { Vault.close(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
+addEventListener('popstate', () => { if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
 setInterval(vltUI, 4000); setTimeout(vltUI, 800);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max') + `<span>${on ? '원래대로' : '크게'}</span>`; $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
@@ -9041,7 +9041,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.75';
+const VER = '2.9.76';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
