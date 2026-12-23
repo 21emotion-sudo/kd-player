@@ -1,7 +1,7 @@
 /* 말통 (옛 Airport Diaries) – service worker: the app opens without internet; a refresh / relaunch picks up new versions. */
 const PFX = location.pathname.includes('/me-') ? 'kdme-' : 'kd-';   // owner build and public app share the origin
-const CACHE = PFX + '2.10.25';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png', 'img/intro.jpg', 'img/faces.jpg', 'img/ui/talk.webp', 'img/ui/diary.webp', 'img/ui/hello.webp', 'img/ui/rest.webp', 'img/ui/interp.webp', 'img/ui/maltong.webp', 'img/ui/maltong-dark.webp', 'img/ui/share.webp', 'img/ui/micwait.webp?v=2', 'img/ui/listen.webp?v=1', 'img/ui/aibot.webp?v=1', 'fonts/fonts.css'];
+const CACHE = PFX + '2.10.26';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png', 'img/intro.jpg', 'img/faces.webp', 'img/ui/talk.webp', 'img/ui/diary.webp', 'img/ui/hello.webp', 'img/ui/rest.webp', 'img/ui/interp.webp', 'img/ui/maltong.webp', 'img/ui/maltong-dark.webp', 'img/ui/share.webp', 'img/ui/micwait.webp?v=2', 'img/ui/listen.webp?v=1', 'img/ui/aibot.webp?v=1', 'fonts/fonts.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.startsWith(PFX)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -12,6 +12,29 @@ self.addEventListener('fetch', e => {
   // 1.50.0: 앱에 넣은 글꼴은 바뀌지 않음 → 기기에 있으면 바로 씀 (버전이 바뀌어도 'kdfont' 상자는 지우지 않음)
   if (u.pathname.includes('/fonts/') && /\.woff2$/.test(u.pathname)) {
     e.respondWith(caches.open('kdfont-1').then(c => c.match(e.request).then(h => h || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
+    return;
+  }
+  /* 2.10.26 (오너: "앱을 실행시키고 사용하면서 느리다고 생각될 수 있는 요소들 … 개선"):
+     그림 · 자료함 도구(lib)는 기기에 있으면 바로 쓰고 뒤에서 새것으로 바꿔 둠 (켤 때마다 그림 수십 개를 서버에 다시 묻느라 늦게 뜨던 것)
+     · 버전이 바뀌어도 지우지 않는 상자(kdimg-1)라 새 판이 나와도 그림을 처음부터 다시 받지 않음 */
+  if (/\/(img|lib)\//.test(u.pathname) || /\.(webp|png|jpe?g|svg|gif)$/i.test(u.pathname)) {
+    e.respondWith(caches.open('kdimg-1').then(c => c.match(e.request).then(h => {
+      const n = fetch(e.request).then(r => { if (r.ok && r.status === 200) c.put(e.request, r.clone()).catch(() => { }); return r; });
+      if (h) { e.waitUntil(n.catch(() => { })); return h; }
+      return n.catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || Response.error()));
+    })));
+    return;
+  }
+  /* 2.10.26 앱 화면(index.html): 새 판을 먼저 받되, 인터넷이 느려 2.5초가 넘으면 기기에 있는 판으로 먼저 열고(새 판은 뒤에서 담아 둠 → 앱이 새 버전을 알아채면 다시 엶) */
+  if (e.request.mode === 'navigate') {
+    const n = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && r.status === 200) { const c = r.clone(); caches.open(CACHE).then(cc => cc.put(e.request, c)).catch(() => { }); } return r; });
+    const fb = () => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'));
+    e.respondWith(new Promise(res => {
+      let done = false; const end = r => { if (r && !done) { done = true; clearTimeout(t); res(r); } };
+      const t = setTimeout(() => fb().then(end), 2500);
+      n.then(end, () => fb().then(r => end(r || Response.error())));
+    }));
+    e.waitUntil(n.catch(() => { }));
     return;
   }
   // network first (always the newest version), cache when offline
