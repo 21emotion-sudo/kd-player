@@ -2329,6 +2329,8 @@ html.ui2 body #homeMain .nd .u2Ai{margin:0;text-align:center}
 html.dark.ui2 body #homeMain .nd .ndHero{background:linear-gradient(150deg,#3a2c26,#4a3128);box-shadow:none}
 html.dark.ui2 body #homeMain .nd .ndT{color:#f6e8de}html.dark.ui2 body #homeMain .nd .ndS{color:#d8c2b6}
 html.dark.ui2 body #homeMain .nd :is(.ndTile,.ndProg,.ndK,.ndRole){background:#2e2622;color:#f1e4da;box-shadow:none}
+/* 2.9.96 (오너가 준 서브메뉴 시안: 다이어리 · 단어장 · AI 강사 화면 윗줄에는 공부방 · 자료함이 없음) 처음 화면이 아닐 때는 공부방 · 자료함 단추를 숨김 → 폭 390에서 설정 단추가 화면 밖으로 나가던 것도 고침 */
+html.ui2 body:not(.mhome) #top :is(#bCh,#bVlt){display:none!important}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -9144,7 +9146,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.95';
+const VER = '2.9.96';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
