@@ -2438,8 +2438,8 @@ html.dark #ndNav button.on{color:#ff7a52}
 /* 2.10.17 새 디자인 AI 강사 (관리자 먼저 · 시안 ③): 위 로봇 그림 띠 · 제목은 그림 아래 크게 · 말하기/묻기 나란히 · 이런 질문도 해보세요 */
 #akHero,#akSug{display:none}
 html.ui2 body.nd #sheetAsk .hd .aihd{visibility:hidden}
-html.ui2 body.nd #akHero{display:block;position:relative;margin:-8px 0 10px;padding:14px 0 10px;text-align:center;border-radius:22px;background:radial-gradient(70% 90% at 50% 20%,#dfe9ff 0%,#eef2ff 45%,rgba(255,240,232,0) 100%)}
-html.ui2 body.nd #akHero .bot{display:inline-block;font-size:62px;line-height:1;filter:drop-shadow(0 6px 8px rgba(80,90,200,.25));animation:akBob 2.6s ease-in-out infinite}
+html.ui2 body.nd #akHero{display:block;position:relative;margin:-6px 0 10px;text-align:center}
+html.ui2 body.nd #akHero .bot{display:block;height:150px;margin:0 4px;border-radius:20px;background:url(img/ui/aibot.webp?v=1) center/cover no-repeat}
 html.ui2 body.nd #akHero .w{position:absolute;top:30px;font-style:normal;font-size:20px;padding:6px 9px;border-radius:16px;background:#fff;box-shadow:0 3px 8px rgba(90,100,200,.14)}
 html.ui2 body.nd #akHero .w.l{left:14%}
 html.ui2 body.nd #akHero .w.r{right:14%}
@@ -2463,6 +2463,37 @@ html.dark.ui2 body.nd #akHero b{color:#9fb2ff}
 /* 2.10.18 새 디자인 드라마 화면 윗줄 (관리자 먼저 · 시안 ①): 단어 복습 · AI 강사 · 출력 그림도 첫 화면처럼 흰 동그라미 + 갈색 선 그림 (노랑 · 민트 · 하늘 바탕 대신) */
 html.ui2 body.nd #top :is(#bVoc,#bAsk,#bPrint) .i{background:#fff;color:var(--cocoa)}
 html.ui2 body.nd #top #bAsk .i{color:#ef5a2f}
+/* 2.10.19 새 디자인 ② 드라마 다이어리 · ③ AI와 대화 (관리자 먼저 · 오너 시안) */
+html.ui2 body.nd #homeMain .u2.ndDr{display:flex;flex-direction:column;gap:10px}
+html.ui2 body.nd #homeMain .u2.ndDr>*{order:5;margin-top:0!important;margin-bottom:0!important}
+html.ui2 body.nd #homeMain .u2.ndDr>.scrT{order:0}
+html.ui2 body.nd #homeMain .u2.ndDr>.u2Today{order:1}
+html.ui2 body.nd #homeMain .u2.ndDr>.ndDays{order:2}
+html.ui2 body.nd #homeMain .u2.ndDr>.u2Rows{order:3}
+.ndDays{display:flex;flex-direction:column;padding:4px 8px;background:#fff;border-radius:20px;box-shadow:0 3px 10px rgba(140,90,60,.1)}
+.ndDays button{display:flex;align-items:center;gap:12px;padding:11px 8px;border:0;border-bottom:1px solid #f3e9e3;background:none;text-align:left;color:#3d2f29;font:700 15px/1.3 var(--sans);border-radius:12px}
+.ndDays button:last-child{border-bottom:0}
+.ndDays button>i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #d9cdc6;display:grid;place-items:center;font:900 12px/1 system-ui;font-style:normal;color:#fff}
+.ndDays button.ok>i{background:#ef5a2f;border-color:#ef5a2f}
+.ndDays button.on{background:#fdeee6}
+.ndDays button.on>i{border-color:#ef5a2f;color:#ef5a2f;font-size:10px}
+.ndDays button>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ndDays button>b{color:#ef5a2f;font-size:20px}
+.ndDays button>em{font-style:normal;width:20px;height:20px;border-radius:50%;background:#ef5a2f;color:#fff;display:grid;place-items:center;font-size:11px}
+.ndDays button:active{transform:scale(.98)}
+html.dark .ndDays{background:#2e2622}
+html.dark .ndDays button{color:#eadbd3;border-bottom-color:#3d322d}
+html.dark .ndDays button.on{background:#3a2a22}
+#tkHero{display:none}
+html.ui2 body.nd #tkSet{display:flex;flex-direction:column}
+html.ui2 body.nd #tkSet>*{order:5}
+html.ui2 body.nd #tkSet>.scrT{order:0}
+html.ui2 body.nd #tkSet>#tkHero{order:1;display:block;height:160px;margin:4px 0 10px;border-radius:22px;background:url(img/ui/aibot.webp?v=1) center/cover no-repeat;box-shadow:0 6px 16px rgba(120,110,220,.18)}
+html.ui2 body.nd #tkSet>#tkStep2{order:2}
+html.ui2 body.nd #tkSet>#tkOwn{order:3}
+html.ui2 body.nd #tkStep2>.tkQ,html.ui2 body.nd #tkStep2>#tkAll{display:none}
+html.ui2 body.nd .tkTiles .tkOwnT{color:#6b5a52}
+html.ui2 body.nd .tkTiles .tkOwnT .tkIc{font-size:30px;font-weight:300;color:#8b7368}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2609,6 +2640,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
   <div class="bd" id="tkBd">
     <div id="tkSet">
       <div class="scrT" data-scr="2"><div class="scrTx"><h2 class="u2H">AI와 대화</h2><p class="u2Hs">상황을 골라 영어로 말해 봐요</p></div><div class="scrB"><button type="button" id="tkMineB" aria-label="지난 대화 다시 보기" title="지난 대화 다시 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></svg></button></div></div>
+      <div id="tkHero" aria-hidden="true"></div>
       <div class="tkStep" id="tkOwn"><div class="tkQ">어떤 상황에서 대화할까요?<button type="button" id="tkDice" aria-label="다른 상황">🎲 다른 상황</button></div>
         <textarea id="tkSit" rows="2" placeholder="예: 늦은 밤 호텔에 도착해서 예약한 방이 없다고 한다"></textarea>
         <div class="tkRo"><label><span>AI 상대</span><input id="tkAiR" placeholder="예: 호텔 직원"></label><label><span>나</span><input id="tkMeR" placeholder="예: 출장 온 손님"></label></div>
@@ -2720,7 +2752,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
 <div class="sheet" id="sheetAsk">
   <div class="hd"><b class="aihd"><svg class="i"><use href="#i-ai"/></svg> AI 강사에게 질문</b><button class="btn g" data-close>닫기</button></div>
   <div class="bd">
-    <div id="akHero" aria-hidden="true"><i class="w l">🔊</i><span class="bot">🤖</span><i class="w r">🎧</i><b>AI 강사에게 질문</b></div>
+    <div id="akHero" aria-hidden="true"><span class="bot"></span><b>AI 강사에게 질문</b></div>
     <button class="btn g" id="akTalk">💬 AI와 회화 연습 · 상황 대화 (말하면 고쳐 줘요)</button>
     <div class="akctx">
       <div class="nav"><button id="akPrev" title="앞 문장">◀</button><span id="akWho"></span><button id="akNext" title="뒤 문장">▶</button></div>
@@ -5422,8 +5454,11 @@ function openTalk() {
   if (!tkOn()) { toast('AI 대화는 로그인한 회원용입니다 · 앱을 새로 고친 뒤 다시 눌러 주세요', 4000); setMode('diary'); return; }
   const P = TK.p || S.tkP || {};
   const fv = tkFav(), used = Object.keys(S.tkUse || {}).length;   // 1.31.0: 자주 하는 상황이 맨 앞 · 누르면 바로 시작
-  $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).slice(0, 10).map((i, k) => `<button data-i="${i}"><i class="tkIc" aria-hidden="true">${tkIcon(TK_PRE[i][0])}</i><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
-  $('#tkPre').querySelectorAll('button').forEach(b => b.onclick = () => tkPick(+b.dataset.i, true));
+  const ndT = ndOn();   /* 2.10.19 새 디자인 ③: 상황 5칸 + '직접 상황 만들기' */
+  $('#tkPre').innerHTML = [fv].concat(tkOrder(fv)).slice(0, ndT ? 5 : 10).map((i, k) => `<button data-i="${i}"><i class="tkIc" aria-hidden="true">${tkIcon(TK_PRE[i][0])}</i><b>${esc(TK_PRE[i][0])}</b><small>AI 상대: ${esc(TK_PRE[i][2])}</small>${k ? '' : `<em>${used ? '자주 하는 상황' : '추천'}</em>`}</button>`).join('');
+  if (ndT) $('#tkPre').insertAdjacentHTML('beforeend', '<button type="button" class="tkOwnT"><i class="tkIc" aria-hidden="true">＋</i><b>직접 상황 만들기</b></button>');
+  $('#tkPre').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => tkPick(+b.dataset.i, true));
+  if (ndT) $('#tkPre .tkOwnT').onclick = () => { const o = $('#tkOwn'); o.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#tkSit').focus(), 350); };
   $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; tkDice(); tkWordsUI(); tkMicUI(); $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('label').style.display = TK_SR ? '' : 'none'; tkMuteUI();
   const hero = LIB.me.hero || null;
   tkSeg('tkMeG', P.mg || (hero && hero.g) || ''); tkSeg('tkAiG', P.ag || ''); tkSeg('tkLv', P.lv || 'mid');
@@ -7642,6 +7677,16 @@ function u2Render() {
   setTimeout(u2WhyMaybe, 300);
 }
 /* 2.9.95 새 디자인 (오너: "챗지피티가 디자인 한건데 이걸바탕으로 ui를 개선 할 수 있으면 개선해줘" → "관리자만 먼저"): 관리자·준관리자에게만 먼저 보임 */
+/* 2.10.19 새 디자인 ② 드라마 다이어리 (오너 시안: "드라마 다이어리하고 ai와 대화도 이 이미지에 맞춰줘"): 오늘의 한 편 아래 Day 목록 4줄 – 들은 편 ✓ · 이번 편 ▶ · 다음 편 ○ (누르면 그 Day 듣기) */
+function ndDays(key, cf) {
+  try {
+    const fo = (LIB && LIB.folders || []).find(x => x.key === (key === 'continuous' && cf ? (LIB.folders.find(y => y.files.some(z => z.id === cf.id)) || {}).key : key));
+    const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : []; if (fs.length < 2) return '';
+    const seen = safeJSON(localStorage.getItem('kdp.seen')) || {}, ci = Math.max(0, cf ? fs.findIndex(f => f.id === cf.id) : 0), a = Math.max(0, Math.min(ci - 1, fs.length - 4));
+    return `<div class="ndDays">${fs.slice(a, a + 4).map(f => { const L = label(f), on = cf && f.id === cf.id, ok = !on && seen[f.id];
+      return `<button type="button" data-id="${esc(f.id)}" class="${on ? 'on' : ok ? 'ok' : ''}"><i aria-hidden="true">${on ? '▶' : ok ? '✓' : ''}</i><span>${esc(L.t1)}</span>${on ? '<b aria-hidden="true">›</b>' : ok ? '<em aria-hidden="true">✓</em>' : ''}</button>`; }).join('')}</div>`;
+  } catch (e) { return ''; }
+}
 function ndOn() { const me = LIB && LIB.me; return !!(me && /^(owner|max)$/.test(me.plan || '') && S.nd !== false && ui2()); }
 function u2Drama() {
   const fja = flSel() === 'ja', H = $('#homeMain'), key = u2Key(), adv = u2HasAdv(), p = u2Pick(key), v = (LVL[fja ? 'ja' : 'en'] || {})[key];
@@ -7649,11 +7694,13 @@ function u2Drama() {
   const CL = fja ? [] : chFields(), ck = key === 'my' || CH_MY0 ? 'my' : chCur(), cc = CL[chIdx(CL, ck)], pv = !!(cc && !cc.own);
   const chBar = chBarHTML('u2Ch', CL, CH_MY0 ? 'my' : key);
   const chTip = !fja && LIB && LIB.me && AUTH.t ? `<div class="u2ChTip">${pv ? '<span>나머지 편은 [⚙ 채널 설정]에서 내 채널로 정하면 들을 수 있어요</span>' : ck === 'my' && !myRoleTxt() ? '<span>✨ 내가 정한 역할은 역할을 적으면 드라마가 만들어져요</span><button type="button" class="u2ChGo" id="u2ChMy">내 역할 적기 ›</button>' : ''}</div>` : '';
-  H.innerHTML = `<div class="u2">
+  const nd = ndOn() && !fja;
+  H.innerHTML = `<div class="u2${nd ? ' ndDr' : ''}">
     ${scrT(1, chBar ? '' : `${fja ? '내 역할: ' + esc(jaSerOf().n) : key === 'my' ? '✨ 나만의 드라마: ' + esc(((MYROLE && MYROLE.t) || '직접 적은 역할').slice(0, 40)) : trk ? '내 이야기: ' + esc(trk) : esc(heroRoleLabel())}`)}${chBar || ''}${chTip}
     ${!chBar && (adv || u2Has('c1') || (!fja && (u2Has('my') || key === 'my'))) ? `<div class="u2Seg${[adv, u2Has('c1'), !fja && u2Has('my')].filter(Boolean).length >= 3 ? ' u2S4' : u2Has('c1') && adv ? ' u2S3' : ''}" role="tablist">${JA_K.concat(fja ? [] : ['my']).filter(k => k === 'continuous' || u2Has(k) || k === key).map(k => `<button type="button" data-k="${k}" class="${key === k ? 'on' : ''}">${fja ? JA_LV[JA_K.indexOf(k)] : enLv(k)}</button>`).join('')}</div>` : ''}
     ${v ? `<details class="u2Lv"><summary>📏 수준 <b>${v[0]}</b> (${v[1]})<i>근거</i></summary><ul>${v[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>실제 대본 표본을 잰 자체 분석 추정치예요 · 공식 시험 등급은 아니에요</small></details>` : ''}
-    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} 듣기</span></button>
+    <button class="u2Today" id="u2D" type="button"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">${esc(p.how)}${key !== 'continuous' && p.how !== (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) ? ' · ' + (fja ? JA_LV[JA_K.indexOf(key)] : enLv(key)) : ''}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span><span class="u2Play">${U2I.play} ${nd ? '듣고 따라 말하기' : '듣기'}</span></button>
+    ${nd ? ndDays(key, p.f) : ''}
     <div class="u2Rows">
       <button class="u2Row" id="u2L" type="button">${U2I.list}<span>모든 Day 목록<small>날짜 고르기 · 재생목록 만들기 · 여러 날 출력</small></span><i>›</i></button>
       <button class="u2Row" id="u2W" type="button">${U2I.w}<span>${fja ? '일본어 단어장' : '단어 복습'}<small>${fja ? '매일 20 + 드라마 10' : '드라마에 나온 단어 카드'}</small></span><i>›</i></button>
@@ -7666,6 +7713,7 @@ function u2Drama() {
   if ($('#u2ChGo')) $('#u2ChGo').onclick = () => chToSet(ck);
   if ($('#u2ChMy')) $('#u2ChMy').onclick = () => chToSet('my');
   $('#u2D').onclick = p.go;
+  H.querySelectorAll('.ndDays button[data-id]').forEach(b => b.onclick = () => { const f = fileById(b.dataset.id); if (f) homeOpen(f, true); });
   $('#u2L').onclick = () => fja ? (S.jtab = key, saveS(), jaList(true)) : homeList(key);
   $('#u2W').onclick = () => fja ? openJa('words') : $('#bVoc').click();
   if ($('#u2Me')) $('#u2Me').onclick = hmRoleGo;
@@ -9341,7 +9389,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.18';
+const VER = '2.10.19';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
