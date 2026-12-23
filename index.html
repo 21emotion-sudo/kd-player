@@ -2349,6 +2349,10 @@ html.dark.ui2 body.nd #homeMain .ndXp{background:#2e2622;border-color:#4a3a30;co
 html.dark.ui2 body.nd #homeMain .u2Row>svg{background:#3a2e28}
 /* 2.10.2 화면 넘길 때 미리 그린 통역 그림에도 통역 창 자체 로고 줄은 빼 둠 */
 html.ui2 body #swGh #itTop{display:none!important}
+/* 2.10.3 (오너: "day 날짜를 버튼처럼 누르면 줄었다가 원래로 · 풀다운 표시 누르면 목록이 있는것을 알수있게") Day 날짜 칸 = 눌리는 단추 + 아래 화살표(▾) */
+html body .b.title>.d{display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 0 rgba(40,50,90,.35);transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html body .b.title>.d::after{content:'';width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;opacity:.9;margin-left:2px}
+html body .b.title>.d:active{transform:scale(.94);box-shadow:0 0 0 rgba(40,50,90,.35)}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -9167,7 +9171,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.2';
+const VER = '2.10.3';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
