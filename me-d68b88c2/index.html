@@ -2372,7 +2372,7 @@ html.ui2 body.nd #itMic .itE{flex:none;width:46px;height:46px;font-size:22px;bac
 html.ui2 body.nd #itMic.warm{background:none;background-image:none;box-shadow:none}
 html.ui2 body.nd #itMic:is(.warm,.busy) .itE{background:#fff url(img/ui/micwait.webp?v=2) center/84% no-repeat;box-shadow:0 0 0 5px rgba(160,140,130,.12),0 3px 8px rgba(0,0,0,.08);color:transparent}
 html.ui2 body.nd #itMic:is(.warm,.busy) .itT{color:#9a8378}
-html.ui2 body.nd #itMic.rec .itE{background:radial-gradient(circle at 35% 30%,#8fe0b0,#3cc276 55%,#22a35a);box-shadow:0 0 0 5px rgba(46,170,100,.15),0 4px 10px rgba(46,170,100,.3)}
+html.ui2 body.nd #itMic.rec:not(.spk) .itE{background:url(img/ui/listen.webp?v=1) center/100% no-repeat;box-shadow:0 0 0 5px rgba(124,77,255,.14),0 4px 10px rgba(124,77,255,.3)}
 html.ui2 body.nd #itMic.rec.rdy:not(.spk) .itE{transform:scale(calc(1 + var(--lv, 0) * .2))}
 html.ui2 body.nd #itMic:active .itE{transform:scale(.92)}
 html.ui2 body.nd #itMic .itT{overflow:visible;white-space:nowrap}
@@ -2380,6 +2380,11 @@ html.ui2 body.nd #itMidR{flex:1 1 auto;min-width:0;display:flex;flex-direction:c
 html.ui2 body.nd #itMidR #itSt{font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 html.ui2 body.nd #itMidR #itSens{margin:0;gap:6px}
 html.dark.ui2 body.nd #itMic{color:#ffb08a}
+/* 2.10.8 (오너: "듣는중은 다 이 이모티콘으로 바꿔줘") 듣는 중 = 헤드폰 그림 (통역 큰 단추 · AI 대화 · 따라 읽기) */
+html body #itMic.rec:not(.spk) .itE{background:url(img/ui/listen.webp?v=1) center/100% no-repeat;box-shadow:none;color:transparent}
+html body .lsI{display:inline-block;width:1.35em;height:1.35em;margin:-.2em .35em -.25em 0;vertical-align:middle;background:url(img/ui/listen.webp?v=1) center/100% no-repeat;border-radius:50%;animation:lsP 1.4s ease-in-out infinite}
+@keyframes lsP{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){html body .lsI{animation:none}}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -5773,7 +5778,7 @@ function tkMic(lang, btn, auto) {
       $('#tkWait').textContent = `🎤 말이 들리지 않아 마이크를 쉬게 했어요 · 말하려면 [🎤 ${tkFN()}로] 또는 [🎤 한국어로]를 누르세요`;
     }
   };
-  btn.textContent = lang === 'ko-KR' ? '● 한국어 듣는 중' : '● ' + tkFN() + ' 듣는 중'; btn.classList.add('rec');
+  btn.innerHTML = '<i class="lsI" aria-hidden="true"></i>' + (lang === 'ko-KR' ? '한국어 듣는 중' : esc(tkFN()) + ' 듣는 중'); btn.classList.add('rec');   /* 2.10.8 듣는 중 = 오너가 고른 헤드폰 그림 */
   if (tkHandsOn()) $('#tkWait').textContent = lang === 'ko-KR' ? '🎤 한국어로 말하세요 · 멈추면 바로 보내요' : `🎤 ${tkFN()}로 말하세요 · 멈추면 바로 보내요`;
   try { r.start(); } catch (e) { tkRec = null; btn.textContent = lab; btn.classList.remove('rec'); if (!auto) toast('음성 입력을 시작하지 못했어요'); }
 }
@@ -5825,7 +5830,7 @@ function tkMicUI() {
   $('#tkHands').closest('label').style.display = v || TK_SR ? '' : 'none';
   $('#tkHandsS').textContent = v ? `한국어·${tkFN()} 아무거나 · 저절로 들어요` : TK_IOS ? '🎤를 한 번 누르고 말하면 바로 보내요' : 'AI가 말한 뒤 마이크가 저절로 켜져요';
 }
-function tkVBtn(st) { const b = $('#tkMic'); b.classList.toggle('rec', st === 'rec'); b.classList.remove('ask'); b.disabled = st === 'busy'; b.classList.toggle('tkCut', st === 'say'); b.textContent = st === 'rec' ? '● 듣는 중 · 누르면 보내기' : st === 'busy' ? '받아쓰는 중…' : st === 'say' ? '✋ 끊고 말하기' : '🎤 말하기'; if (st !== 'rec') b.style.removeProperty('--lv'); }
+function tkVBtn(st) { const b = $('#tkMic'); b.classList.toggle('rec', st === 'rec'); b.classList.remove('ask'); b.disabled = st === 'busy'; b.classList.toggle('tkCut', st === 'say'); b.textContent = st === 'rec' ? '' : st === 'busy' ? '받아쓰는 중…' : st === 'say' ? '✋ 끊고 말하기' : '🎤 말하기'; if (st === 'rec') b.innerHTML = '<i class="lsI" aria-hidden="true"></i>듣는 중 · 누르면 보내기'; if (st !== 'rec') b.style.removeProperty('--lv'); }
 function tkVAsk(msg) { TKV.quiet = false; tkVBtn('idle'); $('#tkMic').classList.add('ask'); $('#tkWait').textContent = msg || `👇 [🎤 말하기]를 누르고 한국어나 ${tkFN()}로 말하세요`; }
 /* 2.4.3 (오너: "[말하기]를 누르면 다시 들어요 – 이기능이 안되고 있어"): 아이폰은 상대 목소리를 튼 뒤 소리 장치가 'interrupted'·'suspended'로 남고
    resume()이 끝나지 않을 때가 있음 → 기다림을 0.8초로 끊고, 누른 순간에 장치가 멈춰 있으면 새로 만듦 */
@@ -6117,7 +6122,7 @@ function itOn() { return verGE(AUTH.v, '5.9.0') && !!(window.MediaRecorder && na
    warm = 준비 중 (회색, 누를 수 없음) → rec + rdy = 🎤와 '듣는 중'이 함께 숨 쉼 · 멈춤은 옆 #itStop */
 function itBtn(st) { const b = $('#itMic'); b.classList.toggle('rec', st === 'rec'); b.disabled = st === 'busy' || st === 'warm'; b.classList.toggle('busy', st === 'busy'); b.classList.toggle('say', st === 'say'); b.classList.toggle('warm', st === 'warm');
   b.classList.toggle('rdy', st === 'rec' && (!LV.on || !!LV.rdy));
-  b.querySelector('.itE').textContent = st === 'rec' ? '👂' : st === 'busy' ? '💭' : st === 'say' ? '🔊' : '🎙️';   // 1.46.0 (오너: "통역시작버튼 좀더 귀엽게")
+  b.querySelector('.itE').textContent = st === 'rec' ? '' : st === 'busy' ? '💭' : st === 'say' ? '🔊' : '🎙️';   // 1.46.0 (오너: "통역시작버튼 좀더 귀엽게")
   b.querySelector('.itT').textContent = st === 'rec' ? '듣는 중' : st === 'busy' ? '옮기는 중…' : st === 'warm' ? '준비 중…' : st === 'say' ? '읽는 중 · 건너뛰기' : '통역 시작'; if (st !== 'rec') { b.style.removeProperty('--lv'); itMeter(0); } try { lvPhUI(); } catch (e) { } itStopUI(); }
 function itStopUI() { const x = $('#itStop'); if (x) x.hidden = !(IT.on || LV.on || IT.mr || IT.say); $('#itp').classList.toggle('itRun', !!(IT.on || LV.on || IT.mr || IT.say)); }
 function itSt(t) { $('#itSt').textContent = t; }
@@ -6584,7 +6589,7 @@ function lvPhUI() {   // 큰 통역 단추: 🎤 듣는 중 (마이크 열림 ·
   if (!LV.on || !b.classList.contains('rec')) return;
   const pend = ss && ['F', 'K'].some(k => ss[k] && ss[k].pend && ss[k].pend.length);
   b.classList.toggle('rdy', !!LV.rdy && !spk);
-  b.querySelector('.itE').textContent = spk ? '🔊' : '🎤';
+  b.querySelector('.itE').textContent = spk ? '🔊' : '';
   b.querySelector('.itT').textContent = spk ? '통역 중 · 건너뛰기' : pend ? '듣는 중 · 끝나면 통역' : '듣는 중';
 }
 function lvHush(ss) { if (!ss) return; ['F', 'K'].forEach(k => { const s = ss[k]; if (!s) return; (s.srcs || []).forEach(x => { try { x.stop(); } catch (e) { } }); s.srcs = []; s.until = 0; s.pend = []; }); if (LV.ph === 'spk') { LV.ph = 'lis'; lvPhUI(); } }
@@ -7122,7 +7127,7 @@ function tkRedo(c, id) {
         $('#rdRes').innerHTML = `<b class="${n >= 80 ? 'ok' : n >= 50 ? 'mid' : 'lo'}">${n >= 80 ? '✓ 잘했어요' : n >= 50 ? '조금만 더' : '다시 해 볼까요?'} ${n}점</b><br><span>들린 말: ${esc(got)}</span>`;
         if (n >= 80 && tkHandsOn()) setTimeout(() => { if (alive() && R.i === steps.indexOf(st)) { R.i++; show(); } }, 1600);
       };
-      $('#rdMic').textContent = '● 듣는 중 (누르면 멈춤)'; $('#rdMic').classList.add('rec'); $('#rdRes').textContent = '';
+      $('#rdMic').innerHTML = '<i class="lsI" aria-hidden="true"></i>듣는 중 (누르면 멈춤)'; $('#rdMic').classList.add('rec'); $('#rdRes').textContent = '';
       try { r.start(); } catch (e) { R.rec = null; $('#rdMic').textContent = '🎤 말하기'; }
     };
     $('#rdMic').onclick = listen;
@@ -9241,7 +9246,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.7';
+const VER = '2.10.8';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
