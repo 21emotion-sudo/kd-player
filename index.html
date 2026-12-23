@@ -6320,8 +6320,13 @@ $('#itMic').onclick = async () => {
   if (IT.say) { try { speechSynthesis.cancel(); } catch (e) { } IT.say(); return; }
   if (IT.mr) { IT.stop && IT.stop(); return; }
   if (IT.busy) return;
-  if (!(await itPrep())) return;
+  /* 2.9.90 (오너: "통역 시작후 준비중이 너무 늦게떠"): 누른 순간 '준비 중' · 마이크를 여는 동안 서버 열쇠도 같이 받음 (예전: 마이크 → 열쇠 → 연결 차례로) */
+  const lvW = !LV.bad && S.itLv !== false && lvAvail();
+  if (lvW) { itBtn('warm'); itSt('실시간 통역 준비 중…'); LV.tokP = gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) }); LV.tokP.catch(() => { }); }
+  const lvDrop = () => { const tp = LV.tokP; LV.tokP = null; if (tp) tp.then(r => r && r.id && gsPost('liveEnd', { id: r.id, used: 0, talk: 0, tr: 0 })).catch(() => { }); };
+  if (!(await itPrep())) { lvDrop(); if (lvW) { itBtn('idle'); itSt(''); } return; }
   if (lvOk()) { lvStart(); return; }   // 2.1.0 실시간 통역
+  lvDrop(); if (lvW) itBtn('idle');
   IT.on = true; IT.miss = 0; IT.idle = 0; setTimeout(itListen, micSnd(true) + 60);   // 2.4.2·2.4.3 켜짐 알림음이 끝난 뒤 듣기 (알림음이 녹음되지 않게)
 };
 $('#itLv').onchange = () => { S.itLv = $('#itLv').checked; saveS(); if (!S.itLv && (LV.on || LV.ss)) lvStop(); LV.bad = 0; itLeftSet(); itFl(); itNote(); };
@@ -6605,7 +6610,8 @@ function lvGone(s, e) {   // 열려 있던 세션이 닫힘 (시간 끝 · 서�
   if (Date.now() - LV.t0 > (LV.sec - 20) * 1000) lvRenew(); else lvStop('실시간 통역 연결이 끊겼어요 (' + e.code + ') · 다시 누르세요');
 }
 async function lvConnect() {
-  const r = await gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) });
+  const tp = LV.tokP; LV.tokP = null;   /* 2.9.90 누를 때 미리 받기 시작한 열쇠 */
+  const r = await (tp || gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) }));
   LV.id = r.id; LV.trId = r.id; LV.sec = r.sec; LV.t0 = Date.now(); LV.talk = 0; LV.lastV = Date.now(); LV.base = r.left; LV.max = r.max; LV.week = r.week; lvLeft();
   LV.two = !!r.tokK;   // 2.1.4: 서버 v5.12.1+ = 세션마다 설정이 고정된 열쇠 (앱이 보낸 설정은 Google이 무시함)
   /* 2.3.12: 서버 v5.12.4+ 는 받아쓰기 전용 세션 열쇠(tokT)도 줌 – 못 열어도 통역은 그대로 */
@@ -9049,7 +9055,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.89';
+const VER = '2.9.90';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
