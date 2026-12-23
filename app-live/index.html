@@ -2272,7 +2272,7 @@ html.dark body .ivPop p{color:#cbbfb2}
 html body .ivPop button{min-height:46px;padding:0 26px;border:0;border-radius:14px;background:#e0603a;color:#fff;font:inherit;font-weight:700;font-size:16px}
 @keyframes ivU{0%{transform:scale(.3) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes ivF{from{opacity:0}}
-/* 2.9.75 비밀 자료함 자물쇠 단추의 빨간 숫자 */
+/* 2.9.75 자료함 자물쇠 단추의 빨간 숫자 */
 #top #bVlt{position:relative}
 #vltN{position:absolute;top:1px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e8251a;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
 #vltN[hidden]{display:none}
@@ -2405,7 +2405,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <button class="ic" id="bAsk" title="AI 강사에게 질문"><svg class="i"><use href="#i-ai"/></svg><span>AI 강사</span></button>
       <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg><span>출력</span></button>
       <button id="u2Lang" type="button" title="공부할 외국어" aria-haspopup="true" aria-expanded="false"></button><div id="u2LangP" role="menu"></div>
-      <button class="ic" id="bVlt" type="button" title="비밀 자료함" style="display:none"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>자료함</span><i id="vltN" hidden></i></button>
+      <button class="ic" id="bVlt" type="button" title="자료함" style="display:none"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>자료함</span><i id="vltN" hidden></i></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
       <nav id="swDots" aria-label="화면 넘기기"></nav>
     </header>
@@ -4474,7 +4474,7 @@ async function sync(manual) {
     const lib = await gs('listLibrary', manual);
     if (SYNC_STOP) return;   // 2.9.30 넘기는 동안 전 채널 목록은 버림   // 1.46.0: 손으로 새로 고침 = 서버 목록 캐시를 건너뜀
     if (lib && lib.me && lib.me.price) lib.me.price = String(lib.me.price).replace(/ · 추가 분야[^·]*/g, ''); LIB = lib; await DB.put('kv', 'lib', lib); jaAccSave();   // 1.61.5
-    try { vltUI(); } catch (e) { }   /* 2.9.75 비밀 자료함 단추 */
+    try { vltUI(); } catch (e) { }   /* 2.9.75 자료함 단추 */
     if (lib.track && lib.track.view) { CH_LC[lib.track.view] = lib; DB.put('kv', 'chl:' + lib.track.view, lib).catch(() => { }); }   // 2.9.12 채널별 목록 기억
     // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
     // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
@@ -8003,12 +8003,12 @@ $('#bFlip').onclick = () => {
 flipUI();
 if (!$('#bLoop').innerHTML) try { status(); } catch (e) {}
 $('#bSet').onclick = openSet; $('#veil').onclick = listShut;
-/* 2.9.75 비밀 자료함 연결: 화면·암호는 lib/vault.js, 서버는 Vault.gs (자료함 작업 대화방이 만듦) */
+/* 2.9.75 자료함 연결: 화면·암호는 lib/vault.js, 서버는 Vault.gs (자료함 작업 대화방이 만듦) */
 const VLT_ALL = false; /* 시험 기간: 관리자·준관리자에게만 보임. 오너가 열자고 하면 true */
 function vltOk() { const me = LIB && LIB.me; return !!(me && AUTH.t && me.named); }
 function vltSee() { const me = LIB && LIB.me; return !!(me && AUTH.t && verGE(AUTH.v, '5.19.5') && (VLT_ALL || me.plan === 'owner' || me.plan === 'max')); }
 let vltP = null, vltAcc = '', vltVf = /[?&]vf=/.test(location.search);
-function vltLocked() { toast('🔒 비밀 자료함은 구독 회원 전용입니다 · 친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요' + (LIB && LIB.me && LIB.me.price ? ' · ' + LIB.me.price : ''), 6000); }
+function vltLocked() { toast('🔒 자료함은 구독 회원 전용입니다 · 친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요' + (LIB && LIB.me && LIB.me.price ? ' · ' + LIB.me.price : ''), 6000); }
 function vltLoad() {
   return vltP || (vltP = new Promise((ok, no) => {
     const base = location.pathname.includes('/me-') ? '../' : '', s = document.createElement('script');
@@ -8994,7 +8994,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.76';
+const VER = '2.9.77';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
