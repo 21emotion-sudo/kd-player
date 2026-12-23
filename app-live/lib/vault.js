@@ -6,9 +6,10 @@
    비밀번호·비밀 열쇠·풀린 내용은 이 파일 밖(서버·localStorage·로그)으로 나가지 않음. 하나뿐인 예외 = 받은 사람이 누른 '신고' */
 (() => {
 'use strict';
-const VER = '1.1.3', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
+const VER = '1.1.4', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
 const te = new TextEncoder(), td = new TextDecoder(), SC = crypto.subtle;
-let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [];
+let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [], home = '';   /* home: 어느 단추로 열었는지 ch 공부방 · vt 자료함 */
+const first1 = () => ({ tab: home || 'ch' }), title1 = () => home === 'ch' ? '공부방' : '자료함';
 
 /* ---------- 작은 도구 ---------- */
 const rnd = n => crypto.getRandomValues(new Uint8Array(n));
@@ -104,7 +105,7 @@ async function showN(n) { let m = 0; try { m = K ? localN() : ((await getA(await
 function lock() {
   keepN();
   epoch++; stopRec(true); freeUrls(); if (K) { K.xs.fill(0); K.ks.fill(0); }
-  K = null; box = null; st = null; items = new Map(); chg = {}; bad = {}; busy = ''; sending = null; thumbs = new Map(); logKey = barMode = ''; lost = []; clearTimeout(rdT); view = { tab: 'ch' };
+  K = null; box = null; st = null; items = new Map(); chg = {}; bad = {}; busy = ''; sending = null; thumbs = new Map(); logKey = barMode = ''; lost = []; clearTimeout(rdT); view = first1();
 }
 let boxQ = Promise.resolve();
 function saveBox() { const k = K, b = te.encode(JSON.stringify(box)); return (boxQ = boxQ.catch(() => { }).then(async () => { const a = await getA(k.acc); if (!a) return; a.box = await seal(k.mk, b, 'box|' + k.acc); await putA(a); })); }
@@ -452,12 +453,13 @@ async function offer(L) {
   const w = view, a = await ask({ title: L.length > 1 ? `${L.length}개를 보낼까요?` : OBJ[L[0].kind] + ' 보낼까요?', text: L.map(x => `${x.name} (${mb(x.blob.size)})`).join('\n'), check: '휴대폰에 저장 허용', note: '끄면 받은 분도 앱 안에서만 볼 수 있어요. 켜면 받은 분 휴대폰에 파일이 남아, 나중에 지워도 흔적이 남을 수 있어요.', ok: '보내기' });
   if (!a || view !== w) return; const left = await sendAll(L, a.on); if (left.length && K && view === w && await ask({ title: `${left.length}개를 보내지 못했어요`, text: '다시 보낼까요?', ok: '다시 보내기' })) offer(left);
 }
+const inviteUrl = () => 'https://malnmal.com/?vf=' + st.code;
 function listFr() {
   const g = k => st.friends.filter(f => f.st === k);
   return `${g('in').map(f => `<div class="c"><b>${esc(f.name)}님의 친구 요청</b><small>${code2(f.c)} · ${when(f.at)}</small><div class="r"><button class="a g" data-act="ok" data-v="${f.c}">허락</button><button class="g" data-act="no" data-v="${f.c}">거절</button><button class="t" data-act="block" data-v="${f.c}">차단</button></div></div>`).join('')}
   ${g('on').map(f => `<button class="it" data-act="friend" data-v="${f.c}"><span class="g"><b>${esc(f.name)}</b><small>${chg[f.c] ? '<span class="e">열쇠가 바뀌었어요 · 눌러서 확인</span>' : f.ok ? (box.pins[f.c] || {}).ver === f.pk ? '안전 번호 확인함' : '연결됨' : '지금은 자료함을 쓸 수 없는 상태예요'}</small></span></button>`).join('')}
   ${g('out').map(f => `<div class="c"><div class="r"><span class="g">${code2(f.c)}<br><small>상대의 허락을 기다리는 중</small></span><button data-act="no" data-v="${f.c}">요청 취소</button></div></div>`).join('')}
-  <div class="c"><b>내 코드</b><div class="code">${code2(st.code)}</div><div class="r"><button class="g" data-act="copy">코드 복사</button><button class="g" data-act="qr">QR 보기</button></div><small>친구가 이 코드를 넣어 요청하고, 내가 허락하면 연결돼요.</small></div>
+  <div class="c"><b>내 코드</b><div class="code">${code2(st.code)}</div><div class="r"><button class="g" data-act="copy">코드 복사</button><button class="g" data-act="qr">QR 보기</button></div><button class="a" data-act="kakao">카톡으로 친구 초대</button><small>친구가 초대 링크를 열거나 이 코드를 넣어 요청하고, 내가 허락하면 연결돼요.</small></div>
   <form class="c" data-f="add"><b>친구 코드 넣기</b><input type="text" id="fc" aria-label="친구 코드" placeholder="ABCDE-12345" maxlength="14" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(view.vf || '')}"><button class="a">허락하고 요청 보내기</button></form>`;
 }
 const PG = {
@@ -525,14 +527,14 @@ async function show(o) {
 let pre = null, early = false;
 async function takePre() { const x = pre; pre = null; if (!x || !K || x.acc !== K.acc || Date.now() - x.at > 60000) return undefined; return (await x.p) || undefined; }
 function gate(mode, info) {
-  q('nav').hidden = q('footer').hidden = true; head('자료함'); view.gate = mode;
+  q('nav').hidden = q('footer').hidden = true; head(title1()); view.gate = mode;
   const mk = `<input type="password" id="p1" aria-label="자료함 비밀번호 (숫자 6자리)" placeholder="숫자 6자리" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"><input type="password" id="p2" aria-label="비밀번호 한 번 더" placeholder="한 번 더" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">`;
-  body(mode === 'open' ? `<form class="c" data-f="open"><b>자료함 비밀번호</b><input type="password" id="p1" aria-label="자료함 비밀번호"${info ? ' placeholder="숫자 6자리" inputmode="numeric" pattern="[0-9]*" maxlength="6"' : ''} autocomplete="off"><div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgot">비밀번호를 잊었어요</button>`
+  body(mode === 'open' ? `<form class="c" data-f="open"><b>공부방 · 자료함 비밀번호</b><input type="password" id="p1" aria-label="자료함 비밀번호"${info ? ' placeholder="숫자 6자리" inputmode="numeric" pattern="[0-9]*" maxlength="6"' : ''} autocomplete="off"><div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgot">비밀번호를 잊었어요</button>`
     : `<form class="c" data-f="make"><b>${info ? '이 기기에서 자료함 새로 시작' : '자료함 만들기'}</b>${info ? '<div class="n">이미 만든 자료함이 있어요 (다른 기기이거나, 이 기기의 데이터가 지워졌어요). 여기서 새로 시작하면 전에 받은 자료는 이 기기로 옮겨지지 않고, 아직 받지 않은 자료는 사라지며, 친구에게 \'열쇠가 바뀜\' 표시가 나옵니다.</div>' : '<p>친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요. 말N말 서버와 관리자도 내용을 볼 수 없어요.</p>'}${mk}<div class="n">비밀번호를 잊으면 관리자도 찾아 줄 수 없고, 받은 자료를 다시 볼 수 없어요.</div><label class="x"><input type="checkbox" id="agree"><span>공부 자료만 주고받고, 불법 자료나 남의 저작물은 보내지 않을게요</span></label><div class="e" role="alert"></div><button class="a">${info ? '새로 시작하기' : '만들기'}</button></form>`);
   const i = q('#p1'); if (i) { i.focus(); if (mode === 'open' && info) i.addEventListener('input', () => { if (PIN.test(i.value)) { const f = i.form, b = f && f.querySelector('button.a'); if (b && !b.disabled) f.requestSubmit ? f.requestSubmit(b) : b.click(); } }); }
 }
 async function start() {
-  head('자료함'); q('nav').hidden = q('footer').hidden = true; body('<p class="m" role="status">여는 중…</p>');
+  head(title1()); q('nav').hidden = q('footer').hidden = true; body('<p class="m" role="status">여는 중…</p>');
   try {
     const acc = await accId(); await purgeLocked(acc); const a = await getA(acc); if (a) { gate('open', a.pin); pre = { p: H.call({ op: 'state' }).catch(() => null), at: Date.now(), acc }; loadPq().catch(() => { }); return; }
     /* 1.1.2 만들기 화면을 바로 보여 주고 서버 확인은 뒤에서 (서버 답을 기다리느라 '여는 중…'이 오래 뜨던 것) */
@@ -555,7 +557,7 @@ async function enter() {
 async function refresh(first) {
   try { if (first) early = true; await sync(first ? await takePre() : undefined); early = false; } catch (e) { say2(''); if (first && K && !st.code) { body(`<div class="c"><p class="e">${esc(errT(e))}</p><button data-act="again">다시 하기</button></div>`); return; } toast(errT(e)); } early = false;
   if (K && !st.closed && view.pg === 'room') { const h = q('header h1'); if (h) h.textContent = roomName(view.k); pin(); paintLog(); paintBar(); }
-  else if (K && (st.closed || first || !view.pg)) { const c = q('#fc'); if (first || !(c && c.value)) paint(); }   /* 친구 코드를 적는 중이면 다시 그리지 않음 (사파리는 단추를 누르면 칸에서 벗어남) */
+  else if (K && (st.closed || first || !view.pg)) { const c = q('#fc'); if (first || !(c && (c.value || root.activeElement === c))) paint(); }   /* 친구 코드 칸을 눌렀거나 적은 글이 있으면 다시 그리지 않음 */
   V.badge(true);
 }
 async function act(fn, done) { if (view.run) return; view.run = 1; const w = view; try { const r = await fn(); if (r && r.v) await sync(r); if (K) { paint(); if (done) toast(done); } } catch (e) { toast(errT(e)); } finally { w.run = 0; } V.badge(true); }
@@ -593,9 +595,16 @@ const ACT = {
   selOn: () => { view.sel = view.sel ? null : []; paint(); }, selOne: v => ACT.pickOne(v),
   selMove: () => mover(view.sel), selDel: () => delVault(view.sel),
   copy: async () => { try { await navigator.clipboard.writeText(code2(st.code)); toast('코드를 복사했어요'); } catch (e) { toast('복사하지 못했어요 · 코드를 직접 알려 주세요'); } },
+  /* 카톡으로 초대: 앱이 준 invite(o) → 휴대폰 공유 창 → 링크 복사 순서로. 링크에는 내 코드만 들어 있고, 연결은 내가 허락해야 됨 */
+  kakao: async () => {
+    const url = inviteUrl(), text = '말N말 공부방에서 같이 공부해요 · 링크를 열고 친구 요청을 보내 주세요';
+    if (H.invite) { try { if (await H.invite({ url, text, code: code2(st.code) }) !== false) return; } catch (e) { } }
+    if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast('초대 링크를 복사했어요 · 카톡에 붙여 넣어 주세요'); } catch (e) { toast('카톡을 열지 못했어요 · 코드를 직접 알려 주세요'); }
+  },
   qr: async () => {
     try { await loadJs('vault-qr.js', () => !!window.VaultQR); } catch (e) { toast(errT(e)); return; }
-    const p = ask({ title: '내 자료함 QR', text: '친구가 휴대폰 카메라로 비추면 말N말이 열리고 내 코드가 채워져요.', ok: '닫기', no: false }), d = document.createElement('div'); d.className = 'qr'; d.innerHTML = window.VaultQR('https://malnmal.com/?vf=' + st.code); d.setAttribute('role', 'img'); d.setAttribute('aria-label', '내 자료함 QR'); q('.dlg form p').after(d); await p;
+    const p = ask({ title: '내 자료함 QR', text: '친구가 휴대폰 카메라로 비추면 말N말이 열리고 내 코드가 채워져요.', ok: '닫기', no: false }), d = document.createElement('div'); d.className = 'qr'; d.innerHTML = window.VaultQR(inviteUrl()); d.setAttribute('role', 'img'); d.setAttribute('aria-label', '내 자료함 QR'); q('.dlg form p').after(d); await p;
   },
   ok: v => act(() => H.call({ op: 'ok', c: v }), '연결됐어요'), no: v => act(() => H.call({ op: 'cut', c: v })),
   cut: async v => { if (await ask({ title: nameOf(v) + '님과 연결을 끊을까요?', text: '둘만의 공부방이 없어지고 그 안의 글과 자료가 두 사람 모두에게서 지워져요. 자료함에 다운받은 것과 함께 있는 단체 공부방은 그대로예요.', ok: '연결 끊기' })) act(async () => { const r = await H.call({ op: 'cut', c: v }); view = { tab: 'fr' }; return r; }, '연결을 끊었어요'); },
@@ -692,7 +701,8 @@ setInterval(async () => {
 const V = window.Vault = {
   ver: VER,
   init(h) { H = Object.assign({ base: '', badge() { }, onLocked() { } }, h); },
-  open() { if (!H.ok()) { H.onLocked(); return; } if (host && host.isConnected) return; mount(); if (!host.isConnected) document.body.appendChild(host); dark(); q('header').setAttribute('tabindex', '-1'); start(); },
+  /* tab: 'ch' 공부방부터 · 'vt' 자료함부터 */
+  open(tab) { if (!H.ok()) { H.onLocked(); return; } if (host && host.isConnected) return; home = tab === 'ch' || tab === 'vt' ? tab : ''; view = first1(); mount(); if (!host.isConnected) document.body.appendChild(host); dark(); q('header').setAttribute('tabindex', '-1'); start(); },
   /* 휴대폰의 '뒤로': 안쪽 화면이면 한 칸 뒤로, 아니면 닫기 */
   back() { if (!host || !host.isConnected) return; const d = root.querySelector('.dlg [data-no]'); if (d) d.click(); else if (K && (view.pg || view.folder)) ACT.back(); else V.close(); },
   /* force: 로그아웃처럼 보내는 중이라도 꼭 닫아야 할 때 */
