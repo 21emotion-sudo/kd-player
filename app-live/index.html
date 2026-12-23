@@ -2278,6 +2278,9 @@ html body .ivPop button{min-height:46px;padding:0 26px;border:0;border-radius:14
 #vltN[hidden]{display:none}
 /* 2.9.81 통역 마이크는 소리를 받을 준비가 됐을 때만 커졌다 작아졌다 (그 전·연결 중·옮긴 말 소리 중에는 멈춤) */
 html body #itMic .itE,html body #itMic.rec .itE,html body #itMic.busy .itE,html body #itMic.rec.spk .itE,html body #itMic.rec.rdy:not(.spk) .itT{animation:none}
+/* 2.9.84 카톡 초대 카드: 누르는 동안 조금 작게 */
+html body .ivCard{transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html body .ivCard:active{transform:scale(.96);box-shadow:0 1px 0 #f3dc9c}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -7284,6 +7287,13 @@ function ivCardHTML() {
   const bd = IV_BADGE.map(x => `<span class="ivB${n >= x ? ' on' : ''}">${n >= x ? '🎖️' : '🔒'} ${x}</span>`).join('');
   return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b>💬 카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b ? `<span class="ivBn">⚡ 빠른 대화 보너스 ${v.b}분 (친구 가입 보상)</span>` : ''}<i>›</i></button>`;
 }
+let IV_PRE = null, IV_PRE_P = null;
+function ivPrep() {   /* 2.9.84 처음 화면에 초대 카드가 보이면 카카오 도구와 초대 표를 미리 받아 둠 (표 = 서버에 2시간 · 여기서는 1시간만 씀) */
+  if (!ivCan() || !navigator.onLine || document.hidden) return;
+  ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); }).catch(() => { });
+  if (IV_PRE_P || (IV_PRE && Date.now() - IV_PRE.at < 3600000)) return;
+  IV_PRE_P = gsPost('inviteTok', {}).then(r => { if (r && r.t) IV_PRE = { r, at: Date.now() }; }).catch(() => { }).finally(() => { IV_PRE_P = null; });
+}
 function ivSdk() {
   if (window.Kakao && window.Kakao.Share) return Promise.resolve();
   return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = KAKAO_SDK; sc.integrity = KAKAO_SRI; sc.crossOrigin = 'anonymous'; sc.onload = ok; sc.onerror = () => no(new Error('카카오톡 연결을 불러오지 못했어요 · 인터넷을 확인해 주세요')); document.head.appendChild(sc); });
@@ -7292,7 +7302,10 @@ async function ivSend() {
   if (!ivCan()) { appShare(); return; }
   if (!navigator.onLine) { toast('인터넷 연결이 필요해요'); return; }
   try {
-    const both = await Promise.all([gsPost('inviteTok', {}), ivSdk()]), r = both[0];
+    /* 2.9.84 미리 받아 둔 초대 표 · 카카오 도구를 쓰면 누르자마자 카톡이 열림 (예전: 서버 답 약 2초 기다림) */
+    const pre = IV_PRE && Date.now() - IV_PRE.at < 3600000 ? IV_PRE.r : null; IV_PRE = null;
+    const both = await Promise.all([pre || gsPost('inviteTok', {}), ivSdk()]), r = both[0];
+    setTimeout(ivPrep, 8000);
     if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
     const ref = LIB && LIB.me && LIB.me.ref, url = SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : '');
     window.Kakao.Share.sendDefault({ objectType: 'feed',
@@ -7360,7 +7373,7 @@ function u2Render() {
   $('#u2Tw').onclick = () => { U2SUB = 'words'; homeRender(); $('#homeMain').scrollTop = 0; };
   $('#u2St').onclick = () => { const g = $('#u2Gl'), on = g.style.display === 'none'; if (on && !g.innerHTML) { g.innerHTML = hmGoals(); hmGoalsBind(); } g.style.display = on ? '' : 'none'; $('#u2St').setAttribute('aria-expanded', on); $('#u2St i').textContent = on ? '⌃' : '⌄'; };
   if ($('#u2Sh')) $('#u2Sh').onclick = appShare;   /* 2.9.74 (오너: "카톡공유만 남겨주고 지금있는 공유는 없애줘") 카드 뺌 */
-  if ($('#ivGo')) $('#ivGo').onclick = ivSend;   /* 2.9.65 카톡 초대 */
+  if ($('#ivGo')) { $('#ivGo').onclick = ivSend; setTimeout(ivPrep, 1500); }   /* 2.9.65 카톡 초대 · 2.9.84 미리 준비 */
   planTipBind(H);
   setTimeout(u2WhyMaybe, 300);
 }
@@ -8999,7 +9012,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.83';
+const VER = '2.9.84';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
