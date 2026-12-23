@@ -7369,7 +7369,7 @@ async function ivSend() {
     if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
     const ref = LIB && LIB.me && LIB.me.ref, url = SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : '');
     window.Kakao.Share.sendDefault({ objectType: 'feed',
-      content: { title: '말N말 – 내 일터가 무대인 영어·일본어 드라마', description: '매일 한 편 듣고 AI와 말해 봐요 · 열어서 홈 화면에 추가하면 앱처럼 써요', imageUrl: SHARE_URL + 'icon-512.png', imageWidth: 512, imageHeight: 512, link: { mobileWebUrl: url, webUrl: url } },
+      content: { title: '말N말 – 내 일터가 무대인 영어·일본어 드라마', description: '매일 한 편 듣고 AI와 말해 봐요\n홈 화면에 추가하면 앱처럼 써요'   /* 2.9.92 (오너: "카톡링크에서 줄바꾸기좀 신경써줘"): 낱말 가운데서 줄이 넘어가지 않게 두 줄로 나눔 */, imageUrl: SHARE_URL + 'icon-512.png', imageWidth: 512, imageHeight: 512, link: { mobileWebUrl: url, webUrl: url } },
       buttons: [{ title: '말N말 열기', link: { mobileWebUrl: url, webUrl: url } }], serverCallbackArgs: { t: r.t } });
     IV_T = r.t; ivPoll(0);
   } catch (e) { toast((e && e.message) || '카톡 초대를 열지 못했어요', 3500); }
@@ -8126,7 +8126,7 @@ async function vltInvite(o) {   /* 2.9.91 공부방 친구 초대를 카톡으�
   try {
     await ivSdk(); if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
     window.Kakao.Share.sendDefault({ objectType: 'feed',
-      content: { title: '말N말 공부방 초대', description: String(o.text || '').slice(0, 100), imageUrl: SHARE_URL + 'icon-512.png', link: { mobileWebUrl: o.url, webUrl: o.url } },
+      content: { title: '말N말 공부방 초대', description: String(o.text || '').replace(/\s*·\s*/g, '\n').slice(0, 100)   /* 2.9.92 ' · ' 자리에서 줄바꿈 */, imageUrl: SHARE_URL + 'icon-512.png', link: { mobileWebUrl: o.url, webUrl: o.url } },
       buttons: [{ title: '공부방 열기', link: { mobileWebUrl: o.url, webUrl: o.url } }] });
     return true;
   } catch (e) { return false; }
@@ -9119,7 +9119,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.91';
+const VER = '2.9.92';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
