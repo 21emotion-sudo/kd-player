@@ -2343,6 +2343,22 @@ html.dark.ui2 body #homeMain .nd .ndT{color:#f6e8de}html.dark.ui2 body #homeMain
 html.dark.ui2 body #homeMain .nd :is(.ndTile,.ndProg,.ndK,.ndRole){background:#2e2622;color:#f1e4da;box-shadow:none}
 /* 2.9.96 (오너가 준 서브메뉴 시안: 다이어리 · 단어장 · AI 강사 화면 윗줄에는 공부방 · 자료함이 없음) 처음 화면이 아닐 때는 공부방 · 자료함 단추를 숨김 → 폭 390에서 설정 단추가 화면 밖으로 나가던 것도 고침 */
 html.ui2 body:not(.mhome) #top :is(#bCh,#bVlt){display:none!important}
+/* 2.10.1 새 디자인 서브 화면 (오너가 준 시안 ②⑤ · 관리자 먼저): 줄 아이콘을 색 있는 둥근 칸에 · 오늘 카드를 시안처럼 */
+html.ui2 body.nd #homeMain .u2Rows{border-radius:20px;overflow:hidden;box-shadow:0 3px 10px rgba(140,90,60,.1)}
+html.ui2 body.nd #homeMain .u2Row>svg{flex:none;width:42px;height:42px;padding:10px;box-sizing:border-box;border-radius:14px;background:#fff0e8;stroke:#ef5a2f}
+html.ui2 body.nd #homeMain .u2Row:nth-child(2)>svg{background:#fff6dc;stroke:#e9a100}
+html.ui2 body.nd #homeMain .u2Row:nth-child(3)>svg{background:#e9f2ff;stroke:#2f7ee8}
+html.ui2 body.nd #homeMain .u2Row>span{font-size:16px;font-weight:800}
+html.ui2 body.nd #homeMain .u2Today{background:linear-gradient(150deg,#eef6ff 0%,#dcebff 100%);border:0;outline:0;box-shadow:0 6px 18px rgba(70,120,200,.16),inset 0 0 0 1.5px rgba(255,255,255,.8);border-radius:22px}
+html.ui2 body.nd #homeMain .u2Today .u2V{font-size:21px;letter-spacing:-.5px}
+html.ui2 body.nd #homeMain .u2Today .u2Play{background:linear-gradient(180deg,#ff8752,#ef5a2f);box-shadow:0 4px 0 #c9441f,0 8px 16px rgba(239,90,47,.28);border-radius:16px}
+html.ui2 body.nd #homeMain .ndXp{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin:12px 0 0;padding:14px 16px;border:1.5px solid #f6dcc0;border-radius:20px;background:linear-gradient(150deg,#fffaf2,#fff0e0);text-align:left;font:inherit;color:#4a352d;box-shadow:0 3px 10px rgba(140,90,60,.08)}
+html.ui2 body.nd #homeMain .ndXpK{font-size:13px;font-weight:900;color:#d2542c}
+html.ui2 body.nd #homeMain .ndXp b{font-size:17px;font-weight:900;line-height:1.3}
+html.ui2 body.nd #homeMain .ndXp>span:last-child{font-size:13.5px;color:#8b7368}
+html.dark.ui2 body.nd #homeMain .u2Today{background:linear-gradient(150deg,#26303e,#2c3646);box-shadow:none}
+html.dark.ui2 body.nd #homeMain .ndXp{background:#2e2622;border-color:#4a3a30;color:#f1e4da}
+html.dark.ui2 body.nd #homeMain .u2Row>svg{background:#3a2e28}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -7449,7 +7465,7 @@ function ivPop(v, bd) {   /* 게임처럼: 자물쇠가 풀리는 작은 창 */
 function u2Render() {
   const fja = flSel() === 'ja', H = $('#homeMain'), itB = itOn();
   if (fja && !JIDX) jaIdx().then(x => { if (x && MODE === 'home' && flSel() === 'ja') homeRender(); });
-  u2LangUI();
+  u2LangUI(); document.body.classList.toggle('nd', ndOn());   /* 2.10.1 새 디자인 칸을 서브 화면에도 */
   if (U2SUB === 'drama') return u2Drama();
   if (U2SUB === 'words') return u2Words();
   const key = !fja && S.tab === 'my' && u2Key() === 'my' ? 'my' : 'continuous', p = u2Pick(key), st = streak(), G = goalsNow(), dn = G.filter(g => g.ok).length;
@@ -7548,7 +7564,10 @@ function u2Words() {
       <button class="u2Row" id="u2X" type="button">${U2I.st}<span>저장한 표현 복습${nx ? ' · ' + nx + '개' : ''}<small>AI와 대화를 끝내면 고친 표현이 저장돼요</small></span><i>›</i></button>
       <button class="u2Row" id="u2Wd" type="button">${U2I.t}<span>드라마에서 배운 단어로 대화<small>들은 Day의 단어를 AI와 써 봐요</small></span><i>›</i></button>
     </div>
+    ${(() => { const L = S.xp || []; if (!ndOn() || fja || !L.length) return ''; const x = L[Math.floor((Date.now() + 324e5) / 864e5) % L.length];   /* 2.10.1 시안 ⑤ '오늘의 표현': 저장한 표현 중 하루 하나 */
+      return `<button class="ndXp" id="u2Xd" type="button"><span class="ndXpK">💬 오늘의 표현</span><b lang="en">${esc(x.en)}</b><span>${esc(x.ko || '')}</span></button>`; })()}
   </div>`;
+  if ($('#u2Xd')) $('#u2Xd').onclick = xrOpen;
   $('#u2W').onclick = () => fja ? openJa('words') : $('#bVoc').click();
   $('#u2X').onclick = xrOpen;
   $('#u2Wd').onclick = () => { openTalk(); if (MODE !== 'talk') return; $('#tkBd').scrollTop = 0; (TK.wdP || Promise.resolve()).then(() => { if ($('#tkWords').style.display !== 'none') $('#tkWords').scrollIntoView({ block: 'center' }), $('#tkWords').classList.add('hi'); else toast('먼저 드라마 다이어리에서 Day를 하나 들어 보세요 · 그 Day의 단어로 대화해요', 3500); }); };
@@ -9195,7 +9214,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.0';
+const VER = '2.10.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
