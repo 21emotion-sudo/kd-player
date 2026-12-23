@@ -2301,6 +2301,9 @@ html body #itMic.rec.rdy:not(.spk) .itE{animation:none;transform:scale(calc(1 + 
 /* 2.9.87 넘기는 동안 옆 화면 = 실제 화면을 복사한 모습 (빈 상자 대신) */
 html body #swGh.snap{padding:0}
 html body #swGh.snap>#itp{top:0!important}
+/* 2.9.94 윗줄에 공부방 단추까지 보이면 (자료함 작업 대화방 잰 값: 폭 360·390에서 설정 단추가 4~5px 밖으로) 단추 폭·간격을 조금 줄임 */
+html.ui2 body.hdH.vlt2 #top :is(#bCh,#bVlt,#bSet){width:50px}
+@media (max-width:380px){html.ui2 body.hdH.vlt2 #top{gap:3px}html.ui2 body.hdH.vlt2 #top :is(#bCh,#bVlt,#bSet){width:46px}}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -3079,7 +3082,11 @@ function walkGo() {
   if (WALK_ON || !walkOk()) return;
   const top = $('#top'); let box = $('#walk'); if (!box) { box = document.createElement('div'); box.id = 'walk'; box.setAttribute('aria-hidden', 'true'); top.insertBefore(box, top.firstChild); }
   let pk = WALK[WALK_N++ % WALK.length]; for (let k = 0; k < WALK.length && WALK_G.some(w => w.alive && w.pic === pk[0]); k++) pk = WALK[WALK_N++ % WALK.length];   // 아래에 있는 캐릭터와 겹치지 않게
-  const [pic, hi] = pk, W = top.clientWidth, ltr = WALK_N % 2 === 0, tr = top.getBoundingClientRect();
+  const tr = top.getBoundingClientRect(), lgB = $('#u2Lang');
+  /* 2.9.94 (오너: 캐릭터가 단추 뒤로 지나가며 글자를 가림): 새 화면에서는 오른쪽 단추들 왼쪽까지만 걷게 잘라 둠 → 단추 뒤에서 나와 걷는 모습 */
+  let clipR = 0; if (ui2() && lgB && lgB.offsetWidth) { const lr0 = lgB.getBoundingClientRect().right, xs = [...top.children].filter(c => c !== box && c.offsetWidth && getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().left >= lr0 - 1).map(c => c.getBoundingClientRect().left); if (xs.length) clipR = Math.max(0, Math.round(tr.right - Math.min(...xs) + 2)); }
+  box.style.right = clipR + 'px';
+  const [pic, hi] = pk, W = top.clientWidth - clipR, ltr = WALK_N % 2 === 0;
   const el = document.createElement('div'); el.className = 'wk'; el.innerHTML = `<i style="background-image:url(img/ui/${pic}.webp)"></i><b>${esc(hi)}</b>`; box.appendChild(el);
   const lg = walkLogo();
   if (lg) {   // 2.9.16 (오너: "내려오는 자리는 말통 로고타고 내려오는 느낌"): 오른쪽에서 걸어와 로고 옆에서 인사 → 로고에 폴짝 올라타 미끄러져 아래 화면으로
@@ -3093,7 +3100,7 @@ function walkGo() {
   }
   const a = ltr ? -50 : W + 6, z = ltr ? W + 6 : -50, dur = Math.max(9000, W * 34);
   let mid = Math.round(W * 0.45); { const xs = [...top.children].filter(c => c !== box && c.offsetWidth && getComputedStyle(c).display !== 'none').map(c => c.getBoundingClientRect()).map(r => [r.left - tr.left, r.right - tr.left]).sort((p, q) => p[0] - q[0]);
-    let best = 0, e0 = 0; for (const [l, r] of xs) { if (l - e0 > best) { best = l - e0; mid = Math.round((e0 + l) / 2 - 22); } e0 = Math.max(e0, r); } if (W - e0 > best) mid = Math.round((e0 + W) / 2 - 22); }   // 로고와 단추 사이 빈 곳에서 멈춤
+    let best = 0, e0 = 0; for (const [l, r] of xs) { if (l - e0 > best) { best = l - e0; mid = Math.round((e0 + l) / 2 - 22); } e0 = Math.max(e0, r); } if (W - e0 > best) mid = Math.round((e0 + W) / 2 - 22); mid = Math.max(0, Math.min(mid, W - 46)); }   // 로고와 단추 사이 빈 곳에서 멈춤
   WALK_ON = 1;
   const an = el.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${mid}px)`, offset: 0.42 }, { transform: `translateX(${mid}px)`, offset: 0.6 }, { transform: `translateX(${z}px)` }], { duration: dur, easing: 'linear', fill: 'forwards' });
   const t1 = setTimeout(() => el.classList.add('rest'), dur * 0.43), t2 = setTimeout(() => el.classList.remove('rest'), dur * 0.59);
@@ -8126,7 +8133,8 @@ async function vltInvite(o) {   /* 2.9.91 공부방 친구 초대를 카톡으�
   try {
     await ivSdk(); if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
     window.Kakao.Share.sendDefault({ objectType: 'feed',
-      content: { title: '말N말 공부방 초대', description: String(o.text || '').replace(/\s*·\s*/g, '\n').slice(0, 100)   /* 2.9.92 ' · ' 자리에서 줄바꿈 */, imageUrl: SHARE_URL + 'img/study-card.png', imageWidth: 800, imageHeight: 400 /* 2.9.93 (오너: "공부방 카톡링크는 이모티콘 사이즈를 1/3로 줄여줘"): 로고를 1/3로 줄인 가로 그림 */, link: { mobileWebUrl: o.url, webUrl: o.url } },
+      content: { imageUrl: SHARE_URL + 'img/study-card.png?v=2', imageWidth: 800, imageHeight: 500,   /* 2.9.94 (오너: "이모티콘 사이즈를 1/3로" · "글자는 가운데정렬"): 카톡 카드는 글 정렬 설정이 없어 제목·설명을 그림 안 가운데에 넣고 카드 글은 뺌 · 그림 주소를 바꿔(?v=2) 카톡이 기억한 예전 그림을 안 씀 */
+        link: { mobileWebUrl: o.url, webUrl: o.url } },
       buttons: [{ title: '공부방 열기', link: { mobileWebUrl: o.url, webUrl: o.url } }] });
     return true;
   } catch (e) { return false; }
@@ -8139,7 +8147,7 @@ async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자�
 function vltUI() {
   const b = $('#bVlt'); if (!b) return;
   const see = vltSee(), acc = see ? String(AUTH.email || '') : '';
-  b.style.display = see ? '' : 'none'; $('#bCh').style.display = see ? '' : 'none';
+  b.style.display = see ? '' : 'none'; $('#bCh').style.display = see ? '' : 'none'; document.body.classList.toggle('vlt2', see);
   if (acc === vltAcc) return;
   if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
@@ -9119,7 +9127,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.93';
+const VER = '2.9.94';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
