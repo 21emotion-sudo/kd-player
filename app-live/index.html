@@ -2459,7 +2459,8 @@ html.ui2 body.nd #homeMain .u2.ndDr>.scrT{order:0}
 html.ui2 body.nd #homeMain .u2.ndDr>.u2Today{order:1}
 html.ui2 body.nd #homeMain .u2.ndDr>.ndDays{order:2}
 html.ui2 body.nd #homeMain .u2.ndDr>.u2Rows{order:3}
-.ndDays{display:flex;flex-direction:column;padding:4px 8px;background:#fff;border-radius:20px;box-shadow:0 3px 10px rgba(140,90,60,.1)}
+.ndDays{position:relative;display:flex;flex-direction:column;padding:4px 8px;background:#fff;border-radius:20px;box-shadow:0 3px 10px rgba(140,90,60,.1);max-height:208px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.ndDays button{flex:none}
 .ndDays button{display:flex;align-items:center;gap:12px;padding:11px 8px;border:0;border-bottom:1px solid #f3e9e3;background:none;text-align:left;color:#3d2f29;font:700 15px/1.3 var(--sans);border-radius:12px}
 .ndDays button:last-child{border-bottom:0}
 .ndDays button>i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #d9cdc6;display:grid;place-items:center;font:900 12px/1 system-ui;font-style:normal;color:#fff}
@@ -7647,8 +7648,8 @@ function ndDays(key, cf) {
   try {
     const fo = (LIB && LIB.folders || []).find(x => x.key === (key === 'continuous' && cf ? (LIB.folders.find(y => y.files.some(z => z.id === cf.id)) || {}).key : key));
     const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : []; if (fs.length < 2) return '';
-    const seen = safeJSON(localStorage.getItem('kdp.seen')) || {}, ci = Math.max(0, cf ? fs.findIndex(f => f.id === cf.id) : 0), a = Math.max(0, Math.min(ci - 1, fs.length - 4));
-    return `<div class="ndDays">${fs.slice(a, a + 4).map(f => { const L = label(f), on = cf && f.id === cf.id, ok = !on && seen[f.id];
+    const seen = safeJSON(localStorage.getItem('kdp.seen')) || {};   /* 2.10.20 (오너: "데이 스크롤되게해줘"): 모든 Day · 4줄 높이 안에서 위아래로 밀기 · 이번 편이 보이게 */
+    return `<div class="ndDays" role="list">${fs.map(f => { const L = label(f), on = cf && f.id === cf.id, ok = !on && seen[f.id];
       return `<button type="button" data-id="${esc(f.id)}" class="${on ? 'on' : ok ? 'ok' : ''}"><i aria-hidden="true">${on ? '▶' : ok ? '✓' : ''}</i><span>${esc(L.t1)}</span>${on ? '<b aria-hidden="true">›</b>' : ok ? '<em aria-hidden="true">✓</em>' : ''}</button>`; }).join('')}</div>`;
   } catch (e) { return ''; }
 }
@@ -7679,6 +7680,7 @@ function u2Drama() {
   if ($('#u2ChMy')) $('#u2ChMy').onclick = () => chToSet('my');
   $('#u2D').onclick = p.go;
   H.querySelectorAll('.ndDays button[data-id]').forEach(b => b.onclick = () => { const f = fileById(b.dataset.id); if (f) homeOpen(f, true); });
+  { const dl = H.querySelector('.ndDays'), on = dl && dl.querySelector('.on'); if (on) dl.scrollTop = Math.max(0, on.offsetTop - (on.previousElementSibling ? on.previousElementSibling.offsetHeight : 0) - 4); }
   $('#u2L').onclick = () => fja ? (S.jtab = key, saveS(), jaList(true)) : homeList(key);
   $('#u2W').onclick = () => fja ? openJa('words') : $('#bVoc').click();
   if ($('#u2Me')) $('#u2Me').onclick = hmRoleGo;
@@ -9342,7 +9344,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.19';
+const VER = '2.10.20';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
