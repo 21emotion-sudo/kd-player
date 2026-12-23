@@ -37,7 +37,7 @@ cpSync(join(ROOT, 'vocab'), join(OUT, 'vocab'), { recursive: true, filter: s => 
 // 2. 고칠 곳: [파일, 기준 문장, 바꿀 문장, 나와야 하는 횟수]
 const PATCHES = [
   ['index.html', "'\\n메일(스팸함 포함)의 [바로 로그인] 단추를 누르거나, 6자리 코드를 아래에 입력해 주세요.'", "'\\n메일(스팸함 포함)에서 6자리 코드를 확인해 아래에 입력해 주세요.\\n(메일의 [바로 로그인] 단추는 앱이 아니라 웹판을 엽니다)'", 1],   // 2.4.16 링크 로그인은 웹 주소 → 앱은 코드 입력
-  ['index.html', ' 웹앱 주소 보내기</span>', ' 앱 알려 주기</span>', 1],   // 앱 이름(말통→말N말 2.9.43)이 바뀌어도 맞도록 이름 뒤만 고침   // 2.4.13 공유 단추 (앱은 스토어 주소를 보냄 – store.js appShareApp)
+  ['index.html', ' 웹앱 주소 보내기</span>', ' 앱 알려 주기</span>', 0],   // 2.9.74 처음 화면 공유 카드 없어짐(오너: 카톡 공유만) → 0번이어도 됨   // 앱 이름(말통→말N말 2.9.43)이 바뀌어도 맞도록 이름 뒤만 고침   // 2.4.13 공유 단추 (앱은 스토어 주소를 보냄 – store.js appShareApp)
   ['index.html', '\n<head>\n', '\n<head>\n<script>window.KDP_NATIVE = 1;</script>\n', 1],   // 2.4.0: 주석 안에도 <head> 글자가 생겨 줄 단위로 찾음
   ['index.html', '</body>', '<script src="native/store.js"></script>\n</body>', 1],
   ['index.html', '</head>', '<script src="native/stt.js"></script>\n</head>', 1],   // 12-21 휴대폰 음성 인식 – 웹 스크립트보다 먼저 SpeechRecognition 을 채움 (native/stt.js)
