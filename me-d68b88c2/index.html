@@ -5654,7 +5654,7 @@ function obOpen(st, from) {
 function obClose(done) { $('#ob').classList.remove('on'); if (OB.from === 'first') { S.ob = 1; saveS(); if (!done) toast('[AI와 대화]에서 언제든 상황과 상대를 고를 수 있어요', 3500); } }
 function obMaybe() {
   if (S.ob || MODE !== 'home' || !LIB || !LIB.me || LIB.me.ended || !tkOn() || $('#gate').classList.contains('show')) return;
-  if (S.tkP || Object.keys(S.tkUse || {}).length) { S.ob = 1; saveS(); return; }   // 이미 AI와 대화를 해 본 사람은 건너뜀
+  if (S.tkP || Object.keys(S.tkUse || {}).length || oldMem()) { S.ob = 1; saveS(); return; }   // 이미 AI와 대화를 해 본 사람 · 2.10.30 이미 이름·역할을 정한 회원은 건너뜀
   obOpen(1, 'first');
 }
 function obFace(k, cls) { return `<span class="obF${cls ? ' ' + cls : ''}" style="${faceBg(k)}" aria-hidden="true"></span>`; }
@@ -8134,7 +8134,11 @@ const U2WHY = [
   ['3 · 현장에서 바로', '회의 자리에서는\n통역으로', '마주 보고 말하면 한국어와 영어(일본어)로 바꿔 줘요. 회의 전에는 오늘 Day를 출력해서 한 번 더 볼 수 있어요.', 'it']
 ];
 let U2W = 0;
-function u2WhyMaybe() { if (!ui2() || S.why2 || MODE !== 'home' || navigator.webdriver || $('#gate').classList.contains('show') || $('#ob').classList.contains('on')) { obMaybe(); return; } u2WhyOpen(); }
+/* 2.10.30 (오너: "새로 링크가 가도 기존 회원이면 굳이 초기 안내 안 해도 되잖아"): 안내를 봤는지는 이 기기에만 적혀 있어 새 브라우저·카톡 링크로 열면 다시 나왔음
+   → 로그인한 분은 서버 목록(LIB.me)이 온 뒤에 판단 · 이름·역할·시작점을 이미 정한 회원이면 '왜 말N말'과 처음 3단계를 건너뜀 */
+function oldMem() { const m = LIB && LIB.me; return !!(m && (m.picked || m.named || (m.hero && m.hero.first) || m.start)); }
+function u2WhyMaybe() { if (AUTH.t && !(LIB && LIB.me)) return; if (!S.why2 && oldMem()) { S.why2 = 1; S.ob = 1; saveS(); }
+  if (!ui2() || S.why2 || MODE !== 'home' || navigator.webdriver || $('#gate').classList.contains('show') || $('#ob').classList.contains('on')) { obMaybe(); return; } u2WhyOpen(); }
 function u2WhyOpen() { U2W = 0; u2WhyShow(); $('#u2Why').classList.add('on'); }
 function u2WhyShow() {
   const w = U2WHY[U2W], last = U2W === U2WHY.length - 1;
@@ -9659,7 +9663,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.29';
+const VER = '2.10.30';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
