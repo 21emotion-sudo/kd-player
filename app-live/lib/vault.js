@@ -1,4 +1,4 @@
-/* 말N말 비밀 자료함 1단계 – 화면과 암호 (lib/vault.js) · 서버는 Vault.gs · 암호 도구는 lib/vault-pq.js
+/* 말N말 자료함 1단계 – 화면과 암호 (lib/vault.js) · 서버는 Vault.gs · 암호 도구는 lib/vault-pq.js
    쓰는 법: Vault.init({ call, ok, email, onLocked, base, badge }) 한 번 → Vault.open() · Vault.badge()
      call(body) → 서버 fn 'vault' 를 POST 로 부르고 결과를 돌려줌 (index.html 의 gsPost('vault', body))
      ok() → 자료함을 쓸 수 있는 회원인지 · email() → 로그인한 이메일 · onLocked() → 못 쓰는 회원이 눌렀을 때
@@ -130,7 +130,7 @@ async function sync0(s0) {
   const ep = epoch, live = () => ep === epoch && !!K;
   let s = s0 || await H.call({ op: 'state' }); if (!live()) return;
   const fresh = !s.closed && !s.reg; if (fresh) s = await H.call({ op: 'reg', pk: b64u(K.pk) });
-  if (!live()) return; if (!s.closed && !s.rooms) throw new Error('비밀 자료함을 새로 바꾸는 중이에요 · 조금 뒤 다시 열어 주세요');
+  if (!live()) return; if (!s.closed && !s.rooms) throw new Error('자료함을 새로 바꾸는 중이에요 · 조금 뒤 다시 열어 주세요');
   st = s; if (s.closed) return;
   if (s.pk !== b64u(K.pk)) { st.other = 1; return; }
   chg = {}; let dirty = false;
@@ -334,7 +334,7 @@ const FOLDER = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 function mount() {
   if (host) return;
   host = document.createElement('div'); host.id = 'vaultHost'; root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${CSS}</style><div class="p" role="dialog" aria-modal="true" aria-label="비밀 자료함"><header></header><div id="pin" class="n" role="note" hidden></div><main><div class="w"></div></main><footer hidden></footer><nav role="tablist" hidden></nav><div class="ts" role="status" hidden></div></div>`;
+  root.innerHTML = `<style>${CSS}</style><div class="p" role="dialog" aria-modal="true" aria-label="자료함"><header></header><div id="pin" class="n" role="note" hidden></div><main><div class="w"></div></main><footer hidden></footer><nav role="tablist" hidden></nav><div class="ts" role="status" hidden></div></div>`;
   document.body.appendChild(host); dark(); dkO.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   root.addEventListener('click', onClick); root.addEventListener('submit', onSubmit); root.addEventListener('change', onChange);
   root.addEventListener('contextmenu', e => { if (e.target.closest('.v')) e.preventDefault(); });
@@ -352,14 +352,14 @@ function body(h) { q('.w').innerHTML = h; }
 function tabs(on) {
   const n = q('nav'); n.hidden = !on; q('footer').hidden = view.pg !== 'room'; if (!on) return;
   const ch = rooms().reduce((a, x) => a + unseen(x.k), 0) + st.rooms.filter(g => g.me === 'inv' && !unseen(g.r)).length, fr = st.friends.filter(f => f.st === 'in').length + st.friends.filter(f => chg[f.c]).length;
-  n.innerHTML = [['ch', '공부방', ch], ['vt', '비밀 자료함', 0], ['fr', '친구', fr]].map(([k, t, c]) => `<button role="tab" data-act="tab" data-v="${k}" aria-selected="${view.tab === k}">${t}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  n.innerHTML = [['ch', '공부방', ch], ['vt', '자료함', 0], ['fr', '친구', fr]].map(([k, t, c]) => `<button role="tab" data-act="tab" data-v="${k}" aria-selected="${view.tab === k}">${t}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
 }
 function go(v) { stopRec(true); freeUrls(); view = v; paint(); q('main').scrollTop = v.pg === 'room' ? 1e9 : 0; }
 const otherBox = () => st.other ? `<div class="c"><b>다른 기기에서 자료함을 새로 시작했어요</b><p>한 기기에서만 새 글과 자료를 받을 수 있어요. 이 기기에서 이미 받은 것은 그대로 있습니다.</p><button class="a" data-act="here">이 기기에서 다시 쓰기</button><small>다시 쓰면 다른 기기에서는 새 글과 자료를 받지 못하고, 친구에게는 '열쇠가 바뀜' 표시가 나옵니다.</small></div>` : '';
 function paint() {
   if (!root || !host.isConnected || !K) return;
   tabs(!view.pg && !st.closed);
-  if (st.closed) { q('footer').hidden = true; head('비밀 자료함'); body('<div class="c"><b>관리자가 이 자료함을 닫았어요</b><p>궁금한 점은 관리자에게 문의해 주세요.</p></div>'); return; }
+  if (st.closed) { q('footer').hidden = true; head('자료함'); body('<div class="c"><b>관리자가 이 자료함을 닫았어요</b><p>궁금한 점은 관리자에게 문의해 주세요.</p></div>'); return; }
   if (view.pg) { PG[view.pg](); return; }
   if (view.tab === 'vt') { listVt(); return; }
   head(view.tab === 'fr' ? '친구' : '공부방'); body(otherBox() + (view.tab === 'fr' ? (st.other ? '' : listFr()) : listCh()));
@@ -383,7 +383,7 @@ function listCh() {
 }
 function listVt() {
   const f = box.folders.find(x => x.id === view.folder), L = inVault(f ? f.id : ''), sel = view.sel;
-  head(f ? f.name : '비밀 자료함', !!f, L.length ? `<button class="t" data-act="selOn">${sel ? '고르기 끝' : '고르기'}</button>` : '');
+  head(f ? f.name : '자료함', !!f, L.length ? `<button class="t" data-act="selOn">${sel ? '고르기 끝' : '고르기'}</button>` : '');
   body(`${otherBox()}${f ? '<div class="r"><button class="t" data-act="fdRen">폴더 이름 바꾸기</button><button class="t" data-act="fdDel">폴더 없애기</button></div>'
     : `<div class="fos">${box.folders.map(x => `<button class="fo" data-act="fd" data-v="${x.id}">${FOLDER}<b>${esc(x.name)}</b><small>${inVault(x.id).length}개</small></button>`).join('')}<button class="fo" data-act="fdNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg><b>새 폴더</b></button></div>`}
   ${sel ? `<div class="r"><span class="g">${sel.length}개 골랐어요</span><button data-act="selMove"${sel.length ? '' : ' disabled'}>옮기기</button><button data-act="selDel"${sel.length ? '' : ' disabled'}>지우기</button></div>` : ''}
@@ -473,7 +473,7 @@ const PG = {
     body(`<div class="c"><b>${esc(roomName(k))}</b>${g ? '<button data-act="nick">공부방 이름 바꾸기</button><small>바꾼 이름은 나에게만 보여요.</small>' : `<button data-act="friend" data-v="${k}">친구 정보 · 안전 번호</button>`}</div>
     ${g ? `<div class="c"><b>들어와 있는 사람</b>${g.mem.map(m => `<div class="r"><span class="g">${esc(m.name)}${m.c === st.code ? ' (나)' : ''}${m.c === g.own ? ' <span class="k" style="display:inline-block">방장</span>' : ''}</span>${m.pk ? `<button class="t" data-act="friend" data-v="${m.c}">정보</button>${own ? `<button data-act="kick" data-v="${m.c}" aria-label="${esc(m.name)} 내보내기"${dis}>내보내기</button>` : ''}` : ''}</div>`).join('')}</div>` : ''}
     <button data-act="invite"${dis}>친구 초대</button>
-    <div class="c"><label class="x"><input type="checkbox" id="ttl"${ttlOf(k) ? ' checked' : ''}${(g && !own) || st.other ? ' disabled' : ''}><span>하루 뒤 지우기</span></label><small>${g ? own ? '방장인 나만 바꿀 수 있어요. ' : '방장만 바꿀 수 있어요. ' : '두 사람 모두 바꿀 수 있어요. '}켜면 전에 나눈 것까지 이 공부방의 글과 자료가 하루 뒤 모두에게서 지워져요. 비밀 자료함에 다운받거나 휴대폰에 저장한 것은 남아요.</small></div>
+    <div class="c"><label class="x"><input type="checkbox" id="ttl"${ttlOf(k) ? ' checked' : ''}${(g && !own) || st.other ? ' disabled' : ''}><span>하루 뒤 지우기</span></label><small>${g ? own ? '방장인 나만 바꿀 수 있어요. ' : '방장만 바꿀 수 있어요. ' : '두 사람 모두 바꿀 수 있어요. '}켜면 전에 나눈 것까지 이 공부방의 글과 자료가 하루 뒤 모두에게서 지워져요. 자료함에 다운받거나 휴대폰에 저장한 것은 남아요.</small></div>
     ${g ? `<button data-act="leave" data-v="${k}"${dis}>공부방 나오기</button>${own ? `<button data-act="end"${dis}>공부방 없애기</button><small>모든 사람에게서 공부방과 그 안의 글 · 자료가 사라져요.</small>` : ''}` : '<button data-act="clear">공부방 비우기</button>'}`);
   },
   item() {
@@ -520,14 +520,14 @@ async function show(o) {
 }
 /* 잠금 화면 · 처음 만들기 */
 function gate(mode, info) {
-  q('nav').hidden = q('footer').hidden = true; head('비밀 자료함'); view.gate = mode;
+  q('nav').hidden = q('footer').hidden = true; head('자료함'); view.gate = mode;
   const mk = `<input type="password" id="p1" aria-label="자료함 비밀번호" placeholder="비밀번호 (${PW_MIN}자 이상)" autocomplete="new-password"><input type="password" id="p2" aria-label="비밀번호 한 번 더" placeholder="한 번 더" autocomplete="new-password">`;
   body(mode === 'open' ? `<form class="c" data-f="open"><b>자료함 비밀번호</b><input type="password" id="p1" aria-label="자료함 비밀번호" autocomplete="off"><div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgot">비밀번호를 잊었어요</button>`
-    : `<form class="c" data-f="make"><b>${info ? '이 기기에서 자료함 새로 시작' : '비밀 자료함 만들기'}</b>${info ? '<div class="n">이미 만든 자료함이 있어요 (다른 기기이거나, 이 기기의 데이터가 지워졌어요). 여기서 새로 시작하면 전에 받은 자료는 이 기기로 옮겨지지 않고, 아직 받지 않은 자료는 사라지며, 친구에게 \'열쇠가 바뀜\' 표시가 나옵니다.</div>' : '<p>친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요. 말N말 서버와 관리자도 내용을 볼 수 없어요.</p>'}${mk}<div class="n">비밀번호를 잊으면 관리자도 찾아 줄 수 없고, 받은 자료를 다시 볼 수 없어요.</div><label class="x"><input type="checkbox" id="agree"><span>공부 자료만 주고받고, 불법 자료나 남의 저작물은 보내지 않을게요</span></label><div class="e" role="alert"></div><button class="a">${info ? '새로 시작하기' : '만들기'}</button></form>`);
+    : `<form class="c" data-f="make"><b>${info ? '이 기기에서 자료함 새로 시작' : '자료함 만들기'}</b>${info ? '<div class="n">이미 만든 자료함이 있어요 (다른 기기이거나, 이 기기의 데이터가 지워졌어요). 여기서 새로 시작하면 전에 받은 자료는 이 기기로 옮겨지지 않고, 아직 받지 않은 자료는 사라지며, 친구에게 \'열쇠가 바뀜\' 표시가 나옵니다.</div>' : '<p>친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요. 말N말 서버와 관리자도 내용을 볼 수 없어요.</p>'}${mk}<div class="n">비밀번호를 잊으면 관리자도 찾아 줄 수 없고, 받은 자료를 다시 볼 수 없어요.</div><label class="x"><input type="checkbox" id="agree"><span>공부 자료만 주고받고, 불법 자료나 남의 저작물은 보내지 않을게요</span></label><div class="e" role="alert"></div><button class="a">${info ? '새로 시작하기' : '만들기'}</button></form>`);
   const i = q('#p1'); if (i) i.focus();
 }
 async function start() {
-  head('비밀 자료함'); q('nav').hidden = q('footer').hidden = true; body('<p class="m" role="status">여는 중…</p>');
+  head('자료함'); q('nav').hidden = q('footer').hidden = true; body('<p class="m" role="status">여는 중…</p>');
   try {
     const acc = await accId(); await purgeLocked(acc); const a = await getA(acc); if (a) { gate('open'); return; }
     const s = await H.call({ op: 'state' }); if (!host.isConnected) return;
@@ -569,15 +569,15 @@ const ACT = {
     const g = groupOf(v); if (!g) return; const how = await ask({ title: `'${roomName(v)}'에서 나올까요?`, text: '이 공부방의 글과 자료가 내 휴대폰에서 모두 지워져요. 자료함에 다운받은 것만 남아요.\n조용히 나오면 알림은 뜨지 않지만 사람 목록에서는 빠져요.' + (g.me === 'inv' ? '\n초대를 거절하면 이 공부방에 다시 초대받지 않아요.' : '') + (g.own === st.code ? '\n방장은 먼저 들어온 분에게 넘어가요.' : ''), list: [['quiet', '조용히 나오기'], g.me === 'inv' && ['ref', '초대 거절하고 나오기'], ['left', '나오기']].filter(Boolean) }); if (!how) return;
     act(async () => { const s = await H.call({ op: 'leave', r: v, how }); delete box.rooms[v]; await clearRoom(v); view = { tab: 'ch' }; return s; }, '공부방에서 나왔어요');
   },
-  end: async () => { const k = view.k; if (await ask({ title: '공부방을 없앨까요?', text: '모든 사람의 휴대폰에서 이 공부방의 글과 자료가 지워지고 되돌릴 수 없어요. 각자 비밀 자료함에 다운받은 것만 남아요. 꺼져 있는 휴대폰에서는 다음에 자료함을 열 때 지워져요.', ok: '없애기' })) act(async () => { const s = await H.call({ op: 'end', r: k }); delete box.rooms[k]; await clearRoom(k); view = { tab: 'ch' }; return s; }, '공부방을 없앴어요'); },
-  clear: async () => { const k = view.k; if (!await ask({ title: isG(k) || !friendOf(k) ? '이 공부방을 지울까요?' : '공부방을 비울까요?', text: '글과 자료가 내 휴대폰에서 지워지고 되돌릴 수 없어요. 비밀 자료함에 다운받은 것은 남아요.', ok: '지우기' })) return; if (isG(k)) delete box.rooms[k]; await clearRoom(k); go({ tab: 'ch' }); toast('지웠어요'); },
+  end: async () => { const k = view.k; if (await ask({ title: '공부방을 없앨까요?', text: '모든 사람의 휴대폰에서 이 공부방의 글과 자료가 지워지고 되돌릴 수 없어요. 각자 자료함에 다운받은 것만 남아요. 꺼져 있는 휴대폰에서는 다음에 자료함을 열 때 지워져요.', ok: '없애기' })) act(async () => { const s = await H.call({ op: 'end', r: k }); delete box.rooms[k]; await clearRoom(k); view = { tab: 'ch' }; return s; }, '공부방을 없앴어요'); },
+  clear: async () => { const k = view.k; if (!await ask({ title: isG(k) || !friendOf(k) ? '이 공부방을 지울까요?' : '공부방을 비울까요?', text: '글과 자료가 내 휴대폰에서 지워지고 되돌릴 수 없어요. 자료함에 다운받은 것은 남아요.', ok: '지우기' })) return; if (isG(k)) delete box.rooms[k]; await clearRoom(k); go({ tab: 'ch' }); toast('지웠어요'); },
   addC: v => act(() => H.call({ op: 'add', c: v }), '요청을 보냈어요'),
   menu: async v => {
     const o = items.get(v), T = o.mine ? sentTo(o) : [], can = T.some(t => t.st === 'on' && !t.dr) && !st.other;
     const a = await ask({ title: KIND[o.kind], text: T.length > 1 ? T.map(t => `${t.name}: ${stat1(t).replace('상대가 ', '')}`).join('\n') : '', list: [!o.v && ['keep', '자료함에 다운받기'], can && ['delAll', '모두에게서 지우기'], ['delCh', '내 공부방에서 지우기'], !o.mine && !st.other && ['report', '신고']].filter(Boolean) }); if (a && items.has(v)) ACT[a](v);
   },
   who: async v => { const T = sentTo(items.get(v)), row = (t, L) => `${t} ${L.length}명\n${L.map(x => x.name + (x.rd ? ' (' + when(x.rd) + ')' : x.st !== 'on' || x.dr ? ' (' + stat1(x).replace('상대가 ', '') + ')' : '')).join('\n') || '없어요'}`; await ask({ title: '누가 읽었나요?', text: row('읽음', T.filter(t => t.rd)) + '\n\n' + row('안읽음', T.filter(t => !t.rd)), ok: '닫기', no: false }); },
-  keep: async v => { const o = items.get(v); o.v = 1; o.va = Date.now(); await saveItem(o); if (view.pg === 'room') paintLog(); else paint(); toast('비밀 자료함에 다운받았어요'); },
+  keep: async v => { const o = items.get(v); o.v = 1; o.va = Date.now(); await saveItem(o); if (view.pg === 'room') paintLog(); else paint(); toast('자료함에 다운받았어요'); },
   move: v => mover([v]),
   selOn: () => { view.sel = view.sel ? null : []; paint(); }, selOne: v => ACT.pickOne(v),
   selMove: () => mover(view.sel), selDel: () => delVault(view.sel),
@@ -598,7 +598,7 @@ const ACT = {
   fdDel: async () => { if (!await ask({ title: '이 폴더를 없앨까요?', text: '안에 든 자료는 지워지지 않고 폴더 밖으로 나와요.', ok: '없애기' })) return; for (const o of items.values()) if (o.folder === view.folder) { o.folder = ''; await saveItem(o); } box.folders = box.folders.filter(x => x.id !== view.folder); await saveBox(); go({ tab: 'vt' }); },
   delVt: v => delVault([v]),
   delCh: async v => {
-    const o = items.get(v); if (!await ask({ title: '내 공부방에서 지울까요?', text: o.v ? '공부방에서만 사라지고, 비밀 자료함에 다운받은 것은 그대로 있어요.' : '내 쪽에서 바로 지워지고 다시 열 수 없어요.' + (o.mine ? ' 받은 분 쪽에는 그대로 있어요.' : ''), ok: '지우기' })) return;
+    const o = items.get(v); if (!await ask({ title: '내 공부방에서 지울까요?', text: o.v ? '공부방에서만 사라지고, 자료함에 다운받은 것은 그대로 있어요.' : '내 쪽에서 바로 지워지고 다시 열 수 없어요.' + (o.mine ? ' 받은 분 쪽에는 그대로 있어요.' : ''), ok: '지우기' })) return;
     if (o.v) { o.h = 1; await saveItem(o); } else await gone([o]); leave(); toast('지웠어요');
   },
   ansOk: v => answer(items.get(v), true), ansKeep: v => answer(items.get(v), false),
