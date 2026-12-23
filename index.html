@@ -454,8 +454,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #tTitle{color:#fff;font-size:17px}
 #tSub{color:rgba(255,255,255,.72)}
 #top .ic{color:#fff}
-#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet{flex:none;width:54px;height:52px;margin:0;padding:3px 0 0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:var(--tile);border:1px solid var(--tileB);color:#fff;font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:-.3px}
-#top #bList .i,#top #bVoc .i,#top #bAsk .i,#top #bPrint .i,#top #bSet .i{width:27px;height:27px}
+#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet,#top #bVlt{flex:none;width:54px;height:52px;margin:0;padding:3px 0 0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:var(--tile);border:1px solid var(--tileB);color:#fff;font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:-.3px}
+#top #bList .i,#top #bVoc .i,#top #bAsk .i,#top #bPrint .i,#top #bSet .i,#top #bVlt .i{width:27px;height:27px}
 #top #bAsk span,#top #bVoc span{display:inline}
 #top #bAsk{background:linear-gradient(135deg,var(--ai1),var(--ai2));border-color:rgba(255,255,255,.4);box-shadow:0 2px 8px rgba(110,80,240,.5)}
 /* 1.20.3 (오너): 단어장 = 눈에 띄는 주황 낱말카드 타일 */
@@ -498,7 +498,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .aihd{display:flex;align-items:center;gap:6px}
 .aihd .i{width:22px;height:22px;color:var(--ai1)}
 @media (min-width:900px){#top #bList{display:none}}
-@media (max-width:380px){#top{gap:4px;padding-left:5px;padding-right:5px}#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet{width:48px;font-size:11px}#top #tTitle{font-size:15px}.crow,.trow{gap:6px}#ctl .trow>button{font-size:14px}}
+@media (max-width:380px){#top{gap:4px;padding-left:5px;padding-right:5px}#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet,#top #bVlt{width:48px;font-size:11px}#top #tTitle{font-size:15px}.crow,.trow{gap:6px}#ctl .trow>button{font-size:14px}}
 /* 1.20.3 (오너): 목록 단추 + 제목 = 한 칸 (아이콘 | Day · 날짜). 누르면 어디든 목록. 글자 "목록"은 숨김 (설명서 이름표용으로만 남김) */
 #top #bList{width:38px;padding:0 0 0 6px;border-right:0;border-radius:12px 0 0 12px;margin-right:-6px;align-items:flex-end}
 #top #bList span{display:none}
@@ -572,7 +572,7 @@ html,body{background:var(--paper);color:var(--ink)}
 .seg button.on{background:var(--night);color:var(--cream)}
 /* header: no boxes, cream line icons on the night sky */
 #top{background:linear-gradient(180deg,#22203a,#2d2a45);box-shadow:0 8px 20px -10px rgba(20,16,40,.55)}
-#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet{background:transparent;border-color:transparent;box-shadow:none;color:var(--cream);font-weight:600;text-shadow:none;letter-spacing:0}
+#top #bList,#top #bVoc,#top #bAsk,#top #bPrint,#top #bSet,#top #bVlt{background:transparent;border-color:transparent;box-shadow:none;color:var(--cream);font-weight:600;text-shadow:none;letter-spacing:0}
 #top .ic span{opacity:.8}
 #top .ic:active,#top #bVoc:active{background:rgba(255,255,255,.08);filter:none}
 #top #bAsk .i{color:#ffcf9e}
@@ -852,13 +852,13 @@ html body{background:var(--bg)}
 html body #top{background:linear-gradient(180deg,#ffeadf,#ffdccc);box-shadow:none;border-bottom:0}
 html body #tTitle{font-family:var(--cute);font-weight:400;font-size:21px;color:var(--cocoa);letter-spacing:0}
 html body #tSub{color:#b48b7b}
-html body #top .ic,html body #top #bList,html body #top #bVoc,html body #top #bAsk,html body #top #bPrint,html body #top #bSet{color:var(--cocoa);text-shadow:none}
+html body #top .ic,html body #top #bList,html body #top #bVoc,html body #top #bAsk,html body #top #bPrint,html body #top #bSet,html body #top #bVlt{color:var(--cocoa);text-shadow:none}
 html body #top .ic span{opacity:1;font-weight:700;font-size:11px}
-html body #top #bVoc .i,html body #top #bAsk .i,html body #top #bPrint .i,html body #top #bSet .i{box-sizing:border-box;width:34px;height:34px;padding:5px;border-radius:50%;filter:none;box-shadow:0 2px 0 rgba(91,64,55,.14)}
+html body #top #bVoc .i,html body #top #bAsk .i,html body #top #bPrint .i,html body #top #bSet .i,html body #top #bVlt .i{box-sizing:border-box;width:34px;height:34px;padding:5px;border-radius:50%;filter:none;box-shadow:0 2px 0 rgba(91,64,55,.14)}
 html body #top #bVoc .i{background:var(--butter)}
 html body #top #bAsk .i{background:var(--mint);color:#2f7a5a}
 html body #top #bPrint .i{background:var(--sky)}
-html body #top #bSet .i{background:#fff}
+html body #top #bSet .i,html body #top #bVlt .i{background:#fff}
 html body #top .ic:active,html body #top #bVoc:active{background:rgba(255,255,255,.5)}
 html body #syncChip{background:rgba(255,255,255,.7);color:var(--cocoa)}
 html body #upd{color:var(--cocoa)}
@@ -1957,8 +1957,8 @@ html body #trkRole>button,html body #trkDisc>button{min-width:0;min-height:40px;
 html body #trkSet .chips button.soon:not(.on){background-color:#f7f4f0;background-image:none;color:#a0958a;border:1.5px dashed #d8cdc1}
 html body #trkSet .chips button.soon::after{content:'준비 중';display:inline-block;margin-left:5px;padding:1px 6px;border-radius:8px;background:#ebe4db;color:#857869;font-size:11px;font-weight:700;line-height:1.5;vertical-align:1px;white-space:nowrap}
 html body #trkSet .chips button.soon.on::after{background:rgba(255,255,255,.28);color:#fff}
-html.bigtx body #top #bList,html.bigtx body #top #bAsk,html.bigtx body #top #bVoc,html.bigtx body #top #bPrint,html.bigtx body #top #bSet,html.bigtx body #top #u2Back{font-size:calc(11px / var(--tz))!important}
-html.bigtx body #top :is(#bList,#bAsk,#bVoc,#bPrint,#bSet,#u2Back) span{font-size:inherit!important}
+html.bigtx body #top #bList,html.bigtx body #top #bAsk,html.bigtx body #top #bVoc,html.bigtx body #top #bPrint,html.bigtx body #top #bSet,html.bigtx body #top #bVlt,html.bigtx body #top #u2Back{font-size:calc(11px / var(--tz))!important}
+html.bigtx body #top :is(#bList,#bAsk,#bVoc,#bPrint,#bSet,#bVlt,#u2Back) span{font-size:inherit!important}
 html.bigtx body #ctl .cap{font-size:calc(9.5px * min(var(--tz), 1.1) / var(--tz))!important;white-space:nowrap}
 html.bigtx body #ctl .stp span{font-size:calc(13px * min(var(--tz), 1.1) / var(--tz))!important;white-space:nowrap}
 html.bigtx body #ctl .stp button{font-size:calc(17px * min(var(--tz), 1.1) / var(--tz))!important}
@@ -2271,6 +2271,10 @@ html.dark body .ivPop p{color:#cbbfb2}
 html body .ivPop button{min-height:46px;padding:0 26px;border:0;border-radius:14px;background:#e0603a;color:#fff;font:inherit;font-weight:700;font-size:16px}
 @keyframes ivU{0%{transform:scale(.3) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes ivF{from{opacity:0}}
+/* 2.9.75 비밀 자료함 자물쇠 단추의 빨간 숫자 */
+#top #bVlt{position:relative}
+#vltN{position:absolute;top:1px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e8251a;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+#vltN[hidden]{display:none}
 html body #itReadL small{font-size:12px;color:var(--mute);font-weight:400}
 html body #flPop{display:none}
 html body #flPop.on{display:flex;flex-direction:column;position:fixed;z-index:400;background:#fff;border:1.5px solid var(--u2l,#ead8cc);border-radius:16px;padding:6px;box-shadow:0 10px 24px -12px rgba(60,30,20,.45);min-width:170px}
@@ -2399,6 +2403,7 @@ try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.
       <button class="ic" id="bAsk" title="AI 강사에게 질문"><svg class="i"><use href="#i-ai"/></svg><span>AI 강사</span></button>
       <button class="ic" id="bPrint" title="출력 · PDF 저장 / 인쇄 (목록에서 날짜를 체크하면 여러 날)"><svg class="i"><use href="#i-print"/></svg><span>출력</span></button>
       <button id="u2Lang" type="button" title="공부할 외국어" aria-haspopup="true" aria-expanded="false"></button><div id="u2LangP" role="menu"></div>
+      <button class="ic" id="bVlt" type="button" title="비밀 자료함" style="display:none"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>자료함</span><i id="vltN" hidden></i></button>
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
       <nav id="swDots" aria-label="화면 넘기기"></nav>
     </header>
@@ -3249,7 +3254,7 @@ function authLocked() { return AUTH.req && (!AUTH.t || authStale()); }
 function authFail(code) {
   AUTH.req = true; localStorage.setItem('kdp.areq', '1');
   if (code === 'pending') { if (gateMode !== 'pending') showGate(PEND_MSG, false, 'pending'); else gateMsg(PEND_MSG + '\n(아직 승인 전입니다)'); return; }
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop();
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close();
   const who = AUTH.email ? ' (' + AUTH.email + ')' : '';
   if (code === 'denied' || code === 'expired') purgeAll();
   showGate(code === 'expired' ? '구독 기간이 끝났습니다' + who + '.\n이 기기에 받은 다이어리는 지웠습니다.'
@@ -3350,7 +3355,7 @@ $('#gOk').onclick = () => { const c = $('#gCode').value.replace(/\D/g, ''); if (
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
 $('#gEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gSend').click(); });
 $('#gRetry').onclick = () => { gateMsg('확인 중…'); sync(true); };
-$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); showGate(); };
+$('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(); showGate(); };
 function acctInfo() {
   const on = AUTH.req && !!AUTH.t;
   $('#acctSet').style.display = on ? '' : 'none';
@@ -3358,7 +3363,7 @@ function acctInfo() {
 }
 $('#bLogout').onclick = async () => {
   if (!confirm('로그아웃할까요? 이 기기에 받은 다이어리 파일도 지워집니다.')) return;
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop();
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close();
   await purgeAll(); showGate('로그아웃했습니다.');
 };
 /** asks the server whether a login is required (an older server answers "unknown fn" = open as before) */
@@ -4467,6 +4472,7 @@ async function sync(manual) {
     const lib = await gs('listLibrary', manual);
     if (SYNC_STOP) return;   // 2.9.30 넘기는 동안 전 채널 목록은 버림   // 1.46.0: 손으로 새로 고침 = 서버 목록 캐시를 건너뜀
     LIB = lib; await DB.put('kv', 'lib', lib); jaAccSave();   // 1.61.5
+    try { vltUI(); } catch (e) { }   /* 2.9.75 비밀 자료함 단추 */
     if (lib.track && lib.track.view) { CH_LC[lib.track.view] = lib; DB.put('kv', 'chl:' + lib.track.view, lib).catch(() => { }); }   // 2.9.12 채널별 목록 기억
     // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
     // and the sound of a Day is fetched only when it is played (unless 미리 받아 두기 is on)
@@ -7995,6 +8001,39 @@ $('#bFlip').onclick = () => {
 flipUI();
 if (!$('#bLoop').innerHTML) try { status(); } catch (e) {}
 $('#bSet').onclick = openSet; $('#veil').onclick = listShut;
+/* 2.9.75 비밀 자료함 연결: 화면·암호는 lib/vault.js, 서버는 Vault.gs (자료함 작업 대화방이 만듦) */
+const VLT_ALL = false; /* 시험 기간: 관리자·준관리자에게만 보임. 오너가 열자고 하면 true */
+function vltOk() { const me = LIB && LIB.me; return !!(me && AUTH.t && me.named); }
+function vltSee() { const me = LIB && LIB.me; return !!(me && AUTH.t && verGE(AUTH.v, '5.19.5') && (VLT_ALL || me.plan === 'owner' || me.plan === 'max')); }
+let vltP = null, vltAcc = '', vltVf = /[?&]vf=/.test(location.search);
+function vltLocked() { toast('🔒 비밀 자료함은 구독 회원 전용입니다 · 친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요' + (LIB && LIB.me && LIB.me.price ? ' · ' + LIB.me.price : ''), 6000); }
+function vltLoad() {
+  return vltP || (vltP = new Promise((ok, no) => {
+    const base = location.pathname.includes('/me-') ? '../' : '', s = document.createElement('script');
+    s.src = base + 'lib/vault.js?v=' + VER;
+    s.onload = () => { Vault.init({ call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
+      badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; } }); ok(); };
+    s.onerror = () => { vltP = null; s.remove(); no(new Error('자료함을 불러오지 못했어요 (인터넷 연결 확인)')); };
+    document.head.appendChild(s);
+  }));
+}
+async function vltOpen() {
+  if (!vltOk()) { vltLocked(); return; }
+  try { await vltLoad(); Vault.open(); if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
+  catch (e) { toast(e.message); }
+}
+function vltUI() {
+  const b = $('#bVlt'); if (!b) return;
+  const see = vltSee(), acc = see ? String(AUTH.email || '') : '';
+  b.style.display = see ? '' : 'none';
+  if (acc === vltAcc) return;
+  if (vltAcc && window.Vault) Vault.close();
+  vltAcc = acc; $('#vltN').hidden = true;
+  if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltOpen(); } }).catch(() => { }), 3000);
+}
+$('#bVlt').onclick = vltOpen;
+addEventListener('popstate', () => { if (document.getElementById('vaultHost') && window.Vault) { Vault.close(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
+setInterval(vltUI, 4000); setTimeout(vltUI, 800);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max') + `<span>${on ? '원래대로' : '크게'}</span>`; $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
 $('#bFocus').onclick = () => setFocus(!document.body.classList.contains('focus'));
@@ -8953,7 +8992,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.9.74';
+const VER = '2.9.75';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
