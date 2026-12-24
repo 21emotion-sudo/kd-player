@@ -7874,7 +7874,7 @@ function ndDays(key, cf) {
       return `<button type="button" data-id="${esc(f.id)}" class="${on ? 'on' : ok ? 'ok' : ''}"><i aria-hidden="true">${on ? '▶' : ok ? '✓' : ''}</i><span>${esc(L.t1)}</span>${on ? '<b aria-hidden="true">›</b>' : ok ? '<em aria-hidden="true">✓</em>' : ''}</button>`; }).join('')}</div>`;
   } catch (e) { return ''; }
 }
-function ndOn() { const me = LIB && LIB.me; return !!(me && /^(owner|max)$/.test(me.plan || '') && S.nd !== false && ui2()); }
+function ndOn() { const me = LIB && LIB.me; return !!(me && S.nd !== false && ui2()); }   /* 2.10.31 (오너: "새 디자인 모두에게 열기"): 관리자만 → 로그인한 회원 모두 */
 function u2Drama() {
   const fja = flSel() === 'ja', H = $('#homeMain'), key = u2Key(), adv = u2HasAdv(), p = u2Pick(key), v = (LVL[fja ? 'ja' : 'en'] || {})[key];
   const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
@@ -9663,7 +9663,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.30';
+const VER = '2.10.31';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
