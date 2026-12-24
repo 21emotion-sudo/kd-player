@@ -1981,6 +1981,7 @@ html body #lCh .lChSet{display:block;margin:-4px 10px 8px auto;padding:2px 4px;b
 html body .u2Ch .u2ChSw{display:inline-block;font-style:normal;animation:u2Sw 1.8s ease-in-out infinite}
 @keyframes u2Sw{0%,100%{transform:translateX(-3px) rotate(-8deg)}50%{transform:translateX(3px) rotate(8deg)}}
 @media (prefers-reduced-motion: reduce){html body .u2Ch .u2ChSw{animation:none}}
+html body.swDrag #walk,html body:not(.mhome) #walk{visibility:hidden}   /* 2.10.32 (오너: "AI와 대화 위에 뭐가 떴다 사라져"): 위쪽을 걷는 캐릭터가 다른 화면으로 넘길 때 따라오던 것 → 넘기기 시작하면 바로 숨김 */
 html body #walk{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:-1}
 html body :is(#walk,#walkG,#walkL) .wk{position:absolute;left:0;bottom:1px;width:44px;height:58px;will-change:transform}
 html body :is(#walk,#walkG,#walkL) .wk i{display:block;width:100%;height:100%;background:center bottom/contain no-repeat;transform-origin:50% 100%;animation:wkBob .46s ease-in-out infinite alternate}
@@ -2213,6 +2214,9 @@ html.ui2 body #itp.itRun .scrT.scrT{display:none}
 html.ui2 body.itOn .sheet,html.ui2 body.itOn #side{z-index:300}
 html.ui2 body.itOn #veil{z-index:297}
 html body #swGh{position:fixed;left:0;right:0;bottom:0;z-index:291;padding:14px 18px;box-sizing:border-box;pointer-events:none;will-change:transform;overflow:hidden}
+html.ui2 body #swGh #talkMain .tkbar{display:none}
+html body #swGh:not(.snap):is([data-j="2"],[data-j="3"]){padding:14px}   /* 2.10.32: 미리 그림이 없을 때 쓰는 빈 틀의 제목도 진짜 화면 자리와 같게 (AI와 대화·통역 16px · 드라마 6px 아래) */
+html body #swGh:not(.snap)[data-j="1"]{padding-top:20px}   /* 2.10.32: 넘길 때 보이는 AI와 대화 미리 그림이 52px 아래로 밀려 있다가 툭 올라가던 것 (진짜 화면에서는 숨는 위 줄이 그림에는 보였음) */
 html body #swGh .gk{height:150px;margin-top:4px;border-radius:22px;background:rgba(255,255,255,.55);border:1.5px solid rgba(234,216,204,.9)}
 html body #swGh .gk+.gk{height:110px;margin-top:14px}
 html body.swDrag #top{z-index:296}
@@ -2638,6 +2642,7 @@ html.boot.dark{background-color:#1d1a18}
 </style>
 <script>document.documentElement.classList.add('boot'); setTimeout(function () { document.documentElement.classList.remove('boot'); }, 4000);</script>
 <script src="native/stt.js"></script>
+<script src="native/vaultkey.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3396,7 +3401,7 @@ function walkSlide(pic, hi, s0, lr, tr) {
   an.onfinish = () => fin(1); an.oncancel = () => fin(0);
 }
 function walkPlan(first) { clearTimeout(WALK_T); WALK_T = setTimeout(() => { walkGo(); if (!WALK_ON && typeof MODE !== 'undefined' && MODE === 'home') walkPlan(2); }, first === true ? 2500 + Math.random() * 2500 : first === 2 ? 8000 : walkTileFull() ? 20000 + Math.random() * 20000 : 1000 + Math.random() * 1000); }   // 칸 4개가 다 차면 20~40초마다 하나씩 교대
-function walkStop() { clearTimeout(WALK_T); document.querySelectorAll('#walk .wk, #walkS .wk').forEach(e => e.getAnimations().forEach(a => a.cancel())); walkGClear(); }
+function walkStop() { clearTimeout(WALK_T); document.querySelectorAll('#walk .wk, #walkS .wk').forEach(e => { e.getAnimations().forEach(a => a.cancel()); e.remove(); }); WALK_ON = 0; walkGClear(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) walkStop(); else if (typeof MODE !== 'undefined' && MODE === 'home') walkPlan(true); });
 addEventListener('resize', () => { if (WALK_G.length) walkGBox(); });
 /* 2.9.11 휴대폰 글자 크기를 키운 사람 (오너: "텍스트를 크게 하는사람들은 어떻게 해야돼? 텍스트들이 다 넘치는데")
@@ -7839,7 +7844,7 @@ function ndDays(key, cf) {
       return `<button type="button" data-id="${esc(f.id)}" class="${on ? 'on' : ok ? 'ok' : ''}"><i aria-hidden="true">${on ? '▶' : ok ? '✓' : ''}</i><span>${esc(L.t1)}</span>${on ? '<b aria-hidden="true">›</b>' : ok ? '<em aria-hidden="true">✓</em>' : ''}</button>`; }).join('')}</div>`;
   } catch (e) { return ''; }
 }
-function ndOn() { const me = LIB && LIB.me; return !!(me && /^(owner|max)$/.test(me.plan || '') && S.nd !== false && ui2()); }
+function ndOn() { const me = LIB && LIB.me; return !!(me && S.nd !== false && ui2()); }   /* 2.10.31 (오너: "새 디자인 모두에게 열기"): 관리자만 → 로그인한 회원 모두 */
 function u2Drama() {
   const fja = flSel() === 'ja', H = $('#homeMain'), key = u2Key(), adv = u2HasAdv(), p = u2Pick(key), v = (LVL[fja ? 'ja' : 'en'] || {})[key];
   const trk = !fja && LIB && LIB.me && (LIB.me.track || LIB.me.view) ? trkName((chSrv() && LIB.me.view) || LIB.me.track) : '';
@@ -8010,7 +8015,7 @@ function swPre() {
     if (gh && gj === j) return; if (!gh) { gh = document.createElement('div'); gh.id = 'swGh'; gh.setAttribute('aria-hidden', 'true'); document.body.appendChild(gh); }
     gj = j; const h = $('#homeMain'), cs = h && getComputedStyle(h); if (cs) { gh.style.backgroundColor = cs.backgroundColor; gh.style.backgroundImage = cs.backgroundImage; gh.style.backgroundSize = cs.backgroundSize; }
     gh.style.top = Math.round($('#top').getBoundingClientRect().bottom) + 'px';
-    const sn = j >= 0 && SWS[j] && SWS[j].fl === flSel() ? SWS[j] : null; gh.classList.toggle('snap', !!sn);
+    const sn = j >= 0 && SWS[j] && SWS[j].fl === flSel() ? SWS[j] : null; gh.classList.toggle('snap', !!sn); gh.dataset.j = j;
     if (sn) { gh.innerHTML = ''; const c = sn.c.cloneNode(true); c.style.setProperty('display', sn.d, 'important'); c.style.setProperty('position', 'absolute', 'important'); c.style.setProperty('inset', '0', 'important'); c.style.setProperty('overflow', 'hidden', 'important'); c.setAttribute('aria-hidden', 'true'); c.inert = true; gh.appendChild(c); }
     else gh.innerHTML = j < 0 ? '' : scrT(j) + '<div class="gk"></div><div class="gk"></div>';
   };
@@ -8029,7 +8034,7 @@ function swPre() {
     setTimeout(() => {
       clean(); el = null; fing = 0;
       if (ok) { try { swpGo(j, dir, 1); } catch (er) { } }
-      if (g) { g.style.transition = 'opacity .14s'; g.style.opacity = '0'; setTimeout(() => g.remove(), 160); }
+      if (g) { requestAnimationFrame(() => requestAnimationFrame(() => g.remove())); }   /* 2.10.32: 미리 찍어 둔 그림이 0.14초 동안 흐려지며 진짜 화면과 겹쳐 제목이 두 겹으로 보이던 것 → 진짜 화면이 그려지면 바로 치움 */
     }, 210);
   };
   /* 2.9.64 (오너: "이렇게 멈추는경우도있네?" – 화면이 반쯤 넘어간 채 멈춤): 끄는 중에 두 번째 손가락이 닿거나 손 뗀 신호를 못 받으면
@@ -9616,7 +9621,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.30';
+const VER = '2.10.33';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드

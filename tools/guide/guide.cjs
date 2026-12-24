@@ -181,7 +181,7 @@ function serve() {
   }).listen(PORT);
 }
 async function mock(ctx) {
-  await ctx.addInitScript(() => { localStorage.setItem('kdp.tok', 'TOK'); localStorage.setItem('kdp.em', 'minsoo.kim@example.com'); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.aok', Date.now()); localStorage.setItem('kdp.tut', '1'); localStorage.setItem('kdp.tip.set', '1'); localStorage.setItem('kdp.tip.list', '1'); });
+  await ctx.addInitScript(() => { localStorage.setItem('kdp.tok', 'TOK'); localStorage.setItem('kdp.em', 'minsoo.kim@example.com'); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.aok', Date.now()); localStorage.setItem('kdp.tut', '1'); localStorage.setItem('kdp.tip.set', '1'); localStorage.setItem('kdp.tip.list', '1'); try { const s = JSON.parse(localStorage.getItem('kdp.s') || '{}'); if (s.nd === undefined) { s.nd = false; localStorage.setItem('kdp.s', JSON.stringify(s)); } } catch (e) { } });   /* 2.10.31 새 디자인이 회원 모두에게 열림 → 설명서는 새 디자인용으로 다시 만들 때까지 예전 화면으로 찍음 */
   const kd = { days: KD.days.map(d => Object.assign({}, d, { date: d.date || DAY })) };
   await ctx.route(/script\.google\.com/, rt => {
     const rq = rt.request(); let p = Object.fromEntries(new URL(rq.url()).searchParams), out;
