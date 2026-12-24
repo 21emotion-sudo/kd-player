@@ -469,7 +469,7 @@ details.ll td.c-m { display: none; }
           <div class="tscroll" style="margin-top:10px"><table id="lgGemTbl"></table></div>
         </div>
         <div class="card">
-          <div class="hd"><h2>비용 넣기</h2><span class="note">결제 메일이 오지 않는 것 (애플 · 워크스페이스 · 구독 등)</span></div>
+          <div class="hd"><h2>비용 넣기</h2><span class="note">결제 메일이 오지 않는 것 (애플 · 워크스페이스 등)</span></div>
           <div class="lgQuick" id="lgQuick"></div>
           <div class="lgForm">
             <label>날짜<input id="lgD" type="date"></label>
@@ -2028,8 +2028,8 @@ $('#pBarsBtn').onclick = () => { const h = $('#pBarsTbl').classList.toggle('hide
 const LG_CAT = ['AI 사용료', '스토어 등록', '도메인', '메일·업무 도구', '개발 도구', '기타'];   /* 'Gemini 잔액' 은 비용이 아니라 잔액 기록 */
 const LG_QUICK = [
   { lab: 'Apple 개발자 (₩129,000 · 매년)', t: 'Apple 개발자 프로그램', c: '스토어 등록', w: 129000, cur: 'KRW', r: 'y', memo: '결제한 날로 날짜를 맞춰 주세요' },
-  { lab: 'Google Workspace (매월)', t: 'Google Workspace (malnmal.com 메일)', c: '메일·업무 도구', w: '', cur: 'USD', r: 'm', memo: '관리 콘솔 › 결제에서 본 금액' },
-  { lab: 'Claude 구독 (매월)', t: 'Claude 구독', c: '개발 도구', w: '', cur: 'USD', r: 'm', memo: '' }
+  { lab: 'Google Workspace (US$8.40 · 매월)', t: 'Google Workspace (malnmal.com 메일)', c: '메일·업무 도구', w: 8.4, cur: 'USD', r: 'm', memo: '기준금액: Business Starter 1명 월 결제 (부가세 별도)' }
+   /* Claude 구독은 넣지 않음 (2026-12-25 오너: 말N말만이 아니라 업무 전체에 쓰여 따로 계산) */
 ];
 $('#lgC').innerHTML = LG_CAT.map(c => `<option>${c}</option>`).join('');
 $('#lgQuick').innerHTML = LG_QUICK.map((q, i) => `<button class="chip" type="button" data-q="${i}">+ ${esc(q.lab)}</button>`).join('');
@@ -2152,7 +2152,7 @@ $('#lgBal').onclick = async () => {
   } catch (e) { toast(e.message); }
 };
 
-const DASH_V = '2026-12-25c';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-25d';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
