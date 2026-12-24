@@ -7,7 +7,7 @@
    비밀번호·비밀 열쇠·풀린 내용은 이 파일 밖(서버·localStorage·로그)으로 나가지 않음. 하나뿐인 예외 = 받은 사람이 누른 '신고' */
 (() => {
 'use strict';
-const VER = '1.7.0', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
+const VER = '1.9.0', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
 const te = new TextEncoder(), td = new TextDecoder(), SC = crypto.subtle;
 let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, cut = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [], home = '', VK = null, vids = new Set(), faces = new Map(), profK = '', isReg = 1, lpT = 0, lpF = false, inq = new Map(), gotS = new Set(), gotL = [], gotT = 0, tailP = Promise.resolve();   /* home: 어느 단추로 열었는지 ch 공부방 · vt 자료함 · VK: 자료함 열쇠 (비밀번호를 넣었을 때만) · vids: 잠긴 자료함에만 있는 자료 번호 */
 const first1 = () => ({ tab: home || 'ch' }), title1 = () => ({ vt: '자료함', fr: '친구' }[home] || '공부방');
@@ -47,7 +47,7 @@ const getA = k => tx(['a'], 'readonly', t => t.objectStore('a').get(k));
 const putA = v => tx(['a'], 'readwrite', t => { t.objectStore('a').put(v); });
 /* 읽고 고쳐 쓰기를 한 번에 (비밀번호 틀린 횟수와 방 정보가 서로 덮어쓰지 않게) */
 function updA(acc, fn) { return tx(['a'], 'readwrite', t => { const o = t.objectStore('a'), q = o.get(acc); q.onsuccess = () => { if (q.result) { fn(q.result); o.put(q.result); } }; }); }
-function wipe(acc) { return tx(['a', 'i', 'b'], 'readwrite', t => { t.objectStore('a').delete(acc); t.objectStore('a').delete(acc + ':n'); t.objectStore('a').delete(acc + ':f'); t.objectStore('a').delete(acc + ':s'); for (const s of ['i', 'b']) { const q = t.objectStore(s).index('a').openKeyCursor(acc); q.onsuccess = () => { const c = q.result; if (c) { t.objectStore(s).delete(c.primaryKey); c.continue(); } }; } }); }
+async function wipe(acc) { const old = await getA(acc); await tx(['a', 'i', 'b'], 'readwrite', t => { t.objectStore('a').delete(acc); t.objectStore('a').delete(acc + ':n'); t.objectStore('a').delete(acc + ':f'); t.objectStore('a').delete(acc + ':s'); for (const s of ['i', 'b']) { const q = t.objectStore(s).index('a').openKeyCursor(acc); q.onsuccess = () => { const c = q.result; if (c) { t.objectStore(s).delete(c.primaryKey); c.continue(); } }; } }); if (old) await dropChip(old.cid); }
 
 /* ---------- 암호 ---------- */
 const aes = raw => SC.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
@@ -82,21 +82,75 @@ async function unsealV(xs, vpk, u, k) { const eph = u.subarray(0, 32); return un
 async function lockWith(a, pw, xs) { a.salt = rnd(16); a.it = ITER; a.pin = PIN.test(pw) ? 1 : 0; a.mk = await seal(await kek(pw, a.salt, ITER), xs, 'vk|' + a.k); a.fails = 0; a.until = 0; return a; }
 async function make(reset) {
   await loadPq();
-  const { kem, x25519 } = window.VaultPQ, acc = await accId(), mk = await devKey(), xs = rnd(32), kp = kem.keygen(), pk = cat(x25519.getPublicKey(xs), kp.publicKey);
-  const b0 = fixBox({ pins: {}, folders: [] }), a = { k: acc, v: 2, rk: mk, sec: await seal(mk, cat(xs, kp.secretKey), 'sec|' + acc), pk: b64u(pk), box: await seal(mk, te.encode(JSON.stringify(b0)), 'box|' + acc) };
-  await wipe(acc); await putA(a);
+  const { kem, x25519 } = window.VaultPQ, acc = await accId(), mr = rnd(32), mk = await aes(mr), xs = rnd(32), kp = kem.keygen(), pk = cat(x25519.getPublicKey(xs), kp.publicKey);
+  await wipe(acc); const nb = await newBk(), kr = { mk: b64(mr), sec: b64(cat(xs, kp.secretKey)), mk2: '', r: {} }; mr.fill(0);
+  const b0 = fixBox({ pins: {}, folders: [] }), a = { k: acc, v: 3, ...nb.f, kr: await packKr(nb.key, kr, acc), pk: b64u(pk), box: await seal(mk, te.encode(JSON.stringify(b0)), 'box|' + acc) };
+  await putA(a);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
-  K = { acc, mk, xs, ks: kp.secretKey, pk, vpk: null }; box = b0; faces = new Map(); items = new Map(); vids = new Set(); VK = null;
+  K = { acc, mk, bk: nb.key, kr, rk: new Map(), xs, ks: kp.secretKey, pk, vpk: null }; box = b0; faces = new Map(); items = new Map(); vids = new Set(); VK = null;
   st = await H.call({ op: 'reg', pk: a.pk, reset: reset ? 1 : 0 });
 }
 const recs = acc => tx(['i'], 'readonly', t => t.objectStore('i').index('a').getAll(acc));
 /* mute 알림 끈 방 · nk 둘만의 방 이름 · past 없어진 방의 이름과 그림 · dlw 받을 곳 (다시 묻지 않기) */
 const fixBox = b => { for (const x of ['rooms', 'open', 'mute', 'nk', 'past', 'dlw']) b[x] = b[x] || {}; delete b.sent; return b; };
+/* 1.9.0 열쇠 묶음(kr): 방마다 따로 만든 열쇠 · 목록 열쇠(mk) · 받는 열쇠(sec) · 자료함 반쪽(mk2)을 한데 묶어 바깥 열쇠(bk) 하나로 잠금.
+   스토어 앱이면 바깥 열쇠를 휴대폰 보안 칩이 잠그고, 웹이면 꺼낼 수 없는 열쇠로 이 기기에 둠. 방을 지우면 그 방 열쇠를 빼고 묶음을 새 바깥 열쇠로 다시 잠근 뒤 옛 바깥 열쇠를 없앰
+   → 지운 글과 옛 묶음의 조각을 되살려도 열 열쇠가 없음 (칩이 없는 웹에서는 옛 열쇠의 흔적까지 없다고 장담하지 못함) */
+async function newBk() {
+  let c = window.KDP_VKEY; try { if (c && !await c.available()) c = null; } catch (e) { c = null; }
+  if (c) {
+    const cid = 'mnv' + hex(rnd(16)), raw = rnd(32), t = b64(raw);
+    try { await c.make(cid); const cw = await c.wrap(cid, t); if (await c.unwrap(cid, cw) === t) { const key = await aes(raw); raw.fill(0); return { key, f: { cid, cw } }; } } catch (e) { }
+    try { await c.drop(cid); } catch (e) { }
+  }
+  const bk = await devKey(); return { key: bk, f: { bk } };
+}
+async function openBk(a) {
+  if (a.bk) return a.bk; let raw;
+  try { raw = unb64(await window.KDP_VKEY.unwrap(a.cid, a.cw)); } catch (e) { throw Object.assign(new Error('휴대폰 보안 칩에서 열쇠를 꺼내지 못했어요 · 다시 해 주세요'), { chip: e && e.code === 'NO_KEY' ? 'lost' : 'fail' }); }
+  const k = await aes(raw); raw.fill(0); return k;
+}
+const dropChip = async id => { try { if (id && window.KDP_VKEY) await window.KDP_VKEY.drop(id); } catch (e) { } };
+/* 지우다 멈춰 칩에 남은 옛 열쇠 치우기 */
+const sweepChip = () => inQ(async () => { const c = window.KDP_VKEY; if (!c) return; const L = (await c.list()).filter(x => /^mnv/.test(x)); if (!L.length) return; const on = new Set((await tx(['a'], 'readonly', t => t.objectStore('a').getAll())).map(x => x.cid)); for (const id of L) if (!on.has(id)) await dropChip(id); }).catch(() => { });
+const inQ = f => (boxQ = boxQ.catch(() => { }).then(f)), packKr = (key, kr, acc) => seal(key, te.encode(JSON.stringify(kr)), 'kr|' + acc);
+/* 묶음 고치기 (목록 저장과 한 줄로 차례대로). more(t, y): 같은 저장에 함께 넣을 것 */
+const krSet = (mut, more) => { const k = K; return inQ(async () => { const kr = JSON.parse(JSON.stringify(k.kr)); mut(kr); const e = await packKr(k.bk, kr, k.acc); await tx(['a', 'i'], 'readwrite', t => { const a = t.objectStore('a'), q = a.get(k.acc); q.onsuccess = () => { const y = q.result; if (!y) { t.abort(); return; } y.kr = e; if (more) more(t, y); a.put(y); }; }); k.kr = kr; }); };
+/* 바깥 열쇠와 목록 열쇠를 새것으로 바꾸고 옛것을 없앰 */
+const rotate = mut => { const k = K; return inQ(async () => {
+  const kr = JSON.parse(JSON.stringify(k.kr)); if (mut) mut(kr); const nb = await newBk(), raw = rnd(32), mk = await aes(raw); kr.mk = b64(raw); raw.fill(0);
+  const e = await packKr(nb.key, kr, k.acc), bx = K === k ? await seal(mk, te.encode(JSON.stringify(box)), 'box|' + k.acc) : null, fc = bx && faces.size ? await seal(mk, te.encode(JSON.stringify([...faces])), 'face|' + k.acc) : null; if (!bx) { await dropChip(nb.f.cid); return; }
+  let old = ''; await tx(['a'], 'readwrite', t => { const a = t.objectStore('a'), q = a.get(k.acc); q.onsuccess = () => { const y = q.result; if (!y) { t.abort(); return; } old = y.cid; for (const x of ['bk', 'cid', 'cw']) delete y[x]; a.put(Object.assign(y, nb.f, { kr: e, box: bx })); a.delete(k.acc + ':s'); if (fc) a.put({ k: k.acc + ':f', e: fc }); else a.delete(k.acc + ':f'); }; });
+  k.kr = kr; k.bk = nb.key; k.mk = mk; stK = ''; await dropChip(old);
+}); };
+/* 방 열쇠: 그 방에 처음 저장할 때 만듦 */
+function roomKey(k) {
+  const z = K, x = z.rk.get(k); if (x) return x;
+  const p = (async () => { const raw = rnd(32), id = hex(rnd(8)), t = b64(raw), key = await aes(raw); raw.fill(0); await krSet(kr => { kr.r[k] = { id, key: t }; }); return { id, key, use: 0 }; })();
+  z.rk.set(k, p); p.then(v => { if (z.rk.get(k) === p) z.rk.set(k, v); }, () => { if (z.rk.get(k) === p) z.rk.delete(k); }); return p;
+}
+/* 글이 하나도 안 남은 방의 열쇠를 없앰. ks: 꼭 없앨 방 */
+async function prune(ks) {
+  if (!K) return; const on = new Set(), out = []; for (const o of items.values()) if (!(o.v && o.h && K.vpk)) on.add(keyOf(o));
+  for (const [k, x] of [...K.rk]) if (ks && ks.includes(k) ? !on.has(k) : !on.has(k) && x.use === 0) { K.rk.delete(k); out.push(k); }
+  if (out.length) await rotate(kr => { for (const k of out) delete kr.r[k]; });
+}
 /* 공부방 열기 (비밀번호 없음) */
 async function openRooms(a) {
-  await loadPq(); const acc = a.k, mk = a.rk, s = await unseal(mk, a.sec, 'sec|' + acc), b = fixBox(JSON.parse(td.decode(await unseal(mk, a.box, 'box|' + acc)))), m = new Map(), v = new Set();
-  for (const r of await recs(acc)) { if (r.p) { v.add(r.k.slice(acc.length + 1)); continue; } try { const o = JSON.parse(td.decode(await unseal(mk, r.e, 'it|' + r.k))); m.set(o.id, o); } catch (e) { } }
-  K = { acc, mk, xs: s.slice(0, 32), ks: s.slice(32), pk: unb64(a.pk), vpk: a.vpk || null }; s.fill(0); box = b; items = m; vids = v; VK = null; await Promise.all([readFaces(), readSt()]);
+  await loadPq(); const acc = a.k, m = new Map(), v = new Set(), L = await recs(acc), rk = new Map(), ids = {}; let kr, bk, mk, b;
+  if (a.v >= 3) { bk = await openBk(a); kr = JSON.parse(td.decode(await unseal(bk, a.kr, 'kr|' + acc))); mk = await aes(unb64(kr.mk)); for (const k in kr.r) { const x = { id: kr.r[k].id, key: await aes(unb64(kr.r[k].key)), use: 0 }; rk.set(k, x); ids[x.id] = x.key; } }
+  else mk = a.rk;
+  b = fixBox(JSON.parse(td.decode(await unseal(mk, a.box, 'box|' + acc))));
+  await Promise.all(L.map(async r => { if (r.p) { v.add(r.k.slice(acc.length + 1)); return; } const key = r.r ? ids[r.r] : a.v >= 3 ? null : mk; if (key) try { const o = JSON.parse(td.decode(await unseal(key, r.e, 'it|' + r.k))); m.set(o.id, o); } catch (e) { } }));
+  if (a.v < 3) {   /* 1.8 까지 쓰던 것: 방마다 새 열쇠로 다시 잠금. 한꺼번에 바뀌거나 아무것도 안 바뀜 */
+    const s = await unseal(mk, a.sec, 'sec|' + acc), nb = await newBk(), raw = rnd(32), out = []; kr = { mk: b64(raw), sec: b64(s), mk2: a.mk2 ? b64(a.mk2) : '', r: {} }; s.fill(0); mk = await aes(raw); bk = nb.key;
+    for (const r of L) { const o = r.p ? null : m.get(r.k.slice(acc.length + 1)); if (!o) continue; const k = keyOf(o); let x = rk.get(k); if (!x) { const w = rnd(32); x = { id: hex(rnd(8)), key: await aes(w), use: 0 }; kr.r[k] = { id: x.id, key: b64(w) }; rk.set(k, x); } out.push({ k: r.k, a: acc, x: r.x || 0, p: 0, r: x.id, e: await seal(x.key, te.encode(JSON.stringify(o)), 'it|' + r.k) }); }
+    const e = await packKr(bk, kr, acc), bx = await seal(mk, te.encode(JSON.stringify(b)), 'box|' + acc);
+    await tx(['a', 'i'], 'readwrite', t => { const A = t.objectStore('a'), q = A.get(acc); q.onsuccess = () => { const y = q.result; if (!y) { t.abort(); return; } for (const x of ['rk', 'sec', 'mk2']) delete y[x]; A.put(Object.assign(y, nb.f, { v: 3, kr: e, box: bx })); A.delete(acc + ':s'); A.delete(acc + ':f'); }; for (const r of out) t.objectStore('i').put(r); });
+    a = Object.assign({}, a, nb.f);
+  }
+  const s = unb64(kr.sec); K = { acc, mk, bk, kr, rk, xs: s.slice(0, 32), ks: s.slice(32), pk: unb64(a.pk), vpk: a.vpk || null, lid: a.lid || '' }; s.fill(0); box = b; items = m; vids = v; VK = null; await Promise.all([readFaces(), readSt()]);
+  const k = K; setTimeout(async () => { if (K !== k) return; try { await prune(); if (K === k && a.bk && window.KDP_VKEY && await window.KDP_VKEY.available() && K === k) await rotate(); await sweepChip(); } catch (e) { } }, 4000);   /* 끝맺지 못한 지우기 마저 하기 · 웹 열쇠를 칩으로 옮기기 */
 }
 /* 비밀번호 확인 → 잠긴 열쇠. 맞는지 보기 전에 먼저 한 번 센 것으로 적음 (확인 중에 앱을 꺼서 세기를 피하지 못하게) */
 async function checkPin(pw, tag) {
@@ -117,7 +171,37 @@ async function upgrade(pw) {
   await openRooms(n); await loadVault(vx);
 }
 /* 자료함: 처음 만들기 · 열기 · 잠그기 */
+/* 1.8.0 자료함 열쇠를 반씩: 휴대폰의 반(mk2)은 서버의 반(S)이 있어야 풀리고, S 는 서버가 비밀번호를 확인한 뒤에만 줌. S 도 비밀번호로 잠겨 있어 서버는 볼 수 없음.
+   그래서 휴대폰을 통째로 복사해도 서버를 거치지 않고는 비밀번호를 하나씩 넣어 볼 수 없고, 웹에서 막으면 다시 열 수 없음 */
+const lkSrv = () => !!(st && Array.isArray(st.lk)), lkRow = id => lkSrv() ? st.lk.find(x => x.id === id) : null;
+async function pwPair(pw, salt) { const k = await SC.importKey('raw', te.encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await SC.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, k, 512)), r = { wk: await aes(b.slice(0, 32)), au: b64u(b.slice(32)) }; b.fill(0); return r; }
+/* 서버에 비밀번호 확인값을 보임. 웹에서 비밀번호를 바꿔 소금이 달라졌으면 새 소금으로 한 번 더 */
+async function lkCall(id, pw, a, more) {
+  let s = (lkRow(id) || {}).s || b64u(new Uint8Array(16));
+  for (let i = 0; ; i++) {
+    const p = await pwPair(pw, unb64(s));
+    try { return { r: await H.call(Object.assign({ op: 'lk', a, id, s, au: p.au }, more)), p }; }
+    catch (e) { const m = /^(salt|pw|wait|off|gone):(.*)$/.exec(e.message); if (!m) throw e; if (m[1] === 'salt' && i < 2) { s = m[2]; continue; } throw Object.assign(new Error(m[1] === 'salt' ? '조금 뒤 다시 해 주세요' : m[2]), { lk: m[1] }); }
+  }
+}
+async function lkHalf(id, pw) { const { r, p } = await lkCall(id, pw, 'open'); return unseal(p.wk, unb64(r.w), 'lk|' + id); }
+async function lkMake(id, pw, S) { const salt = rnd(16), p = await pwPair(pw, salt); return { s: b64u(salt), au: p.au, w: b64u(await seal(p.wk, S, 'lk|' + id)) }; }
+/* 새 열쇠로 자료함을 만들고(또는 옛 자료함을 옮기고), 담아 둔 것은 공부방에서 빼서 자료함에만 둠. 한꺼번에 바뀌거나 아무것도 안 바뀜 */
+async function split(pw) {
+  await loadPq(); const k = K, id = 'k' + hex(rnd(16)), S = rnd(32), xs = rnd(32), vpk = window.VaultPQ.x25519.getPublicKey(xs), mk2 = await seal(await aes(S), xs, 'v2|' + k.acc), n = await lkMake(id, pw, S); S.fill(0);
+  const s = await H.call(Object.assign({ op: 'lk', a: 'set', id }, n)); if (K !== k) return;
+  const L = [...items.values()].filter(o => o.v), out = [], was = L.filter(o => !o.h);
+  for (const o of L) { const x = k.acc + ':' + o.id; out.push({ k: x, a: k.acc, x: 0, p: 1, e: await sealV(vpk, te.encode(JSON.stringify(Object.assign({}, o, { h: 1 }))), x) }); } if (K !== k) return;
+  await krSet(kr => { kr.mk2 = b64(mk2); }, (t, y) => { for (const x of ['mk', 'salt', 'it', 'fails', 'until']) delete y[x]; Object.assign(y, { vpk, lid: id, pin: 1 }); for (const r of out) t.objectStore('i').put(r); });
+  if (K !== k) { xs.fill(0); return; } if (VK) VK.xs.fill(0); k.vpk = vpk; k.lid = id; VK = { xs }; if (s.lk) st.lk = s.lk;
+  for (const o of was) { o.h = 1; keepRef(o); await note(keyOf(o), movedT(o)); } if (was.length) await saveBox();
+}
+const movedT = o => `${{ text: '글을', image: '사진을', audio: '음성을', video: '동영상을', pdf: 'PDF를' }[o.kind]} 자료함으로 옮겼어요`;
+/* 받은 보안 파일은 방이 없어질 때 잠긴 채로도 지울 수 있게 어느 방 것인지만 적어 둠 */
+const keepRef = o => { if (sec(o) && !o.mine) (box.vr = box.vr || {})[o.id] = keyOf(o); };
+async function dropLocked(id) { const k = K.acc + ':' + id; await tx(['i', 'b'], 'readwrite', t => { t.objectStore('i').delete(k); t.objectStore('b').delete(IDBKeyRange.bound(k + ':', k + ':\uffff')); }); items.delete(id); thumbs.delete(id); vids.delete(id); }
 async function newVault(pw) {
+  if (lkSrv()) { await split(pw); return; }
   const k = K, xs = rnd(32), vpk = window.VaultPQ.x25519.getPublicKey(xs), w = await lockWith({ k: k.acc }, pw, xs); if (K !== k) return;
   await updA(k.acc, a => { Object.assign(a, w, { vpk }); }); k.vpk = vpk; VK = { xs };
   for (const o of [...items.values()]) if (o.v && o.h) await saveItem(o);
@@ -126,21 +210,28 @@ async function loadVault(xs) {
   const k = K, m = []; if (!k) return; for (const r of await recs(k.acc)) if (r.p) try { m.push(JSON.parse(td.decode(await unsealV(xs, k.vpk, r.e, r.k)))); } catch (e) { }
   if (K !== k) { xs.fill(0); return; } VK = { xs }; for (const o of m) { items.set(o.id, o); vids.delete(o.id); } for (const o of m) if (secGone(o)) await dropItem(o.id);
 }
-async function unlock(pw) { await loadVault((await checkPin(pw, 'vk|')).raw); }
+async function unlock(pw) {
+  const k = K; if (k.lid) {
+    const S = await lkHalf(k.lid, pw); await loadPq(); if (K !== k) return; let xs; try { xs = await unseal(await aes(S), unb64(k.kr.mk2), 'v2|' + k.acc); } finally { S.fill(0); } await loadVault(xs); return;
+  }
+  await loadVault((await checkPin(pw, 'vk|')).raw); if (K === k && VK && lkSrv() && !st.cached && !st.other) try { await split(pw); } catch (e) { }   /* 옛 자료함은 한 번 열 때 새 방식으로. 안 되면 다음에 */
+}
+/* 웹이나 휴대폰에서 비밀번호 바꾸기: 서버의 반쪽만 새 비밀번호로 다시 잠금 */
+async function lkChange(id, oldPw, pw) { const S = await lkHalf(id, oldPw), n = await lkMake(id, pw, S); S.fill(0); const s = (await lkCall(id, oldPw, 'chg', { s2: n.s, au2: n.au, w2: n.w })).r; if (st && s.lk) st.lk = s.lk; return s; }
 function lockVault() {
   if (!VK) return; VK.xs.fill(0); VK = null;
   for (const o of [...items.values()]) if (o.v && o.h) { items.delete(o.id); thumbs.delete(o.id); vids.add(o.id); }
   root.querySelectorAll('.dlg [data-no]').forEach(d => d.click());
   if (view.pg === 'item' ? !items.has(view.id) || !(view.bk && view.bk.pg) : !view.pg && view.tab === 'vt') go({ tab: 'vt' });
 }
-async function rekey(oldPw, pw) { let c; try { c = await checkPin(oldPw, 'vk|'); } catch (e) { throw new Error(/^비밀번호가/.test(e.message) ? '지금 ' + e.message : e.message); } const w = await lockWith({ k: K.acc }, pw, c.raw); c.raw.fill(0); await updA(K.acc, a => { Object.assign(a, w); }); }
+async function rekey(oldPw, pw) { if (K.lid) { try { await lkChange(K.lid, oldPw, pw); } catch (e) { throw e.lk === 'pw' ? new Error('지금 ' + e.message) : e; } return; } let c; try { c = await checkPin(oldPw, 'vk|'); } catch (e) { throw new Error(/^비밀번호가/.test(e.message) ? '지금 ' + e.message : e.message); } const w = await lockWith({ k: K.acc }, pw, c.raw); c.raw.fill(0); await updA(K.acc, a => { Object.assign(a, w); }); }
 /* 자료함 비밀번호를 잊었을 때: 자료함에만 있는 자료를 버리고 비밀번호를 새로 만듦. 공부방은 그대로 */
 async function forgotV() {
   if (!await ask({ title: '자료함을 비우고 새로 만들까요?', text: '자료함에만 있는 자료는 모두 지워지고 되돌릴 수 없어요. 공부방의 글과 자료는 그대로 있어요.', ok: '비우고 새로 만들기' })) return;
   if (await ask({ title: '정말 비울까요?', text: '확인을 위해 \'비우기\' 라고 적어 주세요.', input: '', ok: '비우기' }) !== '비우기' || !K) { toast('그대로 두었어요'); return; }
   const acc = K.acc; for (const o of [...items.values()]) if (o.v && !o.h) { o.v = 0; o.folder = ''; await saveItem(o); }
   await tx(['i', 'b'], 'readwrite', t => { for (const id of vids) { const k = acc + ':' + id; t.objectStore('i').delete(k); t.objectStore('b').delete(IDBKeyRange.bound(k + ':', k + ':\uffff')); } });
-  await updA(acc, a => { for (const x of ['mk', 'salt', 'it', 'pin', 'vpk', 'fails', 'until']) delete a[x]; }); vids = new Set(); K.vpk = null; box.folders = []; await saveBox(); go({ tab: 'vt' });
+  await updA(acc, a => { for (const x of ['mk', 'salt', 'it', 'pin', 'vpk', 'fails', 'until', 'lid']) delete a[x]; }); vids = new Set(); K.vpk = null; K.lid = ''; box.vr = {}; box.folders = []; await rotate(kr => { kr.mk2 = ''; }); go({ tab: 'vt' });
 }
 /* 받았지만 아직 안 본 글·자료 수 */
 const muted = k => !!(box && box.mute[k]);
@@ -157,14 +248,18 @@ let boxQ = Promise.resolve();
 function saveBox() { const k = K, b = te.encode(JSON.stringify(box)); return (boxQ = boxQ.catch(() => { }).then(async () => { const e = await seal(k.mk, b, 'box|' + k.acc); await updA(k.acc, a => { a.box = e; }); })); }
 /* parts 가 없으면 이미 있는 것을 고치는 것: 그 사이 지워졌으면 되살리지 않음. x = 하루 뒤 지울 때 (잠겨 있어도 지울 수 있게 시각만 그대로 적음) */
 async function saveItem(o, parts) {
-  const acc = K.acc, ep = epoch, k = acc + ':' + o.id, x = o.v ? 0 : o.ex || 0, p = o.v && o.h && K.vpk ? 1 : 0, d = te.encode(JSON.stringify(o)), e = p ? await sealV(K.vpk, d, k) : await seal(K.mk, d, 'it|' + k); if (ep !== epoch || (!parts && !items.has(o.id))) return;
-  await tx(['i', 'b'], 'readwrite', t => { t.objectStore('i').put({ k, a: acc, e, x, p }); (parts || []).forEach((d, i) => t.objectStore('b').put({ k: k + ':' + i, a: acc, d })); });
+  const z = K, acc = K.acc, ep = epoch, k = acc + ':' + o.id, x = o.v ? 0 : o.ex || 0, p = o.v && o.h && K.vpk ? 1 : 0, d = te.encode(JSON.stringify(o)), R = p ? null : await roomKey(keyOf(o)); if (R) R.use++;
+  try {
+  const e = p ? await sealV(K.vpk, d, k) : await seal(R.key, d, 'it|' + k); if (ep !== epoch || (!parts && !items.has(o.id))) return;
+  await tx(['i', 'b'], 'readwrite', t => { t.objectStore('i').put(R ? { k, a: acc, e, x, p, r: R.id } : { k, a: acc, e, x, p }); (parts || []).forEach((d, i) => t.objectStore('b').put({ k: k + ':' + i, a: acc, d })); });
   if (ep !== epoch) return; if (p && !VK) { items.delete(o.id); thumbs.delete(o.id); vids.add(o.id); } else items.set(o.id, o);
+  } finally { if (R) R.use--; }
+  if (R && K === z && items.has(o.id) && z.rk.get(keyOf(o)) !== R) await saveItem(o);   /* 저장하는 사이 방 열쇠가 바뀌었으면 새 열쇠로 다시 */
 }
 /* 지우기 = 파일 열쇠가 든 기록과 암호문을 함께 없앰 */
 async function dropItem(id) { const o = items.get(id); if (!o) return; const k = K.acc + ':' + id; await tx(['i', 'b'], 'readwrite', t => { t.objectStore('i').delete(k); for (let i = 0; i < o.n; i++) t.objectStore('b').delete(k + ':' + i); }); items.delete(id); thumbs.delete(id); }
 /* 하루 뒤 지우기: 자료함에 담은 것은 공부방에서만 빠짐 */
-async function purge() { let n = 0; for (const o of [...items.values()]) if (o.ex && o.ex <= Date.now() && !o.h) { n++; if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id); } return n; }
+async function purge() { let n = 0; for (const o of [...items.values()]) if (o.ex && o.ex <= Date.now() && !o.h) { n++; if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id); } if (n) await prune(); return n; }
 /* 잠긴 채로도 때가 지난 것은 없앰 */
 function purgeLocked(acc) { return tx(['i', 'b'], 'readwrite', t => { const q = t.objectStore('i').index('a').openCursor(acc), n = Date.now(); q.onsuccess = () => { const c = q.result; if (!c) return; const v = c.value; if (v.x && v.x <= n) { t.objectStore('b').delete(IDBKeyRange.bound(v.k + ':', v.k + ':\uffff')); c.delete(); } c.continue(); }; }); }
 /* 공부방 안의 알림 줄 (내 기기에만) */
@@ -216,7 +311,7 @@ async function sync0(s0) {
   let s = s0 || await H.call({ op: 'state' }); if (!live()) return;
   const fresh = !s.closed && !s.reg; if (fresh) s = await H.call({ op: 'reg', pk: b64u(K.pk) });
   if (!live()) return; if (!s.closed && !s.rooms) throw new Error('자료함을 새로 바꾸는 중이에요 · 조금 뒤 다시 열어 주세요');
-  s.off = (s.now || Date.now()) - Date.now(); st = s; if (s.closed) { inq.clear(); await dropSt(); return; }
+  s.off = (s.now || Date.now()) - Date.now(); st = s; if (VK && K.lid && (lkRow(K.lid) || {}).off) { lockVault(); toast('이 휴대폰의 자료함이 막혔어요'); } if (s.closed) { inq.clear(); await dropSt(); return; }
   if (s.pk !== b64u(K.pk)) { st.other = 1; inq.clear(); await dropSt(); return; }
   for (const id of [...inq.keys()]) if (!s.inbox.some(m => m.id === id)) inq.delete(id);   /* 그 사이 내보내졌거나 지워진 것은 그만 받음 */
   chg = {}; let dirty = false;
@@ -244,7 +339,8 @@ async function sync0(s0) {
   if (!fresh) for (const k in box.rooms) if (!s.rooms.some(g => g.r === k)) dead.push(k);
   for (const m of s.inbox) if (m.pk && !box.pins[m.f]) { box.pins[m.f] = { pk: m.pk, old: [], ver: '', name: m.name }; dirty = true; }
   /* 없어진 방: 그 방의 글·자료를 모두 지움 (자료함에 담은 일반 파일과 글만 남음) */
-  for (const k of dead) { const name = roomName(k), n = inRoom(k).length || box.open[k] || isG(k); await clearRoom(k); if (!live()) return; dirty = true; if (n) lost.push(name); if (['room', 'info', 'pick', 'item', 'edit'].includes(view.pg) && (view.k === k || (view.bk && view.bk.k === k))) { stopRec(true); view = { tab: 'ch' }; paint(); } }
+  for (const k of dead) { const name = roomName(k), n = inRoom(k).length || box.open[k] || isG(k); await clearRoom(k, true, 1); if (!live()) return; dirty = true; if (n) lost.push(name); if (['room', 'info', 'pick', 'item', 'edit'].includes(view.pg) && (view.k === k || (view.bk && view.bk.k === k))) { stopRec(true); view = { tab: 'ch' }; paint(); } }
+  if (dead.length) { await prune(dead); if (!live()) return; }
   /* 하루 뒤 지우기를 켜면 전에 나눈 것도 켠 때부터 하루 뒤 */
   for (const [k, at] of burn) for (const o of inRoom(k)) if (!o.ex) { o.ex = Math.max(o.at, at) + DAY; await saveItem(o); if (!live()) return; }
   for (const [k, t] of notes) { await note(k, t); if (!live()) return; }
@@ -519,16 +615,16 @@ const q = s => root.querySelector(s);
 let tsT = 0;
 function toast(m) { if (!root) return; const e = q('.ts'); e.textContent = m; e.hidden = false; clearTimeout(tsT); tsT = setTimeout(() => { e.hidden = true; }, 3500); }
 function say2(m) { busy = m; const e = root && q('#busy'); if (e) e.textContent = m; }
-const errT = e => String((e && e.message) || e).replace(/^(exists|key|mem|auth):/, '');
+const errT = e => String((e && e.message) || e).replace(/^(exists|key|mem|auth):/, '').replace(/^(TypeError: )?(Failed to fetch|Load failed|NetworkError.*|Network request failed)$/, '인터넷 연결을 확인하고 다시 해 주세요');
 function freeUrls() { urls.forEach(u => URL.revokeObjectURL(u)); urls = []; }
 function ask(o) {
   return new Promise(ok => {
     const d = document.createElement('div'); d.className = 'dlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', o.title);
-    d.innerHTML = `<form class="c"><h2 style="font-size:18px">${esc(o.title)}</h2>${o.text ? `<p style="white-space:pre-line">${esc(o.text)}</p>` : ''}${o.input != null ? `<input type="text" aria-label="${esc(o.title)}" maxlength="${o.max || 40}" value="${esc(o.input)}">` : ''}${(o.pick || []).map(x => `<label class="x"><input type="radio" name="p" value="${esc(x[0])}" required><span>${esc(x[1])}</span></label>`).join('')}${(o.list || []).map((x, i) => `<button type="button" data-l="${i}">${esc(x[1])}</button>`).join('')}${o.check ? `<label class="x"><input type="checkbox" data-ck><span>${esc(o.check)}</span></label><small>${esc(o.note || '')}</small>` : ''}<div class="r"><button type="button" class="g" data-no${o.no === false ? ' hidden' : ''}>${esc(o.no || '취소')}</button>${o.list ? '' : `<button class="a g">${esc(o.ok || '확인')}</button>`}</div></form>`;
+    d.innerHTML = `<form class="c"><h2 style="font-size:18px">${esc(o.title)}</h2>${o.text ? `<p style="white-space:pre-line">${esc(o.text)}</p>` : ''}${o.input != null ? `<input type="${o.pw ? 'password' : 'text'}" data-in${o.pw ? ' inputmode="numeric" autocomplete="off"' : ''} aria-label="${esc(o.title)}" maxlength="${o.max || 40}" value="${esc(o.input)}">` : ''}${(o.pick || []).map(x => `<label class="x"><input type="radio" name="p" value="${esc(x[0])}" required><span>${esc(x[1])}</span></label>`).join('')}${(o.list || []).map((x, i) => `<button type="button" data-l="${i}">${esc(x[1])}</button>`).join('')}${o.check ? `<label class="x"><input type="checkbox" data-ck><span>${esc(o.check)}</span></label><small>${esc(o.note || '')}</small>` : ''}<div class="r"><button type="button" class="g" data-no${o.no === false ? ' hidden' : ''}>${esc(o.no || '취소')}</button>${o.list ? '' : `<button class="a g">${esc(o.ok || '확인')}</button>`}</div></form>`;
     const prev = root.activeElement, end = v => { d.remove(); if (prev && prev.isConnected) prev.focus(); ok(v); };
     d.querySelector('[data-no]').onclick = () => end(null); d.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); end(null); } };
     d.querySelectorAll('[data-l]').forEach(b => { b.onclick = () => end(o.list[+b.dataset.l][0]); });
-    d.querySelector('form').onsubmit = e => { e.preventDefault(); if (o.list) return; if (o.check) { end({ on: d.querySelector('[data-ck]').checked }); return; } const p = d.querySelector('input[name=p]:checked'), i = d.querySelector('input[type=text]'); end(p ? p.value : i ? i.value.trim() : true); };
+    d.querySelector('form').onsubmit = e => { e.preventDefault(); if (o.list) return; if (o.check) { end({ on: d.querySelector('[data-ck]').checked }); return; } const p = d.querySelector('input[name=p]:checked'), i = d.querySelector('[data-in]'); end(p ? p.value : i ? i.value.trim() : true); };
     q('.p').appendChild(d); (d.querySelector('input') || d.querySelector('button.a') || d.querySelector('button')).focus();
   });
 }
@@ -638,7 +734,7 @@ const isInv = k => { const g = isG(k) && groupOf(k); return !!g && g.me === 'inv
 const news = () => [...st.friends.filter(f => f.st === 'in').map(f => ['f', f.name + '님의 친구 요청']), ...rooms().filter(x => isInv(x.k) || (!muted(x.k) && unseen(x.k))).map(x => [x.k, roomName(x.k) + (isInv(x.k) ? ' · 초대받은 방' : '') + (unseen(x.k) ? ` · 새 글 ${unseen(x.k)}` : '')])];
 /* 카카오 공식 '카카오톡 공유' 단추 그림 (developers.kakao.com, 고치지 않고 그대로) */
 const KAKAO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEQAAABFCAMAAADEkbAlAAACHFBMVEUAAAD//wD65AD74wD74QD64QD74QD64QD85AD64gD/7QD74QD/6AD64QD/5wD33QHQtQehhg9+YRRuUhZfQhlQMhtAIx5BJB5/YhTs0wOkiA5DJR08Hh5EJh3XvgaGahNCJR5CJB2HaxPfxgVvUhZwUxbgxwX43wGliQ6lig754AHgxwRkRxhlSBjiyATcwgVRMxvdxAVMLxxNMBzZwAZJKxxKLBxmShiegg/YvwY/Ih7awAWEZxPw1gJMLhx5XRV6XhWIbBNsUBdbPhpiRRmFaBNXORpgQxlFJx3x2AKtkg3UugZjRhh0WBby2QL33gFIKx2KbhLMsgj64QHnzgSwlQxrTheOchHSuAfTuQfkywT12wG+owrOswdSNBtaPRqbgBDbwQWxlgxFKB2RdhGPcxFVOBu7oAo/IR7VuwapjQ2YfBB4WxW8oQrr0gNdPxlpTBf23AHBpwrexQXXvQajhw49Hx7nzQPmzQQ+IB5iRRirjw2miw60mQuvlAxxVBaQdBFhRBm3nAvBpgn02wJ9YBS5nwuymAzNswjEqQnlzASYfRB8XxTHrQjv1QJ3WhWegw/LsAhoSxfhxwReQBlyVhZOMRx2WRVcPxpTNht1WRaAZBRnSxh7XxS0mgy9ogpLLRzpzwOVeRCojA2ZfhC2mwtWOBrz2gKafxCojQ6RdRFfQRnWvAbKrwicgA9ZOxrRtgfdwwWOcxJrTxeZD0SAAAAAD3RSTlMAATiHxd/4/0zUDrMh1iDpfNnaAAAC7UlEQVR4AaTBhQFCUQwDwDytUfbfFnfn5w4npbY+pvxsjt5qwR01WcAUVx6yUDhOVimL5RoHnkJIx14IJbCjQlKgmJCsoAqtogmtoQutYwhtYAptQt7akloPTJYzARSGy6c49pyxbdu2bdu2+ZlrGz9xkwzvrc5NT+0TlN843dY2tnb2Do5Ozo4O9i62NtbQpRdxdbN3pwkPezfXB0U8vbwp4OPrKR3x86eugECpSFCwDy1wDwk1joSF00BEpFEkypGGomMsRzxjKSEu3lIkJoFSEv30I0ERlJQUpBtJpjRbvUhKKqU5pelE0vkAvuJIhjsVmVnZmnDSOyeXqrx8qnwKCqkoiqaquEQYKaWqDNfKWQpUkPSprKqmoga16r6unpoGYaSRqqbmlla0tbS0J8RWVaKDZCfQRUU3esj0OvRS4y+K1PXxWj8CqRiAbX3doGnELhRDw9QkiCL1NIuMoGgUYyaR8SpMaA3VpCASbxaZUvbTiLofKZnB7G2Dc4LIvFlkAbZcXEL+vYhixJs30gSRZdPIyhJWyTWs349sWGOTN+oFkZlFk8gWMDk5WYKlxbuIH7eBAl5xrhJEsGMS2cU1f5NHvIf9ImpWIYoM3EX82LePg2LFIY6USNnx8Um4Fkk8xZw3VWfCSC2vneOCXbj0oeIXNDtfQvVrDX4j+bs1Vqn6QxjBn7wy/Nff5D/l1Lj8y//sFP87+zz6j4rHT6iyhzjylA/wTCdS95jS/oFOBJ7elPT8hW5E/oImoB/BS0p5BUsRvKaxxU1YjmDNiQac38AogrK3tOhxFIwjePfeh7o8PoRKTnKiqCNzrB6QjJxQaPWoDZCOfKS5laKm9kmopCOfbg79+dTzy0T7cdRkKMT0Iy+oSf1aBRniyC5VUyPAT0QKSK68nIE00bS8k/z2HfJ+jA1LB2GjjMymFtI6CCyYhmyeSGJXhSqdJqp036jSkaROl5byzjXVuvmUDzhQPvRBtUEYCoeDqAgAJV5JeYzxaW4AAAAASUVORK5CYII=';
-const BAND = () => `<button class="bd" data-act="newRoom"><img class="kk" src="${KAKAO}" alt=""><span class="g"><small>카카오톡 친구 초대</small><b>방 만들기</b></span>${ic('next')}</button>`;
+const BAND = (s = '카카오톡 친구 초대', t = '방 만들기') => `<button class="bd" data-act="newRoom"><img class="kk" src="${KAKAO}" alt=""><span class="g"><small>${s}</small><b>${t}</b></span>${ic('next')}</button>`;
 const SORT = [['at', '최근 활동순'], ['name', '이름순'], ['new', '안 읽은 글 먼저']];
 function crew(k) { const g = isG(k) && groupOf(k), L = g ? [...g.mem].sort((a, b) => (a.c === st.code) - (b.c === st.code)) : isG(k) ? [] : [{ c: k }, { c: st.code }]; return L.length ? `<span class="fs">${L.slice(0, 3).map(m => av('', m.c)).join('')}<small>${L.length}명</small></span>` : ''; }
 function listCh() {
@@ -659,10 +755,15 @@ function card(x) {
 }
 const PINS = (id, l, a) => `<input type="password" id="${id}" aria-label="${l}" placeholder="${l}" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${a}">`;
 /* 자료함만 비밀번호를 물음. 적는 동안에는 다시 그리지 않음 */
+const NET = '자료함은 인터넷이 연결되어 있어야 열려요 · 공부방의 지난 대화는 인터넷 없이도 볼 수 있어요';
+const netUp = () => { view.noNet = 0; view.vg = 0; if (!view.pg && view.tab === 'vt' && !VK) paint(); };
+addEventListener('online', () => { if (K && host && host.isConnected && !view.pg && view.tab === 'vt' && !VK && !q('#p1')) netUp(); });
 function gateV() {
-  if (view.vg && q('#p1')) return; view.vg = 1; head('자료함', 0, '', '비밀번호로 잠겨 있어요');
-  if (K.vpk) body(`<form class="c" data-f="vopen"><b>자료함 비밀번호</b><input type="password" id="p1" aria-label="자료함 비밀번호" autocomplete="off"><div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgotV">비밀번호를 잊었어요</button>`);
-  else body(`<form class="c" data-f="vmake"><b>자료함 비밀번호 만들기</b><p>공부방에서 다운받은 자료를 비밀번호로 잠가 두는 곳이에요.</p>${PINS('p1', '숫자 6자리', 'new-password')}${PINS('p2', '한 번 더', 'new-password')}<div class="n">비밀번호를 잊으면 관리자도 찾아 줄 수 없고, 자료함에 담은 자료를 다시 볼 수 없어요.</div><div class="e" role="alert"></div><button class="a">만들기</button></form>`);
+  const off = K.lid && (lkRow(K.lid) || {}).off; if (view.vg && q('#p1') && !off) return; view.vg = 1; head('자료함', 0, '', '비밀번호로 잠겨 있어요');
+  if (off) { body('<div class="c"><b>이 휴대폰의 자료함을 막아 두었어요</b><p>비밀번호를 넣어도 열리지 않아요. 다시 쓰려면 다른 기기의 웹(malnmal.com)에서 [내정보] → [휴대폰 자료함 막기]로 풀어 주세요.</p></div>'); return; }
+  if ((K.lid || lkSrv()) && (navigator.onLine === false || view.noNet)) { body('<div class="c"><b>지금 인터넷이 연결되어 있지 않아요</b><p>자료함은 인터넷이 연결되면 열 수 있어요. 공부방의 지난 대화는 지금도 볼 수 있어요.</p><button class="a" data-act="net">다시 시도</button></div>'); return; }
+  if (K.vpk) body(`<form class="c" data-f="vopen"><b>자료함 비밀번호</b><input type="password" id="p1" aria-label="자료함 비밀번호" autocomplete="off">${K.lid ? `<small>${NET}</small>` : ''}<div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgotV">비밀번호를 잊었어요</button>`);
+  else body(`<form class="c" data-f="vmake"><b>자료함 비밀번호 만들기</b><p>공부방에서 다운받은 자료를 비밀번호로 잠가 두는 곳이에요. 다운받은 자료는 공부방에서 빠지고 여기에만 있어요.</p>${PINS('p1', '숫자 6자리', 'new-password')}${PINS('p2', '한 번 더', 'new-password')}<div class="n">비밀번호를 잊으면 관리자도 찾아 줄 수 없고, 자료함에 담은 자료를 다시 볼 수 없어요.</div><div class="e" role="alert"></div><button class="a">만들기</button></form>`);
   const k = K, i = q('#p1'); i.focus(); if (k.vpk) getA(k.acc).then(a => { if (a && a.pin && i.isConnected) pinInput(i); }).catch(() => { });
 }
 function pinInput(i) { i.placeholder = '숫자 6자리'; i.inputMode = 'numeric'; i.pattern = '[0-9]*'; i.maxLength = 6; const go6 = () => { if (PIN.test(i.value)) { const f = i.form, b = f && f.querySelector('button.a'); if (b && !b.disabled) f.requestSubmit ? f.requestSubmit(b) : b.click(); } }; i.addEventListener('input', go6); go6(); }
@@ -677,7 +778,7 @@ function listVt() {
   const byRoom = () => { const m = new Map(); for (const o of U) m.set(keyOf(o), [...(m.get(keyOf(o)) || []), o]); return m.size ? `<div class="ls gp">${[...m].map(([k, l]) => { const x = bundle(k); return `<button class="rw" data-act="rk" data-v="${k}" data-n="${esc(x.n)} ${names(l)}">${picImg(x.p)}<span class="g"><b>${esc(x.n)}</b><small>${l.length}개</small></span></button>`; }).join('')}</div>${NONE}` : '<div class="c"><p>공부방별로 묶인 자료가 없어요.</p></div>'; };
   const byFd = () => box.folders.length ? `<div class="fos">${box.folders.map(x => `<button class="fo" data-act="fd" data-v="${x.id}" data-n="${esc(x.name)} ${names(inVault(x.id))}">${FOLDER}<b>${esc(x.name)}</b><small>${inVault(x.id).length}개</small></button>`).join('')}</div>${NONE}` : '<div class="c"><p>아직 만든 폴더가 없어요.</p><small>[＋ 새 폴더]로 만들고, 자료를 길게 눌러 옮겨 보세요.</small></div>';
   head(f ? f.name : rk ? bundle(rk).n : '자료함', deep, sel ? '<button class="t" data-act="selOn">고르기 끝</button>' : '', deep ? '' : '공부에 필요한 자료를 모아두는 공간이에요');
-  body(`${otherBox()}${f ? '<div class="r"><button class="t" data-act="fdRen">폴더 이름 바꾸기</button><button class="t" data-act="fdDel">폴더 지우기</button></div>' : rk ? '' : `<button class="sm" data-act="fdNew"><span class="g">＋ 새 폴더</span></button><div class="sg" role="group" aria-label="묶어 보기">${[['', '전체'], ['room', '공부방별'], ['fd', '내 폴더']].map(([v, t]) => `<button data-act="vm" data-v="${v}" aria-pressed="${vm === v}">${t}</button>`).join('')}</div>`}
+  body(`${otherBox()}${K.lid && !f ? `<small class="hint">${NET}</small>` : ''}${f ? '<div class="r"><button class="t" data-act="fdRen">폴더 이름 바꾸기</button><button class="t" data-act="fdDel">폴더 지우기</button></div>' : rk ? '' : `<button class="sm" data-act="fdNew"><span class="g">＋ 새 폴더</span></button><div class="sg" role="group" aria-label="묶어 보기">${[['', '전체'], ['room', '공부방별'], ['fd', '내 폴더']].map(([v, t]) => `<button data-act="vm" data-v="${v}" aria-pressed="${vm === v}">${t}</button>`).join('')}</div>`}
   ${srch('파일 이름으로 찾기', view.q)}${deep || !vm ? list() : vm === 'room' ? byRoom() : byFd()}`); if (view.q) flt();
 }
 const sentTo = o => { const s = st.sent.find(x => x.id === o.id); return s ? s.to : []; };
@@ -759,7 +860,7 @@ const waitF = () => st.friends.filter(f => f.st === 'out').map(f => `<div class=
 function listFr() {
   const g = k => st.friends.filter(f => f.st === k), on = g('on').sort((a, b) => isOn(b.c) - isOn(a.c) || seenOf(b.c) - seenOf(a.c) || a.name.localeCompare(b.name, 'ko'));
   return `${g('in').map(f => `<div class="c"><b>${esc(f.name)}님의 친구 요청</b><small>${code2(f.c)} · ${when(f.at)}</small><div class="r"><button class="a g" data-act="ok" data-v="${f.c}">허락</button><button class="g" data-act="no" data-v="${f.c}">거절</button><button class="t" data-act="block" data-v="${f.c}">차단</button></div></div>`).join('')}
-  ${on.length ? `<button class="sm" data-act="frAll">${ic('nFr')}<span class="g">내 대화방 친구 &nbsp;<b>${on.length}명</b></span>${ic('next')}</button><div class="fc">${on.map(fcard).join('')}</div>` : `<div class="em"><img src="img/ui/hello.webp" alt=""><p>아직 친구가 없어요<br>공부방을 만들고 카카오톡으로 초대하면 친구가 돼요</p><button class="a" data-act="newRoom">공부방에서 초대하기</button></div>`}${waitF()}`;
+  ${on.length ? `${BAND('카카오톡으로', '공부방 만들고 초대하기')}<button class="sm" data-act="frAll">${ic('nFr')}<span class="g">내 대화방 친구 &nbsp;<b>${on.length}명</b></span>${ic('next')}</button><div class="fc">${on.map(fcard).join('')}</div>` : `<div class="em"><img src="img/ui/hello.webp" alt=""><p>아직 친구가 없어요<br>공부방을 만들고 카카오톡으로 초대하면 친구가 돼요</p><button class="a" data-act="newRoom">공부방 만들고 초대하기</button></div>`}${waitF()}`;
 }
 const picks = i => `<div class="pcs" role="group" aria-label="방 그림">${PICS.map((p, n) => `<button type="button" data-act="pic" data-v="${n}" aria-pressed="${n === i}" aria-label="${PICN[n]}"><img src="img/ui/room/${p}.webp" alt=""></button>`).join('')}</div>`;
 const nameIn = () => `<input type="text" id="rn" aria-label="공부방 이름" placeholder="공부방 이름 (비워 둬도 돼요)" maxlength="30" autocomplete="off" value="${esc(view.rn || '')}"><input type="text" id="rd" aria-label="한 줄 설명" placeholder="한 줄 설명 (예: 출장 표현 연습)" maxlength="40" autocomplete="off" value="${esc(view.rd || '')}">`;
@@ -793,6 +894,7 @@ const PG = {
     ${g && (box.rooms[k] || {}).d ? `<small>${esc(box.rooms[k].d)}</small>` : ''}${g ? `<button data-act="nick" data-v="${k}">공부방 이름 바꾸기</button>` : `<button data-act="friend" data-v="${k}">친구 정보 · 안전 번호</button>`}<button data-act="invite"${dis}>친구 초대</button>${own && newSrv() ? `<button data-act="linkGo" data-v="${k}"${dis}>카카오톡 · 단톡방으로 초대</button>${g.lk ? `<button data-act="unlink" data-v="${k}"${dis}>초대 링크 끊기</button>` : ''}` : ''}
     <label class="tk"><input type="checkbox" id="ttl" aria-label="하루 뒤 지우기"${ttlOf(k) ? ' checked' : ''}${(g && !own) || st.other ? ' disabled' : ''}><span class="g"><b>하루 뒤 지우기</b><small>${g ? own ? '방장인 나만 바꿀 수 있어요. ' : '방장만 바꿀 수 있어요. ' : '두 사람 모두 바꿀 수 있어요. '}켜면 전에 나눈 것까지 이 공부방의 글과 자료가 하루 뒤 모두에게서 지워져요. 다운받은 것은 남아요.</small></span></label></div>
     ${g ? `<div class="tt">함께하는 사람</div><div class="ls">${g.mem.map(m => { const t = `${av(m.name, m.c)}<span class="g"><b>${esc(m.name)}${m.c === st.code ? ' <small>나</small>' : ''}</b>${m.c === g.own ? '<small>방장</small>' : ''}</span>`; return m.pk ? `<div class="rr"><button class="rw" data-act="friend" data-v="${m.c}" aria-label="${esc(m.name)} 정보">${t}</button>${own ? `<button class="t" style="margin-right:8px" data-act="kick" data-v="${m.c}" aria-label="${esc(m.name)} 내보내기"${dis}>내보내기</button>` : ''}</div>` : `<div class="rw">${t}</div>`; }).join('')}</div>` : ''}
+    <button class="ob" data-act="wipeR">${ic('bin')}완전히 지우기</button><small class="hint">내 휴대폰에서 이 방의 글과 보안 파일, 여는 열쇠까지 지워요. 방은 그대로 남아요.</small>
     ${g ? `<button class="ob" data-act="leave" data-v="${k}"${dis}>${ic('out')}공부방 나오기</button>${own ? `<button class="ob" data-act="end"${dis}>${ic('bin')}공부방 없애기</button><small class="hint">없애면 모든 사람에게서 글과 자료가 사라져요.</small>` : ''}` : `<button class="ob" data-act="clear">${ic('bin')}공부방 비우기</button><small class="hint">비우면 내 휴대폰에서만 지워져요.</small>`}`);
   },
   item() {
@@ -816,10 +918,11 @@ const PG = {
     head('내정보', 0, '', '비밀번호와 보관 안내를 관리해요'); const mp = myProf(), on = mp ? mp.on : !st.prof || st.prof.on;
     body(`<div class="c me1">${av('', st.code)}<span class="g"><b>${esc((mp && mp.n) || st.name || '이름 없음')}</b>${mp && mp.b ? `<small>${esc(mp.b)}</small>` : ''}${newSrv() ? `<small>${on ? '접속 상태를 친구에게 보여요' : '접속 상태를 숨겼어요 · 친구 상태도 안 보여요'}</small>` : ''}${H.profile ? '<small>앱 첫 화면의 [내정보]에서 바꿀 수 있어요</small>' : ''}</span></div>
     ${st.other ? '' : `<div class="ls">${row('code', '', 'qr', '코드로 친구 연결', '내 코드 · QR · 친구 코드 넣기')}</div>`}
+    ${lkSrv() && st.lk.length ? `<div class="ls">${row('phone', '', 'lock', '휴대폰 자료함 막기', st.lk.every(x => x.off) ? '지금 막혀 있어요' : '휴대폰을 잃어버렸을 때 다른 기기에서도 막을 수 있어요')}</div>` : ''}
     ${Object.keys(box.dlw).length ? '<div class="c"><b>자료 받을 곳</b><small>\'다음부터 묻지 않기\'로 정해 둔 공부방이 있어요.</small><button data-act="reask">받을 곳 다시 묻기</button></div>' : ''}
     ${K.vpk ? `<form class="c" data-f="pw"><b>자료함 비밀번호 바꾸기</b><input type="password" id="p0" aria-label="지금 비밀번호" placeholder="지금 비밀번호" autocomplete="off"><input type="password" id="p1" aria-label="새 비밀번호" placeholder="새 비밀번호 (숫자 6자리)" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"><input type="password" id="p2" aria-label="새 비밀번호 한 번 더" placeholder="새 비밀번호 한 번 더" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"><div class="e" role="alert"></div><button>바꾸기</button></form>` : '<div class="c"><b>자료함 비밀번호</b><small>자료함을 처음 열 때 만들어요. 공부방은 비밀번호 없이 바로 열려요.</small></div>'}
     <div class="c"><b>차단한 사람</b>${(st.blocked || []).map(b => `<div class="r"><span class="g">${esc(b.name)}</span><button data-act="unblock" data-v="${b.c}">차단 풀기</button></div>`).join('') || '<small>없어요</small>'}</div>
-    <div class="c"><b>알아 두세요</b><small>· 글과 자료는 휴대폰에서 암호화해 보내서, 말N말 서버와 관리자도 내용을 볼 수 없어요. 다만 누군가 신고한 자료는 그 하나만 관리자가 확인해요.<br>· 누가 누구에게 언제 얼마 크기를 보냈는지, 누가 같은 공부방에 있는지만 남아요.${newSrv() ? '<br>· 내 정보(얼굴·이름·한 줄 소개)와 마지막 접속 시각은 암호화하지 않고 서버에 남아요. 내 정보는 친구와 같은 방 사람에게, 접속 상태는 친구에게만 보여요.' : ''}<br>· 🔒 보안 파일(사진 · 음성 · 동영상 · PDF)은 받은 분의 자료함에서만 열리고, 휴대폰 파일로 저장하거나 다른 사람에게 전달할 수 없어요. 공부방이 없어지거나 방에서 나가면 자료함에 받은 것도 함께 지워져요.<br>· 안 받아 간 자료는 ${st.keep || 7}일 뒤 서버에서 지워져요.<br>· 열쇠는 이 기기에만 있어요. 앱 데이터를 지우거나 휴대폰을 바꾸면 대화와 받은 자료를 다시 볼 수 없어요.<br>· 화면 캡처나 다른 카메라로 찍는 것은 막을 수 없어요.</small></div>
+    <div class="c"><b>알아 두세요</b><small>· 글과 자료는 휴대폰에서 암호화해 보내서, 말N말 서버와 관리자도 내용을 볼 수 없어요. 다만 누군가 신고한 자료는 그 하나만 관리자가 확인해요.<br>· 누가 누구에게 언제 얼마 크기를 보냈는지, 누가 같은 공부방에 있는지만 남아요.${newSrv() ? '<br>· 내 정보(얼굴·이름·한 줄 소개)와 마지막 접속 시각은 암호화하지 않고 서버에 남아요. 내 정보는 친구와 같은 방 사람에게, 접속 상태는 친구에게만 보여요.' : ''}<br>· 🔒 보안 파일(사진 · 음성 · 동영상 · PDF)은 받은 분의 자료함에서만 열리고, 휴대폰 파일로 저장하거나 다른 사람에게 전달할 수 없어요. 공부방이 없어지거나 방에서 나가면 자료함에 받은 것도 함께 지워져요.${lkSrv() ? '<br>· 자료함을 여는 열쇠는 이 휴대폰과 서버에 반씩 있어요. 서버는 반쪽만으로 내용을 볼 수 없고, 휴대폰을 잃어버리면 다른 기기의 웹에서 자료함을 막을 수 있어요. 공부방에 남은 글과 자료는 막히지 않아요.' : ''}<br>· 공부방을 없애거나 [완전히 지우기]를 누르면 글과 함께 여는 열쇠도 지워요. 그전에 따로 저장했거나 화면을 찍어 둔 것은 지울 수 없어요.<br>· 안 받아 간 자료는 ${st.keep || 7}일 뒤 서버에서 지워져요.<br>· 열쇠는 이 기기에만 있어요. 앱 데이터를 지우거나 휴대폰을 바꾸면 대화와 받은 자료를 다시 볼 수 없어요.<br>· 화면 캡처나 다른 카메라로 찍는 것은 막을 수 없어요.</small></div>
     <div class="c"><b>모두 새로 시작</b><small>이 기기의 대화 · 자료 · 열쇠를 모두 지우고 새로 만들어요. 되돌릴 수 없어요.</small><button data-act="reset">새로 시작하기</button></div>`);
   }
 };
@@ -854,7 +957,7 @@ async function takePre() { const x = pre; pre = null; if (!x || !K || x.acc !== 
 function gate(mode, info) {
   q('nav').hidden = q('footer').hidden = true; head(title1()); view.gate = mode;
   body(mode === 'open' ? `<form class="c" data-f="open"><b>비밀번호를 한 번만 더 넣어 주세요</b><p>이제 공부방은 비밀번호 없이 바로 열리고, 자료함을 열 때만 물어봐요. 글과 자료는 그대로 있어요.</p><input type="password" id="p1" aria-label="자료함 비밀번호" autocomplete="off"><div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgot">비밀번호를 잊었어요</button>`
-    : `<form class="c" data-f="make"><b>${info ? '이 기기에서 새로 시작' : '공부방 시작하기'}</b>${info ? NEWDEV : '<p>친구끼리 글 · 사진 · 음성 · 동영상 · PDF를 암호화해 주고받는 곳이에요. 말N말 서버와 관리자도 내용을 볼 수 없어요. 다만 누군가 신고한 자료는 그 하나만 관리자가 확인해요.</p>'}<label class="x"><input type="checkbox" id="agree"><span>공부 자료만 주고받고, 불법 자료나 남의 저작물은 보내지 않을게요</span></label><div class="e" role="alert"></div><button class="a">${info ? '새로 시작하기' : '시작하기'}</button></form>`);
+    : `<form class="c" data-f="make"><b>${info ? '이 기기에서 새로 시작' : '공부방 시작하기'}</b>${info ? NEWDEV : '<p>친구끼리 글 · 사진 · 음성 · 동영상 · PDF를 암호화해 주고받는 곳이에요. 말N말 서버와 관리자도 내용을 볼 수 없어요. 다만 누군가 신고한 자료는 그 하나만 관리자가 확인해요.</p>'}<label class="x"><input type="checkbox" id="agree"><span>공부 자료만 주고받고, 불법 자료나 남의 저작물은 보내지 않을게요</span></label><div class="e" role="alert"></div><button class="a">${info ? '새로 시작하기' : '시작하기'}</button></form>${info && info !== 1 ? `<div class="ls">${row('phone', '', 'lock', '휴대폰 자료함 막기', '휴대폰을 잃어버렸을 때 여기서 막아요')}</div>` : ''}`);
   const i = q('#p1'); if (i) { i.focus(); if (info) pinInput(i); }
 }
 const NEWDEV = '<div class="n">이미 만든 공부방이 있어요 (다른 기기이거나, 이 기기의 데이터가 지워졌어요). 여기서 새로 시작하면 전에 받은 자료는 이 기기로 옮겨지지 않고, 아직 받지 않은 자료는 사라지며, 친구에게 \'열쇠가 바뀜\' 표시가 나옵니다.</div>';
@@ -868,8 +971,8 @@ async function start() {
     let s; try { s = await sp; } catch (e) { return; }   /* 못 물어봐도 만들기에서 다시 알려 줌 */
     if (!host.isConnected || K || view.gate !== 'make') return;
     if (s.closed) { body('<div class="c"><b>관리자가 이 자료함을 닫았어요</b><p>궁금한 점은 관리자에게 문의해 주세요.</p></div>'); return; }
-    if (s.reg) { const c = q('#agree').checked; gate('make', 1); q('#agree').checked = c; }
-  } catch (e) { body(`<div class="c"><p class="e">${esc(errT(e))}</p><button data-act="retry">다시 하기</button></div>`); }
+    if (s.reg) { const c = q('#agree').checked; gate('make', s.lk && s.lk.length ? 2 : 1); q('#agree').checked = c; }
+  } catch (e) { if (e.chip === 'lost') { gate('make', 1); return; } body(`<div class="c"><p class="e">${esc(errT(e))}</p><button data-act="retry">다시 하기</button>${e.chip ? '<button class="t" data-act="anew">이 기기에서 새로 시작</button>' : ''}</div>`); }
 }
 async function enter() {
   if (!st) st = { friends: [], rooms: [], sent: [], inbox: [], delreq: [], blocked: [], code: '', max: 0, part: 0 };
@@ -915,7 +1018,9 @@ function where() {
 }
 async function keepV(v, fd) {
   if (!K.vpk) { go({ tab: 'vt', keep: v, fd, ret: view }); toast('자료함 비밀번호를 먼저 만들어 주세요'); return; }
-  const o = items.get(v); if (!o) return; o.v = 1; o.va = Date.now(); if (fd && box.folders.some(f => f.id === fd)) o.folder = fd; await saveItem(o); if (view.pg === 'room') paintLog(); else paint(); toast(sec(o) && !o.mine ? '자료함에 다운받았어요 · 공부방이 없어지면 함께 사라져요' : '자료함에 다운받았어요');
+  const o = items.get(v); if (!o) return; o.v = 1; o.va = Date.now(); if (fd && box.folders.some(f => f.id === fd)) o.folder = fd;
+  if (K.lid) { const k = keyOf(o), was = !o.h, bk = view.bk; o.h = 1; keepRef(o); await saveBox(); await saveItem(o); if (was) await note(k, movedT(o)); if (view.pg === 'item' && view.id === v) go(bk || { tab: 'ch' }); } else await saveItem(o);   /* 담는 순간 공부방에서는 빠짐 */
+  if (view.pg === 'room') paintLog(); else paint(); toast(sec(o) && !o.mine ? '자료함에 다운받았어요 · 공부방이 없어지면 함께 사라져요' : '자료함에 다운받았어요');
 }
 /* 휴대폰 파일로 내보내는 길은 여기 하나뿐: 보안 파일은 여기서 막힘 */
 async function toPhone(o) {
@@ -929,7 +1034,7 @@ async function toPhone(o) {
 async function refresh(first) {
   const had = st && st.cached, at = pre && pre.at; try { await sync(first ? await takePre() : undefined); if (had) first = false; } catch (e) { say2(''); if (first && K && !st.code) { body(`<div class="c"><p class="e">${esc(errT(e))}</p><button data-act="again">다시 하기</button></div>`); return; } toast(errT(e)); return; }
   if (K && !st.closed && view.pg === 'room') { const h = q('header h1'); if (h) h.textContent = roomName(view.k); pin(); paintLog(); paintBar(); }
-  else if (K && (st.closed || first || !view.pg)) { if (first || st.closed || !typing()) paint(); }
+  else if (K && (st.closed || first || !view.pg)) { if (first || st.closed || !typing() || (view.tab === 'vt' && !VK && K.lid && (lkRow(K.lid) || {}).off)) paint(); }
   if (K && st && !st.closed && !st.other) badgeSt(); else V.badge(true);
   if (first !== undefined && at && Date.now() - at > 15000 && K) refresh();   /* 미리 받아 둔 답이 조금 지났으면 한 번 더 확인 */
 }
@@ -976,6 +1081,10 @@ const ACT = {
     act(async () => { const s = await H.call({ op: 'leave', r: v, how }); await clearRoom(v); view = { tab: 'ch' }; return s; }, '공부방에서 나왔어요');
   },
   end: async () => { const k = view.k; if (await ask({ title: '공부방을 없앨까요?', text: '모든 사람의 휴대폰에서 이 공부방의 글과 자료가 지워지고 되돌릴 수 없어요. 각자 자료함에 다운받은 것만 남고, 받은 보안 파일은 자료함에서도 지워져요. 꺼져 있는 휴대폰에서는 다음에 자료함을 열 때 지워져요.', ok: '없애기' })) act(async () => { const s = await H.call({ op: 'end', r: k }); await clearRoom(k); view = { tab: 'ch' }; return s; }, '공부방을 없앴어요'); },
+  wipeR: async () => {
+    const k = view.k; if (!await ask({ title: '완전히 지울까요?', text: '이 방의 글과 파일, 자료함에 담은 이 방의 보안 파일, 그것을 여는 열쇠까지 내 휴대폰에서 지워요. 되돌릴 수 없어요.\n자료함에 담은 일반 파일은 남아요.\n다른 사람 휴대폰에 있는 것과, 따로 저장했거나 화면을 찍어 둔 것은 지워지지 않아요.', ok: '완전히 지우기' }) || !K) return;
+    toast('지우는 중…'); await wipeRoom(k); if (!K) return; go({ pg: 'room', k, tab: 'ch', text: '' }); toast('글과 여는 열쇠를 지웠어요');
+  },
   clear: async v => { const k = v || view.k; if (!await ask({ title: isG(k) || !friendOf(k) ? '이 공부방을 지울까요?' : '공부방을 비울까요?', text: '글과 자료가 내 휴대폰에서 지워지고 되돌릴 수 없어요. 자료함에 다운받은 것은 남아요.' + (friendOf(k) ? '\n방에서 나가도 친구는 그대로 남아요.' : ''), ok: '지우기' })) return; await clearRoom(k, !friendOf(k)); go({ tab: 'ch' }); toast('지웠어요'); },
   addC: v => act(() => H.call({ op: 'add', c: v }), '요청을 보냈어요'),
   menu: async v => {
@@ -990,7 +1099,7 @@ const ACT = {
   },
   find: async () => { const v = await ask({ title: '이 공부방에서 찾기', input: view.q || '', ok: '찾기' }); if (v !== null && view.pg === 'room') { view.q = v; paintLog(true); } }, findX: () => { view.q = ''; paintLog(true); },
   move: v => mover([v]), fl: v => { view.fl = v; view.sel = null; paint(); }, star: async v => { const o = items.get(v); o.star = o.star ? 0 : 1; await saveItem(o); paint(); },
-  fmenu: async v => { const a = await ask({ title: titleOf(items.get(v)), list: [['move', '옮기기'], ['delVt', '자료함에서 지우기'], ['sel', '여러 개 고르기']] }); if (a === 'sel') { view.sel = [v]; paint(); } else if (a && items.has(v)) (a === 'move' ? mover : delVault)([v]); },
+  fmenu: async v => { const o = items.get(v), can = o.mine && !st.other && sentTo(o).some(t => t.st === 'on' && !t.dr), a = await ask({ title: titleOf(o), list: [['move', '옮기기'], can && ['delAll', '모두에게서 지우기'], ['delVt', '자료함에서 지우기'], ['sel', '여러 개 고르기']].filter(Boolean) }); if (a === 'delAll') { ACT.delAll(v); return; } if (a === 'sel') { view.sel = [v]; paint(); } else if (a && items.has(v)) (a === 'move' ? mover : delVault)([v]); },
   selOn: () => { view.sel = view.sel ? null : []; paint(); }, selOne: v => ACT.pickOne(v),
   selMove: () => mover(view.sel), selDel: () => delVault(view.sel),
   copy: async () => { try { await navigator.clipboard.writeText(code2(st.code)); toast('코드를 복사했어요'); } catch (e) { toast('복사하지 못했어요 · 코드를 직접 알려 주세요'); } },
@@ -1005,6 +1114,22 @@ const ACT = {
   fdNew: async () => { const id = await newFolder(); if (id) go({ tab: 'vt', folder: id, vm: 'fd' }); },
   fdRen: async () => { const f = box.folders.find(x => x.id === view.folder), n = await ask({ title: '폴더 이름 바꾸기', input: f.name, max: 20 }); if (n) { f.name = n; await saveBox(); paint(); } },
   fdDel: async () => { if (!await ask({ title: '이 폴더를 지울까요?', text: '안에 든 자료는 지워지지 않고 받은 공부방 묶음으로 돌아가요.', ok: '폴더 지우기' })) return; for (const o of items.values()) if (o.folder === view.folder) { o.folder = ''; await saveItem(o); } box.folders = box.folders.filter(x => x.id !== view.folder); await saveBox(); go({ tab: 'vt', vm: 'fd' }); },
+  /* 잃어버린 휴대폰의 자료함 막기 · 풀기 · 비밀번호 바꾸기 (다른 기기의 웹에서도 됨) */
+  phone: async () => {
+    let s; try { s = await H.call({ op: 'state' }); } catch (e) { toast(errT(e)); return; } if (!host || !host.isConnected) return; const L = s.lk || [], x = L[L.length - 1], here = K && K.lid === (x && x.id); if (!x) { toast('막을 수 있는 자료함이 아직 없어요'); return; }
+    const off = L.every(y => y.off), set = r => { if (st && r && r.lk) st.lk = r.lk; if (K) { if (VK && K.lid && (lkRow(K.lid) || {}).off) lockVault(); if (!view.pg) paint(); } };
+    const a = await ask({ title: '휴대폰 자료함', text: off ? '지금 막혀 있어요. 휴대폰에서 비밀번호를 넣어도 자료함이 열리지 않아요.' : (here ? '지금 쓰는 이 기기의 자료함이에요.\n' : '') + '막으면 휴대폰에서 비밀번호를 넣어도 자료함이 열리지 않아요. 휴대폰 안의 자료는 잠긴 채로 남아요.', list: [off ? ['on', '다시 열 수 있게 하기'] : ['off', '지금 막기'], ['chg', '자료함 비밀번호 바꾸기']] }); if (!a) return;
+    const pin = (t, m) => ask({ title: t, text: m || '', input: '', pw: 1, max: 40 });
+    try {
+      if (a === 'off') { if (!await ask({ title: '자료함을 막을까요?', text: '공부방은 막히지 않아요. 이미 열려 있는 자료함 화면은 휴대폰이 인터넷에 연결되어 새로 확인할 때 잠겨요. 풀 때는 자료함 비밀번호가 필요해요.', ok: '막기' })) return; set(await H.call({ op: 'lk', a: 'off' })); toast('자료함을 막았어요'); return; }
+      const p0 = await pin('지금 자료함 비밀번호', '숫자 6자리'); if (!p0) return;
+      if (a === 'on') { toast('확인하는 중…'); set((await lkCall(x.id, p0, 'on')).r); toast('다시 열 수 있어요'); return; }
+      if (off) { toast('먼저 다시 열 수 있게 한 뒤 바꿔 주세요'); return; }
+      const p1 = await pin('새 비밀번호', '숫자 6자리'); if (!p1) return; if (!PIN.test(p1)) { toast('비밀번호는 숫자 6자리로 해 주세요'); return; } if (await pin('새 비밀번호 한 번 더') !== p1) { toast('두 비밀번호가 서로 달라요'); return; }
+      toast('바꾸는 중…'); set(await lkChange(x.id, p0, p1)); toast('비밀번호를 바꿨어요');
+    } catch (e) { toast(errT(e)); }
+  },
+  anew: () => gate('make', 1), net: () => netUp(),
   delVt: v => delVault([v]),
   delCh: async v => {
     const o = items.get(v); if (!await ask({ title: '내 공부방에서 지울까요?', text: o.v ? '공부방에서만 사라지고, 자료함에 다운받은 것은 그대로 있어요.' : '내 쪽에서 바로 지워지고 다시 열 수 없어요.' + (o.mine ? ' 받은 분 쪽에는 그대로 있어요.' : ''), ok: '지우기' })) return;
@@ -1045,10 +1170,17 @@ async function delVault(ids) {
 async function gone(L) { for (const o of L) { try { if (!st.other) { if (o.dr) await H.call({ op: 'delans', id: o.id, a: 'ok' }); if (o.mine) await H.call({ op: 'hide', id: o.id }); } } catch (e) { } await dropItem(o.id); } }
 /* 방 통째로: 서버에는 하나하나 알리지 않음 (지우기 요청은 다음에 맞출 때 저절로 승인됨) */
 /* 방이 없어지거나 내가 그 방에서 빠지면(dead), 받은 보안 파일은 자료함에 담은 것도 지움. 잠긴 자료함 안의 것은 적어 두었다가 비밀번호를 넣을 때 지움 */
-const secGone = o => { const t = box.dead && box.dead[keyOf(o)]; return !!t && sec(o) && !o.mine && (!!o.room || o.at <= t); };
-async function clearRoom(k, dead = true) {
-  if (dead) { (box.dead = box.dead || {})[k] = Date.now() + ((st && st.off) || 0); await saveBox(); for (const o of [...items.values()]) if (keyOf(o) === k && secGone(o)) await dropItem(o.id); }
+const secGone = o => { const t = box.dead && box.dead[keyOf(o)], w = box.wip && box.wip[keyOf(o)]; return !!w && sec(o) && o.at <= w || !!t && sec(o) && !o.mine && (!!o.room || o.at <= t); };
+/* 방은 두고, 내 휴대폰에서 그 방의 글 · 파일 · 보안 파일 · 방 열쇠를 모두 없앰 */
+async function wipeRoom(k) {
+  (box.wip = box.wip || {})[k] = Date.now() + ((st && st.off) || 0); for (const [id, x] of [...inq]) if ((x.m.r || x.m.f) === k) inq.delete(id);
+  for (const o of [...items.values()]) if (keyOf(o) === k && (!o.h || secGone(o))) { if (o.v && !sec(o)) { o.h = 1; await saveItem(o); } else await dropItem(o.id); }
+  for (const id in box.vr || {}) if (box.vr[id] === k) { delete box.vr[id]; await dropLocked(id); } await saveBox(); await prune([k]);
+}
+async function clearRoom(k, dead = true, more) {
+  if (dead) { (box.dead = box.dead || {})[k] = Date.now() + ((st && st.off) || 0); await saveBox(); for (const o of [...items.values()]) if (keyOf(o) === k && secGone(o)) await dropItem(o.id); for (const id in box.vr || {}) if (box.vr[id] === k) { delete box.vr[id]; await dropLocked(id); } }
   box.past[k] = { n: roomName(k), p: picOf(k) }; for (const x of ['open', 'mute', 'dlw', 'nk', 'rooms']) if (x !== 'nk' || !friendOf(k)) delete box[x][k]; await saveBox(); for (const o of inRoom(k)) if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id);
+  if (!vids.size && ![...items.values()].some(o => keyOf(o) === k)) { delete box.past[k]; await saveBox(); } if (!more) await prune([k]);   /* 방 열쇠도 없앰 */
   if (view.pg === 'item' && !items.has(view.id)) go(view.bk && view.bk.pg !== 'room' ? view.bk : { tab: view.bk ? 'ch' : 'vt' });   /* 보던 보안 파일이 사라짐 */
 }
 function leave() { if (view.pg === 'item') go(view.bk || { tab: 'vt' }); else if (view.pg === 'room') paintLog(); else paint(); }
@@ -1090,7 +1222,8 @@ async function onSubmit(e) {
     }
     if (f === 'open') await upgrade(p1.value); else { const re = /새로/.test(bt); await make(re).catch(async x => { const a = await accId(); if (/^exists:/.test(x.message)) { lock(); await wipe(a); gate('make', 1); } throw x; }); }
     await enter();
-  } catch (x) { if (b.isConnected) { b.disabled = false; b.textContent = bt; er.textContent = errT(x); if (f === 'open' || f === 'vopen') { p1.value = ''; p1.focus(); } } else toast(errT(x)); }
+  } catch (x) { if ((f === 'vopen' || f === 'vmake') && b.isConnected && /^인터넷 연결/.test(errT(x))) { view.noNet = 1; view.vg = 0; const k = view.keep, r = view.ret; if (k) go(r); else paint(); if (k) toast('자료함은 인터넷이 연결되면 열 수 있어요'); return; }
+    if (b.isConnected) { b.disabled = false; b.textContent = bt; er.textContent = errT(x); if (f === 'open' || f === 'vopen') { p1.value = ''; p1.focus(); } } else toast(errT(x)); }
 }
 /* 오래 떠나 있으면 자료함만 잠금 */
 document.addEventListener('visibilitychange', () => {
