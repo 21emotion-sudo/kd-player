@@ -2728,7 +2728,7 @@ html.boot.dark{background-color:#1d1a18}
     <div id="modeBar" role="tablist"><button data-m="home">처음으로</button><button data-m="diary" class="on">다이어리</button><button data-m="talk">AI와 대화</button><button data-m="it" style="display:none">통역</button></div>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
 <div id="homeMain"></div>
-<nav id="ndNav" aria-label="아래 메뉴"><button type="button" data-g="home" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="pl" d="M10 8.3l5.6 3.7-5.6 3.7z"/></svg><span>오늘</span></button><button type="button" data-g="ch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>공부방</span><i id="ndNavN" hidden></i></button><button type="button" data-g="vt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>자료함</span></button><button type="button" data-g="fr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg><span>친구</span></button><button type="button" data-g="me"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/></svg><span>내정보</span></button></nav>
+<nav id="ndNav" aria-label="공부방 메뉴"><button type="button" data-g="lg"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>라운지</span></button><button type="button" data-g="fr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg><span>친구</span></button><button type="button" data-g="ch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>공부방</span><i id="ndNavN" hidden></i></button><button type="button" data-g="vt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>자료함</span></button><button type="button" data-g="me"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/></svg><span>내정보</span></button></nav>
 <div id="moreHint" aria-hidden="true"><button type="button" tabindex="-1">아래에 더 있어요 <i>⌄</i></button></div>
 <div id="talkMain">
   <div class="tkbar"><b>AI와 대화</b><button type="button" class="flChip" id="tkLang" aria-haspopup="true" aria-expanded="false"></button><span id="tkBarS"></span><button class="btn g" id="tkMine">📒 지난 대화 다시 보기</button></div>
@@ -8574,7 +8574,8 @@ function vltLoad() {
     s.src = base + 'lib/vault.js?v=' + VER;
     s.onload = () => { Vault.init({ call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
-      invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어') });   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */ ok(); };   /* 2.10.5 refUrl: vault.js 가 공유 창 · 링크 복사로 보낼 때도 소개자 코드를 붙이도록 (자료함 작업 대화방에 넘김) */
+      invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
+      home: vltHome, expr: vltExpr, exprStop, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } });   /* 2.10.37 라운지 (새 시안): home = 맨 위 말N말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */ ok(); };   /* 2.10.5 refUrl: vault.js 가 공유 창 · 링크 복사로 보낼 때도 소개자 코드를 붙이도록 (자료함 작업 대화방에 넘김) */
     s.onerror = () => { vltP = null; s.remove(); no(new Error('자료함을 불러오지 못했어요 (인터넷 연결 확인)')); };
     document.head.appendChild(s);
   }));
@@ -8600,9 +8601,41 @@ async function vltInvite(o) {   /* 2.9.91 공부방 친구 초대를 카톡으�
     return true;
   } catch (e) { return false; }
 }
+function vltHas(t) { try { return !!(window.Vault && Array.isArray(Vault.tabs) && Vault.tabs.indexOf(t) >= 0); } catch (e) { return false; } }   /* 2.10.37 vault.js 가 아는 화면 (예: ['lg','fr','ch','vt','me']) */
+/* 2.10.37 공부방 쪽 맨 위 말N말 그림 = 학습 홈 (Vault.init 의 home) */
+function vltHome() { try { if (window.Vault && document.getElementById('vaultHost')) Vault.close(); } catch (e) { } if (history.state && history.state.vlt) { try { history.back(); } catch (e) { } } closeAll(); goHome(); const h = $('#homeMain'); if (h) h.scrollTo({ top: 0 }); }
+/* 2.10.37 라운지 '오늘의 표현': 영어 = 단어장(같은 주소의 IndexedDB 'kdv')에 받아 둔 다이어리 단어 예문 · 일본어 = 일본어 드라마 대사(소리 구간 그대로). 날마다 하나씩 바뀜 · 없으면 null */
+const exprDayN = () => { const d = new Date(Date.now() + 9 * 3600e3); return Math.floor(d.getTime() / 864e5); };
+let exprAu = null;
+function exprStop() { try { if (exprAu) { exprAu.pause(); exprAu = null; } window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } }
+async function vltExpr() {
+  const n = exprDayN();
+  try {
+    if (flSel() === 'ja') {
+      const ix = await (await fetch(JA_URL + 'data/index.json', { cache: 'force-cache' })).json(), eps = (ix.eps || []).filter(e => e && e.n);
+      if (!eps.length) return null;
+      const e = eps[n % eps.length], nn = String(e.n).padStart(2, '0'), d = await (await fetch(JA_URL + 'data/ep' + nn + '.json', { cache: 'force-cache' })).json();
+      const L = (d.lines || []).filter(x => x.s !== 'T' && x.ja && x.ko && x.ja.length >= 6 && x.ja.length <= 28 && x.t1 > x.t0); if (!L.length) return null;
+      const x = L[(n * 7) % L.length], src = JA_URL + 'data/' + (d.audio || 'ep' + nn + '.mp3');
+      return { t: x.ja, ko: x.ko, kana: x.kana || '', lang: 'ja', tag: '일본어 · ' + (e.ko || ('Day ' + e.n)), n: (n * 7) % L.length + 1, of: L.length,
+        play: () => { exprStop(); const a = new Audio(src); exprAu = a; a.currentTime = x.t0; const st = () => { if (a.currentTime >= x.t1) { a.pause(); a.removeEventListener('timeupdate', st); } }; a.addEventListener('timeupdate', st); return a.play().catch(() => { }); } };
+    }
+    const db = await new Promise((ok, no) => { const r = indexedDB.open('kdv', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('kv'); } catch (e) { } }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    const data = await new Promise(ok => { try { const q = db.transaction('kv').objectStore('kv').get('data'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } });
+    try { db.close(); } catch (e) { }
+    const days = ((data && data.kd && data.kd.days) || []).filter(d => d && d.items && d.items.length); if (!days.length) return null;
+    const last = +localStorage.getItem('kdp.lastDay') || 0, pick = days.filter(d => !last || d.day <= last), dd = (pick.length ? pick : days).slice(-3);
+    const all = [].concat(...dd.map(d => d.items.filter(i => i && i.ex && i.exKo && i.ex.length <= 90).map(i => ({ i, day: d.day })))); if (!all.length) return null;
+    const k = (n * 7) % all.length, { i, day } = all[k], clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
+    return { t: clean(i.ex), ko: clean(i.exKo), w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length,
+      play: () => { exprStop(); const t = clean(i.ex);
+        try { const v = (speechSynthesis.getVoices() || []).find(v => /^en(-|_)/i.test(v.lang)); if (v) { const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = 0.95; speechSynthesis.speak(u); return Promise.resolve(); } } catch (e) { }
+        if (!i.au) return Promise.resolve(); const a = new Audio(VOC_URL + 'audio/' + i.au + '.mp3'); exprAu = a; return a.play().catch(() => { }); } };
+  } catch (e) { return null; }
+}
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
-  try { await vltLoad(); Vault.open(tab === 'vt' || tab === 'fr' ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
+  try { await vltLoad(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
   catch (e) { toast(e.message); }
 }
 /* 2.10.34 (오너: "저 메세지 나오는데도 5~10초"): 초대 링크로 켜졌고 로그인되어 있으면, 회원 정보를 받는 동안에도 '초대 확인 중…' 을 띄움 (공부방이 열리거나 열 수 없다고 알릴 때 닫음) */
@@ -8622,8 +8655,10 @@ function vltUI() {
 }
 $('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'); $('#bBell').onclick = () => vltOpen('ch');
 /* 2.10.15 첫 화면 아래 메뉴 (자료함 작업 대화방 전달 · 오너 확인: 관리자·준관리자 먼저): 오늘 · 공부방 · 자료함 · 친구 · 내정보 · 공부방 칸에 빨간 숫자 그대로 */
+/* 2.10.37 (오너 새 시안 · "아래 메뉴는 공부방에 관한 메뉴로 사용할거고, 위에 말앤말 이모티콘을 누르면 홈화면으로"): 라운지 · 친구 · 공부방 · 자료함 · 내정보
+   학습 홈에서도 보이되 켜진 칸 없음 · 라운지·내정보 화면은 자료함 작업 대화방이 만듦 (Vault.tabs 에 있으면 그 화면, 없으면 라운지 → 공부방 · 내정보 → 설정) */
 $('#ndNav').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; const g = b.dataset.g;
-  if (g === 'home') { if (swpCur() !== 0) { goHome(); return; } const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } else if (g === 'me') openSet(); else vltOpen(g); };
+  if (g === 'me' && !vltHas('me')) openSet(); else vltOpen(g); };
 try { new MutationObserver(() => { const s = $('#vltN'), d = $('#ndNavN'), e = $('#bBellN'); d.textContent = e.textContent = s.textContent; d.hidden = e.hidden = s.hidden; }).observe($('#vltN'), { attributes: true, childList: true, characterData: true, subtree: true }); } catch (e) { }   /* 2.9.91 (오너: "앱 첫 화면에 공부방 단추 따로 만들어줘") */
 addEventListener('popstate', () => { if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
 setInterval(vltUI, 4000); setTimeout(vltUI, 800);
@@ -9672,7 +9707,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.36';
+const VER = '2.10.37';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
