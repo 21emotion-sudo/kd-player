@@ -28,8 +28,9 @@ public class MainActivity extends BridgeActivity {
             return r;
         });
         registerPlugin(SttPlugin.class);   // 휴대폰 음성 인식 (native/stt.js)
-        registerPlugin(IntentLinkPlugin.class);
-        registerPlugin(VaultKeyPlugin.class);   // 비밀 자료함: 방 열쇠를 보안 칩 열쇠로 잠금 (native/vaultkey.js) – 1.0.7   // 카카오톡 등 다른 앱 열기 (intent:// · kakaolink://) – 1.0.6
+        registerPlugin(IntentLinkPlugin.class);   // 카카오톡 등 다른 앱 열기 (intent:// · kakaolink://) – 1.0.6
+        registerPlugin(VaultKeyPlugin.class);   // 비밀 자료함: 방 열쇠를 보안 칩 열쇠로 잠금 (native/vaultkey.js) – 1.0.7
+        registerPlugin(VaultBioPlugin.class);   // 비밀 자료함: 지문·얼굴이 있어야 풀리는 열쇠 (KDP_VKEY.bio) – 1.0.8
         super.onCreate(savedInstanceState);
     }
 }

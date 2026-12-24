@@ -2,6 +2,7 @@ import UIKit
 import Capacitor
 import CryptoKit
 import Security
+import LocalAuthentication
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -127,6 +128,7 @@ class MainViewController: CAPBridgeViewController {
 
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(VaultKeyPlugin())   // 비밀 자료함 보안 칩 열쇠 (native/vaultkey.js) – 1.0.7
+        bridge?.registerPluginInstance(VaultBioPlugin())   // 비밀 자료함 지문·얼굴 열쇠 (KDP_VKEY.bio) – 1.0.8
     }
 }
 
@@ -256,5 +258,172 @@ public class VaultKeyPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func list(_ call: CAPPluginCall) {
         call.resolve(["ids": VaultKeyPlugin.ids()])
+    }
+}
+
+
+/**
+ 비밀 자료함 – 얼굴(Face ID)·지문(Touch ID)이 있어야만 풀리는 Secure Enclave 열쇠 (1.0.8) ※ Mac 에서 아직 빌드·시험 안 함
+ - 접근 조건 [.privateKeyUsage, .biometryCurrentSet] + kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly
+   → 열쇠 자체가 생체 확인 없이는 쓰이지 않음 · 기기 암호로 대신 안 풀림 · 얼굴·지문이 새로 등록되면 열쇠 무효(NO_KEY)
+ - 풀 때마다 새 LAContext 로 확인 (다시 쓰기 0초) · '암호 입력' 대체 단추 숨김
+ - 잠그기(wrap)는 공개 열쇠로 해서 창이 뜨지 않음 · 태그 com.airportdiaries.app.bk.<id> (VaultKey 와 따로)
+ - 잠긴 값 = base64( 판 번호 2 | ECIES 결과 )
+ */
+@objc(VaultBioPlugin)
+public class VaultBioPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "VaultBioPlugin"
+    public let jsName = "VaultBio"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "make", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "wrap", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "unwrap", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "drop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "list", returnType: CAPPluginReturnPromise)
+    ]
+    static let pfx = "com.airportdiaries.app.bk."
+    static let alg = SecKeyAlgorithm.eciesEncryptionCofactorVariableIVX963SHA256AESGCM
+    static let ver: UInt8 = 2
+
+    override public func load() {
+        let d = UserDefaults.standard
+        if !d.bool(forKey: "mnm.bk.installed") {
+            for id in VaultBioPlugin.ids() { VaultBioPlugin.del(id) }
+            d.set(true, forKey: "mnm.bk.installed")
+        }
+    }
+
+    static func validId(_ call: CAPPluginCall) -> String? {
+        guard let s = call.getString("id"), s.range(of: "^mnb[0-9a-fA-F]{32}$", options: .regularExpression) != nil else { return nil }
+        return s
+    }
+    static func tag(_ id: String) -> Data { return Data((pfx + id).utf8) }
+    static func title(_ call: CAPPluginCall) -> String {
+        let t = call.getObject("opts")?["title"] as? String ?? ""
+        return t.isEmpty ? "공부방을 열려면 확인해 주세요" : t
+    }
+
+    static func priv(_ id: String, _ ctx: LAContext?) -> SecKey? {
+        var q: [String: Any] = [
+            kSecClass as String: kSecClassKey,
+            kSecAttrApplicationTag as String: tag(id),
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecReturnRef as String: true
+        ]
+        if let c = ctx { q[kSecUseAuthenticationContext as String] = c }
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &item) == errSecSuccess, let it = item else { return nil }
+        return (it as! SecKey)
+    }
+
+    static func del(_ id: String) {
+        SecItemDelete([kSecClass as String: kSecClassKey, kSecAttrApplicationTag as String: tag(id)] as CFDictionary)
+    }
+
+    static func ids() -> [String] {
+        let q: [String: Any] = [
+            kSecClass as String: kSecClassKey,
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitAll
+        ]
+        var items: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &items) == errSecSuccess, let arr = items as? [[String: Any]] else { return [] }
+        var out: [String] = []
+        for a in arr {
+            if let t = a[kSecAttrApplicationTag as String] as? Data, let s = String(data: t, encoding: .utf8), s.hasPrefix(pfx) {
+                let id = String(s.dropFirst(pfx.count)); if !out.contains(id) { out.append(id) }
+            }
+        }
+        return out
+    }
+
+    static func why() -> String {
+        let c = LAContext(); var e: NSError?
+        if c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &e) { return "" }
+        switch LAError.Code(rawValue: e?.code ?? 0) {
+        case .biometryNotEnrolled?: return "NONE_ENROLLED"
+        case .biometryNotAvailable?: return "NO_HARDWARE"
+        case .biometryLockout?: return "LOCKED"
+        default: return "OTHER"
+        }
+    }
+
+    @objc func available(_ call: CAPPluginCall) {
+        let w = VaultBioPlugin.why()
+        call.resolve(["ok": w.isEmpty && SecureEnclave.isAvailable, "why": SecureEnclave.isAvailable ? w : "NO_HARDWARE"])
+    }
+
+    @objc func make(_ call: CAPPluginCall) {
+        guard let id = VaultBioPlugin.validId(call) else { call.reject("bad id", "BAD_ID"); return }
+        if VaultBioPlugin.priv(id, nil) != nil { call.resolve(["existed": true]); return }
+        let w = VaultBioPlugin.why()
+        if !w.isEmpty { call.reject("biometric not available", w == "NONE_ENROLLED" ? "NONE_ENROLLED" : "NO_HARDWARE"); return }
+        var err: Unmanaged<CFError>?
+        guard let ac = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, [.privateKeyUsage, .biometryCurrentSet], &err) else {
+            call.reject("make failed", "MAKE_FAILED"); return
+        }
+        let attrs: [String: Any] = [
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecAttrKeySizeInBits as String: 256,
+            kSecAttrTokenID as String: kSecAttrTokenIDSecureEnclave,
+            kSecPrivateKeyAttrs as String: [
+                kSecAttrIsPermanent as String: true,
+                kSecAttrApplicationTag as String: VaultBioPlugin.tag(id),
+                kSecAttrAccessControl as String: ac
+            ]
+        ]
+        guard SecKeyCreateRandomKey(attrs as CFDictionary, &err) != nil else { call.reject("make failed", "MAKE_FAILED"); return }
+        call.resolve(["existed": false])
+    }
+
+    @objc func wrap(_ call: CAPPluginCall) {
+        guard let id = VaultBioPlugin.validId(call) else { call.reject("bad id", "BAD_ID"); return }
+        guard let b = call.getString("data"), let plain = Data(base64Encoded: b), plain.count == 32 else { call.reject("data must be 32 bytes", "BAD_DATA"); return }
+        guard let k = VaultBioPlugin.priv(id, nil), let pub = SecKeyCopyPublicKey(k) else { call.reject("no key", "NO_KEY"); return }
+        var err: Unmanaged<CFError>?
+        guard let ct = SecKeyCreateEncryptedData(pub, VaultBioPlugin.alg, plain as CFData, &err) as Data? else { call.reject("wrap failed", "BIO_FAILED"); return }
+        var out = Data([VaultBioPlugin.ver]); out.append(ct)
+        call.resolve(["value": out.base64EncodedString()])
+    }
+
+    @objc func unwrap(_ call: CAPPluginCall) {
+        guard let id = VaultBioPlugin.validId(call) else { call.reject("bad id", "BAD_ID"); return }
+        guard let b = call.getString("data"), let inp = Data(base64Encoded: b), inp.count > 1, inp.first == VaultBioPlugin.ver else { call.reject("bad data", "BAD_DATA"); return }
+        guard VaultBioPlugin.priv(id, nil) != nil else { call.reject("no key", "NO_KEY"); return }
+        let ctx = LAContext()
+        ctx.localizedFallbackTitle = ""            // '암호 입력' 단추 숨김
+        ctx.touchIDAuthenticationAllowableReuseDuration = 0
+        ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: VaultBioPlugin.title(call)) { ok, e in
+            if !ok {
+                switch LAError.Code(rawValue: (e as NSError?)?.code ?? 0) {
+                case .userCancel?, .appCancel?, .systemCancel?, .userFallback?: call.reject("canceled", "CANCELED")
+                case .biometryLockout?: call.reject("locked", "BIO_LOCKED")
+                default: call.reject("biometric failed", "BIO_FAILED")
+                }
+                return
+            }
+            guard let k = VaultBioPlugin.priv(id, ctx) else { call.reject("no key", "NO_KEY"); return }
+            var err: Unmanaged<CFError>?
+            if let pt = SecKeyCreateDecryptedData(k, VaultBioPlugin.alg, inp.dropFirst() as CFData, &err) as Data? {
+                call.resolve(["value": pt.base64EncodedString()])
+            } else {
+                // 얼굴·지문이 새로 등록되면(biometryCurrentSet) 열쇠를 쓸 수 없음 → 지우고 NO_KEY
+                let code = (err?.takeRetainedValue() as Error? as NSError?)?.code ?? 0
+                if code == Int(errSecItemNotFound) || code == Int(errSecAuthFailed) || code == -25293 { VaultBioPlugin.del(id); call.reject("key invalidated", "NO_KEY") }
+                else { call.reject("unwrap failed", "BIO_FAILED") }
+            }
+        }
+    }
+
+    @objc func drop(_ call: CAPPluginCall) {
+        guard let id = VaultBioPlugin.validId(call) else { call.reject("bad id", "BAD_ID"); return }
+        VaultBioPlugin.del(id)
+        call.resolve()
+    }
+
+    @objc func list(_ call: CAPPluginCall) {
+        call.resolve(["ids": VaultBioPlugin.ids()])
     }
 }
