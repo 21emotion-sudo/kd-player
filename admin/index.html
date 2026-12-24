@@ -308,6 +308,20 @@ details.ll td.c-m { display: none; }
 .pfilt { gap: 8px 12px; }
 .pfx input { width: 80px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-1); }
 .tile .v.sm { font-size: 18px; line-height: 1.35; }
+/* 2026-12-25 전체 비용 */
+.lgForm { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 10px; align-items: end; }
+.lgForm label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--text-secondary); }
+.lgForm .w2 { grid-column: span 2; }
+.lgForm input, .lgForm select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); min-width: 0; }
+.lgBtns { display: flex; gap: 6px; }
+.lgQuick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+#lgTbl td.num, #lgMonTbl td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#lgTbl .src { font-size: 12px; color: var(--text-tertiary); }
+#lgTbl tr.sum td, #lgGemTbl tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
+#lgGemTbl td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lgGem .tile { box-shadow: none; }
+@media (max-width: 560px) { .lgForm .w2 { grid-column: 1 / -1; } }
+
 .pbars { display: grid; grid-template-columns: minmax(150px, auto) 1fr auto; gap: 5px 10px; align-items: center; font-size: 13px; }
 .pbars .grp { grid-column: 1 / -1; font-weight: 700; font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
 .pbars .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -348,6 +362,7 @@ details.ll td.c-m { display: none; }
       </div>
       <div class="tabs" role="tablist" id="mtTabs" aria-label="말N말 메뉴">
         <button class="tab" role="tab" data-tab="cost" aria-selected="true">이용요금</button>
+        <button class="tab" role="tab" data-tab="ledger" aria-selected="false">전체 비용</button>
         <button class="tab" role="tab" data-tab="users" aria-selected="false">이용자 관리</button>
         <button class="tab" role="tab" data-tab="drama" aria-selected="false">제작비</button>
         <button class="tab" role="tab" data-tab="list" aria-selected="false">드라마 목록</button>
@@ -430,6 +445,48 @@ details.ll td.c-m { display: none; }
           <div id="modelBars" class="hbar"></div>
         </div>
         <p class="note" id="costNote"></p>
+      </section>
+
+      <!-- ===================== 전체 비용 (2026-12-25 오너: "지금까지 말앤말을 만들고 유지하기위해 사용된 모든 비용을 관리자화면 집계표에서 · 앞으로 발생한 비용도 계속 · 애플 개발자 비용까지도") ===================== -->
+      <section id="tab-ledger" class="hide">
+        <div class="tiles">
+          <div class="tile"><div class="k" id="lgAllK">지금까지 전체</div><div class="v" id="lgAll">–</div><div class="s" id="lgAllS"></div></div>
+          <div class="tile"><div class="k">이번 달</div><div class="v" id="lgMon">–</div><div class="s" id="lgMonS"></div></div>
+          <div class="tile"><div class="k">고정비 (한 달 기준)</div><div class="v" id="lgFix">–</div><div class="s" id="lgFixS"></div></div>
+          <div class="tile"><div class="k">다음 결제 예정</div><div class="v sm" id="lgNext">–</div><div class="s" id="lgNextS"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><div class="hd"><h2>분류별 합계</h2><span class="note">지금까지</span></div><div id="lgCat" class="hbar"></div></div>
+          <div class="card"><div class="hd"><h2>달별 합계</h2></div><div class="tscroll"><table id="lgMonTbl"></table></div></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>Gemini API 충전 · 잔액</h2><span class="note">쓴 돈 = 지난달 잔액 + 이번 달 충전 − 이번 달 잔액</span><div class="sp"></div><button class="btn sm" id="lgBal">지금 잔액 적기</button></div>
+          <div class="tiles lgGem">
+            <div class="tile"><div class="k">지금까지 충전</div><div class="v" id="lgGc">–</div><div class="s" id="lgGcS"></div></div>
+            <div class="tile"><div class="k">남은 잔액</div><div class="v" id="lgGb">–</div><div class="s" id="lgGbS"></div></div>
+            <div class="tile"><div class="k">실제로 쓴 돈</div><div class="v" id="lgGu">–</div><div class="s" id="lgGuS"></div></div>
+          </div>
+          <div class="tscroll" style="margin-top:10px"><table id="lgGemTbl"></table></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>비용 넣기</h2><span class="note">결제 메일이 오지 않는 것 (애플 · 워크스페이스 등)</span></div>
+          <div class="lgQuick" id="lgQuick"></div>
+          <div class="lgForm">
+            <label>날짜<input id="lgD" type="date"></label>
+            <label class="w2">항목<input id="lgT" placeholder="예: Apple 개발자 프로그램"></label>
+            <label>분류<select id="lgC"></select></label>
+            <label>금액<input id="lgW" inputmode="decimal" placeholder="숫자만"></label>
+            <label>통화<select id="lgCur"><option value="KRW">원</option><option value="USD">달러</option></select></label>
+            <label>반복<select id="lgR"><option value="">한 번</option><option value="m">매월</option><option value="y">매년</option></select></label>
+            <label class="w2">메모<input id="lgM" placeholder="선택"></label>
+            <div class="lgBtns"><button class="btn pri" id="lgAdd">넣기</button><button class="btn hide" id="lgCancel">고치기 그만</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>모든 비용</h2><span class="note" id="lgListN"></span><div class="sp"></div><button class="btn sm" id="lgScan">결제 메일 다시 찾기</button></div>
+          <div class="tscroll"><table id="lgTbl"></table></div>
+        </div>
+        <p class="note" id="lgNote"></p>
       </section>
 
       <!-- ===================== 사용자 · 권한 ===================== -->
@@ -668,7 +725,7 @@ $('#lCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lOk').
 $('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''; st.dash = st.users = st.drama = null; $('#amMt').textContent = ''; showLogin('로그아웃했습니다.'); };
 
 /* ---------- 상태 ---------- */
-const st = { tab: 'cost', ym: '', cur: '', dash: null, day: '', users: null, edits: {}, legacy: false, mtAuth: !!TOK, g2: null };
+const st = { lg: null, lgEdit: 0, tab: 'cost', ym: '', cur: '', dash: null, day: '', users: null, edits: {}, legacy: false, mtAuth: !!TOK, g2: null };
 // 맨 위 앱 고르기: 마지막에 본 앱, 처음이면 이 화면을 연 앱 (말통 = github.io · 귀뜸 = 귀뜸 서버의 /ipad/admin/)
 const HOST_APP = /\/ipad\/admin\//.test(location.pathname) ? 'g2' : 'mt';
 st.app = /[?&]app=(mt|g2)/.test(location.search) ? RegExp.$1 : (localStorage.getItem('kdp.dash.app') || HOST_APP);
@@ -681,6 +738,7 @@ function setMsg(html) { $('#msg').innerHTML = html ? '<div class="warn">' + html
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   st.tab = b.dataset.tab; applyView();
   if (st.tab === 'users' && !st.users) loadUsers();
+  if (st.tab === 'ledger') { if (!st.lg) loadLedger(); else renderLedger(); }
   if ((st.tab === 'drama' || st.tab === 'list') && !st.drama) loadDrama();
   else if (st.tab === 'list') renderList();
   if (st.tab === 'prod') { if (!st.prod) loadProd(); else renderProd(); }
@@ -698,14 +756,14 @@ function applyView() {
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === st.tab));
   $('#mtTabs').classList.toggle('hide', !mt || !st.mtAuth);
   $('#loginBox').classList.toggle('hide', !mt || st.mtAuth);
-  ['cost', 'users', 'drama', 'list', 'prod'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
+  ['cost', 'ledger', 'users', 'drama', 'list', 'prod'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
   $('#tab-g2').classList.toggle('hide', mt);
   $('#logout').classList.toggle('hide', !mt || !st.mtAuth);
   $('#msg').classList.toggle('hide', !mt);
 }
 $('#mPrev').onclick = () => { if (st.ym <= SPLIT_YM) return; st.ym = ymAdd(st.ym, -1); st.day = ''; loadDash(); };
 $('#mNext').onclick = () => { if (st.ym < st.cur) { st.ym = ymAdd(st.ym, 1); st.day = ''; loadDash(); } };
-$('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'prod' ? loadProd(true) : st.tab === 'drama' || st.tab === 'list' ? loadDrama(true) : loadDash(); };
+$('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'ledger' ? loadLedger() : st.tab === 'prod' ? loadProd(true) : st.tab === 'drama' || st.tab === 'list' ? loadDrama(true) : loadDash(); };
 $('#dayTblBtn').onclick = () => { const h = $('#dayTbl').classList.toggle('hide'); $('#dayChart').classList.toggle('hide', !h); $('#dayTblBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 
 async function loadMt() { try { await loadDash(); } catch (e) { } }
@@ -1965,7 +2023,136 @@ $('#pFx').addEventListener('change', e => { const v = Math.round(+e.target.value
 $('#pDaysBtn').onclick = () => { const h = $('#pDaysTbl').classList.toggle('hide'); $('#pDays').classList.toggle('hide', !h); $('#pDaysBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 $('#pBarsBtn').onclick = () => { const h = $('#pBarsTbl').classList.toggle('hide'); $('#pBars').classList.toggle('hide', !h); $('#pBarsBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 
-const DASH_V = '2026-12-21a';   // 이 파일을 고칠 때마다 바꿈
+
+/* ---------- 전체 비용 (서버 v5.19.8 fn adminLedger) ---------- */
+const LG_CAT = ['AI 사용료', '스토어 등록', '도메인', '메일·업무 도구', '개발 도구', '기타'];   /* 'Gemini 잔액' 은 비용이 아니라 잔액 기록 */
+const LG_QUICK = [
+  { lab: 'Apple 개발자 (₩129,000 · 매년)', t: 'Apple 개발자 프로그램', c: '스토어 등록', w: 129000, cur: 'KRW', r: 'y', memo: '결제한 날로 날짜를 맞춰 주세요' },
+  { lab: 'Google Workspace (US$8.40 · 매월)', t: 'Google Workspace (malnmal.com 메일)', c: '메일·업무 도구', w: 8.4, cur: 'USD', r: 'm', memo: '기준금액: Business Starter 1명 월 결제 (부가세 별도)' }
+   /* Claude 구독은 넣지 않음 (2026-12-25 오너: 말N말만이 아니라 업무 전체에 쓰여 따로 계산) */
+];
+$('#lgC').innerHTML = LG_CAT.map(c => `<option>${c}</option>`).join('');
+$('#lgQuick').innerHTML = LG_QUICK.map((q, i) => `<button class="chip" type="button" data-q="${i}">+ ${esc(q.lab)}</button>`).join('');
+$('#lgQuick').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const q = LG_QUICK[+b.dataset.q]; lgFill(Object.assign({ d: '' }, q)); $(q.w ? '#lgD' : '#lgW').focus(); };
+function lgFill(o) { $('#lgD').value = o.d || ''; $('#lgT').value = o.t || ''; $('#lgC').value = LG_CAT.includes(o.c) ? o.c : '기타'; $('#lgW').value = o.w || ''; $('#lgCur').value = o.cur === 'USD' ? 'USD' : 'KRW'; $('#lgR').value = o.r || ''; $('#lgM').value = o.memo || ''; }
+function lgDays(x, today) {   // 반복 줄은 시작일부터 오늘(또는 끝날)까지 회차마다
+  if (!x.r) return x.d <= today ? [x.d] : [];
+  const out = [], stop = x.end && x.end < today ? x.end : today; let y = +x.d.slice(0, 4), m = +x.d.slice(5, 7); const dd = +x.d.slice(8);
+  for (let i = 0; i < 600; i++) {
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), s = y + '-' + String(m).padStart(2, '0') + '-' + String(Math.min(dd, last)).padStart(2, '0');
+    if (s > stop) break; out.push(s);
+    if (x.r === 'm') { m++; if (m > 12) { m = 1; y++; } } else y++;
+  }
+  return out;
+}
+async function loadLedger(scan) {
+  updFor('mt', '불러오는 중…');
+  try { st.lg = await call('adminLedger', scan ? { scan: 1 } : {}); }
+  catch (e) {
+    if (e.auth) { showLogin('관리자 메일로 로그인해 주세요.'); return; }
+    updFor('mt', ''); $('#lgTbl').innerHTML = ''; $('#lgNote').innerHTML = /adminLedger|알 수 없|unknown|없는 fn|fn/i.test(e.message) ? '서버가 아직 v5.19.8 전이에요. Code_v5.19.8 을 붙여 넣고 새 버전으로 배포하면 여기에 모든 비용이 나와요.' : esc(e.message); return;
+  }
+  updFor('mt', '비용 ' + st.lg.today + ' 기준');
+  if (scan) toast(st.lg.added ? '새 결제 ' + st.lg.added + '건을 넣었어요' : '새 결제 메일이 없어요');
+  renderLedger();
+}
+const LG_BAL = 'Gemini 잔액';   /* 잔액 줄 = 비용이 아니라 그날 남은 돈 (월말 잔액 기록) */
+const lgGem = x => x.c === 'AI 사용료' && /gemini|google cloud/i.test(x.t + ' ' + x.key);
+/* 지금 잔액: 가장 최근에 적은 잔액 − 그 뒤 말N말 서버가 센 사용액 + 그 뒤 충전 (귀뜸 몫은 다시 적을 때 맞춰짐) */
+function lgBalNow(L) {
+  const snaps = L.items.filter(x => x.c === LG_BAL).sort((a, b) => a.d < b.d ? 1 : -1), b = L.bal || {};
+  const bd = b.set && b.at ? b.at.slice(0, 10) : '', sd = snaps[0] ? snaps[0].d : '';
+  if (!bd && !sd) return null;
+  if (bd && bd >= sd) { const after = L.items.filter(x => lgGem(x) && x.d > bd).reduce((a, x) => a + x.krw, 0); return { v: Math.max(0, b.krw - (b.used || 0) + after), at: bd, est: (b.used || 0) > 0 || after > 0, base: b.krw }; }
+  const after = L.items.filter(x => lgGem(x) && x.d > sd).reduce((a, x) => a + x.krw, 0);
+  return { v: snaps[0].w + after, at: sd, est: after > 0, base: snaps[0].w };
+}
+function renderLedger() {
+  const L = st.lg; if (!L) return;
+  const today = L.today, ym = today.slice(0, 7), fx = L.fx || 0, occ = [];
+  const bn = lgBalNow(L);
+  L.items.filter(x => x.c !== LG_BAL).forEach(x => lgDays(x, today).forEach(d => occ.push({ d, x, krw: x.krw || 0 })));
+  if (bn && bn.v > 0) occ.push({ d: today, x: { t: 'Gemini 남은 잔액 (아직 안 쓴 돈)', c: 'AI 사용료', r: '' }, krw: -bn.v, bal: 1 });
+  renderGem(L, bn);
+  const sum = a => a.reduce((s, o) => s + o.krw, 0), all = sum(occ), mon = sum(occ.filter(o => o.d.slice(0, 7) === ym));
+  $('#lgAllK').textContent = '지금까지 전체 (' + L.start.slice(5).replace('-', '/') + '~)';
+  $('#lgAll').textContent = won(all); $('#lgAllS').textContent = occ.filter(o => !o.bal).length + '건' + (bn ? ' · Gemini 잔액 뺌' : ' · Gemini 잔액을 적으면 빼요') + (L.items.some(x => x.cur === 'USD') ? ' · 달러는 오늘 환율' : '');
+  $('#lgMon').textContent = won(mon); $('#lgMonS').textContent = (+ym.slice(5)) + '월 1일부터';
+  const live = L.items.filter(x => x.r && (!x.end || x.end >= today) && x.d <= today);
+  const fix = live.reduce((s, x) => s + (x.r === 'm' ? x.krw : x.krw / 12), 0);
+  $('#lgFix').textContent = live.length ? won(fix) : '–'; $('#lgFixS').textContent = live.length ? live.map(x => x.t + (x.r === 'y' ? ' (1년÷12)' : '')).join(' · ') : '매월 · 매년 반복 비용을 넣으면 나와요';
+  const nx = live.concat(L.items.filter(x => x.r && x.d > today)).map(x => { const ds = lgDays(Object.assign({}, x, { end: '' }), '2099-12-31'); return { x, d: ds.find(d => d > today) || '' }; }).filter(o => o.d).sort((a, b) => a.d < b.d ? -1 : 1)[0];
+  $('#lgNext').textContent = nx ? nx.x.t : '–'; $('#lgNextS').textContent = nx ? nx.d + ' · ' + won(nx.x.krw) + (nx.x.cur === 'USD' ? ' (US$' + nx.x.w + ')' : '') : '';
+  const C = {}; occ.forEach(o => C[o.x.c || '기타'] = (C[o.x.c || '기타'] || 0) + o.krw);
+  hbars('#lgCat', Object.keys(C).sort((a, b) => C[b] - C[a]).map((k, i) => ({ lab: k, v: C[k], col: `var(--s${(LG_CAT.indexOf(k) < 0 ? 5 : LG_CAT.indexOf(k)) + 1})` })), '아직 비용이 없어요');
+  const M = {}; occ.forEach(o => { const k = o.d.slice(0, 7); M[k] = M[k] || {}; M[k][o.x.c || '기타'] = (M[k][o.x.c || '기타'] || 0) + o.krw; });
+  const ms = Object.keys(M).sort().reverse(), cats = LG_CAT.filter(c => ms.some(m => M[m][c]));
+  $('#lgMonTbl').innerHTML = ms.length ? `<thead><tr><th>달</th>${cats.map(c => `<th class="num">${c}</th>`).join('')}<th class="num">합계</th></tr></thead><tbody>` +
+    ms.map(m => `<tr><td>${+m.slice(0, 4)}년 ${+m.slice(5)}월</td>${cats.map(c => `<td class="num">${M[m][c] ? won(M[m][c]) : ''}</td>`).join('')}<td class="num"><b>${won(Object.values(M[m]).reduce((a, b) => a + b, 0))}</b></td></tr>`).join('') + '</tbody>' : '';
+  const rows = L.items.slice().sort((a, b) => a.d < b.d ? 1 : -1);
+  const rlab = { '': '', m: '매월', y: '매년' };
+  $('#lgTbl').innerHTML = `<thead><tr><th>날짜</th><th>항목</th><th>분류</th><th class="num">금액 (원)</th><th class="num">원래 금액</th><th>반복</th><th>메모</th><th></th></tr></thead><tbody>` +
+    rows.map(x => { const n = lgDays(x, today).length, isB = x.c === LG_BAL; return `<tr><td>${x.d}</td><td>${esc(x.t)} <span class="src">${isB ? '· 잔액 기록 (비용 아님)' : x.src === '메일' ? '· 결제 메일' : '· 직접'}</span></td><td>${esc(x.c)}</td>` +
+      `<td class="num">${isB ? '<span class="muted">(' + won(x.krw) + ')</span>' : x.cur === 'USD' && !fx ? '환율 대기' : won(x.krw) + (n > 1 ? ' ×' + n : '')}</td><td class="num">${x.cur === 'USD' ? 'US$' + x.w.toLocaleString('en-US') : ''}</td><td>${rlab[x.r]}${x.end ? ' ~' + x.end : ''}</td><td>${esc(x.memo)}</td>` +
+      `<td style="white-space:nowrap"><button class="btn sm" data-ed="${x.row}">고치기</button> <button class="btn sm" data-del="${x.row}">지우기</button></td></tr>`; }).join('') +
+    (bn && bn.v > 0 ? `<tr><td>${today}</td><td>Gemini 남은 잔액 <span class="src">· 아직 안 쓴 돈이라 뺌</span></td><td>AI 사용료</td><td class="num">−${won(bn.v)}</td><td colspan="4"></td></tr>` : '') +
+    `<tr class="sum"><td colspan="3">합계</td><td class="num">${won(all)}</td><td colspan="4"></td></tr></tbody>`;
+  $('#lgListN').textContent = L.items.length + '줄 · 메일 확인 ' + (L.scanAt || '').slice(5);
+  $('#lgNote').innerHTML = 'Google Cloud 충전 = Gemini API 선불 자동 충전이에요. 귀뜸과 같은 결제 계정이라 귀뜸 몫도 들어 있어요. ' +
+    '결제 메일(Google Cloud · Google Play · Google Workspace · 가비아 · Apple)은 서버가 6시간마다 관리자 Gmail에서 찾아 저절로 넣어요. 메일이 다른 계정으로 가는 결제는 위 \'비용 넣기\'로 한 번 넣으면 매월 · 매년 반복도 저절로 셉니다. ' +
+    (fx ? '달러 환율 ₩' + fx.toLocaleString('ko-KR') + ' (구글 금융, 오늘 기준 · 실제 카드 청구액과 조금 다를 수 있어요).' : '달러 환율을 아직 못 읽었어요.') + ' 장부 원본: 명단 시트의 \'비용\' 탭.';
+}
+$('#lgTbl').onclick = async e => {
+  const d = e.target.closest('[data-del]'), ed = e.target.closest('[data-ed]');
+  if (ed) { const x = st.lg.items.find(i => i.row === +ed.dataset.ed); if (!x) return; lgFill(x); st.lgEdit = x.row; $('#lgAdd').textContent = '고친 것 저장'; $('#lgCancel').classList.remove('hide'); $('#lgD').scrollIntoView({ block: 'center' }); return; }
+  if (!d) return; const x = st.lg.items.find(i => i.row === +d.dataset.del); if (!x) return;
+  if (!confirm(x.d + ' · ' + x.t + ' · ' + won(x.krw) + '\n이 줄을 지울까요?' + (x.src === '메일' ? '\n(결제 메일에서 온 줄이라 다시 들어오지 않게 기억해요)' : ''))) return;
+  try { st.lg = await call('adminLedger', { del: x.row }); renderLedger(); toast('지웠어요'); } catch (er) { toast(er.message); }
+};
+$('#lgCancel').onclick = () => { st.lgEdit = 0; lgFill({}); $('#lgAdd').textContent = '넣기'; $('#lgCancel').classList.add('hide'); };
+$('#lgAdd').onclick = async () => {
+  const o = { d: $('#lgD').value, t: $('#lgT').value.trim(), c: $('#lgC').value, w: $('#lgW').value.replace(/[^\d.]/g, ''), cur: $('#lgCur').value, r: $('#lgR').value, memo: $('#lgM').value.trim() };
+  if (!o.d) { toast('날짜를 골라 주세요'); return; } if (!o.t) { toast('항목 이름을 넣어 주세요'); return; } if (!(+o.w > 0)) { toast('금액을 숫자로 넣어 주세요'); return; }
+  const edit = st.lgEdit; if (edit) o.row = edit;
+  $('#lgAdd').disabled = true;
+  try { st.lg = await call('adminLedger', edit ? { edit: JSON.stringify(o) } : { add: JSON.stringify(o) }); $('#lgCancel').click(); renderLedger(); toast(edit ? '고쳤어요' : '넣었어요'); }
+  catch (er) { toast(er.message); } finally { $('#lgAdd').disabled = false; }
+};
+$('#lgScan').onclick = () => loadLedger(true);
+function renderGem(L, bn) {
+  const today = L.today, G = L.items.filter(lgGem), S = L.items.filter(x => x.c === LG_BAL);
+  const charged = G.reduce((a, x) => a + x.krw, 0);
+  $('#lgGc').textContent = won(charged); $('#lgGcS').textContent = G.length + '번 충전 (결제 메일)';
+  $('#lgGb').textContent = bn ? won(bn.v) : '적어 주세요';
+  $('#lgGbS').textContent = bn ? bn.at.slice(5).replace('-', '/') + ' 적은 ' + won(bn.base) + (bn.est ? ' 기준 추정' : '') : 'AI Studio › 결제의 잔액을 [지금 잔액 적기]로';
+  $('#lgGu').textContent = bn ? won(charged - bn.v) : won(charged); $('#lgGuS').textContent = bn ? '충전 − 남은 잔액 · 귀뜸 몫 포함' : '잔액을 적기 전이라 충전 전부';
+  const ms = [...new Set(G.map(x => x.d.slice(0, 7)).concat(S.map(x => x.d.slice(0, 7))).concat([today.slice(0, 7)]))].sort();
+  let prev = null, rows = '', tc = 0;
+  ms.forEach((m, i) => {
+    const c = G.filter(x => x.d.slice(0, 7) === m), cs = c.reduce((a, x) => a + x.krw, 0); tc += cs;
+    const snap = S.filter(x => x.d.slice(0, 7) === m).sort((a, b) => a.d < b.d ? 1 : -1)[0];
+    let end = snap ? snap.w : null, endLab = snap ? won(snap.w) + ' <span class="muted">(' + snap.d.slice(5).replace('-', '/') + ')</span>' : '';
+    if (m === today.slice(0, 7) && bn) { end = bn.v; endLab = won(bn.v) + ' <span class="muted">(지금' + (bn.est ? ' · 추정' : '') + ')</span>'; }
+    const start = i === 0 ? 0 : prev, used = end != null && start != null ? start + cs - end : null;
+    rows += `<tr><td>${+m.slice(0, 4)}년 ${+m.slice(5)}월</td><td class="num">${start == null ? '?' : won(start)}</td><td class="num">${c.length ? won(cs) + ' <span class="muted">(' + c.length + '번)</span>' : ''}</td><td class="num">${endLab || '<span class="muted">안 적음</span>'}</td><td class="num">${used == null ? '<span class="muted">잔액을 적으면 나와요</span>' : '<b>' + won(used) + '</b>'}</td></tr>`;
+    prev = end;
+  });
+  $('#lgGemTbl').innerHTML = `<thead><tr><th>달</th><th class="num">달 시작 잔액</th><th class="num">충전</th><th class="num">달 끝 잔액</th><th class="num">쓴 돈</th></tr></thead><tbody>${rows}` +
+    `<tr class="sum"><td>합계</td><td></td><td class="num">${won(tc)}</td><td class="num">${bn ? won(bn.v) : ''}</td><td class="num">${bn ? won(tc - bn.v) : ''}</td></tr></tbody>`;
+}
+$('#lgBal').onclick = async () => {
+  const v = prompt('AI Studio › 결제 화면의 지금 잔액(원)을 넣어 주세요.\n매달 말에 한 번 적으면 달마다 쓴 돈이 정확해져요. (귀뜸과 같은 결제 계정)', '');
+  if (v == null || !v.replace(/[^\d]/g, '')) return;
+  const w = v.replace(/[^\d]/g, '');
+  try {
+    let nb = null; try { nb = await call('adminBal', { krw: w }); } catch (e) { }   /* 이용요금 탭의 '현재 잔액'도 같이 맞춤 */
+    st.lg = await call('adminLedger', { add: JSON.stringify({ d: st.lg.today, t: 'Gemini API 잔액', c: LG_BAL, w: w, cur: 'KRW', r: '', memo: 'AI Studio 결제 화면' }) });
+    if (nb && st.dash) { st.dash.bal = nb; try { renderBal(nb, st.dash.balNote); } catch (e) { } }
+    renderLedger(); toast('잔액을 적었어요');
+  } catch (e) { toast(e.message); }
+};
+
+const DASH_V = '2026-12-25d';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
