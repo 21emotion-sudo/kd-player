@@ -7,7 +7,7 @@
    비밀번호·비밀 열쇠·풀린 내용은 이 파일 밖(서버·localStorage·로그)으로 나가지 않음. 하나뿐인 예외 = 받은 사람이 누른 '신고' */
 (() => {
 'use strict';
-const VER = '1.10.0', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
+const VER = '1.10.1', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
 const te = new TextEncoder(), td = new TextDecoder(), SC = crypto.subtle;
 let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, cut = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [], home = '', VK = null, vids = new Set(), faces = new Map(), profK = '', isReg = 1, lpT = 0, lpF = false, inq = new Map(), gotS = new Set(), gotL = [], gotT = 0, tailP = Promise.resolve();   /* home: 어느 단추로 열었는지 ch 공부방 · vt 자료함 · VK: 자료함 열쇠 (비밀번호를 넣었을 때만) · vids: 잠긴 자료함에만 있는 자료 번호 */
 const first1 = () => ({ tab: home || 'ch' }), title1 = () => ({ vt: '자료함', fr: '친구' }[home] || '공부방');
@@ -714,6 +714,7 @@ nav{border-top:1px solid rgba(150,100,70,.16)}nav button{color:#8b7368;font-weig
 .pcs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.c .pcs button{padding:3px;min-height:0;border-radius:18px;background:none;border:3px solid transparent}.c .pcs [aria-pressed=true]{border-color:#ef5a2f}.pcs img{display:block;width:100%;aspect-ratio:1;border-radius:13px}
 .sc{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:0 6px 0 14px}.sc .ic{color:var(--mute);width:20px;height:20px}.sc input[type=text]{background:none;padding:11px 6px}.sc input:focus-visible{outline:none}.sc:focus-within{outline:3px solid var(--ac);outline-offset:2px}
 .me1{flex-direction:row;align-items:center;gap:14px}.me1 .av{width:64px;height:64px}.me1 .g{flex:1;min-width:0}.me1 b{font-size:18px}.me1 small{display:block}.hero .av{zoom:1;width:92px;height:92px}.gp .rp{width:54px;height:54px;border-radius:15px}
+.p.kb footer{padding-bottom:8px}.p.kb nav{display:none}.p.kb .dlg.bt .c{padding-bottom:18px}
 @media print{.p{display:none}}`;
 const q = s => root.querySelector(s);
 let tsT = 0;
@@ -779,7 +780,7 @@ const row = (act, v, icon, t, sub, cls, dis) => `<button class="rw ${cls || ''}"
 function mount() {
   if (host) return;
   host = document.createElement('div'); host.id = 'vaultHost'; root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${CSS}</style><style id="fst"></style><div class="p" role="dialog" aria-modal="true" aria-label="자료함"><header></header><div id="pin" class="n" role="note" hidden></div><main><div class="w"></div></main><footer hidden></footer><nav role="tablist" hidden></nav><div class="ts" role="status" hidden></div></div>`;
+  root.innerHTML = `<style>${CSS}</style><style id="fst"></style><i id="vh" aria-hidden="true" style="position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none"></i><div class="p" role="dialog" aria-modal="true" aria-label="자료함"><header></header><div id="pin" class="n" role="note" hidden></div><main><div class="w"></div></main><footer hidden></footer><nav role="tablist" hidden></nav><div class="ts" role="status" hidden></div></div>`;
   document.body.appendChild(host); dark(); dkO.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   root.addEventListener('click', onClick); root.addEventListener('submit', onSubmit); root.addEventListener('change', onChange);
   root.addEventListener('contextmenu', e => { if (e.target.closest('.v')) e.preventDefault(); });
@@ -792,7 +793,17 @@ function mount() {
   root.addEventListener('pointermove', e => { if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 12) off(); }); ['pointerup', 'pointercancel'].forEach(t => root.addEventListener(t, off)); q('main').addEventListener('scroll', off, { passive: true });
   root.addEventListener('contextmenu', e => { if (e.target.closest('[data-lp]')) e.preventDefault(); });
   ['pointerdown', 'keydown'].forEach(t => root.addEventListener(t, () => { touchAt = Date.now(); }, true));
+  if (window.visualViewport) { ['resize', 'scroll'].forEach(t => window.visualViewport.addEventListener(t, fit)); ['focusin', 'focusout'].forEach(t => root.addEventListener(t, fitLate)); }
 }
+/* 1.10.1 키보드가 올라오면 보이는 만큼만 씀: 아이폰은 키보드가 화면을 줄이지 않고 덮어서 입력칸이 뒤에 숨음 */
+let kbOn = false, kbAt = 0;   /* kbAt: 입력칸에서 막 손을 뗀 때. 곧바로 되돌리면 누르던 '보내기'가 손가락 밑에서 움직임 */
+function fit() {
+  const w = window.visualViewport, p = root && q('.p'); if (!w || !p) return; if (!host.isConnected) { if (kbOn) { kbOn = false; p.style.cssText = ''; p.classList.remove('kb'); } return; }
+  const a = root.activeElement, ty = !!a && a.matches('textarea,select,input:not([type=checkbox]):not([type=file]):not([type=radio])'), m = q('main'), low = m.scrollHeight - m.scrollTop - m.clientHeight < 120, was = p.style.cssText;
+  const on = (ty || (kbOn && Date.now() - kbAt < 700)) && w.scale < 1.05 && q('#vh').offsetHeight - w.height > 100, css = on ? `top: ${Math.max(0, Math.round(w.offsetTop))}px; bottom: auto; height: ${Math.round(w.height)}px;` : '';
+  if (css !== was) p.style.cssText = css; kbOn = on; p.classList.toggle('kb', on); if (css !== was) { if (low && view.pg === 'room') m.scrollTop = 1e9; else if (on && m.contains(a)) a.scrollIntoView({ block: 'nearest' }); }
+}
+const fitLate = e => { if (e.type === 'focusout') kbAt = Date.now(); fit(); [60, 350, 800].forEach(t => setTimeout(fit, t)); };
 const dark = () => { if (root) q('.p').classList.toggle('dk', document.documentElement.classList.contains('dark')); };
 const flt = () => { const w = (view.q || '').toLowerCase(); root.querySelectorAll('[data-n]').forEach(x => { x.hidden = !x.dataset.n.toLowerCase().includes(w); }); const e = q('#none'); if (e) e.hidden = !w || !!root.querySelector('[data-n]:not([hidden])'); };
 const srch = (l, v) => `<div class="sc">${ic('find')}<input type="text" id="flt" aria-label="${l}" placeholder="${l}" value="${esc(v || '')}" autocomplete="off"></div>`, NONE = '<p class="m" id="none" hidden style="text-align:center;padding:16px">찾는 것이 없어요</p>';
