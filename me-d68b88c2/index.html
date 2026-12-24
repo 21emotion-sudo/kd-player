@@ -3565,7 +3565,7 @@ document.addEventListener('click', async e => {
   const vf = /[?&]vf=([A-Za-z0-9-]{10,12})/.exec(location.search), u = location.origin + location.pathname + (vf ? '?vf=' + vf[1] : ''), k = b.dataset.a2;   /* 2.9.91 친구 초대 코드는 바깥 브라우저로 넘김 */
   if (k === 'inst' && a2Evt) { const ev = a2Evt; a2Evt = null; try { await ev.prompt(); await ev.userChoice; } catch (x) { } a2Fill(); }
   else if (k === 'ext') location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u);   // 1.59.5
-  else if (k === 'chrome') location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
+  else if (k === 'chrome') location.href = 'intent://' + location.host + location.pathname + (vf ? '?vf=' + vf[1] : '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
   else if (k === 'copy') { try { await navigator.clipboard.writeText(u); toast('주소를 복사했습니다\nSafari(안드로이드는 Chrome) 주소창에 붙여 넣으세요', 4000); } catch (x) { prompt('이 주소를 복사해 Safari(안드로이드는 Chrome)에서 여세요', u); } }
 });
 /* 2.4.16 (서버 5.13.7 · 오너 "로그인 링크로해"): 인증 메일의 [말N말 열기 · 바로 로그인] 단추 = 주소 끝 #ml=열쇠 → 주소에서 바로 지우고, 서버 확인(cfg) 뒤 login type=link 로 */
@@ -8566,6 +8566,7 @@ let vltP = null, vltAcc = '', vltVf = /[?&]vf=/.test(location.search);
 /* 2.9.91 친구 초대 링크(?vf=코드)를 하루 동안 기억: 로그인·가입을 거치거나 메일 링크로 다시 열어도 공부방 친구 요청이 이어짐 */
 (() => { try { const m = /[?&]vf=([A-Za-z0-9-]{10,12})/.exec(location.search); if (m) localStorage.setItem('kdp.vf', JSON.stringify({ v: m[1], at: Date.now() }));
   else { const o = JSON.parse(localStorage.getItem('kdp.vf') || 'null'); if (o && Date.now() - o.at < 86400000 && /^[A-Za-z0-9-]{10,12}$/.test(o.v)) { const u = new URL(location.href); u.searchParams.set('vf', o.v); history.replaceState(history.state, '', u); vltVf = true; } else localStorage.removeItem('kdp.vf'); } } catch (e) { } })();
+setTimeout(() => { try { vltIvStart(); } catch (e) { } }, 300);   /* 2.10.34 초대 링크로 켜지면 바로 '초대 확인 중…' */
 function vltLocked() { toast('🔒 자료함은 구독 회원 전용입니다 · 친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요' + (LIB && LIB.me && LIB.me.price ? ' · ' + LIB.me.price : ''), 6000); }
 function vltLoad() {
   return vltP || (vltP = new Promise((ok, no) => {
@@ -8604,16 +8605,20 @@ async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자�
   try { await vltLoad(); Vault.open(tab === 'vt' || tab === 'fr' ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
   catch (e) { toast(e.message); }
 }
+/* 2.10.34 (오너: "저 메세지 나오는데도 5~10초"): 초대 링크로 켜졌고 로그인되어 있으면, 회원 정보를 받는 동안에도 '초대 확인 중…' 을 띄움 (공부방이 열리거나 열 수 없다고 알릴 때 닫음) */
+let vltIvT = 0;
+function vltIvEnd() { if (!vltIvT) return; vltIvT = 0; clearTimeout(toastT); if ($('#toast').textContent.indexOf('초대 확인 중') >= 0) $('#toast').style.display = 'none'; }
+function vltIvStart() { if (vltIvT || !vltVf || !AUTH.t || !/[?&]vf=/.test(location.search)) return; vltIvT = 1; toast('공부방 초대 확인 중…', 20000); }
 function vltUI() {
   const b = $('#bVlt'); if (!b) return;
   const see = vltSee(), acc = see ? String(AUTH.email || '') : '';
   b.style.display = see ? '' : 'none'; $('#bCh').style.display = see ? '' : 'none'; document.body.classList.toggle('vlt2', see);
   /* 2.10.14 (오너: "카카오톡으로 친구 수락해도 앱에서 친구가 연결이 안돼"): 공부방을 아직 못 여는 회원이 초대 링크로 들어오면 조용히 넘기지 않고 까닭을 알림 (초대 코드는 하루 동안 기억) */
-  if (!see && vltVf && AUTH.t && LIB && LIB.me && verGE(AUTH.v, '5.19.5')) { vltVf = false; toast('공부방 친구 초대 링크예요. 공부방은 지금 시험 중이라 아직 열 수 없어요. 열리면 이 링크를 다시 눌러 주세요.', 6000); }
+  if (!see && vltVf && AUTH.t && LIB && LIB.me && verGE(AUTH.v, '5.19.5')) { vltVf = false; vltIvEnd(); toast('공부방 친구 초대 링크예요. 공부방은 지금 시험 중이라 아직 열 수 없어요. 열리면 이 링크를 다시 눌러 주세요.', 6000); }
   if (acc === vltAcc) return;
   if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
-  if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltOpen('ch'); } }).catch(() => { }), 3000);
+  if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltIvEnd(); vltOpen('ch'); } }).catch(() => { vltIvEnd(); }), vltVf && /[?&]vf=/.test(location.search) ? 0 : 3000);   /* 2.10.34 (자료함 답장 21): 초대 링크로 왔으면 3초 기다리지 않고 바로 */
 }
 $('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'); $('#bBell').onclick = () => vltOpen('ch');
 /* 2.10.15 첫 화면 아래 메뉴 (자료함 작업 대화방 전달 · 오너 확인: 관리자·준관리자 먼저): 오늘 · 공부방 · 자료함 · 친구 · 내정보 · 공부방 칸에 빨간 숫자 그대로 */
@@ -9667,7 +9672,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.33';
+const VER = '2.10.34';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
