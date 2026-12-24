@@ -2027,7 +2027,7 @@ $('#pBarsBtn').onclick = () => { const h = $('#pBarsTbl').classList.toggle('hide
 /* ---------- 전체 비용 (서버 v5.19.8 fn adminLedger) ---------- */
 const LG_CAT = ['AI 사용료', '스토어 등록', '도메인', '메일·업무 도구', '개발 도구', '기타'];   /* 'Gemini 잔액' 은 비용이 아니라 잔액 기록 */
 const LG_QUICK = [
-  { lab: 'Apple 개발자 (US$99 · 매년)', t: 'Apple 개발자 프로그램', c: '스토어 등록', w: 99, cur: 'USD', r: 'y', memo: '결제한 날로 날짜를 맞춰 주세요' },
+  { lab: 'Apple 개발자 (₩129,000 · 매년)', t: 'Apple 개발자 프로그램', c: '스토어 등록', w: 129000, cur: 'KRW', r: 'y', memo: '결제한 날로 날짜를 맞춰 주세요' },
   { lab: 'Google Workspace (매월)', t: 'Google Workspace (malnmal.com 메일)', c: '메일·업무 도구', w: '', cur: 'USD', r: 'm', memo: '관리 콘솔 › 결제에서 본 금액' },
   { lab: 'Claude 구독 (매월)', t: 'Claude 구독', c: '개발 도구', w: '', cur: 'USD', r: 'm', memo: '' }
 ];
@@ -2152,7 +2152,7 @@ $('#lgBal').onclick = async () => {
   } catch (e) { toast(e.message); }
 };
 
-const DASH_V = '2026-12-25b';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-25c';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
