@@ -444,7 +444,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .trkrow button{margin-left:6px;padding:3px 9px;border-radius:12px;border:1px solid #9bb8de;background:#fff;font-size:12px;color:#1f4f8f}
 #mailTo{flex:1;min-width:0;padding:8px 10px;border:1.5px solid #c5cdd4;border-radius:10px;font-size:15px}
 .lockrow{padding:12px 14px;margin:8px 10px;border-radius:12px;background:#fff7e0;color:#6b5200;font-size:14px;line-height:1.5;border:1px solid #f0dc9c}
-#toast{position:fixed;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;display:none;max-width:90%;text-align:center}
+#toast{position:fixed;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:650;display:none;max-width:90%;text-align:center}   /* 2.10.49 99 → 650: 공부방 화면(z 500) 위에서도 안내 글이 보이게 */
 #nosleep{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
 @media (max-width:899px){
   #side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:92%;border-radius:18px 18px 0 0;border:0;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s;z-index:50}
@@ -2278,7 +2278,7 @@ html body .lockrow.ivRow{display:flex;align-items:center;gap:10px;background:#ff
 html body .lockrow.ivRow span{flex:1}
 html body .lockrow.ivRow button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:12px;background:#fee500;color:#3a1d1d;font:inherit;font-weight:700;font-size:14px}
 html body .lockrow.ivOn{background:#ecfbf0;border-color:#9fdcb2;color:#1f6b3a}
-html body .ivPop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);animation:ivF .2s ease-out}
+html body .ivPop{position:fixed;inset:0;z-index:640;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);animation:ivF .2s ease-out}
 html body .ivPop .ivPc{width:min(320px,86vw);padding:26px 20px 20px;border-radius:22px;background:#fff;color:#3a2e28;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 html.dark body .ivPop .ivPc{background:#2a2622;color:#f1e8dc}
 html body .ivPop .ivLk{font-size:64px;line-height:1;animation:ivU .7s cubic-bezier(.2,1.6,.4,1)}
@@ -8602,6 +8602,7 @@ function vltLoad() {
     s.onload = () => { Vault.init({ call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
+      appInvite: () => ivSend(),   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
       home: vltHome, expr: vltExpr, exprStop, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } });   /* 2.10.37 라운지 (새 시안): home = 맨 위 말N말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */ ok(); };   /* 2.10.5 refUrl: vault.js 가 공유 창 · 링크 복사로 보낼 때도 소개자 코드를 붙이도록 (자료함 작업 대화방에 넘김) */
     s.onerror = () => { vltP = null; s.remove(); no(new Error('자료함을 불러오지 못했어요 (인터넷 연결 확인)')); };
     document.head.appendChild(s);
@@ -8662,6 +8663,7 @@ async function vltExpr() {
 }
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
+  try { ivPrep(); } catch (e) { }   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 */
   try { await vltLoad(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
   catch (e) { toast(e.message); }
 }
@@ -9736,7 +9738,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.48';
+const VER = '2.10.49';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
