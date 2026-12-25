@@ -3,6 +3,7 @@
 <head>
 <script>window.KDP_NATIVE = 1;</script>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* 2.10.40 다른 사이트가 이 앱을 틀(iframe) 안에 몰래 넣지 못하게 (같은 주소의 틀은 허용) */ try { if (window.top !== window.self) { let same = false; try { same = window.top.location.origin === location.origin; } catch (e) { } if (!same) { document.documentElement.style.visibility = 'hidden'; try { window.top.location.replace(location.href); } catch (e) { } } } } catch (e) { }</script>
 <script>/* 2.10.12 (오너: "카카오톡으로 초대해서 링크를 클릭하면 시작단계 몇개한 다음 크롬에서 열기 하면 또 시작단계 다시하고"): 카카오톡 안에서 열리면 시작 단계 전에 바로 휴대폰 기본 브라우저로 넘김
    (카톡 안 브라우저는 저장 공간이 따로라 시작 단계·로그인·소개자가 넘어가지 않음 · 주소 그대로(소개자 ref · 자료함 vf 포함) · 한 번만 시도) */
@@ -3462,6 +3463,7 @@ async function gs1(fn, ...args) {
     if (!r.ok) throw new Error('서버 ' + r.status);
     let j; try { j = await r.json(); } catch (e) { throw new Error('서버 응답 오류 (Apps Script 액세스를 "모든 사용자"로 배포했는지 확인)'); }
     if (!j.ok) { if (/^auth:/.test(j.e || '')) authFail(j.e.slice(5)); throw new Error(j.e || '서버 오류'); }
+    if (j.nt && AUTH.t && !OPEN_FN[fn]) { AUTH.t = j.nt; try { localStorage.setItem('kdp.tok', j.nt); } catch (e) { } }   /* 2.10.44 서버 5.19.12: 쓰는 동안 새 로그인 열쇠 (90일 동안 안 쓰면 다시 로그인) */
     if (AUTH.req && AUTH.t && !OPEN_FN[fn]) authOk();
     return j.r;
   }
@@ -3702,12 +3704,13 @@ $('#bDelAcct').onclick = async () => {
   const b = $('#bDelAcct'); b.disabled = true;
   try { await gsPost('delAcct', {}); }
   catch (e) { b.disabled = false; toast('삭제하지 못했어요: ' + (e && e.message || e)); return; }
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.gk'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
   await purgeAll(); showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.');
 };
 $('#bLogout').onclick = async () => {
   if (!confirm('로그아웃할까요? 이 기기에 받은 다이어리 파일도 지워집니다.')) return;
   AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
+  try { localStorage.removeItem('kdp.gk'); } catch (e) { }   /* 2.10.44 보안: 로그아웃하면 이 휴대폰에 넣어 둔 Gemini 키도 지움 */
   await purgeAll(); showGate('로그아웃했습니다.');
 };
 /** asks the server whether a login is required (an older server answers "unknown fn" = open as before) */
@@ -3778,7 +3781,7 @@ let gapLine = -1;          // lyric line whose pause was already taken
 const ICON = n => '<svg class="i"><use href="#i-'+n+'"/></svg>';
 
 /* ---------- helpers ---------- */
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));   /* 2.10.44 보안: 작은따옴표도 (자료함 점검표 3번) */
 const HANGUL = /[ㄱ-ㆎ가-힣]/;
 const fmt = t => { if (!isFinite(t) || t < 0) t = 0; const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + String(s).padStart(2, '0'); };
 const norm = s => String(s).replace(/\([^)]*\)/g, m => HANGUL.test(m) ? ' ' : m).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -9701,7 +9704,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.43';
+const VER = '2.10.44';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드

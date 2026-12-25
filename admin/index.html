@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>요금 · 이용자 관리</title>
@@ -720,6 +721,7 @@ async function call1(fn, params, open) {
   if (!r.ok) throw new Error('서버 ' + r.status);
   const j = await r.json();
   if (!j.ok) { const e = new Error(j.e || '서버 오류'); e.auth = /^auth:|관리자 전용/.test(j.e || ''); throw e; }
+  if (j.nt && TOK) { TOK = j.nt; try { localStorage.setItem('kdp.dash.tok', j.nt); } catch (e) { } }   /* 서버 5.19.12 새 로그인 열쇠 */
   return j.r;
 }
 function showLogin(msg) { st.mtAuth = false; $('#lMsg').textContent = msg || ''; applyView(); }
@@ -2227,7 +2229,7 @@ $('#rpTbl').onclick = async e => {
   try { const r = await call('adminReports', p); toast(k === 'warn' ? '안내 메일을 보냈어요 (경고 ' + r.warn + '회)' : k === 'susp' ? r.until + '까지 정지했어요' : k === 'ban' ? '영구 제한했어요' : '정지를 풀었어요'); st.users = null; await loadRep(); }
   catch (er) { toast(er.message); b.disabled = false; }
 };
-const DASH_V = '2026-12-25g';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-25h';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
