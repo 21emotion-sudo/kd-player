@@ -2690,7 +2690,7 @@ html.boot.dark{background-color:#1d1a18}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline">드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div>
+      <div class="tagline"><!-- 2.10.46+ (오너 12-15 R38 "영어 5000단어를 최빈도 순으로" · 이름 바꿀 때 빠졌던 것 되살림) -->최빈도 순 <span id="tagL0">영어</span> 5,000단어로<br>드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div>
     </div>
   </aside>
   <div id="vocWrap"><div class="wrapTop"><button type="button" class="lgHome" id="vocHome" title="말N말 처음 화면으로" aria-label="말N말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button><b id="vocTt">단어장</b></div><iframe id="vocFrame" title="단어장"></iframe></div>
@@ -4951,7 +4951,7 @@ function renderList() {
      (켤 때마다 안 보이는 목록을 두 번 그려 보통 휴대폰에서 0.5초쯤 걸리던 것) */
   if (innerWidth < 900 && !$('#side').classList.contains('open')) LDIRTY = 1;
   else { LDIRTY = 0; if (lTab() === 'pl') renderPls(pl); else if (flSel() === 'ja') renderJaFiles(pl, JA_K.indexOf(lTab()) > 0 ? JA_K.indexOf(lTab()) : 0); else renderFiles(pl); }
-  $('#pickN').textContent = '날짜 선택 ' + pick.length; $('#tagL').textContent = flSel() === 'ja' ? '일본어' : '영어';
+  $('#pickN').textContent = '날짜 선택 ' + pick.length; $('#tagL').textContent = $('#tagL0').textContent = flSel() === 'ja' ? '일본어' : '영어';
   $('#plist').classList.toggle('choosing', pick.length > 0 && lTab() !== 'pl');
   renderOrder();
   $('#bQueue').disabled = !pick.length; $('#bPlSave').disabled = !pick.length; $('#bPickPrint').disabled = !pick.length;
@@ -9308,7 +9308,7 @@ function heroUI() {
   if (!me) return;
   const ok = heroNamedOk(me), h = me.hero || {}, f0 = heroForms(0, false);
   $('#heroSet').classList.toggle('free', !ok);
-  $('#heroF').value = h.first || ''; $('#heroL').value = h.last || ''; $('#heroG').value = h.g || (/^M(s|rs)\./.test(h.title || '') ? 'F' : 'M');
+  $('#heroF').value = h.first || (ok && !heroLocked(me) && /^[A-Za-z][A-Za-z' -]{0,19}$/.test(S.myName || '') ? S.myName : ''); $('#heroL').value = h.last || '';   /* 2.10.47 (오너 12-19 보류 → 12-25 "권고안으로"): 아직 이름이 없으면 첫 설정에서 적은 영어 이름을 칸에 미리 채움 (저장은 [내 이름 저장]을 눌러야) */ $('#heroG').value = h.g || (/^M(s|rs)\./.test(h.title || '') ? 'F' : 'M');
   $('#heroSt').textContent = ok ? (h.first ? '지금: ' + h.first + ' ' + (h.last || '') + ' (' + ((h.g || (/^M(s|rs)\./.test(h.title || '') ? 'F' : 'M')) === 'F' ? '여성' : '남성') + ')' : '지금: 이야기 주인공 ' + f0[1]) : '구독 회원 전용';
   const lk = ok && heroLocked(me);
   $('#heroSave').style.display = $('#heroClr').style.display = ok && !lk ? '' : 'none';
@@ -9736,7 +9736,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.46';
+const VER = '2.10.47';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
