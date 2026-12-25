@@ -4783,22 +4783,51 @@ async function pool(items, n, fn) {
   }));
   if (bad) throw bad;
 }
+/* 2.10.45 문장 조각: base mp3 (Uint8Array) + .nmp → named mp3 (Uint8Array) or null when anything does not match */
+async function nmpApply(base, p) {
+  try {
+    if (!(p && p.length > 8 && p[0] === 78 && p[1] === 77 && p[2] === 80 && p[3] === 49)) return null;
+    const hl = p[4] | (p[5] << 8) | (p[6] << 16) | (p[7] << 24);
+    const h = JSON.parse(new TextDecoder().decode(p.subarray(8, 8 + hl)));
+    if (h.v !== 1 || h.bsize !== base.length || !Array.isArray(h.segs)) return null;
+    const hex = async u => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', u))).map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
+    if (h.bsha && await hex(base) !== h.bsha) return null;
+    const out = new Uint8Array(h.size); let o = 0, pos = 0, q = 8 + hl;
+    for (const [s0, s1, n] of h.segs) {
+      if (s0 < pos || s1 < s0 || s1 > base.length || q + n > p.length || o + (s0 - pos) + n > out.length) return null;
+      out.set(base.subarray(pos, s0), o); o += s0 - pos;
+      out.set(p.subarray(q, q + n), o); o += n; q += n; pos = s1;
+    }
+    if (o + (base.length - pos) !== out.length) return null;
+    out.set(base.subarray(pos), o);
+    return await hex(out) === h.sha ? out : null;
+  } catch (e) { return null; }
+}
+/* 2.10.45 서버 5.19.13: 그 Day 에 이름 조각(.nmp)이 있으면 목록의 파일 = 기본 파일(bid) + 조각(nmp). 저장 열쇠는 'n:'+조각 id */
+function libNmp(lib) {
+  try { (lib && lib.folders || []).forEach(fo => (fo.files || []).forEach(f => { if (f.nmp && !f.bid) { f.bid = f.id; f.bsize = f.size; f.id = 'n:' + f.nmp; } })); } catch (e) { }
+  return lib;
+}
 function download(f, hi) {
   if (hi && QDL[f.id]) { delete QDL[f.id]; setChip(); }   /* 2.10.29 미리 받던 편을 직접 열면 그때부터 받는 정도를 보여 줌 */
   if (INFL[f.id]) return INFL[f.id];
   return INFL[f.id] = (async () => {
     try {
-      const size = f.size || 0; const offs = []; let got = 0;
-      for (let off = 0; off < size; off += CH) offs.push(off);
+      const src = f.bid ? [[f.bid, f.bsize || 0], [f.nmp, f.nmpSize || 0]] : [[f.id, f.size || 0]];   /* 2.10.45 문장 조각 */
+      const size = src.reduce((a, x) => a + x[1], 0); const offs = []; let got = 0;
+      src.forEach((x, si) => { for (let off = 0; off < x[1]; off += CH) offs.push([si, off]); });
       const parts = new Array(offs.length);
       PROG[f.id] = 0; renderRowState(f.id);
-      await pool(offs, NET_MAX, async (off, k) => {
-        let tries = 0, u;
+      await pool(offs, NET_MAX, async ([si, off], k) => {
+        let tries = 0, u; const [id, sz] = src[si];
         if (SYNC_STOP && !hi) throw new Error('채널을 넘겨 멈춤');
-        for (; ;) { try { u = b64ToU8(await net(() => gs('getChunk', f.id, off, Math.min(CH, size - off)), hi)); break; } catch (e) { if (++tries >= 3) throw e; await new Promise(r => setTimeout(r, 1500 * tries)); } }
-        parts[k] = u; got += u.length; PROG[f.id] = got / size; renderRowState(f.id); setChip();
+        for (; ;) { try { u = b64ToU8(await net(() => gs('getChunk', id, off, Math.min(CH, sz - off)), hi)); break; } catch (e) { if (++tries >= 3) throw e; await new Promise(r => setTimeout(r, 1500 * tries)); } }
+        parts[k] = u; got += u.length; PROG[f.id] = got / (size || 1); renderRowState(f.id); setChip();
       });
-      const all = new Uint8Array(got); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; });
+      const join = si => { const ps = parts.filter((p, k) => offs[k][0] === si), n = ps.reduce((a, p) => a + p.length, 0), u = new Uint8Array(n); let o = 0; ps.forEach(p => { u.set(p, o); o += p.length; }); return u; };
+      let all = join(0);
+      if (f.bid) { const nu = await nmpApply(all, join(1)); if (nu) all = nu; else console.warn('nmp: 맞지 않아 기본 파일로', f.name); }
+      got = all.length;
       const buf = all.buffer; const meta = readMeta(buf);
       await DB.put('files', f.id, { buf, mime: f.mime || 'audio/mpeg', name: f.name });
       await DB.put('kv', 'lyr:' + f.id, meta);
@@ -4861,7 +4890,7 @@ async function sync(manual) {
   if (syncing) return; syncing = true; SYNC_STOP = 0; syncMsg = '⟳'; setChip();
   if (!(LIB && LIB.folders) && typeof MODE !== 'undefined' && MODE === 'home') try { homeRender(); } catch (e) { }
   try {
-    const lib = await gs('listLibrary', manual);
+    const lib = libNmp(await gs('listLibrary', manual));
     if (SYNC_STOP) return;   // 2.9.30 넘기는 동안 전 채널 목록은 버림   // 1.46.0: 손으로 새로 고침 = 서버 목록 캐시를 건너뜀
     LIB = lib; await DB.put('kv', 'lib', lib); jaAccSave();   // 1.61.5
     try { vltUI(); } catch (e) { }   /* 2.9.75 자료함 단추 */
@@ -9750,7 +9779,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.44';
+const VER = '2.10.45';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
