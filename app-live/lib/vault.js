@@ -7,7 +7,7 @@
    비밀번호·비밀 열쇠·풀린 내용은 이 파일 밖(서버·localStorage·로그)으로 나가지 않음. 하나뿐인 예외 = 받은 사람이 누른 '신고' */
 (() => {
 'use strict';
-const VER = '1.10.4', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
+const VER = '1.10.5', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
 const te = new TextEncoder(), td = new TextDecoder(), SC = crypto.subtle;
 let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, cut = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [], home = '', VK = null, vids = new Set(), faces = new Map(), profK = '', isReg = 1, lpT = 0, lpF = false, inq = new Map(), gotS = new Set(), gotL = [], gotT = 0, tailP = Promise.resolve();   /* home: 어느 단추로 열었는지 ch 공부방 · vt 자료함 · VK: 자료함 열쇠 (비밀번호를 넣었을 때만) · vids: 잠긴 자료함에만 있는 자료 번호 */
 const first1 = () => ({ tab: home || 'ch' }), title1 = () => ({ vt: '자료함', fr: '친구' }[home] || '공부방');
@@ -243,8 +243,11 @@ function toKeys(s) {
 const HAN = /[\u3131-\u3163\uac00-\ud7a3]/g;
 /* 친 그대로도 잠깐 기억: 1.10.1 까지 한글 그대로 만든 비밀번호를 한 번 더 맞춰 보고, 너무 짧은 한글을 거르는 데만 씀 */
 function pwOf(s) { const k = toKeys(s); if (k !== s) { rawOf.delete(k); rawOf.set(k, s); if (rawOf.size > 6) rawOf.delete(rawOf.keys().next().value); } return k; }
-const PWT = (() => { try { return window.CSS.supports('-webkit-text-security', 'disc'); } catch (e) { return false; } })(), PWI = PWT ? 'type="text" class="pwi" autocorrect="off"' : 'type="password" class="pwi"';
-const pwSee = (e, on) => { if (PWT) e.classList.toggle('see', on); else e.type = on ? 'text' : 'password'; };
+const PWT = (() => { try { return window.CSS.supports('-webkit-text-security', 'disc'); } catch (e) { return false; } })(), PWI = 'type="password" class="pwi" autocorrect="off"';
+/* 1.10.5 평소에는 진짜 비밀번호 칸 (키보드 앱이 단어를 기억하지 않게). [한글로 치기]를 켠 동안, 치고 있는 칸(또는 빈 칸)만 점으로 가린 글자 칸이 되고 벗어나면 되돌아감. 켠 것은 저장하지 않음 */
+let hanOn = false, hanE = null;
+const HANB = () => PWT ? `<button type="button" class="t hb" data-act="han">${hanOn ? '영문 자판으로 치기' : '가 한글로 치기'}</button>` : '';
+const pwFix = (e, on) => { const s = q('#shw'), see = !!(s && s.checked && !e.closest('.dlg')), t = see || (PWT && hanOn && (on || !e.value)) ? 'text' : 'password'; e.classList.toggle('see', see); if (e.type !== t) e.type = t; };
 const PWH = '12자 이상 · 서로 관계없는 낱말 다섯 개를 이어 쓰면 외우기 쉬워요';
 function pwBad(p) {
   const L = [...p.normalize('NFC')], l = p.toLowerCase();
@@ -825,7 +828,7 @@ function freeUrls() { urls.forEach(u => URL.revokeObjectURL(u)); urls = []; }
 function ask(o) {
   return new Promise(ok => {
     const d = document.createElement('div'); d.className = 'dlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', o.title);
-    d.innerHTML = `<form class="c"><h2 style="font-size:18px">${esc(o.title)}</h2>${o.text ? `<p style="white-space:pre-line">${esc(o.text)}</p>` : ''}${o.emo ? `<div class="rer" role="group" aria-label="반응">${o.emo.map(x => `<button type="button" data-e="${x[0]}" aria-pressed="${x[1]}">${x[0]}</button>`).join('')}</div>` : ''}${o.input != null ? `<input ${o.pw ? PWI : 'type="text"'} data-in${o.pw ? ' autocomplete="off" autocapitalize="off" spellcheck="false"' : ''} aria-label="${esc(o.title)}" maxlength="${o.max || 40}" value="${esc(o.input)}">` : ''}${(o.pick || []).map(x => `<label class="x"><input type="radio" name="p" value="${esc(x[0])}" required><span>${esc(x[1])}</span></label>`).join('')}${(o.list || []).map((x, i) => `<button type="button" data-l="${i}">${esc(x[1])}</button>`).join('')}${o.check ? `<label class="x"><input type="checkbox" data-ck><span>${esc(o.check)}</span></label><small>${esc(o.note || '')}</small>` : ''}<div class="r"><button type="button" class="g" data-no${o.no === false ? ' hidden' : ''}>${esc(o.no || '취소')}</button>${o.list ? '' : `<button class="a g">${esc(o.ok || '확인')}</button>`}</div></form>`;
+    d.innerHTML = `<form class="c"><h2 style="font-size:18px">${esc(o.title)}</h2>${o.text ? `<p style="white-space:pre-line">${esc(o.text)}</p>` : ''}${o.emo ? `<div class="rer" role="group" aria-label="반응">${o.emo.map(x => `<button type="button" data-e="${x[0]}" aria-pressed="${x[1]}">${x[0]}</button>`).join('')}</div>` : ''}${o.input != null ? `<input ${o.pw ? PWI : 'type="text"'} data-in${o.pw ? ' autocomplete="off" autocapitalize="off" spellcheck="false"' : ''} aria-label="${esc(o.title)}" maxlength="${o.max || 40}" value="${esc(o.input)}">${o.pw ? HANB() : ''}` : ''}${(o.pick || []).map(x => `<label class="x"><input type="radio" name="p" value="${esc(x[0])}" required><span>${esc(x[1])}</span></label>`).join('')}${(o.list || []).map((x, i) => `<button type="button" data-l="${i}">${esc(x[1])}</button>`).join('')}${o.check ? `<label class="x"><input type="checkbox" data-ck><span>${esc(o.check)}</span></label><small>${esc(o.note || '')}</small>` : ''}<div class="r"><button type="button" class="g" data-no${o.no === false ? ' hidden' : ''}>${esc(o.no || '취소')}</button>${o.list ? '' : `<button class="a g">${esc(o.ok || '확인')}</button>`}</div></form>`;
     const prev = root.activeElement, end = v => { d.remove(); if (prev && prev.isConnected) prev.focus(); ok(v); };
     d.querySelector('[data-no]').onclick = () => end(null); d.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); end(null); } };
     d.querySelectorAll('[data-e]').forEach(b => { b.onclick = () => end('re:' + b.dataset.e); });
@@ -893,6 +896,8 @@ function mount() {
   root.innerHTML = `<style>${CSS}</style><style id="fst"></style><i id="vh" aria-hidden="true" style="position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none"></i><div id="kbk" hidden aria-hidden="true" style="position:fixed;top:-50vh;bottom:-50vh;left:0;right:0;z-index:500;touch-action:none"></div><div class="p" role="dialog" aria-modal="true" aria-label="자료함"><header></header><div id="pin" class="n" role="note" hidden></div><main><div class="w"></div></main><footer hidden></footer><nav role="tablist" hidden></nav><div class="ts" role="status" hidden></div></div>`;
   document.body.appendChild(host); dark(); dkO.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   root.addEventListener('click', onClick); root.addEventListener('submit', onSubmit); root.addEventListener('change', onChange);
+  ['pointerdown', 'focusin'].forEach(t => root.addEventListener(t, e => { if (e.target.matches('.pwi')) { hanE = e.target; pwFix(e.target, true); } }, true));
+  root.addEventListener('focusout', e => { if (e.target.matches('.pwi')) pwFix(e.target, false); }, true);
   root.addEventListener('contextmenu', e => { if (e.target.closest('.v')) e.preventDefault(); });
   /* 앱의 단축키(재생·넘기기)가 자료함 안에서 눌리지 않게 */
   ['keydown', 'keyup', 'keypress'].forEach(t => host.addEventListener(t, e => e.stopPropagation()));
@@ -995,8 +1000,9 @@ function card(x) {
 }
 const PINS = (id, l) => `<input ${PWI} id="${id}" aria-label="${l}" placeholder="${l}" maxlength="64" autocomplete="new-password" autocapitalize="off" spellcheck="false">`;
 /* '비밀번호 보기' 를 켜면 실제로 들어가는 영문을 보여 줌 */
-function kvSet() { const k = q('#kv'), s = q('#shw'); if (!k) return; const a = root.activeElement, i = a && a.matches('.pwi') ? a : q('#p1'), v = (i && i.value) || '', x = toKeys(v); k.textContent = s && s.checked && x !== v ? '들어가는 글자: ' + x : '한글로 쳐도 돼요 · 같은 자리의 영문으로 들어가요'; }
-const SHOW = '<label class="x"><input type="checkbox" id="shw"><span>비밀번호 보기</span></label><small id="kv" class="kv">한글로 쳐도 돼요 · 같은 자리의 영문으로 들어가요</small>', KEEPPW = '<div class="n">종이에 적어 안전한 곳에 두세요. 잊으면 관리자도 찾아 줄 수 없고, 자료함에 담은 자료를 다시 볼 수 없어요.</div>';
+const kvT = () => PWT && !hanOn ? '한글 낱말로 치려면 [한글로 치기]를 누르세요' : '한글로 쳐도 돼요 · 같은 자리의 영문으로 들어가요';
+function kvSet() { const k = q('#kv'), s = q('#shw'); if (!k) return; const a = root.activeElement, i = a && a.matches('.pwi') ? a : q('#p1'), v = (i && i.value) || '', x = toKeys(v); k.textContent = s && s.checked && x !== v ? '들어가는 글자: ' + x : kvT(); }
+const SHOW = () => HANB() + '<label class="x"><input type="checkbox" id="shw"><span>비밀번호 보기</span></label><small id="kv" class="kv">' + kvT() + '</small>', KEEPPW = '<div class="n">종이에 적어 안전한 곳에 두세요. 잊으면 관리자도 찾아 줄 수 없고, 자료함에 담은 자료를 다시 볼 수 없어요.</div>';
 /* 자료함만 비밀번호를 물음. 적는 동안에는 다시 그리지 않음 */
 const NET = '자료함은 인터넷이 연결되어 있어야 열려요 · 공부방의 지난 대화는 인터넷 없이도 볼 수 있어요 (보안 공부방은 빼고)';
 const netUp = () => { view.noNet = 0; view.vg = 0; if (!view.pg && view.tab === 'vt' && !VK) paint(); };
@@ -1005,15 +1011,15 @@ function gateV() {
   const off = K.lid && (lkRow(K.lid) || {}).off; if (view.vg && q('#p1') && !off) return; view.vg = 1; const bio = K.bio && bioApi(); head('자료함', 0, '', bio ? '지문 · 얼굴이나 비밀번호로 열어요' : '비밀번호로 잠겨 있어요');
   if (off) { body('<div class="c"><b>이 휴대폰의 자료함을 막아 두었어요</b><p>비밀번호를 넣어도 열리지 않아요. 다시 쓰려면 다른 기기의 웹(malnmal.com)에서 [내정보] → [휴대폰 자료함 막기]로 풀어 주세요.</p></div>'); return; }
   if ((K.lid || lkSrv()) && (navigator.onLine === false || view.noNet)) { body('<div class="c"><b>지금 인터넷이 연결되어 있지 않아요</b><p>자료함은 인터넷이 연결되면 열 수 있어요. 공부방의 지난 대화는 지금도 볼 수 있어요. (보안 공부방은 인터넷이 있어야 보여요)</p><button class="a" data-act="net">다시 시도</button></div>'); return; }
-  if (K.vpk) body(`${bio ? `<div class="c"><button class="a" data-act="bio">지문 · 얼굴로 열기</button></div>` : ''}<form class="c" data-f="vopen"><b>자료함 비밀번호</b><input ${PWI} id="p1" aria-label="자료함 비밀번호" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">${SHOW}${K.lid ? `<small>${NET}</small>` : ''}<div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgotV">비밀번호를 잊었어요</button>`);
-  else body(`<form class="c" data-f="vmake"><b>자료함 비밀번호 만들기</b><p>공부방에서 다운받은 자료를 비밀번호로 잠가 두는 곳이에요. 다운받은 자료는 공부방에서 빠지고 여기에만 있어요.</p><small>${PWH}</small>${PINS('p1', '새 비밀번호')}${PINS('p2', '한 번 더')}${SHOW}${KEEPPW}<div class="e" role="alert"></div><button class="a">만들기</button></form>`);
+  if (K.vpk) body(`${bio ? `<div class="c"><button class="a" data-act="bio">지문 · 얼굴로 열기</button></div>` : ''}<form class="c" data-f="vopen"><b>자료함 비밀번호</b><input ${PWI} id="p1" aria-label="자료함 비밀번호" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">${SHOW()}${K.lid ? `<small>${NET}</small>` : ''}<div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgotV">비밀번호를 잊었어요</button>`);
+  else body(`<form class="c" data-f="vmake"><b>자료함 비밀번호 만들기</b><p>공부방에서 다운받은 자료를 비밀번호로 잠가 두는 곳이에요. 다운받은 자료는 공부방에서 빠지고 여기에만 있어요.</p><small>${PWH}</small>${PINS('p1', '새 비밀번호')}${PINS('p2', '한 번 더')}${SHOW()}${KEEPPW}<div class="e" role="alert"></div><button class="a">만들기</button></form>`);
   const k = K, i = q('#p1'); if (!bio) i.focus(); if (k.vpk && !k.lid) getA(k.acc).then(a => { if (a && a.pin && i.isConnected) pinInput(i); }).catch(() => { });
   if (bio && !view.ba && !document.hidden) { view.ba = 1; ACT.bio(); }
 }
 /* 짧은 비밀번호로 연 자료함: 새 비밀번호를 정해야 보임 */
 function gateN() {
   if (view.vn && q('[data-f=vnew]')) return; view.vn = 1; head('자료함', 0, '', '비밀번호를 새로 정해 주세요');
-  body(`<form class="c" data-f="vnew">${K.weak === 2 ? '<b>비밀번호를 한 번만 다시 정해 주세요</b><p>이제 한글로 쳐도 영문으로 들어가서, 어느 자판으로도 열 수 있어요. 자료는 그대로 있어요.</p>' : '<b>더 긴 비밀번호로 바꿔 주세요</b><p>자료함을 더 안전하게 지키려고 숫자 6자리 대신 긴 비밀번호를 써요. 한 번만 바꾸면 되고 자료는 그대로 있어요.</p>'}<small>${PWH}</small>${PINS('p1', '새 비밀번호')}${PINS('p2', '한 번 더')}${SHOW}${KEEPPW}<div class="e" role="alert"></div><button class="a">바꾸기</button></form>`); q('#p1').focus();
+  body(`<form class="c" data-f="vnew">${K.weak === 2 ? '<b>비밀번호를 한 번만 다시 정해 주세요</b><p>이제 한글로 쳐도 영문으로 들어가서, 어느 자판으로도 열 수 있어요. 자료는 그대로 있어요.</p>' : '<b>더 긴 비밀번호로 바꿔 주세요</b><p>자료함을 더 안전하게 지키려고 숫자 6자리 대신 긴 비밀번호를 써요. 한 번만 바꾸면 되고 자료는 그대로 있어요.</p>'}<small>${PWH}</small>${PINS('p1', '새 비밀번호')}${PINS('p2', '한 번 더')}${SHOW()}${KEEPPW}<div class="e" role="alert"></div><button class="a">바꾸기</button></form>`); q('#p1').focus();
 }
 function pinInput(i) { i.placeholder = '숫자 6자리'; i.inputMode = 'numeric'; i.pattern = '[0-9]*'; i.maxLength = 6; const go6 = () => { if (PIN.test(i.value)) { const f = i.form, b = f && f.querySelector('button.a'); if (b && !b.disabled) f.requestSubmit ? f.requestSubmit(b) : b.click(); } }; i.addEventListener('input', go6); go6(); }
 function listVt() {
@@ -1198,7 +1204,7 @@ const PG = {
     body(`<button class="c me1" data-act="me">${av('', st.code)}<span class="g"><b>${esc((mp && mp.n) || st.name || '이름 없음')}${rl ? `<span class="rl">${esc(rl)}</span>` : ''}</b><small class="el">${esc(em)}</small>${mp && mp.b ? `<small>${esc(mp.b)}</small>` : ''}</span>${ic('next')}</button>
     <div class="ls mel">${R('pw', 'key', '비밀번호 변경')}${R('sec', 'lock', '자료함 보안 설정')}${R('dev', 'dev', '다른 기기 연동')}${R('noti', 'bell', '알림 설정')}${R('look', 'lang', '언어 / 표시 설정')}${R('about', 'inf', '앱 정보', 'v' + (H.ver || VER))}</div>`);
   },
-  pw() { head('비밀번호 변경', 1); body(`${K.vpk ? `<form class="c" data-f="pw"><b>자료함 비밀번호 바꾸기</b><input ${PWI} id="p0" aria-label="지금 비밀번호" placeholder="지금 비밀번호" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false"><small>${PWH}</small>${PINS('p1', '새 비밀번호')}${PINS('p2', '새 비밀번호 한 번 더')}${SHOW}<div class="e" role="alert"></div><button>바꾸기</button></form>` : '<div class="c"><b>자료함 비밀번호</b><small>자료함을 처음 열 때 만들어요. 공부방은 비밀번호 없이 바로 열려요.</small></div>'}`); },
+  pw() { head('비밀번호 변경', 1); body(`${K.vpk ? `<form class="c" data-f="pw"><b>자료함 비밀번호 바꾸기</b><input ${PWI} id="p0" aria-label="지금 비밀번호" placeholder="지금 비밀번호" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false"><small>${PWH}</small>${PINS('p1', '새 비밀번호')}${PINS('p2', '새 비밀번호 한 번 더')}${SHOW()}<div class="e" role="alert"></div><button>바꾸기</button></form>` : '<div class="c"><b>자료함 비밀번호</b><small>자료함을 처음 열 때 만들어요. 공부방은 비밀번호 없이 바로 열려요.</small></div>'}`); },
   sec() { head('자료함 보안 설정', 1); body(`<small class="hint">${NET}</small>${K.lid && bioApi() ? `<div class="ls">${row('bioSet', '', 'lock', '지문 · 얼굴로 자료함 열기', K.bio ? '켜져 있어요 · 누르면 끌 수 있어요' : '꺼져 있어요 · 비밀번호로만 열려요')}${row('roomSet', '', 'lock', '지문 · 얼굴로 공부방 잠그기', K.rl ? '켜져 있어요 · 2분 넘게 떠나 있으면 다시 잠겨요' : '꺼져 있어요 · 공부방은 바로 열려요')}</div>` : ''}${Object.keys(box.dlw).length ? '<div class="c"><b>자료 받을 곳</b><small>\'다음부터 묻지 않기\'로 정해 둔 공부방이 있어요.</small><button data-act="reask">받을 곳 다시 묻기</button></div>' : ''}<div class="c"><b>차단한 사람</b>${(st.blocked || []).map(b => `<div class="r"><span class="g">${esc(b.name)}</span><button data-act="unblock" data-v="${b.c}">차단 풀기</button></div>`).join('') || '<small>없어요</small>'}</div><div class="c"><b>모두 새로 시작</b><small>이 기기의 대화 · 자료 · 열쇠를 모두 지우고 새로 만들어요. 되돌릴 수 없어요.</small><button data-act="reset">새로 시작하기</button></div>`); },
   dev() { head('다른 기기 연동', 1); body(`${otherBox()}<div class="c"><b>${st.other ? '지금은 다른 기기에서 쓰고 있어요' : '지금 이 기기에서 쓰고 있어요'}</b><p>공부방과 자료함은 한 번에 한 기기에서만 새 글과 자료를 받아요. 다른 기기에서 새로 시작하면 그 기기로 옮겨 가고, 전에 받은 글과 자료는 이 기기에 남아요.</p></div>${lkSrv() && st.lk.length ? `<div class="ls">${row('phone', '', 'lock', '휴대폰 자료함 막기', st.lk.every(x => x.off) ? '지금 막혀 있어요' : '휴대폰을 잃어버렸을 때 다른 기기에서도 막을 수 있어요')}</div>` : ''}`); },
   noti() { const L = rooms(); head('알림 설정', 1); body(`<div class="c">${L.map(y => `<label class="tg"><span class="g"><b>${esc(roomName(y.k))}</b></span><input type="checkbox" role="switch" class="sw" data-mu="${y.k}" aria-label="${esc(roomName(y.k))} 알림"${muted(y.k) ? '' : ' checked'}></label>`).join('') || '<small>아직 공부방이 없어요</small>'}</div><small class="hint">켜 둔 공부방은 새 글 수를 빨간 숫자로 알려요. 앱을 닫아 둔 동안 울리는 알림은 아직 없어요.</small>`); },
@@ -1236,7 +1242,7 @@ const ask1 = acc => { if (!pre || pre.acc !== acc || Date.now() - pre.at > 60000
 async function takePre() { const x = pre; pre = null; if (!x || !K || x.acc !== K.acc || Date.now() - x.at > 60000) return undefined; return (await x.p) || undefined; }
 function gate(mode, info) {
   q('nav').hidden = q('footer').hidden = true; head(title1()); view.gate = mode;
-  body(mode === 'open' ? `<form class="c" data-f="open"><b>비밀번호를 한 번만 더 넣어 주세요</b><p>이제 공부방은 비밀번호 없이 바로 열리고, 자료함을 열 때만 물어봐요. 글과 자료는 그대로 있어요.</p><input ${PWI} id="p1" aria-label="자료함 비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgot">비밀번호를 잊었어요</button>`
+  body(mode === 'open' ? `<form class="c" data-f="open"><b>비밀번호를 한 번만 더 넣어 주세요</b><p>이제 공부방은 비밀번호 없이 바로 열리고, 자료함을 열 때만 물어봐요. 글과 자료는 그대로 있어요.</p><input ${PWI} id="p1" aria-label="자료함 비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false">${HANB()}<div class="e" role="alert"></div><button class="a">열기</button></form><button class="t" data-act="forgot">비밀번호를 잊었어요</button>`
     : `<form class="c" data-f="make"><b>${info ? '이 기기에서 새로 시작' : '공부방 시작하기'}</b>${info ? NEWDEV : '<p>친구끼리 글 · 사진 · 음성 · 동영상 · PDF를 암호화해 주고받는 곳이에요. 말N말 서버와 관리자도 내용을 볼 수 없어요. 다만 누군가 신고한 자료는 그 하나만 관리자가 확인해요.</p>'}<label class="x"><input type="checkbox" id="agree"><span>공부 자료만 주고받고, 불법 자료나 남의 저작물은 보내지 않을게요</span></label><div class="e" role="alert"></div><button class="a">${info ? '새로 시작하기' : '시작하기'}</button></form>${info && info !== 1 ? `<div class="ls">${row('phone', '', 'lock', '휴대폰 자료함 막기', '휴대폰을 잃어버렸을 때 여기서 막아요')}</div>` : ''}`);
   const i = q('#p1'); if (i) { i.focus(); if (info) pinInput(i); }
 }
@@ -1244,7 +1250,7 @@ function gate(mode, info) {
 let rGate = null;
 function gateR(a) {
   loadPq().catch(() => { }); rGate = a; q('nav').hidden = q('footer').hidden = true; head(title1()); view.gate = 'room';
-  body(`<div class="c"><b>공부방이 잠겨 있어요</b><button class="a" data-act="rbio">지문 · 얼굴로 열기</button></div><form class="c" data-f="ropen"><b>자료함 비밀번호로 열기</b><small>지문 · 얼굴이 안 될 때 써요 · 인터넷이 연결되어 있어야 해요</small><input ${PWI} id="p1" aria-label="자료함 비밀번호" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">${SHOW}<div class="e" role="alert"></div><button>열기</button></form><button class="t" data-act="forgot">이 기기에서 새로 시작</button>`);
+  body(`<div class="c"><b>공부방이 잠겨 있어요</b><button class="a" data-act="rbio">지문 · 얼굴로 열기</button></div><form class="c" data-f="ropen"><b>자료함 비밀번호로 열기</b><small>지문 · 얼굴이 안 될 때 써요 · 인터넷이 연결되어 있어야 해요</small><input ${PWI} id="p1" aria-label="자료함 비밀번호" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">${SHOW()}<div class="e" role="alert"></div><button>열기</button></form><button class="t" data-act="forgot">이 기기에서 새로 시작</button>`);
   if (!document.hidden) ACT.rbio();
 }
 async function gateGo(a, L) { const ep = epoch; if (rGate !== a) return; rGate = null; try { await openRooms(a, L); } catch (e) { if (ep === epoch) rGate = a; throw e; } if (ep !== epoch || !host || !host.isConnected) { lock(); return; } view.gate = ''; await enter(); }
@@ -1393,6 +1399,10 @@ const EMO = '😀 😄 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😢 😡 �
 const calm = () => !view.pg || ['set', 'sec', 'dev', 'noti', 'look', 'about'].includes(view.pg);
 const ACT = {
   close: () => V.close(), retry: () => start(), again: () => enter(),
+  han() {
+    hanOn = !hanOn; const L = [...root.querySelectorAll('.pwi')], f = hanE && hanE.isConnected ? hanE : L[0];
+    root.querySelectorAll('.hb').forEach(b => { b.textContent = hanOn ? '영문 자판으로 치기' : '가 한글로 치기'; }); L.forEach(e => pwFix(e, e === f)); kvSet(); if (f) f.focus();
+  },
   back: () => go(view.bk || (view.tab === 'vt' && (view.folder || view.rk) ? { tab: 'vt', vm: view.vm } : { tab: view.tab || 'ch' })),
   farGo: () => farGo(), farRe: () => far(farT), farUse: () => { farOn = 0; farT = ''; if (K) { joinRun = ''; paint(); } else gate('make', farI || 1); },
   tab: v => { if (farOn) { farOn = 0; farT = joinRun = ''; } lost = []; go({ tab: v }); refresh(); }, set: () => { if (view.pg !== 'set') go({ pg: 'set', tab: 'me', bk: view }); },
@@ -1593,7 +1603,7 @@ async function restart() {
 function onClick(e) { if (lpF) { lpF = false; e.preventDefault(); return; } const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; e.preventDefault(); const r = ACT[b.dataset.act](b.dataset.v); if (r && r.catch) r.catch(x => toast(errT(x))); }
 async function onChange(e) {
   const t = e.target;
-  if (t.id === 'shw') { for (const x of ['#p0', '#p1', '#p2']) { const e = q(x); if (e) pwSee(e, t.checked); } kvSet(); return; }
+  if (t.id === 'shw') { for (const x of ['#p0', '#p1', '#p2']) { const e = q(x); if (e) pwFix(e, e === root.activeElement); } kvSet(); return; }
   if (t.id === 'sr0') { view.sr = t.checked ? 1 : 0; return; }
   if (t.id === 'ttl0') { box.ttl = t.checked ? 1 : 0; await saveBox(); return; }
   if (t.id === 'ttl') { const k = view.k, on = t.checked ? 1 : 0; act(() => H.call(isG(k) ? { op: 'ttl', r: k, on } : { op: 'ttl', c: k, on }), on ? '하루 뒤 지우기를 켰어요' : '하루 뒤 지우기를 껐어요').then(() => { const e = q('#ttl'); if (e && view.k === k) e.checked = ttlOf(k); }); return; }
