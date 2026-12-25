@@ -185,7 +185,8 @@ async function mock(ctx) {
   const kd = { days: KD.days.map(d => Object.assign({}, d, { date: d.date || DAY })) };
   await ctx.route(/script\.google\.com/, rt => {
     const rq = rt.request(); let p = Object.fromEntries(new URL(rq.url()).searchParams), out;
-    if (rq.method() === 'POST') { rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, r: { t: '…', left: 28, max: 30 } }) }); return; }
+    if (rq.method() === 'POST') { try { const b = JSON.parse(rq.postData() || '{}'); if (b && b.fn && !/^(talk|talkLive|talkFix|say|conv|interp|liveTok|liveEnd|ask|dict)$/.test(b.fn)) p = Object.assign(p, b); } catch (e) { } }   /* 2.10.41 앱의 보통 부름도 본문(POST)으로 옴 */
+    if (rq.method() === 'POST' && !p.fn) { rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, r: { t: '…', left: 28, max: 30 } }) }); return; }
     if (p.fn === 'cfg') out = { ok: true, r: { auth: true, gid: '', v: 5 } };
     else if (p.fn === 'lib') out = { ok: true, r: { me: ME, at: 1, ask: true, faces: [], ko: [{ id: 'KO1', name: 'Airport_Diaries_Day001_ko.json', size: 1, mod: 7 }], folders: [
       { key: 'continuous', label: '중급', files: [F('D1', 'Airport_Diaries_Day001_continuous.mp3'), F('D2', 'Airport_Diaries_Day002_continuous.mp3'), F('D3', 'Airport_Diaries_Day003_continuous.mp3')] },
