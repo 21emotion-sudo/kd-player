@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* 2.10.40 다른 사이트가 이 앱을 틀(iframe) 안에 몰래 넣지 못하게 (같은 주소의 틀은 허용) */ try { if (window.top !== window.self) { let same = false; try { same = window.top.location.origin === location.origin; } catch (e) { } if (!same) { document.documentElement.style.visibility = 'hidden'; try { window.top.location.replace(location.href); } catch (e) { } } } } catch (e) { }</script>
 <script>/* 2.10.12 (오너: "카카오톡으로 초대해서 링크를 클릭하면 시작단계 몇개한 다음 크롬에서 열기 하면 또 시작단계 다시하고"): 카카오톡 안에서 열리면 시작 단계 전에 바로 휴대폰 기본 브라우저로 넘김
    (카톡 안 브라우저는 저장 공간이 따로라 시작 단계·로그인·소개자가 넘어가지 않음 · 주소 그대로(소개자 ref · 자료함 vf 포함) · 한 번만 시도) */
 (function () { try { if (!/KAKAOTALK/i.test(navigator.userAgent) || sessionStorage.getItem('kdp.ext')) return; sessionStorage.setItem('kdp.ext', '1');
@@ -2956,6 +2957,8 @@ html.boot.dark{background-color:#1d1a18}
     <div class="set" id="acctSet" style="display:none"><div class="lb">구독 계정</div>
       <div style="display:flex;align-items:center;gap:10px"><span id="acctV" style="flex:1;font-size:14px;word-break:break-all"></span><button class="btn g" id="bLogout">로그아웃</button></div>
       <div style="font-size:12px;color:var(--mute);margin-top:6px">로그아웃하면 이 기기에 받은 다이어리 파일도 지워집니다.</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="bOutAll">다른 기기 모두 로그아웃</button><span id="delAcctBox"><button class="btn g" id="bDelAcct" style="color:#c0392b">계정 삭제</button></span></div>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px">휴대폰을 잃어버렸거나 다른 기기에 로그인해 둔 것이 걱정되면 [다른 기기 모두 로그아웃]을 누르세요. 이 기기만 남아요.</div>
       <div id="mailBox" style="display:none;margin-top:12px"><div style="font-size:13px;font-weight:600;margin-bottom:4px">메일 받을 주소</div>
         <div style="display:flex;gap:6px;align-items:center"><input id="mailTo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"><button class="btn" id="bMailTo">확인 메일 보내기</button></div>
         <div id="mailNote" style="font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line;word-break:keep-all"></div></div>
@@ -2965,7 +2968,7 @@ html.boot.dark{background-color:#1d1a18}
     </div>
     <div class="setfoot"><div><span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span> (Mal N Mal) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="ctc">문의 메일: <a href="mailto:help@malnmal.com">help@malnmal.com</a></div>
-      <div class="ctc lgl"><a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>
+      <div class="ctc lgl"><a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="https://malnmal.com/legal/oss.html" target="_blank" rel="noopener">오픈소스 라이선스</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 소리 듣기 (멈춰 있으면 그 문장 하나만 · 재생 중이면 그 문장부터 이어서 · 튜닝 옆 '말풍선 음소거'를 체크하면 위치만 옮김)</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
       <div class="h">반복 버튼 (누를 때마다 바뀜)</div><ul><li>끔 → <b>이 문장</b> N번</li><li>→ <b>1A</b> 한 문장씩 N번씩 끝까지</li><li>→ <b>1day</b> 그날 전체를 N바퀴 (여러 날이면 다음 날로)</li><li>→ <b>Aday</b> 고른 날 전체를 차례로 N바퀴 (날짜 2개 이상) → 끔</li><li>문장을 골랐으면: 이 문장 → 1A → A 전체</li></ul>
       <div class="h">PC</div><ul><li>스페이스 재생/정지 · ←/→ 문장 이동 · R 반복</li></ul></div>
@@ -3488,8 +3491,8 @@ async function gs1(fn, ...args) {
     const q = new URLSearchParams(API_FN[fn](args));
     if (AUTH.t && !OPEN_FN[fn]) q.set('t', AUTH.t);
     const k = localStorage.getItem('kdp.k'); if (k) q.set('k', k);
-    let r;
-    try { r = await fetch(API + '?' + q, { cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결 없음'); }
+    let r;   /* 2.10.41 로그인 열쇠·인증코드가 주소(서버 기록·브라우저 기록)에 남지 않게 본문(POST)으로 보냄 – 서버 doPost 가 같은 api_ 를 부름. 값은 예전처럼 글자로 */
+    try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.fromEntries(q)), cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결 없음'); }
     if (!r.ok) throw new Error('서버 ' + r.status);
     let j; try { j = await r.json(); } catch (e) { throw new Error('서버 응답 오류 (Apps Script 액세스를 "모든 사용자"로 배포했는지 확인)'); }
     if (!j.ok) { if (/^auth:/.test(j.e || '')) authFail(j.e.slice(5)); throw new Error(j.e || '서버 오류'); }
@@ -3712,7 +3715,30 @@ function acctInfo() {
   const on = AUTH.req && !!AUTH.t;
   $('#acctSet').style.display = on ? '' : 'none';
   $('#acctV').textContent = on ? AUTH.email : '';
+  { const d = $('#delAcctBox'); if (d) d.style.display = on && !ivNat() ? '' : 'none'; }
 }
+/* 2.10.39 웹에서도 계정 삭제 (오너 결정 – GPT 권유 검토 P0 7번) · 스토어 앱은 store.js 의 계정 삭제를 씀 (겹치지 않게 숨김) */
+/* 2.10.40 다른 기기 모두 로그아웃 (서버 v5.19.9 fn logoutAll: 그 전에 만든 로그인 열쇠는 모두 무효 · 이 기기는 새 열쇠) */
+$('#bOutAll').onclick = async () => {
+  if (!confirm('다른 기기에서 모두 로그아웃할까요?\n이 기기는 그대로 로그인되어 있어요.')) return;
+  const b = $('#bOutAll'); b.disabled = true;
+  try {
+    const r = await gsPost('logoutAll', {});
+    if (!r || !r.t) throw new Error('새 열쇠를 받지 못했어요');
+    AUTH.t = r.t; localStorage.setItem('kdp.tok', r.t); hkDrop(); toast('다른 기기에서 모두 로그아웃했어요');
+  } catch (e) { toast(/unknown fn/i.test(String(e && e.message || e)) ? '서버 업데이트 뒤에 쓸 수 있어요' : '하지 못했어요: ' + (e && e.message || e)); }
+  b.disabled = false;
+};
+$('#bDelAcct').onclick = async () => {
+  try { if (LIB && LIB.me && LIB.me.plan === 'owner') { toast('관리자 계정은 지울 수 없어요'); return; } } catch (e) { }
+  if (!confirm('계정을 삭제할까요?\n\n' + AUTH.email + ' 의 회원 정보 · 이용 기록 · 내 대화 기록이 지워지고, 이 기기에 받은 파일도 지워집니다.\n공부방 · 자료함의 글과 자료는 이 기기에서 지워지고 다시 열 수 없습니다.')) return;
+  if (!confirm('정말 삭제합니다. 되돌릴 수 없습니다.\n\n※ 앱스토어 · 구글 플레이 구독은 계정 삭제와 별개로 계속 청구됩니다. 구독 중이면 먼저 스토어에서 해지해 주세요.')) return;
+  const b = $('#bDelAcct'); b.disabled = true;
+  try { await gsPost('delAcct', {}); }
+  catch (e) { b.disabled = false; toast('삭제하지 못했어요: ' + (e && e.message || e)); return; }
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
+  await purgeAll(); showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.');
+};
 $('#bLogout').onclick = async () => {
   if (!confirm('로그아웃할까요? 이 기기에 받은 다이어리 파일도 지워집니다.')) return;
   AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
@@ -9711,7 +9737,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.38';
+const VER = '2.10.41';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드

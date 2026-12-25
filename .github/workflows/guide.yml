@@ -30,7 +30,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
       - name: 브라우저
         run: |
-          npm install --no-save --no-package-lock playwright@1.63
+          npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install chromium
       - name: 공개판 만들기
         run: python3 tools/make_public.py .

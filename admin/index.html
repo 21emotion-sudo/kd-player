@@ -343,6 +343,9 @@ details.ll td.c-m { display: none; }
 @media (max-width: 640px) { .pbars { grid-template-columns: 1fr auto; } .pbars .lab { grid-column: 1 / -1; white-space: normal; } }
 .uch { margin: 6px 0 2px; font-size: 13px; }
 .uch b { font-weight: 600; }
+.repN{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#e74c3c;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.repN.hide{display:none}
+#rpTbl td{vertical-align:top}
 </style>
 </head>
 <body>
@@ -364,6 +367,7 @@ details.ll td.c-m { display: none; }
         <button class="tab" role="tab" data-tab="cost" aria-selected="true">이용요금</button>
         <button class="tab" role="tab" data-tab="ledger" aria-selected="false">전체 비용</button>
         <button class="tab" role="tab" data-tab="users" aria-selected="false">이용자 관리</button>
+        <button class="tab" role="tab" data-tab="rep" aria-selected="false">신고 <b id="repN" class="repN hide"></b></button>
         <button class="tab" role="tab" data-tab="drama" aria-selected="false">제작비</button>
         <button class="tab" role="tab" data-tab="list" aria-selected="false">드라마 목록</button>
         <button class="tab" role="tab" data-tab="prod" aria-selected="false">제작 현황</button>
@@ -487,6 +491,21 @@ details.ll td.c-m { display: none; }
           <div class="tscroll"><table id="lgTbl"></table></div>
         </div>
         <p class="note" id="lgNote"></p>
+      </section>
+      <section id="tab-rep" class="hide">
+        <div class="tiles">
+          <div class="tile"><div class="k">처리할 신고</div><div class="v" id="rpOpen">–</div><div class="s">접수 · 확인 중</div></div>
+          <div class="tile"><div class="k">전체 신고</div><div class="v" id="rpAll">–</div><div class="s" id="rpAllS"></div></div>
+          <div class="tile"><div class="k">지금 정지된 사람</div><div class="v" id="rpSus">–</div><div class="s">신고당한 사람 중</div></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>신고 목록</h2><span class="note">신고된 자료 하나만 볼 수 있어요 · 다른 대화는 열 수 없어요</span><div class="sp"></div>
+            <select id="rpF" class="sel"><option value="open">처리할 것만</option><option value="all">전체</option></select></div>
+          <div id="rpNote" class="note"></div>
+          <div class="tscroll"><table id="rpTbl"></table></div>
+          <p class="note" style="margin-top:10px">제재: <b>경고</b> = 그분 메일로 이용 규칙 안내 · <b>정지</b> = 정한 날까지 로그인·공부방·자료함 모두 막힘 (끝나면 저절로 풀림) · <b>영구 제한</b> = 풀 때까지 막힘.
+            아동·청소년 성착취물이나 불법 촬영물이면 자료를 지우지 말고 경찰청 사이버범죄 신고(ecrm.police.go.kr)나 방송통신심의위원회(1377)에 신고하세요.</p>
+        </div>
       </section>
 
       <!-- ===================== 사용자 · 권한 ===================== -->
@@ -669,6 +688,7 @@ details.ll td.c-m { display: none; }
   <div class="tip" id="tip"></div>
 </div>
 
+<script>/* 다른 사이트가 관리 창을 틀(iframe) 안에 몰래 넣지 못하게 (앱 안의 같은 주소 틀은 허용) */ try { if (window.top !== window.self) { let same = false; try { same = window.top.location.origin === location.origin; } catch (e) { } if (!same) { document.documentElement.style.visibility = 'hidden'; try { window.top.location.replace(location.href); } catch (e) { } } } } catch (e) { }</script>
 <script>
 'use strict';
 // 키 분리 (2026-12-18 오전): 말통 · 귀뜸 금액은 이 날부터만 셈. 그 전은 맨 위 '키 분리 전' 한 줄에 합계로만 (2026-12-19 오너: "말통 귀뜸 사용금액은 분리후만")
@@ -696,7 +716,7 @@ async function call(fn, params = {}, open = false) {
 async function call1(fn, params, open) {
   const q = new URLSearchParams(Object.assign({ fn }, params));
   if (!open && TOK) q.set('t', TOK);
-  let r; try { r = await fetch(API + '?' + q, { cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
+  let r; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.fromEntries(q)), cache: 'no-store', redirect: 'follow' }); }   /* 열쇠가 주소에 남지 않게 본문으로 */ catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
   if (!r.ok) throw new Error('서버 ' + r.status);
   const j = await r.json();
   if (!j.ok) { const e = new Error(j.e || '서버 오류'); e.auth = /^auth:|관리자 전용/.test(j.e || ''); throw e; }
@@ -739,6 +759,7 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   st.tab = b.dataset.tab; applyView();
   if (st.tab === 'users' && !st.users) loadUsers();
   if (st.tab === 'ledger') { if (!st.lg) loadLedger(); else renderLedger(); }
+  if (st.tab === 'rep') { if (!st.rp) loadRep(); else renderRep(); }
   if ((st.tab === 'drama' || st.tab === 'list') && !st.drama) loadDrama();
   else if (st.tab === 'list') renderList();
   if (st.tab === 'prod') { if (!st.prod) loadProd(); else renderProd(); }
@@ -756,17 +777,17 @@ function applyView() {
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === st.tab));
   $('#mtTabs').classList.toggle('hide', !mt || !st.mtAuth);
   $('#loginBox').classList.toggle('hide', !mt || st.mtAuth);
-  ['cost', 'ledger', 'users', 'drama', 'list', 'prod'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
+  ['cost', 'ledger', 'rep', 'users', 'drama', 'list', 'prod'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
   $('#tab-g2').classList.toggle('hide', mt);
   $('#logout').classList.toggle('hide', !mt || !st.mtAuth);
   $('#msg').classList.toggle('hide', !mt);
 }
 $('#mPrev').onclick = () => { if (st.ym <= SPLIT_YM) return; st.ym = ymAdd(st.ym, -1); st.day = ''; loadDash(); };
 $('#mNext').onclick = () => { if (st.ym < st.cur) { st.ym = ymAdd(st.ym, 1); st.day = ''; loadDash(); } };
-$('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'ledger' ? loadLedger() : st.tab === 'prod' ? loadProd(true) : st.tab === 'drama' || st.tab === 'list' ? loadDrama(true) : loadDash(); };
+$('#reload').onclick = () => { if (st.app === 'g2') return loadG2(); if (!st.mtAuth) return; st.tab === 'users' ? loadUsers() : st.tab === 'ledger' ? loadLedger() : st.tab === 'rep' ? loadRep() : st.tab === 'prod' ? loadProd(true) : st.tab === 'drama' || st.tab === 'list' ? loadDrama(true) : loadDash(); };
 $('#dayTblBtn').onclick = () => { const h = $('#dayTbl').classList.toggle('hide'); $('#dayChart').classList.toggle('hide', !h); $('#dayTblBtn').textContent = h ? '표로 보기' : '그래프로 보기'; };
 
-async function loadMt() { try { await loadDash(); } catch (e) { } }
+async function loadMt() { try { await loadDash(); } catch (e) { } call('adminReports', {}).then(r => { st.rp = r; const n = $('#repN'); n.textContent = r.open || ''; n.classList.toggle('hide', !r.open); if (st.tab === 'rep') renderRep(); }).catch(() => { }); }   /* v5.19.9 신고 탭 빨간 숫자 */
 
 /* ---------- 데이터 ---------- */
 function updFor(app, t) { if (app === 'mt') st.mtAt = t; else st.g2At = t; if (st.app === app) $('#upd').textContent = t; }
@@ -2152,7 +2173,61 @@ $('#lgBal').onclick = async () => {
   } catch (e) { toast(e.message); }
 };
 
-const DASH_V = '2026-12-25d';   // 이 파일을 고칠 때마다 바꿈
+
+/* ---------- 신고 (v5.19.9 서버 adminReports · 2026-12-25 GPT 권유 검토 P0) ---------- */
+const RP_ST = ['접수', '확인 중', '처리됨', '문제 없음'];
+async function loadRep() {
+  updFor('mt', '불러오는 중…');
+  try { st.rp = await call('adminReports', {}); }
+  catch (e) {
+    if (e.auth) { showLogin('관리자 메일로 로그인해 주세요.'); return; }
+    updFor('mt', ''); $('#rpTbl').innerHTML = ''; $('#rpNote').innerHTML = /adminReports|알 수 없|unknown|fn/i.test(e.message) ? '서버가 아직 v5.19.9 전이에요. Code_v5.19.9 를 붙여 넣고 새 버전으로 배포하면 보여요.' : esc(e.message); return;
+  }
+  updFor('mt', '신고 ' + st.rp.today + ' 기준'); renderRep();
+}
+function rpWho(e) {
+  const w = (st.rp.who || {})[e]; if (!e) return '<span class="note">탈퇴한 분</span>';
+  if (!w) return esc(e);
+  const bad = /정지/.test(w.st);
+  return `<div>${esc(w.name || e)}</div><div class="note">${esc(e)}</div><div class="note">${bad ? '<b style="color:#c0392b">' + (w.until ? w.until + '까지 정지' : '정지 중') + '</b>' : esc(w.st)}${w.warn ? ' · 경고 ' + w.warn + '회' : ''}</div>`;
+}
+function renderRep() {
+  const R = st.rp; if (!R) return;
+  const n = $('#repN'); n.textContent = R.open || ''; n.classList.toggle('hide', !R.open);
+  $('#rpOpen').textContent = R.open; $('#rpAll').textContent = R.items.length; $('#rpAllS').textContent = R.items.length >= 300 ? '최근 300건' : '';
+  $('#rpSus').textContent = Object.values(R.who || {}).filter(w => /정지/.test(w.st)).length;
+  $('#rpNote').innerHTML = R.vault ? '' : '자료함 서버(Vault.gs)가 아직 없어서 신고가 없어요.';
+  const L = R.items.filter(x => $('#rpF').value === 'all' || x.st === '접수' || x.st === '확인 중');
+  if (!L.length) { $('#rpTbl').innerHTML = '<tr><td class="note">' + (R.items.length ? '처리할 신고가 없어요.' : '아직 신고가 없어요.') + '</td></tr>'; return; }
+  $('#rpTbl').innerHTML = '<tr><th>때</th><th>종류 · 이유</th><th>신고한 분</th><th>신고당한 분</th><th>자료</th><th>처리</th><th>제재</th></tr>' + L.map(x => {
+    const w = (R.who || {})[x.to] || {}, bad = /정지/.test(w.st || '');
+    return `<tr data-row="${x.row}" data-rid="${esc(x.rid)}" data-to="${esc(x.to)}">
+      <td style="white-space:nowrap">${esc(x.at)}</td><td><b>${esc(x.kind)}</b><div>${esc(x.why)}</div></td>
+      <td class="note">${esc(x.by)}</td><td>${rpWho(x.to)}</td>
+      <td>${/^https:\/\/drive\.google\.com\//.test(x.dir) ? `<a href="${esc(x.dir)}" target="_blank" rel="noopener">열기</a>` : ''}</td>
+      <td><select class="sel rpSt">${RP_ST.map(k => `<option${k === x.st ? ' selected' : ''}>${k}</option>`).join('')}</select>${x.note ? `<div class="note">${esc(x.note)}</div>` : ''}</td>
+      <td style="white-space:nowrap">${x.to ? (bad ? '<button class="btn sm" data-k="lift">풀기</button>' : '<button class="btn sm" data-k="warn">경고</button> <button class="btn sm" data-k="susp">정지</button> <button class="btn sm" data-k="ban">영구 제한</button>') : ''}</td></tr>`;
+  }).join('');
+}
+$('#rpF').onchange = renderRep;
+$('#rpTbl').onchange = async e => {
+  const s = e.target.closest('.rpSt'); if (!s) return; const tr = s.closest('tr');
+  const memo = s.value === '처리됨' || s.value === '문제 없음' ? (prompt('처리 메모 (신고한 분에게는 상태만 보여요 · 비워도 돼요)', '') ?? null) : '';
+  if (memo === null) { renderRep(); return; }
+  try { st.rp = await call('adminReports', { op: 'set', row: +tr.dataset.row, rid: tr.dataset.rid, st: s.value, memo }); renderRep(); toast('처리 상태를 바꿨어요'); }
+  catch (er) { toast(er.message); renderRep(); }
+};
+$('#rpTbl').onclick = async e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return; const tr = b.closest('tr'), email = tr.dataset.to, k = b.dataset.k, p = { op: 'act', email, kind: k };
+  if (k === 'warn') { const why = prompt(email + ' 님에게 이용 규칙 안내 메일을 보낼까요?\n사유 (메일에 들어가요):', ''); if (why === null) return; p.why = why; }
+  if (k === 'susp') { const d = prompt(email + ' 님을 며칠 정지할까요? (1~90)', '7'); if (d === null) return; p.days = +d; p.why = prompt('사유 (명단 메모에만 적혀요):', '') || ''; }
+  if (k === 'ban' && !confirm(email + ' 님을 영구 제한할까요?\n로그인·공부방·자료함이 모두 막혀요. [풀기]로 되돌릴 수 있어요.')) return;
+  if (k === 'lift' && !confirm(email + ' 님의 정지를 풀까요?')) return;
+  b.disabled = true;
+  try { const r = await call('adminReports', p); toast(k === 'warn' ? '안내 메일을 보냈어요 (경고 ' + r.warn + '회)' : k === 'susp' ? r.until + '까지 정지했어요' : k === 'ban' ? '영구 제한했어요' : '정지를 풀었어요'); st.users = null; await loadRep(); }
+  catch (er) { toast(er.message); b.disabled = false; }
+};
+const DASH_V = '2026-12-25g';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
