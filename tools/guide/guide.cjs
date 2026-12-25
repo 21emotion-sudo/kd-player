@@ -29,7 +29,7 @@ const KO = { v: 1, day: 1, title_ko: '1일차. 중단된 인수인계', lines: [
   { s: 'David', k: 'On paper we have', ko: '서류상 밀린 제출 서류가 140건쯤이고, 그중 상당수는 이미 14일 검토 기간을 넘겼어요.' }] };
 const F = (id, name) => ({ id, name, size: MP3.length, mod: 5, mime: 'audio/mpeg' });
 const ME = { email: 'minsoo.kim@example.com', paid: true, ai: 30, adv: false, plan: 'paid', maxDay: 0, exp: '2027-03-31', role: 'pmc', disc: ['arch'], nd: 1, ndisc: 1,
-  hero: null, lapsed: false, start: '', pace: false, next: '', top: 3, lock: '' };
+  hero: null, lapsed: false, start: '', pace: false, next: '', top: 3, lock: '', voice: '' };   /* 2.10.51 voice = 서버 v5.8.0+ (AI 대화가 열림) */
 const DAY = '2026-12-16';   // the pictures always show this weekday (Wed), so they do not change with the date of the run
 
 /* ------------------------------------------------------------------ what the guide says
@@ -41,7 +41,7 @@ const SECTIONS = [
     shots: [{ name: '00_start', prep: 'start', items: [
       { s: '#gA2', p: 'tr', t: '<b>홈 화면에 추가</b>: 휴대폰과 브라우저에 맞는 방법이 나옵니다.<br>· <b>아이폰</b>: Safari 공유 버튼(네모에 위쪽 화살표) → <b>홈 화면에 추가</b>. iOS 16.3 이하는 <b>Safari에서만</b> 됩니다 (Chrome·카카오톡에서는 <b>주소 복사</b> 단추 → Safari에 붙여 넣기).<br>· <b>안드로이드</b>: <b>홈 화면에 추가</b> 단추 → 설치 (카카오톡 안이면 <b>Chrome으로 열기</b>).<br>추가하지 않고 메일 링크나 카카오톡에서 열면 <b>열 때마다 인증코드를 다시 받아야</b> 할 수 있고, 아이폰은 일주일 넘게 안 열면 <b>받아 둔 파일도 지워집니다</b>.' },
       { s: '#gEmail', p: 'bl', t: '<b>메일 주소</b>: 승인받은(또는 새로 신청할) 메일 주소.' },
-      { s: '#gSend', p: 'tr', t: '<b>{L:#gSend}</b>: 이 주소로 6자리 인증코드를 보냅니다. 메일(스팸함 포함)의 코드를 넣으면 로그인됩니다. 한 번 로그인하면 그 아이콘(브라우저)에서 <b>180일</b> 동안 유지됩니다.' },
+      { s: '#gSend', p: 'tr', t: '<b>{L:#gSend}</b>: 이 주소로 6자리 인증코드를 보냅니다. 메일(스팸함 포함)의 코드를 넣으면 로그인됩니다. 한 번 로그인하면 그 아이콘(브라우저)에서 <b>90일</b> 동안 유지되고, 앱을 쓰는 동안에는 저절로 이어집니다.' },
       { s: '#gate .gnote', p: 'bl', t: '<b>처음이신가요?</b> 코드를 넣으면 이용 신청이 됩니다. 승인되면 메일로 알려 드립니다.' }] }] },
   { id: 'home', h: '처음 화면 (2.0)', how: '앱을 열면 나오는 화면입니다. <b>오늘의 한 편</b>을 바로 듣거나, 큰 칸 4개 중 하나를 눌러 그 안에서 더 고릅니다. 예전 화면이 편하면 설정 → <b>새 화면 (2.0) 쓰기</b>를 끄세요.',
     shots: [{ name: '00b_home', prep: 'home', items: [
@@ -52,10 +52,24 @@ const SECTIONS = [
       { s: '#hmT', p: 'tr', t: '<b>AI와 대화</b>: 상황을 골라 외국어로 말하기 연습.' },
       { s: '#hmIt', p: 'tr', t: '<b>통역</b>: 마주 보고 말하면 한국어 ↔ 외국어로 바꿔 줍니다.' },
       { s: '#u2Tw', p: 'tr', t: '<b>단어 · 표현</b>: 단어 카드 · AI 대화에서 저장한 표현 · 드라마 단어로 대화.' },
-      { s: '#u2St', p: 'tr', t: '<b>연속 공부</b>: 누르면 오늘의 목표 3가지가 펼쳐집니다.' }] }] },
+      { s: '#u2St', p: 'tr', t: '<b>오늘의 학습</b>: 듣기 · 대화 · 복습 3가지 중 오늘 한 것과 연속 공부한 날. 누르면 펼쳐집니다.' },
+      { s: '#ndNav', p: 'tc', t: '<b>아래 메뉴</b>: <b>라운지</b>(새 소식 · 친구 초대) · <b>친구</b> · <b>공부방</b>(친구와 글 · 자료 나누기) · <b>자료함</b>(비밀번호로 잠그는 나만의 보관함) · <b>내정보</b>. 공부방 안에서도 같은 메뉴가 아래에 나옵니다. 말풍선을 길게 누르면 복사 · 반응 · 신고 메뉴가 나옵니다.' }] }] },
+  { id: 'talk', h: 'AI와 대화', how: '처음 화면의 <b>AI와 대화</b>. 상황을 고르면 AI가 상대역이 되어 목소리로 대화합니다. 한국어로 말해도 알아듣고 외국어로 이어 가며, 내가 한 말은 화면에 더 자연스러운 표현으로 고쳐 보여 줍니다.',
+    shots: [{ name: '12_talk', prep: 'talk', items: [
+      { s: '#tkOwn', p: 'tr', t: '<b>어떤 상황에서 대화할까요?</b>: 지금 고른 상황. <b>🎲 다른 상황</b>을 누르면 다른 상황을 골라 줍니다.' },
+      { s: '#tkPre', p: 'tr', t: '<b>상황 칸</b>: 현장 회의 · 자재 납품 · 공항 · 호텔 · 식당 같은 상황을 눌러 바로 고릅니다. <b>직접 상황 만들기</b>로 내 상황을 적을 수도 있습니다. 아래로 내리면 나와 AI 상대의 성별, 드라마에서 배운 단어로 대화하기가 있습니다.' },
+      { s: '#tkRoT', p: 'tr', t: '<b>역할 직접 정하기</b>: 내 역할과 상대 역할, 상황을 직접 적습니다.' },
+      { s: '#tkStart', p: 'tr', t: '<b>이 상황으로 시작</b>: 마이크를 허락하면 바로 대화가 시작됩니다. 하루 쓸 수 있는 시간은 구독에 따라 다르고, 다 쓰면 글로 이어서 대화합니다.' }] }] },
+  { id: 'interp', h: '통역', how: '처음 화면의 <b>통역</b>. 휴대폰을 사이에 두고 마주 앉아 번갈아 말하면, 한국어는 외국어로 · 외국어는 한국어로 글과 소리로 옮겨 줍니다.',
+    shots: [{ name: '13_interp', prep: 'interp', items: [
+      { s: '#itEn', p: 'bl', t: '<b>상대 쪽 화면</b>: 마주 앉은 사람이 읽기 좋게 거꾸로 보입니다. 상대가 외국어로 말하면 여기에 적힙니다.' },
+      { s: '#itMic', p: 'tr', t: '<b>통역 시작</b>: 누르면 듣기 시작합니다. 다시 누르면 멈춥니다. 번갈아 말하면 됩니다.' },
+      { s: '#itSens', p: 'tr', t: '<b>감도</b>: 주변이 시끄러우면 낮추고, 소리가 작으면 높입니다.' },
+      { s: '#itKo', p: 'tl', t: '<b>내 쪽 화면</b>: 내가 한국어로 말하면 옮긴 외국어가 여기와 상대 쪽에 함께 나옵니다.' },
+      { s: '#itMid', p: 'bl', t: '<b>단추 줄</b>: 옆으로 밀면 <b>상황</b>(예: 현장 회의 – 그 상황에 맞는 말로 옮김) · <b>마주 보기</b>(상대 쪽 글을 거꾸로) · <b>🎧 이어폰</b>(옮긴 말을 소리로 들려줌)이 더 있습니다.' }] }] },
   { id: 'main', h: '기본 화면', how: '앱을 열면 보이는 화면입니다. 위에는 메뉴, 가운데는 대화 말풍선, 아래는 재생 단추가 있습니다.',
     shots: [{ name: '01_main', prep: 'main', items: [
-      { s: '#u2Back', p: 'bl', t: '<b>‹ 처음</b>: 처음 화면으로 돌아갑니다.' },
+      { s: '#u2Back', p: 'bl', t: '<b>말N말 그림</b>: 처음 화면으로 돌아갑니다.' },
       { s: '#bList', p: 'bl', t: '<b>{L:#bList}</b>: 날짜(Day)를 고르는 목록을 엽니다.' },
       { s: '#tt', p: 'bc', t: '<b>제목</b>: 지금 듣는 날짜와 제목입니다. 눌러도 목록이 열립니다.' },
       { s: '#bVoc', p: 'bl', t: '<b>{L:#bVoc}</b>: 오늘의 단어를 외우고 복습합니다. (아래 <a href="#voc">단어장</a>)' },
@@ -150,7 +164,7 @@ const SECTIONS = [
       { s: '#prtWhat', p: 'tr', t: '<b>출력할 것</b>: 지금 연 날, 또는 목록에서 체크한 날들.' },
       { s: '#prtPdf', p: 'tr', t: '<b>{L:#prtPdf}</b>: 영어·한글·단어가 담긴 A4 PDF를 만듭니다. 만든 뒤 나오는 단추로 휴대폰에 저장하거나 카카오톡·메일로 보낼 수 있습니다.' },
       { s: '#prtPrint', p: 'tr', t: '<b>{L:#prtPrint}</b>: 프린터로 바로 인쇄.' }] }] },
-  { id: 'voc', h: '단어장', how: '위 <span class="k">{L:#bVoc}</span> 단추. 하루 정해진 개수의 단어와 다이어리에 나온 표현을 외웁니다.',
+  { id: 'voc', h: '단어장', how: '위 <span class="k">{L:#bVoc}</span> 단추. 하루 정해진 개수의 단어와 다이어리에 나온 표현을 외웁니다. 목록 아래쪽에는 그날 드라마 다이어리에 나온 단어 · 표현 묶음이 있습니다.',
     shots: [{ name: '10_vocab', prep: 'vocab', frame: true, items: [
       { s: ['#d-prev', '#d-next'], p: ['bl', 'tr'], t: '<b>◀ 날짜 ▶</b>: 다른 날의 단어 보기. "오늘" 표시 = 오늘 분량.' },
       { s: '#w-cal', p: 'bl', t: '<b>달력</b>: 날짜를 골라 이동.' },
@@ -161,10 +175,9 @@ const SECTIONS = [
       { s: '#blind', p: 'br', t: '<b>힌트</b>: 가린 상태에서 첫 글자 힌트를 보이거나 감춥니다.' },
       { s: 'li.row', p: 'l', t: '<b>단어 줄</b>: 누르면 자세히 열립니다 (예문, 🔊 발음 듣기, ☆ 별표). 가린 글자도 보입니다. 다시 누르면 접힘.' },
       { s: 'button.chk', p: 'l', t: '<b>○ 외웠어요</b>: 외운 단어에 체크. 손가락으로 끌면 여러 줄을 한 번에 체크. 체크한 단어는 복습에 나옵니다.' },
-      { s: 'li.kdh', p: 'tr', t: '<b>드라마 다이어리 Day</b>: 그날 다이어리에 나온 단어·표현 묶음.' },
       { s: '#w-test', p: 'tl', t: '<b>체크한 단어 복습</b>: 카드로 복습을 시작합니다.' },
       { s: '#w-hidedone', p: 'tr', t: '<b>외운 것 숨기기</b>: 체크한 단어를 목록에서 감춥니다.' },
-      { s: '.tabbar .to-player', p: 'tc', t: '<b>플레이어</b>: 다이어리 듣기 화면으로 돌아가기.' },
+      { s: '.tabbar .to-player', p: 'tc', t: '<b>말N말 그림</b>: 앱 처음 화면으로 돌아가기.' },
       { s: '.tabbar button[data-view=today]', p: 'tc', t: '<b>복습</b>: 복습할 단어 카드. 빨간 숫자 = 오늘 복습할 단어 수.' },
       { s: '.tabbar button[data-view=settings]', p: 'tc', t: '<b>설정</b>: 단어장 설정 (보기·발음·소리·내 기록).' }] }] },
   { id: 'end', h: '무료 체험이 끝나면', how: '가입하면 <b>승인된 날부터 30일 동안 모든 기능</b>(다이어리·상급·단어장·AI 강사)을 쓸 수 있습니다. 체험 중에는 하루 한 번 남은 날짜를 알려 주고, <a href="#set">설정</a>의 내 구독 트랙 맨 위에도 나옵니다. 체험이 끝나도 잠기지 않고 <b>무료 회원</b>으로 계속 들을 수 있습니다: <b>중급은 오늘 Day만</b>, <b>상급은 이번 주 월요일 편(발주자대리인·건축) 하나</b>를 일주일 동안, AI 강사 질문·회화는 합쳐서 <b>주 5번</b>. 지난 Day·단어장·트랙 변경은 구독하면 열립니다.',
@@ -181,13 +194,13 @@ function serve() {
   }).listen(PORT);
 }
 async function mock(ctx) {
-  await ctx.addInitScript(() => { localStorage.setItem('kdp.tok', 'TOK'); localStorage.setItem('kdp.em', 'minsoo.kim@example.com'); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.aok', Date.now()); localStorage.setItem('kdp.tut', '1'); localStorage.setItem('kdp.tip.set', '1'); localStorage.setItem('kdp.tip.list', '1'); try { const s = JSON.parse(localStorage.getItem('kdp.s') || '{}'); if (s.nd === undefined) { s.nd = false; localStorage.setItem('kdp.s', JSON.stringify(s)); } } catch (e) { } });   /* 2.10.31 새 디자인이 회원 모두에게 열림 → 설명서는 새 디자인용으로 다시 만들 때까지 예전 화면으로 찍음 */
+  await ctx.addInitScript(() => { localStorage.setItem('kdp.tok', 'TOK'); localStorage.setItem('kdp.em', 'minsoo.kim@example.com'); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.aok', Date.now()); localStorage.setItem('kdp.tut', '1'); localStorage.setItem('kdp.tip.set', '1'); localStorage.setItem('kdp.tip.list', '1'); try { const s = JSON.parse(localStorage.getItem('kdp.s') || '{}'); if (!s.ob) { s.ob = 1; localStorage.setItem('kdp.s', JSON.stringify(s)); } } catch (e) { } });   /* 2.10.51 설명서도 새 디자인(아래 메뉴 · 공부방)으로 찍음 (2.10.31~2.10.50 은 예전 화면으로 찍었음) · 처음 설정(이름·성별 4단계)은 마친 것으로 */
   const kd = { days: KD.days.map(d => Object.assign({}, d, { date: d.date || DAY })) };
   await ctx.route(/script\.google\.com/, rt => {
     const rq = rt.request(); let p = Object.fromEntries(new URL(rq.url()).searchParams), out;
     if (rq.method() === 'POST') { try { const b = JSON.parse(rq.postData() || '{}'); if (b && b.fn && !/^(talk|talkLive|talkFix|say|conv|interp|liveTok|liveEnd|ask|dict)$/.test(b.fn)) p = Object.assign(p, b); } catch (e) { } }   /* 2.10.41 앱의 보통 부름도 본문(POST)으로 옴 */
     if (rq.method() === 'POST' && !p.fn) { rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, r: { t: '…', left: 28, max: 30 } }) }); return; }
-    if (p.fn === 'cfg') out = { ok: true, r: { auth: true, gid: '', v: 5 } };
+    if (p.fn === 'cfg') out = { ok: true, r: { auth: true, gid: '', v: '5.19.15', kk: '' } };   /* 2.10.51 지금 서버 판 – AI 대화 · 통역 · 공부방 메뉴가 열림 */
     else if (p.fn === 'lib') out = { ok: true, r: { me: ME, at: 1, ask: true, faces: [], ko: [{ id: 'KO1', name: 'Airport_Diaries_Day001_ko.json', size: 1, mod: 7 }], folders: [
       { key: 'continuous', label: '중급', files: [F('D1', 'Airport_Diaries_Day001_continuous.mp3'), F('D2', 'Airport_Diaries_Day002_continuous.mp3'), F('D3', 'Airport_Diaries_Day003_continuous.mp3')] },
       { key: 'compc', label: '모음', files: [] }, { key: 'adv', label: '상급', files: [F('A1', 'Airport_Diaries_ADV_Day001_continuous.mp3')] }] } };
@@ -250,6 +263,7 @@ const PREP = {
     await pg.waitForTimeout(300);
   },
   async main(pg) {
+    await pg.evaluate(() => { try { if ($('#itp').classList.contains('on')) itClose(); } catch (e) { } });   /* 2.10.51 통역 화면을 닫고 */
     await pg.evaluate(() => { if (MODE !== 'diary') { setMode('diary'); openTrack(fileById('D1'), { play: false }); } });
     await pg.waitForFunction(() => document.querySelectorAll('#lyrIn .b').length > 3, null, { timeout: 15000 });
 
@@ -275,9 +289,12 @@ const PREP = {
   },
   async days(pg) { await PREP.main(pg); await pg.evaluate(() => { pick = ['D1', 'D2']; renderList(); dmShow(); }); },
   async set(pg) { await PREP.main(pg); await pg.evaluate(() => openSet()); },
+  async talk(pg) { await PREP.home(pg); await pg.evaluate(() => { openTalk(); $('#tkBd').scrollTop = 0; }); await pg.waitForTimeout(500); },   /* 2.10.51 */
+  async interp(pg) { await PREP.home(pg); await pg.evaluate(() => itOpen()); await pg.waitForTimeout(500); await pg.waitForTimeout(1500); await pg.evaluate(() => { $('#itMid').scrollLeft = 0; }); await pg.waitForTimeout(300); },
   async ask(pg) {
     await PREP.main(pg); await pg.evaluate(() => openAsk(4)); await pg.waitForTimeout(300);
     await pg.fill('#akQ', 'bring you up to speed 가 무슨 뜻이야?'); await pg.evaluate(() => $('#akGo').onclick()); await pg.waitForTimeout(700); await pg.fill('#akQ', '');
+    await pg.evaluate(() => { const c = document.querySelector('#sheetAsk .akctx'); if (c) c.scrollIntoView({ block: 'start' }); }); await pg.waitForTimeout(300);   /* 2.10.51 새 디자인: 위 그림이 커서 답이 보이게 내림 */
   },
   async print(pg) { await PREP.main(pg); await pg.evaluate(() => $('#bPrint').click()); },
   async vocab(pg) { await PREP.main(pg); await pg.evaluate(() => $('#bVoc').click()); await pg.waitForTimeout(1800); }
