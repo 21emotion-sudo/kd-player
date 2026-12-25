@@ -1,4 +1,4 @@
-// 말N말(옛 말통) 스토어 앱 전용: 멤버십(월간·연간 구독) · 일시 후원 · ☕ 커피 N잔 응원 · 보상형 광고(무료 회원) · 계정 삭제
+// 말앤말(옛 말N말 · 말통) 스토어 앱 전용: 멤버십(월간·연간 구독) · 일시 후원 · ☕ 커피 N잔 응원 · 보상형 광고(무료 회원) · 계정 삭제
 // 웹판(index.html)의 전역 함수·변수(AUTH, LIB, API_FN, gs, toast, sync, purgeAll, showGate, $)를 그대로 씁니다.
 // 이 파일은 스토어 앱 빌드(app/scripts/build-www.mjs)에만 들어가고 GitHub Pages 웹판에는 들어가지 않습니다.
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
@@ -188,7 +188,7 @@ function adBox(me) {
 }
 
 /* ------------------------------------------------------------ 화면 */
-const APP_NAME = '말N말';   // 2.9.43 앱 이름 말통 → 말N말 (영문 Mal N Mal)
+const APP_NAME = '말앤말';   // 2.9.43 말통 → 말N말 · 2026-12-25 오너 '전부 말앤말로' (영문 Mal N Mal)
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function planLine(me) {
   if (!AUTH.t) return '로그인하면 구독·후원을 할 수 있습니다.';
@@ -382,7 +382,7 @@ function micHelpApp(nm) {
     + '<li>또는 <b>설정</b> → <b>애플리케이션</b> → <b>' + nm + '</b> → <b>권한</b> → <b>마이크</b></li>'
     + '<li>말을 받아쓰지 못하면: Play 스토어에서 <b>Google</b> 앱을 업데이트하세요.</li>';
 }
-if (NATIVE) { micHelpApp(); App.getInfo().then(i => i && i.name && micHelpApp(i.name)).catch(() => {}); }   // 휴대폰 홈 화면의 실제 앱 이름 (1.0.1 = 말통, 1.0.2~ = 말N말)
+if (NATIVE) { micHelpApp(); App.getInfo().then(i => i && i.name && micHelpApp(i.name)).catch(() => {}); }   // 휴대폰 홈 화면의 실제 앱 이름 (1.0.1 = 말통, 1.0.2~1.0.10 = 말N말, 1.0.11~ = 말앤말)
 /** 2.8.7 '내 등급' 줄: 스토어 자동 갱신 구독이면 만료일을 '○○까지'로 쓰지 않음 (갱신일은 설정 › 멤버십 줄이 '다음 갱신'으로 보여 줌) */
 window.kdpStoreSub = me => !!(cust && (cust.activeSubscriptions || []).length && tierOf(me));
 

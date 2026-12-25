@@ -37,7 +37,7 @@ export const STORE = {
     playUrl: 'https://play.google.com/store/apps/details?id=com.airportdiaries.app',
     appStoreUrl: '',
     siteUrl: 'https://malnmal.com/',
-    text: '말N말 – 내 일터가 무대인 영어·일본어 드라마를 매일 듣고 AI와 말해 봐요.',
+    text: '말앤말 – 내 일터가 무대인 영어·일본어 드라마를 매일 듣고 AI와 말해 봐요.',
   },
 
   // 보상형 광고 (오너 결정 2026-12-15): 무료 회원만, 원할 때만 (광고 보고 AI 1번 더 · 지난 Day 하나 24시간). 구독자·체험 중에는 광고 없음
