@@ -688,6 +688,7 @@ details.ll td.c-m { display: none; }
   <div class="tip" id="tip"></div>
 </div>
 
+<script>/* 다른 사이트가 관리 창을 틀(iframe) 안에 몰래 넣지 못하게 (앱 안의 같은 주소 틀은 허용) */ try { if (window.top !== window.self) { let same = false; try { same = window.top.location.origin === location.origin; } catch (e) { } if (!same) { document.documentElement.style.visibility = 'hidden'; try { window.top.location.replace(location.href); } catch (e) { } } } } catch (e) { }</script>
 <script>
 'use strict';
 // 키 분리 (2026-12-18 오전): 말통 · 귀뜸 금액은 이 날부터만 셈. 그 전은 맨 위 '키 분리 전' 한 줄에 합계로만 (2026-12-19 오너: "말통 귀뜸 사용금액은 분리후만")
@@ -2226,7 +2227,7 @@ $('#rpTbl').onclick = async e => {
   try { const r = await call('adminReports', p); toast(k === 'warn' ? '안내 메일을 보냈어요 (경고 ' + r.warn + '회)' : k === 'susp' ? r.until + '까지 정지했어요' : k === 'ban' ? '영구 제한했어요' : '정지를 풀었어요'); st.users = null; await loadRep(); }
   catch (er) { toast(er.message); b.disabled = false; }
 };
-const DASH_V = '2026-12-25e';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-25f';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
