@@ -3,6 +3,7 @@
 <head>
 <script>window.KDP_NATIVE = 1;</script>
 <meta charset="utf-8">
+<script>/* 2.10.40 다른 사이트가 이 앱을 틀(iframe) 안에 몰래 넣지 못하게 (같은 주소의 틀은 허용) */ try { if (window.top !== window.self) { let same = false; try { same = window.top.location.origin === location.origin; } catch (e) { } if (!same) { document.documentElement.style.visibility = 'hidden'; try { window.top.location.replace(location.href); } catch (e) { } } } } catch (e) { }</script>
 <script>/* 2.10.12 (오너: "카카오톡으로 초대해서 링크를 클릭하면 시작단계 몇개한 다음 크롬에서 열기 하면 또 시작단계 다시하고"): 카카오톡 안에서 열리면 시작 단계 전에 바로 휴대폰 기본 브라우저로 넘김
    (카톡 안 브라우저는 저장 공간이 따로라 시작 단계·로그인·소개자가 넘어가지 않음 · 주소 그대로(소개자 ref · 자료함 vf 포함) · 한 번만 시도) */
 (function () { try { if (!/KAKAOTALK/i.test(navigator.userAgent) || sessionStorage.getItem('kdp.ext')) return; sessionStorage.setItem('kdp.ext', '1');
@@ -2938,7 +2939,8 @@ html.boot.dark{background-color:#1d1a18}
     <div class="set" id="acctSet" style="display:none"><div class="lb">구독 계정</div>
       <div style="display:flex;align-items:center;gap:10px"><span id="acctV" style="flex:1;font-size:14px;word-break:break-all"></span><button class="btn g" id="bLogout">로그아웃</button></div>
       <div style="font-size:12px;color:var(--mute);margin-top:6px">로그아웃하면 이 기기에 받은 다이어리 파일도 지워집니다.</div>
-      <div id="delAcctBox" style="margin-top:12px"><button class="btn g" id="bDelAcct" style="color:#c0392b">계정 삭제</button></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="bOutAll">다른 기기 모두 로그아웃</button><span id="delAcctBox"><button class="btn g" id="bDelAcct" style="color:#c0392b">계정 삭제</button></span></div>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px">휴대폰을 잃어버렸거나 다른 기기에 로그인해 둔 것이 걱정되면 [다른 기기 모두 로그아웃]을 누르세요. 이 기기만 남아요.</div>
       <div id="mailBox" style="display:none;margin-top:12px"><div style="font-size:13px;font-weight:600;margin-bottom:4px">메일 받을 주소</div>
         <div style="display:flex;gap:6px;align-items:center"><input id="mailTo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"><button class="btn" id="bMailTo">확인 메일 보내기</button></div>
         <div id="mailNote" style="font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line;word-break:keep-all"></div></div>
@@ -3682,6 +3684,17 @@ function acctInfo() {
   { const d = $('#delAcctBox'); if (d) d.style.display = on && !ivNat() ? '' : 'none'; }
 }
 /* 2.10.39 웹에서도 계정 삭제 (오너 결정 – GPT 권유 검토 P0 7번) · 스토어 앱은 store.js 의 계정 삭제를 씀 (겹치지 않게 숨김) */
+/* 2.10.40 다른 기기 모두 로그아웃 (서버 v5.19.9 fn logoutAll: 그 전에 만든 로그인 열쇠는 모두 무효 · 이 기기는 새 열쇠) */
+$('#bOutAll').onclick = async () => {
+  if (!confirm('다른 기기에서 모두 로그아웃할까요?\n이 기기는 그대로 로그인되어 있어요.')) return;
+  const b = $('#bOutAll'); b.disabled = true;
+  try {
+    const r = await gsPost('logoutAll', {});
+    if (!r || !r.t) throw new Error('새 열쇠를 받지 못했어요');
+    AUTH.t = r.t; localStorage.setItem('kdp.tok', r.t); hkDrop(); toast('다른 기기에서 모두 로그아웃했어요');
+  } catch (e) { toast(/unknown fn/i.test(String(e && e.message || e)) ? '서버 업데이트 뒤에 쓸 수 있어요' : '하지 못했어요: ' + (e && e.message || e)); }
+  b.disabled = false;
+};
 $('#bDelAcct').onclick = async () => {
   try { if (LIB && LIB.me && LIB.me.plan === 'owner') { toast('관리자 계정은 지울 수 없어요'); return; } } catch (e) { }
   if (!confirm('계정을 삭제할까요?\n\n' + AUTH.email + ' 의 회원 정보 · 이용 기록 · 내 대화 기록이 지워지고, 이 기기에 받은 파일도 지워집니다.\n공부방 · 자료함의 글과 자료는 이 기기에서 지워지고 다시 열 수 없습니다.')) return;
@@ -9678,7 +9691,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.39';
+const VER = '2.10.40';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
