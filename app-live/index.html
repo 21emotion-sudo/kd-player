@@ -2446,6 +2446,10 @@ html body #ndNav button.on svg{fill:none;stroke:currentColor}
 html body #ndNav #ndNavN{top:4px}
 html.dark body #ndNav button{color:#c9b3a8}
 html.dark body #ndNav button.on{color:#ff7a52}
+/* 2.10.56 오너: "청색으로" – 아래 메뉴 색도 공부방·자료함과 같게 */
+html:not(.dark).ui2 body.nd.swOn.vlt2 #ndNav{border-top-color:#dce6f3}
+html:not(.dark) body #ndNav button{color:#566274}
+html:not(.dark) body #ndNav button.on{color:#1a5fc4}
 /* 2.10.17 새 디자인 AI 강사 (관리자 먼저 · 시안 ③): 위 로봇 그림 띠 · 제목은 그림 아래 크게 · 말하기/묻기 나란히 · 이런 질문도 해보세요 */
 #akHero,#akSug{display:none}
 html.ui2 body.nd #sheetAsk .hd .aihd{visibility:hidden}
@@ -2911,6 +2915,7 @@ html.boot.dark{background-color:#1d1a18}
     <!-- 2.10.46 (오너 점검 12-25 · 2.3.12 "설정의 가장 맨 앞에 내 이름으로 듣기 · 내 역할 선택은 설정 두 번째"): 다크모드 · 걷는 캐릭터는 이름 · 역할 · 채널 다음으로 옮김 -->
     <div class="set" id="thSet" style="margin-top:4px"><div class="lb">다크모드 <span id="thNow" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div><div class="thSeg" id="thSeg"><button type="button" data-t="auto">자동<small>기본 · 휴대폰 따라</small></button><button type="button" data-t="light">끄기<small>늘 밝게</small></button><button type="button" data-t="dark">늘 켜기<small>늘 어둡게</small></button></div></div>
     <div class="set" id="walkSet"><label class="sw">처음 화면에 걸어 다니는 캐릭터 <input type="checkbox" id="walkOn"></label></div>
+    <div class="set" id="vtAiSet"><div class="lb">공부방 도우미 <span style="font-weight:400;font-size:12px;color:var(--mute)">AI가 글을 옮기거나 고쳐 줘요 · 보안 공부방에서는 쓰지 않음</span></div><label class="sw">말풍선 번역 · 보내기 전 번역 <input type="checkbox" id="vtTrOn"></label><label class="sw">보내기 전 오타 고치기 <input type="checkbox" id="vtFixOn"></label></div>   <!-- 2.10.56 오너: "번역 켜고, 오타수정 둘 다 선택사항으로" -->
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
     <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button><button class="btn g" id="bWhy">💡 왜 말N말? 다시 보기</button>
     <div class="set" id="u2Set"><label class="sw">새 화면 (2.0) 쓰기 <input type="checkbox" id="u2O"></label><div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 예전 화면(1.64)으로 돌아가요 · 언제든 다시 켤 수 있어요</div></div>
@@ -8607,15 +8612,23 @@ let vltP = null, vltAcc = '', vltVf = /[?&]vf=/.test(location.search);
   else { const o = JSON.parse(localStorage.getItem('kdp.vf') || 'null'); if (o && Date.now() - o.at < 86400000 && /^[A-Za-z0-9-]{10,12}$/.test(o.v)) { const u = new URL(location.href); u.searchParams.set('vf', o.v); history.replaceState(history.state, '', u); vltVf = true; } else localStorage.removeItem('kdp.vf'); } } catch (e) { } })();
 setTimeout(() => { try { vltIvStart(); } catch (e) { } }, 300);   /* 2.10.34 초대 링크로 켜지면 바로 '초대 확인 중…' */
 function vltLocked() { toast('🔒 자료함은 구독 회원 전용입니다 · 친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요' + (LIB && LIB.me && LIB.me.price ? ' · ' + LIB.me.price : ''), 6000); }
+function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번역 · 오타 고치기를 바꾸면 Vault.init 다시) */
+  const a = { call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
+      badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
+      invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
+      appInvite: () => ivSend(),   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
+      home: vltHome, expr: vltExpr, exprStop, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말N말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
+  if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to) => gsPost('msgAi', { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }).then(r => (r && r.out) || '');   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
+  if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = text => gsPost('msgAi', { tx: String(text || '').slice(0, 2000), mode: 'fix' }).then(r => (r && r.out) || '');   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
+  try { Vault._tr = !!a.trans; Vault._fx = !!a.fix; } catch (e) { }   /* 2.10.56 서버 판을 늦게 알았을 때 열 때 다시 부르기 위한 표시 */
+  return a;
+}
+function vltReinit() { try { if (window.Vault && Vault.init && vltP) Vault.init(vltArgs(location.pathname.includes('/me-') ? '../' : '')); } catch (e) { } }
 function vltLoad() {
   return vltP || (vltP = new Promise((ok, no) => {
     const base = location.pathname.includes('/me-') ? '../' : '', s = document.createElement('script');
     s.src = base + 'lib/vault.js?v=' + VER;
-    s.onload = () => { Vault.init({ call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
-      badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
-      invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
-      appInvite: () => ivSend(),   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
-      home: vltHome, expr: vltExpr, exprStop, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } });   /* 2.10.37 라운지 (새 시안): home = 맨 위 말N말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */ ok(); };   /* 2.10.5 refUrl: vault.js 가 공유 창 · 링크 복사로 보낼 때도 소개자 코드를 붙이도록 (자료함 작업 대화방에 넘김) */
+    s.onload = () => { Vault.init(vltArgs(base)); ok(); };   /* 2.10.5 refUrl: vault.js 가 공유 창 · 링크 복사로 보낼 때도 소개자 코드를 붙이도록 (자료함 작업 대화방에 넘김) */
     s.onerror = () => { vltP = null; s.remove(); no(new Error('자료함을 불러오지 못했어요 (인터넷 연결 확인)')); };
     document.head.appendChild(s);
   }));
@@ -8676,7 +8689,7 @@ async function vltExpr() {
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
   try { ivPrep(); } catch (e) { }   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 */
-  try { await vltLoad(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
+  try { await vltLoad(); if (!!Vault._tr !== (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) || !!Vault._fx !== (S.vtFix !== false && verGE(AUTH.v, '5.19.16'))) vltReinit(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
   catch (e) { toast(e.message); }
 }
 /* 2.10.34 (오너: "저 메세지 나오는데도 5~10초"): 초대 링크로 켜졌고 로그인되어 있으면, 회원 정보를 받는 동안에도 '초대 확인 중…' 을 띄움 (공부방이 열리거나 열 수 없다고 알릴 때 닫음) */
@@ -9690,7 +9703,7 @@ function jaOpen(n, go) {   // 다이어리 탭 · 처음 화면 드라마 단추
 function loadSetUI() {
   akKeyUI(); trkUI(); heroUI(); jaSerUI(); myRoleUI(); mailUI();   $('#fe').value = S.fe; $('#feV').textContent = S.fe + 'px'; $('#feL').textContent = flSel() === 'ja' ? '일본어' : '영어';   // 1.63.0
   $('#fk').value = S.fk; $('#fkV').textContent = S.fk + 'px';
-  $('#walkOn').checked = S.walk !== false; $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#cutO').checked = S.cut !== false; $('#jaKanaO').checked = S.jaKana !== false; $('#jaKrO').checked = S.jaKr !== false; $('#cutBgO').checked = S.cutBg !== false; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
+  $('#walkOn').checked = S.walk !== false; $('#vtTrOn').checked = S.vtTr !== false; $('#vtFixOn').checked = S.vtFix !== false; $('#ko').checked = S.ko; $('#koA').checked = !!S.koA; $('#gl').checked = S.gl; $('#sv').checked = S.sv; $('#ph').checked = S.ph; $('#cutO').checked = S.cut !== false; $('#jaKanaO').checked = S.jaKana !== false; $('#jaKrO').checked = S.jaKr !== false; $('#cutBgO').checked = S.cutBg !== false; $('#dimO').checked = S.dim; $('#office').checked = S.office; $('#wake').checked = S.wake;
   $('#gx').value = S.gx; $('#gxV').textContent = '×' + S.gx; $('#rate').value = S.rate; $('#rateV').textContent = S.rate.toFixed(1) + '×';
   document.querySelectorAll('[data-dl]').forEach(c => c.checked = !!S.dl[c.dataset.dl]);
   usage();
@@ -9699,6 +9712,8 @@ $('#fe').oninput = e => { S.fe = +e.target.value; $('#feV').textContent = S.fe +
 $('#fk').oninput = e => { S.fk = +e.target.value; $('#fkV').textContent = S.fk + 'px'; saveS(); applyStyle(); };
 $('#ko').onchange = e => { S.ko = e.target.checked; saveS(); applyStyle(); if (cur) renderLyrics(); };
 $('#walkOn').onchange = e => { S.walk = e.target.checked; saveS(); if (!S.walk) walkStop(); else walkPlan(true); };
+$('#vtTrOn').onchange = e => { S.vtTr = e.target.checked; saveS(); vltReinit(); };   /* 2.10.56 공부방 번역 켜고 끄기 */
+$('#vtFixOn').onchange = e => { S.vtFix = e.target.checked; saveS(); vltReinit(); };
 $('#koA').onchange = e => { S.koA = e.target.checked; saveS(); applyStyle(); if (cur) renderLyrics(); };   // 1.63.0 일본어 Day: 한글을 숨기면 일본어를 말풍선 안으로
 $('#gl').onchange = e => { S.gl = e.target.checked; saveS(); applyStyle(); };
 $('#sv').onchange = e => { S.sv = e.target.checked; saveS(); applyStyle(); };
@@ -9750,7 +9765,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.55';
+const VER = '2.10.56';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
