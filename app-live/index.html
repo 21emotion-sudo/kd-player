@@ -2860,9 +2860,8 @@ html.boot.dark{background-color:#1d1a18}
     <!-- 2.8.5 (오너: "설정에 홈화면에추가 메뉴를 만들어서 자동으로 해주면안돼? 브라우져를 인식해서"): 맨 위 · 이미 홈 화면 앱이면 안 보임 -->
     <!-- 2.8.8 (오너: "사용자별 월별및총누계이용시간 … 각자의 사용자에게도 설정 맨 윗줄에 넣어줘") -->
     <div id="useLine" style="display:none"></div>
+    <!-- 2.10.46 (오너 12-16 "관리자모드 설정 맨위에 제미나이api키 잔액확인할수있는 바로가기"): 맨 위로 옮김 -->
     <button class="btn" id="a2Link" style="display:none">📲 홈 화면에 추가</button>
-    <div class="set" id="thSet" style="margin-top:4px"><div class="lb">다크모드 <span id="thNow" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div><div class="thSeg" id="thSeg"><button type="button" data-t="auto">자동<small>기본 · 휴대폰 따라</small></button><button type="button" data-t="light">끄기<small>늘 밝게</small></button><button type="button" data-t="dark">늘 켜기<small>늘 어둡게</small></button></div></div>
-    <div class="set" id="walkSet"><label class="sw">처음 화면에 걸어 다니는 캐릭터 <input type="checkbox" id="walkOn"></label></div>
     <!-- 2.3.12 (오너: "설정의 가장 맨 앞에 내 이름으로 듣기 · 내 역할 선택은 설정 두 번째"): 내 이름 → 내 역할 선택 (영어 트랙 · 일본어 이야기) → 직접 적는 역할 → 나머지 -->
     <div class="set" id="heroSet" style="display:none"><div class="lb"><div>내 이름으로 듣기<em class="lockb">🔒 구독 회원</em></div><span id="heroSt" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div>
       <div class="hero"><input id="heroF" placeholder="영어 이름 (예: Minjun)" autocomplete="off" autocapitalize="words" spellcheck="false"><input id="heroL" placeholder="성 (예: Kim)" autocomplete="off" autocapitalize="words" spellcheck="false"><select id="heroG"><option value="M">남성</option><option value="F">여성</option></select></div>
@@ -2898,6 +2897,9 @@ html.boot.dark{background-color:#1d1a18}
       <button class="btn" id="myRoleSave" type="button">직접 적은 역할 저장</button>
       <div id="myRoleN" style="font-size:12px;color:var(--mute);margin-top:6px;white-space:pre-line"></div>
     </div>
+    <!-- 2.10.46 (오너 점검 12-25 · 2.3.12 "설정의 가장 맨 앞에 내 이름으로 듣기 · 내 역할 선택은 설정 두 번째"): 다크모드 · 걷는 캐릭터는 이름 · 역할 · 채널 다음으로 옮김 -->
+    <div class="set" id="thSet" style="margin-top:4px"><div class="lb">다크모드 <span id="thNow" style="font-weight:400;font-size:12px;color:var(--mute)"></span></div><div class="thSeg" id="thSeg"><button type="button" data-t="auto">자동<small>기본 · 휴대폰 따라</small></button><button type="button" data-t="light">끄기<small>늘 밝게</small></button><button type="button" data-t="dark">늘 켜기<small>늘 어둡게</small></button></div></div>
+    <div class="set" id="walkSet"><label class="sw">처음 화면에 걸어 다니는 캐릭터 <input type="checkbox" id="walkOn"></label></div>
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
     <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button><button class="btn g" id="bWhy">💡 왜 말N말? 다시 보기</button>
     <div class="set" id="u2Set"><label class="sw">새 화면 (2.0) 쓰기 <input type="checkbox" id="u2O"></label><div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 예전 화면(1.64)으로 돌아가요 · 언제든 다시 켤 수 있어요</div></div>
@@ -6322,7 +6324,7 @@ async function tlStart(first) {
   const txt = first || !hist ? '(대화를 시작해요. 역할대로 먼저 인사하고, 상황을 여는 짧은 질문 하나를 해 주세요.)' : '(잠깐 쉬었다가 다시 왔어요. 지금까지 대화:\n' + hist + '\n앞 대화에 이어서, 역할대로 짧게 한 마디로 다시 말을 걸어 주세요.)';
   TL.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: txt }] }], turnComplete: true } }));
   clearInterval(TL.iv); TL.iv = setInterval(tlTick, 1000);
-  $('#tkWait').textContent = `⚡ 빠른 대화 · 한국어·${tkFN()} 아무거나 말하면 AI가 바로 대답해요`; tkMicUI(); tlBtn(); tlLeft();
+  $('#tkWait').textContent = `⚡ 빠른 대화 · 한국어·${tkFN()} 아무거나 말하면 AI가 바로 대답해요`; tkMicUI(); tlBtn(); tlLeft(); micSnd(true);   /* 2.10.46 (오너 #446·447 "마이크 켜질 때 소리"): 빠른 대화도 켜짐 알림음 */
 }
 function tlEnd() {   /* 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은 돌려받음) + 토큰 수 */
   if (!TL.id) return; const id = TL.id, used = Math.ceil((Date.now() - TL.t0) / 1000), talk = Math.round(TL.aiSec), u = TL.u; TL.id = '';
@@ -7447,14 +7449,15 @@ function tkRedo(c, id) {
       r.onresult = e => { let t = ''; for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; got = t.trim(); $('#rdRes').textContent = got; };
       r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') micHelpOpen(); };
       r.onend = () => {
-        if (R.rec === r) R.rec = null; if (!alive() || r._off) return; $('#rdMic').textContent = '🎤 다시 말하기'; $('#rdMic').classList.remove('rec');
+        if (R.rec === r) R.rec = null; if (!alive() || r._off) return; micSnd(false); $('#rdMic').textContent = '🎤 다시 말하기'; $('#rdMic').classList.remove('rec');   /* 2.10.46 꺼짐 알림음 */
         if (!got) { $('#rdRes').textContent = '말이 들리지 않았어요 · [🎤 다시 말하기]'; return; }
         const n = tkScore(st.say, got); R.sc[R.i] = Math.max(R.sc[R.i] || 0, n);
         $('#rdRes').innerHTML = `<b class="${n >= 80 ? 'ok' : n >= 50 ? 'mid' : 'lo'}">${n >= 80 ? '✓ 잘했어요' : n >= 50 ? '조금만 더' : '다시 해 볼까요?'} ${n}점</b><br><span>들린 말: ${esc(got)}</span>`;
         if (n >= 80 && tkHandsOn()) setTimeout(() => { if (alive() && R.i === steps.indexOf(st)) { R.i++; show(); } }, 1600);
       };
       $('#rdMic').innerHTML = '<i class="lsI" aria-hidden="true"></i>듣는 중 (누르면 멈춤)'; $('#rdMic').classList.add('rec'); $('#rdRes').textContent = '';
-      try { r.start(); } catch (e) { R.rec = null; $('#rdMic').textContent = '🎤 말하기'; }
+      /* 2.10.46 (오너 #446·447 "모든 곳에서 마이크 켜질 때·꺼질 때 알림음"): 따라 읽기도 켜짐 알림음이 끝난 뒤 듣기 (알림음이 받아쓰기에 안 들어가게) */
+      setTimeout(() => { if (R.rec !== r) return; try { r.start(); } catch (e) { R.rec = null; $('#rdMic').textContent = '🎤 말하기'; } }, micSnd(true) + 60);
     };
     $('#rdMic').onclick = listen;
     if (st.ai) await tkSay(st.ai.en, 'ai', set.ai.g);
@@ -9733,7 +9736,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.45';
+const VER = '2.10.46';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
