@@ -716,7 +716,7 @@ async function call(fn, params = {}, open = false) {
 async function call1(fn, params, open) {
   const q = new URLSearchParams(Object.assign({ fn }, params));
   if (!open && TOK) q.set('t', TOK);
-  let r; try { r = await fetch(API + '?' + q, { cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
+  let r; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.fromEntries(q)), cache: 'no-store', redirect: 'follow' }); }   /* 열쇠가 주소에 남지 않게 본문으로 */ catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
   if (!r.ok) throw new Error('서버 ' + r.status);
   const j = await r.json();
   if (!j.ok) { const e = new Error(j.e || '서버 오류'); e.auth = /^auth:|관리자 전용/.test(j.e || ''); throw e; }
@@ -2227,7 +2227,7 @@ $('#rpTbl').onclick = async e => {
   try { const r = await call('adminReports', p); toast(k === 'warn' ? '안내 메일을 보냈어요 (경고 ' + r.warn + '회)' : k === 'susp' ? r.until + '까지 정지했어요' : k === 'ban' ? '영구 제한했어요' : '정지를 풀었어요'); st.users = null; await loadRep(); }
   catch (er) { toast(er.message); b.disabled = false; }
 };
-const DASH_V = '2026-12-25f';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2026-12-25g';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);
