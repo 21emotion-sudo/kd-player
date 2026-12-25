@@ -5491,6 +5491,19 @@ async function askAI(q, ctx) {
 }
 /* POST (JSON body as text/plain: no CORS preflight) for what does not fit in a URL – the 🎤 recording */
 /* 2.3.17 로그인 열쇠(t)가 언제나 마지막에 들어감 – 2.3.12~2.3.16 은 liveEnd 의 t(받아쓰기 표시)가 열쇠를 덮어써서 통역을 끝내면 로그아웃됐음 */
+/* 2.10.59 앱 서버 이전 1단계 (오너: Cloudflare 열쇠 만듦): 공부방 번역 · 오타 고치기를 Cloudflare(api.malnmal.com)로 – 서버를 거치는 시간 2~3초 → 1초 안팎
+   새 서버가 안 되거나(연결 · 503) 로그인 확인이 필요하면 지금 서버(gsPost)로 그대로 넘김 */
+const EDGE = 'https://api.malnmal.com';
+let edgeWarmT = 0;
+async function edgePost(path, body, fb) {
+  let r, j;
+  try { r = await fetch(EDGE + '/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, body, { t: AUTH.t || '' })) }); j = await r.json(); }
+  catch (e) { return fb(); }
+  if (!r.ok || !j || (!j.ok && /^auth:/.test(j.e || ''))) return fb();
+  if (!j.ok) throw new Error(j.e || '서버 응답 오류');
+  return j.r;
+}
+function edgeWarm() { if (!AUTH.t || Date.now() - edgeWarmT < 600000) return; edgeWarmT = Date.now(); edgePost('warm', {}, () => null).catch(() => { }); }   /* 로그인 확인을 미리 해 둬서 첫 번역도 빠르게 */
 async function gsPost(fn, body) {
   if (!/^https?:\/\//.test(API)) throw new Error('서버 연결 없음');
   let r;
@@ -8652,8 +8665,8 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: () => ivSend(),   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
       home: vltHome, expr: vltExpr, exprStop, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
-  if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to) => gsPost('msgAi', { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }).then(r => (r && r.out) || '');   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
-  if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = text => gsPost('msgAi', { tx: String(text || '').slice(0, 2000), mode: 'fix' }).then(r => (r && r.out) || '');   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
+  if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to) => { const b = { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
+  if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = text => { const b = { tx: String(text || '').slice(0, 2000), mode: 'fix' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
   try { Vault._tr = !!a.trans; Vault._fx = !!a.fix; } catch (e) { }   /* 2.10.56 서버 판을 늦게 알았을 때 열 때 다시 부르기 위한 표시 */
   return a;
 }
@@ -8723,6 +8736,7 @@ async function vltExpr() {
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
   try { ivPrep(); } catch (e) { }   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 */
+  try { edgeWarm(); } catch (e) { }
   try { await vltLoad(); if (!!Vault._tr !== (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) || !!Vault._fx !== (S.vtFix !== false && verGE(AUTH.v, '5.19.16'))) vltReinit(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
   catch (e) { toast(e.message); }
 }
@@ -9811,7 +9825,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.58';
+const VER = '2.10.59';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
