@@ -8768,6 +8768,7 @@ function chMine() { const me = LIB && LIB.me; if (!me) return []; if (chSrv()) r
 /* 2.9.31 (오너: "채널의 정의가 필요할거 같은데, 분야+역할인건가? 그렇다면 채널은 (분야+역할)1 ---- (분야+역할)2 ---- (분야+역할)3 이렇게 위 이미지(라디오 눈금판)처럼 구성해서 돌아가게"):
    채널 = 분야+역할 하나 · ✨ 내가 정한 역할 → 내 채널 → 나머지 (분야 순서) · 2.9.12의 '큰 분야만 넘김'은 그만 */
 function chFields() {
+  if (flSel() === 'ja') { try { return LIB && LIB.me && AUTH.t ? JA_SER.map(x => ({ k: 'ja:' + x.k, n: '日本語', sub: x.n.split(' · ')[0], own: 1 })) : []; } catch (e) { return []; } }   /* 2.10.43 (오너: "일본어도 채널칸은 영어와 똑같이"): 일본어 채널 = 이야기 (애니덕후 · 첫 일본 출장) */
   const all = chList(); if (!all.length) return [];
   const ord = FLD.map(x => x[0]), fi = k => { const i = ord.indexOf(chFldOf(k)); return i < 0 ? 99 : i; }, fn = k => (FLD.find(x => x[0] === chFldOf(k)) || [])[1] || '';
   const L = all.filter(c => c.k === 'my').map(c => ({ k: 'my', n: '✨ 내가 정한 역할', sub: myRoleTxt() ? myRoleTxt().slice(0, 30) : '아직 안 적었어요', own: 1 }));
@@ -8796,13 +8797,13 @@ function chTunInfo(c, i, n) { return `채널 ${i + 1} / ${n} · ${!c || c.own ? 
 /* 2.9.32 (오너: "대부분의 사람은 1채널이나 2채널일거기 때문에 옆 채널 빈자리에는 00구독(클러드가판단)으로 더 많은 채널 시청하세요를 써줘"):
    눈금판 양 끝 빈자리 = 채널이 더 많은 다음 등급 · 무료·기본 → 상급 구독(2) · 상급·영구 → 맞춤형(3) · 맞춤형 → 맘껏(전체) · 맘껏·관리자 = 없음 */
 function chUp() {
-  const me = LIB && LIB.me; if (!me || (me.chMax || 0) >= 99 || me.plan === 'max' || me.plan === 'owner') return '';
+  const me = LIB && LIB.me; if (!me || flSel() === 'ja' || (me.chMax || 0) >= 99 || me.plan === 'max' || me.plan === 'owner') return '';
   if (me.paid && me.cus) return ''; if (me.paid && (me.plan === 'comp' || me.plan === 'adv')) return '맞춤형 회원으로'; return '상급 구독으로';   // 2.9.35 맘껏은 판매하지 않음 → 맞춤형이 끝
 }
 function chBarHTML(id, CL, key) {
   const up = chUp(), uc = up ? `<div class="tunC tunUp" role="button" tabindex="-1"><small>${up}</small><b>더 많은 채널</b><small>시청하세요</small></div>` : '';
   if (!CL || !CL.length || (CL.length < 2 && !up)) return '';
-  const ck = (typeof CH_TGT !== 'undefined' && CH_TGT) || (key === 'my' ? 'my' : chCur()), ci = chIdx(CL, ck), cc = CL[ci];
+  const ck = flSel() === 'ja' ? 'ja:' + jaSerK() : (typeof CH_TGT !== 'undefined' && CH_TGT) || (key === 'my' ? 'my' : chCur()), ci = chIdx(CL, ck), cc = CL[ci];
   return `<div class="u2Ch u2Tun${CH_BUSY ? ' busy' : ''}" id="${id}" data-i="${ci}">
     <div class="tunWin" aria-hidden="true"><div class="tunStrip" style="transform:translateX(${-(ci * TUN_W + TUN_W / 2)}px)">${uc}${CL.map((c, i) => `<div class="tunC${i === ci ? ' on' : ''}${c.own ? '' : ' pv'}"><em>CH ${i + 1}</em><small>${esc(c.n)}</small><b>${esc(c.sub || '')}</b></div>`).join('')}${uc}</div><span class="tunNdl"></span></div>
     <div class="tunRow"><button type="button" class="u2ChB tunLs" aria-label="에피소드 목록"><svg class="i" aria-hidden="true"><use href="#i-plist"/></svg></button><div class="tunWheel" role="slider" tabindex="0" aria-label="채널 튜닝 (좌우로 돌리기)" aria-valuemin="1" aria-valuemax="${CL.length}" aria-valuenow="${ci + 1}" aria-valuetext="${esc(cc.n + ' ' + (cc.sub || ''))}"><span class="tunRid"></span><span class="tunLb">◀ TUNING ▶</span></div><button type="button" class="u2ChB tunSet" aria-label="채널 설정"><svg class="i" aria-hidden="true"><use href="#i-set"/></svg></button></div>
@@ -8817,7 +8818,7 @@ function bubRdHTML() { return `<label class="bubRdL"><input type="checkbox" clas
 document.addEventListener('change', e => { const c = e.target.closest && e.target.closest('.bubRd'); if (!c) return; S.bubRead = !c.checked; saveS();
   document.querySelectorAll('.bubRd').forEach(x => { x.checked = c.checked; }); toast(c.checked ? '말풍선 음소거 · 눌러도 소리 없이 위치만 옮겨요' : '말풍선을 누르면 그 문장을 들려줘요 (재생 중이면 그 문장부터 이어서)'); });
 function lvPickHTML(key) {
-  if (flSel() === 'ja' || key === 'my' || CH_MY0 || (S.tab === 'my' && myChOk())) return '';
+  if (flSel() !== 'ja' && (key === 'my' || CH_MY0 || (S.tab === 'my' && myChOk()))) return '';   /* 2.10.43 일본어도 B1 · B2 · C1 튜닝 */
   const cur = u2Key();
   const ci = Math.max(0, LV_K.findIndex(x => x[0] === cur));
   return `<span class="tunLv" role="slider" tabindex="0" aria-label="수준 튜닝 – 좌우로 밀기 · 글자 톡 = 목록 · 길게 = 이 수준으로" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${ci + 1}" aria-valuetext="${LV_K[ci][1]}" style="--li:${ci}"><span class="lvStrip">${LV_K.map(([k, t]) => { const ok = lvlOpen(k);
@@ -8826,7 +8827,7 @@ function lvPickHTML(key) {
 function lvPick(k, ce) {
   if (!lvlOpen(k)) { const g = ce && ce.querySelector('.tunLv'), i = LV_K.findIndex(x => x[0] === k); if (g) g.style.setProperty('--li', i); setTimeout(() => lvUpPop(k, g), 320); return; }
   if (u2Key() === k) return;
-  S.tab = k; saveS();
+  if (flSel() === 'ja') S.jtab = k; else S.tab = k; saveS();
   if (MODE === 'home') homeRender(); else try { renderTabs(); renderList(); } catch (e) { }
   if (ce && ce.id === 'pChB' && MODE === 'diary') chDiary();
 }
@@ -8902,7 +8903,8 @@ function chBarBind(ce) {
   lvTunBind(ce);
   ce.querySelectorAll('.tunUp').forEach(b => b.onclick = () => toast('채널 수: 기본 구독 1 (월 9,900원) · 상급 구독 3 (월 13,900원) · 맞춤형 7 (+✨ 내가 정한 역할 · 연 349,000원)', 5000));
   const L = () => chFields(), set = ce.querySelector('.tunSet');
-  if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
+  if (set && flSel() === 'ja') set.onclick = () => { closeAll(); openSet(); setTimeout(() => { const h = $('#jaSerC'); if (h) h.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300); };   /* 2.10.43 일본어 = 설정의 내 역할(이야기) */
+  else if (set) set.onclick = () => { const k = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()); closeAll(); chToSet(k); };
   const rid = ce.querySelector('.tunRid'); if (rid) rid.style.backgroundPositionX = (-(+ce.dataset.i || 0) * 26) + 'px';
   /* 끌어서 돌리기: 휠은 26px = 한 칸 (손가락 조금만) · 눈금판 창은 한 칸 너비 그대로 · 놓으면 가까운 채널에 딱 */
   const drag = (el, per) => { if (!el) return; let x0 = null, i0 = 0, moved = false;
@@ -8918,8 +8920,8 @@ function chBarBind(ce) {
 var CH_PL = 0, CH_SRC = '';
 function pChUI() {
   const w = $('#pChW'), box = $('#pCh'); if (!w || !box) return;
-  const on = flSel() !== 'ja' && !!(LIB && LIB.me && AUTH.t);
-  box.innerHTML = on ? chBarHTML('pChB', chFields(), S.tab === 'my' || CH_MY0 ? 'my' : '') : ''; w.hidden = !box.firstElementChild; if ($('#pChB')) { chBarBind($('#pChB')); const ce = $('#pChB'), L = chFields(), i = +(ce && ce.dataset.i) || 0; pChName(L[i], i); }
+  const fja = flSel() === 'ja', on = !!(LIB && LIB.me && AUTH.t);   /* 2.10.43 일본어도 채널 칸 */
+  box.innerHTML = on ? chBarHTML('pChB', chFields(), !fja && (S.tab === 'my' || CH_MY0) ? 'my' : '') : ''; w.hidden = !box.firstElementChild; if ($('#pChB')) { chBarBind($('#pChB')); const ce = $('#pChB'), L = chFields(), i = +(ce && ce.dataset.i) || 0; pChName(L[i], i); }
 }
 function pChName(c, i) { const n = $('#pChN'); if (n) n.textContent = c ? 'CH ' + (i + 1) + ' · ' + (c.sub || c.n) : ''; }
 function pFold(el, key, on, now) {   // 2.9.34 (오너: "눌렀을때는 바로, 끌었을때는 천천히"): now = 누르기 → 바로 접고 폄
@@ -8960,7 +8962,8 @@ function pDrag(el, key, dir) {
 }
 /* 2.9.32 다이어리 화면에서 채널을 넘겼으면: 그 채널의 들을 편을 불러옴 (듣던 중이었으면 이어서 재생) */
 function chDiary() {
-  CH_PL = 0; if (MODE !== 'diary' || flSel() === 'ja') return;
+  CH_PL = 0; if (MODE !== 'diary') return;
+  if (flSel() === 'ja') { const p = u2Pick(u2Key()); if (p && p.go) p.go(); return; }   /* 2.10.43 일본어: 그 수준 · 그 이야기에서 이어 들을 Day */
   if (CH_MY0) { toast('✨ 내가 정한 역할은 역할을 적으면 드라마가 만들어져요 · [⚙ 채널 설정]에서 적어요', 3500); return; }
   let p = u2Pick(u2Key()); if (!p.f) { toast('이 채널은 아직 들을 편이 없어요 · 목록에서 골라 주세요', 3000); return; }
   const q = chHave(p.f); if (q && q !== p.f) { toast('📥 이 휴대폰에 받아 둔 ' + label(q).t1 + '을 열었어요 · 새 편은 목록에서', 3000); p = { f: q }; }
@@ -8988,10 +8991,16 @@ function lChUI() {
 var CH_TGT = null, CH_T = 0, CH_LC = {}, CH_MY0 = 0;
 function chFlip(d) {
   const L = chFields(); if (L.length < 2) return;
-  const base = CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()), i = chIdx(L, base), j = Math.max(0, Math.min(L.length - 1, i + d));
+  const base = flSel() === 'ja' ? 'ja:' + jaSerK() : CH_TGT || ((S.tab === 'my' && myChOk()) || CH_MY0 ? 'my' : chCur()), i = chIdx(L, base), j = Math.max(0, Math.min(L.length - 1, i + d));
   if (j !== i) chGo(L[j].k);
 }
 function chGo(k) {
+  if (String(k).indexOf('ja:') === 0) {   /* 2.10.43 일본어 채널 = 이야기 바꾸기 (설정의 '내 역할'과 같음) · 다이어리 화면이면 그 이야기의 이어 들을 Day */
+    const L = chFields(), j = chIdx(L, k), dia = MODE === 'diary', was = !au.paused;
+    document.querySelectorAll('.u2Tun').forEach(ce => chTunSet(ce, j, L)); clearTimeout(CH_T);
+    CH_T = setTimeout(() => { Promise.resolve(jaSerSet(k.slice(3))).then(() => { try { renderTabs(); } catch (e) { } if (dia) { if (u2Key() === 'continuous') jaOpen(jaNext().n, was); else chDiary(); } }); }, 600);
+    return;
+  }
   const L = chFields(), j = chIdx(L, k);
   CH_TGT = k; CH_BUSY = 1; SYNC_STOP = 1; CH_MY0 = 0; CH_PL = MODE === 'diary' && CH_SRC === 'pChB' ? 1 : 0;   // 2.9.30 받던 것 멈춤 · 2.9.32 다이어리 화면 튜너면 그 채널 편을 불러옴
   document.querySelectorAll('.u2Tun').forEach(ce => { ce.classList.add('busy'); chTunSet(ce, j, L); });
@@ -9461,14 +9470,15 @@ function jaSK(k) { return (jaSerK() ? jaSerK() + '|' : '') + k; }
 function jaHero() { return (JIDX && JIDX.hero) || jaSerOf().hero; }
 function jaSerSet(k) {
   const old = jaSerK(); if (k === old || !JA_SER.some(x => x.k === k)) return;
-  try { localStorage.setItem('kdj@' + (old || 'haru'), localStorage.getItem('kdj') || '{}'); const nx = localStorage.getItem('kdj@' + (k || 'haru')); if (nx) localStorage.setItem('kdj', nx); else localStorage.removeItem('kdj'); } catch (e) { }
+  let had = false; try { localStorage.setItem('kdj@' + (old || 'haru'), localStorage.getItem('kdj') || '{}'); const nx = localStorage.getItem('kdj@' + (k || 'haru')); had = !!nx && nx !== '{}'; if (nx) localStorage.setItem('kdj', nx); else localStorage.removeItem('kdj'); } catch (e) { }
   try { const ps = safeJSON(localStorage.getItem('kdp.pos')) || []; if (/^ja[AC]?:/.test(ps[0] || '')) localStorage.removeItem('kdp.pos'); } catch (e) { }
   if (cur && cur.f && cur.f.ja) try { pause(); } catch (e) { }
   S.jaSer = k; saveS();
   JIDX = null; jaIdxP = null; JHAVE = null; jaHaveP = null; [JFACE, JPIC, JEP].forEach(o => { for (const x in o) delete o[x]; });
   jaSerUI();
-  jaIdx().then(() => { try { renderList(); } catch (e) { } if (MODE === 'home') homeRender(); });
-  toast('내 역할을 바꿨어요 · ' + jaSerOf().n + '\nDay 1부터 들어요 (들은 기록은 이야기마다 따로 남아요)', 4000);
+  const pr = jaIdx().then(() => { try { renderList(); } catch (e) { } if (MODE === 'home') homeRender(); });
+  toast('이야기를 바꿨어요 · ' + jaSerOf().n + (had ? '\n듣던 곳에서 이어 들어요' : '\nDay 1부터 들어요') + ' (들은 기록은 이야기마다 따로 남아요)', 4000);   /* 2.10.43 채널로 넘겨도 같은 안내 */
+  return pr;
 }
 function jaSerUI() {
   const c = $('#jaSerC'); if (!c) return;
@@ -9691,7 +9701,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.41';
+const VER = '2.10.43';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
