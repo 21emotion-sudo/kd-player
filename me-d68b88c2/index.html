@@ -7795,7 +7795,7 @@ function u2Common(f) {
 const SHARE_URL = 'https://malnmal.com/';
 async function appShare() {
   const ref = LIB && LIB.me && LIB.me.ref, url = SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : '');   // 서버 5.13.7: me.ref (내 추천 코드) → 받은 사람은 바로 가입
-  const d = { title: '말앤말', text: '말앤말 – 상황 맞춤형 드라마(영어·일어)로 업무 능력 향상, 강력한 보안 대화로 보안 네트워킹.' + (verGE(AUTH.v, '5.13.7') ? ' 정식 출시 전에 메일 주소로 가입하면 상급 구독 회원 권한을 기한 없이 무료로 써요.' : '') + ' 열어서 홈 화면에 추가하면 앱처럼 쓸 수 있어요.', url };
+  const d = { title: '말앤말', text: '말앤말 – 상황 맞춤형 드라마(영어·일어)로 업무 능력 향상, 강력한 보안 대화로 안전한 네트워킹.' + (verGE(AUTH.v, '5.13.7') ? ' 정식 출시 전에 메일 주소로 가입하면 상급 구독 회원 권한을 기한 없이 무료로 써요.' : '') + ' 열어서 홈 화면에 추가하면 앱처럼 쓸 수 있어요.', url };
   try { if (navigator.share) { await navigator.share(d); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(d.text + '\n' + d.url); toast('말N말 주소를 복사했어요 · 카톡이나 문자에 붙여 넣어 보내세요', 3500); }
   catch (e) { window.prompt('이 주소를 복사해서 보내 주세요', url); }
@@ -7842,7 +7842,7 @@ async function ivSend() {
     if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
     const ref = LIB && LIB.me && LIB.me.ref, url = SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : '');
     window.Kakao.Share.sendDefault({ objectType: 'feed',
-      content: { imageUrl: SHARE_URL + 'img/invite-card.png?v=1', imageWidth: 800, imageHeight: 500,   /* 2.10.54 (오너: "말앤말 초대도 아이콘을 좀 줄여주고" · 회화 실력 · 보안): 공부방 카드처럼 로고를 줄이고 제목·설명을 그림 안 가운데에 넣음 (tools/share-cards.cjs 로 만듦) · 카드 글은 뺌 */
+      content: { imageUrl: SHARE_URL + 'img/invite-card.png?v=2', imageWidth: 800, imageHeight: 500,   /* 2.10.54 (오너: "말앤말 초대도 아이콘을 좀 줄여주고" · 회화 실력 · 보안): 공부방 카드처럼 로고를 줄이고 제목·설명을 그림 안 가운데에 넣음 (tools/share-cards.cjs 로 만듦) · 카드 글은 뺌 */
         link: { mobileWebUrl: url, webUrl: url } },
       buttons: [{ title: '말앤말 열기', link: { mobileWebUrl: url, webUrl: url } }], serverCallbackArgs: { t: r.t } });
     IV_T = r.t; ivPoll(0);
@@ -9796,7 +9796,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.54';
+const VER = '2.10.55';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
