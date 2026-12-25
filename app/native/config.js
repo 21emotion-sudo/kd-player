@@ -52,5 +52,6 @@ export const STORE = {
 
   // 스토어 등록 정보에도 같은 주소를 넣어야 함 (애플 3.1.2: 앱 안 + 스토어 설명 양쪽)
   termsUrl: 'https://malnmal.com/legal/terms.html',
+  ossUrl: 'https://malnmal.com/legal/oss.html',   // 12-25 오픈소스 라이선스 (웹 설정 맨 아래 줄은 앱에서 숨기므로 멤버십 칸에 따로 둠)
   privacyUrl: 'https://malnmal.com/legal/privacy.html',
 };

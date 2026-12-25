@@ -236,7 +236,7 @@ function render() {
     <div class="mlb">후원하기 <span>기능은 그대로, 만드는 사람에게 커피 한 잔 응원</span></div>
     <div class="mtip">${STORE.tips.map(t => `<button class="mbtn t" data-tip="${t.id}" ${busy ? 'disabled' : ''}><b>${esc(t.name)}</b><small>${esc(price(t.id, t.fallback))}</small></button>`).join('')}</div>
     <div class="mnote">후원은 한 번만 결제되는 응원이며 기능이 추가로 열리지 않습니다. 구독 기한이 없는 회원도 후원할 수 있습니다.</div>
-    <div class="mlinks"><a href="#" data-url="${STORE.termsUrl}">이용약관</a> · <a href="#" data-url="${STORE.privacyUrl}">개인정보처리방침</a></div>`;
+    <div class="mlinks"><a href="#" data-url="${STORE.termsUrl}">이용약관</a> · <a href="#" data-url="${STORE.privacyUrl}">개인정보처리방침</a>${STORE.ossUrl ? ` · <a href="#" data-url="${STORE.ossUrl}">오픈소스 라이선스</a>` : ''}</div>`;
 }
 function celebrate(k) {
   const d = document.createElement('div'); d.className = 'mcele'; d.textContent = '☕'.repeat(Math.min(k, 3)) + '  고맙습니다!';
