@@ -138,7 +138,7 @@ async function delAccount() {
     await gs('delAcct');
     try { if (NATIVE && ready) await Purchases.logOut(); } catch (e) { }
     rcUser = ''; cust = null; tipsSrv = null;
-    AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.em'); AUTH.email = '';
+    AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.em'); localStorage.removeItem('kdp.gk'); AUTH.email = '';   // 2.10.44: 웹처럼 Gemini 키(kdp.gk)도 지움
     await purgeAll(); showGate('계정을 삭제했습니다. 이용해 주셔서 감사합니다.');
   } catch (e) { toast('삭제 실패: ' + msg(e), 4000); }
 }
