@@ -414,6 +414,22 @@ if (NATIVE && Capacitor.getPlatform() === 'android') App.addListener('backButton
 
 if (NATIVE) init().catch(() => { });     // 가격을 미리 받아 둠
 
+/* ------------------------------------------------------------ 2026-12-25 친구 초대 링크(https://malnmal.com/?vf=코드)로 앱이 열리면 웹과 같게 ?vf= 를 붙여 다시 엶
+   (안드로이드: AndroidManifest 의 malnmal.com '/' 링크 받기 – 1.0.9 부터. 웹이 kdp.vf 로 하루 기억하고 공부방 초대를 이어 감) */
+function vfOpen(url) {
+  const m = /[?&]vf=([A-Za-z0-9-]{10,12})(?:[&#]|$)/.exec(String(url || ''));
+  if (!m || !/^https:\/\/(www\.)?malnmal\.com\//.test(url)) return false;
+  try { localStorage.setItem('kdp.vf', JSON.stringify({ v: m[1], at: Date.now() })); } catch (e) { }
+  if (new URLSearchParams(location.search).get('vf') === m[1]) return false;
+  location.replace(location.pathname + '?vf=' + m[1]);
+  return true;
+}
+window.__kdpVfOpen = vfOpen;   // 시험용
+if (NATIVE) {
+  App.getLaunchUrl().then(r => { if (r && r.url) vfOpen(r.url); }).catch(() => { });
+  App.addListener('appUrlOpen', e => { try { vfOpen(e && e.url); } catch (x) { } }).catch(() => { });
+}
+
 /* ------------------------------------------------------------ 2026-12-20 앱 실시간 갱신 (native/live.js): 웹판이 바뀌면 바뀐 파일만 받아 다음에 열 때부터 씀 */
 let liveBusy = false, liveAt = 0, livePaused = 0, liveReady = false;
 async function liveRun(fs) {

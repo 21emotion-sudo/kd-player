@@ -27,6 +27,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- 2026-12-25 친구 초대 링크 https://malnmal.com/?vf=… 를 앱으로 엶 (첫 화면 '/' 만 – 약관 등 다른 주소는 브라우저).
+                 카카오톡 안 브라우저에서는 웹의 '앱으로 열기'(intent://…;package=com.airportdiaries.app) 로 들어옴.
+                 크롬 등에서 바로 앱으로 열리려면 malnmal.com/.well-known/assetlinks.json 에 Play 앱 서명 SHA-256 이 있어야 함 (STORE_GUIDE) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="malnmal.com" android:path="/" />
+                <data android:scheme="https" android:host="malnmal.com" android:path="/index.html" />
+            </intent-filter>
+
         </activity>
 
         <provider
