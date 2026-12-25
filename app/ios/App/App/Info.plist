@@ -40,7 +40,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>AI 대화에서 말한 영어를 글로 받아쓰는 데 음성 인식을 씁니다. 받아쓴 뒤 녹음은 저장하지 않습니다.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>나만의 드라마 참고 파일로 올릴 사진을 찍을 때 카메라를 씁니다. 찍은 사진은 내가 올릴 때만 서버로 보냅니다.</string>
+	<string>공부방에서 다른 기기를 연결할 때 QR 코드를 읽고, 나만의 드라마 참고 파일로 올릴 사진을 찍을 때 카메라를 씁니다. 카메라 화면은 서버로 보내지 않으며, 찍은 사진은 내가 올릴 때만 보냅니다.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>나만의 드라마 참고 파일로 올릴 사진을 고를 때 사진 보관함을 씁니다. 고른 사진만 올립니다.</string>
 	<key>NSMicrophoneUsageDescription</key>
