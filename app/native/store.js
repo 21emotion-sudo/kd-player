@@ -390,6 +390,8 @@ window.kdpStoreSub = me => !!(cust && (cust.activeSubscriptions || []).length &&
 function backStep() {
   const $q = s => document.querySelector(s), W = window;
   const mh = $q('#micHelp.on'); if (mh) { mh.classList.remove('on'); return; }
+  // 2.10.38 라운지·친구·공부방·자료함(#vaultHost)이 열려 있으면 그 안에서 한 단계 뒤로 (웹 appBack – 옛 웹이면 없음)
+  try { if (typeof W.appBack === 'function' && W.appBack()) return; } catch (e) { }
   // 2.6.1 말풍선 ⌄ 메뉴 (.bdd.open): 뒤로 단추는 메뉴만 닫음 (재생은 그대로)
   if ($q('#lyrIn .bdd.open') && typeof W.bddHide === 'function') { W.bddHide(); return; }
   if ($q('#flPop.on') && typeof W.flPopClose === 'function') { W.flPopClose(); return; }
@@ -399,7 +401,7 @@ function backStep() {
   if ($q('#itp.on') && typeof W.itClose === 'function') { W.itClose(); return; }
   if ($q('#vocWrap.show') && typeof W.closeVoc === 'function') { W.closeVoc(); return; }
   const ja = $q('#jaWrap.show'); if (ja) { ja.classList.remove('show'); return; }
-  let home = true; try { home = W.MODE === undefined ? true : (W.eval('MODE') === 'home' && !W.eval('U2SUB')); } catch (e) { }
+  let home = true; try { home = typeof W.isRootScreen === 'function' ? !!W.isRootScreen() : (W.MODE === undefined ? true : (W.eval('MODE') === 'home' && !W.eval('U2SUB'))); } catch (e) { }   // 2.10.38 isRootScreen: 학습 홈 맨 처음 + 공부방 쪽 화면 닫힘
   if (!home) { if (typeof W.navBack === 'function') W.navBack(); else if (typeof W.goHome === 'function') W.goHome(); return; }
   App.minimizeApp().catch(() => { });
 }
