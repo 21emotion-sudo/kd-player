@@ -8626,6 +8626,10 @@ $('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'
 $('#ndNav').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; const g = b.dataset.g;
   if (g === 'me' && !vltHas('me')) openSet(); else vltOpen(g); };
 try { new MutationObserver(() => { const s = $('#vltN'), d = $('#ndNavN'), e = $('#bBellN'); d.textContent = e.textContent = s.textContent; d.hidden = e.hidden = s.hidden; }).observe($('#vltN'), { attributes: true, childList: true, characterData: true, subtree: true }); } catch (e) { }   /* 2.9.91 (오너: "앱 첫 화면에 공부방 단추 따로 만들어줘") */
+/* 2.10.38 스토어 앱 '뒤로' 단추용 (스토어 작업 대화방 요청): isRootScreen = 학습 홈 맨 처음 (공부방 쪽 화면 · 홈 안 메뉴가 열려 있지 않음) → 앱을 내림
+   appBack = 공부방 쪽(라운지 · 친구 · 공부방 · 자료함)이 열려 있으면 그 안에서 한 단계 뒤로 하고 true · 아니면 false (그때는 지금처럼 navBack) */
+window.isRootScreen = () => { try { return MODE === 'home' && !U2SUB && !document.getElementById('vaultHost'); } catch (e) { return false; } };
+window.appBack = () => { try { if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (!document.getElementById('vaultHost') && history.state && history.state.vlt) history.replaceState(null, ''); return true; } } catch (e) { } return false; };
 addEventListener('popstate', () => { if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
 setInterval(vltUI, 4000); setTimeout(vltUI, 800);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
@@ -9661,7 +9665,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.37';
+const VER = '2.10.38';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
