@@ -3457,8 +3457,8 @@ async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
     const q = new URLSearchParams(API_FN[fn](args)); if (window.KDP_NATIVE) q.set('app', '1');
     if (AUTH.t && !OPEN_FN[fn]) q.set('t', AUTH.t);
-    let r;
-    try { r = await fetch(API + '?' + q, { cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결 없음'); }
+    let r;   /* 2.10.41 로그인 열쇠·인증코드가 주소(서버 기록·브라우저 기록)에 남지 않게 본문(POST)으로 보냄 – 서버 doPost 가 같은 api_ 를 부름. 값은 예전처럼 글자로 */
+    try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.fromEntries(q)), cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결 없음'); }
     if (!r.ok) throw new Error('서버 ' + r.status);
     let j; try { j = await r.json(); } catch (e) { throw new Error('서버 응답 오류 (Apps Script 액세스를 "모든 사용자"로 배포했는지 확인)'); }
     if (!j.ok) { if (/^auth:/.test(j.e || '')) authFail(j.e.slice(5)); throw new Error(j.e || '서버 오류'); }
@@ -9691,7 +9691,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.40';
+const VER = '2.10.41';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
