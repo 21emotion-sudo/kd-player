@@ -15,10 +15,10 @@
 if (location.protocol === 'http:' && /(^|\.)malnmal\.com$/.test(location.hostname)) fetch('https://' + location.host + '/version.json?' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(function () { location.replace('https://' + location.host + location.pathname + location.search + location.hash); }, function () {});
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>말N말</title>
+<title>말앤말</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="말N말">
+<meta name="apple-mobile-web-app-title" content="말앤말">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffeadf">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=mt5">
@@ -1299,7 +1299,7 @@ html body #gate{background:linear-gradient(180deg,#ffd9c7 0%,#ffeadf 45%,#fff7f0
 html body #gate .gbox{border-radius:22px;box-shadow:0 4px 0 #f1d6c6,0 18px 40px -16px rgba(160,90,60,.45)}
 html body #gate h2{font-family:var(--cute);font-weight:400;color:var(--cocoa)}
 html body #gate .gfield input{border:1.5px solid #ecd9c8;border-radius:12px;background:#fffdf9}
-/* 1.57.0 (오너: "말통라는 단어도 다꾸스타일로 바꿔줘"): 말N말 = 글자마다 스티커 (흰 칼선 · 색 다름 · 살짝 기울어짐 · 마스킹 테이프 한 조각) */
+/* 1.57.0 (오너: "말통라는 단어도 다꾸스타일로 바꿔줘"): 말앤말 = 글자마다 스티커 (흰 칼선 · 색 다름 · 살짝 기울어짐 · 마스킹 테이프 한 조각) */
 html body .mk{position:relative;display:inline-flex;gap:.12em;vertical-align:middle;margin:0 .1em;line-height:1;font-size:inherit}
 html body .mk i{display:inline-grid;place-items:center;width:1.32em;height:1.32em;box-sizing:border-box;border:.12em solid #fff;border-radius:.36em;font-style:normal;
   font-family:var(--cute);font-weight:400;letter-spacing:0;box-shadow:0 .08em 0 rgba(160,90,60,.2),0 .2em .35em -.15em rgba(160,90,60,.55)}
@@ -1359,11 +1359,11 @@ html body #ctl#ctl{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
 html body.tkc #tkFoot#tkFoot{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
 /* 1.59.7~1.59.9 처음 화면 맨 위 (오너: "목록 말통 우측이 비어 있는데 목록을 좀 더 키우면…" · "말통가 맨 왼쪽, 목록이 그다음으로 가서 조금 더 커지면 되겠네" ·
    "목록 가로로 더 넓게" · "목록을 아이콘만 길게만 할 게 아니라 목록이 보여야지"):
-   [말N말(크게)] [☰ 목록 / 중급 3 · 상급 30 (가로로 넓은 단추)] [단어 복습][AI 강사][설정]. 일기 화면은 제목 자리가 좁아 그대로 */
+   [말앤말(크게)] [☰ 목록 / 중급 3 · 상급 30 (가로로 넓은 단추)] [단어 복습][AI 강사][설정]. 일기 화면은 제목 자리가 좁아 그대로 */
 #top #bList .bls{display:none}
 html body.hdH #top #tt{order:-1;flex:none;padding-left:6px;border-radius:12px}
 html body.hdH #top #tTitle .mk{font-size:28px;margin:4px 0 .25em 4px}
-html body.hdH #top #tSub{display:none}   /* '오늘은 무엇을 할까요?'는 아래 인사말과 겹쳐서 숨김 → 말N말를 크게 */
+html body.hdH #top #tSub{display:none}   /* '오늘은 무엇을 할까요?'는 아래 인사말과 겹쳐서 숨김 → 말앤말을 크게 */
 html body.hdH #top #bList{display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto;column-gap:5px;row-gap:2px;align-content:center;justify-items:start;text-align:left;
   flex:1 1 auto;width:auto;min-width:96px;max-width:170px;height:52px;margin:0;padding:0 12px;border-radius:26px;background:rgba(255,255,255,.6);box-shadow:0 2px 0 rgba(91,64,55,.1)}
 html body.hdH #top #bList .i{grid-row:1;align-self:center;box-sizing:border-box;width:20px;height:20px;padding:0;background:none;box-shadow:none;border-radius:0}
@@ -1533,7 +1533,7 @@ html body.hdH #top #bList{outline:1.5px dashed var(--stitchL,rgba(140,100,80,.38
 /* 1.64.4 (오너: 일본어 처음 화면 사진 + "이 버튼도 · 가장 큰 테두리 말하는 거야"): 인사말 큰 카드(내가 주인공인 … 드라마) 테두리 안쪽에 바느질 점선. 1.64.3의 작은 단추 점선은 되돌림 */
 html body .hmHero{outline:2px dashed var(--stitchL,rgba(140,100,80,.38));outline-offset:-9px}
 /* 2.0.0 새 화면 html.ui2 (테스터: "인터페이스 조잡 · 직관적이지 않음 · 메인에서 큰 분류를 고르고 들어가서 조작" · 오너: "현재 버전 저장하고 언제든 되돌릴 수 있게"):
-   처음 화면 = 오늘의 한 편 + 큰 칸 4개 · 위 줄은 말N말 · [영어 ▾] · 설정만 · 다른 화면은 [‹ 처음] · 탭 줄 없음 · 장식(바느질 점선)은 오늘의 한 편 카드에만
+   처음 화면 = 오늘의 한 편 + 큰 칸 4개 · 위 줄은 말앤말 · [영어 ▾] · 설정만 · 다른 화면은 [‹ 처음] · 탭 줄 없음 · 장식(바느질 점선)은 오늘의 한 편 카드에만
    설정 → "새 화면 (2.0) 쓰기"를 끄면 html.ui2가 빠져서 1.64 화면 그대로 */
 :root{--u2bg:#fae6d9;--u2ink:#3d2c25;--u2p:#c9502f;--u2a:#b4432a;--u2m:#6b5a52;--u2l:#ead8cc;--u2s:#f1e2d8}
 #u2Back,#u2Lang,#u2LangP,#bWhy{display:none}
@@ -1775,7 +1775,7 @@ html body #itStop:active{transform:translateY(2px);box-shadow:0 1px 0 #ecd6d2}
 html body #itStop[hidden]{display:none}
 html body #itMid:has(#itStop:not([hidden])) #itMic{flex-basis:calc(50% - 32px)}
 @media (prefers-reduced-motion:reduce){html body #itMic.rec.rdy .itE,html body #itMic.rec.rdy .itT{animation:none}}
-/* 2.3.9 (오너: "말통 바탕화면 이모티콘도 반영해줘" · "기존 말통은 없어지는거야 새로운 이모티콘 밑에 말통이라고써"): 로고 = 아이콘 속 두 친구(지구·태극 공 악수) + 말N말 글자 */
+/* 2.3.9 (오너: "말통 바탕화면 이모티콘도 반영해줘" · "기존 말통은 없어지는거야 새로운 이모티콘 밑에 말통이라고써"): 로고 = 아이콘 속 두 친구(지구·태극 공 악수) + 말앤말 글자 */
 html body .mtl{display:inline-flex;align-items:center;gap:.18em;vertical-align:middle;line-height:1;margin:0 .12em;white-space:nowrap}
 html body .mtl i{display:block;flex:none;width:1.6em;height:1.46em;background:url(img/ui/maltong.webp) center/contain no-repeat;font-style:normal}
 html body .mtl b{font-family:var(--cute);font-weight:400;color:#25306a;letter-spacing:.03em;text-shadow:0 1px 0 #fff,0 0 2px #fff}
@@ -1819,7 +1819,7 @@ html body #trkField button.trkTg{flex:none;align-self:center;min-width:0;width:3
 html body #trkField button.trkTg i{font-style:normal;display:block;transition:transform .2s}
 html body #trkField button.trkTg[aria-expanded=true]{background:#fff0e7;border-color:var(--coral)}
 html body #trkField button.trkTg[aria-expanded=true] i{transform:rotate(180deg)}
-/* 2.3.11 말N말 로고 단추 (모든 화면 왼쪽 위 · 누르면 처음 화면) */
+/* 2.3.11 말앤말 로고 단추 (모든 화면 왼쪽 위 · 누르면 처음 화면) */
 html body .lgHome{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:0;width:50px;height:52px;padding:0;margin:0;border:0;border-radius:12px;background:none;box-shadow:none;min-width:0;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html body .lgHome i{display:block;width:44px;height:40px;background:url(img/ui/maltong.webp) center/contain no-repeat;font-style:normal}
 html body .lgHome small{display:block;font-family:var(--cute);font-size:11.5px;line-height:1;color:#25306a;margin-top:-1px;letter-spacing:.03em}
@@ -1871,7 +1871,7 @@ html.dark body #myRoleSet #myRefL .rf1{background:#332e29}
 html.dark body #myRoleSet .myLv button:not(.on){background:#332e29;border-color:#4a423a;color:#f1e7dc}
 html body #myRoleSet.free #myRoleSave{display:none}
 html body #vocWrap .wrapTop{display:none}
-/* 2.3.19 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말통우측옆에 하나 만들어줘"): 말N말 로고 오른쪽 ‹ 이전 (두 단계 이상 들어온 화면에서만) */
+/* 2.3.19 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말통우측옆에 하나 만들어줘"): 말앤말 로고 오른쪽 ‹ 이전 (두 단계 이상 들어온 화면에서만) */
 html body #top #u2Prev{display:none}
 html.ui2 body:not(.hdH) #top #u2Prev.on{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:30px;min-width:30px;height:54px;padding:0;margin:0 -2px 0 -2px;border:0;border-radius:12px;background:none;color:var(--u2m);font:700 11px var(--sans);white-space:nowrap}
 html.ui2 body:not(.hdH) #top #u2Prev.on b{color:var(--u2p);font-size:34px;line-height:.8;font-weight:700}
@@ -2224,7 +2224,7 @@ html body #swGh .gk{height:150px;margin-top:4px;border-radius:22px;background:rg
 html body #swGh .gk+.gk{height:110px;margin-top:14px}
 html body.swDrag #top{z-index:296}
 html body.swDrag #moreHint{visibility:hidden}
-/* 말N말: 로고 글자의 N은 작게 · 글자 가운데 높이 */
+/* 말앤말: 로고 글자의 N은 작게 · 글자 가운데 높이 */
 html body .nN{font-size:.58em;vertical-align:.32em;margin:0 .05em;color:#e8584a;font-style:normal}
 /* 2.9.44 말풍선 선택 읽기 체크 = B1·B2·C1 튜닝 오른쪽 · 2.9.45 이름 '말풍선 누르면 듣기' · 2.9.50 '말풍선 음소거'(체크 = 소리 없음) · 2.9.47 오너: "말풍선 소리로바꿔달라는 말이었어 체크하면 말풍선 소리나게" → '말풍선 소리' */
 html body .u2Tun .tunInfo{align-items:center;gap:10px}
@@ -2242,7 +2242,7 @@ html body .tkTap{animation:tkTap .35s ease}
 html body .tkMute{border:1.5px solid var(--line,#e5d9cf);background:#fff;color:var(--cocoa);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
 html body .tkMute.on{background:#fde8e4;border-color:#e8584a;color:#c2412f}
 html.dark body .tkMute{background:#2a2a2e;color:#eee;border-color:#555}
-/* 2.9.51 (오너: "로고와 바탕화면 아이콘 이모티콘 모두 이걸로 바꿀게" · "평면이미지도 참고해" · "다크모드"): 로고 = 두 친구 하트 + 말N말 글자 + 비행기가 한 장인 그림.
+/* 2.9.51 (오너: "로고와 바탕화면 아이콘 이모티콘 모두 이걸로 바꿀게" · "평면이미지도 참고해" · "다크모드"): 로고 = 두 친구 하트 + 말앤말 글자 + 비행기가 한 장인 그림.
    앱 안은 작게 보여 또렷한 평면 그림(img/ui/maltong.webp) · 다크모드는 흰 글자 그림(maltong-dark.webp) · 바탕화면 아이콘은 입체 그림. 그림에 글자가 있어 옆 글자는 숨김 */
 html body .mtl b,html body .lgHome small{display:none}
 html body .mtl i{width:3.2em;height:2.7em}
@@ -2705,19 +2705,19 @@ html.boot.dark{background-color:#1d1a18}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline"><!-- 2.10.46+ (오너 12-15 R38 "영어 5000단어를 최빈도 순으로" · 이름 바꿀 때 빠졌던 것 되살림) -->최빈도 순 <span id="tagL0">영어</span> 5,000단어로<br>드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div>
+      <div class="tagline"><!-- 2.10.46+ (오너 12-15 R38 "영어 5000단어를 최빈도 순으로" · 이름 바꿀 때 빠졌던 것 되살림) -->최빈도 순 <span id="tagL0">영어</span> 5,000단어로<br>드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div>
     </div>
   </aside>
-  <div id="vocWrap"><div class="wrapTop"><button type="button" class="lgHome" id="vocHome" title="말N말 처음 화면으로" aria-label="말N말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button><b id="vocTt">단어장</b></div><iframe id="vocFrame" title="단어장"></iframe></div>
+  <div id="vocWrap"><div class="wrapTop"><button type="button" class="lgHome" id="vocHome" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button><b id="vocTt">단어장</b></div><iframe id="vocFrame" title="단어장"></iframe></div>
   <div id="jaWrap"><iframe id="jaFrame" title="일본어 드라마"></iframe></div>
   <div id="topTint" aria-hidden="true" style="display:none"></div>
-  <div id="u2Why" role="dialog" aria-label="왜 말N말?"></div>
+  <div id="u2Why" role="dialog" aria-label="왜 말앤말?"></div>
   <main id="main">
     <header id="top">
-      <button class="ic lgHome" id="u2Back" type="button" title="말N말 처음 화면으로" aria-label="말N말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button>
+      <button class="ic lgHome" id="u2Back" type="button" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button>
       <button class="ic" id="u2Prev" type="button" title="이전 화면" aria-label="이전 화면"><b aria-hidden="true">‹</b><small>이전</small></button>
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle"><span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
+      <div id="tt"><div id="tTitle"><span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어 복습 (드라마에 나온 단어 카드)"><svg class="i"><use href="#i-voc2"/></svg><span>단어 복습</span></button>
@@ -2775,7 +2775,7 @@ html.boot.dark{background-color:#1d1a18}
   </div>
 </div>
 <div id="itp" role="dialog" aria-modal="true" aria-label="통역">
-  <div id="itTop"><button id="itBack" class="lgHome" type="button" title="말N말 처음 화면으로" aria-label="말N말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button><b class="itTt">통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
+  <div id="itTop"><button id="itBack" class="lgHome" type="button" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button><b class="itTt">통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
   <div class="scrT" data-scr="3"><div class="scrTx"><h2 class="u2H">통역</h2><p class="u2Hs">마주 앉은 사람과 한국어 ↔ 영어</p></div></div>
   <div class="itSide you"><div class="itL"><span id="itYouL">English · for you</span><span id="itYouS"></span></div><div id="itLogY"></div><div class="itFixH" id="itFixHY" lang="en"></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will show it in Korean.</div></div>
   <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn" id="itStop" type="button" hidden aria-label="통역 멈춤"><span class="itSq" aria-hidden="true"></span><span>멈춤</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button><div id="itMidR"><div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div><div id="itSens"><span class="isL">감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div></div></div>
@@ -2792,7 +2792,7 @@ html.boot.dark{background-color:#1d1a18}
   <h3 class="mhAlw">늘 켜 두려면 (설정에서 한 번만)</h3>
   <p class="mhS">한 번만 허용해 두면 AI가 말한 뒤 바로 말할 수 있어요.</p>
   <section data-os="ios"><h3>아이폰</h3><ol>
-    <li class="mhSa"><b>홈 화면에 추가한 말N말</b>·Safari: <b>설정</b> 앱 → <b>앱</b> → <b>Safari</b> → 아래 <b>마이크</b> → <b>허용</b> (또는 <b>묻기</b>)<br><small>Chrome에서 홈 화면에 추가했어도 홈 화면 앱은 <b>Safari</b> 설정을 따라요 · iOS 17 이하: 설정 → Safari → 마이크</small></li>
+    <li class="mhSa"><b>홈 화면에 추가한 말앤말</b>·Safari: <b>설정</b> 앱 → <b>앱</b> → <b>Safari</b> → 아래 <b>마이크</b> → <b>허용</b> (또는 <b>묻기</b>)<br><small>Chrome에서 홈 화면에 추가했어도 홈 화면 앱은 <b>Safari</b> 설정을 따라요 · iOS 17 이하: 설정 → Safari → 마이크</small></li>
     <li class="mhCr">Chrome 브라우저 안에서 열었다면: <b>설정</b> 앱 → <b>앱</b> → <b>Chrome</b> → <b>마이크</b> 켜기</li>
     <li>Safari 주소창 왼쪽 <b>가가</b> → <b>웹사이트 설정</b> → <b>마이크</b> → <b>허용</b></li>
     <li>말을 받아쓰지 못하면: 설정 → <b>일반</b> → <b>키보드</b> → <b>받아쓰기 활성화</b> 켜기</li>
@@ -2899,7 +2899,7 @@ html.boot.dark{background-color:#1d1a18}
       <div style="font-size:12px;color:var(--mute);margin-top:6px" id="trkNote"></div>
       <div id="trkViewBox" style="display:none;margin-top:10px"><div style="font-size:13px;font-weight:600">목록에 보일 분야</div><div class="chips" id="trkView"></div></div>
     </div>
-    <div class="myRoleIn" id="myRoleSet" style="display:none"><div class="myRoleTag">✨ 말N말 특화 기능 · 나만의 드라마</div><div class="myRoleT1">✏️ 내 역할을 직접 적기<em class="lockb" id="myRoleLk">🔒 구독 회원 맛보기 3편</em></div>
+    <div class="myRoleIn" id="myRoleSet" style="display:none"><div class="myRoleTag">✨ 말앤말 특화 기능 · 나만의 드라마</div><div class="myRoleT1">✏️ 내 역할을 직접 적기<em class="lockb" id="myRoleLk">🔒 구독 회원 맛보기 3편</em></div>
       <div class="myLvT">수준 고르기 <b>(필수)</b> <span id="myLvD"></span></div>
       <div class="myLv" id="myRoleLv"><button type="button" data-lv="A1">A1</button><button type="button" data-lv="A2">A2</button><button type="button" data-lv="B1">B1</button><button type="button" data-lv="B2">B2</button><button type="button" data-lv="C1">C1</button><button type="button" data-lv="C2">C2</button></div>
       <textarea id="myRoleT" rows="3" maxlength="200" placeholder="예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조."></textarea>
@@ -2917,7 +2917,7 @@ html.boot.dark{background-color:#1d1a18}
     <div class="set" id="walkSet"><label class="sw">처음 화면에 걸어 다니는 캐릭터 <input type="checkbox" id="walkOn"></label></div>
     <div class="set" id="vtAiSet"><div class="lb">공부방 도우미 <span style="font-weight:400;font-size:12px;color:var(--mute)">AI가 글을 옮기거나 고쳐 줘요 · 보안 공부방에서는 쓰지 않음</span></div><label class="sw">말풍선 번역 · 보내기 전 번역 <input type="checkbox" id="vtTrOn"></label><label class="sw">보내기 전 오타 고치기 <input type="checkbox" id="vtFixOn"></label></div>   <!-- 2.10.56 오너: "번역 켜고, 오타수정 둘 다 선택사항으로" -->
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
-    <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button><button class="btn g" id="bWhy">💡 왜 말N말? 다시 보기</button>
+    <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button><button class="btn g" id="bWhy">💡 왜 말앤말? 다시 보기</button>
     <div class="set" id="u2Set"><label class="sw">새 화면 (2.0) 쓰기 <input type="checkbox" id="u2O"></label><div style="font-size:12px;color:var(--mute);margin:-2px 0 6px">끄면 예전 화면(1.64)으로 돌아가요 · 언제든 다시 켤 수 있어요</div></div>
     <div class="set" id="paceBox" style="display:none"><div class="lb">내 진도</div>
       <div class="pl" id="paceL"></div>
@@ -2967,7 +2967,7 @@ html.boot.dark{background-color:#1d1a18}
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div class="setfoot"><div><span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span> (Mal N Mal) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
+    <div class="setfoot"><div><span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span> (Mal N Mal) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="ctc">문의 메일: <a href="mailto:help@malnmal.com">help@malnmal.com</a></div>
       <div class="ctc lgl"><a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="https://malnmal.com/legal/oss.html" target="_blank" rel="noopener">오픈소스 라이선스</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 소리 듣기 (멈춰 있으면 그 문장 하나만 · 재생 중이면 그 문장부터 이어서 · 튜닝 옆 '말풍선 음소거'를 체크하면 위치만 옮김)</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
@@ -2980,7 +2980,7 @@ html.boot.dark{background-color:#1d1a18}
   <div class="gbox">
     <img src="img/intro.jpg" alt="" class="gintro">
     <img src="icon-192.png" alt="" class="glogo">
-    <h2><span class="mtl big" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span>에 오신 걸 환영해요</h2>
+    <h2><span class="mtl big" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span>에 오신 걸 환영해요</h2>
     <div class="gsub">드라마로 듣고, AI와 영어로 말해요</div>
     <div id="gA2" class="a2" style="display:none"></div>
     <div id="gMsg"></div>
@@ -3019,9 +3019,9 @@ html.boot.dark{background-color:#1d1a18}
 <script>
 'use strict';
 /* =========================================================
-   말N말 (Mal N Mal · 옛 이름 말통 (Maltong), 옛 이름 Airport Diaries Player) – client
+   말앤말 (Mal N Mal · 옛 이름 말N말 · 말통 (Maltong), 옛 이름 Airport Diaries Player) – client
    ========================================================= */
-var MK_HTML = '<span class="mtl" role="img" aria-label="말N말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span>';   // 1.57.0 글자 스티커 → 2.3.9 (오너: "기존 말통은 없어지는거야 새로운 이모티콘 밑에 말통이라고써"): 이모티콘 + 말N말
+var MK_HTML = '<span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span>';   // 1.57.0 글자 스티커 → 2.3.9 (오너: "기존 말통은 없어지는거야 새로운 이모티콘 밑에 말통이라고써"): 이모티콘 + 말앤말
 const $ = s => document.querySelector(s);
 const au = $('#au');
 /* 1.63.0 (오너: "위 흐린 건 똑같아 · 난 사파리 아니고 크롬"): iOS 26 브라우저는 상태 표시줄 아래 약 40pt까지 흐리게 덮음 → iPhone·iPad 브라우저에서만
@@ -3130,7 +3130,7 @@ function themeApply() {
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#1b1613' : '#ffeadf';
   dkFrames();
 }
-/* 안에 든 화면: 단어장은 자기 어두운 화면을 말N말 설정에 맞춤 · 일본어 드라마 쪽은 같은 변환을 그 문서에 */
+/* 안에 든 화면: 단어장은 자기 어두운 화면을 말앤말 설정에 맞춤 · 일본어 드라마 쪽은 같은 변환을 그 문서에 */
 function dkFrames() {
   try { const d = $('#vocFrame').contentDocument; if (d && d.documentElement && d.body) d.documentElement.dataset.theme = DK_ON ? 'dark' : 'light'; } catch (e) { }
   try { const d = $('#jaFrame').contentDocument; if (!d || !d.body) return; const H = d.documentElement; let el = d.getElementById('dkCss');
@@ -3217,9 +3217,9 @@ function walkTalk() { const d = new Date(), h = d.getHours(), wd = d.getDay(), L
   if (wd === 0 || wd === 6) L.push('주말이다!', '쉬는 날엔 드라마!'); else if (wd === 5 && h >= 12) L.push('불금이다!'); else if (wd === 1 && h < 14) L.push('월요일 힘내요!');
   return L[Math.floor(Math.random() * L.length)]; }
 /* 2.9.22 (오너: "캐릭터끼리는 자기들 끼리 대화 하는것 처럼 하다가 자기 홍보를 하는걸로 해줘. 일상 대화하다가..그래도 드라마지~, AI도 말잘해 뭐 이렇게 귀엽게 홍보대사 역할을 하는 컨셉으로 해줘."):
-   아래 캐릭터가 둘 이상이면 9~18초마다 둘이 말을 주고받음 · 일상 말 → 맞장구 → 말N말 자랑 순서 · 대화 중에는 혼자 하는 말을 쉼
-   혼자 말할 때도 가끔 말N말 자랑 */
-const WALK_PROMO = ['그래도 드라마지~', 'AI도 말 잘해!', '통역도 해 줘요!', '단어도 외워 줘요!', '말N말 최고!', '같이 들어요~', '드라마 한 편 어때?', 'AI랑 수다 떨자!'];
+   아래 캐릭터가 둘 이상이면 9~18초마다 둘이 말을 주고받음 · 일상 말 → 맞장구 → 말앤말 자랑 순서 · 대화 중에는 혼자 하는 말을 쉼
+   혼자 말할 때도 가끔 말앤말 자랑 */
+const WALK_PROMO = ['그래도 드라마지~', 'AI도 말 잘해!', '통역도 해 줘요!', '단어도 외워 줘요!', '말앤말 최고!', '같이 들어요~', '드라마 한 편 어때?', 'AI랑 수다 떨자!'];
 const WALK_RE = ['맞아요~', '나도 나도!', '그러게요', '진짜요?', '헤헤', '그쵸?', '완전 공감!'];
 const WALK_CHAT = [
   ['오늘 뭐 했어요?', '그냥 뒹굴뒹굴…', '그래도 드라마지~', '한 편만 듣자!'],
@@ -3229,11 +3229,11 @@ const WALK_CHAT = [
   ['단어가 안 외워져…', '나도 그래요', '단어 · 표현 있잖아!', '조금씩 하면 돼요'],
   ['배고프다~', '나도…', '밥 먹으면서 한 편!'],
   ['어제 그 장면 봤어요?', '봤어요! 대박!', '다음 화 궁금해~', '내일 또 나와요!'],
-  ['발음이 걱정돼요', 'AI한테 말해 봐요', '고쳐 주더라!', '말N말 최고!'],
+  ['발음이 걱정돼요', 'AI한테 말해 봐요', '고쳐 주더라!', '말앤말 최고!'],
   ['일본 여행 가요!', '일본어도 돼요?', '당연하죠~', 'こんにちは!'],
   ['오늘 피곤해…', '푹 쉬어요', '누워서 들으면 돼요~'],
-  ['우리 뭐 해요?', '말N말 자랑이요!', '드라마 짱!', 'AI도 짱!'],
-  ['친구한테 자랑할래요', '뭘요?', '말N말이요!', '같이 해요~'],
+  ['우리 뭐 해요?', '말앤말 자랑이요!', '드라마 짱!', 'AI도 짱!'],
+  ['친구한테 자랑할래요', '뭘요?', '말앤말이요!', '같이 해요~'],
   ['나 주인공 같지?', '드라마 속에서?', '내 역할로 나와요!', '신기하다~'],
   ['회의 때 떨려요…', '미리 연습해요', 'AI가 상대해 줘요!']];
 const wPick = A => A[Math.floor(Math.random() * A.length)];
@@ -3428,7 +3428,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) walkS
 addEventListener('resize', () => { if (WALK_G.length) walkGBox(); });
 /* 2.9.11 휴대폰 글자 크기를 키운 사람 (오너: "텍스트를 크게 하는사람들은 어떻게 해야돼? 텍스트들이 다 넘치는데")
    · 1.12배부터: html.bigtx (버튼 높이 자동 · 줄 바꿈 · 좁은 칸은 위아래로)
-   · 1.3배를 넘으면: 말N말 화면 글자는 1.3배까지만 키움 (그 위로는 화면이 깨짐 · 가사 크기는 설정의 글자 크기로 더 키울 수 있음) */
+   · 1.3배를 넘으면: 말앤말 화면 글자는 1.3배까지만 키움 (그 위로는 화면이 깨짐 · 가사 크기는 설정의 글자 크기로 더 키울 수 있음) */
 const TZ_CAP = 1.3, TZ_BIG = 1.12; let TZ = 1;
 function tzMeasure(D) {
   D = D || document; const e = D.createElement('div'); e.setAttribute('aria-hidden', 'true');
@@ -3557,7 +3557,7 @@ document.addEventListener('click', async e => {
   else if (k === 'chrome') location.href = 'intent://' + location.host + location.pathname + (vf ? '?vf=' + vf[1] : '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
   else if (k === 'copy') { try { await navigator.clipboard.writeText(u); toast('주소를 복사했습니다\nSafari(안드로이드는 Chrome) 주소창에 붙여 넣으세요', 4000); } catch (x) { prompt('이 주소를 복사해 Safari(안드로이드는 Chrome)에서 여세요', u); } }
 });
-/* 2.4.16 (서버 5.13.7 · 오너 "로그인 링크로해"): 인증 메일의 [말N말 열기 · 바로 로그인] 단추 = 주소 끝 #ml=열쇠 → 주소에서 바로 지우고, 서버 확인(cfg) 뒤 login type=link 로 */
+/* 2.4.16 (서버 5.13.7 · 오너 "로그인 링크로해"): 인증 메일의 [말앤말 열기 · 바로 로그인] 단추 = 주소 끝 #ml=열쇠 → 주소에서 바로 지우고, 서버 확인(cfg) 뒤 login type=link 로 */
 let ML_K = '';
 /* 2.9.68 (오너: "홈 화면에 추가 하면은 ... 인증 코드를 또 물어 보는데 ... 브라우저에서 1번 만으로 끝내고 그거를 그대로 쓸 수는 없나"):
    아이폰은 브라우저와 홈 화면 앱이 저장 공간을 따로 써서 로그인이 안 넘어감 → 브라우저에서 로그인해 있으면 1회용 열쇠 (서버 5.19.2 · 6시간) 를
@@ -4586,7 +4586,7 @@ function status() {
 function setMediaMeta() {
   if (!('mediaSession' in navigator) || !cur) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: label(cur.f).t1 + ' · ' + (label(cur.f).t2 || ''), artist: '말N말', album: cur.f.flabel || '' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: label(cur.f).t1 + ' · ' + (label(cur.f).t2 || ''), artist: '말앤말', album: cur.f.flabel || '' });
     const ms = navigator.mediaSession;
     ms.setActionHandler('play', () => play(true)); ms.setActionHandler('pause', pause);
     ms.setActionHandler('previoustrack', () => dayStep(-1)); ms.setActionHandler('nexttrack', () => dayStep(1));
@@ -5283,8 +5283,8 @@ function listShut() {
   if (k && was && MODE === 'diary') { U2SUB = k.slice(1); setMode('home'); const h = $('#homeMain'); if (h) h.scrollTop = 0; }
 }
 $('#bListClose').onclick = listShut;   // 1.62.4 (오너: "둘 다 닫기가 안 눌러져"): 1.62.0에서 이 줄이 위 줄의 // 설명 안으로 들어가 꺼져 있었음
-/* 1.59.10 (오너: "말통를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말N말 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
-/* 2.3.18 (오너: "처음으로 버튼 없애주고 말통 버튼으로 처음으로 가게해줘"): 드라마 다이어리·단어·표현 안의 ‹ 처음으로 단추를 없애고, 왼쪽 위 말N말 로고가 처음 화면으로 */
+/* 1.59.10 (오너: "말통를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말앤말 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
+/* 2.3.18 (오너: "처음으로 버튼 없애주고 말통 버튼으로 처음으로 가게해줘"): 드라마 다이어리·단어·표현 안의 ‹ 처음으로 단추를 없애고, 왼쪽 위 말앤말 로고가 처음 화면으로 */
 $('#tt').onclick = () => { if ($('#itp').classList.contains('on')) { goHome(); return; } if (!$('#tTitle .mtl')) { openList(); return; } if (MODE !== 'home') { U2SUB = ''; setMode('home'); } else if (U2SUB) { U2SUB = ''; homeRender(); const h = $('#homeMain'); if (h) h.scrollTop = 0; } else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
@@ -6809,7 +6809,7 @@ function itStopAll() {   // 2.3.9 옆 [멈춤]: 실시간 통역 · 문장 통�
 }
 $('#itNav').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; const g = b.dataset.g; if (g === 'it') return;   /* 2.10.11 통역 아래 바로가기 (오너: "하단에는 바로가기를 넣어줘") */
   goHome(); if (g === 'talk') openTalk(); else if (g !== 'home') { U2SUB = g; homeRender(); } try { scrUp(); } catch (x) { } };
-$('#itX').onclick = itClose; $('#itBack').onclick = goHome;   // 2.3.6 닫기(X) 대신 위 줄 ‹ 처음 · 2.3.11 말N말 로고 = 처음 화면
+$('#itX').onclick = itClose; $('#itBack').onclick = goHome;   // 2.3.6 닫기(X) 대신 위 줄 ‹ 처음 · 2.3.11 말앤말 로고 = 처음 화면
 $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').checked);
 /* 2.1.0 실시간 통역 (오너: "통역용 api는 최신형 모델을 사용해서 일본어는 말하는 도중에라도 일본어로 음성 변환해 주고 그 반대도 마찬가지 ·
    한국어 음성 중간에 일본어가 나오면 일어를 한국어로 통역하고") – 서버 v5.11.0+가 주는 1회용 열쇠로 Google 실시간 통역 모델(Gemini Live Translate)에 바로 붙음.
@@ -7762,13 +7762,13 @@ function u2Common(f) {
     return d <= 5 ? `🎬 Day ${n - 1}까지는 모두 같이 듣는 첫 이야기(${who}) · 내 역할(${trkName(my)}) 이야기는 Day ${n}부터` : `🎬 이 편은 예전 역할(${who}) 이야기 · 내 역할(${trkName(my)}) 이야기는 Day ${n}부터`;
   } catch (e) { return ''; }
 }
-/* 2.4.13 (오너: "말통웹앱공유링크를 홈화면에 있는 말통에 만들어줘 iKON도 공유 하는 아이콘과 말통 아이콘을 합성 해서 만들어 줘"): 처음 화면 '말N말 공유하기' – 공개판 주소만 보냄 */
+/* 2.4.13 (오너: "말통웹앱공유링크를 홈화면에 있는 말통에 만들어줘 iKON도 공유 하는 아이콘과 말통 아이콘을 합성 해서 만들어 줘"): 처음 화면 '말앤말 공유하기' – 공개판 주소만 보냄 */
 const SHARE_URL = 'https://malnmal.com/';
 async function appShare() {
   const ref = LIB && LIB.me && LIB.me.ref, url = SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : '');   // 서버 5.13.7: me.ref (내 추천 코드) → 받은 사람은 바로 가입
   const d = { title: '말앤말', text: '말앤말 – 상황 맞춤형 드라마(영어·일어)로 업무 능력 향상, 강력한 보안 대화로 안전한 네트워킹.' + (verGE(AUTH.v, '5.13.7') ? ' 정식 출시 전에 메일 주소로 가입하면 상급 구독 회원 권한을 기한 없이 무료로 써요.' : '') + ' 열어서 홈 화면에 추가하면 앱처럼 쓸 수 있어요.', url };
   try { if (navigator.share) { await navigator.share(d); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(d.text + '\n' + d.url); toast('말N말 주소를 복사했어요 · 카톡이나 문자에 붙여 넣어 보내세요', 3500); }
+  try { await navigator.clipboard.writeText(d.text + '\n' + d.url); toast('말앤말 주소를 복사했어요 · 카톡이나 문자에 붙여 넣어 보내세요', 3500); }
   catch (e) { window.prompt('이 주소를 복사해서 보내 주세요', url); }
 }
 /* 2.9.65 초대 보상 (오너 12-22: "초대를 보내기만해도 게임처럼 락을 풀어주는건어때" · "카톡으로보내기버튼을 누르는걸알수없나?" · "지난데이 모두가 하루 열리는건어때" · "하루에한번")
@@ -7787,7 +7787,7 @@ function ivGift() { const me = (LIB && LIB.me) || {}; return me.unl || /^(owner|
 function ivCardHTML() {
   if (!ivCan()) return '';
   const v = ivMe() || {}, left = ivLeft(v), n = v.n || 0;
-  const st = left ? `🔓 ${v.on === 'all' ? '지난 Day 모두 열림' : '다음 Day 먼저 열림'} · ${left} 남음` : v.today ? '오늘 보상은 받았어요 · 내일 또 열 수 있어요' : ivGift() ? `친구에게 보내면 🔓 ${ivGift()}` : '친구에게 말N말을 알려 주세요';
+  const st = left ? `🔓 ${v.on === 'all' ? '지난 Day 모두 열림' : '다음 Day 먼저 열림'} · ${left} 남음` : v.today ? '오늘 보상은 받았어요 · 내일 또 열 수 있어요' : ivGift() ? `친구에게 보내면 🔓 ${ivGift()}` : '친구에게 말앤말을 알려 주세요';
   const bd = IV_BADGE.map(x => `<span class="ivB${n >= x ? ' on' : ''}">${n >= x ? '🎖️' : '🔒'} ${x}</span>`).join('');
   return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b>💬 카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b ? `<span class="ivBn">⚡ 빠른 대화 보너스 ${v.b}분 (친구 가입 보상)</span>` : ''}<i>›</i></button>`;
 }
@@ -7883,7 +7883,7 @@ function u2Render() {
   } else
   hSet(H, `<div class="u2">
     ${scrT(0)}
-    <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말N말 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
+    <button class="u2Role u2RoleC u2Head" id="u2R" type="button"><span class="u2HTop"><span class="u2RTag">✨ 말앤말 특화 기능</span>${AUTH.t ? `<span class="u2MyW">${esc(myPill())} ›</span>` : ''}</span><span class="u2Lead"><b>${fja ? '내가 주인공인 일본어 드라마' : '내가 주인공인 영어 드라마'}</b><span>${fja ? '오늘 들은 말을 다음 여행에서' : '오늘 들은 대사를 내일 현장에서'}</span></span><span class="u2Who"><span class="u2Bub"><span class="u2RNow"><span class="u2Nm">${esc(heroNmNow())}</span> · ${fja ? esc(jaSerOf().n.split(' · ')[0]) : key === 'my' ? '✨ 내가 정한 역할' : trk ? esc(trk) : esc(heroRoleLabel().replace(/^나는 /, ''))}</span><span class="u2RGo">${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</span></span></span></button>
     <div class="u2Today u2TodayS" id="u2D"><span class="u2Tr"><span class="u2Pic" style="background-image:url(img/ui/role/${heroPic()}.webp)"></span><span class="u2Tx"><span class="u2K">오늘의 한 편 · ${esc(p.how)}</span><span class="u2V">${esc(p.t1)}</span>${cardT2(p.t2) ? `<span class="u2T2">${esc(cardT2(p.t2))}</span>` : ''}${p.cm ? `<span class="u2Cm">${esc(p.cm)}</span>` : ''}</span></span>
       <span class="u2DRow"><button class="u2St u2StIn" id="u2St" type="button" aria-expanded="false"><span class="l"><b class="sN"><span class="flpW${String(st).length > 2 ? ' f3' : ''}" role="img" aria-label="${st}일">${flpHTML(st)}</span>일 연속 공부</b><br>오늘 할 일 [${G.map((g, i) => `<span class="u2Tk${g.ok ? ' on' : ''}" title="${g.t}${g.ok ? ' · 했어요' : ''}">${['듣기', '대화', '복습'][i]}</span>`).join('/')}]</span><i>⌄</i></button><button class="u2Play" id="u2DP" type="button">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</button></span></div>
     <div class="u2Gl" id="u2Gl" style="display:none"></div>
@@ -8012,7 +8012,7 @@ document.querySelectorAll('.flChip').forEach(b => b.onclick = e => { e.stopPropa
 document.addEventListener('click', e => { const P = $('#flPop'); if (P && P.classList.contains('on') && !e.target.closest('#flPop')) flPopClose(); });
 addEventListener('resize', () => flPopClose());
 flChipUI();
-/* 2.3.11 (오너: "말통아이콘은 모든 페이지마다 다 있어야되고 누르면 맨 초기화면으로 이동"): 어느 화면이든 왼쪽 위 말N말 로고 = 처음 화면 (통역·단어장·일본어 드라마·창 모두 닫음) */
+/* 2.3.11 (오너: "말통아이콘은 모든 페이지마다 다 있어야되고 누르면 맨 초기화면으로 이동"): 어느 화면이든 왼쪽 위 말앤말 로고 = 처음 화면 (통역·단어장·일본어 드라마·창 모두 닫음) */
 /* 2.9.36 (오너: "홈화면에서 가로로 스와이프하면 차례로 드라마 다이어리 · AI와 대화 · 통역 · 단어표현 이렇게 나오게 해줘"):
    처음 화면 ↔ 드라마 다이어리 ↔ AI와 대화 ↔ 통역 ↔ 단어·표현 – 손가락을 왼쪽으로 밀면 다음, 오른쪽으로 밀면 앞 (안드로이드·아이폰 같은 터치)
    안 넘기는 때: 튜너·입력 칸·밀대 위에서 시작 · 화면 양 끝 18px (브라우저 뒤로 가기 몸짓) · 창·목록이 열림 · AI와 대화 중 · 통역 중 */
@@ -8175,7 +8175,7 @@ function navBack() {
 { const sm = setMode, hr = homeRender; setMode = function () { const r = sm.apply(this, arguments); navNote(); return r; }; homeRender = function () { const r = hr.apply(this, arguments); navNote(); return r; }; }
 $('#u2Prev').onclick = navBack;
 $('#u2O').onchange = () => { S.ui1 = $('#u2O').checked ? 0 : 1; saveS(); U2SUB = ''; ui2Apply(); if (MODE === 'home') homeRender(); toast($('#u2O').checked ? '새 화면 (2.0)으로 바꿨어요' : '예전 화면 (1.64)으로 바꿨어요 · 설정에서 언제든 다시 켤 수 있어요', 3500); };
-/* 왜 말N말? 3장 – 새 화면을 처음 볼 때 한 번 (설정 → "왜 말N말? 다시 보기") · 끝나면 처음 사용 안내(obMaybe)로 */
+/* 왜 말앤말? 3장 – 새 화면을 처음 볼 때 한 번 (설정 → "왜 말앤말? 다시 보기") · 끝나면 처음 사용 안내(obMaybe)로 */
 const U2WHY = [
   ['1 · 내 일터가 무대', '내가 주인공인\n현장 외국어 드라마', '내 분야와 자리를 고르면, 그 자리의 주인공 이야기가 평일마다 한 편씩 이어져요. 흔한 앱처럼 누구나 배우는 문장이 아니라 내 일터에서 쓸 말이에요.', 'd'],
   ['2 · 들은 말로 바로 말하기', '드라마에서 배운 말로\nAI와 대화해요', '상황을 고르거나 들은 Day의 단어로 AI와 말해 봐요. 한국어로 말해도 외국어로 바꿔 주고, 외국어로 말하면 고칠 곳을 알려 줘요.', 't'],
@@ -8183,7 +8183,7 @@ const U2WHY = [
 ];
 let U2W = 0;
 /* 2.10.30 (오너: "새로 링크가 가도 기존 회원이면 굳이 초기 안내 안 해도 되잖아"): 안내를 봤는지는 이 기기에만 적혀 있어 새 브라우저·카톡 링크로 열면 다시 나왔음
-   → 로그인한 분은 서버 목록(LIB.me)이 온 뒤에 판단 · 이름·역할·시작점을 이미 정한 회원이면 '왜 말N말'과 처음 3단계를 건너뜀 */
+   → 로그인한 분은 서버 목록(LIB.me)이 온 뒤에 판단 · 이름·역할·시작점을 이미 정한 회원이면 '왜 말앤말'과 처음 3단계를 건너뜀 */
 function oldMem() { const m = LIB && LIB.me; return !!(m && (m.picked || m.named || (m.hero && m.hero.first) || m.start)); }
 function u2WhyMaybe() { if (AUTH.t && !(LIB && LIB.me)) return; if (!S.why2 && oldMem()) { S.why2 = 1; S.ob = 1; saveS(); }
   if (!ui2() || S.why2 || MODE !== 'home' || navigator.webdriver || $('#gate').classList.contains('show') || $('#ob').classList.contains('on')) { obMaybe(); return; } u2WhyOpen(); }
@@ -8459,7 +8459,7 @@ async function micDone(ch, type) {
 })();
 $('#akClaude').onclick = () => {
   const q = $('#akQ').value.trim(); if (!q) { toast('질문을 입력하세요'); return; }
-  const FN = cur && cur.f.ja ? '일본어' : '영어', txt = `${FN} 공부 중 질문이에요 (${cur && cur.f.ja ? '일본어 드라마' : '말N말 영어 드라마'} 오디오). 질문은 음성 입력이라 ${FN}가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 ${FN} 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;   // 1.63.0 일본어 Day면 일본어
+  const FN = cur && cur.f.ja ? '일본어' : '영어', txt = `${FN} 공부 중 질문이에요 (${cur && cur.f.ja ? '일본어 드라마' : '말앤말 영어 드라마'} 오디오). 질문은 음성 입력이라 ${FN}가 한글 소리대로 적혀 있을 수 있어요. 한국어로 짧게 답해 주세요: 제가 말하려던 ${FN} 문장 추측 → 그렇게 말해도 되는지 → 원래 문장과 차이 → 더 자연스러운 표현.\n\n[문맥]\n${akCtx()}\n\n[질문]\n${q}`;   // 1.63.0 일본어 Day면 일본어
   window.open('https://claude.ai/new?q=' + encodeURIComponent(txt), '_blank');
 };
 /* ---------- 출력: the open day (or the days ticked in the list) as a clean page – English, Korean, words.
@@ -8473,7 +8473,7 @@ function printDay(f, bs) {
     const ko = b.ko ? `<div class="pko">${esc(heroize(b.ko))}</div>` : '';
     if (b.kind === 'title') {
       close(); const K = KO[koKey(b.day, b.adv)] || (b.adv === 3 ? null : KO[b.day]) || {};
-      out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}말N말 드라마 다이어리</div>`;
+      out += `<h1>Day ${b.day} · ${esc(b.parts.join(' '))}</h1><div class="psub">${esc([K.date, K.title_ko].filter(Boolean).join(' · '))}${K.date || K.title_ko ? ' — ' : ''}말앤말 드라마 다이어리</div>`;
       const fi = S.cut !== false && imgFile(b.day, !!b.adv), iu = fi && IMG['img:' + fi.id] && IMG['img:' + fi.id].url;
       if (iu) out += `<img class="pcut" src="${iu}" alt="">`;
       head = true; continue;
@@ -8489,8 +8489,8 @@ function printDay(f, bs) {
     else out += `<div class="pl pn">${enHTML(b.parts.join(' '))}${ko}</div>`;
   }
   close();
-  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말N말 드라마 다이어리</div>` + out; }
-  return `<section class="pday">${out}<div class="pfoot">말N말 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다.</div></section>`;
+  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말앤말 드라마 다이어리</div>` + out; }
+  return `<section class="pday">${out}<div class="pfoot">말앤말 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다.</div></section>`;
 }
 /* 1.63.0 (오너: "메뉴도 똑같이"): 일본어 Day 출력 – 일본어(후리가나) · 한글 발음 · 해석, 그날 그림, 오늘의 표현·단어 표 */
 function printJaDay(f, bs, pic) {
@@ -8503,7 +8503,7 @@ function printJaDay(f, bs, pic) {
   for (const b of bs) {
     const l = b.j || {}, ko = b.ko ? `<div class="pko">${esc(b.ko)}</div>` : '';
     if (b.kind === 'title') {
-      close(); out += `<h1>Day ${b.ja}${A ? ' · ' + JA_LV[A] : ''} · ${jx(l)}</h1><div class="psub">${esc([b.ko, l.kr ? '[' + l.kr + ']' : ''].filter(Boolean).join(' '))} — 말N말 일본어 드라마 다이어리</div>`;
+      close(); out += `<h1>Day ${b.ja}${A ? ' · ' + JA_LV[A] : ''} · ${jx(l)}</h1><div class="psub">${esc([b.ko, l.kr ? '[' + l.kr + ']' : ''].filter(Boolean).join(' '))} — 말앤말 일본어 드라마 다이어리</div>`;
       if (pic && S.cut !== false) out += `<img class="pcut" src="${pic}" alt="">`;
       head = true; continue;
     }
@@ -8516,8 +8516,8 @@ function printJaDay(f, bs, pic) {
     else out += `<div class="pl pn">${jx(l)}${kr(l)}${ko}</div>`;
   }
   close();
-  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말N말 일본어 드라마 다이어리</div>` + out; }
-  return `<section class="pday pja">${out}<div class="pfoot">말N말 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다. 한글 발음은 읽기를 돕는 참고용이에요.</div></section>`;
+  if (!head) { const L = label(f); out = `<h1>${esc(L.t1)}</h1><div class="psub">${esc(L.t2 || '')} — 말앤말 일본어 드라마 다이어리</div>` + out; }
+  return `<section class="pday pja">${out}<div class="pfoot">말앤말 · ${esc(new Date().toLocaleDateString('ko-KR'))} 출력 · 등장인물과 사건은 모두 지어낸 것입니다. 한글 발음은 읽기를 돕는 참고용이에요.</div></section>`;
 }
 /* 출력 (v1.13): choose PDF file or print. PDF = the same page, made on the phone (html2pdf, lib/ in this site, loaded on first use) */
 let PRT = null;   // { ids, html, name, blob }
@@ -8617,7 +8617,7 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: () => ivSend(),   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
-      home: vltHome, expr: vltExpr, exprStop, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말N말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
+      home: vltHome, expr: vltExpr, exprStop, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
   if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to) => gsPost('msgAi', { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }).then(r => (r && r.out) || '');   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
   if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = text => gsPost('msgAi', { tx: String(text || '').slice(0, 2000), mode: 'fix' }).then(r => (r && r.out) || '');   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
   try { Vault._tr = !!a.trans; Vault._fx = !!a.fix; } catch (e) { }   /* 2.10.56 서버 판을 늦게 알았을 때 열 때 다시 부르기 위한 표시 */
@@ -8655,7 +8655,7 @@ async function vltInvite(o) {   /* 2.9.91 공부방 친구 초대를 카톡으�
   } catch (e) { return false; }
 }
 function vltHas(t) { try { return !!(window.Vault && Array.isArray(Vault.tabs) && Vault.tabs.indexOf(t) >= 0); } catch (e) { return false; } }   /* 2.10.37 vault.js 가 아는 화면 (예: ['lg','fr','ch','vt','me']) */
-/* 2.10.37 공부방 쪽 맨 위 말N말 그림 = 학습 홈 (Vault.init 의 home) */
+/* 2.10.37 공부방 쪽 맨 위 말앤말 그림 = 학습 홈 (Vault.init 의 home) */
 function vltHome() { try { if (window.Vault && document.getElementById('vaultHost')) Vault.close(); } catch (e) { } if (history.state && history.state.vlt) { try { history.back(); } catch (e) { } } closeAll(); goHome(); const h = $('#homeMain'); if (h) h.scrollTo({ top: 0 }); }
 /* 2.10.37 라운지 '오늘의 표현': 영어 = 단어장(같은 주소의 IndexedDB 'kdv')에 받아 둔 다이어리 단어 예문 · 일본어 = 일본어 드라마 대사(소리 구간 그대로). 날마다 하나씩 바뀜 · 없으면 null */
 const exprDayN = () => { const d = new Date(Date.now() + 9 * 3600e3); return Math.floor(d.getTime() / 864e5); };
@@ -9469,7 +9469,7 @@ function vocPre() {
   if (flSel() === 'ja' || !AUTH.t || !LIB || !LIB.me || LIB.me.lite || LIB.me.ended || (AUTH.req && !AUTH.t)) return;
   setTimeout(() => { if (swpCur() === 4) vocLoad(); }, 600);
 }
-window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) goHome(); } });   // 2.3.12 단어장 맨 위 말N말 로고 = 처음 화면 (위의 말N말 줄은 숨김)   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말N말 처음 화면
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdv === 'close') { closeVoc(); if (e.data.home) goHome(); } });   // 2.3.12 단어장 맨 위 말앤말 로고 = 처음 화면 (위의 말앤말 줄은 숨김)   // 1.56.0: 단어장 아래 탭 '처음 화면' → 말앤말 처음 화면
 $('#bVoc').onclick = openVoc;
 /* 1.59.0 일본어 맛보기 (../ja/): 다온의 2주 출장 10화 – 소리·글은 저장소의 정적 파일, 서버·로그인 없이 누구나. 매일 새로 만들지 않음 */
 const JA_URL = new URL(location.pathname.includes('/me-') ? '../ja/' : 'ja/index.html', location.href).href;
@@ -9497,7 +9497,7 @@ function jaRange(N, A) { A = +A || 0; const a = jaAcc(); if (!N && A) return { l
 function jaNext() { const s = jaSt(), d = s.done || {}, R = jaRange(s.n || 10); if (s.last && !d[s.last] && s.last >= R.lo && s.last <= R.hi) return { n: s.last, done: 1 }; for (let i = R.lo; i <= R.hi; i++) if (!d[i]) return { n: i, done: i > 1 ? 1 : 0 }; return { n: R.hi, done: 1 }; }
 function jaWordsLock() { const a = jaAcc(); if (!a || !a.lite) return false; toast('🔒 일본어 단어장은 구독 회원 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 읽는 법 · 예문 · 복습\n영어·일본어 모두 구독 하나로 열려요\n' + a.price, 6000); return true; }
 function closeJa() { $('#jaWrap').classList.remove('show'); if (MODE === 'home') homeRender(); }
-window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'close') { closeJa(); if (e.data.home) goHome(); } });   // 2.3.11 일본어 쪽 말N말 로고 = 처음 화면
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'close') { closeJa(); if (e.data.home) goHome(); } });   // 2.3.11 일본어 쪽 말앤말 로고 = 처음 화면
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.kdj === 'voc') openJv(); });   // 1.61.6 일본어 목록의 단어장 단추
 /* 1.61.4 (오너: "Day 8까지 다 들은 사람이 있다면 11 이후로도 하루하루 만들어 줘"): 일본어에서 다 들은 가장 큰 Day → 서버 (v5.10.4 fn jaProg, 같은 값은 다시 안 보냄) */
 function jaProgSend() {
@@ -9765,7 +9765,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.57';
+const VER = '2.10.58';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
