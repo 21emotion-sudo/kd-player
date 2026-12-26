@@ -16,7 +16,7 @@
    통화 한 통은 최대 max 분 (기본 180분 · 끝나기 5분 전에 알림) · 오너 결정 2026-12-26 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.3.4', RING = 45000, ICE_WAIT = 3000, GONE = 6000, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.4.0', RING = 45000, ICE_WAIT = 3000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -73,7 +73,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   /* 얼굴: 자료함이 주는 그림 주소만 (https · 같은 곳 · data:image) · 글자로 넣지 않고 style 로만 */
   const faceOf = k => { try { const u = api && api.face ? String(api.face(k) || '') : ''; return /^(https?:|data:image\/(png|jpe?g|webp|gif);)/.test(u) && !/["\\\n]/.test(u) ? u : ''; } catch (e) { return ''; } };
   const esc = t => String(t).replace(/[<>&"]/g, x => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[x]));
-  const stOf = c => ({ err: c.why, out: '전화를 거는 중이에요…', in: c.help ? c.why : '음성 통화가 왔어요', conn: '연결하는 중이에요…', talk: clock(c.sec || 0) + (c.warn ? ' · 5분 뒤 끊겨요' : ''), end: c.why || '통화가 끝났어요' }[c.st]);
+  const stOf = c => ({ err: c.why, out: '전화를 거는 중이에요…', in: c.help ? c.why : '음성 통화가 왔어요', conn: '연결하는 중이에요…', talk: clock(c.sec || 0) + (c.re ? ' · 연결을 다시 잇는 중…' : c.warn ? ' · 5분 뒤 끊겨요' : ''), end: c.why || '통화가 끝났어요' }[c.st]);
   function paint(c = cur) {
     if (!c || !c.ui) return; const talk = c.st === 'talk' || c.st === 'conn', shape = [c.st === 'talk' ? 'talk' : c.st, c.mute, c.spk, c.sas, c.say, c.help].join('|');
     if (c.shape === shape) { const e = c.ui.querySelector('.st'); if (e) e.textContent = stOf(c); return; } c.shape = shape;
@@ -99,11 +99,14 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   }
   /* 스피커: 소리 나가는 곳을 고를 수 있는 기기(안드로이드 크롬 · PC)만 바꿈. 아이폰 웹은 고를 수 없어 안내만 */
   async function speaker(c) {
-    const au = c.au, say = t => { c.say = t; paint(c); clearTimeout(c.sayT); c.sayT = setTimeout(() => { if (c.say === t) { c.say = ''; paint(c); } }, 3500); };
+    const au = c.au, say = t => { c.say = t; paint(c); clearTimeout(c.sayT); c.sayT = setTimeout(() => { if (c.say === t) { c.say = ''; paint(c); } }, 6000); };
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+    /* 0.4.0 아이폰은 고르는 기능이 있어 보여도 실제 소리 길(수화기 ↔ 스피커)은 웹에서 못 바꿈 → 눌린 것처럼 보이지 않게 안내만 */
+    if (ios) { say('아이폰은 웹에서 스피커를 바꿀 수 없어요 · 제어 센터의 소리 출력 단추에서 골라 주세요'); return; }
     if (!au || !au.setSinkId || !navigator.mediaDevices.enumerateDevices) { say('이 기기에서는 휴대폰 소리 단추나 제어 센터에서 바꿔 주세요'); return; }
     try {
       const D = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput'), sp = D.find(d => /speaker|스피커/i.test(d.label) && d.deviceId !== 'default');
-      if (!c.spk) { if (!sp) { say('따로 고를 스피커가 없어요 · 기기 소리 설정을 확인해 주세요'); return; } await au.setSinkId(sp.deviceId); c.spk = 1; } else { await au.setSinkId(''); c.spk = 0; }
+      if (!c.spk) { if (!sp) { say('따로 고를 스피커가 없어요 · 기기 소리 설정을 확인해 주세요'); return; } await Promise.race([au.setSinkId(sp.deviceId), new Promise((_, n) => setTimeout(() => n(new Error('t')), 3000))]); c.spk = 1; } else { await au.setSinkId(''); c.spk = 0; }
       paint(c);
     } catch (e) { say('스피커로 바꾸지 못했어요'); }
   }
@@ -112,19 +115,23 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   const iceOk = L => Array.isArray(L) && L.length && L.length < 10 && L.every(x => x && (typeof x.urls === 'string' || Array.isArray(x.urls)) && [].concat(x.urls).every(u => /^(stun|turns?):/.test(u)));
   async function iceUrl() {
     const c = window.MNM_CALL; if (!c || typeof c.iceUrl !== 'string' || !(/^https:\/\//.test(c.iceUrl) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(c.iceUrl) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname))) return null;
-    if (iceC && iceC.u === c.iceUrl && iceC.x > Date.now()) return iceC.L;
+    if (iceC && iceC.u === c.iceUrl && iceC.x > Date.now()) { limNow = iceC.lim; return iceC.L; }
     const ab = new AbortController(), t = setTimeout(() => ab.abort(), 4000);
     try {
       const r = await fetch(c.iceUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: typeof c.token === 'function' ? String(c.token() || '') : '' }), signal: ab.signal });
-      const j = await r.json(); if (!j || !j.ok || !j.r) return null; const L = iceOk(j.r.ice) ? j.r.ice : null;
+      const j = await r.json(); if (!j || !j.ok || !j.r) { limNow = 'http' + r.status + (j && j.e ? ':' + String(j.e).slice(0, 20) : ''); return null; } limNow = String(j.r.lim || 'ok').slice(0, 12); const L = iceOk(j.r.ice) ? j.r.ice : null;
       const mx = +j.r.max; if (mx >= 10 && mx <= 600) MAX_CALL = Math.round(mx) * 60000;
       const ttl = +j.r.ttl || 0, mid = new Date(); mid.setHours(24, 0, 0, 0);   /* 출입증이 없으면 오늘 밤 12시까지 다시 묻지 않음 */
       const day = j.r.lim === 'day' || j.r.lim === 'all';   /* 하루 횟수가 찬 날만 자정까지 · 'off'(열쇠 아직 없음) · 'err'(잠깐 오류)는 ttl 뒤 다시 */
-      iceC = { u: c.iceUrl, L, x: !day && ttl >= 120 ? Date.now() + (Math.min(86400, ttl) - 60) * 1000 : mid.getTime() }; return L;
-    } catch (e) { return null; } finally { clearTimeout(t); }
+      iceC = { u: c.iceUrl, L, lim: limNow, x: !day && ttl >= 120 ? Date.now() + (Math.min(86400, ttl) - 60) * 1000 : mid.getTime() }; return L;
+    } catch (e) { limNow = ab.signal.aborted ? 'slow' : 'net'; return null; } finally { clearTimeout(t); }
   }
+  let limNow = '';
   /* 연결 도우미를 못 받아도 통화는 시도함 (같은 망 · 집 와이파이는 대개 직접 이어짐) */
-  async function iceList() { try { const L = api && api.ice ? await api.ice() : await iceUrl(); return iceOk(L) ? L : ICE0; } catch (e) { return ICE0; } }
+  async function iceList() { limNow = ''; try { const L = api && api.ice ? await api.ice() : await iceUrl(); return iceOk(L) ? L : ICE0; } catch (e) { return ICE0; } }
+  const hasRelay = L => L.some(x => [].concat(x.urls).some(u => /^turns?:/.test(u)));
+  /* 연결 실패 말: 통화 도우미가 없었으면 그 까닭을 확인용으로 붙임 */
+  const failT = c => '연결하지 못했어요 · ' + (c.relay ? '인터넷 연결을 확인해 주세요' : `통화 도우미를 받지 못했어요 (확인용 코드: ${limNow || 'none'})`);
   const gathered = pc => new Promise(ok => { if (pc.iceGatheringState === 'complete') return ok(); const t = setTimeout(ok, ICE_WAIT); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
   async function mic() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection) throw new Error('이 브라우저에서는 통화할 수 없어요');
@@ -148,20 +155,39 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     if (/Android/.test(ua)) return '주소창 옆 자물쇠(설정) → 권한 → 마이크 → \'허용\' 으로 바꿔 주세요.';
     return '주소창 왼쪽 아이콘 → 마이크 → \'허용\' 으로 바꾼 뒤 다시 해 주세요.';
   }
+  /* 0.4.0 다시 잇기: 건 쪽이 새 길 찾기(ICE restart) 제안을 보내고, 받은 쪽은 건 쪽에 부탁만 함 (둘이 동시에 내지 않게) */
+  const live = pc => pc && (pc.connectionState === 'connected' || /^(connected|completed)$/.test(pc.iceConnectionState));
+  function reDone(c) { if (cur !== c || !c.re || !live(c.pc)) return false; c.re = 0; clearInterval(c.reT); clearTimeout(c.gone); paint(); return true; }
+  function lost(c) {
+    if (cur !== c || c.re) return; c.re = 1; paint();
+    let first = 1; const go = () => { if (cur !== c || !c.re) return; if (!first && reDone(c)) return; first = 0; if (c.dir === 'out') reOffer(c); else send(c, 'rsq', { n: (c.n || 0) + 1 }).catch(() => { }); };
+    go(); clearInterval(c.reT); c.reT = setInterval(go, RE_EVERY);
+    clearTimeout(c.gone); c.gone = setTimeout(() => { if (cur === c && c.re) { send(c, 'bye').catch(() => { }); finish('연결이 끊겼어요 · 다시 걸어 주세요', 1); } }, GONE);
+  }
+  async function reOffer(c) {
+    const pc = c.pc; if (!pc || c.reBusy || pc.signalingState !== 'stable') return; c.reBusy = 1;
+    try {
+      const L = await iceList(); if (cur !== c) return; if (iceOk(L)) { try { pc.setConfiguration({ iceServers: L }); } catch (e) { } }
+      c.n = (c.n || 0) + 1; await pc.setLocalDescription(await pc.createOffer({ iceRestart: true })); await gathered(pc); if (cur !== c) return;
+      await send(c, 'rst', { sdp: pc.localDescription.sdp, n: c.n });
+    } catch (e) { } finally { c.reBusy = 0; }
+  }
+  function netChange() { const c = cur; if (c && c.st === 'talk' && c.pc) { lost(c); } }
+  window.addEventListener('online', netChange); if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', netChange);
   async function sasOf(a, b) {
     const fp = s => ((s || '').match(/^a=fingerprint:\S+ (\S+)/m) || [])[1] || ''; const x = [fp(a), fp(b)]; if (!x[0] || !x[1]) return '';
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('mnm-call|' + x.sort().join('|')))); return String(((d[0] << 16) | (d[1] << 8) | d[2]) % 10000).padStart(4, '0');
   }
   async function pcMake(c) {
-    const pc = c.pc = new RTCPeerConnection({ iceServers: await iceList() });
+    const L = await iceList(); c.relay = hasRelay(L); const pc = c.pc = new RTCPeerConnection({ iceServers: L });
     c.ms.getTracks().forEach(t => pc.addTrack(t, c.ms));
     const au = c.au = document.createElement('audio'); au.autoplay = true; au.setAttribute('playsinline', ''); au.hidden = true; document.body.appendChild(au);
     pc.ontrack = e => { if (cur !== c) return; au.srcObject = e.streams[0] || new MediaStream([e.track]); au.play().catch(() => { }); };
     const look = () => {
       if (cur !== c) return; const s = pc.connectionState || ({ checking: 'connecting', completed: 'connected' }[pc.iceConnectionState] || pc.iceConnectionState);
-      if (s === 'connected') { clearTimeout(c.gone); if (c.st !== 'talk') { c.max = MAX_CALL; setTimeout(() => { if (c.pc && c.pc.connectionState !== 'closed') routeOf(c.pc).then(r => { if (r) c.route = last = r; }); }, 1500); c.st = 'talk'; c.t0 = c.t0 || Date.now(); c.sec = 0; c.tick = setInterval(() => { if (cur !== c) return; const ms = Date.now() - c.t0; c.sec = Math.round(ms / 1000); if (ms >= c.max) { send(c, 'bye').catch(() => { }); finish(`한 통화는 ${Math.round(MAX_CALL / 60000)}분까지예요 · 다시 걸어 주세요`); return; } if (ms >= c.max - WARN && !c.warn) c.warn = 1; paint(); }, 1000); paint(); } }
-      else if (s === 'failed') finish('연결하지 못했어요 · 인터넷 연결을 확인해 주세요', 1);
-      else if (s === 'disconnected') { clearTimeout(c.gone); c.gone = setTimeout(() => { if (cur === c) finish('연결이 끊겼어요', 1); }, GONE); }
+      if (s === 'connected') { clearTimeout(c.gone); clearInterval(c.reT); if (c.re) { c.re = 0; paint(); } if (c.st !== 'talk') { c.max = MAX_CALL; setTimeout(() => { if (c.pc && c.pc.connectionState !== 'closed') routeOf(c.pc).then(r => { if (r) c.route = last = r; }); }, 1500); c.st = 'talk'; c.t0 = c.t0 || Date.now(); c.sec = 0; c.tick = setInterval(() => { if (cur !== c) return; const ms = Date.now() - c.t0; c.sec = Math.round(ms / 1000); if (ms >= c.max) { send(c, 'bye').catch(() => { }); finish(`한 통화는 ${Math.round(MAX_CALL / 60000)}분까지예요 · 다시 걸어 주세요`); return; } if (ms >= c.max - WARN && !c.warn) c.warn = 1; paint(); }, 1000); paint(); } }
+      else if ((s === 'failed' || s === 'disconnected') && c.st === 'talk') lost(c);   /* 0.4.0 통화 중 망이 바뀌면(와이파이 ↔ 데이터) 끊지 않고 다시 이음 */
+      else if (s === 'failed') finish(failT(c), 1);
     };
     pc.onconnectionstatechange = look; pc.oniceconnectionstatechange = look; return pc;
   }
@@ -198,7 +224,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
       c.ms = await mic(); if (cur !== c) { c.ms.getTracks().forEach(t => t.stop()); return; } wake(c);
       const pc = await pcMake(c); await pc.setRemoteDescription({ type: 'offer', sdp: c.off }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc); if (cur !== c) return;
       c.sas = await sasOf(pc.localDescription.sdp, c.off); paint(); await send(c, 'ans', { sdp: pc.localDescription.sdp });
-      c.to = setTimeout(() => { if (cur === c && c.st === 'conn') finish('연결하지 못했어요 · 인터넷 연결을 확인해 주세요', 1); }, 20000);
+      c.to = setTimeout(() => { if (cur === c && c.st === 'conn') finish(failT(c), 1); }, 20000);
     } catch (e) {
       if (cur !== c) return; if (!e.mic) { send(c, 'rej').catch(() => { }); finish(e.message || '받지 못했어요', 1); return; }
       /* 마이크 때문이면 아직 울리는 중으로 되돌림: 고친 뒤 '받기'를 다시 누르면 됨 */
@@ -218,7 +244,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   }
   /* 끝내기: why = 화면에 잠깐 보일 말 · line = 대화방에 남길 한 줄 (없으면 통화 시간으로) */
   function finish(why, err, line) {
-    const c = cur; if (!c) return; cur = null; c.st = 'end'; c.why = why; if (c.ring) c.ring(); clearTimeout(c.to); clearTimeout(c.gone); clearInterval(c.tick);
+    const c = cur; if (!c) return; cur = null; c.st = 'end'; c.why = why; if (c.ring) c.ring(); clearTimeout(c.to); clearTimeout(c.gone); clearInterval(c.tick); clearInterval(c.reT);
     if (c.ms) c.ms.getTracks().forEach(t => t.stop()); if (c.pc) try { c.pc.close(); } catch (e) { } if (c.au) { c.au.srcObject = null; c.au.remove(); } if (c.wl) c.wl.release().catch(() => { });
     const sec = c.t0 ? Math.round((Date.now() - c.t0) / 1000) : 0, L = line === '-' ? '' : line || (sec ? `📞 음성 통화 ${clock(sec)}` : '');
     if (L && api && api.note) api.note(c.k, L).catch(() => { });
@@ -228,7 +254,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   /* ---------- 받은 신호 ---------- */
   async function signal(m) {
     if (!api || !m || !m.sig || typeof m.sig !== 'object') return; const s = m.sig, k = m.k; if (s.v !== 1 || !okId(s.id)) return;
-    const key = s.id + '|' + s.t + '|' + (m.me ? 1 : 0); if (seen.has(key)) return; seen.set(key, Date.now()); if (seen.size > 200) seen.delete(seen.keys().next().value);
+    const key = s.id + '|' + s.t + '|' + (+s.n || 0) + '|' + (m.me ? 1 : 0); if (seen.has(key)) return; seen.set(key, Date.now()); if (seen.size > 200) seen.delete(seen.keys().next().value);
     const c = cur, mine = c && c.id === s.id && c.k === k;
     if (m.me) {   /* 내 다른 기기에서 온 것: 거기서 받았거나 거절했으면 여기 울림을 멈춤 */
       if (mine && c.dir === 'in' && c.st === 'in' && (s.t === 'ans' || s.t === 'rej')) finish(s.t === 'ans' ? '다른 기기에서 받았어요' : '다른 기기에서 거절했어요', 0, s.t === 'rej' ? '📞 거절한 음성 통화' : '-');
@@ -246,11 +272,17 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     if (!mine) return;
     if (s.t === 'ans' && c.dir === 'out' && c.st === 'out' && okSdp(s.sdp)) {
       if (c.ring) c.ring(); c.ring = null; clearTimeout(c.to); c.st = 'conn'; paint();
-      try { await c.pc.setRemoteDescription({ type: 'answer', sdp: s.sdp }); c.sas = await sasOf(c.pc.localDescription.sdp, s.sdp); paint(); c.to = setTimeout(() => { if (cur === c && c.st === 'conn') finish('연결하지 못했어요 · 인터넷 연결을 확인해 주세요', 1); }, 20000); }
+      try { await c.pc.setRemoteDescription({ type: 'answer', sdp: s.sdp }); c.sas = await sasOf(c.pc.localDescription.sdp, s.sdp); paint(); c.to = setTimeout(() => { if (cur === c && c.st === 'conn') finish(failT(c), 1); }, 20000); }
       catch (e) { send(c, 'bye').catch(() => { }); finish('연결하지 못했어요', 1); }
     }
     else if (s.t === 'rej' && c.dir === 'out') finish(`${nameOf(k)}님이 받지 않았어요`, 0, '📞 상대가 거절한 음성 통화');
     else if (s.t === 'busy' && c.dir === 'out') { send(c, 'bye').catch(() => { }); finish(`${nameOf(k)}님이 통화 중이에요`, 0, '📞 상대가 통화 중이었어요'); }
+    else if (s.t === 'rsq' && c.dir === 'out' && c.st === 'talk') lost(c), reOffer(c);
+    else if (s.t === 'rst' && c.dir === 'in' && c.pc && okSdp(s.sdp) && +s.n > (c.rn || 0)) {
+      c.rn = +s.n; const pc = c.pc;
+      try { if (pc.signalingState !== 'stable') await pc.setLocalDescription({ type: 'rollback' }); await pc.setRemoteDescription({ type: 'offer', sdp: s.sdp }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc); if (cur === c) await send(c, 'rsa', { sdp: pc.localDescription.sdp, n: c.rn }); setTimeout(() => reDone(c), 2500); } catch (e) { }
+    }
+    else if (s.t === 'rsa' && c.dir === 'out' && c.pc && okSdp(s.sdp) && +s.n === c.n && c.pc.signalingState === 'have-local-offer') { try { await c.pc.setRemoteDescription({ type: 'answer', sdp: s.sdp }); setTimeout(() => reDone(c), 1500); } catch (e) { } }
     else if (s.t === 'bye') finish(c.st === 'in' ? '받지 못한 전화' : '상대가 통화를 끊었어요', 0, c.st === 'in' ? '📞 못 받은 음성 통화' : '');
   }
 
