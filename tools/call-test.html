@@ -12,7 +12,7 @@ button{font:inherit;padding:10px 16px;border-radius:10px;border:0;background:#25
 textarea{width:100%;box-sizing:border-box;height:90px;font:12px/1.4 ui-monospace,monospace;border-radius:8px;border:1px solid #ccc;padding:8px}
 table{border-collapse:collapse;width:100%;font-size:14px}td{padding:5px 4px;border-bottom:1px solid #eee;vertical-align:top}td:first-child{width:44%;color:#555}
 .ok{color:#15803d;font-weight:600}.no{color:#b91c1c;font-weight:600}.mt{height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden}.mt i{display:block;height:100%;width:0;background:#30a46c;transition:width .1s}
-body.code .mnc{bottom:auto;padding:10px 12px;flex-direction:row;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.4)}body.code .mnc .who{margin:0;font-size:18px}body.code .mnc .lk,body.code .mnc .tip{display:none}body.code .mnc .bt{gap:12px}body.code .mnc button{width:48px;height:48px;font-size:20px}body.code .mnc .bt label{font-size:11px}body.code{padding-top:150px}
+body.code .mnc{bottom:auto;padding:10px 12px;flex-direction:row;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.4);background:#14408f}body.code .mnc .fc,body.code .mnc .bx,body.code .mnc .lk1,body.code .mnc .tip,body.code .mnc .bars{display:none}body.code .mnc .who{margin:0;font-size:18px}body.code .mnc .st{font-size:14px;margin:0}body.code .mnc .bt label{font-size:11px;min-width:56px;gap:4px}body.code .mnc button{width:46px;height:46px}body.code .mnc button svg{width:22px;height:22px}body.code{padding-top:150px}
 small{color:#666}#log{font-size:13px;color:#444;white-space:pre-wrap}
 </style>
 </head>
@@ -54,7 +54,7 @@ small{color:#666}#log{font-size:13px;color:#444;white-space:pre-wrap}
 <script>
 (() => {
   const $ = s => document.querySelector(s), log = t => { $('#log').textContent = new Date().toLocaleTimeString() + '  ' + t + '\n' + $('#log').textContent; };
-  const me = Math.random().toString(16).slice(2), bc = 'BroadcastChannel' in window ? new BroadcastChannel('mnm-call-test') : null;
+  const FACE = 'biz_f', me = Math.random().toString(16).slice(2), bc = 'BroadcastChannel' in window ? new BroadcastChannel('mnm-call-test') : null;
   let mode = 'bc'; const setMode = m => { mode = m; document.body.classList.toggle('code', m === 'code'); };
   /* ---------- 글자 코드: 줄여서 base64 ---------- */
   const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
@@ -63,7 +63,7 @@ small{color:#666}#log{font-size:13px;color:#444;white-space:pre-wrap}
   async function unpack(t) { t = t.trim(); const d = unb64(t.slice(1)); const u = t[0] === 'Z' ? new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : d; return JSON.parse(new TextDecoder().decode(u)); }
 
   VaultCall.attach({
-    name: () => '시험 상대', ok: () => true, now: () => Date.now(),
+    name: () => '둘이방', ok: () => true, face: () => new URL('../img/ui/role/' + FACE + '.webp', location.href).href, now: () => Date.now(),
     note: async (k, t) => log('대화방에 남을 줄: ' + t),
     async send(k, sig) {
       log('보냄: ' + sig.t);
