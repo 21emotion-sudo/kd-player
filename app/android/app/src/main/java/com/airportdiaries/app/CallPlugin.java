@@ -1,6 +1,8 @@
 package com.airportdiaries.app;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.IntentFilter;
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -31,7 +33,33 @@ public class CallPlugin extends Plugin {
     static volatile boolean pendingCall;    // 꺼진 앱이 벨을 눌러 켜졌음 → push() 답에 call:1 (한 번만)
 
     @Override
-    public void load() { inst = this; }
+    public void load() {
+        inst = this;
+        // 화면 꺼짐·켜짐도 앞/뒤 신호로 (onPause 가 늦거나 안 오는 기기 대비)
+        try {
+            scr = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) fgSet(false); else if (Intent.ACTION_USER_PRESENT.equals(i.getAction()) && RingService.front) fgSet(true); } };
+            IntentFilter f = new IntentFilter(); f.addAction(Intent.ACTION_SCREEN_OFF); f.addAction(Intent.ACTION_USER_PRESENT);
+            getContext().registerReceiver(scr, f);
+        } catch (Exception e) { }
+    }
+
+    /* 1.0.12 앱 앞/뒤: WebView 는 화면을 끄거나 뒤로 가도 document.hidden 이 false 로 남는 일이 많음
+       → 'fg' 이벤트 {on} · fg() 로 지금 상태 · 그리고 웹 쪽 document.hidden/visibilityState 도 맞춰 visibilitychange 를 냄
+       단 통화 중에는 hidden 흉내를 내지 않음 (자료함이 hidden 이면 연결 다시 잇기를 쉬어 통화 신호가 끊길 수 있음) · 'fg' 이벤트는 그대로 보냄 */
+    private BroadcastReceiver scr;
+    static volatile boolean fgOn = true, inCall;
+    void fgSet(boolean on) {
+        if (fgOn == on) return; fgOn = on;
+        notifyListeners("fg", new JSObject().put("on", on));
+        if (!on && inCall) return;
+        final String js = on
+            ? "(function(){try{delete document.hidden;delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));}catch(e){}})()"
+            : "(function(){try{Object.defineProperty(document,'hidden',{get:function(){return true},configurable:true});Object.defineProperty(document,'visibilityState',{get:function(){return 'hidden'},configurable:true});document.dispatchEvent(new Event('visibilitychange'));}catch(e){}})()";
+        try { getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null)); } catch (Exception e) { }
+    }
+
+    @PluginMethod
+    public void fg(PluginCall call) { call.resolve(new JSObject().put("on", fgOn)); }
 
     /* 앱이 이미 켜져 있을 때 벨을 눌러 돌아옴 → 웹에 'ring' (자료함이 받기 화면을 다시 띄움) */
     void msgTapped() { pendingMsg = false; notifyListeners("msg", new JSObject().put("at", System.currentTimeMillis())); }
@@ -58,7 +86,7 @@ public class CallPlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
         } catch (Exception e) { /* 알림을 못 띄워도 통화는 계속 */ }
         try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); } catch (Exception e) { }
-        RingService.cancel(c); spk = false; route(false); nearOn();
+        RingService.cancel(c); spk = false; route(false); nearOn(); inCall = true;
         call.resolve(new JSObject().put("ok", true));
     }
 
@@ -114,6 +142,7 @@ public class CallPlugin extends Plugin {
 
     @PluginMethod
     public void end(PluginCall call) {
+        inCall = false; if (!fgOn) { fgOn = true; fgSet(false); }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
         try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
         route(false); nearOff();
         try { am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { }
@@ -148,5 +177,5 @@ public class CallPlugin extends Plugin {
     private void nearOff() { try { if (near != null && near.isHeld()) near.release(); } catch (Exception e) { } }
 
     @Override
-    protected void handleOnDestroy() { nearOff(); try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { } }
+    protected void handleOnDestroy() { try { if (scr != null) getContext().unregisterReceiver(scr); } catch (Exception e) { } nearOff(); try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { } }
 }

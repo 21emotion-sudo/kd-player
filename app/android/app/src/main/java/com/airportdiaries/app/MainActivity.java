@@ -55,8 +55,8 @@ public class MainActivity extends BridgeActivity {
     private boolean msgTap(Intent i) { if (i == null || i.getIntExtra("mnmMsg", 0) != 1) return false; i.removeExtra("mnmMsg"); RingService.msgClear(this); return true; }
 
     @Override
-    public void onResume() { super.onResume(); RingService.front = true; RingService.msgClear(this); }
+    public void onResume() { super.onResume(); RingService.front = true; RingService.msgClear(this); CallPlugin p = CallPlugin.inst; if (p != null) p.fgSet(true); }
 
     @Override
-    public void onPause() { RingService.front = false; super.onPause(); }
+    public void onPause() { RingService.front = false; CallPlugin p = CallPlugin.inst; if (p != null) p.fgSet(false); super.onPause(); }
 }
