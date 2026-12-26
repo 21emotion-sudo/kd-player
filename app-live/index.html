@@ -7030,7 +7030,25 @@ function lvText(s, sc) {
    한국어 + 영어/일본어 자동 구분). 통역 모델 F·K 가 적는 '들은 말'은 옮길 쪽 언어를 기대하고 적어서 다른 언어를 억지로 바꿔 적기 쉬움
    → 말풍선의 들은 말은 T 가 적은 글로 (한글이 많으면 내 말 = F 쪽, 아니면 상대 말 = K 쪽). 옮긴 말과 통역 소리는 그대로 F·K. T 가 없으면 예전 그대로 */
 function lvKo(t) { const h = (String(t).match(/[\uac00-\ud7a3]/g) || []).length, o = (String(t).match(/[A-Za-z\u3040-\u30ff\u4e00-\u9fff]/g) || []).length; return h > 0 && h >= o; }
-function lvJoin(a, b) { a = (a || '').trim(); b = (b || '').trim(); if (!a || !b) return a || b; return a + (/[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]$/.test(a) && /^[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]/.test(b) ? '' : ' ') + b; }
+function lvJoin0(a, b) { return a + (/[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]$/.test(a) && /^[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]/.test(b) ? '' : ' ') + b; }
+/* 2.10.64 (오너 화면: "아, 아직도 시간이 좀 걸리는데 준비 중이 아, 그래도 아직도 시간이 좀 걸리는데 준비 중에" · "왜 문장이 반복돼서 나오는지"):
+   받아쓰기 세션이 같은 말을 고쳐서 한 번 더 보내면 (먼저 끝난 글 뒤에 고친 글이 또 옴) 예전엔 그대로 이어 붙여 같은 말이 두 번 → 이어 붙일 때 겹치는 말은 고친 글로 바꿈
+   (뒷글이 앞글을 다 품으면 뒷글만 · 앞글에 이미 있으면 그대로 · 앞글 끝부분과 비슷하면(글자 짝 60%+) 그 끝부분을 뒷글로 · 짧은 말(4자 미만)은 그대로 이어 붙임) */
+const lvNz = s => String(s || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+function lvSim(a, b) { a = lvNz(a); b = lvNz(b); if (a.length < 2 || b.length < 2) return a === b ? 1 : 0; const m = new Map(); for (let i = 0; i < a.length - 1; i++) { const g = a.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } let h = 0; for (let i = 0; i < b.length - 1; i++) { const g = b.slice(i, i + 2), c = m.get(g); if (c) { h++; m.set(g, c - 1); } } return 2 * h / (a.length + b.length - 2); }
+function lvJoin(a, b) {
+  a = (a || '').trim(); b = (b || '').trim(); if (!a || !b) return a || b;
+  const na = lvNz(a), nb = lvNz(b);
+  if (nb.length >= 4 && na.includes(nb)) return a;
+  if (na.length >= 4 && nb.includes(na)) return b;
+  if (nb.length >= 6) {
+    const wa = a.split(/\s+/), wb = b.split(/\s+/).length, sc = [];
+    for (let k = Math.max(1, wb - 2); k <= Math.min(wa.length, wb + 2); k++) sc.push([k, lvSim(wa.slice(-k).join(' '), b)]);
+    const best = Math.max(0, ...sc.map(x => x[1])); let bk = 0; sc.forEach(([k, v]) => { if (v >= 0.6 && v >= best - 0.08) bk = k; });
+    if (bk) { const head = wa.slice(0, wa.length - bk).join(' '); return lvNz(head).length > 2 ? lvJoin0(head, b) : b; }
+  }
+  return lvJoin0(a, b);
+}
 function lvTOn() { const T = LV.ss && LV.ss.T; return !!(T && T.ready); }
 function lvTSrc(f, noInt) { const t = LV.tt; if (!t) return ''; let r = t.segs.filter(x => lvKo(x) === f).reduce(lvJoin, ''); if (!noInt && t.int && lvKo(t.int) === f) r = lvJoin(r, t.int); return r; }
 function lvTText(sc) {
@@ -9879,7 +9897,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.63';
+const VER = '2.10.64';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
