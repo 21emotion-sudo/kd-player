@@ -6018,7 +6018,7 @@ $('#tkStart').onclick = async () => {
   const sit = $('#tkSit').value.trim(); if (!sit) { toast('상황을 고르거나 써 주세요'); return; }
   if (tkNeedG()) return;   // 1.31.0
   /* 1.42.0: 누른 손가락으로 마이크를 미리 열어 둠 (아이폰도 저절로 듣게) · 2.9.59 빠른 대화는 마이크가 꼭 있어야 함 */
-  TL.off = false; TL.pause = ''; const tlGo = tlAvail(), lp = tlGo || (tkVOn() && tkHandsOn()) ? tkVPrep() : null;
+  TL.off = false; TL.pause = ''; TL.tp0 = Date.now(); const tlGo = tlAvail(), lp = tlGo || (tkVOn() && tkHandsOn()) ? tkVPrep() : null;
   const lv = tkSegV('tkLv') || 'mid', mg = tkSegV('tkMeG') || 'M', ag = tkSegV('tkAiG') || 'F';
   TK.p = { lv, mg, ag, auto: $('#tkAuto').checked }; S.tkP = TK.p;
   const pk = $('#tkPre button.on'); if (pk) { const i = +pk.dataset.i; S.tkUse = S.tkUse || {}; S.tkUse[i] = (S.tkUse[i] || 0) + 1; S.tkLast = i; } saveS();   // 1.30.0
@@ -6029,11 +6029,12 @@ $('#tkStart').onclick = async () => {
   TK.set.face = tkFaceFor(TK.pi >= 0 && TK_PRE[TK.pi] && TK_PRE[TK.pi][1] === sit ? TK.pi : -1, TK.set.ai.role, ag); tkStageSet();   // 1.33.0
   TK.lvl = S.tkLvB === lv && S.tkLv >= 0 ? Math.min(S.tkLv, tkLvMax()) : tkLvFrom(lv); tkLvShow();   // 1.36.0
   TK.turns = []; TK.sum = null; TK.saved = ''; TK.rv = null;
+  if (tlGo) { TL.tm = { p: TL.tp0 }; TL.tokP = tlTokGet(); TL.tokP.catch(() => { }); }   /* 2.10.71 열쇠를 마이크 준비와 함께 받음 */
   tkPane('tkChat'); $('#tkTop').textContent = sit; $('#tkLog').innerHTML = ''; $('#tkWait').textContent = 'AI가 말하려고 준비 중…'; tkTick(1, 'AI가 말하려고 준비 중…');
   $('#tkStart').disabled = true;
   if (tlGo) {   /* 2.9.59 빠른 대화로 시작 · 안 되면 아래 보통 대화로 */
     try { if (!(await lp)) throw new Error('마이크를 열지 못했어요'); await tlStart(true); tkTick(0); $('#tkStart').disabled = false; return; }
-    catch (e) { tlStop(); tlNote(e); $('#tkWait').textContent = 'AI가 말하려고 준비 중…'; tkTick(1, 'AI가 말하려고 준비 중…'); }
+    catch (e) { if (TL.tokP) { tlTokDrop(TL.tokP); TL.tokP = null; } tlStop(); tlNote(e); $('#tkWait').textContent = 'AI가 말하려고 준비 중…'; tkTick(1, 'AI가 말하려고 준비 중…'); }
   }
   try { const c = tkOpGet(); let r;
     if (c) { r = { reply_en: c.en, reply_ko: c.ko, reply_kana: c.kana }; TK.ms = { t0: Date.now(), tx: Date.now(), vo: 0, en: c.en, op: 1 }; tkMsShow(); }
@@ -6275,7 +6276,7 @@ function tlOpen(tok, model, setup) {
     w.onclose = e => { if (!done) fail('닫힘 ' + e.code + ' ' + (e.reason || '')); else if (TL.ws === w && TL.on) tlGone(e); };
     w.onmessage = async e => {
       let m; try { m = JSON.parse(typeof e.data === 'string' ? e.data : e.data instanceof Blob ? await e.data.text() : new TextDecoder().decode(e.data)); } catch (x) { return; }
-      if (m.setupComplete && !done) { done = true; clearTimeout(tm); localStorage.setItem('kdp.lvws', String(order[j])); res(w); return; }
+      if (m.setupComplete && !done) { done = true; clearTimeout(tm); TL.wsj = j; localStorage.setItem('kdp.lvws', String(order[j])); res(w); return; }
       if (m.error && !done) { fail(String(m.error.message || 'error')); return; }
       if (TL.ws !== w) return;
       tlMsg(m);
@@ -6287,13 +6288,14 @@ async function tlCapOpen() {
   const ac = TKV.ac, src = TKV.src; if (!ac || !src) throw new Error('마이크를 열지 못했어요');
   if (ac.state !== 'running') await acWake(ac);
   const got = buf => tlChunk(new Int16Array(buf));
+  TL.capS = 0;
   try {
-    if (!window.AudioWorkletNode) throw 0;
+    if (!window.AudioWorkletNode || lvCapS()) throw 0;   /* 2.10.71 아이폰은 처음부터 S 방식 (통역과 같음) */
     if (!ac._lv) { const u = URL.createObjectURL(new Blob([LV_CAP], { type: 'text/javascript' })); await ac.audioWorklet.addModule(u); ac._lv = 1; }
     const n = new AudioWorkletNode(ac, 'lvcap'); n.port.onmessage = e => got(e.data);
     const z = ac.createGain(); z.gain.value = 0; src.connect(n); n.connect(z); z.connect(ac.destination); TL.cap = { n, z, src };
   } catch (e) {
-    const sq = ac.createScriptProcessor(4096, 1, 1), rs = lvMkRs(ac.sampleRate, got);
+    const sq = ac.createScriptProcessor(4096, 1, 1), rs = lvMkRs(ac.sampleRate, got); TL.capS = 1;
     sq.onaudioprocess = ev => rs(ev.inputBuffer.getChannelData(0));
     const z = ac.createGain(); z.gain.value = 0; src.connect(sq); sq.connect(z); z.connect(ac.destination); TL.cap = { n: sq, z, src };
   }
@@ -6349,7 +6351,7 @@ function tlMsg(m) {
   ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => {
     if (!(p.inlineData && p.inlineData.data)) return;
     if (!TL.ai) { TL.ai = { who: 'ai', raw: '', en: '', ko: '', kana: '' }; TK.turns.push(TL.ai); }
-    if (!TL.heard) { TL.heard = 1; const now = Date.now(); TK.ms = { lv: (now - (TL.first ? TL.t0 : TL.lastV)) / 1000, first: TL.first }; TL.first = 0; tkMsShow(); }
+    if (!TL.heard) { TL.heard = 1; const now = Date.now(); if (TL.tm && !TL.tm.f) TL.tm.f = now; TK.ms = { lv: (now - (TL.first ? TL.t0 : TL.lastV)) / 1000, first: TL.first }; TL.first = 0; tkMsShow(); }
     tlPlay(p.inlineData.data);
   });
   if (sc.outputTranscription && sc.outputTranscription.text) {
@@ -6387,16 +6389,20 @@ function tlTick() {
   if (now - TL.lastAct > 20000) { tlPause('idle'); return; }
   tlLeft();
 }
+/* 2.10.69 앱 서버 이전 3단계 나머지: 빠른 대화 열쇠도 새 서버에서 (안 되면 · 초대 보너스로 열 때는 지금 서버로) */
+function tlTokGet() { const tb = { set: tkSetOut(), lang: tkJa() ? 'ja' : undefined }; return verGE(AUTH.v, '5.19.19') ? edgePost('tltok', tb, j => gsPost('talkLiveTok', j && j.e === 'tl:bo' ? Object.assign({ bo: 1 }, tb) : tb)) : gsPost('talkLiveTok', tb); }
+/* 2.10.71 시작 시간 기록 (0.1초 단위 · 누른 때부터): m 마이크 · k 열쇠 · c 연결 · a 소리 받기 · f AI 첫 소리 · w 연결 주소 순번 · s 1 = S 방식 */
+function tlTokDrop(p) { if (p) p.then(r => { if (r && r.id) (r.edge ? edgePost('tlend', { id: r.id, used: 0, talk: 0 }, () => null) : gsPost('talkLiveEnd', { id: r.id, used: 0, talk: 0 })).catch(() => { }); }).catch(() => { }); }   /* 미리 받은 열쇠를 못 쓰면 시간을 돌려받음 */
+function tlPt() { const t = TL.tm; if (!t || !t.p) return ''; const d = x => x ? Math.max(0, Math.round((x - t.p) / 100)) : ''; return [d(t.m), d(t.k), d(t.c), d(t.a), d(t.f), TL.wsj == null ? '' : TL.wsj, TL.capS ? 1 : 0].join(','); }
 async function tlStart(first) {
   if (TL.on) return;
   TL.pause = ''; $('#tkWait').textContent = '⚡ 빠른 대화 연결 중…';
-  if (!first && !(await tkVPrep())) throw new Error('마이크를 열지 못했어요');
-  if (!TKV.src) throw new Error('마이크를 열지 못했어요');
-  const tb = { set: tkSetOut(), lang: tkJa() ? 'ja' : undefined };
-  /* 2.10.69 앱 서버 이전 3단계 나머지: 빠른 대화 열쇠도 새 서버에서 (안 되면 · 초대 보너스로 열 때는 지금 서버로) */
-  const r = verGE(AUTH.v, '5.19.19') ? await edgePost('tltok', tb, j => gsPost('talkLiveTok', j && j.e === 'tl:bo' ? Object.assign({ bo: 1 }, tb) : tb)) : await gsPost('talkLiveTok', tb);
+  const tm = first && TL.tm ? TL.tm : (TL.tm = { p: Date.now() }), tokP = first && TL.tokP; TL.tokP = null;
+  if ((!first && !(await tkVPrep())) || !TKV.src) { tlTokDrop(tokP); throw new Error('마이크를 열지 못했어요'); }
+  tm.m = Date.now();
+  const r = await (tokP || tlTokGet()); tm.k = Date.now();
   TL.fe = !!r.edge; TL.id = TL.fid = r.id; TL.sec = r.sec; TL.left = r.left; TL.max = r.max; TL.week = r.week; TL.last = !!r.last; TL.u = { pa: 0, pt: 0, ra: 0, rt: 0 }; TL.aiSec = 0; TL.t0 = Date.now();
-  try { TL.ws = await tlOpen(r.tok, r.model, r.setup); await tlCapOpen(); }
+  try { const capP = tlCapOpen().then(() => { tm.a = Date.now(); }); capP.catch(() => { }); TL.ws = await tlOpen(r.tok, r.model, r.setup); tm.c = Date.now(); await capP; }   /* 2.10.71 소리 받기 준비를 연결과 함께 */
   catch (e) { tlStop(); throw e; }
   TL.on = true; TK.live = true; TL.t0 = TL.lastAct = TL.lastV = Date.now(); TL.nz = []; TL.nf = null; TL.pre = []; TL.sending = false; TL.first = first ? 1 : 0; TL.heard = 0; TL.me = TL.ai = null;
   const hist = TK.turns.filter(t => t.en).slice(-12).map(t => (t.who === 'me' ? '학습자: ' : '나(상대): ') + t.en).join('\n');
@@ -6408,7 +6414,8 @@ async function tlStart(first) {
 function tlPost(fn, b) { return TL.fe ? edgePost(fn === 'talkFix' ? 'tlfix' : 'tlko', b, () => gsPost(fn, b)) : gsPost(fn, b); }   /* 2.10.69 새 서버에서 연 대화는 고치기 · 번역도 새 서버 */
 function tlEnd() {   /* 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은 돌려받음) + 토큰 수 */
   if (!TL.id) return; const id = TL.id, used = Math.ceil((Date.now() - TL.t0) / 1000), talk = Math.round(TL.aiSec), u = TL.u; TL.id = '';
-  (TL.fe ? edgePost('tlend', { id, used, talk, u }, () => null) : gsPost('talkLiveEnd', { id, used, talk, u })).then(r => { if (r && r.ok && r.max) { TL.left = r.left; TL.max = r.max; } }).catch(() => { });
+  const pt = tlPt(); TL.tm = null;
+  (TL.fe ? edgePost('tlend', { id, used, talk, u, pt }, () => null) : gsPost('talkLiveEnd', { id, used, talk, u })).then(r => { if (r && r.ok && r.max) { TL.left = r.left; TL.max = r.max; } }).catch(() => { });
 }
 function tlStop() {
   if (!TL) return;
@@ -9999,7 +10006,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.70';
+const VER = '2.10.71';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
