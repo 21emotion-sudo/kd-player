@@ -8,3 +8,5 @@ ios/App/Pods/
 *.keystore
 *.jks
 keystore.properties
+# 전화 벨 Firebase 설정 – 공개 저장소라 넣지 않음 (원본: 드라이브 AD_Airport_Diaries/google-services.json · 빌드 때만 복사)
+android/app/google-services.json

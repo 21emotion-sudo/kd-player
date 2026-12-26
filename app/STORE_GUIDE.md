@@ -268,7 +268,7 @@ Claude 는 출시 절차를 안내할 때 이 두 가지를 먼저 짚어 드립
 - **아이폰**: 홈 화면에 추가한 웹앱은 iOS 규칙상 링크로 열 수 없음 (항상 사파리). 아이폰 스토어 앱은 Mac 빌드 때 '연결된 도메인'(Associated Domains) + `apple-app-site-association`(애플 Team ID 필요)으로 붙임.
 
 ## 음성 통화 · 앱 꺼짐 전화 벨 (claude/store-app-call → 1.0.12, 오너 12-26 진행 결정 · 스토어 합치기·제출은 오너 확인 뒤)
-- Firebase: 오너가 Firebase 프로젝트(Android 앱 `com.airportdiaries.app`)를 만들고 **google-services.json** 을 주면 `app/android/app/` 에 넣음. 이 파일엔 비밀 열쇠가 없음(공개 식별값) – 저장소에 넣어도 되지만 keystore 처럼 저장소 밖 보관도 가능. **서비스 계정 키(json)는 받지도 넣지도 않음** (서버 쪽 일). 파일이 없으면 빌드는 되고 벨만 안 옴(MnmCall.push → nofcm).
+- Firebase: **google-services.json 받음 (12-27, 드라이브 40_AI관련/AD_Airport_Diaries/google-services.json – com.airportdiaries.app · .calltest 두 앱)**. kd-player 는 **공개 저장소**라 커밋하지 않음 (`app/.gitignore` 에 넣음 – GitHub 비밀 검사에도 걸림). AAB·시험 APK 를 만들 때만 드라이브에서 `app/android/app/` 로 복사하고, 값은 기록·화면에 내지 않음. **서비스 계정 키(json)는 받지도 넣지도 않음** (서버 쪽 일). 파일이 없으면 빌드는 되고 벨만 안 옴(MnmCall.push → nofcm).
 - Play 콘솔 → 앱 콘텐츠 → **앞쪽 서비스 권한**: '마이크' – 용도 '음성 통화(사용자가 시작)' + 동작 동영상 링크(시험 때 화면 녹화)
 - Play 콘솔 → 앱 콘텐츠 → **전체 화면 인텐트(USE_FULL_SCREEN_INTENT)**: 용도 '통화 앱 – 걸려 온 전화'
 - 데이터 보안: FCM 토큰 = '기기 또는 기타 ID'(이미 넣기로 한 항목 – 앱 기능) · 통화 음성은 기기끼리 바로(서버 저장 없음)
