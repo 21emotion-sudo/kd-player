@@ -2548,7 +2548,10 @@ html.ui2 body.nd #itMidR{flex:none;display:flex;flex-direction:row;align-items:c
 html.ui2 body.nd #itMidR #itSt{display:none}
 html.ui2 body.nd #itMidR #itSens{display:flex;align-items:center;gap:6px;padding-left:9px;border-left:1.5px solid #e6d6cc;font-size:13px;font-weight:800}
 html.ui2 body.nd #itMidR #itSensR{flex:0 0 70px;width:70px;accent-color:#ef5a2f}
-html.ui2 body.nd #itMidR #itSens :is(.isM,#itSensV){display:none}
+html.ui2 body.nd #itMidR #itSens #itSensV{display:none}
+/* 2.10.65 (오너: "상황선택도 필요없을거 같고 이어폰도 없어도 될거 같아 마이크 수신신호는 다시 넣어주고"): 상황 칸 · 이어폰 칸 숨김 (이어폰은 꽂으면 저절로 알아챔 · 그대로) · 마이크 소리 막대 다시 보임 */
+html body #itOpt :is(#itTopic,#itReadL)[hidden]{display:none!important}
+html.ui2 body.nd #itMidR #itSens .isM{display:block;flex:1 1 60px;min-width:40px;height:8px}
 html.ui2 body.nd #itMid>#itOpt{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin:0;padding-left:9px;border-left:1.5px solid #e6d6cc;justify-content:flex-start}
 html.ui2 body.nd #itMid>#itOpt #itTopic{flex:0 0 150px;max-width:none;min-height:32px;padding:5px 12px;border-radius:999px;font-size:12.5px;background:#fff;border:1px solid #ecdcd2}
 html.ui2 body.nd #itMid>#itOpt label{white-space:nowrap;font-size:13px;font-weight:800;display:flex;align-items:center;gap:4px}
@@ -2741,7 +2744,7 @@ html.boot.dark{background-color:#1d1a18}
     <div id="modeBar" role="tablist"><button data-m="home">처음으로</button><button data-m="diary" class="on">다이어리</button><button data-m="talk">AI와 대화</button><button data-m="it" style="display:none">통역</button></div>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
 <div id="homeMain"></div>
-<nav id="ndNav" aria-label="공부방 메뉴"><button type="button" data-g="lg"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>라운지</span></button><button type="button" data-g="fr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg><span>친구</span></button><button type="button" data-g="ch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>공부방</span><i id="ndNavN" hidden></i></button><button type="button" data-g="vt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>자료함</span></button><button type="button" data-g="me"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/></svg><span>내정보</span></button></nav>
+<nav id="ndNav" aria-label="공부방 메뉴"><button type="button" data-g="lg"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>라운지</span></button><button type="button" data-g="fr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg><span>친구</span></button><button type="button" data-g="ch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>공부방</span><i id="ndNavN" hidden></i></button><button type="button" data-g="vt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><rect x="9.25" y="12.25" width="5.5" height="4.5" rx="1"/><path d="M10.5 12.25v-1.25a1.5 1.5 0 0 1 3 0v1.25"/></svg><span>자료함</span></button><button type="button" data-g="me"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/></svg><span>내정보</span></button></nav>
 <div id="moreHint" aria-hidden="true"><button type="button" tabindex="-1">아래에 더 있어요 <i>⌄</i></button></div>
 <div id="talkMain">
   <div class="tkbar"><b>AI와 대화</b><button type="button" class="flChip" id="tkLang" aria-haspopup="true" aria-expanded="false"></button><span id="tkBarS"></span><button class="btn g" id="tkMine">📒 지난 대화 다시 보기</button></div>
@@ -2790,7 +2793,7 @@ html.boot.dark{background-color:#1d1a18}
   <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn" id="itStop" type="button" hidden aria-label="통역 멈춤"><span class="itSq" aria-hidden="true"></span><span>멈춤</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button><div id="itMidR"><div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div><div id="itSens"><span class="isL">감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div></div></div>
   <div id="itDbg"></div>
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어 글로 보여 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div><div class="itFixH" id="itFixH">💡 내 말풍선을 길게 누르면 대화를 수정할 수 있어요</div></div>
-  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의"><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label id="itReadL"><input type="checkbox" id="itRead"> 🎧 이어폰<small id="itEarS"></small></label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간</label></div>
+  <div id="itOpt"><input type="text" id="itTopic" maxlength="200" placeholder="상황 (선택) 예: 현장 회의" hidden><label><input type="checkbox" id="itFlip" checked> 마주 보기</label><label id="itReadL" hidden><input type="checkbox" id="itRead"> 🎧 이어폰<small id="itEarS"></small></label><label id="itLvL"><input type="checkbox" id="itLv" checked> 실시간</label></div>
   <div id="itLeft" class="tkh"></div><div class="aiNote"></div>
   <nav id="itNav" aria-label="바로가기"><button type="button" data-g="home"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>오늘</span></button><button type="button" data-g="drama"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h5"/></svg><span>드라마</span></button><button type="button" data-g="talk"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>AI 대화</span></button><button type="button" data-g="it" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>통역</span></button><button type="button" data-g="words"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>단어</span></button></nav>
 </div>
@@ -6871,9 +6874,10 @@ $('#itMic').onclick = async () => {
   if (IT.busy) return;
   /* 2.9.90 (오너: "통역 시작후 준비중이 너무 늦게떠"): 누른 순간 '준비 중' · 마이크를 여는 동안 서버 열쇠도 같이 받음 (예전: 마이크 → 열쇠 → 연결 차례로) */
   const lvW = !LV.bad && S.itLv !== false && lvAvail();
-  if (lvW) { itBtn('warm'); itSt('실시간 통역 준비 중…'); LV.tokP = lvTokGet(); LV.tokP.catch(() => { }); }
+  if (lvW) { LV.tm = { p: Date.now() }; itBtn('warm'); itSt('실시간 통역 준비 중…'); LV.tokP = lvTokGet(); LV.tokP.then(() => { if (LV.tm) LV.tm.k = Date.now(); }, () => { }); }
   const lvDrop = () => { const tp = LV.tokP; LV.tokP = null; if (tp) tp.then(r => r && r.id && lvEndPost(r.edge, { id: r.id, used: 0, talk: 0, tr: 0 })).catch(() => { }); };
   if (!(await itPrep())) { lvDrop(); if (lvW) { itBtn('idle'); itSt(''); } return; }
+  if (LV.tm) LV.tm.m = Date.now();
   if (lvOk()) { lvStart(); return; }   // 2.1.0 실시간 통역
   lvDrop(); if (lvW) itBtn('idle');
   IT.on = true; IT.miss = 0; IT.idle = 0; setTimeout(itListen, micSnd(true) + 60);   // 2.4.2·2.4.3 켜짐 알림음이 끝난 뒤 듣기 (알림음이 녹음되지 않게)
@@ -6941,17 +6945,19 @@ function lvCapClose() { const c = LV.cap; LV.cap = null; if (!c) return; try { I
 function lvPlaying(s) { return s && IT.ac && s.until > IT.ac.currentTime - 0.35; }
 function lvChunk(pcm) {
   const D = LV.dbg, now = Date.now(); if (D) { D.ch++; D.lastCh = now; }
-  if (!LV.on || (!LV.ss && !LV.sb)) return;
+  if (!LV.on || (!LV.ss && !LV.sb && !LV.pre)) return;
   let s2 = 0; for (let i = 0; i < pcm.length; i += 4) s2 += pcm[i] * pcm[i];
   const v = Math.sqrt(s2 / (pcm.length / 4)) / 32768, g = IT_GAIN[itSensK() - 1];
   /* 2.3.12 말소리 문턱을 귀뜸처럼: 바닥 0.0045 (예전 0.012 = 작게·멀리서 한 말의 앞뒤 음절이 잘림) · 배경 소음(최근 10초 중 조용한 10%) × 2.2 가 더 크면 그 값 */
   const nz = LV.nz || (LV.nz = []); nz.push(v); if (nz.length > 100) nz.shift();
   if (LV.nf == null || nz.length % 10 === 0) LV.nf = nz.length >= 20 ? [...nz].sort((a, b) => a - b)[Math.floor(nz.length * 0.1)] : 0.002;
   const th = Math.min(0.03, Math.max(0.0045 * itSensF(), LV.nf * 2.2));
-  $('#itMic').style.setProperty('--lv', Math.min(1, v / (th * 4)).toFixed(2)); itMeter(v, th);
+  /* 2.10.65 (오너: "마이크 준비중 줄이 우측끝으로 갔다가 다시오는데 그럴필요없을거 같애"): 마이크를 막 연 0.5초는 켜지는 소리(툭)가 커서 막대가 끝까지 튀었다 돌아옴 → 그동안은 막대를 움직이지 않음 */
+  const vm = D && D.ch > 5 ? v : 0; $('#itMic').style.setProperty('--lv', Math.min(1, vm / (th * 4)).toFixed(2)); itMeter(vm, th);
   D.pk = Math.max(D.pk * 0.98, v); D.zr = v === 0 ? (D.zr || 0) + 1 : 0;   // 2.2.7: 0만 오면 마이크가 꺼진 것
   if (v > th) { LV.lastV = now; if (!D.fv) D.fv = now; }
   if (g > 1) for (let i = 0; i < pcm.length; i++) { const x = pcm[i] * g; pcm[i] = x > 32767 ? 32767 : x < -32768 ? -32768 : x; }
+  if (!LV.ss && LV.pre) { lvPreHear(pcm); return; }   /* 2.10.65 연결 전에도 듣고 모아 둠 */
   if (LV.sb) { lvSbHear(pcm, v > th); return; }   // 2.8.6 쉬는 중: 마이크만 듣다가 말소리가 나면 다시 연결
   const { F, K, T } = LV.ss, z = () => new Int16Array(pcm.length);
   /* 2.8.6 (오너: "마이크가 너무 빨리 죽어버려 음성입력이 없더라도 페이지가 꺼지지 않으면 마이크도 계속 살려줘"):
@@ -7191,7 +7197,8 @@ async function lvConnect() {
 }
 function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은 돌려받음)
   if (!LV.id) return; const id = LV.id, used = Math.ceil((Date.now() - LV.t0) / 1000), talk = Math.round(LV.talk); LV.id = '';
-  lvEndPost(LV.edge, { id, used, talk, tr: LV.tOn ? 1 : 0 }).then(r => { if (r && r.ok) itLeftSet(r); }).catch(() => { });
+  const t = LV.tm, f = x => t && t.p && x ? Math.round((x - t.p) / 100) : '', pt = t && t.p ? [f(t.m), f(t.k), f(t.r), f(t.c)].join(',') : ''; if (t) t.p = 0;   /* 2.10.65 준비 시간(0.1초 단위: 마이크,열쇠,듣는중,연결)만 · 말·글은 없음 */
+  lvEndPost(LV.edge, { id, used, talk, tr: LV.tOn ? 1 : 0, pt }).then(r => { if (r && r.ok) itLeftSet(r); }).catch(() => { });
 }
 /* 2.10.63 앱 서버 이전 3단계 (오너: "마이크 준비시간이 너무길어"): 실시간 통역 열쇠를 새 서버(Cloudflare)에서 받음 – 지금 서버보다 약 2초 빠름 · 새 서버가 안 되면 지금 서버로 (서버 5.19.18+)
    새 서버가 준 열쇠(edge)는 끝내기도 새 서버로 (지금 서버는 그 연결을 모름) */
@@ -7204,12 +7211,16 @@ async function lvStart() {
   LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, sT: 0, rF: 0, rK: 0, rT: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0; LV.seg = null; LV.busyAt = 0; LV.fixing = false; LV.ph = 'lis'; LV.tt = null; LV.tLate = null; LV.tu = null; LV.tLast = null; LV.nz = null; LV.nf = null; LV.tOn = false;
   try {
     /* 2.10.61 (오너: "마이크 준비시간이 너무길어"): 마이크 열기와 통역 연결을 차례로 하던 것을 동시에 (연결 전 소리는 버림 · 준비 끝 뒤 0.6초 소리 확인은 그대로) */
+    LV.pre = []; LV.preN = 0; LV.preMute = 0; LV.rdy = false;
     const cP = lvCapOpen().catch(() => false), sP = lvConnect();
     if (!(await cP)) { sP.then(ss => { lvClose(ss); lvEnd(); }).catch(() => { }); throw new Error('마이크를 열지 못했어요'); }
-    LV.ss = await sP; if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
-    lvWarmGo(); lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
+    const ss = await sP; if (!LV.on) { LV.pre = null; lvClose(ss); lvEnd(); return; }
+    if (LV.tm) LV.tm.c = Date.now();
+    const q = LV.pre || []; LV.pre = null; LV.ss = ss; q.forEach(b => { lvSend(ss.F, b); lvSend(ss.K, b); lvSend(ss.T, b); }); LV.seg = null;   /* 연결 전에 모아 둔 소리부터 보냄 */
+    if (LV.rdy) { LV.lastV = Date.now(); lvPhUI(); } else lvWarmGo();
+    lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
   } catch (e) {
-    LV.on = false; IT.on = false; lvCapClose(); itBtn('idle');
+    LV.on = false; IT.on = false; LV.pre = null; LV.rdy = false; lvCapClose(); itBtn('idle');
     const m = e.message || String(e);
     if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) $('#itDbg').textContent = '진단 · 연결 실패: ' + (LV.why || m) + ' · 마이크 ' + (LV.dbg ? LV.dbg.ch : 0) + '조각';
     if (/연결하지 못했/.test(m)) { LV.bad = 1; itSt('실시간 연결이 안 돼서 문장 통역으로 해요 · 다시 누르세요'); toast('실시간 통역 연결 실패 (' + (LV.why || '') + ') · 이번에는 문장 통역으로 해요', 5000); }
@@ -7219,10 +7230,22 @@ async function lvStart() {
 /* 2.3.9 준비 중: 두 세션이 열리고 마이크 소리가 0.6초 넘게 실제로 흘러가고, 연결 뒤 1.2초가 지나야 '듣는 중' (앞말 잘림 방지 여유) */
 const LV_WARM_CH = 6, LV_WARM_MS = 1200;
 function lvWarmGo() { LV.rdy = false; LV.rdyT = Date.now(); LV.rdyCh = LV.dbg ? LV.dbg.ch : 0; LV.rdyAt = 0; itBtn('warm'); }
+/* 2.10.65 (오너: "여전히 마이크 준비하는데 오래걸려"): 예전엔 열쇠 받기 → Google 세 연결 → 마이크 0.6초 + 연결 뒤 1.2초 기다림 → '듣는 중' (보통 3초 넘게).
+   이제 마이크 소리가 0.3초 흘러오면 바로 '듣는 중' · 연결되기 전 소리는 모아 두었다가 (최대 15초) 연결되면 그 소리부터 보냄 = 먼저 말해도 앞말이 잘리지 않음.
+   켜짐 알림음이 나는 동안의 소리는 모으지 않음 (알림음이 통역되지 않게) */
+function lvPreHear(pcm) {
+  const q = LV.pre, now = Date.now(); if (!q) return;
+  if (now >= LV.preMute) { q.push(Int16Array.from(pcm)); if (q.length > 150) q.shift(); }
+  if (LV.rdy || ++LV.preN < 3) return;
+  LV.rdy = true; LV.rdyAt = now; if (LV.tm) LV.tm.r = now; itBtn('rec'); lvPhUI(); LV.preMute = now + micSnd(true) + 60;
+  try { navigator.vibrate && navigator.vibrate(30); } catch (e) { }
+  itSt('🎤 말씀하세요 · 통역 연결은 뒤에서 이어져요');
+}
+function lvTmTxt() { const t = LV.tm; if (!t || !t.p) return ''; const f = x => x ? ((x - t.p) / 1000).toFixed(1) : '-'; return `준비(초) 마이크 ${f(t.m)} · 열쇠 ${f(t.k)} · 듣는중 ${f(t.r)} · 연결 ${f(t.c)}`; }
 function lvWarm() {
   const D = LV.dbg; if (LV.rdy || !D || !LV.on || !LV.ss || LV.fixing) return;
   if (D.ch - LV.rdyCh < LV_WARM_CH || Date.now() - LV.rdyT < LV_WARM_MS) return;
-  LV.rdy = true; LV.rdyAt = Date.now(); itBtn('rec'); lvPhUI(); micSnd(true);   // 2.4.2·2.4.3 켜짐 알림음
+  LV.rdy = true; LV.rdyAt = Date.now(); if (LV.tm && !LV.tm.r) LV.tm.r = LV.rdyAt; itBtn('rec'); lvPhUI(); micSnd(true);   // 2.4.2·2.4.3 켜짐 알림음
   try { navigator.vibrate && navigator.vibrate(30); } catch (e) { }
 }
 function lvLeft() {   // 남은 시간 = 이 열쇠 밖 남은 분 + 이 열쇠의 남은 시간
@@ -7322,7 +7345,7 @@ function lvStatus() {
   itSt(t);
   if (LIB && LIB.me && /^(owner|max)$/.test(LIB.me.plan || '')) {
     const ac = IT.ac, u = ['v1b-C', 'v1a-C', 'v1b'][ss.F.url] || '?';
-    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK}${LV.tOn ? '/' + D.sT : ''} · 받음 ${D.rF}/${D.rK}${LV.tOn ? '/' + D.rT + ' (받아쓰기 세션' + (lvTx() ? ' · 문장 옮김 ' + (D.tr || 0) + (D.trErr ? ' · 옮기기 오류 ' + D.trErr : '') : '') + ')' : D.tErr ? ' · 받아쓰기 세션 못 엶 ' + D.tErr : ''} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '') + ` · 소리 ${LV.talk.toFixed(1)}초` + (D.skip ? ` · 짧은 말 무시 ${D.skip}` : '') + (D.drop ? ` · 밀린 소리 버림 ${D.drop}` : '') + (D.cut ? ` · 읽기 끊음 ${D.cut}` : '') + (D.acNew ? ` · 새 소리장치 ${D.acNew}` : '') + (D.fix ? ` · 마이크 다시 켬 ${D.fix}` : '') + (micSt && micSt.getAudioTracks()[0] ? ' · 마이크 ' + micSt.getAudioTracks()[0].readyState + (micSt.getAudioTracks()[0].muted ? ' muted' : '') : ' · 마이크 없음') +
+    $('#itDbg').textContent = `진단 · 마이크 ${D.ch}조각 (${LV.cap ? LV.cap.kind : '-'} ${ac ? Math.round(ac.sampleRate / 1000) + 'k ' + ac.state : ''}) · 최고 ${D.pk.toFixed(3)} · 보냄 ${D.sF}/${D.sK}${LV.tOn ? '/' + D.sT : ''} · 받음 ${D.rF}/${D.rK}${LV.tOn ? '/' + D.rT + ' (받아쓰기 세션' + (lvTx() ? ' · 문장 옮김 ' + (D.tr || 0) + (D.trErr ? ' · 옮기기 오류 ' + D.trErr : '') : '') + ')' : D.tErr ? ' · 받아쓰기 세션 못 엶 ' + D.tErr : ''} (소리 ${D.au} · 글 ${D.tx}) · ${u}${LV.two ? ' · 열쇠2' : ' · 열쇠1'}` + (D.keys ? ' · ' + D.keys.slice(0, 60) : '') + (D.cl ? ' · 닫힘 ' + D.cl : '') + (D.err ? ' · 오류 ' + D.err : '') + ` · 소리 ${LV.talk.toFixed(1)}초` + (lvTmTxt() ? ' · ' + lvTmTxt() : '') + (D.skip ? ` · 짧은 말 무시 ${D.skip}` : '') + (D.drop ? ` · 밀린 소리 버림 ${D.drop}` : '') + (D.cut ? ` · 읽기 끊음 ${D.cut}` : '') + (D.acNew ? ` · 새 소리장치 ${D.acNew}` : '') + (D.fix ? ` · 마이크 다시 켬 ${D.fix}` : '') + (micSt && micSt.getAudioTracks()[0] ? ' · 마이크 ' + micSt.getAudioTracks()[0].readyState + (micSt.getAudioTracks()[0].muted ? ' muted' : '') : ' · 마이크 없음') +
       (LV.dbgOpen ? '\n칸: ' + [...D.paths].join(' ') + '\n' + D.samp.join('\n') : ' · (누르면 자세히)');
   }
 }
@@ -7335,7 +7358,7 @@ async function lvRenew() {   // 열쇠 시간이 끝나 감 → 새 열쇠로 �
 }
 function lvStop(msg) {
   if (!LV.on && !LV.ss) return;
-  LV.on = false; IT.on = false; LV.rdy = false; LV.sb = false; LV.sbGo = false; LV.sbq = []; clearInterval(LV.iv); lvCapClose();
+  LV.on = false; IT.on = false; LV.rdy = false; LV.pre = null; LV.sb = false; LV.sbGo = false; LV.sbq = []; clearInterval(LV.iv); lvCapClose();
   const ss = LV.ss; if (ss && lvTx()) lvFlush(); else if (ss) ['F', 'K'].forEach(k => ss[k].outT && lvCommit(ss[k])); lvHush(ss); LV.ss = null; lvClose(ss); lvEnd();
   try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { }
   itBtn('idle'); itSt(msg || '멈췄어요 · 다시 누르면 들어요'); LV.ph = 'lis'; lvPhUI(); micSnd(false);   // 2.4.3 꺼짐 알림음
@@ -8722,13 +8745,16 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: () => ivSend(),   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
+      go: t => vltOpen(t),   /* 2.10.65 공부방 1.15.0: 아이콘 숫자 · 알림을 눌러 켰을 때 그 공부방을 엶 */
       home: vltHome, expr: vltExpr, exprStop, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
-  if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to) => { const b = { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
-  if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = text => { const b = { tx: String(text || '').slice(0, 2000), mode: 'fix' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
+  if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to, o) => { if (o && o.sec) return Promise.reject(new Error('보안 공부방에서는 번역을 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
+  if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = (text, o) => { if (o && o.sec) return Promise.reject(new Error('보안 공부방에서는 오타 고치기를 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), mode: 'fix' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
   try { Vault._tr = !!a.trans; Vault._fx = !!a.fix; } catch (e) { }   /* 2.10.56 서버 판을 늦게 알았을 때 열 때 다시 부르기 위한 표시 */
   return a;
 }
 function vltReinit() { try { if (window.Vault && Vault.init && vltP) Vault.init(vltArgs(location.pathname.includes('/me-') ? '../' : '')); } catch (e) { } }
+/* 2.10.65 공부방 1.15.0 (자료함 작업 대화방 전달 그대로): 기기에 적힌 아이콘 숫자나 방금 누른 알림이 있으면 true */
+const vltIcon = () => new Promise(ok => { try { const q = indexedDB.open('mnm-push', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = () => ok(false); q.onsuccess = () => { const d = q.result, s = d.transaction('k').objectStore('k'), a = s.get('n'), b = s.get('go'); s.transaction.oncomplete = () => { d.close(); ok(!!(a.result && a.result.n > 0) || !!(b.result && Date.now() - b.result.at < 120000)); }; s.transaction.onerror = () => { d.close(); ok(false); }; }; } catch (e) { ok(false); } });
 function vltLoad() {
   return vltP || (vltP = new Promise((ok, no) => {
     const base = location.pathname.includes('/me-') ? '../' : '', s = document.createElement('script');
@@ -8837,7 +8863,7 @@ function vltUI() {
   if (acc === vltAcc) return;
   if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
-  if (acc && vltOk()) setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltIvEnd(); vltOpen('ch'); } }).catch(() => { vltIvEnd(); }), vltVf && /[?&]vf=/.test(location.search) ? 0 : 3000);   /* 2.10.34 (자료함 답장 21): 초대 링크로 왔으면 3초 기다리지 않고 바로 */
+  if (acc && vltOk()) vltIcon().then(ic => setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltIvEnd(); vltOpen('ch'); } }).catch(() => { vltIvEnd(); }), ic || (vltVf && /[?&]vf=/.test(location.search)) ? 0 : 3000));   /* 2.10.65 아이콘에 숫자가 있거나 방금 알림을 눌렀으면 기다리지 않음 */   /* 2.10.34 (자료함 답장 21): 초대 링크로 왔으면 3초 기다리지 않고 바로 */
 }
 $('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'); $('#bBell').onclick = () => vltOpen('ch');
 /* 2.10.15 첫 화면 아래 메뉴 (자료함 작업 대화방 전달 · 오너 확인: 관리자·준관리자 먼저): 오늘 · 공부방 · 자료함 · 친구 · 내정보 · 공부방 칸에 빨간 숫자 그대로 */
@@ -9897,7 +9923,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.64';
+const VER = '2.10.65';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
