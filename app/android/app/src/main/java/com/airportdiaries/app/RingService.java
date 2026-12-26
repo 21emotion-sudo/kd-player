@@ -27,19 +27,24 @@ public class RingService extends FirebaseMessagingService {
     static volatile boolean web;     // 웹(자료함)이 통화를 받을 수 있는지 (MnmCall.web) · 둘 다 참일 때만 웹이 직접 울리므로 여기서는 안 울림
 
     @Override
-    public void onNewToken(String token) { getSharedPreferences("mnm_call", MODE_PRIVATE).edit().putString("fcm", token).apply(); }
+    public void onNewToken(String token) { getSharedPreferences("mnm_call", MODE_PRIVATE).edit().putString("fcm", token).putLong("tokAt", System.currentTimeMillis()).apply(); }
+
+    /* 벨 점검(BellCheck)용: 마지막으로 받은 신호와 어떻게 했는지 (내용·이름은 없음) */
+    private void note(String t, String did) { getSharedPreferences("mnm_call", MODE_PRIVATE).edit().putLong("rxAt", System.currentTimeMillis()).putString("rxT", t == null ? "?" : t).putString("rxDid", did).apply(); }
 
     @Override
     public void onMessageReceived(RemoteMessage msg) {
         Map<String, String> d = msg.getData();
         if (d == null) return;
         String t = d.get("t");
-        if ("bye".equals(t)) { cancel(this); return; }
-        if (!"call".equals(t) || (front && web)) return;
+        if ("bye".equals(t)) { note(t, "벨 멈춤"); cancel(this); return; }
+        if (!"call".equals(t)) { note(t, "모르는 신호"); return; }
+        if (front && web) { note(t, "앱 화면이 받음"); return; }
         long at = 0; try { at = Long.parseLong(d.get("at")); } catch (Exception e) { }
         // 늦은 전화 거르기: FCM 이 45초 넘은 것은 버리므로 여기서는 휴대폰 시계가 틀려도 되게 넉넉히 (90초) · 울리는 시간은 15~45초
         long age = at > 0 ? System.currentTimeMillis() - at : 0;
-        if (age > 90000) return;
+        if (age > 90000) { note(t, "늦게 도착(" + (age / 1000) + "초)"); return; }
+        note(t, "벨 울림");
         ring(this, "", Math.max(15000, Math.min(45000, 45000 - Math.max(0, age))));
     }
 

@@ -15,7 +15,7 @@ public class MainActivity extends BridgeActivity {
         // 앱 실시간 갱신: 받은 웹 파일이 있으면 그것을, 없으면 앱에 든 파일을 보여 줌 (LiveLayer · native/live.js)
         final File files = getFilesDir();
         bridgeBuilder.setRouteProcessor((basePath, path) -> {
-            if ("/index.html".equals(path)) { liveDir = LiveLayer.prepare(files); RingService.web = false; }   // 페이지를 새로 읽으면 웹이 다시 알릴 때까지 휴대폰이 벨을 맡음   // 페이지를 열 때마다 새 판 반영 · 되돌림 판단 (시험판 .calltest 도 같은 새 판을 받음)
+            if ("/index.html".equals(path)) { liveDir = LiveLayer.prepare(files); RingService.web = false; }   // 페이지를 열 때마다 새 판 반영 · 웹이 다시 알릴 때까지 휴대폰이 벨을 맡음
             ProcessedRoute r = new ProcessedRoute();
             File f = LiveLayer.fileFor(liveDir, path);
             if (f != null) {
@@ -36,6 +36,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(VaultBioPlugin.class);   // 비밀 자료함: 지문·얼굴이 있어야 풀리는 열쇠 (KDP_VKEY.bio) – 1.0.8
         super.onCreate(savedInstanceState);
         if (wake(getIntent())) CallPlugin.pendingCall = true;   // 꺼진 앱을 벨로 켬 → 웹이 push() 로 알아감
+        BellCheck.shortcut(this); BellCheck.maybe(this, getIntent());   // 앱 아이콘 길게 누르기 → '벨 점검'
     }
 
     /* 1.0.12 걸려 온 전화 벨을 눌러 열었으면 잠금 화면 위로 켜고 벨을 멈춤 (통화 화면은 웹이 띄움) */
@@ -48,7 +49,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); if (wake(intent)) { CallPlugin p = CallPlugin.inst; if (p != null) p.ringTapped(); else CallPlugin.pendingCall = true; } }
+    protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); BellCheck.maybe(this, intent); if (wake(intent)) { CallPlugin p = CallPlugin.inst; if (p != null) p.ringTapped(); else CallPlugin.pendingCall = true; } }
 
     @Override
     public void onResume() { super.onResume(); RingService.front = true; }

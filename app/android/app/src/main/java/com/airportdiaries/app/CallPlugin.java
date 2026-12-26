@@ -81,7 +81,8 @@ public class CallPlugin extends Plugin {
         try {
             com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
                 String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
-                if (tk != null && !tk.isEmpty()) getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putString("fcm", tk).apply();
+                SharedPreferences.Editor e = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putLong("pushAt", System.currentTimeMillis()).putBoolean("pushOk", tk != null && !tk.isEmpty());
+                if (tk != null && !tk.isEmpty()) e.putString("fcm", tk); else e.putString("pushErr", t.getException() == null ? "빈 주소" : t.getException().getClass().getSimpleName()); e.apply();
                 call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl));
             });
         } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm").put("perm", perm).put("call", cl)); }
