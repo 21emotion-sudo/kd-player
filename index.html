@@ -6942,7 +6942,7 @@ async function lvCapOpen(sp) {
 function lvCapClose() { const c = LV.cap; LV.cap = null; if (!c) return; try { IT.src && IT.src.disconnect(c.n); } catch (e) { } try { c.n.disconnect(); c.z.disconnect(); } catch (e) { } if (c.n.port) c.n.port.onmessage = null; else c.n.onaudioprocess = null; }
 function lvPlaying(s) { return s && IT.ac && s.until > IT.ac.currentTime - 0.35; }
 function lvChunk(pcm) {
-  const D = LV.dbg, now = Date.now(); if (D) { D.ch++; D.lastCh = now; }
+  const D = LV.dbg, now = Date.now(); if (D) { D.ch++; D.lastCh = now; } if (LV.tm && LV.tm.p && !LV.tm.f) LV.tm.f = now;
   if (!LV.on || (!LV.ss && !LV.sb && !LV.pre)) return;
   let s2 = 0; for (let i = 0; i < pcm.length; i += 4) s2 += pcm[i] * pcm[i];
   const v = Math.sqrt(s2 / (pcm.length / 4)) / 32768, g = IT_GAIN[itSensK() - 1];
@@ -7199,7 +7199,7 @@ async function lvConnect() {
 }
 function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은 돌려받음)
   if (!LV.id) return; const id = LV.id, used = Math.ceil((Date.now() - LV.t0) / 1000), talk = Math.round(LV.talk); LV.id = '';
-  const t = LV.tm, f = x => t && t.p && x ? Math.round((x - t.p) / 100) : '', pt = t && t.p ? [f(t.m), f(t.k), f(t.r), f(t.c), f(t.a)].join(',') : ''; if (t) t.p = 0;   /* 2.10.65 준비 시간(0.1초 단위: 마이크,열쇠,듣는중,연결)만 · 말·글은 없음 */
+  const t = LV.tm, f = x => t && t.p && x ? Math.round((x - t.p) / 100) : '', pt = t && t.p ? [f(t.m), f(t.k), f(t.r), f(t.c), f(t.a), f(t.f), t.s ? 1 : 0].join(',') : ''; if (t) t.p = 0;   /* 2.10.65 준비 시간(0.1초 단위: 마이크,열쇠,듣는중,연결)만 · 말·글은 없음 */
   lvEndPost(LV.edge, { id, used, talk, tr: LV.tOn ? 1 : 0, pt }).then(r => { if (r && r.ok) itLeftSet(r); }).catch(() => { });
 }
 /* 2.10.63 앱 서버 이전 3단계 (오너: "마이크 준비시간이 너무길어"): 실시간 통역 열쇠를 새 서버(Cloudflare)에서 받음 – 지금 서버보다 약 2초 빠름 · 새 서버가 안 되면 지금 서버로 (서버 5.19.18+)
@@ -7214,7 +7214,7 @@ async function lvStart() {
   try {
     /* 2.10.61 (오너: "마이크 준비시간이 너무길어"): 마이크 열기와 통역 연결을 차례로 하던 것을 동시에 (연결 전 소리는 버림 · 준비 끝 뒤 0.6초 소리 확인은 그대로) */
     LV.pre = []; LV.preN = 0; LV.preMute = 0; LV.rdy = false;
-    const cP = lvCapOpen().then(ok => { if (LV.tm) LV.tm.a = Date.now(); return ok; }).catch(() => false), sP = LV.ssP || lvConnect(); LV.ssP = null;
+    const cP = lvCapOpen().then(ok => { if (LV.tm) LV.tm.a = Date.now(); if (ok) lvCapDog(); return ok; }).catch(() => false), sP = LV.ssP || lvConnect(); LV.ssP = null;
     if (!(await cP)) { sP.then(ss => { lvClose(ss); lvEnd(); }).catch(() => { }); throw new Error('마이크를 열지 못했어요'); }
     const ss = await sP; if (!LV.on) { LV.pre = null; lvClose(ss); lvEnd(); return; }
     if (LV.tm && !LV.tm.c) LV.tm.c = Date.now(); LV.tOn = !!ss.T;
@@ -7243,7 +7243,13 @@ function lvPreHear(pcm) {
   try { navigator.vibrate && navigator.vibrate(30); } catch (e) { }
   itSt('🎤 말씀하세요 · 통역 연결은 뒤에서 이어져요');
 }
-function lvTmTxt() { const t = LV.tm; if (!t || !t.p) return ''; const f = x => x ? ((x - t.p) / 1000).toFixed(1) : '-'; return `준비(초) 마이크 ${f(t.m)} · 소리 ${f(t.a)} · 열쇠 ${f(t.k)} · 연결 ${f(t.c)} · 듣는중 ${f(t.r)}`; }
+/* 2.10.67 (오너: "다른 앱에 비해서는 느려" · 기록: 마이크는 1.9초에 열렸는데 연결(4.2초) 전엔 소리 조각이 안 와서 '듣는 중'이 5.4초): 아이폰에서 소리 담는 방식(W)이 처음에 조각을 안 보내는 때가 있음
+   → 마이크를 연 뒤 0.7초 안에 조각이 안 오면 바로 다른 방식(S)으로 바꿈 (예전엔 연결 뒤 2.5초가 지나야 바꿈) */
+function lvCapDog() {
+  const D = LV.dbg, c0 = D ? D.ch : 0;
+  clearTimeout(LV.capDog); LV.capDog = setTimeout(() => { if (!LV.on || !LV.cap || LV.capRetry || !LV.dbg || LV.dbg.ch > c0) return; LV.capRetry = 1; if (LV.tm) LV.tm.s = 1; lvCapClose(); lvCapOpen(true); }, 700);
+}
+function lvTmTxt() { const t = LV.tm; if (!t || !t.p) return ''; const f = x => x ? ((x - t.p) / 1000).toFixed(1) : '-'; return `준비(초) 마이크 ${f(t.m)} · 소리 ${f(t.a)} · 첫조각 ${f(t.f)}${t.s ? ' (S)' : ''} · 열쇠 ${f(t.k)} · 연결 ${f(t.c)} · 듣는중 ${f(t.r)}`; }
 function lvWarm() {
   const D = LV.dbg; if (LV.rdy || !D || !LV.on || !LV.ss || LV.fixing) return;
   if (D.ch - LV.rdyCh < LV_WARM_CH || Date.now() - LV.rdyT < LV_WARM_MS) return;
@@ -9925,7 +9931,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.66';
+const VER = '2.10.67';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
