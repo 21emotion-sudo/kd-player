@@ -15,7 +15,7 @@ public class MainActivity extends BridgeActivity {
         // 앱 실시간 갱신: 받은 웹 파일이 있으면 그것을, 없으면 앱에 든 파일을 보여 줌 (LiveLayer · native/live.js)
         final File files = getFilesDir();
         bridgeBuilder.setRouteProcessor((basePath, path) -> {
-            if ("/index.html".equals(path)) liveDir = LiveLayer.prepare(files);   // 페이지를 열 때마다 새 판 반영 · 되돌림 판단 (시험판 .calltest 도 같은 새 판을 받음)
+            if ("/index.html".equals(path)) { liveDir = LiveLayer.prepare(files); RingService.web = false; }   // 페이지를 새로 읽으면 웹이 다시 알릴 때까지 휴대폰이 벨을 맡음   // 페이지를 열 때마다 새 판 반영 · 되돌림 판단 (시험판 .calltest 도 같은 새 판을 받음)
             ProcessedRoute r = new ProcessedRoute();
             File f = LiveLayer.fileFor(liveDir, path);
             if (f != null) {

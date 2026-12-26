@@ -64,7 +64,10 @@ public class CallPlugin extends Plugin {
        답: { token, ok, perm, call } — perm: 알림이 보이는지 · call: 벨을 눌러 앱이 켜졌으면 1 (한 번만) */
     @PluginMethod
     public void push(PluginCall call) {
-        if (Boolean.TRUE.equals(call.getBoolean("ask", false)) && Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED) { requestPermissionForAlias("notif", call, "pushPerm"); return; }
+        SharedPreferences sp = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE);
+        if (Boolean.TRUE.equals(call.getBoolean("ask", false)) && Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED && !sp.getBoolean("askedNotif", false)) {   // 한 번만 (begin 과 같은 규칙)
+            sp.edit().putBoolean("askedNotif", true).apply(); requestPermissionForAlias("notif", call, "pushPerm"); return;
+        }
         pushDone(call);
     }
 

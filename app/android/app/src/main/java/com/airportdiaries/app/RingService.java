@@ -37,9 +37,10 @@ public class RingService extends FirebaseMessagingService {
         if ("bye".equals(t)) { cancel(this); return; }
         if (!"call".equals(t) || (front && web)) return;
         long at = 0; try { at = Long.parseLong(d.get("at")); } catch (Exception e) { }
-        long left = 45000 - (System.currentTimeMillis() - at);
-        if (at > 0 && left < 3000) return;   // 이미 늦은 전화는 울리지 않음 (앱을 열면 '못 받은 음성 통화'로 남음)
-        ring(this, "", at > 0 ? Math.min(left, 45000) : 45000);
+        // 늦은 전화 거르기: FCM 이 45초 넘은 것은 버리므로 여기서는 휴대폰 시계가 틀려도 되게 넉넉히 (90초) · 울리는 시간은 15~45초
+        long age = at > 0 ? System.currentTimeMillis() - at : 0;
+        if (age > 90000) return;
+        ring(this, "", Math.max(15000, Math.min(45000, 45000 - Math.max(0, age))));
     }
 
     static void ring(Context c, String from, long ms) {
