@@ -6928,7 +6928,7 @@ async function lvCapOpen(sp) {
   if (ac.state !== 'running') await acWake(ac);
   const got = buf => lvChunk(new Int16Array(buf));
   try {
-    if (sp || !window.AudioWorkletNode) throw 0;
+    if (sp || !window.AudioWorkletNode || lvCapS()) throw 0;   /* 2.10.68 아이폰 · 한 번 바꿔야 했던 기기는 처음부터 S (W 는 준비 1.4초 + 처음 조각이 안 옴) */
     if (!ac._lv) { const u = URL.createObjectURL(new Blob([LV_CAP], { type: 'text/javascript' })); await ac.audioWorklet.addModule(u); ac._lv = 1; }
     const n = new AudioWorkletNode(ac, 'lvcap'); n.port.onmessage = e => got(e.data);
     const z = ac.createGain(); z.gain.value = 0; src.connect(n); n.connect(z); z.connect(ac.destination); LV.cap = { n, z, kind: 'W' };
@@ -7217,6 +7217,9 @@ async function lvStart() {
     const cP = lvCapOpen().then(ok => { if (LV.tm) LV.tm.a = Date.now(); if (ok) lvCapDog(); return ok; }).catch(() => false), sP = LV.ssP || lvConnect(); LV.ssP = null;
     if (!(await cP)) { sP.then(ss => { lvClose(ss); lvEnd(); }).catch(() => { }); throw new Error('마이크를 열지 못했어요'); }
     const ss = await sP; if (!LV.on) { LV.pre = null; lvClose(ss); lvEnd(); return; }
+    /* 2.10.68 (기록: 연결 3.3초 · 첫 소리 4.3초 → 연결 뒤 1.2초 더 기다려 '듣는 중' 5.1초): 연결이 먼저 끝나도 소리가 흐르기 시작하면 바로 '듣는 중' (그때까지 소리는 계속 모음) */
+    if (!LV.rdy) await new Promise(r => { const t0 = Date.now(), iv = setInterval(() => { if (LV.rdy || !LV.on || Date.now() - t0 > 4000) { clearInterval(iv); r(); } }, 40); });
+    if (!LV.on) { LV.pre = null; lvClose(ss); lvEnd(); return; }
     if (LV.tm && !LV.tm.c) LV.tm.c = Date.now(); LV.tOn = !!ss.T;
     const q = LV.pre || []; LV.pre = null; LV.ss = ss; q.forEach(b => { lvSend(ss.F, b); lvSend(ss.K, b); lvSend(ss.T, b); }); LV.seg = null;   /* 연결 전에 모아 둔 소리부터 보냄 */
     if (LV.rdy) { LV.lastV = Date.now(); lvPhUI(); } else lvWarmGo();
@@ -7245,9 +7248,10 @@ function lvPreHear(pcm) {
 }
 /* 2.10.67 (오너: "다른 앱에 비해서는 느려" · 기록: 마이크는 1.9초에 열렸는데 연결(4.2초) 전엔 소리 조각이 안 와서 '듣는 중'이 5.4초): 아이폰에서 소리 담는 방식(W)이 처음에 조각을 안 보내는 때가 있음
    → 마이크를 연 뒤 0.7초 안에 조각이 안 오면 바로 다른 방식(S)으로 바꿈 (예전엔 연결 뒤 2.5초가 지나야 바꿈) */
+function lvCapS() { return localStorage.getItem('kdp.lvcapS') === '1' || /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function lvCapDog() {
   const D = LV.dbg, c0 = D ? D.ch : 0;
-  clearTimeout(LV.capDog); LV.capDog = setTimeout(() => { if (!LV.on || !LV.cap || LV.capRetry || !LV.dbg || LV.dbg.ch > c0) return; LV.capRetry = 1; if (LV.tm) LV.tm.s = 1; lvCapClose(); lvCapOpen(true); }, 700);
+  clearTimeout(LV.capDog); LV.capDog = setTimeout(() => { if (!LV.on || !LV.cap || LV.capRetry || !LV.dbg || LV.dbg.ch > c0) return; LV.capRetry = 1; if (LV.tm) LV.tm.s = 1; try { localStorage.setItem('kdp.lvcapS', '1'); } catch (e) { } lvCapClose(); lvCapOpen(true); }, 700);
 }
 function lvTmTxt() { const t = LV.tm; if (!t || !t.p) return ''; const f = x => x ? ((x - t.p) / 1000).toFixed(1) : '-'; return `준비(초) 마이크 ${f(t.m)} · 소리 ${f(t.a)} · 첫조각 ${f(t.f)}${t.s ? ' (S)' : ''} · 열쇠 ${f(t.k)} · 연결 ${f(t.c)} · 듣는중 ${f(t.r)}`; }
 function lvWarm() {
@@ -9931,7 +9935,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.67';
+const VER = '2.10.68';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
