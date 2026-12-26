@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://t1.kakaocdn.net https://accounts.google.com; worker-src 'self' blob:; connect-src 'self' https: wss: blob: data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; frame-src 'self' https://accounts.google.com https://*.kakao.com kakaolink: kakaotalk:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://t1.kakaocdn.net https://accounts.google.com; worker-src 'self' blob:; connect-src 'self' blob: data: https://api.malnmal.com https://room.malnmal.com wss://room.malnmal.com https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://accounts.google.com https://*.kakao.com https://*.kakaocdn.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; frame-src 'self' https://accounts.google.com https://*.kakao.com kakaolink: kakaotalk:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <script>/* 2.10.40 다른 사이트가 이 앱을 틀(iframe) 안에 몰래 넣지 못하게 (같은 주소의 틀은 허용) */ try { if (window.top !== window.self) { let same = false; try { same = window.top.location.origin === location.origin; } catch (e) { } if (!same) { document.documentElement.style.visibility = 'hidden'; try { window.top.location.replace(location.href); } catch (e) { } } } } catch (e) { }</script>
 <script>/* 2.10.12 (오너: "카카오톡으로 초대해서 링크를 클릭하면 시작단계 몇개한 다음 크롬에서 열기 하면 또 시작단계 다시하고"): 카카오톡 안에서 열리면 시작 단계 전에 바로 휴대폰 기본 브라우저로 넘김
    (카톡 안 브라우저는 저장 공간이 따로라 시작 단계·로그인·소개자가 넘어가지 않음 · 주소 그대로(소개자 ref · 자료함 vf 포함) · 한 번만 시도) */
@@ -10119,7 +10119,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.75';
+const VER = '2.10.76';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
