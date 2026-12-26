@@ -38,6 +38,26 @@ public class MainActivity extends BridgeActivity {
         if (wake(getIntent())) CallPlugin.pendingCall = true;   // 꺼진 앱을 벨로 켬 → 웹이 push() 로 알아감
         if (msgTap(getIntent())) CallPlugin.pendingMsg = true;   // 새 글 알림을 눌러 켬 → push() 답 msg:1
         BellCheck.shortcut(this); BellCheck.maybe(this, getIntent());   // 앱 아이콘 길게 누르기 → '벨 점검'
+        fitBars();
+    }
+
+    /* 1.0.12 화면을 시스템 막대(위 상태줄 · 아래 단추줄) 밖에만 그림.
+       안드로이드 15+ 는 앱을 막대 밑까지 그리게 하고, Capacitor 는 WebView 140+ 에서 viewport-fit=cover 면 막대 높이를 웹(env(safe-area-*))에 넘김
+       → 웹 쪽에서 아래 여백을 안 둔 곳(재생 막대 등)이 단추줄 밑에 깔림. 여기서 막대·키보드 높이만큼 띄우고 웹에는 0 을 넘겨 겹침도 이중 여백도 없게 함 */
+    private void fitBars() {
+        final android.view.View root = getWindow().getDecorView();
+        try { root.setBackgroundColor(0xFFFAE6D9); } catch (Exception e) { }
+        try { androidx.core.view.WindowInsetsControllerCompat w = androidx.core.view.WindowCompat.getInsetsController(getWindow(), root); w.setAppearanceLightStatusBars(true); w.setAppearanceLightNavigationBars(true); } catch (Exception e) { }
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, ins) -> {
+            int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout(), ime = androidx.core.view.WindowInsetsCompat.Type.ime();
+            androidx.core.graphics.Insets s = ins.getInsets(bars), k = ins.getInsets(ime);
+            boolean kb = ins.isVisible(ime);
+            v.setPadding(s.left, s.top, s.right, kb ? Math.max(k.bottom, s.bottom) : s.bottom);
+            return new androidx.core.view.WindowInsetsCompat.Builder(ins)
+                .setInsets(bars, androidx.core.graphics.Insets.NONE)
+                .setInsets(ime, androidx.core.graphics.Insets.NONE).setVisible(ime, false).build();
+        });
+        root.post(root::requestApplyInsets);
     }
 
     /* 1.0.12 걸려 온 전화 벨을 눌러 열었으면 잠금 화면 위로 켜고 벨을 멈춤 (통화 화면은 웹이 띄움) */
