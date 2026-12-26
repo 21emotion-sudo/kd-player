@@ -5478,7 +5478,7 @@ async function edgePost(path, body, fb) {
   if (!j.ok) throw new Error(j.e || '서버 응답 오류');
   return j.r;
 }
-function edgeWarm() { if (!AUTH.t || Date.now() - edgeWarmT < 600000) return; edgeWarmT = Date.now(); edgePost('warm', {}, () => null).catch(() => { }); }   /* 로그인 확인을 미리 해 둬서 첫 번역도 빠르게 */
+function edgeWarm() { if (!AUTH.t || Date.now() - edgeWarmT < 600000) return; edgeWarmT = Date.now(); edgePost('warm', verGE(AUTH.v, '5.19.18') ? { x: 1 } : {}, () => null).catch(() => { }); }   /* 로그인 확인을 미리 해 둬서 첫 번역도 빠르게 */
 async function gsPost(fn, body) {
   if (!/^https?:\/\//.test(API)) throw new Error('서버 연결 없음');
   let r;
@@ -6871,8 +6871,9 @@ $('#itMic').onclick = async () => {
   if (IT.busy) return;
   /* 2.9.90 (오너: "통역 시작후 준비중이 너무 늦게떠"): 누른 순간 '준비 중' · 마이크를 여는 동안 서버 열쇠도 같이 받음 (예전: 마이크 → 열쇠 → 연결 차례로) */
   const lvW = !LV.bad && S.itLv !== false && lvAvail();
-  if (lvW) { LV.tm = { p: Date.now() }; itBtn('warm'); itSt('실시간 통역 준비 중…'); LV.tokP = lvTokGet(); LV.tokP.then(() => { if (LV.tm) LV.tm.k = Date.now(); }, () => { }); }
-  const lvDrop = () => { const tp = LV.tokP; LV.tokP = null; if (tp) tp.then(r => r && r.id && lvEndPost(r.edge, { id: r.id, used: 0, talk: 0, tr: 0 })).catch(() => { }); };
+  /* 2.10.66 (오너: "마이크는 많이 빨라져서 4-5초" · 기록: 마이크 3.8초 뒤에야 연결 시작): 누른 순간 열쇠 받기와 Google 연결까지 시작 → 마이크를 여는 동안 연결도 끝남 */
+  if (lvW) { LV.tm = { p: Date.now() }; itBtn('warm'); itSt('실시간 통역 준비 중…'); LV.tokP = lvTokGet(); LV.tokP.then(() => { if (LV.tm) LV.tm.k = Date.now(); }, () => { }); LV.ssP = lvConnect(); LV.ssP.then(() => { if (LV.tm) LV.tm.c = Date.now(); }, () => { }); }
+  const lvDrop = () => { const sp = LV.ssP; LV.ssP = null; if (sp) sp.then(ss => { lvClose(ss); lvEnd(); }).catch(() => { }); };
   if (!(await itPrep())) { lvDrop(); if (lvW) { itBtn('idle'); itSt(''); } return; }
   if (LV.tm) LV.tm.m = Date.now();
   if (lvOk()) { lvStart(); return; }   // 2.1.0 실시간 통역
@@ -7039,11 +7040,14 @@ function lvJoin0(a, b) { return a + (/[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]$
    (뒷글이 앞글을 다 품으면 뒷글만 · 앞글에 이미 있으면 그대로 · 앞글 끝부분과 비슷하면(글자 짝 60%+) 그 끝부분을 뒷글로 · 짧은 말(4자 미만)은 그대로 이어 붙임) */
 const lvNz = s => String(s || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
 function lvSim(a, b) { a = lvNz(a); b = lvNz(b); if (a.length < 2 || b.length < 2) return a === b ? 1 : 0; const m = new Map(); for (let i = 0; i < a.length - 1; i++) { const g = a.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } let h = 0; for (let i = 0; i < b.length - 1; i++) { const g = b.slice(i, i + 2), c = m.get(g); if (c) { h++; m.set(g, c - 1); } } return 2 * h / (a.length + b.length - 2); }
+function lvRev(a, b) { return lvNz(lvJoin(a, b)).length < lvNz(a).length + lvNz(b).length - 2; }   /* 2.10.66 뒷글이 앞글을 고쳐 다시 보낸 것인지 (겹친 말이 있음) */
 function lvJoin(a, b) {
   a = (a || '').trim(); b = (b || '').trim(); if (!a || !b) return a || b;
   const na = lvNz(a), nb = lvNz(b);
   if (nb.length >= 4 && na.includes(nb)) return a;
   if (na.length >= 4 && nb.includes(na)) return b;
+  { const wa = a.split(/\s+/), wb = b.split(/\s+/);   /* 2.10.66 (오너 화면: "같은데. 같은데. 걸리는 거 같은데"): 앞 글 끝 말과 뒷글 첫 말이 같으면 (3자 이상) 그 말은 한 번만 */
+    for (let n = Math.min(6, wa.length, wb.length); n >= 1; n--) { const x = lvNz(wa.slice(-n).join('')); if (x.length >= 3 && x === lvNz(wb.slice(0, n).join(''))) { const r = wb.slice(n).join(' '); return r ? lvJoin(a, r) : a; } } }
   if (nb.length >= 6) {
     const wa = a.split(/\s+/), wb = b.split(/\s+/).length, sc = [];
     for (let k = Math.max(1, wb - 2); k <= Math.min(wa.length, wb + 2); k++) sc.push([k, lvSim(wa.slice(-k).join(' '), b)]);
@@ -7105,7 +7109,7 @@ function lvTxText(sc) {
   if (LV.tu && LV.tu.f !== f) lvFlush();
   if (!LV.tu) { LV.tu = { f, text: '', st: now }; const ss = LV.ss; if (ss) ['F', 'K'].forEach(k => { if (ss[k]) { ss[k].inT = ''; ss[k].outT = ''; } }); }
   const u = LV.tu; u.at = now;
-  if (fin) { u.text = lvJoin(u.text, x); t.int = ''; clearTimeout(LV.preTm); LV.preTm = setTimeout(lvPre, 200); }   /* 2.9.86 문장이 끝나면 쉬기를 기다리지 않고 바로 옮기기 시작 */
+  if (fin) { u.text = lvJoin(u.text, x); t.int = ''; clearTimeout(LV.preTm); if (/[.?!。？！]$/.test(u.text) && lvNz(u.text).length >= 6) { lvFlush(); return; } LV.preTm = setTimeout(lvPre, 200); }   /* 2.10.66 문장이 끝나면 (. ? !) 바로 그 말풍선을 닫고 옮김 */   /* 2.9.86 문장이 끝나면 쉬기를 기다리지 않고 바로 옮기기 시작 */
   else { const a = t.int.split(/\s+/)[0]; t.int = !t.int || x.split(/\s+/)[0] === a || x.startsWith(t.int.slice(0, 2)) ? x : lvJoin(t.int, x); }
   lvTxShow();
 }
@@ -7123,7 +7127,8 @@ function lvFlush() {
   IT.cur = null;
   if (!h) { itShow(); return; }
   const L = LV.tLast, hk = f ? 'ko' : 'en', tk = f ? 'en' : 'ko'; let tg, heard = h;
-  if (L && L.f === f && u.st - L.at < 1200 && IT.log[0] === L.o) { tg = L.o; heard = lvJoin(L.h, h); tg[hk] = heard; }   /* 잠깐 쉬었다 이어서 한 말 = 같은 말풍선 */
+  /* 2.10.66 (오너: "문장은 이렇게 한번에 처리안하고 문장마다끊는게 좋은데"): 예전엔 1.2초 안에 이어 한 말을 앞 말풍선에 붙였음 → 이제 문장마다 새 말풍선 · 앞 문장을 고쳐 다시 보낸 것(겹친 말)만 앞 말풍선을 고침 */
+  if (L && L.f === f && u.st - L.at < 2500 && IT.log[0] === L.o && lvRev(L.h, h)) { tg = L.o; heard = lvJoin(L.h, h); tg[hk] = heard; }
   else {
     const o2 = { lang: f ? 'ko' : 'en', [hk]: heard, [tk]: (pv || '').trim() || '…' }   /* 2.9.86 정리된 번역이 올 때까지 실시간 통역 모델이 옮긴 글을 먼저 보여 줌 */
    , fe = IT.fix && IT.fix.e; tg = o2;
@@ -7136,7 +7141,7 @@ function lvCtx(o) { return IT.log.filter(x => x !== o).slice(0, 3).reverse().map
 function lvTrCall(h, ctx) { const b = { id: LV.trId || '', tx: h, lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200), ctx }; return verGE(AUTH.v, '5.19.17') ? edgePost('live', b, () => gsPost('liveTr', b)) : gsPost('liveTr', b); }   /* 2.10.60 앱 서버 이전 2단계: 실시간 통역 한 문장 옮기기도 새 서버로 (안 되면 지금 서버) */
 function lvPre() {   /* 2.9.86 (오너: "받아쓰기는 빨라 그런데 번역속도가 너무 느려"): 받아쓰기가 한 문장을 끝내면 그 자리에서 서버에 옮기기를 맡겨 둠 → 말풍선이 닫힐 때 이미 와 있거나 곧 옴 */
   const u = LV.tu; if (!u || !LV.on) return; const h = (u.text || '').trim(); if (!h || h === LV.preTx) return;
-  const L = LV.tLast; if (L && L.f === u.f && u.st - L.at < 1200 && IT.log[0] === L.o) return;   /* 앞 말풍선에 이어 붙는 말은 닫힐 때 한꺼번에 */
+  const L = LV.tLast; if (L && L.f === u.f && u.st - L.at < 2500 && IT.log[0] === L.o && lvRev(L.h, h)) return;   /* 앞 말풍선을 고치는 말은 닫힐 때 한꺼번에 */
   LV.preTx = h; LV.preP = lvTrCall(h, lvCtx(null)); LV.preP.catch(() => { });
 }
 function lvTr(o, f, h, pv) {   // 들은 말 → 옮긴 말 (서버 liveTr · 앞 말 세 줄은 참고만)
@@ -7194,7 +7199,7 @@ async function lvConnect() {
 }
 function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은 돌려받음)
   if (!LV.id) return; const id = LV.id, used = Math.ceil((Date.now() - LV.t0) / 1000), talk = Math.round(LV.talk); LV.id = '';
-  const t = LV.tm, f = x => t && t.p && x ? Math.round((x - t.p) / 100) : '', pt = t && t.p ? [f(t.m), f(t.k), f(t.r), f(t.c)].join(',') : ''; if (t) t.p = 0;   /* 2.10.65 준비 시간(0.1초 단위: 마이크,열쇠,듣는중,연결)만 · 말·글은 없음 */
+  const t = LV.tm, f = x => t && t.p && x ? Math.round((x - t.p) / 100) : '', pt = t && t.p ? [f(t.m), f(t.k), f(t.r), f(t.c), f(t.a)].join(',') : ''; if (t) t.p = 0;   /* 2.10.65 준비 시간(0.1초 단위: 마이크,열쇠,듣는중,연결)만 · 말·글은 없음 */
   lvEndPost(LV.edge, { id, used, talk, tr: LV.tOn ? 1 : 0, pt }).then(r => { if (r && r.ok) itLeftSet(r); }).catch(() => { });
 }
 /* 2.10.63 앱 서버 이전 3단계 (오너: "마이크 준비시간이 너무길어"): 실시간 통역 열쇠를 새 서버(Cloudflare)에서 받음 – 지금 서버보다 약 2초 빠름 · 새 서버가 안 되면 지금 서버로 (서버 5.19.18+)
@@ -7209,10 +7214,10 @@ async function lvStart() {
   try {
     /* 2.10.61 (오너: "마이크 준비시간이 너무길어"): 마이크 열기와 통역 연결을 차례로 하던 것을 동시에 (연결 전 소리는 버림 · 준비 끝 뒤 0.6초 소리 확인은 그대로) */
     LV.pre = []; LV.preN = 0; LV.preMute = 0; LV.rdy = false;
-    const cP = lvCapOpen().catch(() => false), sP = lvConnect();
+    const cP = lvCapOpen().then(ok => { if (LV.tm) LV.tm.a = Date.now(); return ok; }).catch(() => false), sP = LV.ssP || lvConnect(); LV.ssP = null;
     if (!(await cP)) { sP.then(ss => { lvClose(ss); lvEnd(); }).catch(() => { }); throw new Error('마이크를 열지 못했어요'); }
     const ss = await sP; if (!LV.on) { LV.pre = null; lvClose(ss); lvEnd(); return; }
-    if (LV.tm) LV.tm.c = Date.now();
+    if (LV.tm && !LV.tm.c) LV.tm.c = Date.now(); LV.tOn = !!ss.T;
     const q = LV.pre || []; LV.pre = null; LV.ss = ss; q.forEach(b => { lvSend(ss.F, b); lvSend(ss.K, b); lvSend(ss.T, b); }); LV.seg = null;   /* 연결 전에 모아 둔 소리부터 보냄 */
     if (LV.rdy) { LV.lastV = Date.now(); lvPhUI(); } else lvWarmGo();
     lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
@@ -7238,7 +7243,7 @@ function lvPreHear(pcm) {
   try { navigator.vibrate && navigator.vibrate(30); } catch (e) { }
   itSt('🎤 말씀하세요 · 통역 연결은 뒤에서 이어져요');
 }
-function lvTmTxt() { const t = LV.tm; if (!t || !t.p) return ''; const f = x => x ? ((x - t.p) / 1000).toFixed(1) : '-'; return `준비(초) 마이크 ${f(t.m)} · 열쇠 ${f(t.k)} · 듣는중 ${f(t.r)} · 연결 ${f(t.c)}`; }
+function lvTmTxt() { const t = LV.tm; if (!t || !t.p) return ''; const f = x => x ? ((x - t.p) / 1000).toFixed(1) : '-'; return `준비(초) 마이크 ${f(t.m)} · 소리 ${f(t.a)} · 열쇠 ${f(t.k)} · 연결 ${f(t.c)} · 듣는중 ${f(t.r)}`; }
 function lvWarm() {
   const D = LV.dbg; if (LV.rdy || !D || !LV.on || !LV.ss || LV.fixing) return;
   if (D.ch - LV.rdyCh < LV_WARM_CH || Date.now() - LV.rdyT < LV_WARM_MS) return;
@@ -9920,7 +9925,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.65';
+const VER = '2.10.66';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
