@@ -8775,7 +8775,31 @@ function vltHome() { try { if (window.Vault && document.getElementById('vaultHos
 const exprDayN = () => { const d = new Date(Date.now() + 9 * 3600e3); return Math.floor(d.getTime() / 864e5); };
 let exprAu = null;
 function exprStop() { try { if (exprAu) { exprAu.pause(); exprAu = null; } window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } }
-async function vltExpr() {
+/* 2.10.62 (오너: "다음누르면 다음표현 · 다이어리버튼을 누르면 해당 다이어리 재생화면으로"): next() = 다음 표현 · open() = 그 Day 재생 화면 (공부방이 이 둘을 쓰는 판부터 보임) */
+function exprOpenDay(day, lang) {
+  vltHome();
+  setTimeout(() => {
+    try {
+      if (lang === 'ja') { jaOpen(+day, true); return; }
+      const last = fileById(localStorage.getItem('kdp.last') || ''), lv = last ? isAdv(last.name) : 0;
+      const fs = allFiles(LIB).filter(f => !f.ja && isAdv(f.name) !== 3 && (r => r && r[0] <= day && day <= r[1])(dayRange(f.name || '')));
+      const f = fs.find(f => isAdv(f.name) === lv) || fs.find(f => isAdv(f.name) === 0) || fs[0];
+      if (!f) { toast('Day ' + day + ' 다이어리를 아직 찾지 못했어요 · 목록에서 골라 주세요'); return; }
+      homeOpen(f, true);
+    } catch (e) { toast(e.message || String(e)); }
+  }, 150);
+}
+/* 2.10.62 (오너: "이거 재생하면 소리 안나와"): 아이폰 무음 모드에서는 읽어 주기(speechSynthesis)가 소리 없이 끝남 → 오늘의 표현 ▶를 누르는 순간 소리 길을 '재생'으로 바꾸고 무음 소리를 한 번 틀어 깨움 (마이크를 쓰는 중이면 건드리지 않음) */
+let exprSessT = 0;
+document.addEventListener('pointerdown', e => {
+  try {
+    const p = e.composedPath ? e.composedPath() : []; if (!p.some(n => n && n.dataset && (n.dataset.act === 'exPlay'))) return;
+    const as = navigator.audioSession; if (as && as.type !== 'play-and-record') { as.type = 'playback'; clearTimeout(exprSessT); exprSessT = setTimeout(() => { try { if (as.type === 'playback' && !exprAu) as.type = 'auto'; } catch (x) { } }, 30000); }
+    const a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='); a.playsInline = true; a.volume = 0; a.play().catch(() => { });
+  } catch (x) { }
+}, true);
+async function vltExpr(off) {
+  off = Math.max(0, +off || 0);
   const n = exprDayN();
   try {
     if (flSel() === 'ja') {
@@ -8783,8 +8807,9 @@ async function vltExpr() {
       if (!eps.length) return null;
       const e = eps[n % eps.length], nn = String(e.n).padStart(2, '0'), d = await (await fetch(JA_URL + 'data/ep' + nn + '.json', { cache: 'force-cache' })).json();
       const L = (d.lines || []).filter(x => x.s !== 'T' && x.ja && x.ko && x.ja.length >= 6 && x.ja.length <= 28 && x.t1 > x.t0); if (!L.length) return null;
-      const x = L[(n * 7) % L.length], src = JA_URL + 'data/' + (d.audio || 'ep' + nn + '.mp3');
-      return { t: x.ja, ko: x.ko, kana: x.kana || '', lang: 'ja', tag: '일본어 · ' + (e.ko || ('Day ' + e.n)), n: (n * 7) % L.length + 1, of: L.length,
+      const kj = (n * 7 + off) % L.length, x = L[kj], src = JA_URL + 'data/' + (d.audio || 'ep' + nn + '.mp3');
+      return { t: x.ja, ko: x.ko, kana: x.kana || '', lang: 'ja', tag: '일본어 · ' + (e.ko || ('Day ' + e.n)), n: kj + 1, of: L.length, day: +e.n,
+        next: () => vltExpr(off + 1), open: () => exprOpenDay(+e.n, 'ja'),
         play: () => { exprStop(); const a = new Audio(src); exprAu = a; a.currentTime = x.t0; const st = () => { if (a.currentTime >= x.t1) { a.pause(); a.removeEventListener('timeupdate', st); } }; a.addEventListener('timeupdate', st); return a.play().catch(() => { }); } };
     }
     const db = await new Promise((ok, no) => { const r = indexedDB.open('kdv', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('kv'); } catch (e) { } }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -8793,8 +8818,9 @@ async function vltExpr() {
     const days = ((data && data.kd && data.kd.days) || []).filter(d => d && d.items && d.items.length); if (!days.length) return null;
     const last = +localStorage.getItem('kdp.lastDay') || 0, pick = days.filter(d => !last || d.day <= last), dd = (pick.length ? pick : days).slice(-3);
     const all = [].concat(...dd.map(d => d.items.filter(i => i && i.ex && i.exKo && i.ex.length <= 90).map(i => ({ i, day: d.day })))); if (!all.length) return null;
-    const k = (n * 7) % all.length, { i, day } = all[k], clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
-    return { t: clean(i.ex), ko: clean(i.exKo), w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length,
+    const k = (n * 7 + off) % all.length, { i, day } = all[k], clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
+    return { t: clean(i.ex), ko: clean(i.exKo), w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length, day,
+      next: () => vltExpr(off + 1), open: () => exprOpenDay(day, 'en'),
       play: () => { exprStop(); const t = clean(i.ex);
         try { const v = (speechSynthesis.getVoices() || []).find(v => /^en(-|_)/i.test(v.lang)); if (v) { const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = 0.95; speechSynthesis.speak(u); return Promise.resolve(); } } catch (e) { }
         if (!i.au) return Promise.resolve(); const a = new Audio(VOC_URL + 'audio/' + i.au + '.mp3'); exprAu = a; return a.play().catch(() => { }); } };
@@ -9892,7 +9918,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.61';
+const VER = '2.10.62';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
