@@ -38,6 +38,7 @@ public class RingService extends FirebaseMessagingService {
         if (d == null) return;
         String t = d.get("t");
         if ("bye".equals(t)) { note(t, "벨 멈춤"); cancel(this); return; }
+        if ("msg".equals(t)) { msgIn(); return; }
         if (!"call".equals(t)) { note(t, "모르는 신호"); return; }
         if (front && web) { note(t, "앱 화면이 받음"); return; }
         long at = 0; try { at = Long.parseLong(d.get("at")); } catch (Exception e) { }
@@ -78,6 +79,47 @@ public class RingService extends FirebaseMessagingService {
         else b.setSound(tone, AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setPriority(Notification.PRIORITY_MAX).setVibrate(new long[]{ 0, 800, 600, 800, 600 });
         Notification n = b.build(); n.flags |= Notification.FLAG_INSISTENT;   // 받거나 시간이 지날 때까지 벨을 계속
         try { nm.notify(ID, n); } catch (SecurityException e) { }
+    }
+
+    /* 1.0.12 새 글 알림 (t='msg' · 이름·내용 없음): '새 글이 왔어요' 하나를 덮어쓰며 개수만 셈 · 조용한 기본 알림음 · 누르면 대화방 */
+    static final String CHM = "msg1";
+    static final int IDM = 7202;
+    private void msgIn() {
+        SharedPreferences sp = getSharedPreferences("mnm_call", MODE_PRIVATE);
+        sp.edit().putLong("mxAt", System.currentTimeMillis()).apply();
+        if (front && web) { sp.edit().putString("mxDid", "앱 화면이 받음").apply(); return; }
+        int n = sp.getInt("mxN", 0) + 1;
+        sp.edit().putInt("mxN", n).putString("mxDid", "알림 (" + n + "개째)").apply();
+        msgShow(this, n);
+    }
+    static void msgShow(Context c, int n) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHM) == null) {
+            NotificationChannel ch = new NotificationChannel(CHM, "새 글", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription("앱이 닫혀 있을 때 대화방에 새 글이 오면 알려요 (이름·내용은 보이지 않아요)");
+            ch.setShowBadge(true);
+            nm.createNotificationChannel(ch);
+        }
+        Intent open = new Intent(c, MainActivity.class).putExtra("mnmMsg", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(c, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHM) : new Notification.Builder(c);
+        b.setSmallIcon(android.R.drawable.stat_notify_chat)
+            .setContentTitle("말앤말 · 새 글이 왔어요")
+            .setContentText(n > 1 ? "새 글 " + n + "개 · 눌러서 대화방 열기" : "눌러서 대화방 열기")
+            .setNumber(n)
+            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setOnlyAlertOnce(false)
+            .setAutoCancel(true).setContentIntent(pi);
+        if (Build.VERSION.SDK_INT >= 26) b.setBadgeIconType(Notification.BADGE_ICON_SMALL);
+        else b.setDefaults(Notification.DEFAULT_SOUND);
+        try { nm.notify(IDM, b.build()); } catch (SecurityException e) { }
+    }
+    /* 앱을 열거나 웹이 받을 수 있게 되면 새 글 알림과 개수를 지움 */
+    static void msgClear(Context c) {
+        c.getSharedPreferences("mnm_call", MODE_PRIVATE).edit().putInt("mxN", 0).apply();
+        NotificationManager nm = c.getSystemService(NotificationManager.class); if (nm != null) nm.cancel(IDM);
     }
 
     static void cancel(Context c) { NotificationManager nm = c.getSystemService(NotificationManager.class); if (nm != null) nm.cancel(ID); }

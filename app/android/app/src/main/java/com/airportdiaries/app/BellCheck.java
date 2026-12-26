@@ -67,6 +67,9 @@ final class BellCheck {
         b.append("   주소가 새로 바뀐 때: ").append(at(sp.getLong("tokAt", 0))).append('\n');
         b.append("마지막 받은 신호: ").append(at(sp.getLong("rxAt", 0)));
         if (sp.getLong("rxAt", 0) > 0) b.append(" · ").append(sp.getString("rxT", "")).append(" → ").append(sp.getString("rxDid", ""));
+        b.append("\n마지막 새 글 신호: ").append(at(sp.getLong("mxAt", 0)));
+        if (sp.getLong("mxAt", 0) > 0) b.append(" → ").append(sp.getString("mxDid", ""));
+        if (Build.VERSION.SDK_INT >= 26 && nm != null) { NotificationChannel m = nm.getNotificationChannel(RingService.CHM); if (m != null && m.getImportance() == NotificationManager.IMPORTANCE_NONE) b.append("\n✖ 새 글 알림 칸이 꺼져 있어요"); }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
         new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())
             .setPositiveButton("벨 시험 (5초)", (d, w) -> RingService.ring(a, "", 5000))

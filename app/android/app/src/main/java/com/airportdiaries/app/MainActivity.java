@@ -36,6 +36,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(VaultBioPlugin.class);   // 비밀 자료함: 지문·얼굴이 있어야 풀리는 열쇠 (KDP_VKEY.bio) – 1.0.8
         super.onCreate(savedInstanceState);
         if (wake(getIntent())) CallPlugin.pendingCall = true;   // 꺼진 앱을 벨로 켬 → 웹이 push() 로 알아감
+        if (msgTap(getIntent())) CallPlugin.pendingMsg = true;   // 새 글 알림을 눌러 켬 → push() 답 msg:1
         BellCheck.shortcut(this); BellCheck.maybe(this, getIntent());   // 앱 아이콘 길게 누르기 → '벨 점검'
     }
 
@@ -49,10 +50,12 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); BellCheck.maybe(this, intent); if (wake(intent)) { CallPlugin p = CallPlugin.inst; if (p != null) p.ringTapped(); else CallPlugin.pendingCall = true; } }
+    protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); BellCheck.maybe(this, intent); if (msgTap(intent)) { CallPlugin p = CallPlugin.inst; if (p != null) p.msgTapped(); else CallPlugin.pendingMsg = true; } if (wake(intent)) { CallPlugin p = CallPlugin.inst; if (p != null) p.ringTapped(); else CallPlugin.pendingCall = true; } }
+
+    private boolean msgTap(Intent i) { if (i == null || i.getIntExtra("mnmMsg", 0) != 1) return false; i.removeExtra("mnmMsg"); RingService.msgClear(this); return true; }
 
     @Override
-    public void onResume() { super.onResume(); RingService.front = true; }
+    public void onResume() { super.onResume(); RingService.front = true; RingService.msgClear(this); }
 
     @Override
     public void onPause() { RingService.front = false; super.onPause(); }

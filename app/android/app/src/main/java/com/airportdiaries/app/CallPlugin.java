@@ -27,12 +27,14 @@ import com.getcapacitor.annotation.PermissionCallback;
 @CapacitorPlugin(name = "MnmCall", permissions = { @Permission(alias = "notif", strings = { Manifest.permission.POST_NOTIFICATIONS }) })
 public class CallPlugin extends Plugin {
     static volatile CallPlugin inst;        // MainActivity 가 벨 눌림을 알릴 때
+    static volatile boolean pendingMsg;     // 1.0.12 새 글 알림을 눌러 켜졌음 → push() 답에 msg:1 (한 번만)
     static volatile boolean pendingCall;    // 꺼진 앱이 벨을 눌러 켜졌음 → push() 답에 call:1 (한 번만)
 
     @Override
     public void load() { inst = this; }
 
     /* 앱이 이미 켜져 있을 때 벨을 눌러 돌아옴 → 웹에 'ring' (자료함이 받기 화면을 다시 띄움) */
+    void msgTapped() { pendingMsg = false; notifyListeners("msg", new JSObject().put("at", System.currentTimeMillis())); }
     void ringTapped() { pendingCall = false; notifyListeners("ring", new JSObject().put("at", System.currentTimeMillis())); }
 
     private PowerManager.WakeLock near;
@@ -77,20 +79,20 @@ public class CallPlugin extends Plugin {
     private boolean notifOk() { return Build.VERSION.SDK_INT < 33 || getContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
 
     private void pushDone(PluginCall call) {
-        final boolean perm = notifOk(); final int cl = pendingCall ? 1 : 0; pendingCall = false;
+        final boolean perm = notifOk(); final int cl = pendingCall ? 1 : 0; pendingCall = false; final int ms = pendingMsg ? 1 : 0; pendingMsg = false;
         try {
             com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
                 String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
                 SharedPreferences.Editor e = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putLong("pushAt", System.currentTimeMillis()).putBoolean("pushOk", tk != null && !tk.isEmpty());
                 if (tk != null && !tk.isEmpty()) e.putString("fcm", tk); else e.putString("pushErr", t.getException() == null ? "빈 주소" : t.getException().getClass().getSimpleName()); e.apply();
-                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl));
+                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl).put("msg", ms));
             });
         } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm").put("perm", perm).put("call", cl)); }
     }
 
     /* 웹이 지금 통화를 받을 수 있는 화면인지 (자료함이 켜져 있음). 앱이 앞에 있어도 이것이 false 면 휴대폰 벨을 울림 */
     @PluginMethod
-    public void web(PluginCall call) { RingService.web = Boolean.TRUE.equals(call.getBoolean("on", false)); call.resolve(new JSObject().put("on", RingService.web)); }
+    public void web(PluginCall call) { RingService.web = Boolean.TRUE.equals(call.getBoolean("on", false)); if (RingService.web) RingService.msgClear(getContext()); call.resolve(new JSObject().put("on", RingService.web)); }
 
     /* 로그아웃: 구글 알림 주소를 지우고 저장한 것도 지움 */
     @PluginMethod
