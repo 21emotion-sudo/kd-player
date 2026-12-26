@@ -1,7 +1,7 @@
 /* 말통 (옛 Airport Diaries) – service worker: the app opens without internet; a refresh / relaunch picks up new versions. */
 try { importScripts((location.pathname.includes('/me-') ? '../' : '') + 'lib/vault-push.js'); } catch (e) { }   /* 2.10.65 공부방 1.15.0 알림 (push · notificationclick 만, 캐시는 건드리지 않음) */
 const PFX = location.pathname.includes('/me-') ? 'kdme-' : 'kd-';   // owner build and public app share the origin
-const CACHE = PFX + '2.10.81';
+const CACHE = PFX + '2.10.82';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png', 'img/intro.jpg', 'img/faces.webp', 'img/ui/talk.webp', 'img/ui/diary.webp', 'img/ui/hello.webp', 'img/ui/rest.webp', 'img/ui/interp.webp', 'img/ui/maltong.webp', 'img/ui/maltong-dark.webp', 'img/ui/share.webp', 'img/ui/micwait.webp?v=2', 'img/ui/listen.webp?v=1', 'img/ui/aibot.webp?v=1', 'fonts/fonts.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
