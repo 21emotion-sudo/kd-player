@@ -1,0 +1,40 @@
+package com.airportdiaries.app;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
+import android.os.IBinder;
+
+/** '통화 중' 알림을 띄워 두는 앞쪽 서비스 (마이크 종류) – 통화가 끝나면 CallPlugin.end 가 멈춤 – 1.0.12 */
+public class CallService extends Service {
+    private static final String CH = "call";
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String name = intent != null ? intent.getStringExtra("name") : "";
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CH) == null) {
+            NotificationChannel ch = new NotificationChannel(CH, "통화", NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("통화 중임을 알려요");
+            nm.createNotificationChannel(ch);
+        }
+        Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        PendingIntent pi = open == null ? null : PendingIntent.getActivity(this, 0, open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
+        b.setSmallIcon(android.R.drawable.sym_action_call).setContentTitle("음성 통화 중").setContentText(name == null || name.isEmpty() ? "눌러서 통화 화면으로" : name + " · 눌러서 통화 화면으로").setOngoing(true).setCategory(Notification.CATEGORY_CALL);
+        if (pi != null) b.setContentIntent(pi);
+        try {
+            if (Build.VERSION.SDK_INT >= 29) startForeground(7101, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+            else startForeground(7101, b.build());
+        } catch (Exception e) { stopSelf(); }
+        return START_NOT_STICKY;
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) { return null; }
+}

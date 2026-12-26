@@ -12,8 +12,9 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // 앱 실시간 갱신: 받은 웹 파일이 있으면 그것을, 없으면 앱에 든 파일을 보여 줌 (LiveLayer · native/live.js)
         final File files = getFilesDir();
+        final boolean test = getPackageName().endsWith(".calltest");
         bridgeBuilder.setRouteProcessor((basePath, path) -> {
-            if ("/index.html".equals(path)) liveDir = LiveLayer.prepare(files);   // 페이지를 열 때마다 새 판 반영 · 되돌림 판단
+            if ("/index.html".equals(path) && !test) liveDir = LiveLayer.prepare(files);   // 시험판(.calltest)은 받은 웹 대신 앱에 든 파일만   // 페이지를 열 때마다 새 판 반영 · 되돌림 판단
             ProcessedRoute r = new ProcessedRoute();
             File f = LiveLayer.fileFor(liveDir, path);
             if (f != null) {
@@ -30,6 +31,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SttPlugin.class);   // 휴대폰 음성 인식 (native/stt.js)
         registerPlugin(IntentLinkPlugin.class);   // 카카오톡 등 다른 앱 열기 (intent:// · kakaolink://) – 1.0.6
         registerPlugin(VaultKeyPlugin.class);   // 비밀 자료함: 방 열쇠를 보안 칩 열쇠로 잠금 (native/vaultkey.js) – 1.0.7
+        registerPlugin(CallPlugin.class);   // 1:1 음성 통화: 통화 중 알림 · 스피커 · 귀에 대면 화면 끄기 (lib/vault-call.js) – 1.0.12
         registerPlugin(VaultBioPlugin.class);   // 비밀 자료함: 지문·얼굴이 있어야 풀리는 열쇠 (KDP_VKEY.bio) – 1.0.8
         super.onCreate(savedInstanceState);
     }

@@ -12,8 +12,8 @@ android {
         applicationId "com.airportdiaries.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 12
-        versionName "1.0.11"
+        versionCode 13
+        versionName "1.0.12"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -32,6 +32,11 @@ android {
         }
     }
     buildTypes {
+        // 시험용 APK (전화 시험): 스토어 앱과 따로 깔리게 이름·주소를 바꿈. 디버그 열쇠로 서명 (스토어에는 안 올림)
+        debug {
+            applicationIdSuffix '.calltest'
+            versionNameSuffix '-calltest'
+        }
         release {
             if (ks['storeFile']) { signingConfig signingConfigs.release }
             minifyEnabled false
