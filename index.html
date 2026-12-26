@@ -7042,7 +7042,7 @@ function lvFlush() {
   itShow(); itFixTip(); lvTr(tg, f, heard, pv);
 }
 function lvCtx(o) { return IT.log.filter(x => x !== o).slice(0, 3).reverse().map(x => x.lang === 'ko' ? 'A: ' + x.ko : 'B: ' + x.en).join('\n').slice(-400); }
-function lvTrCall(h, ctx) { return gsPost('liveTr', { id: LV.trId || '', tx: h, lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200), ctx }); }
+function lvTrCall(h, ctx) { const b = { id: LV.trId || '', tx: h, lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200), ctx }; return verGE(AUTH.v, '5.19.17') ? edgePost('live', b, () => gsPost('liveTr', b)) : gsPost('liveTr', b); }   /* 2.10.60 앱 서버 이전 2단계: 실시간 통역 한 문장 옮기기도 새 서버로 (안 되면 지금 서버) */
 function lvPre() {   /* 2.9.86 (오너: "받아쓰기는 빨라 그런데 번역속도가 너무 느려"): 받아쓰기가 한 문장을 끝내면 그 자리에서 서버에 옮기기를 맡겨 둠 → 말풍선이 닫힐 때 이미 와 있거나 곧 옴 */
   const u = LV.tu; if (!u || !LV.on) return; const h = (u.text || '').trim(); if (!h || h === LV.preTx) return;
   const L = LV.tLast; if (L && L.f === u.f && u.st - L.at < 1200 && IT.log[0] === L.o) return;   /* 앞 말풍선에 이어 붙는 말은 닫힐 때 한꺼번에 */
@@ -7093,6 +7093,7 @@ function lvGone(s, e) {   // 열려 있던 세션이 닫힘 (시간 끝 · 서�
 async function lvConnect() {
   const tp = LV.tokP; LV.tokP = null;   /* 2.9.90 누를 때 미리 받기 시작한 열쇠 */
   const r = await (tp || gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) }));
+  if (verGE(AUTH.v, '5.19.17')) edgePost('live', { id: r.id, tx: '' }, () => null).catch(() => { });   /* 2.10.60 새 서버에 이 연결을 미리 알려 첫 문장도 빠르게 (빈 글은 AI를 부르지 않음) */
   LV.id = r.id; LV.trId = r.id; LV.sec = r.sec; LV.t0 = Date.now(); LV.talk = 0; LV.lastV = Date.now(); LV.base = r.left; LV.max = r.max; LV.week = r.week; lvLeft();
   LV.two = !!r.tokK;   // 2.1.4: 서버 v5.12.1+ = 세션마다 설정이 고정된 열쇠 (앱이 보낸 설정은 Google이 무시함)
   /* 2.3.12: 서버 v5.12.4+ 는 받아쓰기 전용 세션 열쇠(tokT)도 줌 – 못 열어도 통역은 그대로 */
@@ -9776,7 +9777,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.59';
+const VER = '2.10.60';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
