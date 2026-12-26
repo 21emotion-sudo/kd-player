@@ -2353,8 +2353,9 @@ html.ui2 body #homeMain .nd .ndPS .u2Tk.on{color:#2f9a5c;font-weight:800}
 html.ui2 body #homeMain .nd .ndPS>i{margin-left:auto;font-style:normal}
 html.ui2 body #homeMain .nd .u2Ai{margin:-2px 0 6px!important;text-align:center;opacity:.8}
 html.ui2 body #homeMain .nd .hbW{margin:2px -18px 12px}
-html.ui2 body #homeMain .nd .hbCar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:0 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+html.ui2 body #homeMain .nd .hbCar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:0 0 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 html.ui2 body #homeMain .nd .hbCar::-webkit-scrollbar{display:none}
+html.ui2 body #homeMain .nd .hbCar::after{content:'';flex:0 0 50px}   /* 2.10.73 (오너: "들어가다 말았어"): 마지막 배너도 맨 앞까지 갈 빈칸 (아이폰은 오른쪽 안쪽 여백을 무시해서 빈칸으로) */
 html.ui2 body #homeMain .nd .hb{position:relative;flex:0 0 calc(100% - 44px);height:160px;scroll-snap-align:start;display:flex;align-items:center;padding:0 0 0 18px;border:0;border-radius:20px;overflow:hidden;text-align:left;font:inherit;color:#2e211c;cursor:pointer;box-shadow:0 2px 8px rgba(160,100,70,.08)}
 html.ui2 body #homeMain .nd .hb:active{transform:scale(.985)}
 html.ui2 body #homeMain .nd .hb-drama{background:linear-gradient(100deg,#fff4ec 0%,#ffe3d5 62%)}
@@ -2370,7 +2371,7 @@ html.ui2 body #homeMain .nd .hb-drama :is(.hbN,.hbS em){color:#e2531f}html.ui2 b
 html.ui2 body #homeMain .nd .hb-talk :is(.hbN,.hbS em){color:#1f5fcf}html.ui2 body #homeMain .nd .hb-talk .hbN svg{stroke:#1f5fcf}
 html.ui2 body #homeMain .nd .hb-interp :is(.hbN,.hbS em){color:#b06a06}html.ui2 body #homeMain .nd .hb-interp .hbN svg{stroke:#b06a06}
 html.ui2 body #homeMain .nd .hb-words :is(.hbN,.hbS em){color:#6b3fd0}html.ui2 body #homeMain .nd .hb-words .hbN svg{stroke:#6b3fd0}
-html.ui2 body #homeMain .nd .hbImg{position:absolute;right:18px;top:50%;width:35%;height:84%;transform:translateY(-50%);background:center/contain no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
+html.ui2 body #homeMain .nd .hbImg{position:absolute;right:18px;top:50%;width:35%;height:84%;transform:translateY(-50%);background-position:center;background-size:contain;background-repeat:no-repeat}
 html.ui2 body #homeMain .nd .hbGo{position:absolute;right:8px;bottom:10px;display:flex;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);align-items:center;justify-content:center}
 html.ui2 body #homeMain .nd .hbGo svg{width:14px;height:14px;stroke:#5a463d}
 html.ui2 body #homeMain .nd .hbDots{display:flex;justify-content:center;gap:6px;margin-top:10px}
@@ -8118,7 +8119,7 @@ const HB = [{ k: 'drama', n: '드라마 다이어리', ic: 'd', s1: '내일의 �
   { k: 'words', n: '단어·표현', ic: 'w', s1: '필요한 순간,', s2: '딱 맞는 한마디', go: 'u2Tw' }];
 const HBS = { t: 0, hold: 0, i: 0 };
 function hbHTML() {
-  return `<div class="hbW" role="region" aria-roledescription="carousel" aria-label="기능 소개"><div class="hbCar" id="hbCar">${HB.map((b, i) => `<button class="hb hb-${b.k}" type="button" data-go="${b.go}" aria-label="${b.n} · ${b.s1} ${b.s2} (${i + 1}/${HB.length})"><span class="hbTx"><span class="hbN">${U2I[b.ic]}${b.n}</span><b class="hbS">${b.s1}<br><em>${b.s2}</em></b></span><span class="hbImg" style="background-image:url(img/ui/hb/hb-${b.k}.webp)" aria-hidden="true"></span><span class="hbGo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button>`).join('')}</div><div class="hbDots" aria-hidden="true">${HB.map((b, i) => `<i${i === HBS.i ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
+  return `<div class="hbW" role="region" aria-roledescription="carousel" aria-label="기능 소개"><div class="hbCar" id="hbCar">${HB.map((b, i) => `<button class="hb hb-${b.k}" type="button" data-go="${b.go}" aria-label="${b.n} · ${b.s1} ${b.s2} (${i + 1}/${HB.length})"><span class="hbTx"><span class="hbN">${U2I[b.ic]}${b.n}</span><b class="hbS">${b.s1}<br><em>${b.s2}</em></b></span><span class="hbImg" style="background-image:url(img/ui/hb/hb-${b.k}.webp?2)" aria-hidden="true"></span><span class="hbGo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button>`).join('')}</div><div class="hbDots" aria-hidden="true">${HB.map((b, i) => `<i${i === HBS.i ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
 }
 function hbAt(c) { const k = c.children; if (!k.length) return 0; const st = k.length > 1 ? k[1].offsetLeft - k[0].offsetLeft : 1; return Math.max(0, Math.min(k.length - 1, Math.round(c.scrollLeft / st))); }
 function hbDots(c) { const i = hbAt(c); HBS.i = i; const d = c.parentNode.querySelectorAll('.hbDots i'); d.forEach((x, j) => x.classList.toggle('on', j === i)); }
@@ -8133,6 +8134,7 @@ function hbBind() {
     c.onclick = e => { const b = e.target.closest('.hb'); if (!b) return; const t = $('#' + b.dataset.go); if (t) t.click(); };
     if (HBS.i) requestAnimationFrame(() => { c.scrollLeft = c.children[HBS.i] ? c.children[HBS.i].offsetLeft - c.children[0].offsetLeft : 0; hbDots(c); });
   }
+  if (!HBS.pl) { HBS.pl = 1; HB.forEach(b => { const im = new Image(); im.src = 'img/ui/hb/hb-' + b.k + '.webp?2'; }); }   /* 2.10.73 그림 4장 미리 받기 (넘겼을 때 빈 배너 방지) */
   if (!HBS.t) HBS.t = setInterval(() => {
     const c2 = $('#hbCar'); if (!c2 || !c2.offsetParent || document.hidden || MODE !== 'home' || U2SUB || Date.now() < HBS.hold) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -10012,7 +10014,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.72';
+const VER = '2.10.73';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
