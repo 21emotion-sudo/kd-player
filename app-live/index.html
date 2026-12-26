@@ -6782,7 +6782,7 @@ function itSpeak(text, lang) {
     if (!text || !window.speechSynthesis) return res();
     try { speechSynthesis.cancel(); } catch (e) { }
     const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = lang === 'en-US' ? 0.95 : 1;
-    try { const v = speechSynthesis.getVoices().find(x => String(x.lang || '').replace('_', '-').toLowerCase().indexOf(lang.slice(0, 2).toLowerCase()) === 0); if (v) u.voice = v; } catch (e) { }
+    try { const v = bestVoice(new RegExp('^' + lang.slice(0, 2), 'i')); if (v) u.voice = v; } catch (e) { }   /* 2.10.86 가장 좋은 목소리 */
     let done = false; const t = setTimeout(() => fin(), 2500 + text.length * 120);
     const fin = () => { if (done) return; done = true; clearTimeout(t); IT.say = null; IT.sayEnd = Date.now(); itStopUI(); res(); };
     u.onend = u.onerror = fin; IT.say = fin;
@@ -7607,7 +7607,7 @@ function tkPhone0(text) {
   return new Promise(res => {
     if (!window.speechSynthesis) { toast('이 휴대폰은 음성 읽기가 안 돼요'); res(); return; }
     const ja = /[\u3040-\u30ff\u4e00-\u9fff]/.test(text), u = new SpeechSynthesisUtterance(text); u.lang = ja ? 'ja-JP' : 'en-US'; u.rate = Math.min(1.1, Math.max(0.8, +S.rate || 1));   // 1.59.0: 일본어 글이면 일본어 음성
-    const v = speechSynthesis.getVoices().find(x => (ja ? /^ja/i : /^en[-_]US/i).test(x.lang)); if (v) u.voice = v;
+    const v = bestVoice(ja ? /^ja/i : /^en-US/i) || bestVoice(ja ? /^ja/i : /^en-/i); if (v) u.voice = v;
     if (TK.spk) u.onstart = () => tkMouth(true);
     u.onend = u.onerror = () => { tkMouth(false); res(); }; speechSynthesis.speak(u);
   });
@@ -9000,6 +9000,32 @@ document.addEventListener('pointerdown', e => {
    원인 2: 아이폰 읽어 주기(speechSynthesis)는 무음 스위치를 따름 → 그 Day 를 기기에 받아 두었으면 Day 소리에서 이 문장 부분을 찾아 배우 목소리로 틂 (무음 모드에서도 남) */
 let exprSegC = { id: '', url: '' }, exprHint = 0;
 function exprHintIos() { try { if (exprHint || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return; exprHint = 1; toast('소리가 안 나면 아이폰 옆 무음 스위치를 꺼 주세요 · 내려받아 둔 Day 의 표현은 배우 목소리로 나와요', 6000); } catch (e) { } }
+/* 2.10.86 (오너: "음성 품질이 많이 떨어지네") 기기 읽어 주기 목소리 중 가장 좋은 것을 고름 (고급 · 자연 · 온라인 목소리 먼저, 장난 목소리 뺌) */
+function bestVoice(re) {
+  try {
+    const vs = (speechSynthesis.getVoices() || []).filter(v => re.test(String(v.lang || '').replace('_', '-'))); if (!vs.length) return null;
+    const sc = v => { const n = String(v.name || ''); let s = 0;
+      if (/Premium|Enhanced|Natural|Neural|Online/i.test(n)) s += 6; if (/Google/i.test(n)) s += 4; if (/Siri/i.test(n)) s += 4;
+      if (/\b(Ava|Zoe|Evan|Nathan|Samantha|Allison|Susan|Joelle|Noelle|Aria|Jenny|Guy|Kyoko|Otoya|Nanami)\b/.test(n)) s += 2;
+      if (v.localService === false) s += 1; if (/^en-US|^ja-JP/i.test(String(v.lang).replace('_', '-'))) s += 1;
+      if (/Fred|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Zarvox|Trinoids|Whisper|Jester|Organ|Superstar|Ralph|Kathy|Junior|Grandma|Grandpa|Rocko|Shelley|Sandy|Flo|Eddy|Reed|Good News|Hysterical|Pipe/i.test(n)) s -= 20;
+      return s; };
+    return vs.sort((a, b) => sc(b) - sc(a))[0];
+  } catch (e) { return null; }
+}
+try { if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', () => { }); } } catch (e) { }
+/* 2.10.86 그 Day 를 아직 안 받았으면 ▶ 를 누를 때 조용히 받아 둠 → 다음부터 배우 목소리 (내 목록에 있는 Day 만) */
+let exprDlT = 0;
+function exprFetchDay(day, cb) {
+  try {
+    if (!LIB) return;
+    const last = fileById(localStorage.getItem('kdp.last') || ''), lv = last ? isAdv(last.name) : 0;
+    const fs = allFiles(LIB).filter(f => !f.ja && (r => r && r[0] <= day && day <= r[1])(dayRange(f.name || ''))).sort((a, b) => (isAdv(a.name) === lv ? 0 : 1) - (isAdv(b.name) === lv ? 0 : 1));
+    if (!fs.length) return; if (fs.some(f => HAVE[f.id])) { if (cb) cb(); return; }
+    if (Date.now() - exprDlT < 60000) return;
+    exprDlT = Date.now(); download(fs[0]).then(() => { if (cb) cb(); }).catch(() => { });
+  } catch (e) { }
+}
 async function exprSeg(day, sent) {
   try {
     const norm = t => String(t || '').toLowerCase().replace(/<[^>]*>/g, '').replace(/^[^:]{1,30}:\s+/, '').replace(/[^a-z0-9']+/g, ' ').trim(), want = norm(sent);
@@ -9039,7 +9065,7 @@ async function vltExpr(off) {
     const last = +localStorage.getItem('kdp.lastDay') || 0, pick = days.filter(d => !last || d.day <= last), dd = (pick.length ? pick : days).slice(-3);
     const all = [].concat(...dd.map(d => d.items.filter(i => i && i.ex && i.exKo && i.ex.length <= 90).map(i => ({ i, day: d.day })))); if (!all.length) return null;
     const k = (n * 7 + off) % all.length, { i, day } = all[k], clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
-    const seg = await exprSeg(day, clean(i.ex));   /* 2.10.82 기기에 받아 둔 그 Day 소리에서 이 문장 부분을 찾음 → 배우 목소리 (아이폰 무음 모드에서도 남) */
+    let seg = await exprSeg(day, clean(i.ex));   /* 2.10.82 기기에 받아 둔 그 Day 소리에서 이 문장 부분을 찾음 → 배우 목소리 (아이폰 무음 모드에서도 남) */
     return { t: clean(i.ex), ko: clean(i.exKo), w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length, day,
       next: () => vltExpr(off + 1), open: () => exprOpenDay(day, 'en'),
       play: () => { exprStop(); const t = clean(i.ex);
@@ -9048,7 +9074,7 @@ async function vltExpr(off) {
           a.addEventListener('seeked', () => { on = true; a.muted = false; setTimeout(() => { if (exprAu === a && on) a.pause(); }, Math.max(300, (seg.t1 - seg.t0) * 1000 - 60)); }, { once: true });
           const st = () => { if (on && a.currentTime >= seg.t1) { a.pause(); a.removeEventListener('timeupdate', st); } }; a.addEventListener('timeupdate', st);
           return a.play().catch(() => { }); }
-        try { if ('speechSynthesis' in window) { const v = (speechSynthesis.getVoices() || []).find(v => /^en(-|_)/i.test(v.lang)), u = new SpeechSynthesisUtterance(t); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = 0.95; speechSynthesis.speak(u); exprHintIos(); return Promise.resolve(); } } catch (e) { }
+        exprFetchDay(day, () => exprSeg(day, t).then(x => { if (x) seg = x; })); try { if ('speechSynthesis' in window) { const v = bestVoice(/^en-/i), u = new SpeechSynthesisUtterance(t); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = 0.95; speechSynthesis.speak(u); exprHintIos(); return Promise.resolve(); } } catch (e) { }
         if (!i.au) return Promise.resolve(); const a = new Audio(VOC_URL + 'audio/' + i.au + '.mp3'); exprAu = a; return a.play().catch(() => { }); } };
   } catch (e) { return null; }
 }
@@ -10137,7 +10163,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.85';
+const VER = '2.10.86';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
