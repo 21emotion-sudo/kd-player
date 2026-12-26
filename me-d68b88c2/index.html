@@ -2402,7 +2402,7 @@ html.ui2 body #homeMain .nd .ndRN{display:flex;align-items:center;gap:6px;min-wi
 html.ui2 body #homeMain .nd .ndAv{flex:none;width:22px;height:22px;border-radius:50%;background:#ffe2d2 center/cover no-repeat}
 html.ui2 body #homeMain .nd .ndRT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:#4a3b34}
 html.ui2 body #homeMain .nd .ndCont .ndRole i{flex:none;margin:0;padding:5px 10px;border-radius:999px;background:#f3eeff;color:#7a3fe0;font-size:12.5px}
-html.ui2 body #homeMain .nd .ndGrid.ndGrid{margin-bottom:12px!important}html.ui2 body #homeMain .nd .ndGrid.wk{margin-bottom:50px!important}
+html.ui2 body #homeMain .nd .ndGrid.ndGrid{margin-bottom:12px!important}html.ui2 body #homeMain .nd .ndGrid.wk{margin-bottom:12px!important}   /* 2.10.83 새 시안(오너 12-26): 칸 사이 간격을 고르게 12px (예전 50px 빈 줄 없앰) */
 html.ui2 body #homeMain .nd .ndTile{min-height:92px;border:2px solid rgba(255,255,255,.95);border-radius:20px;box-shadow:0 5px 14px rgba(130,110,140,.11)}
 html.ui2 body #homeMain .nd .ndTile.d{background:linear-gradient(160deg,#fff6f1,#ffe6da)}html.ui2 body #homeMain .nd .ndTile.t{background:linear-gradient(160deg,#f5f9ff,#e3eefd)}
 html.ui2 body #homeMain .nd .ndTile.it{background:linear-gradient(160deg,#fffbf2,#fdf0d9)}html.ui2 body #homeMain .nd .ndTile.w{background:linear-gradient(160deg,#f9f6ff,#ece6fd)}
@@ -10178,7 +10178,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.82';
+const VER = '2.10.83';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
