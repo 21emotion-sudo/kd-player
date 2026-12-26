@@ -1812,7 +1812,7 @@ html body #itp .itFixM .ifQ{flex:none;font-size:14px;color:var(--cocoa);line-hei
 html body #itp .itFixM button{flex:none;min-height:42px;border-radius:14px;border:0;background:#fff0e7;color:var(--cocoa);font-family:var(--cute);font-size:16px;text-align:left;padding:0 14px}
 html body #itp .itFixM button.a1{background:linear-gradient(180deg,var(--coral2),var(--coral));color:#fff}
 html body #itp .itFixM button.g{background:#f3eeea;text-align:center}
-html body #itp .itFixM .ifTx{flex:none;width:100%;box-sizing:border-box;min-height:84px;max-height:40vh;resize:none;border:1.5px solid #f0c8b4;border-radius:12px;padding:8px 10px;font:16px/1.45 inherit;color:var(--cocoa);background:#fffaf6}
+html body #itp .itFixM .ifTx{flex:none;width:100%;box-sizing:border-box;min-height:96px;max-height:40vh;resize:none;border:1.5px solid #f0c8b4;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:19px;line-height:1.45;color:var(--cocoa);background:#fffaf6}
 html body #itp .itFixM .ifTx:focus{outline:none;border-color:var(--coral)}
 html body #itp .itFixM button:disabled{opacity:.6}
 html body #itp .itFixM .ifH{flex:none;margin:0;font-size:12px;color:var(--mute);line-height:1.4}
@@ -6580,6 +6580,7 @@ function itOpen() {
   $('#itp').classList.add('on'); hdUp(); try { walkStop(); } catch (e) { } $('#itp').classList.toggle('flip', $('#itFlip').checked);   /* 2.10.2 (오너: "통역화면은 로고가 하나 더 있다가 올라가") 열자마자 윗줄을 공통 윗줄로 → 통역 창 자체 로고 줄이 잠깐 보이지 않게 */
   $('#itLvL').style.display = lvAvail() ? '' : 'none'; $('#itLv').checked = S.itLv !== false; itBar();
   IT.on = false; IT.miss = 0; itBtn('idle'); itLeftSet(); itFl(); itShow(); itNote(); itSensUI(); $('#itDbg').textContent = '';
+  if (AUTH.t && verGE(AUTH.v, '5.19.18')) edgePost('warm', { x: 1 }, () => null).catch(() => { });   /* 2.10.63 통역 화면을 열면 새 서버가 로그인 · 통역 한도를 미리 확인해 둠 → [시작]을 누르면 열쇠가 바로 */
   IT.earMan = false; itEarCheck();
 }
 /* 2.3.1 (오너: "이어폰은 지원하면 되겠다 이어폰 꼈을때는 음성을 읽어주는걸로"): 이어폰(블루투스·유선)을 끼면 저절로 소리 켬
@@ -6768,6 +6769,8 @@ function itFixType(m, x, you) {
   m.innerHTML = `<div class="ifIn"><textarea class="ifTx" rows="3" maxlength="600" lang="${you ? IT.fl : 'ko'}"></textarea><button type="button" class="a1" data-a="save">${T.save}</button><button type="button" class="g" data-a="cancel">${T.cancel}</button><p class="ifH">${T.th}</p></div>`;
   const ta = m.querySelector('.ifTx'), sv = m.querySelector('[data-a=save]'); ta.value = src || '';
   m.querySelector('[data-a=cancel]').onclick = () => itFixClose();
+  /* 2.10.63 (오너: "수정해서 보낼때 버튼을 두번 눌러야돼"): 글칸에서 키보드가 떠 있을 때 첫 누름이 키보드만 내리고(화면이 밀려) 단추가 안 눌림 → 누르는 순간 글칸 포커스를 놓지 않게 */
+  m.querySelectorAll('button').forEach(b => { b.onpointerdown = e => e.preventDefault(); });
   setTimeout(() => { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) { } }, 50);
   sv.onclick = async () => {
     const t = ta.value.replace(/\s+/g, ' ').trim().slice(0, 600); if (!t) return;
@@ -6868,8 +6871,8 @@ $('#itMic').onclick = async () => {
   if (IT.busy) return;
   /* 2.9.90 (오너: "통역 시작후 준비중이 너무 늦게떠"): 누른 순간 '준비 중' · 마이크를 여는 동안 서버 열쇠도 같이 받음 (예전: 마이크 → 열쇠 → 연결 차례로) */
   const lvW = !LV.bad && S.itLv !== false && lvAvail();
-  if (lvW) { itBtn('warm'); itSt('실시간 통역 준비 중…'); LV.tokP = gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) }); LV.tokP.catch(() => { }); }
-  const lvDrop = () => { const tp = LV.tokP; LV.tokP = null; if (tp) tp.then(r => r && r.id && gsPost('liveEnd', { id: r.id, used: 0, talk: 0, tr: 0 })).catch(() => { }); };
+  if (lvW) { itBtn('warm'); itSt('실시간 통역 준비 중…'); LV.tokP = lvTokGet(); LV.tokP.catch(() => { }); }
+  const lvDrop = () => { const tp = LV.tokP; LV.tokP = null; if (tp) tp.then(r => r && r.id && lvEndPost(r.edge, { id: r.id, used: 0, talk: 0, tr: 0 })).catch(() => { }); };
   if (!(await itPrep())) { lvDrop(); if (lvW) { itBtn('idle'); itSt(''); } return; }
   if (lvOk()) { lvStart(); return; }   // 2.1.0 실시간 통역
   lvDrop(); if (lvW) itBtn('idle');
@@ -7159,9 +7162,9 @@ function lvGone(s, e) {   // 열려 있던 세션이 닫힘 (시간 끝 · 서�
 }
 async function lvConnect() {
   const tp = LV.tokP; LV.tokP = null;   /* 2.9.90 누를 때 미리 받기 시작한 열쇠 */
-  const r = await (tp || gsPost('liveTok', { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) }));
+  const r = await (tp || lvTokGet());
   if (verGE(AUTH.v, '5.19.17')) edgePost('live', { id: r.id, tx: '' }, () => null).catch(() => { });   /* 2.10.60 새 서버에 이 연결을 미리 알려 첫 문장도 빠르게 (빈 글은 AI를 부르지 않음) */
-  LV.id = r.id; LV.trId = r.id; LV.sec = r.sec; LV.t0 = Date.now(); LV.talk = 0; LV.lastV = Date.now(); LV.base = r.left; LV.max = r.max; LV.week = r.week; lvLeft();
+  LV.id = r.id; LV.trId = r.id; LV.edge = !!r.edge; LV.sec = r.sec; LV.t0 = Date.now(); LV.talk = 0; LV.lastV = Date.now(); LV.base = r.left; LV.max = r.max; LV.week = r.week; lvLeft();
   LV.two = !!r.tokK;   // 2.1.4: 서버 v5.12.1+ = 세션마다 설정이 고정된 열쇠 (앱이 보낸 설정은 Google이 무시함)
   /* 2.3.12: 서버 v5.12.4+ 는 받아쓰기 전용 세션 열쇠(tokT)도 줌 – 못 열어도 통역은 그대로 */
   const tP = r.tokT ? lvOpen('T', r.tokT, r.modelT || 'gemini-transcribe-live-1', '').catch(e => { if (LV.dbg) LV.dbg.tErr = String(e.message || e).slice(0, 60); return null; }) : Promise.resolve(null);
@@ -7170,8 +7173,12 @@ async function lvConnect() {
 }
 function lvEnd() {   // 이 열쇠로 쓴 시간을 서버에 (안 쓴 시간은 돌려받음)
   if (!LV.id) return; const id = LV.id, used = Math.ceil((Date.now() - LV.t0) / 1000), talk = Math.round(LV.talk); LV.id = '';
-  gsPost('liveEnd', { id, used, talk, tr: LV.tOn ? 1 : 0 }).then(r => { if (r && r.ok) itLeftSet(r); }).catch(() => { });
+  lvEndPost(LV.edge, { id, used, talk, tr: LV.tOn ? 1 : 0 }).then(r => { if (r && r.ok) itLeftSet(r); }).catch(() => { });
 }
+/* 2.10.63 앱 서버 이전 3단계 (오너: "마이크 준비시간이 너무길어"): 실시간 통역 열쇠를 새 서버(Cloudflare)에서 받음 – 지금 서버보다 약 2초 빠름 · 새 서버가 안 되면 지금 서버로 (서버 5.19.18+)
+   새 서버가 준 열쇠(edge)는 끝내기도 새 서버로 (지금 서버는 그 연결을 모름) */
+function lvTokGet() { const b = { lang: IT.fl === 'ja' ? 'ja' : 'en', topic: $('#itTopic').value.trim().slice(0, 200) }; return verGE(AUTH.v, '5.19.18') ? edgePost('livetok', b, () => gsPost('liveTok', b)) : gsPost('liveTok', b); }
+function lvEndPost(edge, b) { return edge ? edgePost('liveend', b, () => null) : gsPost('liveEnd', b); }
 function lvClose(ss) { if (!ss) return; ['F', 'K', 'T'].forEach(k => { const s = ss[k]; if (!s || !s.ws) return; s.ready = false; try { s.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch (e) { } try { s.ws.close(); } catch (e) { } }); }
 async function lvStart() {
   if (LV.on) return; LV.on = true; IT.on = true; itBtn('warm'); itSt('실시간 통역 준비 중…');   /* 2.9.89 (오너: "준비중이 있으니 이건빼도 되지 않아?"): '연결 중' 단계 없이 처음부터 '준비 중' */
@@ -9872,7 +9879,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.62';
+const VER = '2.10.63';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
