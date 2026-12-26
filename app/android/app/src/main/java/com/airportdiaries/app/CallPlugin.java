@@ -13,7 +13,10 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 /**
  * 1:1 음성 통화 도우미 (lib/vault-call.js 가 window.Capacitor.Plugins.MnmCall 로 부름) – 1.0.12
@@ -21,8 +24,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * speaker: 수화기 ↔ 스피커 · end: 모두 되돌림
  * 통화 내용·상대는 여기서 다루지 않음 (알림에는 방 이름만)
  */
-@CapacitorPlugin(name = "MnmCall")
+@CapacitorPlugin(name = "MnmCall", permissions = { @Permission(alias = "notif", strings = { Manifest.permission.POST_NOTIFICATIONS }) })
 public class CallPlugin extends Plugin {
+    static volatile CallPlugin inst;        // MainActivity 가 벨 눌림을 알릴 때
+    static volatile boolean pendingCall;    // 꺼진 앱이 벨을 눌러 켜졌음 → push() 답에 call:1 (한 번만)
+
+    @Override
+    public void load() { inst = this; }
+
+    /* 앱이 이미 켜져 있을 때 벨을 눌러 돌아옴 → 웹에 'ring' (자료함이 받기 화면을 다시 띄움) */
+    void ringTapped() { pendingCall = false; notifyListeners("ring", new JSObject().put("at", System.currentTimeMillis())); }
+
     private PowerManager.WakeLock near;
     private boolean spk;
 
@@ -48,15 +60,42 @@ public class CallPlugin extends Plugin {
         call.resolve(new JSObject().put("ok", true));
     }
 
-    /* 1.0.12 앱이 꺼져 있을 때 벨: 구글 알림(FCM) 받는 주소. 설정(google-services.json)이 없는 판이면 빈 글자 */
+    /* 1.0.12 앱이 꺼져 있을 때 벨: 구글 알림(FCM) 받는 주소 · ask:true 면 알림 허락을 한 번 물음 (안드로이드 13+)
+       답: { token, ok, perm, call } — perm: 알림이 보이는지 · call: 벨을 눌러 앱이 켜졌으면 1 (한 번만) */
     @PluginMethod
     public void push(PluginCall call) {
+        if (Boolean.TRUE.equals(call.getBoolean("ask", false)) && Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED) { requestPermissionForAlias("notif", call, "pushPerm"); return; }
+        pushDone(call);
+    }
+
+    @PermissionCallback
+    private void pushPerm(PluginCall call) { pushDone(call); }
+
+    private boolean notifOk() { return Build.VERSION.SDK_INT < 33 || getContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
+
+    private void pushDone(PluginCall call) {
+        final boolean perm = notifOk(); final int cl = pendingCall ? 1 : 0; pendingCall = false;
         try {
             com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
                 String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
-                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()));
+                if (tk != null && !tk.isEmpty()) getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putString("fcm", tk).apply();
+                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl));
             });
-        } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm")); }
+        } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm").put("perm", perm).put("call", cl)); }
+    }
+
+    /* 웹이 지금 통화를 받을 수 있는 화면인지 (자료함이 켜져 있음). 앱이 앞에 있어도 이것이 false 면 휴대폰 벨을 울림 */
+    @PluginMethod
+    public void web(PluginCall call) { RingService.web = Boolean.TRUE.equals(call.getBoolean("on", false)); call.resolve(new JSObject().put("on", RingService.web)); }
+
+    /* 로그아웃: 구글 알림 주소를 지우고 저장한 것도 지움 */
+    @PluginMethod
+    public void off(PluginCall call) {
+        getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().remove("fcm").apply();
+        RingService.web = false; RingService.cancel(getContext());
+        try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken().addOnCompleteListener(t -> call.resolve(new JSObject().put("ok", t.isSuccessful())));
+        } catch (Throwable e) { call.resolve(new JSObject().put("ok", false).put("why", "nofcm")); }
     }
 
     @PluginMethod

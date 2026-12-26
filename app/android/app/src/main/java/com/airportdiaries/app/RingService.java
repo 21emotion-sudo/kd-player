@@ -17,13 +17,14 @@ import java.util.Map;
 
 /**
  * 앱이 꺼져 있거나 뒤에 있을 때 걸려 온 전화 벨 (구글 알림 FCM 'data' 메시지 t=call) – 1.0.12
- * 서버가 보내는 것: t=call · id(통화 번호 32자) · at(건 시각 ms) · from(보낸 사람 표시 이름, 웹 알림과 같은 수준 · 없어도 됨)
+ * 서버가 보내는 것: t=call|bye · at(건 시각 ms) 뿐 (이름은 보내지 않음 · from 이 와도 쓰지 않음)
  * 통화 내용·방 이름·열쇠는 오지 않음. 받기/알림을 누르면 앱이 열리고, 자료함이 잠긴 신호(off)를 받아 통화 화면을 띄움 (45초 안)
  */
 public class RingService extends FirebaseMessagingService {
     static final String CH = "ring2";
     static final int ID = 7201;
-    static volatile boolean front;   // 앱이 앞에 있으면 웹이 직접 울리므로 여기서는 안 울림 (MainActivity 가 바꿈)
+    static volatile boolean front;   // 앱이 앞에 있는지 (MainActivity 가 바꿈)
+    static volatile boolean web;     // 웹(자료함)이 통화를 받을 수 있는지 (MnmCall.web) · 둘 다 참일 때만 웹이 직접 울리므로 여기서는 안 울림
 
     @Override
     public void onNewToken(String token) { getSharedPreferences("mnm_call", MODE_PRIVATE).edit().putString("fcm", token).apply(); }
@@ -34,12 +35,11 @@ public class RingService extends FirebaseMessagingService {
         if (d == null) return;
         String t = d.get("t");
         if ("bye".equals(t)) { cancel(this); return; }
-        if (!"call".equals(t) || front) return;
+        if (!"call".equals(t) || (front && web)) return;
         long at = 0; try { at = Long.parseLong(d.get("at")); } catch (Exception e) { }
         long left = 45000 - (System.currentTimeMillis() - at);
         if (at > 0 && left < 3000) return;   // 이미 늦은 전화는 울리지 않음 (앱을 열면 '못 받은 음성 통화'로 남음)
-        String from = d.get("from"); if (from != null && from.length() > 30) from = from.substring(0, 30);
-        ring(this, from == null ? "" : from, at > 0 ? Math.min(left, 45000) : 45000);
+        ring(this, "", at > 0 ? Math.min(left, 45000) : 45000);
     }
 
     static void ring(Context c, String from, long ms) {
