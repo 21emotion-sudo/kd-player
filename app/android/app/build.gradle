@@ -59,6 +59,8 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation "androidx.biometric:biometric:1.1.0"   // 1.0.8 지문·얼굴 (VaultBioPlugin)
+    implementation platform("com.google.firebase:firebase-bom:34.4.0")   // 1.0.12 앱이 꺼져 있을 때 전화 벨 (RingService)
+    implementation "com.google.firebase:firebase-messaging"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

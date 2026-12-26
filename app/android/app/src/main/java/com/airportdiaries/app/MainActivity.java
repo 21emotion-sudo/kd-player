@@ -1,5 +1,7 @@
 package com.airportdiaries.app;
 
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.ProcessedRoute;
@@ -34,5 +36,22 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CallPlugin.class);   // 1:1 음성 통화: 통화 중 알림 · 스피커 · 귀에 대면 화면 끄기 (lib/vault-call.js) – 1.0.12
         registerPlugin(VaultBioPlugin.class);   // 비밀 자료함: 지문·얼굴이 있어야 풀리는 열쇠 (KDP_VKEY.bio) – 1.0.8
         super.onCreate(savedInstanceState);
+        wake(getIntent());
     }
+
+    /* 1.0.12 걸려 온 전화 벨을 눌러 열었으면 잠금 화면 위로 켜고 벨을 멈춤 (통화 화면은 웹이 띄움) */
+    private void wake(Intent i) {
+        if (i == null || i.getIntExtra("mnmCall", 0) != 1) return;
+        RingService.cancel(this);
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); wake(intent); }
+
+    @Override
+    public void onResume() { super.onResume(); RingService.front = true; }
+
+    @Override
+    public void onPause() { RingService.front = false; super.onPause(); }
 }

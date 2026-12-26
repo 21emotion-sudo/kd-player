@@ -44,8 +44,19 @@ public class CallPlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
         } catch (Exception e) { /* 알림을 못 띄워도 통화는 계속 */ }
         try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); } catch (Exception e) { }
-        spk = false; route(false); nearOn();
+        RingService.cancel(c); spk = false; route(false); nearOn();
         call.resolve(new JSObject().put("ok", true));
+    }
+
+    /* 1.0.12 앱이 꺼져 있을 때 벨: 구글 알림(FCM) 받는 주소. 설정(google-services.json)이 없는 판이면 빈 글자 */
+    @PluginMethod
+    public void push(PluginCall call) {
+        try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
+                String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
+                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()));
+            });
+        } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm")); }
     }
 
     @PluginMethod
