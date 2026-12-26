@@ -2416,6 +2416,10 @@ html.ui2 body.nd #homeMain .scrT[data-scr="0"] h2.u2H{font-size:30px;letter-spac
 html.ui2 body.nd #homeMain .scrT[data-scr="0"] p.u2Hs{margin-top:5px;font-size:15px;color:#3d3430}
 html:not(.dark).ui2 body.nd.mhome.swOn.vlt2 #ndNav{left:10px;right:10px;bottom:calc(8px + var(--safe-b));padding:0 6px;border:0;border-radius:28px;background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(90,80,120,.16)}
 html.ui2 body.nd.mhome.swOn.vlt2 #homeMain{padding-bottom:calc(96px + var(--safe-b))}
+/* 2.10.81 (오너: "밑이 터져서 보이는 페이지들") 떠 있는 아래 메뉴 밑 · 양옆 틈으로 뒤 내용(채널 다이얼 등)이 비치지 않게 바닥 받침 */
+html.ui2 body.nd.mhome.swOn.vlt2::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(44px + var(--safe-b));z-index:59;pointer-events:none;background:linear-gradient(rgba(249,243,241,0),#f9f3f1 42%)}
+html.dark.ui2 body.nd.mhome.swOn.vlt2::after{background:linear-gradient(rgba(31,26,24,0),#1f1a18 42%)}
+html body:has(.sheet.open)::after,html body:has(#vaultHost)::after,html.ui2 body.nd.mhome.swOn.vlt2.itOn::after{display:none}
 html.dark.ui2 body.nd.mhome #main{background:#1f1a18}
 html.dark.ui2 body #homeMain .nd :is(.ndTile,.ivCard){background:#2e2622!important;border-color:transparent}html.dark.ui2 body #homeMain .nd .ndProg{background:#2e2622;border-color:transparent}
 html.dark.ui2 body #homeMain .nd .ndRN{background:#3a302b}html.dark.ui2 body #homeMain .nd .ndRT,html.dark.ui2 body #homeMain .nd .ivCard .ivK b,html.dark.ui2 body #homeMain .nd .ndTile b{color:#f1e4da}
@@ -10079,7 +10083,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.80';
+const VER = '2.10.81';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
