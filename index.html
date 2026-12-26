@@ -8975,6 +8975,29 @@ document.addEventListener('pointerdown', e => {
     const a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='); a.playsInline = true; a.volume = 0; a.play().catch(() => { });
   } catch (x) { }
 }, true);
+/* 2.10.82 (오너: "플레이 누르면 (스턱) 이말 한번나오고 그 다음은 소리가 안나")
+   원인 1: 읽어 주기 목소리 목록을 아직 못 받았을 때 문장 대신 '단어' 소리 파일(stuck)을 틀었음 → 단어 소리로 바꾸지 않음
+   원인 2: 아이폰 읽어 주기(speechSynthesis)는 무음 스위치를 따름 → 그 Day 를 기기에 받아 두었으면 Day 소리에서 이 문장 부분을 찾아 배우 목소리로 틂 (무음 모드에서도 남) */
+let exprSegC = { id: '', url: '' }, exprHint = 0;
+function exprHintIos() { try { if (exprHint || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return; exprHint = 1; toast('소리가 안 나면 아이폰 옆 무음 스위치를 꺼 주세요 · 내려받아 둔 Day 의 표현은 배우 목소리로 나와요', 6000); } catch (e) { } }
+async function exprSeg(day, sent) {
+  try {
+    const norm = t => String(t || '').toLowerCase().replace(/<[^>]*>/g, '').replace(/^[^:]{1,30}:\s+/, '').replace(/[^a-z0-9']+/g, ' ').trim(), want = norm(sent);
+    if (want.length < 6 || !LIB) return null;
+    const last = fileById(localStorage.getItem('kdp.last') || ''), lv = last ? isAdv(last.name) : 0;
+    const fs = allFiles(LIB).filter(f => !f.ja && HAVE[f.id] && (r => r && r[0] <= day && day <= r[1])(dayRange(f.name || ''))).sort((a, b) => (isAdv(a.name) === lv ? 0 : 1) - (isAdv(b.name) === lv ? 0 : 1));
+    for (const f of fs) {
+      const m = await DB.get('kv', 'lyr:' + f.id), L = (m && m.lyr) || [];
+      for (let j = 0; j < L.length; j++) {
+        const tx = norm(L[j] && L[j][1]); if (!tx || !(tx.includes(want) || (want.includes(tx) && tx.length >= want.length * 0.7))) continue;
+        if (exprSegC.id !== f.id) { const rec = await DB.get('files', f.id); if (!rec || !rec.buf) break; if (exprSegC.url) URL.revokeObjectURL(exprSegC.url); exprSegC = { id: f.id, url: URL.createObjectURL(new Blob([rec.buf], { type: f.mime || 'audio/mpeg' })) }; }
+        const t0 = Math.max(0, +L[j][0] - 0.05), nx = j + 1 < L.length ? +L[j + 1][0] : t0 + 6;
+        return { url: exprSegC.url, t0, t1: Math.min(nx, t0 + 15) };
+      }
+    }
+  } catch (e) { }
+  return null;
+}
 async function vltExpr(off) {
   off = Math.max(0, +off || 0);
   const n = exprDayN();
@@ -8996,15 +9019,26 @@ async function vltExpr(off) {
     const last = +localStorage.getItem('kdp.lastDay') || 0, pick = days.filter(d => !last || d.day <= last), dd = (pick.length ? pick : days).slice(-3);
     const all = [].concat(...dd.map(d => d.items.filter(i => i && i.ex && i.exKo && i.ex.length <= 90).map(i => ({ i, day: d.day })))); if (!all.length) return null;
     const k = (n * 7 + off) % all.length, { i, day } = all[k], clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
+    const seg = await exprSeg(day, clean(i.ex));   /* 2.10.82 기기에 받아 둔 그 Day 소리에서 이 문장 부분을 찾음 → 배우 목소리 (아이폰 무음 모드에서도 남) */
     return { t: clean(i.ex), ko: clean(i.exKo), w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length, day,
       next: () => vltExpr(off + 1), open: () => exprOpenDay(day, 'en'),
       play: () => { exprStop(); const t = clean(i.ex);
-        try { const v = (speechSynthesis.getVoices() || []).find(v => /^en(-|_)/i.test(v.lang)); if (v) { const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = 0.95; speechSynthesis.speak(u); return Promise.resolve(); } } catch (e) { }
+        if (seg) { const a = new Audio(seg.url); exprAu = a; a.playsInline = true; a.muted = true; let on = false;
+          const go = () => { try { a.currentTime = seg.t0; } catch (e) { } }; a.addEventListener('loadedmetadata', go, { once: true }); if (a.readyState >= 1) go();
+          a.addEventListener('seeked', () => { on = true; a.muted = false; setTimeout(() => { if (exprAu === a && on) a.pause(); }, Math.max(300, (seg.t1 - seg.t0) * 1000 - 60)); }, { once: true });
+          const st = () => { if (on && a.currentTime >= seg.t1) { a.pause(); a.removeEventListener('timeupdate', st); } }; a.addEventListener('timeupdate', st);
+          return a.play().catch(() => { }); }
+        try { if ('speechSynthesis' in window) { const v = (speechSynthesis.getVoices() || []).find(v => /^en(-|_)/i.test(v.lang)), u = new SpeechSynthesisUtterance(t); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = 0.95; speechSynthesis.speak(u); exprHintIos(); return Promise.resolve(); } } catch (e) { }
         if (!i.au) return Promise.resolve(); const a = new Audio(VOC_URL + 'audio/' + i.au + '.mp3'); exprAu = a; return a.play().catch(() => { }); } };
   } catch (e) { return null; }
 }
+/* 2.10.82 (오너: "알림받기를 기본설정으로 해줘") 라운지 · 친구 · 대화방 · 자료함을 처음 누르는 그 누름으로 기기 알림 허락을 바로 물음
+   → 허락하면 자료함(1.16 부터 알림 기본 켜짐)이 저절로 이 기기 알림을 켬 · 한 번만 물음 · 거절하면 다시 안 물음 (휴대폰 설정에서 켤 수 있음)
+   브라우저는 누름 없이는 허락 창을 못 띄움 · 안드로이드 앱 · 아이폰 사파리 탭(알림 없음)은 건너뜀 */
+function npAsk() { try { if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'default' || ivNat() || localStorage.getItem('kdp.npA')) return; localStorage.setItem('kdp.npA', '1'); const r = Notification.requestPermission(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
+  npAsk();
   try { ivPrep(); } catch (e) { }   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 */
   try { edgeWarm(); } catch (e) { }
   try { await vltLoad(); if (!!Vault._tr !== (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) || !!Vault._fx !== (S.vtFix !== false && verGE(AUTH.v, '5.19.16'))) vltReinit(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
@@ -10083,7 +10117,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.81';
+const VER = '2.10.82';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
