@@ -274,7 +274,7 @@ Claude 는 출시 절차를 안내할 때 이 두 가지를 먼저 짚어 드립
 - 데이터 보안: FCM 토큰 = '기기 또는 기타 ID'(이미 넣기로 한 항목 – 앱 기능) · 통화 음성은 기기끼리 바로(서버 저장 없음)
 - **아이폰 전화 벨** (오너 12-26, claude/store-app-call f1961fe2 – 맥 없어 컴파일 확인 전): 첫 맥 빌드 때 이 브랜치를 넣고 컴파일 오류는 전화 대화방에 알림. 플러그인 `app/native-plugins/mnm-call` (Firebase Messaging SPM · 28초 벨소리 · entitlements aps-environment · time-sensitive · 백그라운드 remote-notification). `ios/App/App/firebase/GoogleService-Info.plist` 는 google-services.json 처럼 커밋 막힘 – 빌드 때만 복사. App Store Connect: 푸시 알림 기능 켜기 · APNs 키(.p8)는 Firebase 콘솔에 오너가 올림(서버 비밀 – 이쪽은 안 받음) · 심사 메모에 '1:1 음성 통화 앱 – 걸려 온 전화는 time-sensitive 알림과 벨소리로 알림, 사용자가 받기를 누를 때만 연결' 설명
 - 합칠 때: `app/.gitignore` 만 양쪽에서 같은 줄을 더해 겹침 → 두 줄 모두 남기면 됨 (google-services.json · GoogleService-Info.plist)
-- 가족 폰 시험에 더함: 걸기·받기 · 화면 꺼짐에도 통화 유지 · 스피커 · 귀에 대면 화면 꺼짐 · 앱을 끈 상태에서 벨 · 잠금 화면 위 전화 화면 · '통화 중' 알림
+- 가족 폰 시험: ✅ 앱 켜진 채 전화 받기 · ✅ 통화 중 화면 끄기/다른 앱 이동에도 통화 유지 (오너 12-26 안드로이드 시험판) · ☐ 스피커 · ☐ 귀에 대면 화면 꺼짐 · ☐ '통화 중' 알림 · ☐ 앱을 끈 상태에서 벨 · 잠금 화면 위 전화 화면 (FCM 키가 서버 malnmal-room 에 들어간 뒤)
 
 ## Play Console 올리기 전 최종 확인 (오너 12-24: "최종 테스트가 끝나고 올릴게" – 준비되면 앱출시 세션이 먼저 안내·가끔 물어봄)
 1. 서버 최신판 붙여 넣기 (빠른 대화 · 카톡 초대 · 공부방)
