@@ -1,7 +1,10 @@
 package com.airportdiaries.app;
 
 import android.content.Context;
+import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.Build;
@@ -14,7 +17,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
  * 1:1 음성 통화 도우미 (lib/vault-call.js 가 window.Capacitor.Plugins.MnmCall 로 부름) – 1.0.12
- * begin: 통화용 소리 모드 · '통화 중' 알림(앞쪽 서비스: 화면이 꺼지거나 다른 앱으로 가도 마이크가 끊기지 않게) · 귀에 대면 화면 끄기
+ * begin: (앱이 앞에 있을 때 = 걸기·받기를 누른 순간에 부름 · 안드로이드 14 는 뒤에서 마이크 서비스 시작을 막음) 통화용 소리 모드 · '통화 중' 알림(앞쪽 서비스: 화면이 꺼지거나 다른 앱으로 가도 마이크가 끊기지 않게) · 귀에 대면 화면 끄기
  * speaker: 수화기 ↔ 스피커 · end: 모두 되돌림
  * 통화 내용·상대는 여기서 다루지 않음 (알림에는 방 이름만)
  */
@@ -29,6 +32,13 @@ public class CallPlugin extends Plugin {
     public void begin(PluginCall call) {
         Context c = getContext();
         String name = call.getString("name", "");
+        /* 안드로이드 13+: '통화 중' 알림이 보이려면 알림 허락이 필요 → 처음 한 번만 물음 (거절해도 통화는 됨) */
+        try {
+            if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && getActivity() != null) {
+                SharedPreferences sp = c.getSharedPreferences("mnm_call", Context.MODE_PRIVATE);
+                if (!sp.getBoolean("askedNotif", false)) { sp.edit().putBoolean("askedNotif", true).apply(); getActivity().requestPermissions(new String[]{ Manifest.permission.POST_NOTIFICATIONS }, 7102); }
+            }
+        } catch (Exception e) { }
         try {
             Intent i = new Intent(c, CallService.class).putExtra("name", name == null ? "" : name.length() > 40 ? name.substring(0, 40) : name);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);

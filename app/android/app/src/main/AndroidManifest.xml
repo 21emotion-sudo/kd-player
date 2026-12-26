@@ -69,6 +69,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 2026-12-25 공부방 1.12.0: 기기 연결 QR 읽기 (처음 쓸 때만 허락을 물음 · 거절해도 번호 입력으로 됨). 카메라 없는 기기도 설치되게 required=false -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
