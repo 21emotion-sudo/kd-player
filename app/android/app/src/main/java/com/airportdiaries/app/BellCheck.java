@@ -43,6 +43,7 @@ final class BellCheck {
     }
 
     private static String at(long t) { return t <= 0 ? "없음" : new SimpleDateFormat("M/d HH:mm:ss", Locale.KOREA).format(new Date(t)); }
+    private static String rd(java.io.File f) { try { return f.isFile() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8").trim() : ""; } catch (Throwable e) { return ""; } }
     private static String ok(boolean b) { return b ? "✔" : "✖"; }
 
     static void show(Activity a) {
@@ -70,6 +71,13 @@ final class BellCheck {
         b.append("\n마지막 새 글 신호: ").append(at(sp.getLong("mxAt", 0)));
         if (sp.getLong("mxAt", 0) > 0) b.append(" → ").append(sp.getString("mxDid", ""));
         if (Build.VERSION.SDK_INT >= 26 && nm != null) { NotificationChannel m = nm.getNotificationChannel(RingService.CHM); if (m != null && m.getImportance() == NotificationManager.IMPORTANCE_NONE) b.append("\n✖ 새 글 알림 칸이 꺼져 있어요"); }
+        try {   // 실시간 갱신 상태: 지금 쓰는 웹 판 · 다음에 열 때 바뀔 판 · 되돌린 판
+            java.io.File L = new java.io.File(a.getFilesDir(), "live");
+            String act = rd(new java.io.File(L, "active")), nx = rd(new java.io.File(L, "next")), bd = rd(new java.io.File(L, "bad"));
+            b.append("\n웹 판: ").append(act.isEmpty() ? "앱에 든 판" : act);
+            if (!nx.isEmpty() && !nx.equals(act)) b.append(" · 다음에 열 때 ").append(nx.equals("-") ? "앱에 든 판" : nx);
+            if (!bd.isEmpty()) b.append(" · 되돌린 판 ").append(bd.replace('\n', ','));
+        } catch (Throwable e) { }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
         new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())
             .setPositiveButton("벨 시험 (5초)", (d, w) -> RingService.ring(a, "", 5000))
