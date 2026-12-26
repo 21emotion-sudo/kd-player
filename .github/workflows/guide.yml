@@ -7,7 +7,7 @@ name: 공개판·사용 설명서 자동 갱신
 on:
   push:
     branches: [main]
-    paths: ['me-d68b88c2/**', 'vocab/**', 'lib/**', 'tools/**', '.github/workflows/guide.yml']
+    paths: ['me-d68b88c2/**', 'vocab/**', 'lib/**', 'tools/**', 'legal/**', '.github/workflows/guide.yml']
   workflow_dispatch:
 permissions:
   contents: write
