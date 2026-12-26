@@ -2352,39 +2352,75 @@ html.ui2 body #homeMain .nd .ndPS>b{color:#ef5a2f;font-weight:900}
 html.ui2 body #homeMain .nd .ndPS .u2Tk.on{color:#2f9a5c;font-weight:800}
 html.ui2 body #homeMain .nd .ndPS>i{margin-left:auto;font-style:normal}
 html.ui2 body #homeMain .nd .u2Ai{margin:-2px 0 6px!important;text-align:center;opacity:.8}
-html.ui2 body #homeMain .nd .hbW{margin:2px -18px 12px}
-html.ui2 body #homeMain .nd .hbCar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:0 0 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+html.ui2 body #homeMain .nd .hbW{position:relative;margin:2px -18px 12px}
+html.ui2 body #homeMain .nd .hbCar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px 30px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 html.ui2 body #homeMain .nd .hbCar::-webkit-scrollbar{display:none}
-html.ui2 body #homeMain .nd .hbCar::after{content:'';flex:0 0 50px}   /* 2.10.73 (오너: "들어가다 말았어"): 마지막 배너도 맨 앞까지 갈 빈칸 (아이폰은 오른쪽 안쪽 여백을 무시해서 빈칸으로) */
-html.ui2 body #homeMain .nd .hb{position:relative;flex:0 0 calc(100% - 44px);height:160px;scroll-snap-align:start;display:flex;align-items:center;padding:0 0 0 18px;border:0;border-radius:20px;overflow:hidden;text-align:left;font:inherit;color:#2e211c;cursor:pointer;box-shadow:0 2px 8px rgba(160,100,70,.08)}
+html.ui2 body #homeMain .nd .hbCar::after{content:'';flex:0 0 20px}   /* 2.10.73 (오너: "들어가다 말았어"): 마지막 배너도 맨 앞까지 갈 빈칸 (아이폰은 오른쪽 안쪽 여백을 무시해서 빈칸으로) */
+html.ui2 body #homeMain .nd .hb{position:relative;flex:0 0 calc(100% - 30px);height:160px;scroll-snap-align:center;display:flex;align-items:center;padding:0 0 0 20px;border:3px solid rgba(255,255,255,.92);border-radius:22px;overflow:hidden;text-align:left;font:inherit;color:#2e211c;cursor:pointer;box-shadow:0 8px 20px rgba(110,100,160,.13);box-sizing:border-box}
 html.ui2 body #homeMain .nd .hb:active{transform:scale(.985)}
 html.ui2 body #homeMain .nd .hb-drama{background:linear-gradient(100deg,#fff4ec 0%,#ffe3d5 62%)}
 html.ui2 body #homeMain .nd .hb-talk{background:linear-gradient(100deg,#f1f7ff 0%,#dae9fc 62%)}
 html.ui2 body #homeMain .nd .hb-interp{background:linear-gradient(100deg,#fffaf0 0%,#fdedd3 62%)}
 html.ui2 body #homeMain .nd .hb-words{background:linear-gradient(100deg,#f7f4ff 0%,#eae5fb 62%)}
-html.ui2 body #homeMain .nd .hbTx{position:relative;z-index:1;flex:0 0 63%;display:flex;flex-direction:column;gap:10px;min-width:0}
+html.ui2 body #homeMain .nd .hbTx{position:relative;z-index:1;flex:0 0 60%;display:flex;flex-direction:column;gap:10px;min-width:0}
 html.ui2 body #homeMain .nd .hbN{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(255,255,255,.72);font-size:13.5px;font-weight:800;letter-spacing:-.2px}
 html.ui2 body #homeMain .nd .hbN svg{width:16px;height:16px}
-html.ui2 body #homeMain .nd .hbS{display:block;font:900 22px/1.28 var(--sans);letter-spacing:-.8px;word-break:keep-all}
+html.ui2 body #homeMain .nd .hbS{display:block;font:900 23px/1.3 var(--sans);letter-spacing:-.8px;word-break:keep-all}
 html.ui2 body #homeMain .nd .hbS em{font-style:normal}
 html.ui2 body #homeMain .nd .hb-drama :is(.hbN,.hbS em){color:#e2531f}html.ui2 body #homeMain .nd .hb-drama .hbN svg{stroke:#e2531f}
 html.ui2 body #homeMain .nd .hb-talk :is(.hbN,.hbS em){color:#1f5fcf}html.ui2 body #homeMain .nd .hb-talk .hbN svg{stroke:#1f5fcf}
 html.ui2 body #homeMain .nd .hb-interp :is(.hbN,.hbS em){color:#b06a06}html.ui2 body #homeMain .nd .hb-interp .hbN svg{stroke:#b06a06}
 html.ui2 body #homeMain .nd .hb-words :is(.hbN,.hbS em){color:#6b3fd0}html.ui2 body #homeMain .nd .hb-words .hbN svg{stroke:#6b3fd0}
-html.ui2 body #homeMain .nd .hbImg{position:absolute;right:18px;top:50%;width:35%;height:84%;transform:translateY(-50%);background-position:center;background-size:contain;background-repeat:no-repeat}
-html.ui2 body #homeMain .nd .hbGo{position:absolute;right:8px;bottom:10px;display:flex;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);align-items:center;justify-content:center}
-html.ui2 body #homeMain .nd .hbGo svg{width:14px;height:14px;stroke:#5a463d}
-html.ui2 body #homeMain .nd .hbDots{display:flex;justify-content:center;gap:6px;margin-top:10px}
-html.ui2 body #homeMain .nd .hbDots i{width:7px;height:7px;border-radius:7px;background:#e3cfc3;transition:width .3s,background .3s}
-html.ui2 body #homeMain .nd .hbDots i.on{width:22px;background:#ef5a2f}
-html.ui2 body #homeMain .nd .ndCont{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;margin:0 0 12px;padding:12px 12px 12px 14px;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(140,90,60,.08);cursor:pointer}
+html.ui2 body #homeMain .nd .hbImg{position:absolute;right:8px;top:50%;width:42%;height:94%;transform:translateY(-50%);background-position:center;background-size:contain;background-repeat:no-repeat}
+html.ui2 body #homeMain .nd .hbAr{position:absolute;top:84px;transform:translateY(-50%);z-index:2;display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(80,70,120,.18)}
+html.ui2 body #homeMain .nd .hbAr svg{width:15px;height:15px;stroke:#3c3340}
+html.ui2 body #homeMain .nd .hbPv{left:13px}html.ui2 body #homeMain .nd .hbNx{right:13px}
+html.ui2 body #homeMain .nd .hbAr:active{transform:translateY(-50%) scale(.92)}
+html.ui2 body #homeMain .nd .hbDots{display:flex;justify-content:center;gap:6px;margin-top:4px}
+html.ui2 body #homeMain .nd .hbDots i{width:8px;height:8px;border-radius:8px;background:#d3d0dc;transition:width .3s,background .3s}
+html.ui2 body #homeMain .nd .hbDots i.on{width:24px;background:#f2561d}
+html.ui2 body #homeMain .nd .ndCont{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px 10px;margin:0 0 12px;padding:14px 14px 13px 16px;border-radius:22px;background:rgba(255,255,255,.9);border:2px solid #fff;box-shadow:0 6px 18px rgba(120,100,140,.1);cursor:pointer}
 html.ui2 body #homeMain .nd .ndCTx{display:flex;flex-direction:column;gap:3px;min-width:0}
-html.ui2 body #homeMain .nd .ndCK{font-size:12px;font-weight:800;color:#d2542c}
-html.ui2 body #homeMain .nd .ndCT{font-size:15px;font-weight:900;letter-spacing:-.3px;color:#3a2620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.ui2 body #homeMain .nd .ndCPlay{display:flex;align-items:center;gap:6px;padding:10px 14px;border:0;border-radius:14px;background:#ef5a2f;color:#fff;font:900 14.5px/1 var(--sans);white-space:nowrap}
+html.ui2 body #homeMain .nd .ndCK{font-size:13px;font-weight:800;color:#e8501c}
+html.ui2 body #homeMain .nd .ndCT{font-size:16px;font-weight:900;letter-spacing:-.3px;color:#3a2620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ui2 body #homeMain .nd .ndCPlay{display:flex;align-items:center;gap:7px;padding:11px 18px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff6a2b,#f04d12);box-shadow:0 4px 10px rgba(240,77,18,.28);color:#fff;font:900 14.5px/1 var(--sans);white-space:nowrap}
 html.ui2 body #homeMain .nd .ndCPlay svg{width:13px;height:13px}
 html.ui2 body #homeMain .nd .ndCPlay:active{transform:scale(.96)}
-html.ui2 body #homeMain .nd .ndCont .ndRole{grid-column:1/-1;justify-self:start;margin:0;background:#fbf3ee}
+html.ui2 body #homeMain .nd .ndCont .ndRole{grid-column:1/-1;justify-self:start;display:flex;align-items:center;gap:6px;max-width:100%;margin:0;padding:0;background:none;box-shadow:none}
+html.ui2 body #homeMain .nd .ndRN{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 10px 4px 4px;border-radius:999px;background:#f7f2ef}
+html.ui2 body #homeMain .nd .ndAv{flex:none;width:22px;height:22px;border-radius:50%;background:#ffe2d2 center/cover no-repeat}
+html.ui2 body #homeMain .nd .ndRT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:#4a3b34}
+html.ui2 body #homeMain .nd .ndCont .ndRole i{flex:none;margin:0;padding:5px 10px;border-radius:999px;background:#f3eeff;color:#7a3fe0;font-size:12.5px}
+html.ui2 body #homeMain .nd .ndGrid.ndGrid{margin-bottom:12px!important}html.ui2 body #homeMain .nd .ndGrid.wk{margin-bottom:50px!important}
+html.ui2 body #homeMain .nd .ndTile{min-height:92px;border:2px solid rgba(255,255,255,.95);border-radius:20px;box-shadow:0 5px 14px rgba(130,110,140,.11)}
+html.ui2 body #homeMain .nd .ndTile.d{background:linear-gradient(160deg,#fff6f1,#ffe6da)}html.ui2 body #homeMain .nd .ndTile.t{background:linear-gradient(160deg,#f5f9ff,#e3eefd)}
+html.ui2 body #homeMain .nd .ndTile.it{background:linear-gradient(160deg,#fffbf2,#fdf0d9)}html.ui2 body #homeMain .nd .ndTile.w{background:linear-gradient(160deg,#f9f6ff,#ece6fd)}
+html.ui2 body #homeMain .nd .ndTile svg{width:36px;height:36px;stroke:none}
+html.ui2 body #homeMain .nd .ndTile b{font-size:14px;color:#2e2420}
+html.ui2 body #homeMain .nd .ndProg{border-radius:22px;background:rgba(255,255,255,.9);border:2px solid #fff;box-shadow:0 6px 18px rgba(120,100,140,.1)}
+html.ui2 body #homeMain .nd .ndBar{height:11px;background:#ebe5e6}html.ui2 body #homeMain .nd .ndBar i{background:linear-gradient(90deg,#ff7a2e,#f04d12)}
+html.ui2 body #homeMain .nd .ivCard{display:block;min-height:96px;padding:18px 120px 16px 20px;border-radius:22px;outline:0;border:2px solid #fff;background:linear-gradient(110deg,#fffaf6 0%,#fff0e4 100%);box-shadow:0 6px 18px rgba(200,120,80,.12);text-align:left}
+html.ui2 body #homeMain .nd .ivCard::after{content:'';position:absolute;right:10px;top:50%;width:112px;height:66px;transform:translateY(-50%);background:url(img/ui/home-plane.webp) center/contain no-repeat;pointer-events:none}
+html.ui2 body #homeMain .nd .ivCard.on{background:linear-gradient(110deg,#f4fdf6,#e4f7ea)}
+html.ui2 body #homeMain .nd .ivCard .ivK b{display:flex;align-items:center;gap:7px;font-size:18px;font-weight:900;color:#2a1f1a}
+html.ui2 body #homeMain .nd .ivCard .ivK>span{margin-top:6px;font-size:14.5px;color:#5d5048}
+html.ui2 body #homeMain .nd .ivCard .ivBs{margin-top:8px}html.ui2 body #homeMain .nd .ivCard>i{display:none}
+html body .ivCard .ivIc{flex:none;width:22px;height:22px;stroke:#2f7ee8}
+html.ui2 body.nd.mhome #main{background:url(img/ui/home-sky.webp) center top/100% auto no-repeat,linear-gradient(180deg,#f4f3fa 0,#f6f3f8 55%,#fbf5f1 100%)}
+html.ui2 body.nd.mhome #top{background:transparent!important;box-shadow:none!important;border-bottom:0!important}
+html.ui2 body.nd.mhome #homeMain{background:transparent!important}
+html:not(.dark).ui2 body.nd.mhome.hmSc #top{background:rgba(247,246,252,.9)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(90,80,120,.08)!important}
+html.dark.ui2 body.nd.mhome.hmSc #top{background:#1f1a18!important}
+html.ui2 body.nd.mhome #swDots{display:none!important}
+html.ui2 body #homeMain .scrT h2.u2H .u2HIc{display:inline-block;width:30px;height:30px;margin:0 8px -4px 0;stroke:#f2561d;vertical-align:baseline}
+html.ui2 body.nd #homeMain .scrT[data-scr="0"] h2.u2H{font-size:30px;letter-spacing:-.8px;color:#241a16}
+html.ui2 body.nd #homeMain .scrT[data-scr="0"] p.u2Hs{margin-top:5px;font-size:15px;color:#3d3430}
+html:not(.dark).ui2 body.nd.mhome.swOn.vlt2 #ndNav{left:10px;right:10px;bottom:calc(8px + var(--safe-b));padding:0 6px;border:0;border-radius:28px;background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(90,80,120,.16)}
+html.ui2 body.nd.mhome.swOn.vlt2 #homeMain{padding-bottom:calc(96px + var(--safe-b))}
+html.dark.ui2 body.nd.mhome #main{background:#1f1a18}
+html.dark.ui2 body #homeMain .nd :is(.ndTile,.ivCard){background:#2e2622!important;border-color:transparent}html.dark.ui2 body #homeMain .nd .ndProg{background:#2e2622;border-color:transparent}
+html.dark.ui2 body #homeMain .nd .ndRN{background:#3a302b}html.dark.ui2 body #homeMain .nd .ndRT,html.dark.ui2 body #homeMain .nd .ivCard .ivK b,html.dark.ui2 body #homeMain .nd .ndTile b{color:#f1e4da}
+html.dark.ui2 body #homeMain .nd .hb{border-color:rgba(255,255,255,.15)}html.dark.ui2 body.nd #homeMain .scrT[data-scr="0"] :is(h2.u2H,p.u2Hs){color:#f1e4da}
 html.dark.ui2 body #homeMain .nd .ndCont{background:#2e2622;box-shadow:none}html.dark.ui2 body #homeMain .nd .ndCT{color:#f6e8de}
 html.dark.ui2 body #homeMain .nd .hb{filter:brightness(.88) saturate(.9)}
 html.dark.ui2 body #homeMain .nd .hbDots i{background:#5a4a42}html.dark.ui2 body #homeMain .nd .hbDots i.on{background:#ef5a2f}
@@ -7978,7 +8014,7 @@ function ivCardHTML() {
   const v = ivMe() || {}, left = ivLeft(v), n = v.n || 0;
   const st = left ? `🔓 ${v.on === 'all' ? '지난 Day 모두 열림' : '다음 Day 먼저 열림'} · ${left} 남음` : v.today ? '오늘 보상은 받았어요 · 내일 또 열 수 있어요' : ivGift() ? `친구에게 보내면 🔓 ${ivGift()}` : '친구에게 말앤말을 알려 주세요';
   const bd = IV_BADGE.map(x => `<span class="ivB${n >= x ? ' on' : ''}">${n >= x ? '🎖️' : '🔒'} ${x}</span>`).join('');
-  return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b>💬 카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b ? `<span class="ivBn">⚡ 빠른 대화 보너스 ${v.b}분 (친구 가입 보상)</span>` : ''}<i>›</i></button>`;
+  return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b><svg class="ivIc" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C7 4 3 7.3 3 11.4c0 2.2 1.1 4.1 2.9 5.5L5.2 20.5l4-1.9c.9.2 1.8.3 2.8.3 5 0 9-3.3 9-7.5S17 4 12 4z"/><path d="M8.3 11.5h.01M12 11.5h.01M15.7 11.5h.01" stroke-width="3"/></svg>카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b ? `<span class="ivBn">⚡ 빠른 대화 보너스 ${v.b}분 (친구 가입 보상)</span>` : ''}<i>›</i></button>`;
 }
 let IV_PRE = null, IV_PRE_P = null;
 function ivPrep() {   /* 2.9.84 처음 화면에 초대 카드가 보이면 카카오 도구와 초대 표를 미리 받아 둠 (표 = 서버에 2시간 · 여기서는 1시간만 씀) */
@@ -8054,13 +8090,13 @@ function u2Render() {
       <span class="ndCTx"><span class="ndCK"><span class="ndStar" aria-hidden="true">★</span> 오늘의 한 편 · ${esc(p.how)}</span>
       <b class="ndCT">${esc(p.t1)}${cardT2(p.t2) ? ' · ' + esc(cardT2(p.t2)) : ''}</b></span>
       <button class="ndCPlay" id="u2DP" type="button">${U2I.play} ${p.how === '이어 듣기' ? '이어 듣기' : '듣기'}</button>
-      <button class="ndRole" id="u2R" type="button"><span class="u2Nm">${esc(heroNmNow())}</span> · ${roleT} <i>${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</i></button>
+      <button class="ndRole" id="u2R" type="button"><span class="ndRN"><span class="ndAv" style="background-image:url(img/ui/role/${heroPic()}.webp)" aria-hidden="true"></span><span class="ndRT"><span class="u2Nm">${esc(heroNmNow())}</span> · ${roleT}</span></span><i>${fja ? '역할 바꾸기' : '이름/역할 바꾸기'} ›</i></button>
     </div>
-    <div class="ndGrid">
-      <button class="ndTile d" id="u2Td" type="button">${U2I.d}<b>드라마<br>다이어리</b></button>
-      <button class="ndTile t" id="hmT" type="button">${U2I.t}<b>AI와 대화</b></button>
-      <button class="ndTile it" id="hmIt" type="button">${U2I.it}<b>통역</b></button>
-      <button class="ndTile w" id="u2Tw" type="button">${U2I.w}<b>단어 · 표현</b></button>
+    <div class="ndGrid${S.walk !== false ? ' wk' : ''}">
+      <button class="ndTile d" id="u2Td" type="button">${NDI.d}<b>드라마<br>다이어리</b></button>
+      <button class="ndTile t" id="hmT" type="button">${NDI.t}<b>AI와 대화</b></button>
+      <button class="ndTile it" id="hmIt" type="button">${NDI.it}<b>통역</b></button>
+      <button class="ndTile w" id="u2Tw" type="button">${NDI.w}<b>단어 · 표현</b></button>
     </div>
     <button class="ndProg" id="u2St" type="button" aria-expanded="false"><span class="ndPT"><b>오늘의 학습</b><span class="ndPN"><em>${dn}</em>/${G.length}</span></span><span class="ndBar"><i style="width:${pr}%"></i></span><span class="ndPS"><b>🔥 ${st}일 연속</b> · ${G.map((g, i) => `<span class="u2Tk${g.ok ? ' on' : ''}">${g.ok ? '✓ ' : ''}${['듣기', '대화', '복습'][i]}</span>`).join(' · ')}<i>⌄</i></span></button>
     <div class="u2Gl" id="u2Gl" style="display:none"></div>
@@ -8098,6 +8134,7 @@ function u2Render() {
   if ($('#ivGo')) { $('#ivGo').onclick = ivSend; setTimeout(ivPrep, 1500); }   /* 2.9.65 카톡 초대 · 2.9.84 미리 준비 */
   planTipBind(H);
   hbBind();
+  if (!H._sc) { H._sc = 1; H.addEventListener('scroll', () => document.body.classList.toggle('hmSc', H.scrollTop > 6), { passive: true }); }   /* 2.10.74 내리면 윗줄에 바탕 */
   setTimeout(u2WhyMaybe, 300);
 }
 /* 2.9.95 새 디자인 (오너: "챗지피티가 디자인 한건데 이걸바탕으로 ui를 개선 할 수 있으면 개선해줘" → "관리자만 먼저"): 관리자·준관리자에게만 먼저 보임 */
@@ -8118,8 +8155,16 @@ const HB = [{ k: 'drama', n: '드라마 다이어리', ic: 'd', s1: '내일의 �
   { k: 'interp', n: '통역', ic: 'it', s1: '언어의 벽을 넘어,', s2: '마음이 통하다', go: 'hmIt' },
   { k: 'words', n: '단어·표현', ic: 'w', s1: '필요한 순간,', s2: '딱 맞는 한마디', go: 'u2Tw' }];
 const HBS = { t: 0, hold: 0, i: 0 };
+/* 2.10.74 오너 시안 ② 바로가기 아이콘 (색 있는 아이콘 · 칸마다 파스텔 바탕) */
+const NDG = (id, a, b) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
+const NDI = {
+  d: `<svg viewBox="0 0 32 32" aria-hidden="true">${NDG('gNd', '#ff8a4c', '#e8461e')}<rect x="4" y="6.5" width="24" height="21.5" rx="4.5" fill="#fff3ec" stroke="url(#gNd)" stroke-width="2.6"/><path d="M4.5 12.5h23" stroke="url(#gNd)" stroke-width="2.6"/><path d="M10.5 3.8v5M21.5 3.8v5" stroke="url(#gNd)" stroke-width="2.8" stroke-linecap="round"/><path d="M13.5 16.2v7.6l6.4-3.8z" fill="url(#gNd)" stroke="none"/></svg>`,
+  t: `<svg viewBox="0 0 32 32" aria-hidden="true">${NDG('gNt', '#5aa6ff', '#2459dc')}<path d="M15 6.5c-6.3 0-11.3 4.1-11.3 9.3 0 2.8 1.4 5.2 3.7 6.9l-.9 4.5 5-2.5c1.1.3 2.3.4 3.5.4 6.3 0 11.3-4.1 11.3-9.3S21.3 6.5 15 6.5z" fill="#eef5ff" stroke="url(#gNt)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="10" cy="16" r="1.8" fill="url(#gNt)" stroke="none"/><circle cx="15" cy="16" r="1.8" fill="url(#gNt)" stroke="none"/><circle cx="20" cy="16" r="1.8" fill="url(#gNt)" stroke="none"/><path d="M26.5 2.5l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1z" fill="#3d7cf0" stroke="none"/></svg>`,
+  it: `<svg viewBox="0 0 32 32" aria-hidden="true">${NDG('gNi', '#ffc93f', '#f07d16')}<path d="M5.5 11.5h19.5M19.5 5.8l5.7 5.7-5.7 5.7" fill="none" stroke="url(#gNi)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26.5 21.5H7M12.5 15.8l-5.7 5.7 5.7 5.7" fill="none" stroke="url(#gNi)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  w: `<svg viewBox="0 0 32 32" aria-hidden="true">${NDG('gNw', '#a483ff', '#6a3fd6')}<path d="M3.5 7.5c4.1-1.6 8.3-1.3 12.5 1.1v18.2c-4.2-2.4-8.4-2.7-12.5-1.1z" fill="#f5f0ff" stroke="url(#gNw)" stroke-width="2.4" stroke-linejoin="round"/><path d="M28.5 7.5c-4.1-1.6-8.3-1.3-12.5 1.1v18.2c4.2-2.4 8.4-2.7 12.5-1.1z" fill="#f5f0ff" stroke="url(#gNw)" stroke-width="2.4" stroke-linejoin="round"/><rect x="18.6" y="11" width="8.2" height="7.2" rx="1.7" fill="url(#gNw)" stroke="none"/><text x="22.7" y="16.5" font-size="5.6" font-weight="800" text-anchor="middle" fill="#fff" stroke="none" font-family="system-ui,sans-serif">Aa</text></svg>`
+};
 function hbHTML() {
-  return `<div class="hbW" role="region" aria-roledescription="carousel" aria-label="기능 소개"><div class="hbCar" id="hbCar">${HB.map((b, i) => `<button class="hb hb-${b.k}" type="button" data-go="${b.go}" aria-label="${b.n} · ${b.s1} ${b.s2} (${i + 1}/${HB.length})"><span class="hbTx"><span class="hbN">${U2I[b.ic]}${b.n}</span><b class="hbS">${b.s1}<br><em>${b.s2}</em></b></span><span class="hbImg" style="background-image:url(img/ui/hb/hb-${b.k}.webp?2)" aria-hidden="true"></span><span class="hbGo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button>`).join('')}</div><div class="hbDots" aria-hidden="true">${HB.map((b, i) => `<i${i === HBS.i ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
+  return `<div class="hbW" role="region" aria-roledescription="carousel" aria-label="기능 소개"><div class="hbCar" id="hbCar">${HB.map((b, i) => `<button class="hb hb-${b.k}" type="button" data-go="${b.go}" aria-label="${b.n} · ${b.s1} ${b.s2} (${i + 1}/${HB.length})"><span class="hbTx"><span class="hbN">${U2I[b.ic]}${b.n}</span><b class="hbS">${b.s1}<br><em>${b.s2}</em></b></span><span class="hbImg" style="background-image:url(img/ui/hb/hb-${b.k}.webp?2)" aria-hidden="true"></span></button>`).join('')}</div><button class="hbAr hbPv" id="hbPv" type="button" aria-label="이전 배너"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="hbAr hbNx" id="hbNx" type="button" aria-label="다음 배너"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="hbDots" aria-hidden="true">${HB.map((b, i) => `<i${i === HBS.i ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
 }
 function hbAt(c) { const k = c.children; if (!k.length) return 0; const st = k.length > 1 ? k[1].offsetLeft - k[0].offsetLeft : 1; return Math.max(0, Math.min(k.length - 1, Math.round(c.scrollLeft / st))); }
 function hbDots(c) { const i = hbAt(c); HBS.i = i; const d = c.parentNode.querySelectorAll('.hbDots i'); d.forEach((x, j) => x.classList.toggle('on', j === i)); }
@@ -8132,6 +8177,8 @@ function hbBind() {
     const hold = () => { HBS.hold = Date.now() + 5000; }; ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(e => c.addEventListener(e, hold, { passive: true }));
     c.addEventListener('touchend', hold, { passive: true }); c.addEventListener('pointerup', hold, { passive: true });
     c.onclick = e => { const b = e.target.closest('.hb'); if (!b) return; const t = $('#' + b.dataset.go); if (t) t.click(); };
+    const ar = d => { HBS.hold = Date.now() + 5000; hbTo(c, (hbAt(c) + d + HB.length) % HB.length); };
+    if ($('#hbPv')) $('#hbPv').onclick = () => ar(-1); if ($('#hbNx')) $('#hbNx').onclick = () => ar(1);
     if (HBS.i) requestAnimationFrame(() => { c.scrollLeft = c.children[HBS.i] ? c.children[HBS.i].offsetLeft - c.children[0].offsetLeft : 0; hbDots(c); });
   }
   if (!HBS.pl) { HBS.pl = 1; HB.forEach(b => { const im = new Image(); im.src = 'img/ui/hb/hb-' + b.k + '.webp?2'; }); }   /* 2.10.73 그림 4장 미리 받기 (넘겼을 때 빈 배너 방지) */
@@ -8263,9 +8310,9 @@ function swpGo(j, d, q) {
    · 넘기기: 손가락을 따라 지금 화면이 움직이고 옆 화면이 제목부터 함께 들어옴 → 3분의 1쯤 넘기거나 빠르게 튕기면 넘어가고, 아니면 제자리 */
 function scrInfo(i) {
   const fl = flSel() === 'ja' ? '일본어' : '영어';
-  return [['오늘', '오늘의 한 편 · 오늘 할 일'], ['드라마 다이어리', '내 역할 이야기를 매일 한 편씩'], ['AI와 대화', `상황을 골라 ${fl}로 말해 봐요`], ['통역', `마주 앉은 사람과 한국어 ↔ ${fl}`], ['단어 · 표현', '드라마와 AI 대화에서 나온 말을 다시 봐요']][i];
+  return [['홈', '내일의 대화를 오늘 연습하다'], ['드라마 다이어리', '내 역할 이야기를 매일 한 편씩'], ['AI와 대화', `상황을 골라 ${fl}로 말해 봐요`], ['통역', `마주 앉은 사람과 한국어 ↔ ${fl}`], ['단어 · 표현', '드라마와 AI 대화에서 나온 말을 다시 봐요']][i];
 }
-function scrT(i, sub) { const t = scrInfo(i); return `<div class="scrT" data-scr="${i}"><div class="scrTx"><h2 class="u2H">${t[0]}</h2><p class="u2Hs">${sub || t[1]}</p></div></div>`; }
+function scrT(i, sub) { const t = scrInfo(i); return `<div class="scrT" data-scr="${i}"><div class="scrTx"><h2 class="u2H">${i === 0 ? '<svg class="u2HIc" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>' : ''}${t[0]}</h2><p class="u2Hs">${sub || t[1]}</p></div></div>`; }
 function hdUp() { const it = $('#itp').classList.contains('on'); document.body.classList.toggle('itOn', it && ui2()); document.body.classList.toggle('hdH', MODE === 'home' || it && ui2() || (MODE === 'talk' && ui2())); }
 function scrUp() {
   hdUp(); const i = swpCur(), D = $('#swDots'); if (!D) return;
@@ -10014,7 +10061,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.73';
+const VER = '2.10.74';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
