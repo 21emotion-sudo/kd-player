@@ -31,7 +31,7 @@ if (location.protocol === 'http:' && /(^|\.)malnmal\.com$/.test(location.hostnam
   --bg:#abc1d1; --panel:#ffffff; --ink:#1b1b1b; --mute:#6b7680;
   --me:#fae54b; --other:#ffffff; --accent:#3a6ea5; --line:#e3e8ec;
   --ctl:#f7f8fa; --sel:#ff7a45;
-  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:max(env(safe-area-inset-bottom,0px),var(--nat-b,0px)); --safe-t:max(env(safe-area-inset-top,0px),var(--nat-t,0px));   /* 2.11.0 안드로이드 앱이 시스템 단추줄 밑까지 그릴 때: 앱이 넣어 주는 --nat-b/--nat-t 도 받음 */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* 2.4.17 (오너: "왜 갑자기 텍스트가 커지지?" – 아이폰 설정 창 긴 글만 커짐): 아이폰 사파리·크롬의 글자 자동 확대(가로로 돌렸다 돌아올 때 등) 끔 */
@@ -8038,6 +8038,18 @@ const KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js', KAK
 const IV_BADGE = [1, 3, 10];
 let IV_T = '', IV_POLL = 0;
 function ivKey() { return AUTH.kk || localStorage.getItem('kdp.ivkey') || ''; }
+/* 2.11.0 안드로이드 스토어 앱이 화면 전체(시스템 막대 밑까지)에 그리는데 앱이 막대 높이를 알려 주지 않으면 짐작으로 띄움 (위 24 · 아래 48) */
+function natInsetGuess() {
+  try {
+    const C = window.Capacitor; if (!(C && C.getPlatform && C.getPlatform() === 'android')) return;
+    const r = document.documentElement, cs = getComputedStyle(r);
+    if (r.dataset.natSet !== '1' && cs.getPropertyValue('--nat-b').trim()) return;   /* 앱이 넣어 준 값이 있으면 그대로 */
+    const full = window.innerHeight >= screen.height - 2 && window.innerWidth >= screen.width - 2;
+    if (full) { r.style.setProperty('--nat-t', '24px'); r.style.setProperty('--nat-b', '48px'); r.dataset.natSet = '1'; }
+    else if (r.dataset.natSet === '1') { r.style.removeProperty('--nat-t'); r.style.removeProperty('--nat-b'); delete r.dataset.natSet; }
+  } catch (e) { }
+}
+natInsetGuess(); window.addEventListener('resize', natInsetGuess);
 function ivNat() { try { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); } catch (e) { return false; } }
 /* 2.9.67 (스토어 앱 대화방 알림): 안드로이드 앱 1.0.5 이하는 카톡이 안 열림 → 앱 안에서는 IntentLink 플러그인 (1.0.6+) 이 있을 때만 */
 function ivCan() { if (ivNat()) { try { if (!window.Capacitor.isPluginAvailable('IntentLink')) return false; } catch (e) { return false; } } return !!(AUTH.t && ivKey() && verGE(AUTH.v, '5.19.1')); }
@@ -8941,7 +8953,7 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: o => ivSend(o && o.url),   /* 2.10.78 o.url = 대화방 초대 주소 (자료함 1.17 부터) · 없으면 예전처럼 앱 초대 */   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
       go: t => vltOpen(t),   /* 2.10.65 공부방 1.15.0: 아이콘 숫자 · 알림을 눌러 켰을 때 그 공부방을 엶 */
-      home: vltHome, expr: vltExpr, exprStop, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
+      home: vltHome, expr: vltExpr, exprStop, card: vltCards, drama: () => { vltHome(); setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
   if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to, o) => { if (o && o.sec) return Promise.reject(new Error('보안 대화방에서는 번역을 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
   if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = (text, o) => { if (o && o.sec) return Promise.reject(new Error('보안 대화방에서는 오타 고치기를 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), mode: 'fix' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
   try { Vault._tr = !!a.trans; Vault._fx = !!a.fix; } catch (e) { }   /* 2.10.56 서버 판을 늦게 알았을 때 열 때 다시 부르기 위한 표시 */
@@ -9059,6 +9071,21 @@ async function exprSeg(day, sent) {
     }
   } catch (e) { }
   return null;
+}
+/* 2.10.98 대화방 '공부 카드 보내기' (자료함 H.card): 오늘의 표현 먼저 + 영어는 최근 다이어리 단어 · 일본어는 오늘의 표현 다음 문장들. 단어장 앱의 저장소에는 쓰지 않음 */
+async function vltCards() {
+  const out = [], seen = new Set(), put = (w, m, n, l) => { w = String(w || '').trim(); if (!w || seen.has(w) || out.length >= 30) return; seen.add(w); out.push({ w: w.slice(0, 120), m: String(m || '').trim().slice(0, 200), n: String(n || '').trim().slice(0, 200), l }); };
+  try {
+    let e = await vltExpr(0); const ja = flSel() === 'ja', L = ja ? 'ja-JP' : 'en-US';
+    if (e) put(e.t, e.ko, '오늘의 표현' + (e.kana ? ' · ' + e.kana : ''), L);
+    if (ja) { for (let i = 1; i < 8 && e; i++) { e = await vltExpr(i); if (e) put(e.t, e.ko, e.kana || e.tag, L); } return out; }
+    const db = await new Promise((ok, no) => { const r = indexedDB.open('kdv', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('kv'); } catch (x) { } }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    const data = await new Promise(ok => { try { const q = db.transaction('kv').objectStore('kv').get('data'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (x) { ok(null); } });
+    try { db.close(); } catch (x) { }
+    const last = +localStorage.getItem('kdp.lastDay') || 0, days = ((data && data.kd && data.kd.days) || []).filter(d => d && d.items && d.items.length && (!last || d.day <= last)).slice(-3).reverse(), cl = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
+    for (const d of days) for (const i of d.items) if (i && i.en) put(cl(i.en), cl(i.ko), cl(i.ex) || ('다이어리 Day ' + d.day), L);
+  } catch (x) { }
+  return out;
 }
 async function vltExpr(off) {
   off = Math.max(0, +off || 0);
@@ -10179,7 +10206,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.96';
+const VER = '2.11.0';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
