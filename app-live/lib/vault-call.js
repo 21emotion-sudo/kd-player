@@ -16,7 +16,7 @@
    통화 한 통은 최대 max 분 (기본 180분 · 끝나기 5분 전에 알림) · 오너 결정 2026-12-26 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.3.1', RING = 45000, ICE_WAIT = 3000, GONE = 6000, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.3.2', RING = 45000, ICE_WAIT = 3000, GONE = 6000, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -62,7 +62,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
 .mnc .bot{width:100%;max-width:420px}.mnc .bt{display:flex;justify-content:space-around;align-items:flex-start}.mnc .bt label{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:15px;font-weight:600;min-width:88px}
 .mnc button{width:78px;height:78px;border-radius:50%;border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}.mnc button svg{width:34px;height:34px}.mnc button:active{transform:scale(.95)}
 .mnc .no{background:#ef4444;box-shadow:0 6px 18px rgba(239,68,68,.4)}.mnc .yes{background:#22c55e;box-shadow:0 6px 18px rgba(34,197,94,.4)}.mnc .yes svg{width:36px;height:36px}.mnc .mu{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.mnc .mu[aria-pressed=true]{background:#fff;color:#14408f}
-.mnc .tip{font-size:13px;opacity:.85;margin-top:22px;display:flex;gap:8px;align-items:flex-start;justify-content:center;text-align:left;word-break:keep-all}.mnc .tip svg{width:18px;height:18px;flex:none;margin-top:2px}.mnc .help{margin-top:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.6;text-align:left;word-break:keep-all;width:100%;box-sizing:border-box}.mnc .say{font-size:13px;margin-top:14px;min-height:1.3em;opacity:.9}
+.mnc .tip{font-size:13px;opacity:.85;margin-top:22px;display:flex;gap:8px;align-items:flex-start;justify-content:center;text-align:left;word-break:keep-all}.mnc .tip svg{width:18px;height:18px;flex:none;margin-top:2px}.mnc .help{margin-top:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.6;text-align:left;word-break:keep-all;width:100%;box-sizing:border-box}.mnc .help .cd{display:block;margin-top:6px;font-size:12px;opacity:.65}.mnc .say{font-size:13px;margin-top:14px;min-height:1.3em;opacity:.9}
 @media (max-height:640px){.mnc .fc{width:84px;height:84px}.mnc .who{font-size:28px;margin-top:10px}.mnc .bx{margin-top:14px}.mnc .bars{margin-top:12px;height:44px}.mnc button{width:66px;height:66px}}`;
   function ui() {
     if (!document.getElementById('mnc-css')) { const s = document.createElement('style'); s.id = 'mnc-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -80,7 +80,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     const btn = (k, cls, ic, t, pr) => `<label><button data-c="${k}" class="${cls}" aria-label="${t}"${pr != null ? ` aria-pressed="${pr}"` : ''}>${ico(ic)}</button>${t}</label>`;
     const bt = c.st === 'in' ? btn('no', 'no', 'x', '거절') + btn('yes', 'yes', 'tel', c.help ? '다시 받기' : '받기') : c.st === 'err' ? btn('close', 'mu', 'x', '닫기') + btn('retry', 'yes', 'tel', '다시 걸기') : c.st === 'end' ? '' : btn('mute', 'mu', c.mute ? 'micX' : 'mic', '내 소리 끄기', !!c.mute) + btn('spk', 'mu', 'spk', '스피커', !!c.spk) + btn('bye', 'no', 'x', '끊기');
     const lock = talk || (c.st === 'end' && c.t0) ? `<div class="bx">${'<b>' + ico('lock') + '끝-끝 잠금 통화</b>'}<span>서버는 내용을 들을 수 없어요</span>${c.sas ? `<span class="sas">확인 번호 ${c.sas} · 상대 화면과 같으면 안전해요</span>` : ''}</div>` : `<div class="lk1">${ico('lock')}끝-끝 잠금 통화 · 서버는 내용을 들을 수 없어요</div>`;
-    c.ui.innerHTML = `<div class="top"><div class="fc"></div><div class="who">${esc(nameOf(c.k))}</div><div class="st" aria-live="polite">${esc(stOf(c))}</div>${lock}${c.help ? `<div class="help" role="alert">${esc(helpOf(c.help))}</div>` : ''}${c.st === 'talk' ? '<div class="bars" aria-hidden="true">' + '<i></i>'.repeat(7) + '</div>' : ''}</div>
+    c.ui.innerHTML = `<div class="top"><div class="fc"></div><div class="who">${esc(nameOf(c.k))}</div><div class="st" aria-live="polite">${esc(stOf(c))}</div>${lock}${c.help ? `<div class="help" role="alert">${esc(helpOf(c.help))}<small class="cd">확인용 코드: ${esc(c.code || '?')}</small></div>` : ''}${c.st === 'talk' ? '<div class="bars" aria-hidden="true">' + '<i></i>'.repeat(7) + '</div>' : ''}</div>
 <div class="bot"><div class="bt">${bt}</div>${c.say ? `<div class="say" role="status">${esc(c.say)}</div>` : ''}${talk ? `<div class="tip">${ico('info')}<span>통화 중에는 이 화면을 켜 두세요.<br>다른 앱으로 가면 소리가 끊길 수 있어요.</span></div>` : ''}</div>`;
     const f = faceOf(c.k), fc = c.ui.querySelector('.fc'); if (f && fc) fc.style.backgroundImage = `url("${f}")`;
     if (c.st === 'talk') bars(c);
@@ -133,7 +133,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     catch (e) {
       const nm = e && e.name; if (nm !== 'NotAllowedError' && nm !== 'SecurityError') { try { return await get(true); } catch (z) { } }   /* 기기가 소리 다듬기를 못 하면 그냥 마이크로 한 번 더 */
       const kind = nm === 'NotReadableError' || nm === 'AbortError' ? 'busy' : nm === 'NotFoundError' || nm === 'OverconstrainedError' ? 'none' : 'perm';
-      throw Object.assign(new Error({ perm: '마이크 허용이 꺼져 있어요', busy: '다른 앱이 마이크를 쓰고 있어요', none: '마이크를 찾을 수 없어요' }[kind]), { mic: kind });
+      throw Object.assign(new Error({ perm: '마이크 허용이 꺼져 있어요', busy: '다른 앱이 마이크를 쓰고 있어요', none: '마이크를 찾을 수 없어요' }[kind]), { mic: kind, code: String(nm || (e && e.message) || '?').slice(0, 40) });
     }
   }
   /* 0.3.1 마이크를 못 쓸 때: 기기마다 '한 번만 바꾸면 다음부터 묻지 않는' 곳을 알려 줌 (웹은 권한을 스스로 켤 수 없음) */
@@ -187,7 +187,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     } catch (e) {
       if (cur !== c) return; if (!e.mic) { finish(e.message || '전화를 걸지 못했어요', 1); return; }
       /* 마이크 때문이면 화면을 남겨 두고 고치는 곳을 알려 줌 · 신호는 아직 안 보냈음 */
-      if (c.ms) c.ms.getTracks().forEach(t => t.stop()); c.ms = null; c.st = 'err'; c.why = e.message; c.help = e.mic; paint(); c.to = setTimeout(() => { if (cur === c) finish('', 0, '-'); }, 120000);
+      if (c.ms) c.ms.getTracks().forEach(t => t.stop()); c.ms = null; c.st = 'err'; c.why = e.message; c.help = e.mic; c.code = e.code; paint(); c.to = setTimeout(() => { if (cur === c) finish('', 0, '-'); }, 120000);
     }
   }
   async function answer() {
@@ -201,7 +201,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
       if (cur !== c) return; if (!e.mic) { send(c, 'rej').catch(() => { }); finish(e.message || '받지 못했어요', 1); return; }
       /* 마이크 때문이면 아직 울리는 중으로 되돌림: 고친 뒤 '받기'를 다시 누르면 됨 */
       if (c.ms) c.ms.getTracks().forEach(t => t.stop()); c.ms = null; if (c.pc) { try { c.pc.close(); } catch (z) { } c.pc = null; } if (c.au) { c.au.remove(); c.au = null; }
-      c.st = 'in'; c.why = e.message; c.help = e.mic; paint(); c.to = setTimeout(() => { if (cur === c && c.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - c.at)));
+      c.st = 'in'; c.why = e.message; c.help = e.mic; c.code = e.code; paint(); c.to = setTimeout(() => { if (cur === c && c.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - c.at)));
     }
   }
   function act(a) {
