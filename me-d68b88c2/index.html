@@ -1038,6 +1038,11 @@ html body #itp .itSm{font-size:14px;color:var(--mute);line-height:1.4}
 html body #itLog{max-height:22vh;overflow:auto;border-top:1px dashed #f3dccd;margin-top:6px;padding-top:6px}
 html body #itLog div{font-size:13.5px;line-height:1.4;margin:0 0 6px}html body #itLog b{color:var(--coralD);font-weight:700}
 html body #itMid{display:flex;gap:8px;align-items:center}
+#itGrip{flex:none;height:14px;margin:-6px 0 -4px;display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;-webkit-user-select:none;user-select:none}
+#itGrip i{display:block;width:46px;height:5px;border-radius:3px;background:#d9c3b4}
+#itGrip.on i,#itGrip:hover i{background:var(--coral,#f08a6c);width:64px}
+html.dark #itGrip i{background:#6b5a50}
+#itMid.drag{cursor:row-resize}
 html body #itMic{flex:1;min-height:58px;background:var(--coral);color:#fff;font-weight:800;font-size:18px;border-radius:18px;box-shadow:0 4px 0 var(--coralD)}
 html body #itMic.rec{background:#e8694a;box-shadow:0 0 0 calc(var(--lv,0) * 14px) rgba(255,138,107,.38),0 4px 0 #c4512f}
 html body #itMic:disabled{opacity:.75}
@@ -1818,6 +1823,9 @@ html body #itp .itFixM .ifQ{flex:none;font-size:14px;color:var(--cocoa);line-hei
 html body #itp .itFixM button{flex:none;min-height:42px;border-radius:14px;border:0;background:#fff0e7;color:var(--cocoa);font-family:var(--cute);font-size:16px;text-align:left;padding:0 14px}
 html body #itp .itFixM button.a1{background:linear-gradient(180deg,var(--coral2),var(--coral));color:#fff}
 html body #itp .itFixM button.g{background:#f3eeea;text-align:center}
+html body #itp .itFixM .ifTx{flex:none;width:100%;box-sizing:border-box;min-height:84px;max-height:40vh;resize:none;border:1.5px solid #f0c8b4;border-radius:12px;padding:8px 10px;font:16px/1.45 inherit;color:var(--cocoa);background:#fffaf6}
+html body #itp .itFixM .ifTx:focus{outline:none;border-color:var(--coral)}
+html body #itp .itFixM button:disabled{opacity:.6}
 html body #itp .itFixM .ifH{flex:none;margin:0;font-size:12px;color:var(--mute);line-height:1.4}
 html body #itp .itSide.you .itFixM button{min-height:36px;font-size:15px}
 html body #itp .itSide.you .itFixM .ifQ{display:none}
@@ -2790,6 +2798,7 @@ html.boot.dark{background-color:#1d1a18}
   <div id="itTop"><button id="itBack" class="lgHome" type="button" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button><b class="itTt">통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
   <div class="scrT" data-scr="3"><div class="scrTx"><h2 class="u2H">통역</h2><p class="u2Hs">마주 앉은 사람과 한국어 ↔ 영어</p></div></div>
   <div class="itSide you"><div class="itL"><span id="itYouL">English · for you</span><span id="itYouS"></span></div><div id="itLogY"></div><div class="itFixH" id="itFixHY" lang="en"></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will show it in Korean.</div></div>
+  <div id="itGrip" role="separator" aria-orientation="horizontal" aria-label="위아래 대화 칸 크기 조절 · 끌어서 바꾸고 두 번 누르면 처음대로" title="끌어서 위아래 칸 크기 조절"><i></i></div>
   <div id="itMid"><button class="btn" id="itMic"><span class="itE" aria-hidden="true">🎙️</span><span class="itT">통역 시작</span></button><button class="btn" id="itStop" type="button" hidden aria-label="통역 멈춤"><span class="itSq" aria-hidden="true"></span><span>멈춤</span></button><button class="btn g" id="itX" aria-label="닫기"><svg class="itBtn" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="19"/><circle class="hole" cx="15" cy="15" r="3.6"/><circle class="hole" cx="29" cy="15" r="3.6"/><circle class="hole" cx="15" cy="29" r="3.6"/><circle class="hole" cx="29" cy="29" r="3.6"/><path class="thr" d="M15.6 15.6L28.4 28.4M28.4 15.6L15.6 28.4"/></svg></button><div id="itMidR"><div id="itSt" aria-live="polite">말하면 한국어↔영어 글로 바로 옮겨 보여 줘요</div><div id="itSens"><span class="isL">감도</span><input type="range" id="itSensR" min="1" max="5" step="1" value="3" aria-label="마이크 감도"><span class="isM" aria-hidden="true"><i id="itLvBar"></i><b id="itThMk"></b></span><span id="itSensV">보통</span></div></div></div>
   <div id="itDbg"></div>
   <div class="itSide me"><div class="itL"><span>한국어 · 나</span><span id="itMeS"></span></div><div class="itBig" id="itKo">한국어로 말하면 영어 글로 보여 줘요.</div><div class="itEn2" id="itKoEn" lang="en">The English shows here too.</div><div id="itLog"></div><div class="itFixH" id="itFixH">💡 내 말풍선을 길게 누르면 대화를 수정할 수 있어요</div></div>
@@ -6753,9 +6762,9 @@ function itMe() {
    내 칸(아래) = 내 말풍선(오른쪽)만 · 상대 칸(위) = 상대 말풍선(그쪽에서 보면 오른쪽)만 꾹 누르면 → [다시 말해서 고치기 · 옮긴 말 소리로 듣기 · 지우기]
    다시 말하면 (F = 내 말 · K = 상대 말) 다음에 끝난 그쪽 말이 새 말풍선 대신 그 말풍선을 바꿈 · 상대 칸 글은 상대 말(영어/일본어)로 */
 var IT_FIX_T = {
-  ko: { again: '🎤 다시 말해서 고치기', hear: '🔊 옮긴 말 소리로 듣기', del: '🗑 이 말풍선 지우기', x: '닫기', h: '문장 전체를 처음부터 다시 말하면 이 말풍선이 새 말로 바뀌어요.', ban: '✏️ 고치는 중 · 문장 전체를 처음부터 다시 말해 주세요', cancel: '취소', done: '✏️ 말풍선을 고쳤어요', tip: '💡 내 말풍선을 길게 누르면 대화를 수정할 수 있어요' },
-  en: { again: '🎤 Say it again to fix', hear: '🔊 Listen to the translation', del: '🗑 Delete this bubble', x: 'Close', h: 'Say the whole sentence again from the start. This bubble will be replaced.', ban: '✏️ Fixing · say the whole sentence again', cancel: 'Cancel', done: '✏️ Fixed', tip: '💡 Press and hold your own bubble to edit what you said' },
-  ja: { again: '🎤 もう一度話して直す', hear: '🔊 訳を音声で聞く', del: '🗑 この吹き出しを消す', x: '閉じる', h: '文全体を最初からもう一度話してください。この吹き出しが新しい言葉に替わります。', ban: '✏️ 修正中 · 文全体をもう一度話してください', cancel: 'やめる', done: '✏️ 直しました', tip: '💡 自分の吹き出しを長押しすると、話した内容を直せます' }
+  ko: { type: '✏️ 글로 고치기', save: '고쳐서 다시 옮기기', th: '고친 글을 다시 옮겨서 이 말풍선을 바꿔요.', wait: '옮기는 중…', again: '🎤 다시 말해서 고치기', hear: '🔊 옮긴 말 소리로 듣기', del: '🗑 이 말풍선 지우기', x: '닫기', h: '문장 전체를 처음부터 다시 말하면 이 말풍선이 새 말로 바뀌어요.', ban: '✏️ 고치는 중 · 문장 전체를 처음부터 다시 말해 주세요', cancel: '취소', done: '✏️ 말풍선을 고쳤어요', tip: '💡 내 말풍선을 길게 누르면 대화를 수정할 수 있어요' },
+  en: { type: '✏️ Edit by typing', save: 'Fix & translate again', th: 'Your edited text is translated again and replaces this bubble.', wait: 'Translating…', again: '🎤 Say it again to fix', hear: '🔊 Listen to the translation', del: '🗑 Delete this bubble', x: 'Close', h: 'Say the whole sentence again from the start. This bubble will be replaced.', ban: '✏️ Fixing · say the whole sentence again', cancel: 'Cancel', done: '✏️ Fixed', tip: '💡 Press and hold your own bubble to edit what you said' },
+  ja: { type: '✏️ 文字で直す', save: '直して訳し直す', th: '直した文をもう一度訳して、この吹き出しを替えます。', wait: '訳しています…', again: '🎤 もう一度話して直す', hear: '🔊 訳を音声で聞く', del: '🗑 この吹き出しを消す', x: '閉じる', h: '文全体を最初からもう一度話してください。この吹き出しが新しい言葉に替わります。', ban: '✏️ 修正中 · 文全体をもう一度話してください', cancel: 'やめる', done: '✏️ 直しました', tip: '💡 自分の吹き出しを長押しすると、話した内容を直せます' }
 };
 function itFixTip() { if (localStorage.getItem('kdp.tip.itFix1') || !IT.log.some(x => x.lang === 'ko')) return; localStorage.setItem('kdp.tip.itFix1', '1'); toast(IT_FIX_T.ko.tip, 5000); }
 function itScrollWire(el, you) {
@@ -6777,12 +6786,36 @@ function itFixOpen(i, you) {
   itFixClose(); const T = itFixL(you), side = $(you ? '#itLogY' : '#itLog').closest('.itSide'); if (!side) return;
   try { navigator.vibrate && navigator.vibrate(15); } catch (e) { }
   const m = document.createElement('div'); m.className = 'itFixM'; m.setAttribute('role', 'dialog');
-  m.innerHTML = `<div class="ifIn"><div class="ifQ" lang="${you ? IT.fl : 'ko'}">“${esc(you ? x.en : x.ko)}”</div><button type="button" class="a1" data-a="again">${T.again}</button><button type="button" data-a="hear">${T.hear}</button><button type="button" data-a="del">${T.del}</button><button type="button" class="g" data-a="x">${T.x}</button><p class="ifH">${T.h}</p></div>`;
-  m.onclick = e => { const a = e.target.closest('button') ? e.target.closest('button').dataset.a : e.target === m ? 'x' : ''; if (!a) return; itFixClose();
+  m.innerHTML = `<div class="ifIn"><div class="ifQ" lang="${you ? IT.fl : 'ko'}">“${esc(you ? x.en : x.ko)}”</div><button type="button" class="a1" data-a="type">${T.type}</button><button type="button" data-a="again">${T.again}</button><button type="button" data-a="hear">${T.hear}</button><button type="button" data-a="del">${T.del}</button><button type="button" class="g" data-a="x">${T.x}</button><p class="ifH">${T.h}</p></div>`;
+  m.onclick = e => { const a = e.target.closest('button') ? e.target.closest('button').dataset.a : e.target === m ? 'x' : ''; if (!a) return;
+    if (a === 'type') { itFixType(m, x, you); return; }
+    itFixClose();
     if (a === 'again') itFixGo(x, you);
     else if (a === 'hear') itSpeak(you ? x.ko : x.en, you ? 'ko-KR' : IT.fl === 'ja' ? 'ja-JP' : 'en-US');
     else if (a === 'del') { const k = IT.log.indexOf(x); if (k >= 0) IT.log.splice(k, 1); if (IT.fix && IT.fix.e === x) itFixEnd(); itShow(); } };
   side.appendChild(m);
+}
+/* 2.10.61 (오너: "말풍선 수정할때 텍스트로 수정이 우선되게해줘"): 꾹 누르면 [글로 고치기]가 맨 위 · 고친 글을 다시 옮겨 그 말풍선을 바꿈 (다시 말해서 고치기는 그 아래) */
+function itFixType(m, x, you) {
+  const T = itFixL(you), src = you ? x.en : x.ko, to = you ? 'ko' : IT.fl === 'ja' ? 'ja' : 'en';
+  m.onclick = e => { if (e.target === m) itFixClose(); };
+  m.innerHTML = `<div class="ifIn"><textarea class="ifTx" rows="3" maxlength="600" lang="${you ? IT.fl : 'ko'}"></textarea><button type="button" class="a1" data-a="save">${T.save}</button><button type="button" class="g" data-a="cancel">${T.cancel}</button><p class="ifH">${T.th}</p></div>`;
+  const ta = m.querySelector('.ifTx'), sv = m.querySelector('[data-a=save]'); ta.value = src || '';
+  m.querySelector('[data-a=cancel]').onclick = () => itFixClose();
+  setTimeout(() => { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) { } }, 50);
+  sv.onclick = async () => {
+    const t = ta.value.replace(/\s+/g, ' ').trim().slice(0, 600); if (!t) return;
+    if (t === (src || '').trim()) { itFixClose(); return; }
+    sv.disabled = true; ta.disabled = true; sv.textContent = T.wait;
+    const b = { tx: t, to, mode: 'tr' };
+    try {
+      const r = await edgePost('msg', b, () => gsPost('msgAi', b)), o = String((r && r.out) || '').trim();
+      if (!o) throw new Error(you ? 'Could not translate · try again' : '옮기지 못했어요 · 다시 눌러 주세요');
+      if (!IT.log.includes(x)) { itFixClose(); return; }
+      Object.assign(x, you ? { en: t, ko: o } : { ko: t, en: o }, { fixed: 1 }); itFixClose(); itShow();
+      toast(T.done); try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) { }
+    } catch (e) { sv.disabled = false; ta.disabled = false; sv.textContent = T.save; toast(e.message || String(e), 4000); }
+  };
 }
 function itFixGo(x, you) {
   IT.fix = { e: x, k: you ? 'K' : 'F', you, t0: Date.now() }; localStorage.setItem('kdp.tip.itFix', '1');
@@ -6804,6 +6837,37 @@ function itFixPut(o) {   // 새 말을 고치는 말풍선에 넣음 → true (�
   const F = IT.fix; if (!F || !IT.log.includes(F.e)) return false;
   Object.assign(F.e, o, { fixed: 1 }); itFixEnd(true); return true;
 }
+/* 2.10.61 (오너: "가운데라인 밀어서 위아래 대화방 크기조절하게해줘"): 가운데 줄(손잡이 · 단추 줄의 빈 곳)을 끌면 위(상대) · 아래(나) 칸 크기가 바뀜 · 두 번 누르면 처음대로 · 기기에 기억 */
+function itSplitSet(r) {
+  const y = document.querySelector('#itp .itSide.you'), m = document.querySelector('#itp .itSide.me'); if (!y || !m) return;
+  if (!(r > 0)) { y.style.flex = ''; m.style.flex = ''; return; }
+  r = Math.max(0.18, Math.min(0.82, r)); y.style.flex = r + ' 1 0px'; m.style.flex = (1 - r) + ' 1 0px';
+}
+(function itSplitWire() {
+  try {
+    const g = document.getElementById('itGrip'), mid = document.getElementById('itMid'); if (!g || !mid) return;
+    const sv = +localStorage.getItem('kdp.itSplit'); if (sv > 0) itSplitSet(sv);
+    let d = null, lastTap = 0;
+    const down = (e, el) => {
+      const y = document.querySelector('#itp .itSide.you'), m = document.querySelector('#itp .itSide.me'); if (!y || !m) return;
+      d = { y0: e.clientY, a: y.getBoundingClientRect().height, b: m.getBoundingClientRect().height, el, moved: false, r: 0 };
+      try { el.setPointerCapture(e.pointerId); } catch (x) { } g.classList.add('on');
+    };
+    const move = e => {
+      if (!d) return; const dy = e.clientY - d.y0; if (!d.moved && Math.abs(dy) < 4) return;
+      d.moved = true; e.preventDefault(); if (d.el === mid) mid.classList.add('drag');
+      const t = d.a + d.b; d.r = Math.max(0.18, Math.min(0.82, (d.a + dy) / t)); itSplitSet(d.r);
+    };
+    const up = () => {
+      if (!d) return; const D = d; d = null; g.classList.remove('on'); mid.classList.remove('drag');
+      if (D.moved) { try { localStorage.setItem('kdp.itSplit', String(Math.round(D.r * 1000) / 1000)); } catch (x) { } return; }
+      if (D.el === g) { const n = Date.now(); if (n - lastTap < 400) { itSplitSet(0); try { localStorage.removeItem('kdp.itSplit'); } catch (x) { } } lastTap = n; }
+    };
+    g.addEventListener('pointerdown', e => { e.preventDefault(); down(e, g); });
+    mid.addEventListener('pointerdown', e => { if (e.target.closest('button,input,label,select,a,[role=slider]')) return; down(e, mid); });
+    [g, mid].forEach(el => { el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
+  } catch (e) { }
+})();
 function itLP(el, you) {   // 꾹 누르기 (0.55초)
   if (!el) return; let t = 0, sx = 0, sy = 0, tg = null;
   const clr = () => { clearTimeout(t); t = 0; if (tg) tg.classList.remove('press'); tg = null; };
@@ -7148,8 +7212,10 @@ async function lvStart() {
   try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // 2.1.4 아이폰: 무음 모드에서도 통역 소리
   LV.dbg = { ch: 0, lastCh: Date.now(), pk: 0, fv: 0, sF: 0, sK: 0, sT: 0, rF: 0, rK: 0, rT: 0, au: 0, tx: 0, err: '', cl: '', keys: '', heard: '', heardAt: 0, paths: new Set(), samp: [] }; LV.capRetry = 0; LV.seg = null; LV.busyAt = 0; LV.fixing = false; LV.ph = 'lis'; LV.tt = null; LV.tLate = null; LV.tu = null; LV.tLast = null; LV.nz = null; LV.nf = null; LV.tOn = false;
   try {
-    if (!(await lvCapOpen())) throw new Error('마이크를 열지 못했어요');
-    LV.ss = await lvConnect(); if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
+    /* 2.10.61 (오너: "마이크 준비시간이 너무길어"): 마이크 열기와 통역 연결을 차례로 하던 것을 동시에 (연결 전 소리는 버림 · 준비 끝 뒤 0.6초 소리 확인은 그대로) */
+    const cP = lvCapOpen().catch(() => false), sP = lvConnect();
+    if (!(await cP)) { sP.then(ss => { lvClose(ss); lvEnd(); }).catch(() => { }); throw new Error('마이크를 열지 못했어요'); }
+    LV.ss = await sP; if (!LV.on) { lvClose(LV.ss); LV.ss = null; lvEnd(); return; }
     lvWarmGo(); lvStatus(); clearInterval(LV.iv); LV.iv = setInterval(lvTick, 300);
   } catch (e) {
     LV.on = false; IT.on = false; lvCapClose(); itBtn('idle');
@@ -9826,7 +9892,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.60';
+const VER = '2.10.61';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
