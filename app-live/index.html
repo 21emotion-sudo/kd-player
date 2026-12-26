@@ -2391,7 +2391,7 @@ html.ui2 body #homeMain .nd .ndRN{display:flex;align-items:center;gap:6px;min-wi
 html.ui2 body #homeMain .nd .ndAv{flex:none;width:22px;height:22px;border-radius:50%;background:#ffe2d2 center/cover no-repeat}
 html.ui2 body #homeMain .nd .ndRT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:#4a3b34}
 html.ui2 body #homeMain .nd .ndCont .ndRole i{flex:none;margin:0;padding:5px 10px;border-radius:999px;background:#f3eeff;color:#7a3fe0;font-size:12.5px}
-html.ui2 body #homeMain .nd .ndGrid.ndGrid{margin-bottom:12px!important}html.ui2 body #homeMain .nd .ndGrid.wk{margin-bottom:12px!important}   /* 2.10.83 새 시안(오너 12-26): 칸 사이 간격을 고르게 12px (예전 50px 빈 줄 없앰) */
+html.ui2 body #homeMain .nd .ndGrid.ndGrid{margin-bottom:12px!important}html.ui2 body #homeMain .nd .ndGrid.wk{margin-bottom:50px!important}   /* 2.10.84 되돌림: 이 줄은 캐릭터가 걸어 다니는 길 (오너 최종 지침 6: 캐릭터 움직임 · 위치 그대로) · 캐릭터 끄면(.wk 없음) 12px */
 html.ui2 body #homeMain .nd .ndTile{min-height:92px;border:2px solid rgba(255,255,255,.95);border-radius:20px;box-shadow:0 5px 14px rgba(130,110,140,.11)}
 html.ui2 body #homeMain .nd .ndTile.d{background:linear-gradient(160deg,#fff6f1,#ffe6da)}html.ui2 body #homeMain .nd .ndTile.t{background:linear-gradient(160deg,#f5f9ff,#e3eefd)}
 html.ui2 body #homeMain .nd .ndTile.it{background:linear-gradient(160deg,#fffbf2,#fdf0d9)}html.ui2 body #homeMain .nd .ndTile.w{background:linear-gradient(160deg,#f9f6ff,#ece6fd)}
@@ -2431,6 +2431,21 @@ html.dark.ui2 body #homeMain .nd .hbDots i{background:#5a4a42}html.dark.ui2 body
 html.dark.ui2 body #homeMain .nd .ndHero{background:linear-gradient(150deg,#3a2c26,#4a3128);box-shadow:none}
 html.dark.ui2 body #homeMain .nd .ndT{color:#f6e8de}html.dark.ui2 body #homeMain .nd .ndS{color:#d8c2b6}
 html.dark.ui2 body #homeMain .nd :is(.ndTile,.ndProg,.ndK,.ndRole){background:#2e2622;color:#f1e4da;box-shadow:none}
+/* 2.10.84 오너 '홈 화면 디자인 개선 최종 지침' (12-26) – 기능 · 캐릭터는 그대로, 모양만:
+   좌우 16px · 카드 모서리 20px · 그림자 최소 · 카드 높이 줄임 (오늘의 한 편 ≈100px · 오늘의 학습 ≈85px · 바로가기 칸 낮게) · 주황 #FF6A00 · 말풍선은 색 · 테두리 · 그림자만 */
+html.ui2 body.nd #homeMain{padding-left:16px;padding-right:16px}
+html.ui2 body.nd #homeMain .nd .hbW{margin-left:-16px;margin-right:-16px}
+html.ui2 body #homeMain .nd :is(.hb,.ndCont,.ndProg,.ivCard){border-radius:20px}
+html.ui2 body #homeMain .nd .hb{box-shadow:0 4px 14px rgba(90,80,140,.08)}
+html.ui2 body #homeMain .nd :is(.ndCont,.ndProg){box-shadow:0 3px 12px rgba(120,90,70,.06)}
+html.ui2 body #homeMain .nd .ivCard{box-shadow:0 3px 12px rgba(200,120,80,.07)}
+html.ui2 body #homeMain .nd .ndTile{min-height:84px;padding:8px 2px 7px;box-shadow:0 3px 10px rgba(120,100,130,.07)}
+html.ui2 body #homeMain .nd .ndCont{padding:11px 14px 10px 16px;gap:7px 10px}
+html.ui2 body #homeMain .nd .ndProg{padding:11px 16px 9px}
+html.ui2 body #homeMain .nd .ndCPlay{background:#FF6A00;box-shadow:0 2px 6px rgba(255,106,0,.22)}
+html.ui2 body #homeMain .nd .ndCK,html.ui2 body #homeMain .nd .ndPN em{color:#FF6A00}
+html body :is(#walk,#walkG,#walkL) .wk b{border:1px solid #f1e4dc;box-shadow:0 2px 6px rgba(80,40,20,.08);color:#4a352d}
+html.dark.ui2 body #homeMain .nd :is(.hb,.ndCont,.ndProg,.ivCard,.ndTile){box-shadow:none}
 /* 2.9.96 (오너가 준 서브메뉴 시안: 다이어리 · 단어장 · AI 강사 화면 윗줄에는 공부방 · 자료함이 없음) 처음 화면이 아닐 때는 공부방 · 자료함 단추를 숨김 → 폭 390에서 설정 단추가 화면 밖으로 나가던 것도 고침 */
 html.ui2 body:not(.mhome) #top :is(#bCh,#bVlt){display:none!important}
 /* 2.10.1 새 디자인 서브 화면 (오너가 준 시안 ②⑤ · 관리자 먼저): 줄 아이콘을 색 있는 둥근 칸에 · 오늘 카드를 시안처럼 */
@@ -8174,8 +8189,8 @@ function ndDays(key, cf) {
 }
 /* 2.10.72 (오너 시안 · "기존 드라마 다이어리 소개 박스를 4개의 스와이프형 광고 배너로"): 기능명 · 슬로건 · 그림 · 화살표만
    좌우로 밀기 · 다음 배너 끝이 살짝 보임 · 아래 점 4개 (지금 것은 가로로 긺) · 5초마다 넘김 (만지는 동안 · 화면 밖 · 동작 줄이기 설정이면 멈춤) · 누르면 그 기능으로 */
-const HB = [{ k: 'drama', n: '드라마 다이어리', ic: 'd', s1: '내일의 대화를', s2: '오늘 연습하다', go: 'u2Td' },
-  { k: 'talk', n: 'AI대화', ic: 't', s1: '실전처럼 말하고,', s2: '자연스럽게 익히다', go: 'hmT' },
+const HB = [{ k: 'drama', n: '드라마 다이어리', ic: 'd', s1: '나의 상황이', s2: '드라마가 되다', go: 'u2Td' },
+  { k: 'talk', n: 'AI와 대화', ic: 't', s1: '실전처럼,', s2: '부담 없이', go: 'hmT' },
   { k: 'interp', n: '통역', ic: 'it', s1: '언어의 벽을 넘어,', s2: '마음이 통하다', go: 'hmIt' },
   { k: 'words', n: '단어·표현', ic: 'w', s1: '필요한 순간,', s2: '딱 맞는 한마디', go: 'u2Tw' }];
 const HBS = { t: 0, hold: 0, i: 0 };
@@ -10120,7 +10135,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.83';
+const VER = '2.10.84';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
