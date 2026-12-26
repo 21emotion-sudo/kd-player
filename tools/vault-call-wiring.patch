@@ -1,0 +1,56 @@
+--- a/lib/vault.js	2026-12-26 13:25:30.287306594 +0000
++++ b/lib/vault.js	2026-12-26 13:25:43.446412921 +0000
+@@ -705,7 +705,7 @@
+   if (x.kind === 'syn') { await gotSyn(JSON.parse(String(x.text)), m.at, live); return; }
+   const old1 = x.kind === 'hist', rk = m.r || (me ? String(x.to || '') : m.f); if (me && !m.r && !old1 && !friendOf(rk)) return;   /* 그 사이 끊긴 친구 */
+   if (x.kind === 'room') {   /* 방장이 정한 방 이름 · 설명 · 그림: 글로 남기지 않음. 방장이 아닌 사람이 보낸 것은 버림 */
+-    const y = JSON.parse(String(x.text)); if (y.re) { gotRe(Object.assign({ k: rk }, m), y) && await saveItem(items.get(y.re)); return; } if (y.ed) { if (gotEd(rk, m, y, me)) await saveItem(items.get(y.ed)); return; } if (y.lv) { if (m.r) return; if (!me) { if (box.open[rk] || inRoom(rk).length) await note(rk, `${nameOf(m.f)}님이 나갔어요`, m.at); return; } if (inRoom(rk).some(o => o.at > m.at)) { for (const o of inRoom(rk)) if (o.at <= m.at) { if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id); } return; } await clearRoom(rk, true); if (live() && view.k === rk && /^(room|info|pick)$/.test(view.pg || '')) go({ tab: 'ch' }); return; } if (y.fd) { const z = items.get(qid(y.fd)); if (!me && z && z.mine && keyOf(z) === rk) await note(rk, `↪ ${nameOf(m.f)}님이 내가 보낸 ${z.kind === 'text' ? '글을' : '자료를'} 다른 대화방에 전달했어요`); return; } if ('pn' in y) { if (gotPin(rk, m, y)) await saveBox(); return; } const g = m.r && groupOf(m.r), w = box.rooms[m.r]; if (!g || !w || g.own !== m.f) return; const t = tx1(y.t, 30), was = w.t; w.t = t; w.d = tx1(y.d, 40); w.pic = Number.isInteger(y.p) && PICS[y.p] ? y.p : 0; await saveBox();
++    const y = JSON.parse(String(x.text)); if (y.call) { await callSig(rk, m, me, y.call); return; } if (y.re) { gotRe(Object.assign({ k: rk }, m), y) && await saveItem(items.get(y.re)); return; } if (y.ed) { if (gotEd(rk, m, y, me)) await saveItem(items.get(y.ed)); return; } if (y.lv) { if (m.r) return; if (!me) { if (box.open[rk] || inRoom(rk).length) await note(rk, `${nameOf(m.f)}님이 나갔어요`, m.at); return; } if (inRoom(rk).some(o => o.at > m.at)) { for (const o of inRoom(rk)) if (o.at <= m.at) { if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id); } return; } await clearRoom(rk, true); if (live() && view.k === rk && /^(room|info|pick)$/.test(view.pg || '')) go({ tab: 'ch' }); return; } if (y.fd) { const z = items.get(qid(y.fd)); if (!me && z && z.mine && keyOf(z) === rk) await note(rk, `↪ ${nameOf(m.f)}님이 내가 보낸 ${z.kind === 'text' ? '글을' : '자료를'} 다른 대화방에 전달했어요`); return; } if ('pn' in y) { if (gotPin(rk, m, y)) await saveBox(); return; } const g = m.r && groupOf(m.r), w = box.rooms[m.r]; if (!g || !w || g.own !== m.f) return; const t = tx1(y.t, 30), was = w.t; w.t = t; w.d = tx1(y.d, 40); w.pic = Number.isInteger(y.p) && PICS[y.p] ? y.p : 0; await saveBox();
+     if (!me && was != null && was !== t && t && live()) await note(m.r, `방장이 대화방 이름을 '${t}'(으)로 바꿨어요`); return;
+   }
+   const exF = () => old1 ? 0 : x.ex ? m.at + DAY : ttlOf(rk) ? Math.max(m.at, ttlOf(rk)) + DAY : 0; let ex = exF(); if (ex && ex <= Date.now()) return;   /* 이미 하루가 지난 것은 저장도 표시도 하지 않음 */
+@@ -955,7 +955,7 @@
+   if (size > maxOf(x)) throw new Error(`한 파일은 ${maxOf(x) / 1048576}MB까지 보낼 수 있어요 (${x.name})`);
+   const room = isG(k) ? k : '', ex = !self1 && ttlOf(k) ? 1 : 0, L = self1 ? [] : people(k).filter(f => f.ok), acc = K, parts = []; if ((!self1 && !L.length) || L.some(f => chg[f.c])) throw new Error('받는 분을 다시 확인해 주세요');
+   const meta = { v: 1, id, kind: x.kind, name: x.name || '', mime: x.mime || '', text: x.text || '', size, n, dl: dl ? 1 : 0, room: room && srOf(k) ? room + '!' : room, ex, ...(own && !room && !self1 ? { to: k } : {}), ...(x.sec ? { sec: x.sec } : {}), ...(x.q ? { q: x.q } : {}) };
+-  const m = b64u(await seal(key, te.encode(JSON.stringify(meta)), 'meta|' + id)), keys = [], hush = x.kind === 'room';
++  const m = b64u(await seal(key, te.encode(JSON.stringify(meta)), 'meta|' + id)), keys = [], hush = x.kind === 'room' && !x.ring;
+   for (const f of L) keys.push({ c: f.c, kv: f.kv, w: await wrapFor(fk, unb64(box.pins[f.c].pk), st.code, f.c, id) });
+   if (own) keys.push({ c: st.code, kv: st.kv, w: await wrapFor(fk, K.pk, st.code, st.code, id) });   /* 다른 내 기기에도 */
+   /* 서버 1.5.2: 조각이 하나뿐인 자료는 함께 보내 한 번에 끝냄 */
+@@ -1362,6 +1362,7 @@
+ const inVault = f => [...items.values()].filter(o => o.v && (f == null || (o.folder || '') === f)).sort((a, b) => (b.va || b.at) - (a.va || a.at));
+ const FOLDER = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6a2.5 2.5 0 0 1 1.8.8L12.5 6.5h6A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
+ const IC = {
++  tel: '<path d="M6.500 3.500h3l1.500 4-2 1.300a11 11 0 0 0 6.200 6.200l1.300-2 4 1.500v3a2 2 0 0 1-2 2A16.500 16.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+   wrn: '<path d="M12 4l9 15.500H3z"/><path d="M12 10v4.500M12 17h.01"/>',
+   camI: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/>',
+   pinI: '<path d="M8 4h8M9.500 4l.5 6-3 3.500h10L14 10l.5-6M12 13.500V20"/>', fwd: '<path d="M13 5.500l7 6-7 6v-3.700c-4 0-6.800 1.200-9 4 .5-5 3.500-8.300 9-8.600z"/>', sel: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 12.200l2.500 2.500 4.500-5"/>',
+@@ -1475,8 +1476,18 @@
+ }
+ function head(t, back, more, sub, pre) { puCard(1); pin(); q('header').dataset.h = ''; q('header').innerHTML = `${back ? `<button class="i" data-act="back" aria-label="뒤로">${ic('back')}</button>` : ''}${pre || ''}<div class="hd"><h1>${esc(t)}</h1>${sub ? sub[0] === '<' ? sub : `<small>${sub}</small>` : ''}</div><span id="busy" class="m" role="status">${esc(busy)}</span>${more || ''}${K && st && !st.closed ? '' : `<button class="i" data-act="close" aria-label="닫기">${ic('x')}</button>`}`; }
+ /* 대화방 머리: 얼굴(여럿이면 방 그림) · 이름 · 온라인 또는 몇 명 */
++/* 2.11 1:1 음성 통화: 화면과 통화는 lib/vault-call.js (전화 작업 대화방 담당). 여기는 창구만. 신호는 조용한 암호문(kind 'room')에 실어 받는 사람 열쇠로 잠가 보냄 */
++const callOk = k => !!K && !!st && !st.other && !st.cached && k !== ME1 && (isG(k) ? !!groupOf(k) && groupOf(k).mem.length === 2 : !!friendOf(k)) && people(k).some(f => f.ok && !chg[f.c]);
++const callAble = () => !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
++async function callMod() {
++  await loadJs('vault-call.js', () => !!window.VaultCall); if (callMod.on) return; callMod.on = 1;
++  VaultCall.attach({ ok: callOk, name: k => roomName(k), now: () => Date.now() + ((st && st.off) || 0),
++    send: async (k, sig, ring) => { const k0 = K; await ready(); if (K !== k0) throw new Error('x'); await sendOne({ kind: 'room', text: JSON.stringify({ call: sig, ...ownR(k) }), ring: ring ? 1 : 0 }, k, 0, () => { }); },
++    note: async (k, t) => { if (!K) return; await note(k, t); if (view.pg === 'room' && view.k === k) paintLog(); else if (!view.pg && view.tab === 'ch') soft(); } });
++}
++async function callSig(k, m, me, sig) { if (!callAble() || !sig || typeof sig !== 'object') return; try { await callMod(); VaultCall.signal({ k, from: m.f, me, at: m.at, sig }); } catch (e) { } }
+ function roomHead() {
+-  const k = view.k, g = isG(k) && groupOf(k), f = !isG(k) && friendOf(k), pre = isG(k) ? picImg(picOf(k)) : av('', k), tw = g && g.mem.length === 2 && g.mem.find(m => m.c !== st.code), ln = tw ? tw.w ? '<small class="on x"><i></i>아직 안 들어왔어요</small>' : seenLine(tw.c) : '', nOn = g && !tw ? g.mem.filter(m => m.c !== st.code && isOn(m.c)).length : 0, sub = g ? ln ? srOf(k) ? ln.replace('</small>', ' · 🔒 보안</small>') : ln : `<small class="pp">${ic('two')}${g.mem.length}명${nOn ? ` · ${nOn}명 온라인` : ''}${srOf(k) ? ' · 🔒 보안' : ''}</small>` : f ? seenLine(k) : '', more = `<button class="i" data-act="find" aria-label="글 찾기">${ic('find')}</button>${g || f ? `<button class="i" data-act="info" aria-label="대화방 정보">${ic('dots')}</button>` : ''}`;
++  const k = view.k, g = isG(k) && groupOf(k), f = !isG(k) && friendOf(k), pre = isG(k) ? picImg(picOf(k)) : av('', k), tw = g && g.mem.length === 2 && g.mem.find(m => m.c !== st.code), ln = tw ? tw.w ? '<small class="on x"><i></i>아직 안 들어왔어요</small>' : seenLine(tw.c) : '', nOn = g && !tw ? g.mem.filter(m => m.c !== st.code && isOn(m.c)).length : 0, sub = g ? ln ? srOf(k) ? ln.replace('</small>', ' · 🔒 보안</small>') : ln : `<small class="pp">${ic('two')}${g.mem.length}명${nOn ? ` · ${nOn}명 온라인` : ''}${srOf(k) ? ' · 🔒 보안' : ''}</small>` : f ? seenLine(k) : '', more = `${callAble() && callOk(k) ? `<button class="i" data-act="call" aria-label="음성 통화">${ic('tel')}</button>` : ''}<button class="i" data-act="find" aria-label="글 찾기">${ic('find')}</button>${g || f ? `<button class="i" data-act="info" aria-label="대화방 정보">${ic('dots')}</button>` : ''}`;
+   const h = [roomName(k), pre, sub, more].join('|'); if (q('header').dataset.h === h) { pin(); return; } head(roomName(k), 2, more, sub, pre); q('header').dataset.h = h;
+ }
+ /* 누른 자리에 바로 귀를 붙임: 미는 도중 목록을 새로 그리면 누른 자리가 화면에서 빠지고, 그 뒤의 움직임은 main 까지 안 올라옴 */
+@@ -2333,6 +2344,7 @@
+     const c = box.dlw[k] ? { to: box.dlw[k], fd: '' } : await where(); if (!c || !items.has(v)) return; if (c.ck) { box.dlw[k] = c.to; await saveBox(); }
+     if (c.to !== 'v' && await toPhone(o) && c.to === 'p') toast('휴대폰에 저장했어요'); if (c.to !== 'p' && K) await keepV(v, c.fd);
+   },
++  call: async () => { const k = view.k; try { await callMod(); await VaultCall.start(k); } catch (e) { toast(errT(e)); } },
+   find: async () => { const v = await ask({ title: '이 대화방에서 찾기', input: view.q || '', ok: '찾기' }); if (v !== null && view.pg === 'room') { view.q = v; paintLog(true); } }, findX: () => { view.q = ''; paintLog(true); },
+   move: v => mover([v]), fl: v => { view.fl = v; view.sel = null; view.vn = 0; paint(); }, vfX: () => { view.fk = view.fw = view.fd = view.fl = ''; view.vn = 0; paint(); },
+   vf: async v => {
