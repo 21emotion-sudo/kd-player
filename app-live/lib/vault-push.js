@@ -4,7 +4,7 @@
   const DB = 'mnm-push', idb = f => new Promise((ok, no) => { const q = indexedDB.open(DB, 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = () => no(q.error); q.onsuccess = () => { const d = q.result, t = d.transaction('k', 'readwrite'), g = f(t.objectStore('k')); t.oncomplete = () => { d.close(); ok(g && g.result); }; t.onerror = () => { d.close(); no(t.error); }; }; });
   self.addEventListener('push', e => {
     let m = {}; try { m = e.data.json(); } catch (x) { } const n = Math.max(0, m.n | 0), from = String(m.from || '').slice(0, 40);
-    const body = m.inv ? (from ? from + '님이 공부방에 초대했어요' : '새 초대가 왔어요') : m.sec ? '보안 공부방에 새 글이 왔어요' : from ? from + '님이 새 글을 보냈어요' : '새 글이 왔어요';
+    const body = m.inv ? (from ? from + '님이 대화방에 초대했어요' : '새 초대가 왔어요') : m.sec ? '보안 대화방에 새 글이 왔어요' : from ? from + '님이 새 글을 보냈어요' : '새 글이 왔어요';
     e.waitUntil(Promise.all([
       self.registration.showNotification('말앤말', { body, tag: 'mnm-' + (m.r || (m.sec ? 'sec' : 'x')), renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { mnm: 1, r: String(m.r || '').slice(0, 60) } }),
       /* l: 앱이 받아 두었지만 아직 안 읽은 글 수. 서버가 센 수(아직 안 받은 글)에 더함 */
