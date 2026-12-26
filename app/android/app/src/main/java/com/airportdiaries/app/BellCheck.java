@@ -62,7 +62,7 @@ final class BellCheck {
         b.append(ok(perm && all)).append(" 알림 허락\n");
         b.append("   전화 벨 알림 칸: ").append(ch).append('\n');
         b.append(ok(bat)).append(" 절전 예외 ").append(bat ? "" : "(권장: 제한 없음)").append('\n');
-        b.append(ok(fs)).append(" 잠긴 화면에 전화 띄우기 ").append(fs ? "" : "(없어도 알림·벨은 옴)").append('\n');
+        b.append(ok(fs)).append(" 잠긴 화면에 전화 띄우기 ").append(fs ? "" : "(꺼져 있으면 잠긴 화면에 받기 화면이 안 떠요 → 아래 '전화 화면 허용')").append('\n');
         b.append(ok(!tok.isEmpty())).append(" 벨 주소 받음 ").append(tok.isEmpty() ? "" : "(" + tok.length() + "자)").append('\n');
         b.append("   앱이 주소를 서버에 건넨 마지막 때: ").append(at(sp.getLong("pushAt", 0))).append(pushOk ? "" : sp.getLong("pushAt", 0) > 0 ? " · 실패 " + sp.getString("pushErr", "") : "").append('\n');
         b.append("   주소가 새로 바뀐 때: ").append(at(sp.getLong("tokAt", 0))).append('\n');
@@ -81,9 +81,10 @@ final class BellCheck {
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
         new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())
             .setPositiveButton("벨 시험 (5초)", (d, w) -> RingService.ring(a, "", 5000))
-            .setNeutralButton("알림 설정", (d, w) -> {
+            .setNeutralButton(fs ? "알림 설정" : "전화 화면 허용", (d, w) -> {
                 try {
-                    Intent i = Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, a.getPackageName())
+                    Intent i = !fs ? new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + a.getPackageName()))
+                        : Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, a.getPackageName())
                         : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()));
                     a.startActivity(i);
                 } catch (Throwable e) { }

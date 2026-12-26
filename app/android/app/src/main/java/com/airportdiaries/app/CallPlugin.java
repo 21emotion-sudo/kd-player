@@ -62,6 +62,7 @@ public class CallPlugin extends Plugin {
     public void fg(PluginCall call) { call.resolve(new JSObject().put("on", fgOn)); }
 
     /* 앱이 이미 켜져 있을 때 벨을 눌러 돌아옴 → 웹에 'ring' (자료함이 받기 화면을 다시 띄움) */
+    volatile boolean ready;   // 웹이 push() 를 한 번 부른 뒤 (그 전에는 이벤트 대신 push() 답 msg:1 로)
     void msgTapped() { pendingMsg = false; notifyListeners("msg", new JSObject().put("at", System.currentTimeMillis())); }
     void ringTapped() { pendingCall = false; notifyListeners("ring", new JSObject().put("at", System.currentTimeMillis())); }
 
@@ -107,7 +108,7 @@ public class CallPlugin extends Plugin {
     private boolean notifOk() { return Build.VERSION.SDK_INT < 33 || getContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
 
     private void pushDone(PluginCall call) {
-        final boolean perm = notifOk(); final int cl = pendingCall ? 1 : 0; pendingCall = false; final int ms = pendingMsg ? 1 : 0; pendingMsg = false;
+        ready = true; final boolean perm = notifOk(); final int cl = pendingCall ? 1 : 0; pendingCall = false; final int ms = pendingMsg ? 1 : 0; pendingMsg = false;
         try {
             com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
                 String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
