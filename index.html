@@ -10079,7 +10079,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.79';
+const VER = '2.10.80';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
@@ -10137,6 +10137,8 @@ if (verBC) {
   try { verBC.postMessage({ v: VER }); } catch (e) { }
 }
 window.addEventListener('focus', () => { if (!newVer) checkUpdate(); });
+/* 2.10.80 자료함 1.17.0 '대화방은 한 창에서만' · 2.10.78 이전 화면 창이 함께 떠 있으면 새 규칙을 몰라 덮어쓸 수 있음 → PC 에서 한 번만 안내 (로그인해 쓰던 사람만) */
+setTimeout(() => { try { if (localStorage.getItem('kdp.oneWin') || !localStorage.getItem('kdp.tok') || !ivPC()) return; localStorage.setItem('kdp.oneWin', '1'); toast('새 판으로 바뀌었어요 · 다른 말앤말 창(크롬 탭 · 설치한 앱)이 열려 있으면 모두 닫았다가 다시 열어 주세요', 10000); } catch (e) { } }, 3000);
 setInterval(() => { if (!document.hidden && !newVer) checkUpdate(); }, 600000);
 au.addEventListener('pause', () => { if (newVer && !gw) setTimeout(() => { if (au.paused && !gw) location.reload(); }, 400); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });

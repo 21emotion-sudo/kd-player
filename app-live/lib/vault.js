@@ -7,7 +7,7 @@
    비밀번호·비밀 열쇠·풀린 내용은 이 파일 밖(서버·localStorage·로그)으로 나가지 않음. 하나뿐인 예외 = 받은 사람이 누른 '신고' */
 (() => {
 'use strict';
-const VER = '1.16.2', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
+const VER = '1.17.0', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
 const te = new TextEncoder(), td = new TextDecoder(), SC = crypto.subtle;
 let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, cut = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [], home = '', VK = null, vids = new Set(), faces = new Map(), profK = '', isReg = 1, lpT = 0, lpF = false, inq = new Map(), gotS = new Set(), gotL = [], gotT = 0, tailP = Promise.resolve();   /* home: 어느 단추로 열었는지 ch 공부방 · vt 자료함 · VK: 자료함 열쇠 (비밀번호를 넣었을 때만) · vids: 잠긴 자료함에만 있는 자료 번호 */
 const TABS = ['lg', 'fr', 'ch', 'vt', 'me'], first1 = () => ({ tab: home || 'ch' }), title1 = () => ({ lg: '라운지', vt: '자료함', fr: '친구' }[home] || '대화방');
@@ -40,8 +40,37 @@ function db() {
 }
 async function tx(stores, mode, fn) {
   const d = await db();
-  return new Promise((ok, no) => { const t = d.transaction(stores, mode); let out; const q = fn(t); if (q) q.onsuccess = () => { out = q.result; }; t.oncomplete = () => ok(out); t.onerror = t.onabort = () => no(new Error('휴대폰에 저장하지 못했어요 · 저장 공간을 확인해 주세요')); });
+  const f = own && mode === 'readwrite';
+  return new Promise((ok, no) => { const t = d.transaction(f && !stores.includes('a') ? [...stores, 'a'] : stores, mode); let out, no1 = 0; const go1 = () => { const q = fn(t); if (q) q.onsuccess = () => { out = q.result; }; };
+    if (f) { const w = t.objectStore('a').get('~w'); w.onsuccess = () => { if (w.result && w.result.id !== WIN) { no1 = 1; t.abort(); } else go1(); }; } else go1();
+    t.oncomplete = () => ok(out); t.onerror = t.onabort = () => { if (no1) { setTimeout(pause, 0); no(new Error('다른 창에서 대화방을 쓰고 있어요')); return; } no(new Error('휴대폰에 저장하지 못했어요 · 저장 공간을 확인해 주세요')); }; });
 }
+/* 1.17.0 같은 브라우저에서 창을 여러 개 열면 창마다 방 열쇠 묶음을 따로 기억하다가 서로 덮어써, 다시 열 때 글을 풀지 못했음.
+   그래서 대화방은 한 창에서만 엶. 저장할 때마다 '~w' 에 적힌 주인이 나인지 같은 묶음(transaction) 안에서 확인하므로 밀려난 창은 아무것도 못 씀 */
+const WIN = hex(rnd(8)); let own = 0, pz = 0, ansW = null, relW = null;
+const bcW = (() => { try { const b = new BroadcastChannel('mnm-w'); b.onmessage = e => heardW(e.data || {}).catch(() => { }); return b; } catch (e) { return null; } })(), sayW = t => { try { if (bcW) bcW.postMessage({ t, w: WIN }); } catch (e) { } };
+const busyW = () => !!(sending || cut || rec || view.run || outQ.some(x => !x.bad));
+async function heardW(m) {
+  if (m.w === WIN) return; if (m.t === 'bye' || m.t === 'busy') { if (ansW) ansW(m.t); return; }
+  if (m.t === 'free') { for (const t of [0, 700, 2000]) setTimeout(() => { if (pz && !document.hidden) backW(); }, t); return; } if (!own || !K) return;
+  if (m.t === 'own') { pause(); return; } if (m.t !== 'take') return; if (busyW()) { sayW('busy'); return; } dftEnd(view); await boxQ.catch(() => { }); pause(); sayW('bye');
+}
+/* 다른 창이 쓰고 있는지: 창이 닫히면 저절로 풀리는 표시(Web Locks)로 봄 */
+async function usedW() { try { if (navigator.locks) { const L = await navigator.locks.query(); return L.held.some(x => x.name === 'mnm-w:1') && !relW; } } catch (e) { } const r = await tx(['a'], 'readonly', t => t.objectStore('a').get('~w')); return !!r && r.id !== WIN; }
+const markW = () => { if (relW || !navigator.locks) return; relW = () => { }; navigator.locks.request('mnm-w:1', { mode: 'shared' }, () => new Promise(f => { relW = f; })).catch(() => { relW = null; }); }, freeW = () => { if (relW) { relW(); relW = null; } };
+async function claim(force) {
+  if (!force && !(own && relW) && await usedW()) for (let i = 0; ; i++) {
+    const r = await new Promise(f => { const t = setTimeout(() => f(''), 500); ansW = x => { clearTimeout(t); f(x); }; sayW('take'); }); ansW = null; if (r !== 'busy') break;
+    if (!i && host && host.isConnected && !K) body('<p class="m" role="status">다른 창에서 보내는 중이에요 · 끝나면 열려요…</p>'); if (i > 24) return false; await wait(600);
+  }
+  const d = await db(); await new Promise((ok, no) => { const t = d.transaction(['a'], 'readwrite'); t.objectStore('a').put({ k: '~w', id: WIN, at: Date.now() }); t.oncomplete = ok; t.onerror = t.onabort = () => no(new Error('휴대폰에 저장하지 못했어요 · 저장 공간을 확인해 주세요')); });
+  own = 1; pz = 0; markW(); sayW('own'); return true;
+}
+function pauseP(m) { pz = m ? 2 : 1; q('nav').hidden = q('footer').hidden = true; head(title1()); body(`<div class="c" role="status"><b>${m || '다른 창에서 대화방을 쓰고 있어요'}</b><p>글이 서로 어긋나거나 사라지지 않게 대화방은 한 창에서만 열려요. 그 창을 닫으면 여기서 이어져요.</p><button class="a" data-act="hereW">여기서 쓰기</button></div>`); }
+function pause() { if (pz || !own) return; const h = host && host.isConnected; freeW(); if (!K && !h) return; keepL(); rGate = null; hush(); lock(); if (!h) return; root.querySelectorAll('.dlg').forEach(d => d.remove()); pauseP(); }
+async function backW() { if (!pz || !host || !host.isConnected || K || await usedW()) return; pz = 0; start(); }
+addEventListener('pagehide', () => { if (own) { freeW(); sayW('free'); } });
+document.addEventListener('visibilitychange', async () => { if (document.hidden) return; if (pz) { backW(); return; } if (!own || !K) return; try { const r = await tx(['a'], 'readonly', t => t.objectStore('a').get('~w')); if (r && r.id !== WIN) pause(); else markW(); } catch (e) { } });
 const accId = async () => hex(await sha(te.encode('mnm:' + String(H.email() || '').trim().toLowerCase()))).slice(0, 24);
 const getA = k => tx(['a'], 'readonly', t => t.objectStore('a').get(k));
 const putA = v => tx(['a'], 'readwrite', t => { t.objectStore('a').put(v); });
@@ -212,11 +241,11 @@ async function prune(ks) {
 }
 /* 공부방 열기 (비밀번호 없음) */
 async function openRooms(a, lk) {
-  await loadPq(); const acc = a.k, m = new Map(), v = new Set(), L = await recs(acc), rk = new Map(), ids = {}; let kr, bk, mk, b;
+  await loadPq(); const acc = a.k, m = new Map(), v = new Set(), L = await recs(acc), rk = new Map(), ids = {}; let kr, bk, mk, b, miss = 0;
   if (a.v >= 3) { bk = await openBk(a, lk); kr = JSON.parse(td.decode(await unseal(bk, a.kr, 'kr|' + acc))); mk = await aes(unb64(kr.mk)); for (const k in kr.r) { const s = kr.r[k].s ? 1 : 0, x = { id: kr.r[k].id, key: s ? null : await aes(unb64(kr.r[k].key)), use: 0, s }; rk.set(k, x); ids[x.id] = x.key; } }
   else mk = a.rk;
   b = fixBox(JSON.parse(td.decode(await unseal(mk, a.box, 'box|' + acc))));
-  await Promise.all(L.map(async r => { if (r.p) { v.add(r.k.slice(acc.length + 1)); return; } const key = r.r ? ids[r.r] : a.v >= 3 ? null : mk; if (key) try { const o = JSON.parse(td.decode(await unseal(key, r.e, 'it|' + r.k))); m.set(o.id, o); } catch (e) { } }));
+  await Promise.all(L.map(async r => { if (r.p) { v.add(r.k.slice(acc.length + 1)); return; } const key = r.r ? ids[r.r] : a.v >= 3 ? null : mk; if (!key && r.r && !(r.r in ids)) miss++; if (key) try { const o = JSON.parse(td.decode(await unseal(key, r.e, 'it|' + r.k))); m.set(o.id, o); } catch (e) { } }));
   if (a.v < 3) {   /* 1.8 까지 쓰던 것: 방마다 새 열쇠로 다시 잠금. 한꺼번에 바뀌거나 아무것도 안 바뀜 */
     const s = await unseal(mk, a.sec, 'sec|' + acc), nb = await newBk(), raw = rnd(32), out = []; kr = { mk: b64(raw), sec: b64(s), mk2: a.mk2 ? b64(a.mk2) : '', r: {} }; s.fill(0); mk = await aes(raw); bk = nb.key;
     for (const r of L) { const o = r.p ? null : m.get(r.k.slice(acc.length + 1)); if (!o) continue; const k = keyOf(o); let x = rk.get(k); if (!x) { const w = rnd(32); x = { id: hex(rnd(8)), key: await aes(w), use: 0 }; kr.r[k] = { id: x.id, key: b64(w) }; rk.set(k, x); } out.push({ k: r.k, a: acc, x: r.x || 0, p: 0, r: x.id, e: await seal(x.key, te.encode(JSON.stringify(o)), 'it|' + r.k) }); }
@@ -224,7 +253,7 @@ async function openRooms(a, lk) {
     await tx(['a', 'i'], 'readwrite', t => { const A = t.objectStore('a'), q = A.get(acc); q.onsuccess = () => { const y = q.result; if (!y) { t.abort(); return; } for (const x of ['rk', 'sec', 'mk2']) delete y[x]; A.put(Object.assign(y, nb.f, { v: 3, kr: e, box: bx })); A.delete(acc + ':s'); A.delete(acc + ':f'); }; for (const r of out) t.objectStore('i').put(r); });
     a = Object.assign({}, a, nb.f);
   }
-  const s = unb64(kr.sec); K = { acc, mk, bk, kr, rk, xs: s.slice(0, 32), ks: s.slice(32), pk: unb64(a.pk), vpk: a.vpk || null, lid: a.lid || '', lp: a.lp || 0, bio: a.bio || null, bioNo: a.bioNo || 0, rl: a.rl && lk ? Object.assign({ L: lk }, a.rl) : null }; s.fill(0); box = b; items = m; vids = v; VK = null; await Promise.all([readFaces(), readSt()]);
+  const s = unb64(kr.sec); K = { acc, mk, bk, kr, rk, miss, xs: s.slice(0, 32), ks: s.slice(32), pk: unb64(a.pk), vpk: a.vpk || null, lid: a.lid || '', lp: a.lp || 0, bio: a.bio || null, bioNo: a.bioNo || 0, rl: a.rl && lk ? Object.assign({ L: lk }, a.rl) : null }; s.fill(0); box = b; items = m; vids = v; VK = null; await Promise.all([readFaces(), readSt()]);
   const k = K; setTimeout(async () => { if (K !== k) return; try { await prune(); if (K === k && a.bk && window.KDP_VKEY && await window.KDP_VKEY.available() && K === k) await rotate(); await sweepChip(); await sweepBio(); } catch (e) { } }, 4000);   /* 끝맺지 못한 지우기 마저 하기 · 웹 열쇠를 칩으로 옮기기 */
 }
 /* 비밀번호 확인 → 잠긴 열쇠. 맞는지 보기 전에 먼저 한 번 센 것으로 적음 (확인 중에 앱을 꺼서 세기를 피하지 못하게) */
@@ -395,6 +424,17 @@ async function forgotV() {
 const muted = k => !!(box && box.mute[k]);
 /* 1.16.0 보관함: 새 글이 오면 목록으로 돌아옴 (알림을 끈 방이나 '그대로 두기'를 켠 때는 남음) */
 const inArc = k => { const a = box && box.arc && box.arc[k]; return !!a && (!!box.arcK || muted(k) || !inRoom(k).some(o => !o.mine && !hid(o) && o.kind !== 'sys' && o.at > a)); };
+/* 1.17.0 방 고정(목록 맨 위) · 안 읽음으로 표시: 이 회원의 기기끼리만 맞추고 서버는 모름 */
+const pfd = k => !!(box && box.pf && box.pf[k]), umk = k => !!(box && box.um && box.um[k]);
+/* 쓰다 만 글: 이 기기에만 잠가 둠. 보안 대화방 것은 저장하지 않고 켜져 있는 동안만 기억 */
+let dftS = new Map(), dfT = 0;
+const dftOf = k => dftS.get(k) || (box && box.dft && box.dft[k]) || '';
+function dftPut(k, t) {
+  t = String(t || ''); if (!t.trim()) t = ''; if (!K || !box || !k || dftOf(k) === t) return; if (srOf(k)) { if (t) dftS.set(k, t); else dftS.delete(k); return; }
+  box.dft = box.dft || {}; if (t) box.dft[k] = t; else delete box.dft[k]; saveBox().catch(() => { });
+}
+const dftEnd = v => { clearTimeout(dfT); if (K && v && v.pg === 'room' && !v.dfx) dftPut(v.k, v.edm ? v.tx0 : v.text); }, dftSoon = () => { const v = view, k0 = K; clearTimeout(dfT); dfT = setTimeout(() => { if (K === k0 && view === v) dftEnd(v); }, 700); };
+const dftX = k => { dftS.delete(k); if (box.dft) delete box.dft[k]; if (box.um) delete box.um[k]; for (let v = view, i = 0; v && i < 4; v = v.bk, i++) if (v.pg === 'room' && v.k === k) { v.text = ''; v.edm = ''; v.dfx = 1; } };
 const localN = () => [...items.values()].filter(o => !o.mine && !o.h && !o.sn && !muted(keyOf(o)) && !hid(o)).length;
 const keepN = () => { if (K) putA({ k: K.acc + ':n', n: localN(), m: Object.keys(box.mute), h: holdC() }).catch(() => { }); };
 /* r: 서버가 센 것 { n, k: 방마다 몇 개 } · 알림을 끈 방은 빼고 셈 */
@@ -402,7 +442,7 @@ async function showN(r) { let m = 0, off = []; try { const a = K ? null : (await
 function lock() { rawOf.clear(); vtL = []; vtR = []; vIx = new WeakMap();
   keepN();
   epoch++; stopRec(true); freeUrls(); if (K) { K.xs.fill(0); K.ks.fill(0); if (K.rl) K.rl.L.fill(0); } if (VK) VK.xs.fill(0); VK = null; vids = new Set();
-  stopCut(); K = null; secOff = 0; box = null; st = null; items = new Map(); chg = {}; bad = {}; busy = ''; joinRun = farT = ''; farOn = farI = 0; outQ = []; linkRun = hereRun = 0; sending = null; thumbs = new Map(); tnail = new Map(); faces = new Map(); profK = ''; inq = new Map(); gotS = new Set(); gotL = []; clearTimeout(gotT); tailP = Promise.resolve(); logKey = barMode = ''; lost = []; clearTimeout(rdT); clearTimeout(synT); hold = new Map(); hqRun = 0; pairX(); camX(); view = first1();
+  stopCut(); K = null; secOff = 0; box = null; st = null; items = new Map(); chg = {}; bad = {}; busy = ''; joinRun = farT = ''; farOn = farI = 0; outQ = []; linkRun = hereRun = 0; sending = null; thumbs = new Map(); tnail = new Map(); dftS = new Map(); clearTimeout(dfT); faces = new Map(); profK = ''; inq = new Map(); gotS = new Set(); gotL = []; clearTimeout(gotT); tailP = Promise.resolve(); logKey = barMode = ''; lost = []; clearTimeout(rdT); clearTimeout(synT); hold = new Map(); hqRun = 0; pairX(); camX(); view = first1();
 }
 let boxQ = Promise.resolve();
 function saveBox() { synSoon(); const k = K, b = te.encode(JSON.stringify(box)); return (boxQ = boxQ.catch(() => { }).then(async () => { const e = await seal(k.mk, b, 'box|' + k.acc); await updA(k.acc, a => { a.box = e; }); })); }
@@ -636,6 +676,19 @@ async function pinTo(k, id) {
   try { await ready(); const g = isG(k) && groupOf(k), w = g && g.own === st.code && box.rooms[k]; await sendOne({ kind: 'room', text: JSON.stringify({ pn: id, ...(w ? { t: w.t || '', d: w.d || '', p: w.pic || 0 } : {}) }) }, k, 0, () => { }); if (K === k0) toast(id ? '고정했어요 · 이 방 모두에게 보여요' : '고정을 풀었어요'); }
   catch (z) { if (K === k0) { if (box.pn[k] === mine) await set(was); toast(errT(z)); } }
 }
+/* 1.17.0 보낸 글 고치기: 15분 안에. 잠근 새 글(kind 'room')로 보내므로 서버는 무엇을 고쳤는지 모름. 보낸 사람 것만, 나중 것이 이김 */
+const ED = 900000, now1 = () => Date.now() + ((st && st.off) || 0), edOk = o => !!o && !!o.mine && o.kind === 'text' && !!qid(o.id) && !!st && !st.other && now1() - o.at < ED && people(keyOf(o)).some(f => f.ok);
+const ownR = k => { const g = isG(k) && groupOf(k), w = g && g.own === st.code && box.rooms[k]; return w ? { t: w.t || '', d: w.d || '', p: w.pic || 0 } : {}; };   /* 방장이 보낼 때는 옛 화면이 방 이름을 잃지 않게 함께 실음 */
+function gotEd(k, m, y, me) {
+  const o = items.get(qid(y.ed)), t = String(y.x || '').slice(0, TEXT_MAX).trim(); if (!o || !t || o.kind !== 'text' || keyOf(o) !== k || (me ? !o.mine : o.mine || o.f !== m.f) || m.at - o.at > ED + 60000 || (o.ed || 0) >= m.at) return 0;
+  o.text = t; o.ed = m.at; if (view.tr) delete view.tr[o.id]; vIx.delete(o); return 1;
+}
+async function edGo(id, t) {
+  const o = items.get(id), k0 = K; if (!edOk(o)) { toast('보낸 지 15분이 지나 고칠 수 없어요'); return; } if (t === o.text) return;
+  const k = keyOf(o), was = [o.text, o.ed || 0], at = o.ed = now1(); o.text = t; paintLog(true); await saveItem(o);
+  try { await ready(); await sendOne({ kind: 'room', text: JSON.stringify({ ed: id, x: t, ...ownR(k) }) }, k, 0, () => { }); if (K === k0) toast('고쳤어요'); }
+  catch (z) { if (K === k0 && items.get(id) === o && o.ed === at) { [o.text, o.ed] = was; await saveItem(o); paintLog(true); toast('고치지 못했어요 · ' + errT(z)); } }
+}
 async function react(id, e) {
   const o = items.get(id), k0 = K; if (!o || o.kind === 'sys' || !RE.includes(e) || !st || st.other) return; const me = st.code, R = o.re = o.re || {}, now = () => (R[me] || [''])[0], set = v => { R[me] = [v, Date.now()]; paintLog(); saveItem(o).catch(() => { }); };
   const was = now(); set(was === e ? '' : e); if (reB.has(id)) return; reB.set(id, 1); let sent = was;
@@ -652,7 +705,7 @@ async function receive(m, live, step) {
   if (x.kind === 'syn') { await gotSyn(JSON.parse(String(x.text)), m.at, live); return; }
   const old1 = x.kind === 'hist', rk = m.r || (me ? String(x.to || '') : m.f); if (me && !m.r && !old1 && !friendOf(rk)) return;   /* 그 사이 끊긴 친구 */
   if (x.kind === 'room') {   /* 방장이 정한 방 이름 · 설명 · 그림: 글로 남기지 않음. 방장이 아닌 사람이 보낸 것은 버림 */
-    const y = JSON.parse(String(x.text)); if (y.re) { gotRe(Object.assign({ k: rk }, m), y) && await saveItem(items.get(y.re)); return; } if (y.lv) { if (m.r) return; if (!me) { if (box.open[rk] || inRoom(rk).length) await note(rk, `${nameOf(m.f)}님이 나갔어요`, m.at); return; } if (inRoom(rk).some(o => o.at > m.at)) { for (const o of inRoom(rk)) if (o.at <= m.at) { if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id); } return; } await clearRoom(rk, true); if (live() && view.k === rk && /^(room|info|pick)$/.test(view.pg || '')) go({ tab: 'ch' }); return; } if (y.fd) { const z = items.get(qid(y.fd)); if (!me && z && z.mine && keyOf(z) === rk) await note(rk, `↪ ${nameOf(m.f)}님이 내가 보낸 ${z.kind === 'text' ? '글을' : '자료를'} 다른 대화방에 전달했어요`); return; } if ('pn' in y) { if (gotPin(rk, m, y)) await saveBox(); return; } const g = m.r && groupOf(m.r), w = box.rooms[m.r]; if (!g || !w || g.own !== m.f) return; const t = tx1(y.t, 30), was = w.t; w.t = t; w.d = tx1(y.d, 40); w.pic = Number.isInteger(y.p) && PICS[y.p] ? y.p : 0; await saveBox();
+    const y = JSON.parse(String(x.text)); if (y.re) { gotRe(Object.assign({ k: rk }, m), y) && await saveItem(items.get(y.re)); return; } if (y.ed) { if (gotEd(rk, m, y, me)) await saveItem(items.get(y.ed)); return; } if (y.lv) { if (m.r) return; if (!me) { if (box.open[rk] || inRoom(rk).length) await note(rk, `${nameOf(m.f)}님이 나갔어요`, m.at); return; } if (inRoom(rk).some(o => o.at > m.at)) { for (const o of inRoom(rk)) if (o.at <= m.at) { if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id); } return; } await clearRoom(rk, true); if (live() && view.k === rk && /^(room|info|pick)$/.test(view.pg || '')) go({ tab: 'ch' }); return; } if (y.fd) { const z = items.get(qid(y.fd)); if (!me && z && z.mine && keyOf(z) === rk) await note(rk, `↪ ${nameOf(m.f)}님이 내가 보낸 ${z.kind === 'text' ? '글을' : '자료를'} 다른 대화방에 전달했어요`); return; } if ('pn' in y) { if (gotPin(rk, m, y)) await saveBox(); return; } const g = m.r && groupOf(m.r), w = box.rooms[m.r]; if (!g || !w || g.own !== m.f) return; const t = tx1(y.t, 30), was = w.t; w.t = t; w.d = tx1(y.d, 40); w.pic = Number.isInteger(y.p) && PICS[y.p] ? y.p : 0; await saveBox();
     if (!me && was != null && was !== t && t && live()) await note(m.r, `방장이 대화방 이름을 '${t}'(으)로 바꿨어요`); return;
   }
   const exF = () => old1 ? 0 : x.ex ? m.at + DAY : ttlOf(rk) ? Math.max(m.at, ttlOf(rk)) + DAY : 0; let ex = exF(); if (ex && ex <= Date.now()) return;   /* 이미 하루가 지난 것은 저장도 표시도 하지 않음 */
@@ -687,7 +740,7 @@ async function synBox() {
   const srt = o => Object.fromEntries(Object.entries(o || {}).sort((a, b) => a[0] < b[0] ? -1 : 1)), nick = {}, own = {}, pins = {};
   for (const k in box.rooms) { const w = box.rooms[k]; if (w.nick) nick[k] = w.nick; if (w.own === st.code && w.t != null) own[k] = [w.t || '', w.d || '', w.pic || 0]; }
   for (const c in box.pins) { const p = box.pins[c]; if (p.pk && p.pk !== '-' && (p.ver === p.pk || p.old.length)) pins[c] = [await pkH(p.pk), p.ver === p.pk ? 1 : 0]; }
-  return { arc: srt(box.arc), ak: [box.arcK ? 1 : 0, box.arcH ? 1 : 0], nk: srt(box.nk), mute: srt(box.mute), nick: srt(nick), own: srt(own), pins: srt(pins) };
+  return { pf: srt(box.pf), um: srt(box.um), arc: srt(box.arc), ak: [box.arcK ? 1 : 0, box.arcH ? 1 : 0], nk: srt(box.nk), mute: srt(box.mute), nick: srt(nick), own: srt(own), pins: srt(pins) };
 }
 const synHash = async () => hex(await sha(te.encode(JSON.stringify(await synBox())))).slice(0, 24);
 function synSoon() { clearTimeout(synT); if (!many()) return; synT = setTimeout(() => synGo().catch(() => { }), 1200); }
@@ -708,6 +761,7 @@ async function gotSyn(y, at, live) {
   }
   if (y.t === 'w') { if (typeof y.k === 'string') await wipeRoom(y.k); return; }
   if (y.t !== 'b' || at < (box.sa || 0)) return; const b = y.b || {}, str = (o, n) => Object.fromEntries(Object.entries(o || {}).filter(e => typeof e[1] === 'string').map(e => [e[0], tx1(e[1], n)]));
+  for (const n of ['pf', 'um']) if (b[n] && typeof b[n] === 'object') box[n] = Object.fromEntries(Object.entries(b[n]).filter(e => e[1] > 0).map(e => [e[0], +e[1]]));
   if (b.arc && typeof b.arc === 'object') { box.arc = Object.fromEntries(Object.entries(b.arc).filter(e => e[1] > 0).map(e => [e[0], +e[1]])); if (Array.isArray(b.ak)) { box.arcK = b.ak[0] ? 1 : 0; box.arcH = b.ak[1] ? 1 : 0; } }
   box.nk = str(b.nk, 30); box.mute = Object.fromEntries(Object.keys(b.mute || {}).map(k => [k, 1])); const nick = str(b.nick, 30); for (const k in box.rooms) box.rooms[k].nick = nick[k] || '';
   for (const k in b.own || {}) { const w = box.rooms[k], v = b.own[k]; if (w && Array.isArray(v)) { w.t = tx1(v[0], 30); w.d = tx1(v[1], 40); w.pic = Number.isInteger(v[2]) && PICS[v[2]] ? v[2] : 0; } }
@@ -791,7 +845,7 @@ async function sendOld() {
   } finally { if (K === k) hqRun = 0; }
 }
 async function gotOld(m, x, key, fk, parts, live) {
-  const fix = (o, more) => { const mine = o.mine ? 1 : 0; return Object.assign({ id: String(o.id), room: String(o.room || ''), f: mine && o.room ? st.code : String(o.f), name: String(o.name || ''), at: +o.at || 0, kind: o.kind, fn: String(o.fn || '').slice(0, 120), mime: String(o.mime || ''), text: String(o.text || ''), size: +o.size || 0, sec: +o.sec || 0, n: 0, dl: 1, fk: '', mine, v: 0, h: 0, sn: 1, folder: '', rd: 1, rs: 1, dr: 0, ex: +o.ex || 0, ...(o.re ? { re: o.re } : {}), ...(qid(o.q) ? { q: o.q } : {}) }, more); };
+  const fix = (o, more) => { const mine = o.mine ? 1 : 0; return Object.assign({ id: String(o.id), room: String(o.room || ''), f: mine && o.room ? st.code : String(o.f), name: String(o.name || ''), at: +o.at || 0, kind: o.kind, fn: String(o.fn || '').slice(0, 120), mime: String(o.mime || ''), text: String(o.text || ''), size: +o.size || 0, sec: +o.sec || 0, n: 0, dl: 1, fk: '', mine, v: 0, h: 0, sn: 1, folder: '', rd: 1, rs: 1, dr: 0, ex: +o.ex || 0, ...(o.re ? { re: o.re } : {}), ...(o.ed ? { ed: +o.ed || 0 } : {}), ...(qid(o.q) ? { q: o.q } : {}) }, more); };
   const okI = o => o && /^m[0-9a-f]{32}$/.test(o.id) && /^(text|image|audio|video|pdf|file)$/.test(o.kind) && !items.has(o.id) && !vids.has(o.id) && !(o.ex && o.ex <= Date.now()) && !!(o.room ? groupOf(o.room) : friendOf(o.f));
   if (x.text) { const o = JSON.parse(x.text); if (okI(o)) await saveItem(fix(o, { pid: m.id, n: m.n, fk: b64(fk) }), parts); return; }
   const B = []; for (let i = 0; i < m.n; i++) B.push(await unseal(key, parts[i], `part|${m.id}|${i}|${m.n}`)); const L = JSON.parse(td.decode(cat(...B))); for (const o of L) { if (!live()) return; if (okI(o) && o.kind === 'text') await saveItem(fix(o), []); }
@@ -867,9 +921,12 @@ const ONLINE = 180000;
 const seenOf = c => (st && st.seen && st.seen[c]) || 0, isOn = c => !!seenOf(c) && Date.now() + st.off - seenOf(c) < ONLINE;
 function ago(t) {
   const n = Date.now(), at = t - st.off, m = Math.floor((n - at) / 60000), day = x => new Date(x).toDateString(); if (m < 60) return m + '분 전'; if (m < 360 || day(at) === day(n)) return Math.floor(m / 60) + '시간 전';
-  return day(at) === day(n - DAY) ? '어제' : m < 43200 ? Math.max(2, Math.round(m / 1440)) + '일 전' : '오래전';
+  return day(at) === day(n - DAY) ? '어제' : `${new Date(at).getMonth() + 1}월 ${new Date(at).getDate()}일`;
 }
-const seenLine = c => !seenOf(c) ? '' : isOn(c) ? '<small class="on"><i></i>온라인</small>' : `<small class="on x"><i></i>오프라인 · ${ago(seenOf(c))}</small>`;
+const seenT = c => !seenOf(c) ? '' : isOn(c) ? '온라인' : ago(seenOf(c)) + ' 접속';
+const seenLine = c => !seenOf(c) ? '' : isOn(c) ? '<small class="on"><i></i>온라인</small>' : `<small class="on x"><i></i>${ago(seenOf(c))} 접속</small>`;
+/* 목록의 얼굴 · 방 그림 옆 초록 점 (둘만 쓰는 방과 친구) */
+const onDot = c => c && isOn(c) ? '<span class="od" aria-hidden="true"><i></i></span>' : '', mateOf = k => { if (!isG(k)) return friendOf(k) ? k : ''; const g = groupOf(k), m = g && g.mem.length === 2 && g.mem.find(m => m.c !== st.code); return m && !m.w ? m.c : ''; };
 
 /* ---------- 보내기 ---------- */
 const VMIN = 3, maxOf = x => x.kind === 'video' ? st.vmax || st.max : st.max, clock = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
@@ -1246,7 +1303,16 @@ nav{border-radius:20px 20px 0 0;border-top:0;box-shadow:0 -3px 14px rgba(58,104,
 .c .hb:not(.a),.hb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 0 0 4px;border:0;background:none!important;color:var(--ink);box-shadow:none}.hb b{font-size:15.5px}.hs{position:relative;display:grid;grid-template-columns:1fr 1fr;width:168px;height:44px;padding:4px;border-radius:22px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.hs::before{content:'';position:absolute;top:4px;left:4px;width:80px;height:36px;border-radius:18px;background:var(--ac);transition:transform .18s}.hb[aria-checked=true] .hs::before{transform:translateX(80px)}.hs span{position:relative;display:grid;place-items:center;font-size:15px;font-weight:700;transition:color .18s}form .e{color:var(--red)}.hb[aria-checked=false] .hs span:first-child,.hb[aria-checked=true] .hs span:last-child{color:#fff}@media (prefers-reduced-motion:reduce){.hs::before{transition:none}}
 .po{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.po .x{flex:1 1 auto;min-height:44px;padding:0;font-size:14.5px;white-space:nowrap}.c .po .hb:not(.a),.po .hb{width:auto;min-height:44px;padding:0;gap:0}.po .hb b{display:none}.hs{width:104px;height:32px;padding:3px;border-radius:16px}.hs::before{top:3px;left:3px;width:49px;height:26px;border-radius:13px}.hb[aria-checked=true] .hs::before{transform:translateX(49px)}.hs span{font-size:13px}.c .po .ht:not(.a){flex:none;width:auto;min-height:44px;padding:0 8px;font-size:14.5px}
 .ps{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.4}.ps:empty{display:none}.ps .ic{flex:none;width:20px;height:20px}.ps.no{color:var(--red)}.ps.ok{color:var(--ok)}.hf:not([hidden]){display:flex;flex-direction:column;gap:6px}.rcn{font-size:24px;line-height:1.7;max-width:17ch;margin:0 auto;text-align:center;user-select:text;-webkit-user-select:text}
-@media print{.p{display:none}}`;
+@media print{.p{display:none}}
+.c1{display:flex;align-items:center;gap:5px;min-width:0}.c1 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c1 .cn{flex:none;color:var(--mute);font-weight:600;font-size:14px}.lk2{font-style:normal;font-size:13px;flex:none}.g .c1 .tm1{margin-left:auto;padding-left:6px;flex:none;width:auto;flex-wrap:nowrap;display:flex!important;align-items:center;gap:4px;color:var(--mute);font-size:12.5px;letter-spacing:-.3px;white-space:nowrap}.p .tm1 .ic{width:15px;height:15px;padding:0;background:none;color:var(--ac)}.tk1{display:inline-flex;color:var(--mute)}.tk1.on{color:#1f6fe0}.dk .tk1.on{color:#8fc2ff}.tk1 svg{width:17px;height:12px}
+.pv{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:14.5px;line-height:1.36;letter-spacing:-.4px;overflow-wrap:anywhere}.g .pv .dfr{display:inline;color:var(--red);font-size:inherit}.cs .rr>.b.um{min-width:14px;width:14px;height:14px;padding:0;border-radius:50%;margin:0 7px}
+.rr.le .rw{gap:10px}.ck1{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}.ck1 .ic{width:18px!important;height:18px!important;padding:0;background:none;color:inherit!important}[aria-pressed=true]>.ck1{background:var(--ac);border-color:var(--ac);color:var(--acT)}.leb{position:sticky;bottom:0;margin-top:10px;background:var(--card);border-radius:18px;box-shadow:0 2px 14px rgba(30,60,110,.22);padding:6px;z-index:2}
+.leb .msb button{flex:1}.msb button{min-width:0;flex:1}.msb b{flex:0 1 auto;padding-right:4px;font-size:14px}.qb .g{flex:1}
+.tx a.lk{color:#1550b0;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.dk .tx a.lk{color:#9ccaff}.dk .me .tx a.lk{color:inherit}.ofi{display:block;max-width:100%;max-height:min(38vh,300px);margin:0 auto 10px;border-radius:12px;object-fit:contain}.p.dgo main{outline:3px dashed var(--ac);outline-offset:-8px}
+.od{width:0;margin-left:-12px;position:relative;flex:none;align-self:stretch}.od i{position:absolute;right:-3px;bottom:2px;width:15px;height:15px;border-radius:50%;background:#2fc93c;border:2.5px solid var(--card)}.fc .od i{bottom:calc(50% - 25px)}.fc .on i{display:none}@media(hover:none){.ln:hover .mo:not(:focus-visible){opacity:0}}
+.dnw{position:relative;height:0;z-index:4}.dnw button{position:absolute;right:14px;bottom:12px;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ac);box-shadow:0 3px 12px rgba(30,60,110,.28)}.dnw button[hidden]{display:none}.dnw .ic{width:24px;height:24px;padding:0;background:none}.dnw .b{position:absolute;top:-7px;right:-4px;min-width:22px;height:22px;line-height:22px;border-radius:11px;padding:0 6px;background:#e0342b;color:#fff;font-size:12.5px;font-weight:800;text-align:center}.dd.un span{background:#1f6fe0;color:#fff}.dk .dd.un span{background:#2b6fd6}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.gal button{position:relative;padding:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--btn);min-height:0}.gal canvas{width:100%;height:100%;display:block}.gal .lk2{position:absolute;right:5px;bottom:4px}.lu{font-weight:500!important;font-size:15px!important;overflow-wrap:anywhere;color:var(--ac)}a.rw{color:inherit;text-decoration:none}.al3 button{flex-direction:column;gap:3px!important;min-height:70px!important;font-size:13.5px!important}.al3 small{color:var(--mute)}.al3 .ic{width:22px;height:22px;padding:0;background:none;color:var(--ac)}
+`;
 const q = s => root.querySelector(s);
 let tsT = 0;
 function toast(m) { if (!root) return; const e = q('.ts'); e.textContent = m; e.hidden = false; clearTimeout(tsT); tsT = setTimeout(() => { e.hidden = true; }, 3500); }
@@ -1279,7 +1345,7 @@ const people = k => { if (!isG(k)) return [friendOf(k)].filter(Boolean); const g
 const personOf = c => friendOf(c) || (st && st.rooms.flatMap(g => g.mem).find(m => m.pk && m.c === c));
 const nameOf = c => { const f = personOf(c); return (f && f.name) || (box && box.pins[c] && box.pins[c].name) || code2(c); };
 const ttlOf = k => { const x = isG(k) ? groupOf(k) : friendOf(k); return (x && x.x) || 0; };
-function roomName(k) { if (!isG(k)) return (box && box.nk[k]) || nameOf(k); const g = groupOf(k), b = box.rooms[k] || {}, L = g ? g.mem.filter(m => m.c !== st.code).map(m => m.name) : Object.values(b.mem || {}); return b.nick || b.t || nmL(L) || '친구를 기다리는 대화방'; }
+function roomName(k) { if (!isG(k)) return (box && box.nk[k]) || nameOf(k); const g = groupOf(k), b = box.rooms[k] || {}, L = g ? g.mem.filter(m => m.c !== st.code).map(m => m.name) : Object.values(b.mem || {}); return b.nick || (b.li && b.t === b.li && g && !L.length ? '' : b.t) || nmL(L) || '친구를 기다리는 대화방'; }
 /* 이름을 정하지 않은 방: 나를 뺀 친구 이름으로 (사람마다 상대 이름이 보임) */
 const nmL = L => L.length > 3 ? `${L.slice(0, 2).join(', ')} 외 ${L.length - 2}명` : L.join(', ');
 /* 방 그림: 방장이 고른 것, 없으면 방마다 늘 같은 것 */
@@ -1292,6 +1358,7 @@ const alive = k => !st.code || !!(isG(k) ? groupOf(k) : friendOf(k));
 const bundle = k => k === 'own' ? { n: '내가 담은 파일', p: 3 } : alive(k) ? { n: roomName(k), p: picOf(k) } : { n: ((box.past[k] || {}).n || (isG(k) ? '대화방' : nameOf(k))) + ' (지난 방)', p: box.past[k] ? box.past[k].p : hashN(k, 5) };
 const inRoom = k => [...items.values()].filter(o => keyOf(o) === k && !o.h).sort((a, b) => a.at - b.at);
 const unseen = k => inRoom(k).filter(o => !o.mine && !hid(o) && (!o.sn || o.dr)).length;
+const unN = k => inRoom(k).filter(o => !o.mine && !hid(o) && !o.sn).length;
 const inVault = f => [...items.values()].filter(o => o.v && (f == null || (o.folder || '') === f)).sort((a, b) => (b.va || b.at) - (a.va || a.at));
 const FOLDER = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6a2.5 2.5 0 0 1 1.8.8L12.5 6.5h6A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
 const IC = {
@@ -1333,7 +1400,7 @@ const row = (act, v, icon, t, sub, cls, dis) => `<button class="rw ${cls || ''}"
 function mount() {
   if (host) return;
   host = document.createElement('div'); host.id = 'vaultHost'; root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${CSS}</style><style id="fst"></style><i id="vh" aria-hidden="true" style="position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none"></i><div id="kbk" hidden aria-hidden="true" style="position:fixed;top:-50vh;bottom:-50vh;left:0;right:0;z-index:500;touch-action:none"></div><div class="p" role="dialog" aria-modal="true" aria-label="자료함"><header></header><div id="pin" class="n" role="note" hidden></div><main><div class="w"></div></main><aside id="pna" aria-label="알림 안내" hidden></aside><footer hidden></footer><nav role="tablist" hidden></nav><div class="ts" role="status" hidden></div></div>`;
+  root.innerHTML = `<style>${CSS}</style><style id="fst"></style><i id="vh" aria-hidden="true" style="position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none"></i><div id="kbk" hidden aria-hidden="true" style="position:fixed;top:-50vh;bottom:-50vh;left:0;right:0;z-index:500;touch-action:none"></div><div class="p" role="dialog" aria-modal="true" aria-label="자료함"><header></header><div id="pin" class="n" role="note" hidden></div><main><div class="w"></div></main><aside id="pna" aria-label="알림 안내" hidden></aside><div class="dnw"><button id="dnb" data-act="dnGo" hidden></button></div><footer hidden></footer><nav role="tablist" hidden></nav><div class="ts" role="status" hidden></div></div>`;
   document.body.appendChild(host); dark(); dkO.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   root.addEventListener('click', onClick); root.addEventListener('submit', onSubmit); root.addEventListener('change', onChange);
   root.addEventListener('pointerdown', () => { const a = root.activeElement; txF = !!a && a.id === 'txt'; }, true);
@@ -1342,7 +1409,14 @@ function mount() {
   root.addEventListener('contextmenu', e => { if (e.target.closest('.v')) e.preventDefault(); });
   /* 앱의 단축키(재생·넘기기)가 자료함 안에서 눌리지 않게 */
   ['keydown', 'keyup', 'keypress'].forEach(t => host.addEventListener(t, e => e.stopPropagation()));
-  root.addEventListener('input', e => { if (e.target.matches('.pwi')) { kvSet(); psSet(); } if (e.target.id === 'flt') { view.q = e.target.value.trim(); flt(); } if (e.target.id === 'rn' || e.target.id === 'rd') view[e.target.id] = e.target.value; if (e.target.id === 'txt') { view.text = e.target.value; e.target.style.height = '42px'; e.target.style.height = Math.min(130, e.target.scrollHeight + 2) + 'px'; } });
+  root.addEventListener('input', e => { if (e.target.matches('.pwi')) { kvSet(); psSet(); } if (e.target.id === 'flt') { view.q = e.target.value.trim(); flt(); } if (e.target.id === 'rn' || e.target.id === 'rd') view[e.target.id] = e.target.value; if (e.target.id === 'txt') { view.text = e.target.value; if (!view.edm) dftSoon(); e.target.style.height = '42px'; e.target.style.height = Math.min(130, e.target.scrollHeight + 2) + 'px'; } });
+  /* PC 자판의 엔터: 한글을 조합하는 중에는 보내지 않음. 휴대폰 · 태블릿은 늘 줄바꿈 */
+  root.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.id !== 'txt' || TCH || !K || e.isComposing || e.keyCode === 229 || e.altKey) return; const c = e.ctrlKey || e.metaKey; if (e.shiftKey || (box.en && !c)) return; e.preventDefault(); if (!e.repeat) ACT.sendTxt(); });
+  root.addEventListener('auxclick', e => { const a = e.target.closest('a[data-act=url]'); if (a) { e.preventDefault(); if (e.button === 1) ACT.url(a.dataset.v); } });
+  /* 끌어다 놓기: 대화방이 열려 있을 때만 */
+  { const has = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files'), P = v => { const p = root.querySelector('.p'); if (p) p.classList.toggle('dgo', v); }; let t = 0;
+    root.addEventListener('dragover', e => { if (!has(e)) return; e.preventDefault(); const y = dropOk(); e.dataTransfer.dropEffect = y ? 'copy' : 'none'; P(y); clearTimeout(t); t = setTimeout(() => P(false), 300); });
+    root.addEventListener('drop', e => { if (!has(e)) return; e.preventDefault(); P(false); if (dropOk()) takeF([...e.dataTransfer.files]); }); }
   /* 길게 누르기: data-lp 에 적힌 메뉴를 엶 */
   let px = 0, py = 0; const off = () => clearTimeout(lpT);
   ['pointerup', 'pointercancel'].forEach(k => root.addEventListener(k, dnUp));
@@ -1350,7 +1424,7 @@ function mount() {
   let dB = null, dV = null, dC = 0; root.addEventListener('pointerdown', e => { dB = e.isPrimary && !e.button ? e.target.closest('[data-act]') : null; dV = view; dC = 0; }, true); root.addEventListener('click', e => { if (e.target.closest('[data-act]')) dC = 1; }, true); root.addEventListener('pointercancel', () => { dB = null; }, true);
   root.addEventListener('pointerup', e => { const b = dB; dB = null; if (!b || b.isConnected || lpF || view !== dV) return; const at = () => { const t = root.elementFromPoint(e.clientX, e.clientY), z = t && t.closest('[data-act]'); return z && z.dataset.act === b.dataset.act && z.dataset.v === b.dataset.v ? z : null; }; if (at()) setTimeout(() => { const z = !dC && view === dV && at(); if (z) z.click(); }, 120); }, true);
   root.addEventListener('pointerdown', e => { dnAt = Date.now(); off(); lpF = false; const x = e.target.closest('[data-lp]'); if (!x || e.button) return; px = e.clientX; py = e.clientY; lpT = setTimeout(() => { if (!K || (!x.isConnected && ![...root.querySelectorAll('[data-lp]')].some(z => z.dataset.lp === x.dataset.lp && z.dataset.v === x.dataset.v))) return; lpF = true; Promise.resolve(ACT[x.dataset.lp](x.dataset.v)).catch(z => toast(errT(z))); }, 550); });
-  root.addEventListener('pointermove', e => { if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 12) off(); }); ['pointerup', 'pointercancel'].forEach(t => root.addEventListener(t, off)); q('main').addEventListener('scroll', off, { passive: true });
+  root.addEventListener('pointermove', e => { if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 12) off(); }); ['pointerup', 'pointercancel'].forEach(t => root.addEventListener(t, off)); q('main').addEventListener('scroll', () => { off(); if (!K || view.pg !== 'room') return; const m = q('main'); if (view.up && view.up.size && m.scrollHeight - m.scrollTop - m.clientHeight < 120) paintLog(); else dnB(); }, { passive: true });
   root.addEventListener('contextmenu', e => { const x = e.target.closest('[data-lp]'); if (!x) return; e.preventDefault(); if (e.pointerType === 'mouse' && K && !root.querySelector('.dlg')) Promise.resolve(ACT[x.dataset.lp](x.dataset.v)).catch(z => toast(errT(z))); });
   /* 라운지 배경 그림은 목록과 함께 올라감 */
   { const m = q('main'); host.style.setProperty('--lbg', `url("${new URL(H.base + 'img/lounge-bg.webp', location.href).href}")`); m.addEventListener('scroll', () => { host.style.setProperty('--ly', -Math.min(420, Math.max(0, m.scrollTop)) + 'px'); }, { passive: true }); }
@@ -1368,7 +1442,7 @@ function mount() {
     let pl = null; m.addEventListener('touchstart', e => { pl = K && !view.pg && view.tab === 'ch' && box.arcH && !view.ah && m.scrollTop <= 0 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
     m.addEventListener('touchend', e => { const p = pl, t = e.changedTouches[0]; pl = null; if (p && t && t.clientY - p[1] > 70 && t.clientY - p[1] > Math.abs(t.clientX - p[0]) * 2 && m.scrollTop <= 0 && !view.pg && view.tab === 'ch') { view.ah = 1; paint(); } }, { passive: true }); }
   /* 1.16.0 옆으로 밀어 아래 메뉴 화면 넘기기: 목록 첫 화면에서만. 가로로 움직이는 칸 · 방 줄 · 입력칸 · 왼쪽 끝(뒤로 가기 몸짓)은 뺌 */
-  { const m = q('main'); let s = null; const can = e => { if (!K || !st || st.closed || view.pg || view.sel || e.touches.length !== 1 || root.querySelector('.dlg') || typing()) return false; const t = e.touches[0]; if (t.clientX < 24 || t.clientX > innerWidth - 18 || e.target.closest('input,textarea,select,[data-lp=rmenu],.arw')) return false; for (let n = e.target; n && n !== m; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return false; return true; };
+  { const m = q('main'); let s = null; const can = e => { if (!K || !st || st.closed || view.pg || view.sel || view.le || e.touches.length !== 1 || root.querySelector('.dlg') || typing()) return false; const t = e.touches[0]; if (t.clientX < 24 || t.clientX > innerWidth - 18 || e.target.closest('input,textarea,select,[data-lp=rmenu],.arw')) return false; for (let n = e.target; n && n !== m; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return false; return true; };
     const put = (x, t) => { const w = q('.w'); if (!w) return; w.style.transition = t ? 'transform .18s ease-out' : 'none'; w.style.transform = x ? `translateX(${x}px)` : ''; };
     m.addEventListener('touchstart', e => { s = can(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), v: view, k: 0 } : null; }, { passive: true });
     const move = e => { if (!s) return; const dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y; if (!s.k) { if (Math.abs(dy) > 10 && Math.abs(dy) * 1.5 > Math.abs(dx)) { s = null; return; } if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.5) return; s.k = 1; off(); } if (view !== s.v) { put(0); s = null; return; } if (e.cancelable) e.preventDefault(); const i = TABS.indexOf(view.tab), end = dx > 0 ? i <= 0 : i >= TABS.length - 1; put(end ? dx / 5 : dx * .6); };
@@ -1402,7 +1476,7 @@ function pin() {
 function head(t, back, more, sub, pre) { puCard(1); pin(); q('header').dataset.h = ''; q('header').innerHTML = `${back ? `<button class="i" data-act="back" aria-label="뒤로">${ic('back')}</button>` : ''}${pre || ''}<div class="hd"><h1>${esc(t)}</h1>${sub ? sub[0] === '<' ? sub : `<small>${sub}</small>` : ''}</div><span id="busy" class="m" role="status">${esc(busy)}</span>${more || ''}${K && st && !st.closed ? '' : `<button class="i" data-act="close" aria-label="닫기">${ic('x')}</button>`}`; }
 /* 대화방 머리: 얼굴(여럿이면 방 그림) · 이름 · 온라인 또는 몇 명 */
 function roomHead() {
-  const k = view.k, g = isG(k) && groupOf(k), f = !isG(k) && friendOf(k), pre = isG(k) ? picImg(picOf(k)) : av('', k), sub = g ? `<small class="pp">${ic('two')}${g.mem.length}명${srOf(k) ? ' · 🔒 보안' : ''}</small>` : f ? seenLine(k) : '', more = `<button class="i" data-act="find" aria-label="글 찾기">${ic('find')}</button>${g || f ? `<button class="i" data-act="info" aria-label="대화방 정보">${ic('dots')}</button>` : ''}`;
+  const k = view.k, g = isG(k) && groupOf(k), f = !isG(k) && friendOf(k), pre = isG(k) ? picImg(picOf(k)) : av('', k), tw = g && g.mem.length === 2 && g.mem.find(m => m.c !== st.code), ln = tw ? tw.w ? '<small class="on x"><i></i>아직 안 들어왔어요</small>' : seenLine(tw.c) : '', nOn = g && !tw ? g.mem.filter(m => m.c !== st.code && isOn(m.c)).length : 0, sub = g ? ln ? srOf(k) ? ln.replace('</small>', ' · 🔒 보안</small>') : ln : `<small class="pp">${ic('two')}${g.mem.length}명${nOn ? ` · ${nOn}명 온라인` : ''}${srOf(k) ? ' · 🔒 보안' : ''}</small>` : f ? seenLine(k) : '', more = `<button class="i" data-act="find" aria-label="글 찾기">${ic('find')}</button>${g || f ? `<button class="i" data-act="info" aria-label="대화방 정보">${ic('dots')}</button>` : ''}`;
   const h = [roomName(k), pre, sub, more].join('|'); if (q('header').dataset.h === h) { pin(); return; } head(roomName(k), 2, more, sub, pre); q('header').dataset.h = h;
 }
 /* 누른 자리에 바로 귀를 붙임: 미는 도중 목록을 새로 그리면 누른 자리가 화면에서 빠지고, 그 뒤의 움직임은 main 까지 안 올라옴 */
@@ -1412,12 +1486,12 @@ function body(h) { q('.w').innerHTML = h; if (swRe) swRe(); }
 let lgAt = 0;   /* 라운지에 막 들어온 때: 두 번 빨리 눌러도 '오늘'로 튀지 않게 */
 function tabs(on) {
   const n = q('nav'); n.hidden = !on; q('footer').hidden = view.pg !== 'room'; if (!on) return;
-  const ch = rooms().reduce((a, x) => a + (muted(x.k) ? 0 : unseen(x.k)), 0) + st.rooms.filter(g => g.me === 'inv' && !unseen(g.r)).length, fr = st.friends.filter(f => f.st === 'in').length + st.friends.filter(f => chg[f.c]).length;
+  const ch = rooms().reduce((a, x) => a + (muted(x.k) ? 0 : unseen(x.k) || (umk(x.k) ? 1 : 0)), 0) + st.rooms.filter(g => g.me === 'inv' && !unseen(g.r)).length, fr = st.friends.filter(f => f.st === 'in').length + st.friends.filter(f => chg[f.c]).length;
   const td = view.tab === 'lg' && !view.pg && !!H.home; if (!td) lgAt = 0; else if (!lgAt) lgAt = Date.now(); const h = (td ? '<button role="tab" data-act="today" aria-selected="false" aria-label="홈 (학습 홈으로)"><span class="tdi" aria-hidden="true">' + LOGO + '</span>홈</button>' : '') + [td ? null : ['lg', '라운지', 0, 'grid'], ['fr', '친구', fr, 'nFr'], ['ch', '대화방', ch, 'nChat'], ['vt', '자료함', 0, 'nBox'], ['me', '내정보', 0, 'nMe']].filter(Boolean).map(([k, t, c, g]) => `<button role="tab" data-act="${k === 'me' ? 'set' : 'tab'}" data-v="${k}" aria-selected="${view.tab === k}">${ic(g)}${t}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
   if (n.children.length !== 5) { n.innerHTML = h; return; } const x = document.createElement('template'); x.innerHTML = h;
   [...x.content.children].forEach((b, i) => { const o = n.children[i], s = b.getAttribute('aria-selected'); for (const a of ['data-act', 'data-v', 'aria-label']) { const y = b.getAttribute(a); if (y === null) o.removeAttribute(a); else if (o.getAttribute(a) !== y) o.setAttribute(a, y); } if (o.getAttribute('aria-selected') !== s) o.setAttribute('aria-selected', s); if (o.innerHTML !== b.innerHTML) o.innerHTML = b.innerHTML; });
 }
-function go(v) { camX(); if (view.pg === 'link') pairX(); hush(); stopRec(true); stopCut(); freeUrls(); view = v; paint(); q('main').scrollTop = v.pg === 'room' ? 1e9 : 0; }
+function go(v) { dftEnd(view); camX(); if (view.pg === 'link') pairX(); hush(); stopRec(true); stopCut(); freeUrls(); view = v; paint(); q('main').scrollTop = v.pg === 'room' ? 1e9 : 0; }
 /* 1.10.0 인터넷 창(사파리 등)으로 열렸는지: 홈 화면에 추가한 앱 · 스토어 앱이 아님. 휴대폰은 이 둘을 따로 저장해서 서로 다른 기기로 보임 */
 const tabby = () => { try { return !window.KDP_VKEY && navigator.standalone !== true && !['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches); } catch (e) { return false; } };
 const LKB = () => '<button class="a" data-act="linkOn">휴대폰과 연결하기</button>', srv17 = () => verOk(1, 7, 0);
@@ -1447,7 +1521,7 @@ const hush = () => { try { if (exP) { exEnd(); if (window.speechSynthesis) exSto
 /* 제목 옆 작은 비행기 (시안) */
 const PLN = '<svg class="pln" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.500 3.200c-1-1-2.600-.8-3.600.2l-3.600 3.600-9.600-2.500-1.700 1.700 7.900 4.200-3.700 3.700-2.900-.4-1.300 1.300 3.900 2 2 3.900 1.300-1.300-.4-2.900 3.700-3.700 4.200 7.900 1.700-1.700-2.500-9.600 3.600-3.600c1-1 1.200-2.600.2-3.600z" fill="currentColor"/></svg>';
 const LOGO = '<img class="lgl" src="img/ui/maltong.webp" alt=""><img class="lgd" src="img/ui/maltong-dark.webp" alt="">';   /* 앱 첫 화면과 같은 로고 그림 (이름이 그림 안에 있음) */
-const APPINV = () => `<button class="bd b1" data-act="appInv"><img class="kk" src="${KAKAO}" alt=""><span class="g"><b>카카오톡으로 말앤말 초대하기</b></span>${ic('next')}</button>`;
+const APPINV = () => `<button class="bd b1" data-act="appInv"><img class="kk" src="${KAKAO}" alt=""><span class="g"><b>카카오톡으로 대화방 초대하기</b></span>${ic('next')}</button>`;
 function lounge() {
   const nw = rooms().some(x => !muted(x.k) && (unseen(x.k) || isInv(x.k)));
   head('라운지', 0, `<button class="sq" data-act="lgFind" aria-label="방 찾기">${ic('find')}</button><button class="sq" data-act="lgBell" aria-label="${nw ? '알림 · 안 읽은 글이 있어요' : '알림'}">${ic('bell')}${nw ? '<i class="ndt"></i>' : ''}</button>`, '함께 대화하고, 최신 소식을 확인하세요'); q('header h1').insertAdjacentHTML('beforeend', PLN);
@@ -1477,7 +1551,7 @@ function pop(v, o) {
   });
 }
 function paint() {
-  if (!root || !host.isConnected || !K) return;
+  if (!root || !host.isConnected || !K) return; if (view.pg !== 'room') q('#dnb').hidden = true;
   q('.p').classList.toggle('lgb', view.tab === 'lg' && !view.pg && !st.closed); tabs((!view.pg || view.pg === 'set') && !st.closed); q('.p').classList.toggle('f1', box.fz === 1); q('.p').classList.toggle('f2', box.fz === 2);
   if (st.closed) { q('footer').hidden = true; head('자료함'); body('<div class="c"><b>이용이 제한된 계정이에요</b><p>문의: help@malnmal.com</p></div>'); return; }
   if (!st.code && !view.pg && view.tab !== 'vt') { head({ fr: '친구', lg: '라운지' }[view.tab] || '대화방'); body('<p class="m" role="status">자료를 확인하는 중…</p>'); return; }
@@ -1486,7 +1560,8 @@ function paint() {
   if (view.tab === 'vt') { listVt(); return; }
   if (view.tab === 'lg') { lounge(); return; }
   if (view.tab === 'fr') { head('친구', 0, `<button class="sq" data-act="fltOn" aria-label="친구 찾기" aria-expanded="${view.q != null}">${ic('find')}</button>`, '함께 공부하는 친구들이에요'); body(listFr()); if (view.q) flt(); return; }
-  head('대화방', 0, `<button class="sq" data-act="fltOn" aria-label="방 찾기" aria-expanded="${view.q != null}">${ic('find')}</button><button class="sq" data-act="newRoom" aria-label="방 만들기">${ic('plus')}</button>`, '주제별로 모여, 함께 공부하고 대화해요');
+  if (view.le) { listEd(); return; }
+  head('대화방', 0, `${rooms().some(x => !isInv(x.k)) ? '<button class="t" data-act="leOn">편집</button>' : ''}<button class="sq" data-act="fltOn" aria-label="방 찾기" aria-expanded="${view.q != null}">${ic('find')}</button><button class="sq" data-act="newRoom" aria-label="방 만들기">${ic('plus')}</button>`, '주제별로 모여, 함께 공부하고 대화해요');
   body(otherBar() + listCh()); if (view.q) flt(); puCard();
 }
 /* 글자를 적는 중이면 다시 그리지 않음 */
@@ -1512,7 +1587,7 @@ const BAND = () => `<button class="bd" data-act="newRoom"><img class="kk" src="$
 const SORT = [['at', '최근 활동순'], ['name', '이름순'], ['new', '안 읽은 글 먼저']];
 function listCh() {
   const tot = rooms(), Z = tot.filter(x => inArc(x.k)), all = tot.filter(x => !inArc(x.k)), b = Object.values(bad), I = all.filter(x => isInv(x.k)), M = all.filter(x => !isInv(x.k)), O = M.filter(x => isG(x.k) && (groupOf(x.k) || {}).own === st.code), rt = view.rt || (!M.length && I.length ? 'inv' : 'my'), by = box.sort || 'at';
-  const L = (rt === 'inv' ? I : rt === 'own' ? O : M).map(x => Object.assign(x, { n: unseen(x.k), t: roomName(x.k) })).sort((x, y) => by === 'name' ? x.t.localeCompare(y.t, 'ko') : by === 'new' ? (y.n > 0) - (x.n > 0) || y.at - x.at : y.at - x.at), band = BAND();
+  const L = (rt === 'inv' ? I : rt === 'own' ? O : M).map(x => Object.assign(x, { n: unseen(x.k), t: roomName(x.k) })).sort((x, y) => pfd(y.k) - pfd(x.k) || (by === 'name' ? x.t.localeCompare(y.t, 'ko') : by === 'new' ? (y.n > 0 || umk(y.k)) - (x.n > 0 || umk(x.k)) || y.at - x.at : y.at - x.at)), band = BAND();
   const vq = st.delreq.filter(d => !items.has(d.id) && vids.has(d.id)).length, U = unr ? all.map(x => Object.assign(x, { n: unseen(x.k), t: roomName(x.k) })).filter(x => (x.n > 0 || isInv(x.k)) && !muted(x.k)).sort((x, y) => y.at - x.at) : [];
   const top = `${vq ? `<div class="n">자료함에 담은 자료 ${vq}개에 지우기 요청이 왔어요<div class="r" style="margin-top:8px"><button data-act="tab" data-v="vt">자료함 열고 답하기</button></div></div>` : ''}${lost.map(n => `<div class="n">'${esc(n)}' 대화방이 없어져서 글과 자료도 모두 지워졌어요. 자료함에 다운받은 것은 남아 있지만, 보안 파일은 함께 지워졌어요.</div>`).join('')}
   ${b.length ? `<div class="n">아직 열지 못한 자료 ${b.length}개<br>${b.map(x => esc((x.name || '친구') + ': ' + (x.why || '받지 못했어요 · 잠시 뒤 다시 받아요'))).join('<br>')}</div>` : ''}`;
@@ -1525,11 +1600,27 @@ function listCh() {
   ${Z.length && rt === 'my' && (!box.arcH || view.ah || view.q != null) ? `<div class="rr arw"><button class="rw" data-act="arcGo"><span class="ari" aria-hidden="true">${ic('nBox')}</span><span class="g"><b>보관함 <span class="n1">${Z.length}</span></b><small class="el">${esc(Z.map(x => roomName(x.k)).join(', '))}</small></span>${ic('next')}</button></div>` : ''}
   ${L.length ? `<div class="cs">${L.map(card).join('')}</div>${NONE}<button class="a mk" data-act="newRoom">대화방 만들기 ＋</button>` : `<div class="em"><p>${rt === 'inv' ? '초대받은 방이 없어요' : rt === 'own' ? '내가 만든 방이 아직 없어요' : '참여 중인 대화방이 없어요'}</p></div>`}`;
 }
-function card(x) {
-  const k = x.k, w = box.rooms[k] || {}, g = isG(k) && groupOf(k), mu = muted(k), n = g ? g.mem.length : isG(k) ? 0 : 2, warn = people(k).some(f => chg[f.c]) ? '열쇠가 바뀐 분이 있어요' : delIn(k).length ? `지우기 요청 ${delIn(k).length}개가 왔어요` : rcvOf(k) || (isInv(k) ? '새로 초대받은 대화방' : '');
-  const m = Date.now() - (x.at - (st.off || 0)), was = !x.at ? '' : m < 60000 ? '방금 활동' : ago(x.at);
-  return `<div class="rr" data-lp="rmenu" data-v="${k}" data-n="${esc(x.t + ' ' + (w.d || ''))}"><button class="rw" data-act="room" data-v="${k}">${picImg(picOf(k))}<span class="g"><b>${esc(x.t)}</b>${warn ? `<small class="el e">${esc(warn)}</small>` : `<small class="pp">${n ? ic('two') + n + '명' : '지난 방'}${srOf(k) ? ' · 🔒 보안' : ''}${was ? ' · ' + was : ''}</small>`}</span></button><button class="i" data-act="mute" data-v="${k}" aria-label="${esc(x.t)} 알림" aria-pressed="${!mu}">${ic(mu ? 'mute' : 'bell')}</button>${x.n ? `<span class="b${mu ? ' mu' : ''}">${x.n}</span>` : ''}</div>`;
+/* 1.17.0 마지막 글 두 줄: 이 기기에서 푼 글로만 만듦. 보안 대화방은 내용 대신 '🔒 보안 글' */
+const TICK1 = '<svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l4 4L18 3"/></svg>';
+function tickOf(o) { if (!o || !o.mine || o.kind === 'sys') return ''; const T = sentTo(o).filter(t => t.st === 'on'); if (!T.length) return ''; const rd = T.every(t => t.rd); return rd || T.every(t => t.got || t.nr && t.rd) ? `<span class="tk1${rd ? ' on' : ''}"><span class="vh">${rd ? '읽음' : '받음'}</span>${rd ? TICK : TICK1}</span>` : ''; }
+function lastOf(x) {
+  const k = x.k, d = dftOf(k), o = x.last; if (d) return `<small class="pv"><b class="dfr">임시:</b> ${esc(srOf(k) ? '🔒 쓰다 만 글' : d.replace(/\s+/g, ' ').slice(0, 120))}</small>`; if (!o) return ''; if (srOf(k)) return '<small class="pv">🔒 보안 글</small>';
+  const w = o.kind === 'sys' || !isG(k) ? '' : o.mine ? '나: ' : (personOf(o.f) ? nameOf(o.f) : o.name) + ': '; return `<small class="pv">${esc(w + (o.kind === 'sys' || o.kind === 'text' ? (o.text || '').replace(/\s+/g, ' ').slice(0, 120) : titleIn(o)))}</small>`;
 }
+function card(x) {
+  const k = x.k, w = box.rooms[k] || {}, g = isG(k) && groupOf(k), mu = muted(k), n = g ? g.mem.length : isG(k) ? 0 : 2, L = view.le, warn = people(k).some(f => chg[f.c]) ? '열쇠가 바뀐 분이 있어요' : delIn(k).length ? `지우기 요청 ${delIn(k).length}개가 왔어요` : rcvOf(k) || (isInv(k) ? '새로 초대받은 대화방' : '');
+  const inn = `${picImg(picOf(k))}${onDot(mateOf(k))}<span class="g"><span class="c1"><b>${esc(x.t)}</b>${isOn(mateOf(k)) ? '<span class="vh">온라인</span>' : ''}${srOf(k) ? '<i class="lk2" role="img" aria-label="보안 대화방">🔒</i>' : ''}${n > 2 ? `<small class="cn">${n}</small>` : ''}<small class="tm1">${pfd(k) ? `<span class="vh">위에 고정함</span>${ic('pinI')}` : ''}${tickOf(x.last)}${x.at ? tm(x.at - (st.off || 0)) : ''}</small></span>${warn ? `<small class="el e">${esc(warn)}</small>` : lastOf(x) || `<small class="pp">${n ? ic('two') + n + '명' : '지난 방'}</small>`}</span>`, nb = x.n ? `<span class="b${mu ? ' mu' : ''}">${x.n}</span>` : umk(k) ? `<span class="b um${mu ? ' mu' : ''}" role="img" aria-label="안 읽음으로 표시함"></span>` : '';
+  if (L) return `<div class="rr le"><button class="rw" data-act="leT" data-v="${k}" aria-pressed="${L.includes(k)}"><i class="ck1" aria-hidden="true">${ic('check')}</i>${inn}</button>${nb}</div>`;
+  return `<div class="rr" data-lp="rmenu" data-v="${k}" data-n="${esc(x.t + ' ' + (w.d || ''))}"><button class="rw" data-act="room" data-v="${k}">${inn}</button><button class="i" data-act="mute" data-v="${k}" aria-label="${esc(x.t)} 알림" aria-pressed="${!mu}">${ic(mu ? 'mute' : 'bell')}</button>${nb}</div>`;
+}
+/* 편집: 여러 방을 골라 한꺼번에 */
+const leL = () => rooms().filter(x => !isInv(x.k) && !inArc(x.k)).map(x => Object.assign(x, { n: unseen(x.k), t: roomName(x.k) })).sort((x, y) => pfd(y.k) - pfd(x.k) || y.at - x.at);
+function listEd() {
+  const L = leL(); view.le = view.le.filter(k => L.some(x => x.k === k)); const n = view.le.length, B = (a, i, t, c) => `<button data-act="${a}"${n ? '' : ' disabled'}${c ? ' class="red"' : ''}>${ic(i)}<span>${t}</span></button>`;
+  head(n ? n + '개 고름' : '대화방 고르기', 0, `<button class="t" data-act="leA">${n && n === L.length ? '모두 풀기' : '모두'}</button><button class="t" data-act="leX">완료</button>`); body(`<div class="cs">${L.map(card).join('')}</div><div class="leb"><div class="msb">${B('leR', 'check', '읽음')}${B('leK', 'nBox', '보관')}${B('leG', 'out', '나가기', 1)}</div></div>`);
+}
+/* 방을 열지 않고 읽음으로 */
+async function seeAll(k) { if (box.um) delete box.um[k]; if (secLk(k)) return false; for (const o of inRoom(k)) if (!o.mine && o.kind !== 'sys' && !hid(o) && !o.sn) { o.sn = 1; if (o.kind === 'text') read(o); else await saveItem(o); } else if (o.kind === 'sys' && !o.sn) { o.sn = 1; await saveItem(o); } return true; }
 const PINS = (id, l) => `<input ${PWI()} id="${id}" aria-label="${l}" placeholder="${l}" maxlength="64" data-ac="new-password" autocomplete="${hanOn ? 'off' : 'new-password'}" autocapitalize="off" spellcheck="false">`;
 /* '비밀번호 보기' 를 켜면 실제로 들어가는 영문을 보여 줌 */
 const kvT = () => PWT && !hanOn ? '' : '한글로 쳐도 같은 자리의 영문으로 들어가요';
@@ -1629,8 +1720,10 @@ function stat1(t) {
 function stat(o) {
   const T = sentTo(o), n = f => T.filter(f).length; if (!T.length) return ''; if (T.length === 1) return stat1(T[0]);
   if (T.some(t => t.dr || t.st === 'gone')) return `지우기 요청 · ${n(t => t.st === 'gone' || t.da === 'ok')}/${T.length} 지움`;
-  return `읽음 ${n(t => t.rd)} · 안읽음 ${n(t => !t.rd)}`;
+  const nr = n(t => t.nr); if (nr === T.length) return `받음 ${n(t => t.got)}/${T.length}`; return `읽음 ${n(t => t.rd)} · 안읽음 ${n(t => !t.rd && !t.nr)}${nr ? ` · 표시 끔 ${nr}` : ''}`;
 }
+/* 1.17.0 둘만의 글: 보냄 → 도착 → 읽음. 앱을 깔았는지 · 지웠는지는 알 수 없으므로 아는 것만 말함 */
+const whoT = t => { const p = personOf(t.c), s = seenT(t.c); return `✓ 보냈어요\n${t.got ? `✓ ${t.name}님 기기에 도착했어요 (${when(t.got)})` : `· ${t.name}님 기기에는 아직 도착하지 않았어요`}\n${t.nr ? '· 읽었는지는 알 수 없어요 (나나 상대가 읽음 표시를 껐어요)' : t.rd ? `✓ 읽었어요 (${when(t.rd)})` : '· 아직 안 읽었어요'}${t.got ? '' : `\n\n${p && !p.ok ? '상대가 지금 대화방을 쓸 수 없는 상태예요.' : '상대가 말앤말을 열면 도착해요.'} 휴대폰이 꺼졌는지, 앱을 지웠는지는 알 수 없어요.`}${s ? isOn(t.c) ? '\n지금 온라인이에요' : `\n마지막 접속: ${s.replace(' 접속', '')}` : ''}`; };
 const hm = t => { const d = new Date(t); return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0'); };
 /* 이 공부방에서 답을 기다리는 지우기 요청 (자료함에 담은 것도, 방에서 치운 것도) · 방 맨 위에 붙여 둠 */
 const delIn = k => [...items.values()].filter(o => !o.mine && o.dr && keyOf(o) === k).sort((a, b) => b.dr - a.dr);
@@ -1642,7 +1735,7 @@ const reH = o => { const L = reOf(o); return L.length ? `<div class="res">${L.ma
 /* 답장: 원래 글은 이 기기에 있는 것을 찾아 보여 줌 */
 const qOf = (id, k) => { const z = id && items.get(id); return z && keyOf(z) === k && z.kind !== 'sys' && !z.h && !hid(z) ? z : null; }, qName = z => z.mine ? '나' : personOf(z.f) ? nameOf(z.f) : z.name, qText = z => z.kind === 'text' ? titleOf(z) : KIND[z.kind] + ' ' + (z.fn || '');
 const quote = o => { if (!o.q) return ''; const z = qOf(o.q, keyOf(o)); return z ? `<button class="qt" data-act="qGo" data-v="${o.q}"><b>${esc(qName(z))}</b><small>${esc(qText(z))}</small></button>` : '<span class="qt"><small>원래 글이 없어요</small></span>'; };
-function qBar() { const e = root && q('#rb'); if (!e) return; const z = qOf(view.rq, view.k); if (!z) view.rq = ''; e.innerHTML = z ? `<div class="qb">${ic('re')}<span class="g"><b>${esc(qName(z))}에게 답장</b><small class="el">${esc(qText(z))}</small></span><button class="i" data-act="qX" aria-label="답장 취소">${ic('x')}</button></div>` : ''; }
+function qBar() { const e = root && q('#rb'); if (!e) return; if (view.edm) { const o = items.get(view.edm); e.innerHTML = `<div class="qb">${ic('pen')}<span class="g"><b>글 고치기</b><small class="el">${esc(o ? titleOf(o) : '')}</small></span><button class="i" data-act="edX" aria-label="고치기 취소">${ic('x')}</button></div>`; return; } const z = qOf(view.rq, view.k); if (!z) view.rq = ''; e.innerHTML = z ? `<div class="qb">${ic('re')}<span class="g"><b>${esc(qName(z))}에게 답장</b><small class="el">${esc(qText(z))}</small></span><button class="i" data-act="qX" aria-label="답장 취소">${ic('x')}</button></div>` : ''; }
 /* ＋ 칸: 좁은 휴대폰에서도 늘 한 줄. 짧은 이름만 보이고 긴 이름은 읽어 주기용 */
 let txF = false;   /* 누르기 바로 전에 입력칸에 있었는지 = 키보드가 떠 있었는지 */
 const attX = () => { const a = q('#att'), m = q('#emo'), p = q('[data-act=plus]'), g = q('[data-act=emo]'); if (a) a.hidden = true; if (m) m.hidden = true; if (p) p.setAttribute('aria-expanded', 'false'); if (g) g.setAttribute('aria-expanded', 'false'); };
@@ -1657,18 +1750,23 @@ async function reText(w, x, say, f, same) {
 function bubble(o, a, z) {
   if (o.kind === 'sys') return `<small class="day">${esc(o.text)}</small>`; const file = o.kind !== 'text', vd = o.kind === 'video', im = o.kind === 'image' || vd, same = x => !!x && x.kind !== 'sys' && !!x.mine === !!o.mine && (!!o.mine || x.f === o.f) && new Date(x.at).toDateString() === new Date(o.at).toDateString();
   if (hid(o) && !(view.opn || []).includes(o.id)) return `<button class="day blk" data-act="blkS" data-v="${o.id}">차단한 분의 ${o.kind === 'text' ? '글이에요' : '자료예요'} · 보기</button>`;
-  const ct = same(a), last = !same(z) || hm(z.at) !== hm(o.at), s = o.mine ? stat(o) : '', T = o.mine ? sentTo(o) : [], all = T.length > 0 && T.every(x => x.rd && !x.dr && x.st !== 'gone'), sh = !s ? '' : o.room && T.length ? `<button class="t rds" data-act="who" data-v="${o.id}">${all ? `<span class="vh">${s}</span>${TICK}` : s}</button>` : `<span class="rds">${all ? `<span class="vh">${s}</span>${TICK}` : s}</span>`;
-  return `<div class="ln${o.mine ? ' me' : ''}${ct ? ' ct' : ''}${view.ms ? ' ms' + (view.ms.includes(o.id) ? ' on' : '') : ''}">${view.ms ? `<button class="mk1" data-act="msT" data-v="${o.id}" aria-pressed="${view.ms.includes(o.id)}" aria-label="고르기: ${esc(titleOf(o))}">${ic('check')}</button>` : ''}${!o.mine && !ct ? `<small class="wh">${av('', o.f)}<b>${esc(personOf(o.f) ? nameOf(o.f) : o.name)}</b></small>` : ''}<div class="bl"><div class="bb v${file ? ' f' : ''}" data-lp="menu" data-v="${o.id}">${quote(o)}${!file ? `<div class="tx">${esc(o.text)}</div>${view.tr && view.tr[o.id] ? `<div class="trx">${esc(view.tr[o.id])}</div>` : ''}` : `<button${im ? ` class="im${vd ? ' vd' : ''}"` : ''} data-act="item" data-v="${o.id}" aria-label="${esc(KIND[o.kind] + ' ' + o.fn)} 열기">${im ? `<canvas data-th="${o.id}" width="220" height="150"></canvas>${vd ? `<i class="pl" aria-hidden="true"></i><small class="du">${o.sec ? clock(o.sec) + ' · ' : ''}${mb(o.size)}</small>` : ''}` : `${kt(o)}<span><b>${lk(o)}${esc(o.fn)}</b><br><small>${mb(o.size)}${sec(o) ? '<br>' + SECT(o) : ''}</small></span>`}</button>${!o.v && !o.mine ? `<button class="i" data-act="keep" data-v="${o.id}" aria-label="${getT(o)}">${ic('down')}</button>` : ''}`}</div>
-  <div class="mt">${o.mine ? reH(o) : ''}${last || o.mine || o.v || reOf(o).length ? `<small>${hm(o.at)}${o.v ? ' · 자료함에 있어요' : ''}</small>` : ''}${sh}${o.mine ? '' : reH(o)}<button class="t mo" data-act="menu" data-v="${o.id}" aria-label="더 보기">⋯</button></div></div>${im && sec(o) ? `<small>🔒 ${SECT(o)}</small>` : ''}${askBox(o)}</div>`;
+  const ct = same(a), last = !same(z) || hm(z.at) !== hm(o.at), s = o.mine ? stat(o) : '', T = o.mine ? sentTo(o) : [], all = T.length > 0 && T.every(x => x.rd && !x.dr && x.st !== 'gone'), sh = !s ? '' : T.length ? `<button class="t rds" data-act="who" data-v="${o.id}">${all ? `<span class="vh">${s}</span>${TICK}` : s}</button>` : `<span class="rds">${all ? `<span class="vh">${s}</span>${TICK}` : s}</span>`;
+  return `<div class="ln${o.mine ? ' me' : ''}${ct ? ' ct' : ''}${view.ms ? ' ms' + (view.ms.includes(o.id) ? ' on' : '') : ''}">${view.ms ? `<button class="mk1" data-act="msT" data-v="${o.id}" aria-pressed="${view.ms.includes(o.id)}" aria-label="고르기: ${esc(titleOf(o))}">${ic('check')}</button>` : ''}${!o.mine && !ct ? `<small class="wh">${av('', o.f)}<b>${esc(personOf(o.f) ? nameOf(o.f) : o.name)}</b></small>` : ''}<div class="bl"><div class="bb v${file ? ' f' : ''}" data-lp="menu" data-v="${o.id}">${quote(o)}${!file ? `<div class="tx">${txL(o.text)}</div>${view.tr && view.tr[o.id] ? `<div class="trx">${esc(view.tr[o.id])}</div>` : ''}` : `<button${im ? ` class="im${vd ? ' vd' : ''}"` : ''} data-act="item" data-v="${o.id}" aria-label="${esc(KIND[o.kind] + ' ' + o.fn)} 열기">${im ? `<canvas data-th="${o.id}" width="220" height="150"></canvas>${vd ? `<i class="pl" aria-hidden="true"></i><small class="du">${o.sec ? clock(o.sec) + ' · ' : ''}${mb(o.size)}</small>` : ''}` : `${kt(o)}<span><b>${lk(o)}${esc(o.fn)}</b><br><small>${mb(o.size)}${sec(o) ? '<br>' + SECT(o) : ''}</small></span>`}</button>${!o.v && !o.mine ? `<button class="i" data-act="keep" data-v="${o.id}" aria-label="${getT(o)}">${ic('down')}</button>` : ''}`}</div>
+  <div class="mt">${o.mine ? reH(o) : ''}${last || o.mine || o.v || o.ed || reOf(o).length ? `<small>${hm(o.at)}${o.ed ? ' · 고침' : ''}${o.v ? ' · 자료함에 있어요' : ''}</small>` : ''}${sh}${o.mine ? '' : reH(o)}<button class="t mo" data-act="menu" data-v="${o.id}" aria-label="더 보기">⋯</button></div></div>${im && sec(o) ? `<small>🔒 ${SECT(o)}</small>` : ''}${askBox(o)}</div>`;
 }
 function paintLog(force) {
-  const e = q('#log'); if (!e || view.pg !== 'room') return; const k = view.k, all = (secLk(k) ? [] : inRoom(k)).filter(o => !view.q || (o.kind !== 'sys' && titleOf(o).concat(o.text || '').toLowerCase().includes(view.q.toLowerCase()))), max = view.max || LOG_N, L = all.slice(-max), m = q('main'), top0 = m.scrollTop, low = m.scrollHeight - m.scrollTop - m.clientHeight < 120;
+  const e = q('#log'); if (!e || view.pg !== 'room') return; const k = view.k, all = (secLk(k) ? [] : inRoom(k)).filter(o => !view.q || (o.kind !== 'sys' && titleOf(o).concat(o.text || '').toLowerCase().includes(view.q.toLowerCase()))), max = view.max || LOG_N, L = all.slice(-max), m = q('main'), top0 = m.scrollTop, low = m.scrollHeight - m.scrollTop - m.clientHeight < 120, first = !view.kn, up = view.up = view.up || new Set();
+  /* 위로 올려 보는 동안 온 글: 읽음으로 하지 않고 ↓ 단추에 숫자로 */
+  if (!secLk(k)) { const A = inRoom(k); if (first) { if (A.length) view.kn = new Set(A.map(o => o.id)); } else for (const o of A) if (!view.kn.has(o.id)) { view.kn.add(o.id); if (!low && !o.mine && o.kind !== 'sys' && !hid(o)) up.add(o.id); } } if (low || first) up.clear();
   const dq = q('#dq'), dh = delBar(k) + holdBar(k) + pinBar(k) + markBar(k); if (dq && dq.dataset.h !== dh) { dq.dataset.h = dh; dq.innerHTML = dh; }
-  let day = ''; const h = (view.q ? `<div class="n r"><span class="g">'${esc(view.q)}' ${all.length}개 찾았어요</span><button data-act="findX">찾기 끝</button></div>` : '') + (all.length > max ? '<button class="t day" data-act="older">지난 글 더 보기</button>' : '') + (L.map((o, i) => { const d = new Date(o.at), x = `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`, s = x === day ? '' : `<div class="dd"><span>${ic('cal')}${x}</span></div>`; day = x; return s + bubble(o, L[i - 1], L[i + 1]); }).join('') + (!box.lph && L.some(o => o.kind !== 'sys') ? '<small class="day">글을 길게 누르면 반응 · 답장 · 지우기를 할 수 있어요</small>' : '') + (view.q ? '' : outHtml(k)) || (secLk(k) ? `<div class="c"><b>🔒 보안 대화방이에요</b><p>${st.other ? '이 기기에서는 지난 대화를 볼 수 없어요.' : navigator.onLine === false || secOff ? '인터넷에 연결되면 지난 대화가 다시 보여요.' : '지난 대화를 불러오는 중이에요.'}</p></div>` : '') || '<p class="m day">첫 글이나 자료를 보내 보세요. 이 대화방 사람만 볼 수 있어요.</p>');
-  if (h !== logKey || force) { logKey = h; e.innerHTML = h; e.querySelectorAll('[data-th]').forEach(x => { const c = thumbs.get(x.dataset.th); if (c) x.replaceWith(c); else thumb(x); }); if (view.ms) m.scrollTop = top0; else if (low || force) m.scrollTop = 1e9; }
+  let day = ''; const h = (view.q ? `<div class="n r"><span class="g">'${esc(view.q)}' ${all.length}개 찾았어요</span><button data-act="findX">찾기 끝</button></div>` : '') + (all.length > max ? '<button class="t day" data-act="older">지난 글 더 보기</button>' : '') + (L.map((o, i) => { const d = new Date(o.at), x = `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`, s = x === day ? '' : `<div class="dd"><span>${ic('cal')}${x}</span></div>`; day = x; return s + (o.id === view.un ? '<div class="dd un"><span>여기부터 안 읽음</span></div>' : '') + bubble(o, L[i - 1], L[i + 1]); }).join('') + (!box.lph && L.some(o => o.kind !== 'sys') ? '<small class="day">글을 길게 누르면 반응 · 답장 · 지우기를 할 수 있어요</small>' : '') + (view.q ? '' : outHtml(k)) || (secLk(k) ? `<div class="c"><b>🔒 보안 대화방이에요</b><p>${st.other ? '이 기기에서는 지난 대화를 볼 수 없어요.' : navigator.onLine === false || secOff ? '인터넷에 연결되면 지난 대화가 다시 보여요.' : '지난 대화를 불러오는 중이에요.'}</p></div>` : '') || '<p class="m day">첫 글이나 자료를 보내 보세요. 이 대화방 사람만 볼 수 있어요.</p>');
+  if (h !== logKey || force) { logKey = h; e.innerHTML = h; e.querySelectorAll('[data-th]').forEach(x => { const c = thumbs.get(x.dataset.th); if (c) x.replaceWith(c); else thumb(x); }); if (view.ms || !(low || first)) m.scrollTop = top0; else m.scrollTop = 1e9; }
   /* 글은 방에 보이면 읽음, 사진은 그림이 뜨면 읽음, 음성·동영상·PDF 는 열면 읽음 */
-  for (const o of L) if (!o.mine && o.kind !== 'sys' && !hid(o)) { if (o.kind === 'text') { o.sn = 1; read(o); } else if (!o.sn) { o.sn = 1; saveItem(o).catch(() => { }); } }
+  for (const o of L) if (!o.mine && o.kind !== 'sys' && !hid(o) && !up.has(o.id)) { if (o.kind === 'text') { o.sn = 1; read(o); } else if (!o.sn) { o.sn = 1; saveItem(o).catch(() => { }); } }
+  dnB();
 }
+/* 맨 아래로 */
+function dnB() { const e = root && q('#dnb'); if (!e) return; const m = q('main'), n = view.pg === 'room' && view.up ? view.up.size : 0, on = view.pg === 'room' && !view.ms && (n > 0 || m.scrollHeight - m.scrollTop - m.clientHeight > 400); if (e.hidden === on) e.hidden = !on; const h = ic('dn') + (n ? `<span class="b">${n}</span>` : ''); if (e.dataset.n !== String(n)) { e.dataset.n = n; e.innerHTML = h; e.setAttribute('aria-label', n ? `맨 아래로 · 새 글 ${n}개` : '맨 아래로'); } }
 /* 동영상 첫 장면: 한 번에 하나씩 만들고, 만든 작은 그림은 자료 기록 안에 잠가 둠 */
 let shotP = Promise.resolve();
 const shot = b => new Promise((ok, no) => {
@@ -1692,7 +1790,7 @@ async function thumb(c) {
 /* 아래 글 쓰는 줄: 모양이 바뀔 때만 다시 그려서, 쓰던 글과 자판이 그대로 있게 */
 function paintBar() {
   const e = q('footer'); if (view.pg !== 'room') return;
-  if (view.ms) { const n = view.ms.length, m = 'ms' + n; if (barMode === m) return; barMode = m; const B = (a, i, t, c) => `<button data-act="${a}"${n || a === 'msX' ? '' : ' disabled'}${c ? ' class="red"' : ''}>${ic(i)}<span>${t}</span></button>`; e.innerHTML = `<div class="msb"><b role="status">${n}개 고름</b>${srOf(view.k) ? '' : B('msCp', 'copy', '복사') + (st.other ? '' : B('msFw', 'fwd', '전달')) + B('msCap', 'cap', '캡처')}${B('msDel', 'bin', '삭제', 1)}${B('msX', 'x', '취소')}</div>`; return; }
+  if (view.ms) { const n = view.ms.length, m = 'ms' + n; if (barMode === m) return; barMode = m; const B = (a, i, t, c) => `<button data-act="${a}"${n || a === 'msX' ? '' : ' disabled'}${c ? ' class="red"' : ''}>${ic(i)}<span>${t}</span></button>`; e.innerHTML = `<div class="msb"><b role="status">${n}개 고름</b>${srOf(view.k) ? '' : B('msCp', 'copy', '복사') + (st.other ? '' : B('msFw', 'fwd', '전달')) + (st.other ? '' : B('msKp', 'box', '담기')) + B('msCap', 'cap', '캡처')}${B('msDel', 'bin', '삭제', 1)}${B('msX', 'x', '취소')}</div>`; return; }
   const k = view.k, P = people(k), c = P.find(f => chg[f.c]), s = sending && !sending.txt ? sending : null;
   const [why, bt] = st.other ? hereRun ? ['이 기기로 바꾸는 중…', ''] : srv17() ? ['휴대폰과 연결하면 여기서도 쓸 수 있어요.', '<button class="a" data-act="linkOn">연결하기</button>'] : ['새 글은 지금 다른 기기로 가요.', '<button class="a" data-act="here">여기서 이어 쓰기</button>'] : isG(k) && !groupOf(k) ? ['이 대화방에서 나왔어요. 지난 글만 볼 수 있어요.', '<button data-act="clear">대화방 지우기</button>'] : !isG(k) && !P.length ? ['연결이 끊긴 분이에요. 지난 글만 볼 수 있어요.', '<button data-act="clear">대화방 지우기</button>']
     : c ? [nameOf(c.c) + '님의 열쇠가 바뀌었어요. 확인하면 다시 보낼 수 있어요.', `<button class="a" data-act="friend" data-v="${c.c}">확인하기</button>`] : !P.length ? ['지금은 나만 있어요. 친구를 초대해 주세요.', newSrv() && groupOf(k).own === st.code ? `<button class="a" data-act="linkGo" data-v="${k}">초대하기</button>` : ''] : !P.some(f => f.ok) ? ['지금은 받을 수 있는 분이 없어요.', ''] : ['', ''];
@@ -1701,7 +1799,7 @@ function paintBar() {
     barMode = mode;
     e.innerHTML = mode === 'cut' ? '<div class="r mid"><span class="g"><b id="cp" role="status"></b><br><small>끝날 때까지 켜 두세요</small></span><button data-act="cutNo">취소</button></div><div class="bar"><i id="cb"></i></div>' : why ? `<div class="r mid"><span class="g m">${esc(why)}</span>${bt}</div>` : rec ? '<div class="r mid"><span class="g e" role="status">녹음하고 있어요 (10분까지)</span><button data-act="recNo">취소</button><button class="a" data-act="rec">녹음 마치기</button></div>'
       : `<div id="sb" role="status"></div><div id="rb"></div><div id="dc" hidden></div><div class="r"><button class="i" data-act="plus" aria-label="더 하기" aria-expanded="false">${ic('plus')}</button><button class="i" data-act="dic" aria-label="말로 쓰기" aria-pressed="false">${ic('mic')}</button><div class="tin"><textarea id="txt" rows="1" maxlength="${TEXT_MAX}" aria-label="보낼 글" placeholder="메시지 입력…"></textarea><button class="i" data-act="emo" aria-label="이모티콘" aria-expanded="false">${ic('smile')}</button></div><button class="i a" data-act="sendTxt" aria-label="보내기">${ic('send')}</button></div><div id="emo" hidden></div><div class="trw" id="trw" role="status" hidden></div><div id="att" hidden>${ATT(k)}</div><input type="file" id="file" multiple hidden accept="${TCH ? ACC.replace('image/*,video/*,', '') : ACC}"><input type="file" id="cam1" hidden accept="image/*" capture="environment"><input type="file" id="pics" multiple hidden accept="image/*,video/*">`;
-    if (mode === 'on') q('#txt').value = view.text || '';
+    if (mode === 'on') { const t = q('#txt'); t.value = view.text || ''; if (t.value) t.style.height = Math.min(130, Math.max(42, t.scrollHeight + 2)) + 'px'; }
   }
   if (mode === 'cut') { const p = Math.floor(cut.p * 100); q('#cp').textContent = p ? `동영상 줄이는 중 · ${p}%` : '동영상 준비 중'; q('#cb').style.width = p + '%'; }
   if (mode !== 'on') return; qBar(); e.querySelectorAll('.r button,#att button').forEach(b => { b.disabled = !!s && b.dataset.act !== 'sendTxt'; });
@@ -1725,13 +1823,13 @@ async function sendAll(L, dl) {
   if (sending && sending.txt) { const v = view, k0 = K; while (pumpP && K === k0) await pumpP; if (K !== k0) return []; if (view !== v) return L; }
   if (sending) { toast('앞의 것을 보내는 중이에요'); return L; }
   const k = view.k, ep = epoch, s = sending = { i: 0, n: L.length, p: 0 }; let i = 0; paintBar(); awake(1);
-  try { for (; i < L.length; i++) { s.i = i; s.p = 0; paintBar(); if (st.cached) await ready(); if (ep !== epoch) return []; await sendOne(L[i], k, dl, p => { if (ep === epoch) { s.p = p; paintBar(); } }); if (ep !== epoch) return []; paintLog(true); } return []; }
+  try { for (; i < L.length; i++) { s.i = i; s.p = 0; paintBar(); if (st.cached) await ready(); if (ep !== epoch) return []; await sendOne(L[i], k, dl, p => { if (ep === epoch) { s.p = p; paintBar(); } }); if (ep !== epoch) return []; paintLog(true); q('main').scrollTop = 1e9; } return []; }
   catch (e) { if (ep !== epoch) return []; toast(errT(e)); return L.slice(i); }
   finally { awake(0); if (ep === epoch) { sending = null; paintBar(); refresh(); if (outQ.length) pumpT(); } }
 }
 const OBJ = { image: '사진을', audio: '음성을', video: '동영상을', pdf: 'PDF를', file: '파일을' };
 async function offer(L) {
-  const w = view, a = await ask({ title: L.length > 1 ? `${L.length}개를 보낼까요?` : OBJ[L[0].kind] + ' 보낼까요?', text: L.map(x => `${x.name} (${mb(x.blob.size)})`).join('\n') + (L.some(x => x.kind === 'file') ? '\n\n⚠️ PPT · 한글 · 워드 · 엑셀 파일은 보안 파일로 보낼 수 없어요. 받는 분이 휴대폰에 저장하고 다른 사람에게 전달할 수 있어요.' : ''), check: '🔒 보안 파일로 보내기', note: '켜면 받는 분은 자료함에만 받을 수 있고, 휴대폰 파일로 저장하거나 다른 사람에게 전달할 수 없어요. 대화방이 없어지면 받은 분의 자료함에서도 함께 사라져요. 보안 파일은 앱 안에서 바로 볼 수 있는 사진 · 음성 · 동영상 · PDF만 돼요.', ok: '보내기' });
+  const w = view, pu = L.length === 1 && L[0].kind === 'image' ? URL.createObjectURL(L[0].blob) : ''; if (pu) setTimeout(() => URL.revokeObjectURL(pu), 60000); const a = await ask({ ...(pu ? { pic: `<img class="ofi" src="${pu}" alt="보낼 그림">` } : {}), title: L.length > 1 ? `${L.length}개를 보낼까요?` : OBJ[L[0].kind] + ' 보낼까요?', text: L.map(x => `${x.name} (${mb(x.blob.size)})`).join('\n') + (L.some(x => x.kind === 'file') ? '\n\n⚠️ PPT · 한글 · 워드 · 엑셀 파일은 보안 파일로 보낼 수 없어요. 받는 분이 휴대폰에 저장하고 다른 사람에게 전달할 수 있어요.' : ''), check: '🔒 보안 파일로 보내기', note: '켜면 받는 분은 자료함에만 받을 수 있고, 휴대폰 파일로 저장하거나 다른 사람에게 전달할 수 없어요. 대화방이 없어지면 받은 분의 자료함에서도 함께 사라져요. 보안 파일은 앱 안에서 바로 볼 수 있는 사진 · 음성 · 동영상 · PDF만 돼요.', ok: '보내기' });
   if (!a || view !== w) return;
   if (a.on && L.some(x => x.kind === 'file')) {
     const ok = L.filter(x => x.kind !== 'file'), how = await ask({ title: '보안 파일로 보낼 수 없어요', text: L.filter(x => x.kind === 'file').map(x => x.name).join('\n') + '\n\nPPT · 한글 · 워드 · 엑셀 파일은 앱 안에서 열 수 없어서 보안 파일로 보낼 수 없어요. 보안 파일은 사진 · 음성 · 동영상 · PDF만 돼요.', list: [ok.length && ['ok', `나머지 ${ok.length}개만 보안 파일로 보내기`], ['all', '보안 없이 일반 파일로 보내기']].filter(Boolean) });
@@ -1740,7 +1838,7 @@ async function offer(L) {
   const left = await sendAll(L, !a.on); if (left.length && K && view === w && await ask({ title: `${left.length}개를 보내지 못했어요`, text: '다시 보낼까요?', ok: '다시 보내기' })) offer(left);
 }
 const inviteUrl = () => 'https://malnmal.com/?vf=' + st.code;
-const fcard = f => `<div class="rr" data-n="${esc(f.name)}" data-lp="frMenu" data-v="${f.c}"><button class="rw" data-act="friend" data-v="${f.c}">${av('', f.c)}<span class="g"><b>${esc(f.name)}</b>${chg[f.c] ? '<small class="e">열쇠가 바뀌었어요 · 눌러서 확인</small>' : f.ok ? seenLine(f.c) : '<small>지금은 자료함을 쓸 수 없는 상태예요</small>'}</span></button><button class="tb" data-act="talk" data-v="${f.c}" aria-label="대화하기: ${esc(f.name)}">${ic('nChat')}</button></div>`;
+const fcard = f => `<div class="rr" data-n="${esc(f.name)}" data-lp="frMenu" data-v="${f.c}"><button class="rw" data-act="friend" data-v="${f.c}">${av('', f.c)}${onDot(f.c)}<span class="g"><b>${esc(f.name)}</b>${chg[f.c] ? '<small class="e">열쇠가 바뀌었어요 · 눌러서 확인</small>' : f.ok ? seenLine(f.c) : '<small>지금은 자료함을 쓸 수 없는 상태예요</small>'}</span></button><button class="tb" data-act="talk" data-v="${f.c}" aria-label="대화하기: ${esc(f.name)}">${ic('nChat')}</button></div>`;
 const waitF = () => st.friends.filter(f => f.st === 'out').map(f => `<div class="c"><div class="r"><span class="g">${code2(f.c)}<br><small>상대의 허락을 기다리는 중</small></span><button data-act="no" data-v="${f.c}">요청 취소</button></div></div>`).join('');
 /* 첫 글자로 묶기: 한글은 첫소리, 영문은 첫 글자 */
 const cho = s => { const c = String(s || '').normalize('NFC').trim()[0] || '#', n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ'[n / 588 | 0] : /[a-z]/i.test(c) ? c.toUpperCase() : '#'; };
@@ -1762,6 +1860,12 @@ const pkUI = (F, go1, lab) => `<div class="pkt"><div class="pks" id="pks"${view.
   <div class="ls pkl">${pkSort(F).map(f => { const b = (mates().get(f.c) || {}).b || ''; return `<button class="rw" data-act="pickOne" data-v="${f.c}" data-n="${esc(f.name + ' ' + choA(f.name) + ' ' + b)}" aria-pressed="${view.sel.includes(f.c)}"${f.ok ? '' : ' disabled'}>${av('', f.c)}<span class="g"><b>${esc(f.name)}</b>${f.ok ? b ? `<small class="el">${esc(b)}</small>` : '' : '<small>지금은 자료함을 쓸 수 없는 상태예요</small>'}</span><span class="ck" aria-hidden="true">${ic('check')}</span></button>`; }).join('')}</div>${NONE}<div class="pkb"><button class="a" id="pkg" data-act="${go1}" data-l="${lab}">${lab}</button></div>`;
 /* 고를 때마다 전부 다시 그리지 않음 (찾던 글자 · 보던 자리 · 자판이 그대로) */
 function pkSet() { const n = view.sel.length, b = q('#pkg'), t = q('#pks'), h = q('header h1'); if (!b) return; root.querySelectorAll('.pkl [data-act=pickOne]').forEach(x => x.setAttribute('aria-pressed', view.sel.includes(x.dataset.v))); t.innerHTML = pkTop(); t.hidden = !n; t.scrollLeft = 1e9; b.textContent = b.dataset.l + (n ? ` (${n}명)` : ''); b.disabled = !n && b.dataset.act === 'pickGo'; if (h && b.dataset.act === 'pkNext') h.textContent = n ? `친구 고르기 (${n}명)` : '친구 고르기'; }
+/* 1.17.0 모아 보기: 이 기기에 받아 둔 것만. 링크는 미리 열어 보지 않음 */
+const URLR = /https?:\/\/[^\s<>"'\u3131-\u318e\uac00-\ud7a3]+/gi, urlC = u => u.replace(/[.,!?;:)\]}]+$/, ''), urlOk = u => { try { return /^https?:$/.test(new URL(u).protocol); } catch (e) { return false; } }, linksOf = o => o.kind === 'text' ? ((o.text || '').match(URLR) || []).map(urlC).filter(urlOk) : [];
+const urlA = (u, c, h) => `<a${c ? ` class="${c}"` : ''} href="${esc(u)}" target="_blank" rel="noopener noreferrer" data-act="url" data-v="${esc(u)}">${h}</a>`;
+/* 글은 모두 글자로 바꾼 뒤 http(s) 주소만 누를 수 있게. 미리 열어 보지 않음 */
+function txL(t) { let i = 0, h = ''; t = String(t || ''); for (const m of t.matchAll(URLR)) { const u = urlC(m[0]); if (!urlOk(u)) continue; h += esc(t.slice(i, m.index)) + urlA(u, 'lk', esc(u.length > 64 ? u.slice(0, 40) + '…' + u.slice(-16) : u)); i = m.index + u.length; } return h + esc(t.slice(i)); }
+const ALL = k => { const A = secLk(k) ? [] : inRoom(k).filter(o => o.kind !== 'sys' && !hid(o)).reverse(); return { img: A.filter(o => /^(image|video)$/.test(o.kind)), file: A.filter(o => /^(audio|pdf|file)$/.test(o.kind)), link: A.flatMap(o => linksOf(o).map(u => ({ o, u }))) }; };
 const PG = {
   /* 보관한 공부방 */
   arc() {
@@ -1780,7 +1884,7 @@ const PG = {
     body(`<div class="c"><b>내 코드</b><div class="r"><span class="code g">${code2(st.code)}</span><button data-act="copy">코드 복사</button></div><button data-act="qr">QR 보여 주기</button><small>친구가 QR을 찍거나 이 코드를 넣어 요청하고, 내가 허락하면 연결돼요.</small></div>
     <form class="c" data-f="add"><b>친구 코드나 초대 링크 넣기</b><input type="text" id="fc" aria-label="친구 코드나 초대 링크" placeholder="ABCDE-12345 또는 받은 링크" maxlength="600" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(view.vf || '')}"><button class="a">허락하고 요청 보내기</button></form>${waitF()}`);
   },
-  room() { q('header').dataset.h = ''; roomHead(); body('<div id="dq" style="position:sticky;top:0;z-index:2"></div><div class="log" id="log" role="log"></div>'); barMode = ''; paintLog(true); paintBar(); },
+  room() { if (!view.dfi) { view.dfi = 1; if (!view.text) view.text = dftOf(view.k); } q('header').dataset.h = ''; roomHead(); body('<div id="dq" style="position:sticky;top:0;z-index:2"></div><div class="log" id="log" role="log"></div>'); barMode = ''; paintLog(true); paintBar(); },
   /* 친구 고르기: 새 방 만들기 · 방에 초대하기 */
   pick() {
     const k = view.k, have = !k ? [] : isG(k) ? (groupOf(k) || { mem: [] }).mem.map(m => m.c) : [k], F = st.friends.filter(f => f.st === 'on' && !have.includes(f.c)), n = view.sel.length;
@@ -1794,9 +1898,17 @@ const PG = {
     body(`<div class="c inf"><b class="nm">${esc(roomName(k))}${g ? ` <small>${g.mem.length}명</small>` : ''}</b>
     ${g && (box.rooms[k] || {}).d ? `<small>${esc(box.rooms[k].d)}</small>` : ''}${srOf(k) ? '<small>🔒 보안 대화방 · 인터넷에 연결되어 있을 때만 지난 대화가 보여요</small><small>' + NOAI + '</small>' : ''}${g ? `<button data-act="nick" data-v="${k}">대화방 이름 바꾸기</button>` : `<button data-act="friend" data-v="${k}">친구 정보 · 안전 번호</button>`}<button data-act="invite"${dis}>친구 초대</button>${own && newSrv() ? `<button data-act="linkGo" data-v="${k}"${dis}>카카오톡 · 단톡방으로 초대</button>${g.lk ? `<button data-act="unlink" data-v="${k}"${dis}>초대 링크 끊기</button>` : ''}` : ''}
     <label class="tg"><span class="g"><b>새 글 알림</b></span><input type="checkbox" role="switch" class="sw" data-mu="${k}" aria-label="새 글 알림"${muted(k) ? '' : ' checked'}></label><label class="tk"><input type="checkbox" id="ttl" aria-label="하루 뒤 지우기"${ttlOf(k) ? ' checked' : ''}${(g && !own) || st.other ? ' disabled' : ''}><span class="g"><b>하루 뒤 지우기</b><small>${g ? own ? '방장인 나만 바꿀 수 있어요. ' : '방장만 바꿀 수 있어요. ' : '두 사람 모두 바꿀 수 있어요. '}켜면 전에 나눈 것까지 이 대화방의 글과 자료가 하루 뒤 모두에게서 지워져요. 다운받은 것은 남아요.</small></span></label></div>
-    ${g ? `<div class="tt">함께하는 사람</div><div class="ls">${g.mem.map(m => { const t = `${av(m.name, m.c)}<span class="g"><b>${esc(m.name)}${m.c === st.code ? ' <small>나</small>' : ''}</b>${m.c === g.own ? '<small>방장</small>' : ''}</span>`; return m.pk ? `<div class="rr"><button class="rw" data-act="friend" data-v="${m.c}" aria-label="${esc(m.name)} 정보">${t}</button>${own ? `<button class="t" style="margin-right:8px" data-act="kick" data-v="${m.c}" aria-label="${esc(m.name)} 내보내기"${dis}>내보내기</button>` : ''}</div>` : `<div class="rw">${t}</div>`; }).join('')}</div>` : ''}
+    <div class="tb3 al3">${(z => [['img', 'pic', '사진 · 동영상'], ['file', 'doc', '파일'], ['link', 'fwd', '링크']].map(([v, i, n]) => `<button data-act="all" data-v="${k}|${v}">${ic(i)}<span>${n}</span><small>${z[v].length}</small></button>`).join(''))(ALL(k))}</div>
+    ${g ? `<div class="tt">함께하는 사람</div><div class="ls">${g.mem.map(m => { const t = `${av(m.name, m.c)}<span class="g"><b>${esc(m.name)}${m.c === st.code ? ' <small>나</small>' : ''}</b>${m.c === g.own ? '<small>방장</small>' : ''}${m.c === st.code ? '' : m.w ? '<small>초대함 · 아직 안 들어왔어요</small>' : m.pk && !m.ok ? '<small>지금은 대화방을 쓸 수 없는 상태예요</small>' : seenLine(m.c)}</span>`; return m.pk ? `<div class="rr"><button class="rw" data-act="friend" data-v="${m.c}" aria-label="${esc(m.name)} 정보">${t}</button>${own ? `<button class="t" style="margin-right:8px" data-act="kick" data-v="${m.c}" aria-label="${esc(m.name)} 내보내기"${dis}>내보내기</button>` : ''}</div>` : `<div class="rw">${t}</div>`; }).join('')}</div>` : ''}
     <button class="ob gy" data-act="clear" data-v="${k}">${ic('trash')}대화 지우기</button><small class="hint">내 휴대폰에서만 지워져요. 상대에게는 그대로 있어요.</small>
     <button class="ob" data-act="${g ? 'leave' : 'bye'}" data-v="${k}"${dis}>${ic('out')}대화방 나가기</button><small class="hint">${g ? own ? '나만 나가거나, 모두에게서 방을 지울 수 있어요.' : '다시 들어오려면 초대를 받아야 해요.' : '친구는 그대로 남아요. 다시 대화하려면 친구 화면에서 새로 열면 돼요.'}</small>`);
+  },
+  all() {
+    const k = view.k, A = ALL(k), t = view.at || 'img', L = A[t], who = o => o.mine ? '나' : personOf(o.f) ? nameOf(o.f) : o.name; head('모아 보기', 1, '', esc(roomName(k)));
+    body(`<div class="tb3" role="group" aria-label="모아 보기 나누기">${[['img', '사진·영상'], ['file', '파일'], ['link', '링크']].map(([v, n]) => `<button data-act="allT" data-v="${v}" aria-pressed="${t === v}">${n}${A[v].length ? ` <span class="n1">${A[v].length}</span>` : ''}</button>`).join('')}</div>${!L.length ? `<div class="em"><p>${secLk(k) ? '인터넷에 연결되면 보여요' : { img: '주고받은 사진과 동영상이 없어요', file: '주고받은 파일이 없어요', link: '주고받은 링크가 없어요' }[t]}</p></div>`
+      : t === 'img' ? `<div class="gal">${L.map(o => `<button data-act="item" data-v="${o.id}" aria-label="${esc(KIND[o.kind] + ' ' + who(o) + ' ' + when(o.at))}"><canvas data-tn="${o.id}" width="120" height="120"></canvas>${o.kind === 'video' ? '<i class="pl" aria-hidden="true"></i>' : ''}${sec(o) ? '<i class="lk2" aria-hidden="true">🔒</i>' : ''}</button>`).join('')}</div>`
+        : t === 'file' ? `<div class="ls">${L.map(o => `<button class="rw" data-act="item" data-v="${o.id}">${kt(o)}<span class="g"><b class="el">${lk(o)}${esc(o.fn || KIND[o.kind])}</b><small>${esc(who(o))} · ${when(o.at)} · ${mb(o.size)}</small></span></button>`).join('')}</div>`
+          : `<div class="ls">${L.map(x => urlA(x.u, 'rw', `${ic('fwd')}<span class="g"><b class="lu">${esc(x.u)}</b><small>${esc(who(x.o))} · ${when(x.o.at)}</small></span>`)).join('')}</div>`}<small class="hint">이 기기에 받아 둔 것만 보여요. 자료함으로 옮긴 것은 자료함에 있어요.</small>`); nails();
   },
   item() {
     const o = items.get(view.id); if (!o || (o.h && !o.v)) { go(view.bk || { tab: 'ch' }); return; } head(KIND[o.kind], 1); const chat = view.bk && view.bk.pg === 'room';
@@ -1818,7 +1930,7 @@ const PG = {
   set() {
     head('내정보', 0, '', '계정과 보안, 앱 설정을 관리해요'); const mp = myProf(); let em = '', rl = ''; try { em = (H.email && H.email()) || ''; rl = (H.role && H.role()) || ''; } catch (e) { } const R = (v, i, t, y) => `<button class="rw" data-act="pg" data-v="${v}">${ic(i)}<span class="g"><b>${t}</b></span>${y ? `<span class="vv">${esc(y)}</span>` : ic('next')}</button>`;
     body(`<button class="c me1" data-act="me">${av('', st.code)}<span class="g"><b>${esc((mp && mp.n) || st.name || '이름 없음')}${rl ? `<span class="rl">${esc(rl)}</span>` : ''}</b><small class="el">${esc(em)}</small>${mp && mp.b ? `<small>${esc(mp.b)}</small>` : ''}</span>${ic('next')}</button>
-    <div class="ls mel">${R('pw', 'key', '비밀번호 변경')}${R('sec', 'lock', '자료함 보안 설정')}${R('dev', 'dev', '다른 기기 연동')}${R('code', 'addF', '코드로 친구 연결')}${R('noti', 'bell', '알림 설정')}${R('look', 'lang', '언어 / 표시 설정')}${R('about', 'inf', '앱 정보', 'v' + (H.ver || VER))}</div>`);
+    <div class="ls mel">${R('pw', 'key', '비밀번호 변경')}${R('sec', 'lock', '자료함 보안 설정')}${R('dev', 'dev', '다른 기기 연동')}${R('code', 'addF', '코드로 친구 연결')}${R('noti', 'bell', '알림 설정')}${R('prv', 'two', '읽음 · 접속 표시')}${R('look', 'lang', '언어 / 표시 설정')}${R('about', 'inf', '앱 정보', 'v' + (H.ver || VER))}</div>`);
   },
   pw() { head('비밀번호 변경', 1); body(`${K.vpk ? `<form class="c" data-f="pw"><b>자료함 비밀번호 바꾸기</b>${PWO()}<input ${PWI()} id="p0" aria-label="지금 비밀번호" placeholder="지금 비밀번호" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false"><small>${PWH}</small>${PINS('p1', '새 비밀번호')}${PS}${PINS('p2', '새 비밀번호 한 번 더')}${PM}${KV()}${HNT}<div class="e" role="alert"></div><button>바꾸기</button></form><button class="t" data-act="forgotV">지금 비밀번호를 잊었어요</button>` : '<div class="c"><b>자료함 비밀번호</b><small>자료함을 처음 열 때 만들어요. 대화방은 비밀번호 없이 바로 열려요.</small></div>'}`); },
   /* 비밀번호를 잊었을 때: 힌트 → 복구 번호 → 비우고 새로 */
@@ -1837,6 +1949,7 @@ const PG = {
     if (st.other || !D.length) { body(`${otherBox()}${st.other ? '' : '<div class="c"><b>지금 이 기기에서 쓰고 있어요</b><p>여러 기기를 함께 쓰는 기능은 서버를 새 판으로 바꾸면 켜져요.</p></div>'}${lost1}`); return; }
     body(`<div class="c"><b>${ph ? '이 기기가 중심이에요' : '휴대폰에 연결된 기기예요'}</b><p>${ph ? `PC나 태블릿을 ${mx}대까지 연결해 같은 대화방을 함께 쓸 수 있어요.` : '글을 보내고 받는 것과 읽음 · 지우기가 휴대폰과 함께 맞춰져요. 기기 연결과 끊기는 휴대폰에서 해요.'}</p>${ph && D.length <= mx ? '<button class="a" data-act="devAdd">기기 연결하기</button>' : ''}</div>
     <div class="ls">${D.map(d => `<div class="rr"><div class="rw">${ic('dev')}<span class="g"><b>${esc(d.name)}${d.id === st.dv ? ' (이 기기)' : ''}</b><small>${d.main ? '중심 기기' : '연결한 기기'} · ${day(d.last)}</small></span></div>${ph && !d.main ? `<button data-act="devX" data-v="${d.id}" aria-label="${esc(d.name)} 끊기">끊기</button>` : ''}</div>`).join('')}</div>
+    ${ph && D.length > 1 ? `<div class="c"><b>지난 글 다시 보내기</b><p>연결한 기기에서 지난 글이 안 보이면 눌러 주세요. 이 기기에 있는 글과 사진 · 파일(새것부터 60MB)을 다시 보내요. 이미 있는 것은 겹치지 않아요. 보안 대화방과 보안 파일은 보내지 않아요.</p><button data-act="oldRe"${box.hq ? ' disabled' : ''}>${box.hq ? '보내는 중이에요…' : '다시 보내기'}</button></div>` : ''}${K.miss ? `<div class="c"><b>이 기기에서 열 수 없는 지난 글이 ${K.miss}개 있어요</b><p>${ph ? '글을 여는 열쇠가 이 기기에 남아 있지 않아 되살릴 수 없어요.' : '휴대폰에서 [내정보] → [다른 기기 연동] → [지난 글 다시 보내기]를 누르면 다시 받을 수 있어요.'}</p></div>` : ''}
     ${ph ? '' : `<div class="c"><label class="tg"><span class="g"><b>보안 파일도 이 기기에서 보기</b></span><input type="checkbox" role="switch" class="sw" id="sf" aria-label="보안 파일도 이 기기에서 보기"${box.sf ? ' checked' : ''}></label><small>내 PC에서만 켜 주세요. 끄면 이 기기에 있는 보안 파일은 지워져요.</small></div><button class="t" data-act="devX" data-v="${st.dv}">이 기기 연결 끊기</button>`}
     <small class="hint">연결한 기기를 30일 동안 열지 않으면 저절로 끊기고, 끊긴 기기에 있던 글과 자료는 지워져요. 자료함은 기기마다 따로예요. 연결한 기기의 자료함에 직접 담은 파일은 다른 곳에도 보관해 주세요.</small>${lost1}`);
   },
@@ -1847,7 +1960,12 @@ const PG = {
     H.call({ op: 'reps' }).then(r => { if (view === w) body(r.reps.length ? `<div class="ls">${r.reps.map(x => `<div class="rr"><div class="rw">${ic('inf')}<span class="g"><b>${esc(x.why || x.kind)}</b><small>${esc(x.kind)} · ${when(x.at)}</small></span><span class="vv">${esc(x.st)}</span></div></div>`).join('')}</div><small class="hint">처리한 내용은 자세히 알려 드리지 못할 수 있어요. 궁금한 점은 help@malnmal.com 으로 보내 주세요.</small>` : '<div class="c"><p>아직 신고한 것이 없어요.</p></div>'); }, e => { if (view === w) body(`<div class="c"><p class="e">${esc(errT(e))}</p></div>`); });
   },
   noti() { const L = rooms(); head('알림 설정', 1); body(`${puBox()}<div class="c"><b>대화방마다</b>${L.map(y => `<label class="tg"><span class="g"><b>${esc(roomName(y.k))}</b></span><input type="checkbox" role="switch" class="sw" data-mu="${y.k}" aria-label="${esc(roomName(y.k))} 알림"${muted(y.k) ? '' : ' checked'}></label>`).join('') || '<small>아직 대화방이 없어요</small>'}</div><small class="hint">끈 대화방은 빨간 숫자에도 세지 않고, 알림도 오지 않아요.</small>${SR() ? `<div class="c"><b>말로 쓰기 시작 신호</b><div class="chs" role="group" aria-label="말로 쓰기 시작 신호">${[['snd', '소리'], ['vib', '진동'], ['off', '무음']].map(([v, n]) => `<button data-act="ds" data-v="${v}" aria-pressed="${(box.ds || 'snd') === v}"${v === 'vib' && !canVib() ? ' disabled' : ''}>${n}</button>`).join('')}</div><small>마이크가 준비되면 알려 줘요.${canVib() ? '' : ' 이 기기의 웹에서는 진동을 울릴 수 없어요.'}</small></div>` : ''}`); },
-  look() { let la = ''; try { la = H.lang && H.lang(); } catch (e) { } head('언어 / 표시 설정', 1); body(`<div class="c"><b>글자 크기</b><div class="chs" role="group" aria-label="글자 크기">${[[0, '보통'], [1, '크게'], [2, '아주 크게']].map(([v, n]) => `<button data-act="fz" data-v="${v}" aria-pressed="${(box.fz || 0) === v}">${n}</button>`).join('')}</div><small>대화방과 자료함 화면에 쓰여요.</small></div><div class="c"><b>공부하는 언어${la ? ' · ' + esc(la) : ''}</b><small>공부하는 언어와 어두운 화면은 앱 첫 화면에서 바꿔요.</small></div>`); },
+  prv() {
+    head('읽음 · 접속 표시', 1); const p = st.prof || {}, has = verOk(1, 8, 2);
+    body(`<div class="c"><label class="tg"><span class="g"><b>읽음 표시</b></span><input type="checkbox" role="switch" class="sw" id="rr1" aria-label="읽음 표시"${p.nr ? '' : ' checked'}${has && !st.other ? '' : ' disabled'}></label><small>${has ? '끄면 내가 읽었는지 상대에게 보이지 않고, 나도 상대가 읽었는지 볼 수 없어요. 끈 동안 읽은 글은 다시 켜도 알려지지 않아요.' : '서버를 새 판으로 바꾸면 쓸 수 있어요.'}</small></div>
+    <div class="c"><div class="r mid"><span class="g"><b>접속 상태 · ${p.on ? '보임' : '숨김'}</b></span>${H.me ? '<button data-act="me">바꾸기</button>' : ''}</div><small>숨기면 내가 온라인인지, 언제 접속했는지 친구에게 보이지 않고, 나도 친구의 접속 상태를 볼 수 없어요. [내정보]의 얼굴 · 이름 화면에서 바꿔요.</small></div>`);
+  },
+  look() { let la = ''; try { la = H.lang && H.lang(); } catch (e) { } head('언어 / 표시 설정', 1); body(`${TCH ? '' : `<div class="c"><b>엔터 키 (PC)</b><div class="chs" role="group" aria-label="엔터 키">${[[0, '보내기'], [1, '줄바꿈']].map(([v, n]) => `<button data-act="enK" data-v="${v}" aria-pressed="${(box.en || 0) === v}">${n}</button>`).join('')}</div><small>${box.en ? '엔터는 줄바꿈, Ctrl(⌘) + 엔터는 보내기예요.' : '엔터는 보내기, Shift + 엔터는 줄바꿈이에요.'}</small></div>`}<div class="c"><b>글자 크기</b><div class="chs" role="group" aria-label="글자 크기">${[[0, '보통'], [1, '크게'], [2, '아주 크게']].map(([v, n]) => `<button data-act="fz" data-v="${v}" aria-pressed="${(box.fz || 0) === v}">${n}</button>`).join('')}</div><small>대화방과 자료함 화면에 쓰여요.</small></div><div class="c"><b>공부하는 언어${la ? ' · ' + esc(la) : ''}</b><small>공부하는 언어와 어두운 화면은 앱 첫 화면에서 바꿔요.</small></div>`); },
   about() { head('앱 정보', 1); body(`<div class="c"><b>말앤말</b><small>${H.ver ? `앱 ${esc(H.ver)} · ` : ''}대화방 · 자료함 ${VER}</small>${netL().length ? `<details><summary>연결이 끊긴 기록 ${netL().length}번</summary><small>${netL().reverse().map(x => `${new Date(x[0]).getMonth() + 1}/${new Date(x[0]).getDate()} ${hm(x[0])} · ${esc(String(x[1]))} · ${(x[2] / 1000).toFixed(1)}초 · ${x[3] ? '' : '휴대폰 오프라인 · '}${x[5] ? '다시 이음' : '못 이음'}`).join('<br>')}</small></details>` : ''}</div><div class="c"><b>알아 두세요</b><small>· 글과 자료는 휴대폰에서 암호화해 보내서, 말앤말 서버와 관리자도 내용을 볼 수 없어요. 다만 누군가 신고한 자료는 그 하나만 관리자가 확인해요.<br>· 누가 누구에게 언제 얼마 크기를 보냈는지, 누가 같은 대화방에 있는지만 남아요.${newSrv() ? '<br>· 내 정보(얼굴·이름·한 줄 소개)와 마지막 접속 시각은 암호화하지 않고 서버에 남아요. 내 정보는 친구와 같은 방 사람에게, 접속 상태는 친구에게만 보여요.' : ''}<br>· 🔒 보안 파일(사진 · 음성 · 동영상 · PDF)은 받은 분의 자료함에서만 열리고, 휴대폰 파일로 저장하거나 다른 사람에게 전달할 수 없어요. 대화방이 없어지거나 방에서 나가면 자료함에 받은 것도 함께 지워져요.${lkSrv() ? '<br>· 자료함을 여는 열쇠는 이 휴대폰과 서버에 반씩 있어요. 서버는 반쪽만으로 내용을 볼 수 없고, 휴대폰을 잃어버리면 다른 기기의 웹에서 자료함을 막을 수 있어요. 대화방에 남은 글과 자료는 막히지 않아요.' : ''}<br>· 대화방을 없애거나 [대화 지우기] · [대화방 나가기]를 누르면 글과 함께 여는 열쇠도 지워요. 그전에 따로 저장했거나 화면을 찍어 둔 것은 지울 수 없어요.<br>· 안 받아 간 자료는 ${st.keep || 7}일 뒤 서버에서 지워져요.<br>· 열쇠는 이 기기에만 있어요. 앱 데이터를 지우거나 휴대폰을 바꾸면 대화와 받은 자료를 다시 볼 수 없어요.<br>· 화면 캡처나 다른 카메라로 찍는 것은 막을 수 없어요.</small></div>`); }
 };
 async function show(o) {
@@ -1916,9 +2034,10 @@ async function farGo() {
   try { await H.call({ op: 'enter', lt: t }); } catch (e) { if (farOk(k0, ep)) farShow(`<div class="c"><b>대화방에 들어가지 못했어요</b><p class="e">${esc(errT(e))}</p><button class="a" data-act="farRe">다시 하기</button></div><button class="t" data-act="farUse">닫기</button>`); return; }
   if (farOk(k0, ep)) farIn();
 }
-async function start() {
-  const lt = linkTok(); peekP = null; head(title1()); q('nav').hidden = q('footer').hidden = true; body(lt ? INV : '<p class="m" role="status">여는 중…</p>');
+async function start(force) {
+  const lt = linkTok(); pz = 0; peekP = null; head(title1()); q('nav').hidden = q('footer').hidden = true; body(lt ? INV : '<p class="m" role="status">여는 중…</p>');
   try {
+    { const e0 = epoch, y = await claim(force === 1); if (e0 !== epoch || !host.isConnected) return; if (!y) { pauseP('다른 창에서 보내는 중이에요'); return; } }
     const acc = await accId(); await purgeLocked(acc); const a = await getA(acc); if (a && a.v >= 2) { ask1(acc); if (lt) peek1(acc, lt); const ep = epoch; let L; if (a.rl) { if (rlKeep && rlKeep.acc === acc && Date.now() - rlKeep.at < IDLE) L = rlKeep.L.slice(); dropL(); if (!L) { gateR(a); return; } } await openRooms(a, L); if (ep !== epoch || !host.isConnected) { lock(); return; } await enter(); return; }
     if (a) { gate('open', a.pin); ask1(acc); loadPq().catch(() => { }); return; } if (lt) peek1(acc, lt);
     /* 1.1.2 만들기 화면을 바로 보여 주고 서버 확인은 뒤에서 (서버 답을 기다리느라 '여는 중…'이 오래 뜨던 것) */
@@ -1972,6 +2091,13 @@ async function linkGo(k) {
   try { await navigator.clipboard.writeText(text + '\n' + out); toast('초대 링크를 복사했어요 · 카톡에 붙여 넣어 주세요'); } catch (e) { toast('링크를 복사하지 못했어요 · QR로 초대해 주세요'); }
 }
 function keepTok(s, k) { const g = s.rooms.find(x => x.r === k), w = box.rooms[k] = box.rooms[k] || {}; if (s.tok && g && g.lk) w.tok = { t: s.tok, x: g.lk.x }; saveBox(); }
+/* 라운지에서 바로 초대할 대화방: 아직 아무도 안 들어온 것이 있으면 다시 쓰고, 없을 때만 새로 만듦. 안 되면 '' → 예전처럼 앱 초대 */
+let invP = null; const invTok = () => invP || (invP = invTok0().catch(() => '').finally(() => { invP = null; }));
+async function invTok0() {
+  if (st.cached) await ready(); const old = st.rooms.find(g => { const w = box.rooms[g.r]; return w && w.li && g.own === st.code && g.mem.length === 1 && g.lk && w.tok && w.tok.x === g.lk.x && g.lk.x - now1() > 2 * DAY && !srOf(g.r) && !inRoom(g.r).some(o => o.kind !== 'sys'); }); if (old) return box.rooms[old.r].tok.t;
+  const k0 = K; toast('초대를 준비하는 중…'); clearTimeout(tsT); let s; try { s = await H.call({ op: 'room', k: hex(rnd(16)), link: 1, x: 0, s: 0, to: [] }); } finally { if (root) q('.ts').hidden = true; } if (K !== k0 || !s.made || !s.tok) return '';
+  const nm = tx1((((myProf() || {}).n) || st.name || '나') + '님의 대화방', 30); box.rooms[s.made] = { nick: '', t: nm, d: '', pic: hashN(s.made, 5), li: nm }; keepTok(s, s.made); await sync(s); return K === k0 ? s.tok : '';
+}
 async function showQr(title, text, url) {
   try { await loadJs('vault-qr.js', () => !!window.VaultQR); } catch (e) { toast(errT(e)); return; }
   const p = ask({ title, text, ok: '닫기', no: false }), d = document.createElement('div'); d.className = 'qr'; d.innerHTML = window.VaultQR(url); d.setAttribute('role', 'img'); d.setAttribute('aria-label', title); q('.dlg form p').after(d); await p;
@@ -2000,6 +2126,7 @@ function where() {
     d.querySelectorAll('[data-to]').forEach(b => { b.onclick = () => end({ to: b.dataset.to, fd: d.querySelector('select').value, ck: d.querySelector('[data-ck]').checked }); }); q('.p').appendChild(d); d.querySelector('[data-to]').focus();
   });
 }
+const txKeep = o => { const at = Date.now(); return saveItem({ id: 'm' + hex(rnd(16)), room: '', f: 'own', name: '', at, va: at, kind: 'text', fn: '', mime: '', text: o.text, size: 0, sec: 0, n: 0, dl: 1, mine: 1, v: 1, h: 1, sn: 1, folder: '', rd: 1, rs: 1, dr: 0, ex: 0 }, []); };
 async function keepV(v, fd) {
   if (!K.vpk) { go({ tab: 'vt', keep: v, fd, ret: view }); toast('자료함 비밀번호를 먼저 만들어 주세요'); return; }
   const o = items.get(v); if (!o) return; if (cpAble(o)) { if (await vCopy(o)) toast('내 자료함에 넣었어요'); return; } o.v = 1; o.va = Date.now(); if (fd && box.folders.some(f => f.id === fd)) o.folder = fd;
@@ -2042,16 +2169,16 @@ async function act(fn, done) { if (view.run) return; view.run = 1; const w = vie
 
 const EMO = '😀 😄 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😢 😡 😴 😱 🥳 👍 👎 👌 👏 🙏 💪 🤝 👋 ❤️ 💕 🔥 ✨ 🎉 💯 ✅ ❌ ✈️ 🏗️ ☕ 🍚 📚 📎 ⏰ 🌏'.split(' ');
 /* 저절로 다시 그려도 되는 화면 */
-const calm = () => !view.pg || ['set', 'sec', 'dev', 'noti', 'look', 'about'].includes(view.pg);
+const calm = () => !view.pg || ['set', 'sec', 'dev', 'noti', 'look', 'about', 'prv'].includes(view.pg);
 const ACT = {
   /* 앱(말앤말) 초대: 앱 첫 화면의 카카오톡 초대를 그대로 씀. 없거나 안 되면 공유 창 → 주소 복사 */
   appInv: async () => {
-    const url = 'https://malnmal.com/', text = '말앤말에서 함께 공부해요';
-    if (H.appInvite) { try { if (await H.appInvite() !== false) return; } catch (e) { } }
+    const k0 = K, tk = st && st.code && !st.other && !st.closed && newSrv() ? await invTok() : ''; if (K !== k0) return; if (tk) { const g = st.rooms.find(g => (box.rooms[g.r] || {}).tok && box.rooms[g.r].tok.t === tk); if (g) go({ pg: 'room', k: g.r, tab: 'ch', text: '' }); } const url = 'https://malnmal.com/' + (tk ? '?vf=' + tk : ''), text = tk ? '말앤말 대화방에서 같이 이야기해요' : '말앤말에서 함께 공부해요'; if (tk) inviteAt = Date.now();
+    if (H.appInvite) { try { if (await H.appInvite(tk ? { url } : undefined) !== false) return; } catch (e) { } }
     if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text + '\n' + url); toast('주소를 복사했어요 · 카톡에 붙여 넣어 주세요'); } catch (e) { toast('초대를 열지 못했어요 · 다시 눌러 주세요'); }
   },
-  close: () => V.close(), retry: () => start(), again: () => enter(),
+  close: () => V.close(), hereW: () => start(pz === 2 ? 1 : 0), retry: () => start(), again: () => enter(),
   han() {
     hanOn = !hanOn; const L = [...root.querySelectorAll('.pwi')], f = hanE && hanE.isConnected ? hanE : L[0];
     root.querySelectorAll('.hb').forEach(b => { b.setAttribute('aria-checked', hanOn); }); L.forEach(e => { const n = pwSwap(e, e === f); if (e === f) hanE = n; }); kvSet(); psSet();
@@ -2061,9 +2188,9 @@ const ACT = {
   tab: v => { unr = 0; if (farOn) { farOn = 0; farT = joinRun = ''; } lost = []; go({ tab: v }); refresh(); }, set: () => { if (view.pg !== 'set') go({ pg: 'set', tab: 'me', bk: view }); },
   /* 친구에게 말 걸기: 이미 둘이 쓰는 방이 있으면 가장 최근 방을 엶 */
   talk: v => { const D = duoOf(v); if (!D.length) return ACT.room(v); const wt = k => st.rooms.some(g => g.r === k && g.mem.some(m => m.c === v && m.w)), L = rooms().filter(x => (x.k === v && inRoom(v).length) || D.includes(x.k)), x = L.find(x => !wt(x.k)) || L[0]; return ACT.room(x ? x.k : D[0]); },   /* 상대가 아직 안 들어온 방은 다른 방이 없을 때만 */
-  room: v => { if (!isG(v) && friendOf(v) && !box.open[v]) { box.open[v] = Date.now(); saveBox(); } const g = isG(v) && groupOf(v), nw = g && g.me === 'inv' && !st.other; go({ pg: 'room', k: v, tab: 'ch', text: '' }); (nw ? H.call({ op: 'join', r: v }).catch(() => { }) : Promise.resolve()).then(() => { if (K) refresh(); }); },
+  room: v => { if (!isG(v) && friendOf(v) && !box.open[v]) { box.open[v] = Date.now(); saveBox(); } const g = isG(v) && groupOf(v), nw = g && g.me === 'inv' && !st.other, A = secLk(v) ? [] : inRoom(v), i = A.findIndex(o => !o.mine && !o.sn && o.kind !== 'sys' && !hid(o)); if (umk(v)) { delete box.um[v]; saveBox(); } go({ pg: 'room', k: v, tab: 'ch', text: '', ...(i > 0 ? { un: A[i].id, max: Math.max(LOG_N, A.length - i + 5) } : {}) }); const ue = i > 0 && q('#log .un'); if (ue) { const m = q('main'), y = ue.getBoundingClientRect().top - m.getBoundingClientRect().top - (q('#dq') ? q('#dq').offsetHeight : 0) - 12; if (y < 0) m.scrollTop += y; dnB(); } (nw ? H.call({ op: 'join', r: v }).catch(() => { }) : Promise.resolve()).then(() => { if (K) refresh(); }); },
   older: () => { const m = q('main'), h = m.scrollHeight; view.max = (view.max || LOG_N) + LOG_N; paintLog(); m.scrollTop = m.scrollHeight - h; },
-  info: () => go({ pg: 'info', k: view.k, bk: view }), item: v => go({ pg: 'item', id: v, bk: view }), friend: v => go({ pg: 'friend', c: v, bk: view }),
+  info: () => go({ pg: 'info', k: view.k, bk: view }), all: v => { const [k, at] = v.split('|'); go({ pg: 'all', k, at, bk: view }); }, allT: v => { view.at = v; paint(); q('main').scrollTop = 0; }, item: v => go({ pg: 'item', id: v, bk: view }), friend: v => go({ pg: 'friend', c: v, bk: view }),
   newRoom: () => { if (!newSrv()) { toast('방 만들기는 지금 준비 중이에요 · 조금 뒤 다시 눌러 주세요'); return; } go({ pg: 'new', tab: 'ch', s1: st.friends.some(f => f.st === 'on') ? 1 : 0, sel: [], pic: Object.keys(box.rooms).length % 5, bk: { tab: 'ch' } }); },
   pic: v => { view.pic = +v; root.querySelectorAll('.pcs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }, linkGo: v => linkGo(v),
   unlink: async v => { if (await ask({ title: '초대 링크를 끊을까요?', text: '보낸 링크로는 더 들어올 수 없어요. 이미 들어온 분은 그대로 있고, 새 링크는 언제든 다시 만들 수 있어요.', ok: '끊기' })) { if (box.rooms[v]) delete box.rooms[v].tok; act(() => H.call({ op: 'unlink', r: v }), '초대 링크를 끊었어요'); } },
@@ -2071,7 +2198,7 @@ const ACT = {
   fltOn: () => { view.q = view.q == null ? '' : null; paint(); const e = q('#flt'); if (e) e.focus(); },
   rmenu: async v => {
     const g = isG(v) && groupOf(v), own = g && g.own === st.code && !st.other && newSrv(), dead = isG(v) ? !g : !friendOf(v);
-    const a = await ask({ title: roomName(v), list: [['mute', muted(v) ? '알림 켜기' : '알림 끄기'], !isInv(v) && ['arc', inArc(v) ? '보관함에서 꺼내기' : '보관하기'], !dead && ['nick', '이름 바꾸기'], own && ['linkGo', '카카오톡 · 단톡방으로 초대'], own && g.lk && ['unlink', '초대 링크 끊기'], !(g && st.other) && ['out', dead ? '대화방 지우기' : '나가기']].filter(Boolean) });
+    const a = await ask({ title: roomName(v), list: [!isInv(v) && !inArc(v) && ['pfT', pfd(v) ? '위에 고정 풀기' : '위에 고정'], !isInv(v) && ['umT', unN(v) || umk(v) ? '읽음으로 표시' : '안 읽음으로 표시'], ['mute', muted(v) ? '알림 켜기' : '알림 끄기'], !isInv(v) && ['arc', inArc(v) ? '보관함에서 꺼내기' : '보관하기'], !dead && ['nick', '이름 바꾸기'], own && ['linkGo', '카카오톡 · 단톡방으로 초대'], own && g.lk && ['unlink', '초대 링크 끊기'], !(g && st.other) && ['out', dead ? '대화방 지우기' : '나가기']].filter(Boolean) });
     if (a === 'mute') ACT.mute(v); else if (a === 'out') ACT.rdel(v); else if (a) ACT[a](v);
   },
   code: () => go({ pg: 'code', tab: 'me', bk: { pg: 'set', tab: 'me' } }), fo: v => { view.fo = v; paint(); },
@@ -2083,6 +2210,15 @@ const ACT = {
   pickOne: v => { view.sel = view.sel.includes(v) ? view.sel.filter(x => x !== v) : [...view.sel, v]; if (q('#pkg')) pkSet(); else paint(); },
   fso: async v => { box.fso = v; paint(); q('main').scrollTop = 0; await saveBox(); },
   pkNext: () => { const w = Object.assign({}, view, { s1: 0, q: null }); w.bk = view; go(w); }, pkBack: () => go(Object.assign({}, view, { s1: 1, q: null, bk: { tab: 'ch' } })),
+  pfT: async v => { box.pf = box.pf || {}; const on = !pfd(v); if (on) box.pf[v] = now1(); else delete box.pf[v]; await saveBox(); if (!K) return; paint(); toast(on ? '목록 맨 위에 고정했어요' : '고정을 풀었어요'); },
+  umT: async v => { if (unN(v) || umk(v)) { if (!await seeAll(v) && K) toast('이 방은 열면 읽음으로 바뀌어요'); } else (box.um = box.um || {})[v] = now1(); if (!K) return; await saveBox(); if (!K) return; paint(); V.badge(true); },
+  leOn: () => { unr = 0; view.le = []; view.q = null; paint(); }, leX: () => { view.le = null; paint(); }, leT: v => { const L = view.le; if (!L) return; view.le = L.includes(v) ? L.filter(x => x !== v) : [...L, v]; paint(); }, leA: () => { const L = leL().map(x => x.k); view.le = view.le.length === L.length ? [] : L; paint(); },
+  leR: async () => { const L = view.le; let no = 0; for (const k of L) { if (!await seeAll(k)) no++; if (!K) return; } await saveBox(); if (!K) return; if (view.le) view.le = null; paint(); V.badge(true); toast(no ? `읽음으로 바꿨어요 · 보안 대화방 ${no}곳은 열어야 바뀌어요` : '읽음으로 바꿨어요'); },
+  leK: async () => { const L = view.le; box.arc = box.arc || {}; L.forEach(k => { box.arc[k] = now1(); }); await saveBox(); if (!K) return; if (view.le) view.le = null; paint(); toast(`대화방 ${L.length}개를 보관함으로 옮겼어요`); },
+  leG: async () => {
+    const L = [...view.le], own = L.filter(k => (isG(k) && groupOf(k) || {}).own === st.code).length; if (!await ask({ title: `대화방 ${L.length}개에서 나갈까요?`, text: `${nmL(L.map(roomName))}\n이 휴대폰의 글과 파일이 지워지고 되돌릴 수 없어요. 자료함에 다운받은 것은 남지만, 받은 보안 파일은 자료함에서도 지워져요.${own ? '\n내가 방장인 방은 먼저 들어온 분에게 넘어가요.' : ''}`, ok: '모두 나가기' }) || !K) return;
+    act(async () => { let s = null; for (const k of L) { if (isG(k) && groupOf(k)) { s = await H.call({ op: 'leave', r: k, how: 'left' }); await clearRoom(k); } else if (!isG(k) && friendOf(k)) await byeDo(k); else await clearRoom(k, true); if (!K) return null; } if (view.le) view.le = null; return s; }, `대화방 ${L.length}개에서 나왔어요`);
+  },
   /* 1.16.0 보관함 */
   arc: async v => { box.arc = box.arc || {}; const on = !inArc(v); if (on) box.arc[v] = Date.now() + (st.off || 0); else delete box.arc[v]; await saveBox(); if (!K) return; paint(); toast(on ? '보관함으로 옮겼어요' : '목록으로 꺼냈어요'); },
   arcGo: async () => { const f = !box.arcS; go({ pg: 'arc', tab: 'ch', bk: { tab: 'ch', ah: view.ah } }); if (!f) return; box.arcS = 1; await saveBox(); if (!K || view.pg !== 'arc') return; const a = await ask({ pic: `<span class="ari big" aria-hidden="true">${ic('nBox')}</span>`, title: '내 보관', text: '새 글이 오면 알림을 켠 방은 목록으로 돌아가고, 알림을 끈 방은 보관함에 그대로 있어요.\n\n보관한 대화방 · 줄을 왼쪽으로 밀어 보관하거나 꺼낼 수 있어요.\n보관함 숨기기 · 목록의 보관함 줄을 왼쪽으로 밀면 숨겨지고, 목록을 아래로 당기면 다시 보여요.', list: [['ok', '알겠어요'], ['keep', box.arcK ? '새 글이 오면 목록으로 돌려보내기' : '새 글이 와도 보관함에 그대로 두기']], no: '닫기' }); if (a === 'keep') ACT.arcK(); },
@@ -2113,8 +2249,7 @@ const ACT = {
   /* 둘만의 공부방 나가기: 서버에는 방이 없으므로(친구 사이의 대화) 내 쪽을 모두 지우고 상대에게 한 줄만 알림 */
   bye: async v => {
     const k = v || view.k, f = friendOf(k); if (!f || !await ask({ mid: 1, pic: picImg(picOf(k)), title: '대화방에서 나갈까요?', text: `${f.name}님과의 대화방이에요.\n이 휴대폰의 글과 파일이 지워지고 되돌릴 수 없어요. 자료함에 다운받은 것은 남지만, 받은 보안 파일은 자료함에서도 지워져요.\n친구는 그대로 남아요. ${f.name}님이 새 글을 보내면 대화방이 다시 생겨요.`, list: [['left', '나가기', '', 1]] }) || !K) return;
-    if (people(k).some(x => x.ok) && !chg[k]) sendOne({ kind: 'room', text: JSON.stringify({ lv: 1 }) }, k, 0, () => { }).catch(() => { });
-    dropInq(k); await clearRoom(k, true); if (!K) return; go({ tab: 'ch' }); toast('대화방에서 나왔어요');
+    await byeDo(k); if (!K) return; go({ tab: 'ch' }); toast('대화방에서 나왔어요');
   },
   end: async v => { const k = v || view.k; if (await ask({ title: '모두에게서 지울까요?', text: '모든 사람의 휴대폰에서 이 대화방의 글과 자료가 지워지고 되돌릴 수 없어요. 각자 자료함에 다운받은 것만 남고, 받은 보안 파일은 자료함에서도 지워져요. 꺼져 있는 휴대폰에서는 다음에 자료함을 열 때 지워져요.', ok: '모두에게서 지우기' })) act(async () => { const s = await H.call({ op: 'end', r: k }); await clearRoom(k); view = { tab: 'ch' }; return s; }, '대화방을 삭제했어요'); },
   /* 대화 지우기: 방은 두고 내 휴대폰의 글과 파일만. 그 방의 여는 열쇠도 새것으로 바꿔 옛 복사본을 못 엶 */
@@ -2128,7 +2263,7 @@ const ACT = {
   menu: async v => {
     const o = items.get(v); if (!o || view.ms) return; const k = keyOf(o), live = !st.other && qid(v) && !!q('#txt'); if (!box.lph) { box.lph = 1; saveBox(); } const T = o.mine ? sentTo(o) : [], can = T.some(t => t.st === 'on' && !t.dr) && !st.other;
     const copy = o.kind === 'text' && !srOf(keyOf(o)), a = await pop(v, { title: KIND[o.kind], text: ((T.length > 1 ? T.map(t => `${t.name}: ${stat1(t).replace('상대가 ', '')}`).join('\n') : '') + reOf(o).map(([e, C]) => `\n${e} ${C.map(c => c === st.code ? '나' : nameOf(c)).join(', ')}`).join('')).trim(), emo: RE.map(e => [e, !!o.re && !!o.re[st.code] && o.re[st.code][0] === e]),
-      list: view.pg !== 'room' ? [['delM', '삭제', 'bin', 1]] : [live && ['ans', '답장', 're'], copy && ['cpT', '복사', 'copy'], shOk(o) && !st.other && ['fw', '전달', 'fwd'], shOk(o) && ['share', '공유', 'shr'], live && ['pinM', (box.pn[k] || {}).id === v ? '고정 해제' : '고정', 'pinI'], qid(v) && ['mark', box.bm[k] === v ? '책갈피 해제' : '책갈피 설정', 'mark'], copy && !st.other && ['toMe', '나에게', 'toMe'], !o.v && !copy && ['keep', getT(o), 'down'], !srOf(k) && ['capt', '캡처', 'cap'], o.kind === 'text' && trOk(k) && ['trT', '번역하기', 'tr'], !o.mine && !st.other && ['report', '신고', 'warn'], ['delM', '삭제', 'bin', 1], ['msOn', '선택', 'sel', 0, 1]].filter(Boolean) }); if (!a || !items.has(v)) return; if (a.slice(0, 3) !== 're:') { ACT[a](v); return; } if (await mine1()) react(v, a.slice(3));
+      list: view.pg !== 'room' ? [['delM', '삭제', 'bin', 1]] : [live && ['ans', '답장', 're'], live && edOk(o) && ['edT', '고치기', 'pen'], copy && ['cpT', '복사', 'copy'], shOk(o) && !st.other && ['fw', '전달', 'fwd'], shOk(o) && ['share', '공유', 'shr'], live && ['pinM', (box.pn[k] || {}).id === v ? '고정 해제' : '고정', 'pinI'], qid(v) && ['mark', box.bm[k] === v ? '책갈피 해제' : '책갈피 설정', 'mark'], copy && !st.other && ['toMe', '나에게', 'toMe'], !o.v && !copy && ['keep', getT(o), 'down'], !srOf(k) && ['capt', '캡처', 'cap'], o.kind === 'text' && trOk(k) && ['trT', '번역하기', 'tr'], !o.mine && !st.other && ['report', '신고', 'warn'], ['delM', '삭제', 'bin', 1], ['msOn', '선택', 'sel', 0, 1]].filter(Boolean) }); if (!a || !items.has(v)) return; if (a.slice(0, 3) !== 're:') { ACT[a](v); return; } if (await mine1()) react(v, a.slice(3));
   },
   delM: async v => {
     const o = items.get(v); if (!o) return; const can = o.mine && !st.other && sentTo(o).some(t => t.st === 'on' && !t.dr); if (!can) { await ACT.delCh(v); return; }
@@ -2141,6 +2276,11 @@ const ACT = {
   msT: v => { const L = view.ms; if (!L) return; view.ms = L.includes(v) ? L.filter(x => x !== v) : [...L, v]; paintLog(true); paintBar(); },
   msCp: async () => { const L = msL().filter(o => o.kind === 'text' && shOk(o)); if (!L.length) { toast('복사할 수 있는 글이 없어요'); return; } try { await navigator.clipboard.writeText(L.map(o => o.text).join('\n')); toast(`글 ${L.length}개를 복사했어요`); ACT.msX(); } catch (e) { toast('복사하지 못했어요'); } },
   msFw: () => fwd(msL().map(o => o.id)), msCap: async () => { const L = msL(); if (!L.length || srOf(view.k)) return; await capOut(L); if (view.ms) ACT.msX(); },
+  /* 고른 글은 한 벌 더 담고, 파일은 하나씩 담을 때처럼 자료함으로 옮김 */
+  msKp: async () => {
+    const L = msL().filter(o => !o.v), k0 = K; if (!L.length || srOf(view.k)) return; if (!K.vpk) { go({ tab: 'vt' }); toast('자료함 비밀번호를 먼저 만들어 주세요'); return; } let n = 0;
+    for (const o of L) { if (K !== k0 || !items.has(o.id)) return; if (o.kind === 'text') await txKeep(o); else await keepV(o.id, ''); n++; } if (K !== k0) return; if (view.ms) ACT.msX(); toast(`${n}개를 자료함에 담았어요`);
+  },
   msDel: async () => { const L = msL(); if (!L.length || !await ask({ title: `${L.length}개를 지울까요?`, text: '내 쪽에서만 지워지고 되돌릴 수 없어요. 상대 쪽에는 남아요.', ok: '지우기' }) || !K) return; tellDel(L.map(o => o.id)); for (const o of L) if (o.v) { o.h = 1; await saveItem(o); } await gone(L.filter(o => !o.v)); if (view.ms) ACT.msX(); toast('지웠어요'); },
   /* 공유: 보안 파일과 보안 공부방은 밖으로 못 나감 */
   share: async v => {
@@ -2150,15 +2290,26 @@ const ACT = {
   },
   /* 나에게: 글을 내 자료함에 한 벌 더 담음 (공부방 글은 그대로) */
   toMe: async v => {
-    const o = items.get(v); if (!o || o.kind !== 'text' || srOf(keyOf(o))) return; if (!K.vpk) { go({ tab: 'vt' }); toast('자료함 비밀번호를 먼저 만들어 주세요'); return; } const at = Date.now();
-    await saveItem({ id: 'm' + hex(rnd(16)), room: '', f: 'own', name: '', at, va: at, kind: 'text', fn: '', mime: '', text: o.text, size: 0, sec: 0, n: 0, dl: 1, mine: 1, v: 1, h: 1, sn: 1, folder: '', rd: 1, rs: 1, dr: 0, ex: 0 }, []); toast('자료함에 담았어요 · 대화방 글은 그대로 있어요');
+    const o = items.get(v); if (!o || o.kind !== 'text' || srOf(keyOf(o))) return; if (!K.vpk) { go({ tab: 'vt' }); toast('자료함 비밀번호를 먼저 만들어 주세요'); return; }
+    await txKeep(o); toast('자료함에 담았어요 · 대화방 글은 그대로 있어요');
   },
   mark: async v => { const o = items.get(v); if (!o) return; const k = keyOf(o), on = box.bm[k] !== v; if (on) box.bm[k] = v; else delete box.bm[k]; await saveBox(); paintLog(true); toast(on ? '책갈피를 꽂았어요 · 맨 위 줄을 누르면 돌아와요' : '책갈피를 뺐어요'); },
   capt: async v => {
     const o = items.get(v); if (!o || srOf(keyOf(o))) return; const k = keyOf(o), n = await ask({ title: '대화를 그림으로 저장', text: '상대 이름은 \'친구\'로 가려져요. 보안 파일은 그림에 나오지 않아요.', list: [['1', '이 글만'], ['5', '이 글부터 5개'], ['20', '이 글부터 20개']] }); if (!n || !items.has(v) || srOf(k)) return;
     const A = inRoom(k).filter(x => x.kind !== 'sys' && !hid(x)), i = A.indexOf(o); await capOut(A.slice(i, i + +n));
   },
-  ans: v => { view.rq = v; qBar(); const e = q('#txt'); if (e) e.focus(); }, qX: () => { view.rq = ''; qBar(); },
+  edT: v => { const o = items.get(v), e = q('#txt'); if (!e || !edOk(o)) return; if (!view.edm) view.tx0 = view.text || ''; view.edm = v; view.rq = ''; view.text = e.value = o.text; qBar(); e.style.height = '42px'; e.style.height = Math.min(130, e.scrollHeight + 2) + 'px'; e.focus(); },
+  edX: () => { if (!view.edm) return; view.edm = ''; const e = q('#txt'); view.text = view.tx0 || ''; if (e) { e.value = view.text; e.style.height = '42px'; } qBar(); },
+  url: async v => {
+    let u; try { u = new URL(v); } catch (e) { return; } if (!/^https?:$/.test(u.protocol)) return; const own = u.protocol === 'https:' && /^(www\.)?malnmal\.com$/.test(u.hostname) && !u.port, vf = own && /[?&]vf=([A-Za-z0-9-]{10,12})(?![A-Za-z0-9-])/.exec(u.search);
+    if (vf) { if (!st || st.closed || st.other) { toast('휴대폰과 연결한 뒤 초대 링크를 쓸 수 있어요'); return; } if (/^1[A-Za-z0-9]{11}$/.test(vf[1])) { go({ tab: 'ch' }); await joinLink(vf[1]); } else go({ pg: 'code', tab: 'fr', vf: vf[1].toUpperCase(), bk: { tab: 'fr' } }); return; }
+    if (!own && !await ask({ title: '바깥 주소로 가요', text: `${u.hostname}\n\n${v.length > 160 ? v.slice(0, 160) + '…' : v}\n\n아는 곳이 맞을 때만 여세요. 비밀번호나 연결 번호는 넣지 마세요.`, ok: '열기' })) return;
+    if (H.openUrl) { H.openUrl(u.href); return; } const a = document.createElement('a'); a.href = u.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.click();
+  },
+  oldRe: async () => { if (!many() || linked() || box.hq) return; const k = K; box.hq = { d: [] }; await saveBox(); if (K !== k) return; paint(); toast('지난 글을 보내고 있어요 · 앱을 켜 두세요'); await sendOld(); if (K !== k) return; if (view.pg === 'dev') paint(); if (!box.hq) toast('지난 글을 다시 보냈어요'); },
+  enK: async v => { box.en = +v; await saveBox(); if (K) paint(); },
+  dnGo: () => { q('main').scrollTop = 1e9; paintLog(); },
+  ans: v => { if (view.edm) ACT.edX(); view.rq = v; qBar(); const e = q('#txt'); if (e) e.focus(); }, qX: () => { view.rq = ''; qBar(); },
   qGo: v => { const z = qOf(v, view.k); if (!z) return; const A = inRoom(view.k), n = A.length - A.indexOf(z); if (view.q || n > (view.max || LOG_N)) { view.q = ''; view.max = Math.max(view.max || LOG_N, n + 5); paintLog(true); } const b = [...root.querySelectorAll('#log .bb')].find(x => x.dataset.v === v); if (!b) return; b.scrollIntoView({ block: 'center' }); b.classList.add('hl'); setTimeout(() => b.classList.remove('hl'), 1500); },
   trT: async v => { const o = items.get(v), w = view; if (!o || !trOk(keyOf(o)) || !await trAsk() || view !== w) return; const T = w.tr = w.tr || {}; T[v] = '번역하는 중…'; paintLog(true); try { const t = String(await aiGo(keyOf(o), z => H.trans(o.text, 'ko', z)) || '').slice(0, 6000); if (t && sameT(t, o.text)) { delete T[v]; if (view === w) toast('이미 한국어예요'); } else T[v] = t || '번역하지 못했어요'; } catch (e) { delete T[v]; toast(errT(e)); } if (view === w) paintLog(true); },
   trD: async () => { const w = view, x = (w.text || '').trim(); attX(); if (!x) { toast('번역할 글을 먼저 적어 주세요'); return; } if (!trOk(w.k) || !await trAsk() || view !== w) return; const to = await ask({ title: '어느 말로 바꿀까요?', list: [['en', '영어'], ['ja', '일본어'], ['ko', '한국어']] }); if (!to || view !== w) return; await reText(w, x, '번역하는 중…', t => aiGo(w.k, z => H.trans(t, to, z)), (a, b) => sameT(a, b) && (toast('이미 그 말이에요'), true)); },
@@ -2176,7 +2327,7 @@ const ACT = {
   exNext: async () => { const c = exC, x = c && c.x; if (!x || !x.next || c.nx) return; hush(); c.nx = 1; let z = null; try { z = await x.next(); } catch (e) { } c.nx = 0; if (exC !== c) return; if (!z || !z.t) { toast('다음 표현을 가져오지 못했어요'); return; } c.x = z; const e = q('#ex'); if (e) { e.innerHTML = exH(); const b = e.querySelector('.exn'); if (b) b.focus({ preventScroll: true }); } },
   exOpen: () => { const x = exC && exC.x; if (!x || !x.open) return; hush(); x.open(); },
   reT: v => { const i = v.indexOf('|'); react(v.slice(0, i), v.slice(i + 1)); },
-  who: async v => { const T = sentTo(items.get(v)), row = (t, L) => `${t} ${L.length}명\n${L.map(x => x.name + (x.rd ? ' (' + when(x.rd) + ')' : x.st !== 'on' || x.dr ? ' (' + stat1(x).replace('상대가 ', '') + ')' : '')).join('\n') || '없어요'}`; await ask({ title: '누가 읽었나요?', text: row('읽음', T.filter(t => t.rd)) + '\n\n' + row('안읽음', T.filter(t => !t.rd)), ok: '닫기', no: false }); },
+  who: async v => { const T = sentTo(items.get(v)); if (T.length === 1 && T[0].st === 'on' && !T[0].dr) { await ask({ title: '어디까지 갔나요?', text: whoT(T[0]), ok: '닫기', no: false }); return; } const row = (t, L) => `${t} ${L.length}명\n${L.map(x => x.name + (x.rd ? ' (' + when(x.rd) + ')' : x.st !== 'on' || x.dr ? ' (' + stat1(x).replace('상대가 ', '') + ')' : '')).join('\n') || '없어요'}`; await ask({ title: '누가 읽었나요?', text: row('읽음', T.filter(t => t.rd)) + '\n\n' + row('안읽음', T.filter(t => !t.rd && !t.nr)) + (T.some(t => t.nr) ? '\n\n' + row('읽음 표시 끔', T.filter(t => t.nr)) : ''), ok: '닫기', no: false }); },
   keep: async v => {
     const o = items.get(v); if (!o) return; const k = keyOf(o); if (sec(o) || o.kind === 'text') { await keepV(v, ''); return; }
     const c = box.dlw[k] ? { to: box.dlw[k], fd: '' } : await where(); if (!c || !items.has(v)) return; if (c.ck) { box.dlw[k] = c.to; await saveBox(); }
@@ -2280,7 +2431,7 @@ const ACT = {
   },
   dicL: () => { box.dcl = box.dcl === 'en-US' ? 'ko-KR' : 'en-US'; saveBox(); dicOff(); dicGo(); },
   rec: async () => { q('#att') && (q('#att').hidden = true); if (rec) { stopRec(false); return; } const w = view; await startRec(); if (rec && view !== w) stopRec(true); paintBar(); },
-  sendTxt: () => { dicOff(); const w = view, x = (w.text || '').trim(), e = q('#txt'); if (!x) return; w.text = ''; attX(); q('.ts').hidden = true; if (e) { const up = !TCH || txF || root.activeElement === e; e.value = ''; e.style.height = '42px'; if (up) e.focus(); } outQ.push({ i: 'o' + hex(rnd(6)), k: w.k, t: x, q: qOf(w.rq, w.k) ? w.rq : '' }); w.rq = ''; qBar(); outShow(); if (!sending) pumpT(); },
+  sendTxt: () => { dicOff(); const w = view, x = (w.text || '').trim(), e = q('#txt'); if (!x) return; if (w.edm) { const id = w.edm; if (!edOk(items.get(id))) { toast('보낸 지 15분이 지나 고칠 수 없어요'); return; } ACT.edX(); edGo(id, x); return; } w.text = ''; dftPut(w.k, ''); attX(); q('.ts').hidden = true; if (e) { const up = !TCH || txF || root.activeElement === e; e.value = ''; e.style.height = '42px'; if (up) e.focus(); } outQ.push({ i: 'o' + hex(rnd(6)), k: w.k, t: x, q: qOf(w.rq, w.k) ? w.rq : '' }); w.rq = ''; qBar(); outShow(); if (!sending) pumpT(); },
   outRe: v => { const o = outQ.find(x => x.i === v); if (!o) return; outQ.forEach(x => { if (x.k === o.k) x.bad = 0; }); outShow(); if (!sending) pumpT(); },
   outX: v => { outQ = outQ.filter(x => x.i !== v || !x.bad); outShow(); },
   linkOn: () => { if (!K) { pairGo(); return; } if (st && st.other) go({ pg: 'link', tab: view.tab || 'ch', bk: { tab: view.tab || 'ch' } }); }, linkGo2: () => pairGo(), linkNo: () => { pairX(); gate('make', farI || 1); },
@@ -2350,14 +2501,15 @@ const secGone = o => { const t = box.dead && box.dead[keyOf(o)], w = box.wip && 
 /* 방은 두고, 내 휴대폰에서 그 방의 글 · 파일 · 보안 파일 · 방 열쇠를 모두 없앰 */
 const dropInq = k => { for (const [id, x] of [...inq]) if ((x.m.r || x.m.f) === k) inq.delete(id); };
 /* 방과 자료함에 담은 것은 두고, 그 방의 글과 파일만 */
-async function emptyRoom(k) { outQ = outQ.filter(x => x.k !== k); dropInq(k); if (box.pn) delete box.pn[k]; if (box.bm) delete box.bm[k]; await saveBox(); for (const o of inRoom(k)) if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id); await prune([k]); }
+async function emptyRoom(k) { outQ = outQ.filter(x => x.k !== k); dropInq(k); if (box.pn) delete box.pn[k]; if (box.bm) delete box.bm[k]; dftX(k); await saveBox(); for (const o of inRoom(k)) if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id); await prune([k]); }
+async function byeDo(k) { if (people(k).some(x => x.ok) && !chg[k]) sendOne({ kind: 'room', text: JSON.stringify({ lv: 1 }) }, k, 0, () => { }).catch(() => { }); dropInq(k); await clearRoom(k, true); }
 async function wipeRoom(k) {
   (box.wip = box.wip || {})[k] = Date.now() + ((st && st.off) || 0); for (const [id, x] of [...inq]) if ((x.m.r || x.m.f) === k) inq.delete(id);
   for (const o of [...items.values()]) if (keyOf(o) === k && (!o.h || secGone(o))) { if (o.v && !sec(o)) { o.h = 1; await saveItem(o); } else await dropItem(o.id); }
   for (const id in box.vr || {}) if (box.vr[id] === k) { delete box.vr[id]; await dropLocked(id); } await saveBox(); await prune([k]);
 }
 async function clearRoom(k, dead = true, more) {
-  if (box.bm) delete box.bm[k]; if (box.pn) delete box.pn[k];
+  if (box.bm) delete box.bm[k]; if (box.pn) delete box.pn[k]; if (box.pf) delete box.pf[k]; dftX(k);
   outQ = outQ.filter(x => x.k !== k);
   if (dead) { (box.dead = box.dead || {})[k] = Date.now() + ((st && st.off) || 0); await saveBox(); for (const o of [...items.values()]) if (keyOf(o) === k && secGone(o)) await dropItem(o.id); for (const id in box.vr || {}) if (box.vr[id] === k) { delete box.vr[id]; await dropLocked(id); } }
   box.past[k] = { n: roomName(k), p: picOf(k) }; if (box.arc) delete box.arc[k]; for (const x of ['open', 'mute', 'dlw', 'nk', 'rooms']) if (x !== 'nk' || !friendOf(k)) delete box[x][k]; await saveBox(); for (const o of inRoom(k)) if (o.v) { o.h = 1; await saveItem(o); } else await dropItem(o.id);
@@ -2385,15 +2537,28 @@ async function onChange(e) {
   if (t.id === 'sr0') { view.sr = t.checked ? 1 : 0; return; }
   if (t.id === 'ttl0') { box.ttl = t.checked ? 1 : 0; await saveBox(); return; }
   if (t.id === 'sf') { t.checked ? ACT.sfOn() : ACT.sfOff(); return; }
+  if (t.id === 'rr1') { const on = t.checked ? 1 : 0; t.disabled = true; try { await ready(); const x = await H.call({ op: 'rr', on }); if (!K) return; st.prof = x.prof; toast(on ? '읽음 표시를 켰어요' : '읽음 표시를 껐어요'); await refresh(); } catch (z) { toast(errT(z)); } if (K && view.pg === 'prv') paint(); return; }
   if (t.id === 'ttl') { const k = view.k, on = t.checked ? 1 : 0; act(() => H.call(isG(k) ? { op: 'ttl', r: k, on } : { op: 'ttl', c: k, on }), on ? '하루 뒤 지우기를 켰어요' : '하루 뒤 지우기를 껐어요').then(() => { const e = q('#ttl'); if (e && view.k === k) e.checked = ttlOf(k); }); return; }
   if (/^pu[123]$/.test(t.id)) { const on = t.checked; t.disabled = true; try { await puTog(t.id, on); } catch (x) { toast(errT(x)); if (K) paint(); } return; }
   if (/^pn[01]$/.test(t.id)) { const a = mh(q('#pn0').value), b = mh(q('#pn1').value); if (a == null || b == null) return; if (a === b) { toast('시작과 끝을 다르게 정해 주세요'); return; } box.pu = Object.assign({}, box.pu, { night: [a, b] }); await saveBox(); puSoon(); return; }
   if (t.dataset.mu) { ACT.mute(t.dataset.mu); return; }
   if (t.id === 'vfile') { const F = [...t.files]; t.value = ''; if (F.length && VK) await putOwn(F); return; }
-  if (!['file', 'pics', 'cam1'].includes(t.id)) return; const w = view, L = [];
-  for (const f of [...t.files]) { try { const x = await prep(f); if (!x) break; if (x.blob.size > maxOf(x)) throw new Error(`한 파일은 ${maxOf(x) / 1048576}MB까지 보낼 수 있어요 (${x.name})`); L.push(x); } catch (x) { toast(errT(x)); } }
-  t.value = ''; if (L.length && view === w) offer(L);
+  if (!['file', 'pics', 'cam1'].includes(t.id)) return; const F = [...t.files]; t.value = ''; await takeF(F);
 }
+/* 고른 것 · 붙여 넣은 것 · 끌어다 놓은 것: 모두 같은 확인 창을 거쳐 보냄 */
+const dropOk = () => !!(K && host && host.isConnected && view.pg === 'room' && !view.ms && !view.edm && barMode === 'on' && !sending && !cut && !root.querySelector('.dlg'));
+async function takeF(F) {
+  const w = view, L = [];
+  for (const f of F) { try { const x = await prep(f); if (!x) break; if (x.blob.size > maxOf(x)) throw new Error(`한 파일은 ${maxOf(x) / 1048576}MB까지 보낼 수 있어요 (${x.name})`); L.push(x); } catch (x) { toast(errT(x)); } }
+  if (L.length && view === w) offer(L);
+}
+document.addEventListener('paste', e => {
+  const t = e.composedPath()[0], D = e.clipboardData; if (!D || !host || !host.isConnected || !K || view.pg !== 'room' || (t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && t.id !== 'txt')) return;
+  const F = [...D.items].filter(x => x.kind === 'file').map(x => x.getAsFile()).filter(Boolean); if (!F.length) return; if (!D.getData('text/plain')) e.preventDefault();
+  if (!dropOk()) { toast(sending ? '보내는 중이에요 · 끝난 뒤 붙여 넣어 주세요' : '지금은 붙여 넣을 수 없어요'); return; }
+  const d = new Date(), z = n => String(n).padStart(2, '0'), nm = `붙여넣은 그림_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+  takeF(F.map((f, i) => /^image\//.test(f.type) && (!f.name || /^image\.\w+$/i.test(f.name)) ? new File([f], nm + (i ? '_' + (i + 1) : '') + '.' + (f.type === 'image/jpeg' ? 'jpg' : f.type.slice(6).replace(/\W.*/, '')), { type: f.type }) : f));
+});
 async function onSubmit(e) {
   const f = e.target.dataset.f; if (!f) return; e.preventDefault();
   const er = e.target.querySelector('.e'), b = e.target.querySelector('button:not([type=button])'), p1 = q('#p1'), p2 = q('#p2'), bt = b.textContent, v1 = p1 ? pwOf(p1.value) : '';
@@ -2433,7 +2598,7 @@ async function onSubmit(e) {
 }
 /* 오래 떠나 있으면 자료함만 잠금 */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hidAt = Date.now(); return; }
+  if (document.hidden) { hidAt = Date.now(); dftEnd(view); return; }
   if (host && host.isConnected && K && K.rl && hidAt && Date.now() - hidAt > IDLE && !view.run && !sending) { root.querySelectorAll('.dlg').forEach(d => d.remove()); lock(); start(); return; }
   if (host && host.isConnected && K) { if (hidAt && Date.now() - hidAt > IDLE && !view.run) lockVault(); if (!view.pg || view.pg === 'room') refresh(); } else V.badge();
 });
@@ -2477,7 +2642,7 @@ const V = window.Vault = {
   /* 휴대폰의 '뒤로': 안쪽 화면이면 한 칸 뒤로, 아니면 닫기 */
   back() { if (!host || !host.isConnected) return; const d = root.querySelector('.dlg [data-no]'); if (d) d.click(); else if (K && (view.pg || view.folder || view.rk)) ACT.back(); else V.close(); },
   /* force: 로그아웃처럼 보내는 중이라도 꼭 닫아야 할 때 */
-  close(force) { if (!force && (view.run || sending)) { toast('보내는 중이에요 · 끝난 뒤 닫아 주세요'); return; } if (force) { dropL(); lForget(); puDrop(); } else keepL(); rGate = null; hush(); lock(); if (host) { body(''); host.remove(); q('footer').innerHTML = ''; root.querySelectorAll('.dlg').forEach(d => d.remove()); } V.badge(true); },
+  close(force) { if (!force && (view.run || sending)) { toast('보내는 중이에요 · 끝난 뒤 닫아 주세요'); return; } if (force) { dropL(); lForget(); puDrop(); } else keepL(); rGate = null; hush(); dftEnd(view); const bq = boxQ; lock(); pz = 0; if (own) bq.catch(() => { }).then(() => { if (!K) { freeW(); sayW('free'); } }); if (host) { body(''); host.remove(); q('footer').innerHTML = ''; root.querySelectorAll('.dlg').forEach(d => d.remove()); } V.badge(true); },
   /* 라운지의 '최근 활동': 이 기기에 잠가 둔 것만 읽음 (서버에 묻지 않음 · 화면과 저장된 것은 안 바뀜). 공부방을 지문으로 잠갔거나 아직 안 만들었으면 null
      → [{ k, name, pic, last, at, n, inv }] · 눌렀을 때는 Vault.open('room:' + k) */
   async recent(max = 3) { try { return await recent(max); } catch (e) { return null; } },
