@@ -10082,7 +10082,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.10.78';
+const VER = '2.10.79';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
@@ -10130,6 +10130,17 @@ async function checkUpdate() {
   } catch (e) { }
 }
 $('#upd').onclick = () => location.reload();
+/* 2.10.79 같은 기기의 다른 창도 새 판으로 (자료함 1.17.0 '대화방은 한 창에서만' 규칙을 옛 화면 창이 모르고 남지 않게)
+   새 창이 켜지면 자기 판을 알림 → 더 옛 판 창은 쓰는 중이 아니면 다시 열림 · 쓰는 중이면 [업데이트] 단추만
+   PC 에서 창을 나란히 띄워 두면 '보이기' 가 바뀌지 않으므로 창을 누를 때와 10분마다도 확인 */
+function typing() { try { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return !!(a && ((/^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) || a.isContentEditable)); } catch (e) { return false; } }
+const verBC = (() => { try { return 'BroadcastChannel' in window ? new BroadcastChannel('mnm-ver') : null; } catch (e) { return null; } })();
+if (verBC) {
+  verBC.onmessage = e => { const v = e && e.data && e.data.v; if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v) || v === VER || !verGE(v, VER)) return; newVer = true; if (au.paused && !gw && !typing()) location.reload(); else $('#upd').classList.add('show'); };
+  try { verBC.postMessage({ v: VER }); } catch (e) { }
+}
+window.addEventListener('focus', () => { if (!newVer) checkUpdate(); });
+setInterval(() => { if (!document.hidden && !newVer) checkUpdate(); }, 600000);
 au.addEventListener('pause', () => { if (newVer && !gw) setTimeout(() => { if (au.paused && !gw) location.reload(); }, 400); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 if (!window.KDP_NATIVE && 'serviceWorker' in navigator && window.isSecureContext && !(window.google && google.script)) {
