@@ -1,0 +1,8 @@
+{
+  "name": "mnm-call",
+  "version": "1.0.0",
+  "private": true,
+  "description": "말앤말 아이폰 통화 도우미 (꺼진 앱 벨 알림 · 스피커). 안드로이드는 앱 안 CallPlugin 이 같은 이름(MnmCall)으로 맡음",
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": ">=8" }
+}
