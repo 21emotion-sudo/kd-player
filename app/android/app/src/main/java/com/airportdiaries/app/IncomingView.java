@@ -26,7 +26,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 /* 1.0.12 받기 화면 2안 (오너 시안 확정 문구 2026-12-27) — 세로·가로
-   세로: 앱 이름 · [사진 | 이름 / 소리 막대 '음성 통화가 왔어요'] · '🔒 잠긴 채로 오가는 통화' 칸 · 초록 칸 '서버는 녹음 · 저장하지 않아요' · 밤 공항 그림 · [거절] [받기]
+   세로: 앱 이름 · [사진 | 이름 / 소리 막대 '음성 통화가 왔어요'] · '🔒 두 사람만 들을 수 있게 잠근 통화' 칸 · 초록 칸 '서버는 녹음 · 저장하지 않아요' · 밤 공항 그림 · [거절] [받기]
    가로: 왼쪽 사진·이름·안내·잠금 칸 | 오른쪽 [거절][받기] · 가로 초록 칸 · 공항 그림
    공항 그림은 실제 공항으로 알아볼 수 없는 일반 그림을 여기서 직접 그림. 이름·사진은 서버 답으로만 (없으면 '말앤말 친구' + 사람 그림) */
 final class IncomingView extends View {
@@ -51,7 +51,7 @@ final class IncomingView extends View {
     }
     void setPhoto(Bitmap b) { pic = b; invalidate(); }
     void setName(String n) { if (n != null && !n.trim().isEmpty()) { name = n.trim(); upd(); invalidate(); } }
-    private void upd() { setContentDescription(name + "님의 음성 통화가 왔어요. 잠긴 채로 오가는 통화, 서버는 녹음·저장하지 않아요. 아래 왼쪽 거절, 오른쪽 받기"); }
+    private void upd() { setContentDescription(name + "님의 음성 통화가 왔어요. 두 사람만 들을 수 있게 잠근 통화, 서버는 녹음·저장하지 않아요. 아래 왼쪽 거절, 오른쪽 받기"); }
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); an.start(); ViewCompat.requestApplyInsets(this); }
     @Override protected void onDetachedFromWindow() { an.cancel(); super.onDetachedFromWindow(); }
 
@@ -144,7 +144,7 @@ final class IncomingView extends View {
 
     private void lockBox(Canvas c, RectF r, float u) {
         glowBox(c, r, u, 0xCC0B1B4A, 0xAA6FA2FF, 0x553D7BFF);
-        String txt = "잠긴 채로 오가는 통화"; float s = r.height() * 0.42f, x0 = centerRow(r, u, txt, s * 0.84f), x = x0 + s * 0.42f, y = r.centerY();
+        String txt = "두 사람만 들을 수 있게 잠근 통화"; float s = r.height() * 0.42f, x0 = centerRow(r, u, txt, s * 0.84f), x = x0 + s * 0.42f, y = r.centerY();
         p.setStyle(Paint.Style.STROKE); p.setColor(0xFFFFC93C); p.setStrokeWidth(s * 0.13f); c.drawArc(new RectF(x - s * 0.28f, y - s * 0.62f, x + s * 0.28f, y - s * 0.05f), 180, 180, false, p);
         p.setStyle(Paint.Style.FILL); c.drawRoundRect(new RectF(x - s * 0.42f, y - s * 0.22f, x + s * 0.42f, y + s * 0.45f), s * 0.1f, s * 0.1f, p);
         p.setColor(0xFF8A5A00); c.drawCircle(x, y + s * 0.08f, s * 0.08f, p);
