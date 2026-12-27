@@ -50,6 +50,8 @@ final class IncomingView extends View {
         upd();
     }
     void setPhoto(Bitmap b) { pic = b; invalidate(); }
+    private boolean priv; static final String PRIV = "보안 대화방 통화 · 말앤말 대화방 서버에 통화 기록을 남기지 않아요";
+    void setPriv(boolean on) { priv = on; invalidate(); }
     void connecting() { conn = true; setContentDescription(name + "님과 연결하는 중이에요"); invalidate(); }
     void setName(String n) { if (n != null && !n.trim().isEmpty()) { name = n.trim(); upd(); invalidate(); } }
     private void upd() { setContentDescription(name + "님의 음성 통화가 왔어요. 두 사람만 들을 수 있게 잠근 통화, 서버는 녹음·저장하지 않아요. 아래 왼쪽 거절, 오른쪽 받기"); }
@@ -159,6 +161,8 @@ final class IncomingView extends View {
     }
 
     private void greenBox(Canvas c, RectF r, float u) {
+        if (priv) { t.setTextAlign(Paint.Align.CENTER); t.setTypeface(Typeface.DEFAULT); t.setColor(0xFFDDE7FF); t.setTextSize(Math.min(0.032f * u, r.height() * 0.3f));   // 보안 대화방 전화: 칸 아래 작은 안내
+            String[] ln = PRIV.split(" · "); for (int i = 0; i < ln.length; i++) c.drawText(TextUtils.ellipsize(ln[i], t, r.width(), TextUtils.TruncateAt.END).toString(), r.centerX(), r.bottom + r.height() * 0.42f + i * t.getTextSize() * 1.3f, t); }
         glowBox(c, r, u, 0xCC0A1F3A, 0xCC3EDB86, 0x5532D27A);
         String a = "서버는 ", g = "녹음 · 저장하지 않아요"; float s = r.height() * 0.42f;
         t.setTypeface(Typeface.DEFAULT); t.setTextSize(Math.min(0.044f * u, r.height() * 0.42f)); float aw = t.measureText(a);
