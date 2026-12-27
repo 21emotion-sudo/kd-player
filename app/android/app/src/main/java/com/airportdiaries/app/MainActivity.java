@@ -73,7 +73,7 @@ public class MainActivity extends BridgeActivity {
     private boolean wake(Intent i) {
         if (i == null || i.getIntExtra("mnmCall", 0) != 1) return false;
         i.removeExtra("mnmCall");
-        RingService.cancel(this);
+        RingService.quietUntil = System.currentTimeMillis() + 45000; RingService.cancel(this);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         lockCall = true; cur = this; showCover();
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
