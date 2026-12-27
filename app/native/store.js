@@ -470,7 +470,7 @@ async function liveRun(fs) {
     const info = await App.getInfo();
     const r = await liveUpdate({ fs, net: fetchNet, base, build: info.build });
     liveNote(fs, r && (r.done ? 'ok ' + r.done : r.skip ? 'skip ' + r.skip : '?'));
-    if (r && r.done) { liveReady = true; liveOffer(); }
+    if (r && r.done && r.done !== 'builtin') { liveReady = true; liveOffer(); }   // 'builtin' = 서버 판이 앱에 든 판과 같음 → 바꿀 것 없음
   } catch (e) { liveAt = Date.now() - 20 * 60e3; liveNote(fs, 'err ' + ((e && e.message) || e)); }   // 실패 → 10분 뒤 다시
   finally { liveBusy = false; }
 }
