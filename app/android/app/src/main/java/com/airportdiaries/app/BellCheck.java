@@ -77,6 +77,8 @@ final class BellCheck {
             b.append("\n웹 판: ").append(act.isEmpty() ? "앱에 든 판" : act);
             if (!nx.isEmpty() && !nx.equals(act)) b.append(" · 다음에 열 때 ").append(nx.equals("-") ? "앱에 든 판" : nx);
             if (!bd.isEmpty()) b.append(" · 되돌린 판 ").append(bd.replace('\n', ','));
+            String ls = rd(new java.io.File(L, "last"));   // 1.0.16 store.js 가 남긴 마지막 확인 결과 (시각 · ok/skip/err)
+            b.append("\n   마지막 새 판 확인: ").append(ls.isEmpty() ? "없음" : ls.replace('\n', ' '));
         } catch (Throwable e) { }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
         new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())
