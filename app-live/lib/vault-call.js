@@ -16,7 +16,7 @@
    통화 한 통은 최대 max 분 (기본 180분 · 끝나기 5분 전에 알림) · 오너 결정 2026-12-26 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.6.1', RING = 45000, ICE_WAIT = 3000, ICE_FAST = 2000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.6.2', RING = 45000, ICE_WAIT = 3000, ICE_FAST = 2000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -104,7 +104,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   /* 0.4.3 휴대폰 통화 도우미는 걸기·받기를 누른 순간(앱이 앞에 있을 때) 시작 — 상대가 받을 때 내가 다른 앱에 가 있어도 안 막힘 */
   /* 0.5.8 보안 대화방: 휴대폰 '통화 중' 알림에는 이름 대신 '보안 대화방 통화' · 휴대폰 받기 화면에서 받은(잠긴 화면일 수 있는) 통화는 웹 통화 화면도 이름·얼굴을 가림 */
   const hideOf = c => !!(c && c.priv && c.auto), whoOf = c => hideOf(c) ? '보안 대화방' : nameOf(c.k);
-  function natBegin(c) { const N = nat(); if (!N || c.nb) return; c.nb = 1; N.begin({ name: c.priv ? '보안 대화방 통화' : nameOf(c.k) }).catch(() => { }); }
+  function natBegin(c) { const N = nat(); if (!N || c.nb) return; c.nb = 1; N.begin({ name: '' })   /* 0.6.2 오너: '통화 중' 알림에는 어느 대화방이든 상대 이름을 넣지 않음 (잠금 화면·알림 기록) */.catch(() => { }); }
   async function speaker(c) {
     const au = c.au, say = t => { c.say = t; paint(c); clearTimeout(c.sayT); c.sayT = setTimeout(() => { if (c.say === t) { c.say = ''; paint(c); } }, 6000); };
     const N = nat(); if (N) { try { const r = await N.speaker({ on: !c.spk }); c.spk = r && r.on ? 1 : 0; paint(c); } catch (e) { say('스피커로 바꾸지 못했어요'); } return; }
