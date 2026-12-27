@@ -39,14 +39,22 @@ final class BellCheck {
     static void maybe(Activity a, Intent i) {
         if (i == null || i.getIntExtra("mnmCheck", 0) != 1) return;
         i.removeExtra("mnmCheck");
-        a.getWindow().getDecorView().post(() -> show(a));
+        a.getWindow().getDecorView().post(() -> {
+            // 자료함 1.18.3: 받기까지 단계별 때 (Vault.callT() · 시각 · 단계 이름만, 개인 정보 없음)
+            try {
+                android.webkit.WebView w = a instanceof com.getcapacitor.BridgeActivity && ((com.getcapacitor.BridgeActivity) a).getBridge() != null ? ((com.getcapacitor.BridgeActivity) a).getBridge().getWebView() : null;
+                if (w != null) { w.evaluateJavascript("(function(){try{return window.Vault&&Vault.callT?Vault.callT():null}catch(e){return null}})()", v -> show(a, v)); return; }
+            } catch (Throwable e) { }
+            show(a, null);
+        });
     }
 
     private static String at(long t) { return t <= 0 ? "없음" : new SimpleDateFormat("M/d HH:mm:ss", Locale.KOREA).format(new Date(t)); }
     private static String rd(java.io.File f) { try { return f.isFile() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8").trim() : ""; } catch (Throwable e) { return ""; } }
     private static String ok(boolean b) { return b ? "✔" : "✖"; }
 
-    static void show(Activity a) {
+    static void show(Activity a) { show(a, null); }
+    static void show(Activity a, String ct) {
         SharedPreferences sp = a.getSharedPreferences("mnm_call", Context.MODE_PRIVATE);
         NotificationManager nm = a.getSystemService(NotificationManager.class);
         boolean perm = Build.VERSION.SDK_INT < 33 || a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
@@ -80,6 +88,7 @@ final class BellCheck {
             String ls = rd(new java.io.File(L, "last"));   // 1.0.16 store.js 가 남긴 마지막 확인 결과 (시각 · ok/skip/err)
             b.append("\n   마지막 새 판 확인: ").append(ls.isEmpty() ? "없음" : ls.replace('\n', ' '));
         } catch (Throwable e) { }
+        if (ct != null && !ct.isEmpty() && !"null".equals(ct)) { String t = ct.length() > 900 ? ct.substring(0, 900) + "…" : ct; b.append("\n받기까지 단계별 때: ").append(t); }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
         new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())
             .setPositiveButton("벨 시험 (5초)", (d, w) -> RingService.ring(a, "", 5000))
