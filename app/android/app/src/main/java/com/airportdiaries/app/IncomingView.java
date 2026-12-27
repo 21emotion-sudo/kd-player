@@ -60,8 +60,8 @@ final class IncomingView extends View {
     @Override protected void onDraw(Canvas c) {
         float W = getWidth(), H = getHeight(); if (W <= 0 || H <= 0) return;
         // 바탕 + 오른쪽 위 파란 빛 곡선
-        p.setShader(new LinearGradient(0, 0, 0, H, new int[]{ 0xFF071029, 0xFF0B1A3F, 0xFF0A1636 }, new float[]{ 0, 0.5f, 1 }, Shader.TileMode.CLAMP)); c.drawRect(0, 0, W, H, p);
-        p.setShader(new RadialGradient(W * 1.05f, -0.05f * H, 0.9f * Math.max(W, H) * 0.6f, 0x662F6BFF, 0x002F6BFF, Shader.TileMode.CLAMP)); c.drawRect(0, 0, W, H, p); p.setShader(null);
+        p.setShader(new LinearGradient(0, 0, 0, H, new int[]{ 0xFF040A22, 0xFF081638, 0xFF0A1636 }, new float[]{ 0, 0.5f, 1 }, Shader.TileMode.CLAMP)); c.drawRect(0, 0, W, H, p);
+        p.setShader(new RadialGradient(W * 1.05f, -0.05f * H, 0.9f * Math.max(W, H) * 0.6f, 0x553A7BFF, 0x003A7BFF, Shader.TileMode.CLAMP)); c.drawRect(0, 0, W, H, p); p.setShader(null);
         float L = pl, T = pt, R = W - pr, B = H - pb, w = R - L, h = B - T;
         Path arc = new Path(); arc.moveTo(L + 0.45f * w, T - 0.02f * h); arc.cubicTo(L + 0.75f * w, T + 0.02f * h, L + 0.92f * w, T + 0.10f * h, R + 0.02f * w, T + 0.22f * h);
         glowLine(c, arc, Math.min(w, h) * 0.006f, 0xFF5B8CFF, 0x664F86FF);
@@ -128,85 +128,108 @@ final class IncomingView extends View {
         c.drawText(TextUtils.ellipsize("음성 통화가 왔어요", t, maxW - 0.06f * u, TextUtils.TruncateAt.END).toString(), x + 0.06f * u, y0, t);
     }
 
+    private void glowBox(Canvas c, RectF r, float u, int fill, int edge, int glow) {
+        float rr = r.height() * 0.32f;
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(0.012f * u); p.setColor(glow); p.setMaskFilter(new BlurMaskFilter(0.014f * u, BlurMaskFilter.Blur.NORMAL)); c.drawRoundRect(r, rr, rr, p); p.setMaskFilter(null);
+        p.setStyle(Paint.Style.FILL); p.setColor(fill); c.drawRoundRect(r, rr, rr, p);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(0.0035f * u); p.setColor(edge); c.drawRoundRect(r, rr, rr, p); p.setStyle(Paint.Style.FILL);
+    }
+
+    /* 칸 안: 아이콘 + 글을 가운데로 */
+    private float centerRow(RectF r, float u, String txt, float icoW) {
+        t.setTextAlign(Paint.Align.LEFT); t.setTypeface(Typeface.DEFAULT); t.setTextSize(Math.min(0.044f * u, r.height() * 0.42f));
+        float tw = t.measureText(txt), gap = r.height() * 0.22f, all = icoW + gap + tw;
+        return Math.max(r.left + r.height() * 0.3f, r.centerX() - all / 2);
+    }
+
     private void lockBox(Canvas c, RectF r, float u) {
-        float rr = r.height() * 0.35f;
-        p.setColor(0x14FFFFFF); c.drawRoundRect(r, rr, rr, p);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(0.0035f * u); p.setColor(0x55A9C0FF); c.drawRoundRect(r, rr, rr, p);
-        float s = r.height() * 0.42f, x = r.left + r.height() * 0.45f, y = r.centerY();   // 자물쇠
-        p.setColor(0xFF8FB4FF); p.setStrokeWidth(s * 0.13f); c.drawArc(new RectF(x - s * 0.28f, y - s * 0.62f, x + s * 0.28f, y - s * 0.05f), 180, 180, false, p);
+        glowBox(c, r, u, 0xCC0B1B4A, 0xAA6FA2FF, 0x553D7BFF);
+        String txt = "잠긴 채로 오가는 통화"; float s = r.height() * 0.42f, x0 = centerRow(r, u, txt, s * 0.84f), x = x0 + s * 0.42f, y = r.centerY();
+        p.setStyle(Paint.Style.STROKE); p.setColor(0xFFFFC93C); p.setStrokeWidth(s * 0.13f); c.drawArc(new RectF(x - s * 0.28f, y - s * 0.62f, x + s * 0.28f, y - s * 0.05f), 180, 180, false, p);
         p.setStyle(Paint.Style.FILL); c.drawRoundRect(new RectF(x - s * 0.42f, y - s * 0.22f, x + s * 0.42f, y + s * 0.45f), s * 0.1f, s * 0.1f, p);
-        t.setTextAlign(Paint.Align.LEFT); t.setTypeface(Typeface.DEFAULT); t.setColor(0xFFE3E9F7); t.setTextSize(Math.min(0.042f * u, r.height() * 0.4f));
-        c.drawText(TextUtils.ellipsize("잠긴 채로 오가는 통화", t, r.right - x - s - r.height() * 0.3f, TextUtils.TruncateAt.END).toString(), x + s * 0.9f, y + t.getTextSize() * 0.36f, t);
+        p.setColor(0xFF8A5A00); c.drawCircle(x, y + s * 0.08f, s * 0.08f, p);
+        t.setColor(0xFFEFF3FF); c.drawText(txt, x0 + s * 0.84f + r.height() * 0.22f, y + t.getTextSize() * 0.36f, t);
     }
 
     private void greenBox(Canvas c, RectF r, float u) {
-        float rr = r.height() * 0.35f;
-        p.setColor(0x1422D66F); c.drawRoundRect(r, rr, rr, p);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(0.0035f * u); p.setColor(0xAA2FD679); c.drawRoundRect(r, rr, rr, p);
-        float s = r.height() * 0.42f, x = r.left + r.height() * 0.5f, y = r.centerY();   // 구름 + ✕
-        p.setColor(0xFF3EDB86); p.setStrokeWidth(s * 0.1f);
-        Path cl = new Path(); cl.addCircle(x - s * 0.22f, y + s * 0.05f, s * 0.24f, Path.Direction.CW); cl.addCircle(x + s * 0.08f, y - s * 0.12f, s * 0.32f, Path.Direction.CW); cl.addCircle(x + s * 0.36f, y + s * 0.08f, s * 0.2f, Path.Direction.CW);
-        c.drawPath(cl, p);
-        p.setStrokeWidth(s * 0.12f); p.setStrokeCap(Paint.Cap.ROUND);
-        c.drawLine(x - s * 0.02f, y + s * 0.3f, x + s * 0.3f, y + s * 0.62f, p); c.drawLine(x + s * 0.3f, y + s * 0.3f, x - s * 0.02f, y + s * 0.62f, p);
+        glowBox(c, r, u, 0xCC0A1F3A, 0xCC3EDB86, 0x5532D27A);
+        String a = "서버는 ", g = "녹음 · 저장하지 않아요"; float s = r.height() * 0.42f;
+        t.setTypeface(Typeface.DEFAULT); t.setTextSize(Math.min(0.044f * u, r.height() * 0.42f)); float aw = t.measureText(a);
+        t.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD)); float gw = t.measureText(g);
+        float icoW = s * 1.2f, gap = r.height() * 0.22f, x0 = Math.max(r.left + r.height() * 0.3f, r.centerX() - (icoW + gap + aw + gw) / 2), x = x0 + s * 0.45f, y = r.centerY() - s * 0.1f;
+        p.setStyle(Paint.Style.STROKE); p.setColor(0xFFE6ECF8); p.setStrokeWidth(s * 0.1f);   // 구름 + ✕
+        Path cl = new Path(); cl.moveTo(x - s * 0.5f, y + s * 0.35f); cl.lineTo(x + s * 0.62f, y + s * 0.35f);
+        cl.arcTo(new RectF(x + s * 0.32f, y - s * 0.05f, x + s * 0.82f, y + s * 0.35f), 90, -180); cl.arcTo(new RectF(x - s * 0.22f, y - s * 0.48f, x + s * 0.5f, y + s * 0.24f), -20, -160);
+        cl.arcTo(new RectF(x - s * 0.62f, y - s * 0.1f, x - s * 0.2f, y + s * 0.35f), -90, -180); c.drawPath(cl, p);
+        p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(s * 0.11f);
+        c.drawLine(x + s * 0.02f, y + s * 0.0f, x + s * 0.26f, y + s * 0.24f, p); c.drawLine(x + s * 0.26f, y + s * 0.0f, x + s * 0.02f, y + s * 0.24f, p);
         p.setStrokeCap(Paint.Cap.BUTT); p.setStyle(Paint.Style.FILL);
-        t.setTextAlign(Paint.Align.LEFT); t.setTypeface(Typeface.DEFAULT); t.setColor(0xFFDDF7E8); t.setTextSize(Math.min(0.042f * u, r.height() * 0.4f));
-        c.drawText(TextUtils.ellipsize("서버는 녹음 · 저장하지 않아요", t, r.right - x - s - r.height() * 0.3f, TextUtils.TruncateAt.END).toString(), x + s * 0.95f, y + t.getTextSize() * 0.36f, t);
+        float tx = x0 + icoW + gap, ty = r.centerY() + t.getTextSize() * 0.36f;
+        t.setTextAlign(Paint.Align.LEFT); t.setTypeface(Typeface.DEFAULT); t.setColor(0xFFEFF3FF); c.drawText(a, tx, ty, t);
+        t.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD)); t.setColor(0xFF9DF25A); c.drawText(g, tx + aw, ty, t); t.setTypeface(Typeface.DEFAULT);
     }
 
-    /* 밤 공항 (일반 그림): 별 · 물결 지붕의 낮은 터미널 · 관제탑 · 활주로 불빛 · 물에 비친 불빛 · 작은 비행기 */
+    /* 밤 공항 (시안 분위기 · 일반 그림): 푸른 지평선 빛 · 먼 산 · 낮고 긴 아치 지붕 터미널(차가운 흰 불빛 창) · 관제탑 · 활주로 불빛 · 물에 일렁이는 불빛 · 작은 비행기 */
     private void airport(Canvas c, float l, float tp, float r, float b, float u) {
         float w = r - l, h = b - tp; if (h < 20) return;
         c.save(); c.clipRect(l, tp, r, b);
-        float hy = tp + h * 0.62f;
-        p.setShader(new LinearGradient(0, tp, 0, hy, new int[]{ 0x000A1636, 0xFF14214E, 0xFF2A2C64 }, new float[]{ 0, 0.6f, 1 }, Shader.TileMode.CLAMP)); c.drawRect(l, tp, r, hy, p);
-        p.setShader(new RadialGradient(l + w * 0.4f, hy, Math.min(w * 0.6f, (hy - tp) * 0.95f), 0x55FF9E5A, 0x00FF9E5A, Shader.TileMode.CLAMP)); c.drawRect(l, tp, r, hy, p); p.setShader(null);
-        java.util.Random rd = new java.util.Random(7); p.setColor(0x99FFFFFF);   // 별
-        for (int i = 0; i < 28; i++) { float sx = l + rd.nextFloat() * w, sy = tp + rd.nextFloat() * h * 0.45f; float tw = 0.5f + 0.5f * (float) Math.sin((ph * 6 + i) * Math.PI); p.setAlpha((int) (60 + 100 * tw)); c.drawCircle(sx, sy, 0.0025f * u * (1 + rd.nextFloat()), p); }
-        p.setAlpha(255);
-        // 터미널: 낮은 몸체 + 물결 지붕
-        float tl = l + w * 0.06f, tr = l + w * 0.70f, th = h * 0.13f, ty = hy - th;
-        Path roof = new Path(); roof.moveTo(tl, ty); int n = 4; float seg = (tr - tl) / n;
-        for (int i = 0; i < n; i++) roof.quadTo(tl + seg * (i + 0.5f), ty - th * 0.55f, tl + seg * (i + 1), ty);
-        roof.lineTo(tr, hy); roof.lineTo(tl, hy); roof.close();
-        p.setColor(0xFF1B2552); c.drawPath(roof, p);
-        Path rl = new Path(); rl.moveTo(tl, ty); for (int i = 0; i < n; i++) rl.quadTo(tl + seg * (i + 0.5f), ty - th * 0.55f, tl + seg * (i + 1), ty);
-        glowLine(c, rl, 0.003f * u, 0xFF9FC0FF, 0x444F86FF);
-        p.setShader(new LinearGradient(0, ty + th * 0.25f, 0, hy, 0xFFFFC978, 0xFFFF9D4D, Shader.TileMode.CLAMP));   // 창 불빛 띠
-        for (float x = tl + w * 0.015f; x < tr - w * 0.015f; x += w * 0.028f) c.drawRect(x, ty + th * 0.3f, x + w * 0.017f, hy - th * 0.15f, p);
-        p.setShader(null);
+        float hy = tp + h * 0.56f;
+        p.setShader(new LinearGradient(0, tp, 0, hy, new int[]{ 0x00050C26, 0x66102A6A, 0xCC2353B8 }, new float[]{ 0, 0.55f, 1 }, Shader.TileMode.CLAMP)); c.drawRect(l, tp, r, hy, p);
+        p.setShader(new RadialGradient(l + w * 0.5f, hy, Math.min(w * 0.55f, (hy - tp) * 1.2f), 0x664D8DFF, 0x004D8DFF, Shader.TileMode.CLAMP)); c.drawRect(l, tp, r, hy, p); p.setShader(null);
+        // 먼 산 두 겹
+        mount(c, l, r, hy, h * 0.20f, 0xFF12265E, 3); mount(c, l, r, hy, h * 0.12f, 0xFF0D1C4A, 11);
+        // 터미널: 낮고 긴 아치 (얇은 지붕 · 촘촘한 불빛 창)
+        float x0 = l + w * 0.12f, x1 = l + w * 0.82f, th = h * 0.13f, top = hy - th;
+        Path roof = new Path(); roof.moveTo(x0, hy - th * 0.25f); roof.cubicTo(x0 + (x1 - x0) * 0.28f, top - th * 0.1f, x0 + (x1 - x0) * 0.66f, top - th * 0.12f, x1, hy - th * 0.4f); roof.lineTo(x1, hy); roof.lineTo(x0, hy); roof.close();
+        p.setShader(new LinearGradient(0, top, 0, hy, 0xFF16306E, 0xFF0B1840, Shader.TileMode.CLAMP)); c.drawPath(roof, p); p.setShader(null);
+        c.save(); c.clipPath(roof);
+        java.util.Random wq = new java.util.Random(9); float cwid = w * 0.0065f, rowsH = th * 0.16f;
+        for (int row = 0; row < 4; row++) { float yy = hy - th * 0.1f - (row + 1) * rowsH * 1.25f;
+            for (float x = x0 + cwid; x < x1 - cwid; x += cwid * 1.6f) { float k = wq.nextFloat(); if (k < 0.15f) continue; int a = (int) (110 + 145 * k); p.setColor(wq.nextInt(5) == 0 ? Color.argb(a, 255, 214, 150) : Color.argb(a, 205, 225, 255)); c.drawRect(x, yy, x + cwid, yy + rowsH, p); } }
+        c.restore();
+        p.setShader(new LinearGradient(0, hy - th * 0.6f, 0, hy, 0x004D8DFF, 0x664D8DFF, Shader.TileMode.CLAMP)); c.drawPath(roof, p); p.setShader(null);
+        Path edge = new Path(); edge.moveTo(x0, hy - th * 0.25f); edge.cubicTo(x0 + (x1 - x0) * 0.28f, top - th * 0.1f, x0 + (x1 - x0) * 0.66f, top - th * 0.12f, x1, hy - th * 0.4f);
+        glowLine(c, edge, 0.0035f * u, 0xFFB5D2FF, 0x664F86FF);
         // 관제탑
-        float tx = l + w * 0.82f, sh = h * 0.42f, sw = w * 0.022f;
-        p.setColor(0xFF1D2858); c.drawRect(tx - sw / 2, hy - sh, tx + sw / 2, hy, p);
-        Path cab = new Path(); float cw = w * 0.075f, ch = h * 0.07f, cy0 = hy - sh;
-        cab.moveTo(tx - cw * 0.35f, cy0); cab.lineTo(tx + cw * 0.35f, cy0); cab.lineTo(tx + cw * 0.5f, cy0 - ch); cab.lineTo(tx - cw * 0.5f, cy0 - ch); cab.close();
-        p.setColor(0xFF243068); c.drawPath(cab, p);
-        p.setColor(0xFF8FD3FF); c.drawRect(tx - cw * 0.42f, cy0 - ch * 0.8f, tx + cw * 0.42f, cy0 - ch * 0.4f, p);
-        p.setColor(0xFF243068); c.drawRect(tx - cw * 0.5f, cy0 - ch * 1.25f, tx + cw * 0.5f, cy0 - ch, p);
-        boolean on = (ph * 12) % 1f < 0.5f; p.setColor(on ? 0xFFFF4A4A : 0x55FF4A4A); c.drawCircle(tx, cy0 - ch * 1.45f, 0.006f * u, p);
+        float tx = l + w * 0.87f, sh = h * 0.30f, sw = w * 0.012f, cy0 = hy - sh, cw = w * 0.045f, ch = h * 0.05f;
+        p.setShader(new LinearGradient(tx - sw, 0, tx + sw, 0, 0xFF1E3A7E, 0xFF0F214F, Shader.TileMode.CLAMP)); c.drawRect(tx - sw / 2, cy0, tx + sw / 2, hy, p); p.setShader(null);
+        p.setColor(0xFF1A3270); c.drawRect(tx - cw * 0.38f, cy0 - ch * 0.15f, tx + cw * 0.38f, cy0, p);
+        Path cab = new Path(); cab.moveTo(tx - cw * 0.4f, cy0 - ch * 0.15f); cab.lineTo(tx + cw * 0.4f, cy0 - ch * 0.15f); cab.lineTo(tx + cw * 0.5f, cy0 - ch); cab.lineTo(tx - cw * 0.5f, cy0 - ch); cab.close();
+        p.setColor(0xFF20397A); c.drawPath(cab, p);
+        p.setColor(0xFFDDEBFF); p.setMaskFilter(new BlurMaskFilter(0.004f * u, BlurMaskFilter.Blur.SOLID)); c.drawRect(tx - cw * 0.44f, cy0 - ch * 0.82f, tx + cw * 0.44f, cy0 - ch * 0.45f, p); p.setMaskFilter(null);
+        p.setColor(0xFF1A3270); c.drawRect(tx - cw * 0.52f, cy0 - ch * 1.2f, tx + cw * 0.52f, cy0 - ch, p); c.drawRect(tx - sw * 0.12f, cy0 - ch * 1.75f, tx + sw * 0.12f, cy0 - ch * 1.2f, p);
+        boolean on = (ph * 12) % 1f < 0.45f; p.setColor(on ? 0xFFFF4A4A : 0x40FF4A4A); if (on) p.setMaskFilter(new BlurMaskFilter(0.005f * u, BlurMaskFilter.Blur.SOLID)); c.drawCircle(tx, cy0 - ch * 1.8f, 0.0045f * u, p); p.setMaskFilter(null);
         // 땅 · 활주로 불빛
-        p.setColor(0xFF0E1838); c.drawRect(l, hy, r, hy + h * 0.02f, p);
-        int[] cols = { 0xFF7FB2FF, 0xFFFFFFFF, 0xFFFFC266 };
-        for (int i = 0; i < 26; i++) { float x = l + w * (0.02f + i * 0.038f); p.setColor(cols[i % 3]); c.drawCircle(x, hy + h * 0.01f, 0.003f * u, p); }
-        // 물과 비친 불빛
-        float wy = hy + h * 0.02f;
-        p.setShader(new LinearGradient(0, wy, 0, b, 0xFF101C45, 0xFF0A1636, Shader.TileMode.CLAMP)); c.drawRect(l, wy, r, b, p); p.setShader(null);
-        for (float x = tl + w * 0.015f; x < tr - w * 0.015f; x += w * 0.056f) refl(c, x + w * 0.0085f, wy, (b - wy) * 0.6f, w * 0.008f, 0xFFFFB566);
-        refl(c, tx, wy, (b - wy) * 0.9f, w * 0.02f, 0xFF8FD3FF);
-        for (int i = 0; i < 26; i += 2) refl(c, l + w * (0.02f + i * 0.038f), wy, (b - wy) * 0.4f, w * 0.006f, cols[i % 3]);
-        // 작은 비행기 (천천히 지나감 · 깜박이는 불빛)
-        float px = l + w * (1.1f - 1.3f * ph), py = tp + h * (0.18f + 0.06f * ph), ps = 0.045f * u;
-        Path pl2 = new Path(plane); Matrix m = new Matrix(); m.setScale(ps / 24f, ps / 24f); m.postRotate(-80, 0, 0); m.postTranslate(px, py); pl2.transform(m);
-        p.setColor(0xCCDDE6FF); c.drawPath(pl2, p);
-        if ((ph * 20) % 1f < 0.3f) { p.setColor(0xFFFF5050); c.drawCircle(px + ps * 0.15f, py - ps * 0.05f, 0.004f * u, p); }
-        p.setShader(new LinearGradient(0, b - h * 0.18f, 0, b, 0x000A1636, 0xFF0A1636, Shader.TileMode.CLAMP)); c.drawRect(l, b - h * 0.18f, r, b, p); p.setShader(null);   // 아래 가장자리를 바탕에 녹임
+        p.setColor(0xFF0A1638); c.drawRect(l, hy, r, hy + h * 0.02f, p);
+        java.util.Random rd = new java.util.Random(5);
+        for (int i = 0; i < 70; i++) { float x = l + w * (i / 70f) + rd.nextFloat() * w * 0.008f; int col = rd.nextInt(4) == 0 ? 0xFFFFD27A : 0xFFE8F0FF; p.setColor(col); c.drawCircle(x, hy + h * 0.01f, 0.002f * u, p); }
+        // 물: 불빛이 세로로 길게 비치고 좌우로 일렁임
+        float wy = hy + h * 0.02f, wl = b - wy;
+        p.setShader(new LinearGradient(0, wy, 0, b, 0xFF0E2257, 0xFF07102E, Shader.TileMode.CLAMP)); c.drawRect(l, wy, r, b, p); p.setShader(null);
+        java.util.Random rq = new java.util.Random(21); float seg = Math.max(2, wl * 0.03f);
+        for (float x = l + w * 0.01f; x < r; x += w * 0.0075f) {
+            boolean term = x > x0 && x < x1, tw2 = Math.abs(x - tx) < w * 0.012f; float k = rq.nextFloat();
+            if (!term && !tw2 && k > 0.18f) continue; if (term && k < 0.3f) continue;
+            float len = wl * (tw2 ? 0.75f : term ? 0.35f + 0.35f * rq.nextFloat() : 0.2f), wd = w * (0.0025f + 0.003f * rq.nextFloat()); boolean warm = rq.nextInt(5) == 0; float ph0 = rq.nextFloat() * 6.28f;
+            for (float y = 0; y < len; y += seg) { float f = 1f - y / len; int a = (int) (170 * f * f);
+                float dx = (float) Math.sin(y * 0.09f + ph * 6.283f * 4 + ph0) * w * 0.003f * (0.4f + y / len);
+                p.setColor(warm ? Color.argb(a, 255, 210, 150) : Color.argb(a, 200, 222, 255)); c.drawRect(x + dx, wy + y, x + dx + wd * (1 + 0.6f * y / len), wy + y + seg * 0.7f, p); }
+        }
+        // 작은 비행기: 왼쪽 위로 천천히 · 깜박이는 불빛
+        float px = l + w * (1.05f - 1.25f * ph), py = tp + h * (0.30f - 0.12f * ph), ps = 0.04f * u;
+        Path pl2 = new Path(plane); Matrix m = new Matrix(); m.setScale(ps / 24f, ps / 24f); m.postRotate(-78, 0, 0); m.postTranslate(px, py); pl2.transform(m);
+        p.setColor(0xCCC9D8FF); c.drawPath(pl2, p);
+        if ((ph * 20) % 1f < 0.3f) { p.setColor(0xFFFF5050); c.drawCircle(px + ps * 0.1f, py - ps * 0.05f, 0.004f * u, p); }
+        p.setShader(new LinearGradient(0, b - h * 0.22f, 0, b, 0x000A1636, 0xFF0A1636, Shader.TileMode.CLAMP)); c.drawRect(l, b - h * 0.22f, r, b, p); p.setShader(null);
+        p.setShader(new LinearGradient(0, tp, 0, tp + h * 0.15f, 0xFF0A1636, 0x000A1636, Shader.TileMode.CLAMP)); c.drawRect(l, tp, r, tp + h * 0.15f, p); p.setShader(null);
         c.restore();
     }
 
-    private void refl(Canvas c, float x, float y, float len, float wd, int col) {
-        p.setShader(new LinearGradient(0, y, 0, y + len, (col & 0x00FFFFFF) | 0x88000000, col & 0x00FFFFFF, Shader.TileMode.CLAMP));
-        float wob = (float) Math.sin((ph * 8 + x * 0.01f) * Math.PI) * wd * 0.2f;
-        c.drawRect(x - wd / 2 + wob, y, x + wd / 2 + wob, y + len, p); p.setShader(null);
+    private void mount(Canvas c, float l, float r, float base, float amp, int col, int seed) {
+        Path m = new Path(); m.moveTo(l, base); float w = r - l; java.util.Random q = new java.util.Random(seed);
+        float a1 = q.nextFloat() * 6, a2 = q.nextFloat() * 6;
+        for (int i = 0; i <= 40; i++) { float x = l + w * i / 40f, k = i / 40f; float y = base - amp * (0.45f + 0.3f * (float) Math.sin(k * 5.3f + a1) + 0.25f * (float) Math.sin(k * 11.7f + a2)); m.lineTo(x, y); }
+        m.lineTo(r, base); m.close(); p.setColor(col); c.drawPath(m, p);
     }
 
     private void button(Canvas c, float x, float y, float r, int top, int bot, Path ico, boolean pr) {
