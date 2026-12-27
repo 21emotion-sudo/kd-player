@@ -227,9 +227,10 @@ final class IncomingView extends View {
                 float dx = (float) Math.sin(y * 0.09f + ph * 6.283f * 4 + ph0) * w * 0.003f * (0.4f + y / len);
                 p.setColor(warm ? Color.argb(a, 255, 210, 150) : Color.argb(a, 200, 222, 255)); c.drawRect(x + dx, wy + y, x + dx + wd * (1 + 0.6f * y / len), wy + y + seg * 0.7f, p); }
         }
-        // 작은 비행기: 왼쪽 위로 천천히 · 깜박이는 불빛
-        float px = l + w * (1.05f - 1.25f * ph), py = tp + h * (0.30f - 0.12f * ph), ps = 0.04f * u;
-        Path pl2 = new Path(plane); Matrix m = new Matrix(); m.setScale(ps / 24f, ps / 24f); m.postRotate(-78, 0, 0); m.postTranslate(px, py); pl2.transform(m);
+        // 작은 비행기: 왼쪽 위로 갔다가 돌아서 오른쪽 아래로 (왔다 갔다) · 깜박이는 불빛
+        boolean back = ph >= 0.5f; float q = back ? 2f - 2f * ph : 2f * ph;
+        float px = l + w * (1.05f - 1.25f * q), py = tp + h * (0.30f - 0.12f * q), ps = 0.04f * u;
+        Path pl2 = new Path(plane); Matrix m = new Matrix(); m.setScale(ps / 24f, ps / 24f); m.postRotate(back ? 102 : -78, 0, 0); m.postTranslate(px, py); pl2.transform(m);
         p.setColor(0xCCC9D8FF); c.drawPath(pl2, p);
         if ((ph * 20) % 1f < 0.3f) { p.setColor(0xFFFF5050); c.drawCircle(px + ps * 0.1f, py - ps * 0.05f, 0.004f * u, p); }
         p.setShader(new LinearGradient(0, b - h * 0.22f, 0, b, 0x000A1636, 0xFF0A1636, Shader.TileMode.CLAMP)); c.drawRect(l, b - h * 0.22f, r, b, p); p.setShader(null);
