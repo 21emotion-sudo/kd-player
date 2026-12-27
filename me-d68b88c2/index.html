@@ -3729,6 +3729,24 @@ document.addEventListener('click', async e => {
   else if (k === 'chrome') location.href = 'intent://' + location.host + location.pathname + (vf ? '?vf=' + vf[1] : '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
   else if (k === 'copy') { try { await navigator.clipboard.writeText(u); toast('주소를 복사했습니다\nSafari(안드로이드는 Chrome) 주소창에 붙여 넣으세요', 4000); } catch (x) { prompt('이 주소를 복사해 Safari(안드로이드는 Chrome)에서 여세요', u); } }
 });
+/* 2.14.7 (오너: "카톡으로 친구 초대를 하면 앱이 깔려 있는데도 도메인 주소로 가는데?"): 안드로이드 브라우저(카톡 안 · 삼성 인터넷 · 크롬)에서
+   대화방 초대 주소(?vf=)를 열면 → 말앤말 앱(com.airportdiaries.app · 초대 주소 받는 intent-filter 있음)으로 넘김. 한 번은 저절로, 막히면 위의 [앱으로 열기] 단추.
+   앱이 없으면 휴대폰이 이 주소(&na=1)로 되돌려 보내 그대로 누리집에서 이어짐 (다시 넘기지 않음) */
+(() => {
+  try {
+    const vf = /[?&]vf=([A-Za-z0-9-]{10,12})/.exec(location.search);
+    if (!vf || /[?&]na=1/.test(location.search) || !/Android/i.test(navigator.userAgent)) return;
+    if (window.Capacitor || matchMedia('(display-mode: standalone)').matches) return;
+    const back = location.origin + location.pathname + '?vf=' + vf[1] + '&na=1';
+    const go = () => { location.href = 'intent://' + location.host + '/?vf=' + vf[1] + '#Intent;scheme=https;package=com.airportdiaries.app;S.browser_fallback_url=' + encodeURIComponent(back) + ';end'; };
+    const bar = document.createElement('div'); bar.id = 'appOpen'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '앱으로 열기');
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99999;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#fff;color:#1d2a44;box-shadow:0 6px 24px rgba(0,0,0,.18);font:600 15px/1.35 system-ui,sans-serif';
+    bar.innerHTML = '<span style="flex:1">말앤말 앱이 있으면 앱에서 대화방을 열어요</span><button type="button" id="appOpenGo" style="border:0;border-radius:12px;padding:10px 14px;background:#2f7ee8;color:#fff;font:800 15px system-ui,sans-serif">앱으로 열기</button><button type="button" id="appOpenX" aria-label="닫기" style="border:0;background:none;font-size:20px;color:#7a869a;padding:4px 6px">✕</button>';
+    const put = () => { if (!document.getElementById('appOpen')) document.body.appendChild(bar); bar.querySelector('#appOpenGo').onclick = go; bar.querySelector('#appOpenX').onclick = () => bar.remove(); };
+    if (document.body) put(); else document.addEventListener('DOMContentLoaded', put, { once: true });
+    if (!sessionStorage.getItem('kdp.appTry')) { sessionStorage.setItem('kdp.appTry', '1'); setTimeout(go, 300); }
+  } catch (e) { }
+})();
 /* 2.4.16 (서버 5.13.7 · 오너 "로그인 링크로해"): 인증 메일의 [말앤말 열기 · 바로 로그인] 단추 = 주소 끝 #ml=열쇠 → 주소에서 바로 지우고, 서버 확인(cfg) 뒤 login type=link 로 */
 let ML_K = '';
 /* 2.9.68 (오너: "홈 화면에 추가 하면은 ... 인증 코드를 또 물어 보는데 ... 브라우저에서 1번 만으로 끝내고 그거를 그대로 쓸 수는 없나"):
@@ -8166,8 +8184,8 @@ async function ivSend(vu) {   /* 2.10.78 (오너: "이것도 대화방으로 초
   try {
     /* 2.9.84 미리 받아 둔 초대 표 · 카카오 도구를 쓰면 누르자마자 카톡이 열림 (예전: 서버 답 약 2초 기다림) */
     const pre = IV_PRE && Date.now() - IV_PRE.at < 3600000 ? IV_PRE.r : null; IV_PRE = null;
-    const both = await Promise.all([pre || gsPost('inviteTok', {}), ivSdk()]), r = both[0];
-    setTimeout(ivPrep, 8000);
+    const both = await Promise.all([pre || (IV_PRE_P ? IV_PRE_P.then(() => (IV_PRE && IV_PRE.r) || gsPost('inviteTok', {})) : gsPost('inviteTok', {})), ivSdk()]), r = both[0]; IV_PRE = null;   /* 2.14.7 미리 받는 중이면 그것을 기다림 (새로 또 묻지 않음) */
+    setTimeout(ivPrep, 1500);
     if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
     const vf = ivVf(vu), url = ivUrl(vu);
     window.Kakao.Share.sendDefault({ objectType: 'feed',
@@ -10368,7 +10386,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.14.6';
+const VER = '2.14.7';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
