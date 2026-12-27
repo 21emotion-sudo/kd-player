@@ -15,7 +15,7 @@ public class MainActivity extends BridgeActivity {
         // 앱 실시간 갱신: 받은 웹 파일이 있으면 그것을, 없으면 앱에 든 파일을 보여 줌 (LiveLayer · native/live.js)
         final File files = getFilesDir();
         bridgeBuilder.setRouteProcessor((basePath, path) -> {
-            if ("/index.html".equals(path)) { liveDir = LiveLayer.prepare(files); RingService.web = false; }   // 페이지를 열 때마다 새 판 반영 · 웹이 다시 알릴 때까지 휴대폰이 벨을 맡음
+            if ("/index.html".equals(path)) { liveDir = LiveLayer.prepare(files); RingService.web = false; MainActivity a0 = cur; if (a0 != null && a0.lockCall && CallPlugin.inCall) a0.runOnUiThread(a0::lockDone); }   // 잠금 화면 위 통화 중 페이지가 새로 열리면(통화 화면이 사라짐) 바로 잠금 뒤로   // 페이지를 열 때마다 새 판 반영 · 웹이 다시 알릴 때까지 휴대폰이 벨을 맡음
             ProcessedRoute r = new ProcessedRoute();
             File f = LiveLayer.fileFor(liveDir, path);
             if (f != null) {
@@ -40,7 +40,16 @@ public class MainActivity extends BridgeActivity {
         if (msgTap(getIntent())) CallPlugin.pendingMsg = true;   // 새 글 알림을 눌러 켬 → push() 답 msg:1
         BellCheck.shortcut(this); BellCheck.maybe(this, getIntent());   // 앱 아이콘 길게 누르기 → '벨 점검'
         fitBars();
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {   // 잠금 화면 위 통화 중에는 뒤로 가기로 앱 안을 못 보게
+            @Override public void handleOnBackPressed() {
+                if (lockCall && locked()) return;
+                setEnabled(false); getOnBackPressedDispatcher().onBackPressed(); setEnabled(true);
+            }
+        });
     }
+
+    @Override
+    public void onStop() { super.onStop(); if (lockCall && !CallPlugin.inCall) lockDone(); }
 
     /* 1.0.12 화면을 시스템 막대(위 상태줄 · 아래 단추줄) 밖에만 그림.
        안드로이드 15+ 는 앱을 막대 밑까지 그리게 하고, Capacitor 는 WebView 140+ 에서 viewport-fit=cover 면 막대 높이를 웹(env(safe-area-*))에 넘김
@@ -67,6 +76,9 @@ public class MainActivity extends BridgeActivity {
         i.removeExtra("mnmCall");
         RingService.cancel(this);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        lockCall = true; cur = this; showCover();
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        h.postDelayed(() -> { if (CallPlugin.inCall) return; if (locked()) lockDone(); else hideCover(); }, 20000);   // 20초 안에 통화가 시작되지 않으면: 잠겨 있으면 잠금 화면으로 돌아감(풀면 앱의 받기 화면) · 아니면 덮개만 걷음
         return true;
     }
 
@@ -78,6 +90,24 @@ public class MainActivity extends BridgeActivity {
         if (getSharedPreferences("mnm_call", MODE_PRIVATE).getInt("mxN", 0) <= 0) return;
         CallPlugin p = CallPlugin.inst; if (p != null && p.ready) p.msgTapped(); else CallPlugin.pendingMsg = true;
     }
+
+    /* 1.0.12 잠금 화면 위 통화: [받기] 로 연 동안만 잠금 화면 위에 뜸. 통화가 끝나면(또는 시작 안 되면) 다시 잠금 뒤로 — 잠긴 휴대폰으로 앱 안을 볼 수 없게 */
+    static volatile MainActivity cur; private boolean lockCall; private IncomingView cover;
+    private boolean locked() { android.app.KeyguardManager km = getSystemService(android.app.KeyguardManager.class); return km != null && km.isKeyguardLocked(); }
+    void lockDone() {
+        if (!lockCall) return; lockCall = false; hideCover();
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false); }
+    }
+    static void callBegin() { MainActivity a = cur; if (a != null) a.runOnUiThread(a::hideCover); }
+    static void callEnd() { MainActivity a = cur; if (a != null) a.runOnUiThread(a::lockDone); }
+    private void showCover() {
+        if (cover != null) return;
+        cover = new IncomingView(this, getString(R.string.app_name), new IncomingView.Act() { @Override public void no() { if (!locked()) hideCover(); } @Override public void yes() { } });
+        String n = IncomingActivity.lastName; if (n != null && !n.isEmpty()) cover.setName(n); if (IncomingActivity.lastPic != null) cover.setPhoto(IncomingActivity.lastPic);
+        cover.connecting();
+        ((android.view.ViewGroup) getWindow().getDecorView()).addView(cover, new android.view.ViewGroup.LayoutParams(-1, -1));
+    }
+    private void hideCover() { if (cover == null) return; try { ((android.view.ViewGroup) cover.getParent()).removeView(cover); } catch (Exception e) { } cover = null; }
 
     private boolean msgTap(Intent i) { if (i == null || i.getIntExtra("mnmMsg", 0) != 1) return false; i.removeExtra("mnmMsg"); RingService.msgClear(this); return true; }
 

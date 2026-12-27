@@ -145,7 +145,7 @@ public class CallPlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
         } catch (Exception e) { /* 알림을 못 띄워도 통화는 계속 */ }
         try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); } catch (Exception e) { }
-        RingService.cancel(c); spk = false; route(false); nearOn(); inCall = true;
+        RingService.cancel(c); spk = false; route(false); nearOn(); inCall = true; MainActivity.callBegin();
         call.resolve(new JSObject().put("ok", true));
     }
 
@@ -201,7 +201,7 @@ public class CallPlugin extends Plugin {
 
     @PluginMethod
     public void end(PluginCall call) {
-        inCall = false; if (!fgOn) { fgOn = true; fgSet(false); }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
+        inCall = false; MainActivity.callEnd(); if (!fgOn) { fgOn = true; fgSet(false); }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
         try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
         route(false); nearOff();
         try { am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { }
