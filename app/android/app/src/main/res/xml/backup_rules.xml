@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 안드로이드 11 이하: 설정 › 휴대폰 백업을 켰을 때만 쓰임 (MnmBackupAgent). 통화 흔적·실시간 갱신 웹 파일은 늘 뺌 -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="mnm_call.xml" />
+    <exclude domain="file" path="live" />
+</full-backup-content>

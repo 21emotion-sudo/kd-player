@@ -295,6 +295,7 @@ html.dark #memEnd{background:#3a2f12!important;border-color:#6b5a24!important;co
     else if (b.dataset.act === 'restore') restore();
     else if (b.dataset.act === 'manage') manage();
   });
+  bakMount(acct);
   const del = document.createElement('button'); del.className = 'btn g'; del.id = 'acctDel'; del.textContent = '계정 삭제';
   del.onclick = delAccount; acct.appendChild(del);
   // 설정이 열릴 때마다 멤버십 칸을 새로 그림. 2.0 처음 화면은 위 줄 단추(#bSet) 말고 큰 칸·다른 길로도 openSet()을 부르므로 openSet 자체를 감쌈
@@ -302,6 +303,34 @@ html.dark #memEnd{background:#3a2f12!important;border-color:#6b5a24!important;co
   if (typeof window.openSet === 'function') { const o = window.openSet; window.openSet = function () { const r = o.apply(this, arguments); try { onSet(); } catch (e) { } return r; }; }
   else document.getElementById('bSet').addEventListener('click', onSet);
   render();
+}
+/* ------------------------------------------------------------ 1.0.15 휴대폰 백업 (안드로이드 · 기본 꺼짐 – 오너 12-27 "기본으로 꺼 주세요, 옵션으로 두세요, 안내해 주세요")
+   네이티브 MnmBackup(get/set) + MnmBackupAgent: 꺼져 있으면 구글 백업·새 폰으로 옮기기에 이 앱 자료가 하나도 안 실림.
+   켜도 통화 흔적과 자료함 열쇠(휴대폰 보안 칩)는 늘 빠짐 */
+const BAK = NATIVE && !IOS && Capacitor.isPluginAvailable('MnmBackup') ? Capacitor.registerPlugin('MnmBackup') : null;
+const BAK_INFO = '휴대폰 백업 안내\n\n' +
+  '• 기본은 꺼짐: 로그인 정보와 이 앱의 자료가 구글 백업이나 \'새 휴대폰으로 옮기기\'에 실리지 않아요. 휴대폰을 바꾸거나 앱을 다시 깔면 로그인부터 새로 해요.\n' +
+  '• 켜면: 새 휴대폰에서 로그인과 앱 설정이 이어질 수 있어요. 백업은 내 구글 계정에 저장돼요.\n' +
+  '• 어느 쪽이든: 비밀 자료함 열쇠는 이 휴대폰의 보안 칩 밖으로 나가지 않아, 새 휴대폰에서는 자료함 기기 연결(QR)을 다시 해야 해요. 통화 기록(벨이 온 때 등)은 백업에 넣지 않아요.\n' +
+  '• 끄기 전에 이미 올라간 예전 백업은 휴대폰 설정 › Google › 백업에서 지울 수 있어요.';
+function bakMount(acct) {
+  if (!BAK || document.getElementById('bakSet')) return;
+  const w = document.createElement('div'); w.id = 'bakSet'; w.className = 'set';   // 로그인과 상관없이 보이게 – 계정 칸(#acctSet, 로그인 때만 보임) 바로 뒤 별도 칸
+  w.innerHTML = '<div class="lb">휴대폰 백업</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px"><button class="btn g" id="bakTg" style="padding:5px 12px;font-size:13px">…</button><a href="#" id="bakQ" style="font-size:13px;color:var(--accent)">무엇인가요?</a></div>' +
+    '<div id="bakNote" style="font-size:12px;color:var(--mute);line-height:1.5;margin-top:4px"></div>';
+  acct.parentNode.insertBefore(w, acct.nextSibling);
+  const tg = w.querySelector('#bakTg'), note = w.querySelector('#bakNote');
+  const show = on => {
+    tg.textContent = on ? '켜짐 – 끄기' : '꺼짐 – 켜기'; tg.dataset.on = on ? '1' : '';
+    note.textContent = on ? '이 앱의 자료가 구글 백업·새 휴대폰 옮기기에 실려요 (자료함 열쇠·통화 기록은 빼고).' : '이 앱의 자료는 구글 백업·새 휴대폰 옮기기에 실리지 않아요 (기본).';
+  };
+  BAK.get().then(r => show(!!(r && r.on))).catch(() => show(false));
+  w.querySelector('#bakQ').onclick = e => { e.preventDefault(); alert(BAK_INFO); };
+  tg.onclick = async () => {
+    const on = !tg.dataset.on;
+    if (on && !confirm(BAK_INFO + '\n\n휴대폰 백업을 켤까요?')) return;
+    try { const r = await BAK.set({ on }); show(!!(r && r.on)); toast(r && r.on ? '휴대폰 백업을 켰어요' : '휴대폰 백업을 껐어요'); } catch (e) { toast('바꾸지 못했어요'); }
+  };
 }
 let lastQuiet = 0;
 async function refreshQuiet() {          // 설정을 열 때: 가격·잔 수를 조용히 새로 읽음 (1분에 한 번)
