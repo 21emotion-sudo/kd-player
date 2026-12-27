@@ -71,7 +71,7 @@ public final class LiveLayer {
     /* 12-27 오너 승인 서명 (native/live.js · app/scripts/sign-live.mjs 와 짝)
        live/<id>/.m.json = 서명한 manifest 글자 그대로 · .m.sig = ECDSA P-256 SHA-256 서명(r||s base64).
        확인: 서명 · id · minNative · 서명 시각(at)이 전에 받은 판보다 늦은지(옛 판 되돌리기 막기). 통과하면 파일별 sha256 표를 기억해 fileFor 가 파일마다 확인 */
-    static final String PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcRKVj9rgTl8RTP+lnN5Fioj/+3QjEKfb7y/JVMF0yD8Kb/RWXMQfT7soWh8vyvN7EIyIe1oYehz+LW7pe3SRIA==";
+    static final String PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExBEDX1+rhDan8ZEhvsERgojtKZkg1EQzhuRyDF9BTC0WYeHcMGpaIfSAlaNlaASVScTMr/pBF2dIk6INe9x+Og==";
     private static volatile java.util.Map<String, String> files = null;
     private static volatile File filesDir0 = null;
 

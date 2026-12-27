@@ -11,7 +11,7 @@ export const LIVE_WEB = 'https://malnmal.com/app-live/';
 const MAX_FILE = 25 * 1024 * 1024, MAX_TOTAL = 80 * 1024 * 1024;
 // 12-27 오너 승인 서명: app-live.yml 이 오너가 승인한 뒤에만 manifest.json 에 서명(manifest.sig = ECDSA P-256 · SHA-256 · r||s base64).
 // 공개 열쇠는 앱에 박혀 있고(LiveLayer.java 와 같은 값), 앱 빌드 SIG_FROM(versionCode) 이상은 네이티브가 서명 없는 판을 쓰지 않음
-export const LIVE_PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcRKVj9rgTl8RTP+lnN5Fioj/+3QjEKfb7y/JVMF0yD8Kb/RWXMQfT7soWh8vyvN7EIyIe1oYehz+LW7pe3SRIA==';
+export const LIVE_PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExBEDX1+rhDan8ZEhvsERgojtKZkg1EQzhuRyDF9BTC0WYeHcMGpaIfSAlaNlaASVScTMr/pBF2dIk6INe9x+Og==';
 export const SIG_FROM = 18;
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export async function liveVerify(text, sigB64) {
