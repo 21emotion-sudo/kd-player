@@ -1,0 +1,232 @@
+package com.airportdiaries.app;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.Manifest;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.os.Build;
+import android.os.PowerManager;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+
+/**
+ * 1:1 음성 통화 도우미 (lib/vault-call.js 가 window.Capacitor.Plugins.MnmCall 로 부름) – 1.0.12
+ * begin: (앱이 앞에 있을 때 = 걸기·받기를 누른 순간에 부름 · 안드로이드 14 는 뒤에서 마이크 서비스 시작을 막음) 통화용 소리 모드 · '통화 중' 알림(앞쪽 서비스: 화면이 꺼지거나 다른 앱으로 가도 마이크가 끊기지 않게) · 귀에 대면 화면 끄기
+ * speaker: 수화기 ↔ 스피커 · end: 모두 되돌림
+ * 통화 내용·상대는 여기서 다루지 않음 (알림에는 방 이름만)
+ */
+@CapacitorPlugin(name = "MnmCall", permissions = { @Permission(alias = "notif", strings = { Manifest.permission.POST_NOTIFICATIONS }) })
+public class CallPlugin extends Plugin {
+    static volatile CallPlugin inst;        // MainActivity 가 벨 눌림을 알릴 때
+    static volatile boolean pendingMsg;     // 1.0.12 새 글 알림을 눌러 켜졌음 → push() 답에 msg:1 (한 번만)
+    static volatile boolean pendingCall;    // 꺼진 앱이 벨을 눌러 켜졌음 → push() 답에 call:1 (한 번만)
+
+    @Override
+    public void load() {
+        inst = this;
+        // 화면 꺼짐·켜짐도 앞/뒤 신호로 (onPause 가 늦거나 안 오는 기기 대비)
+        try {
+            scr = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) fgSet(false); else if (Intent.ACTION_USER_PRESENT.equals(i.getAction()) && RingService.front) fgSet(true); } };
+            IntentFilter f = new IntentFilter(); f.addAction(Intent.ACTION_SCREEN_OFF); f.addAction(Intent.ACTION_USER_PRESENT);
+            getContext().registerReceiver(scr, f);
+        } catch (Exception e) { }
+    }
+
+    /* 1.0.12 앱 앞/뒤: WebView 는 화면을 끄거나 뒤로 가도 document.hidden 이 false 로 남는 일이 많음
+       → 'fg' 이벤트 {on} · fg() 로 지금 상태 · 그리고 웹 쪽 document.hidden/visibilityState 도 맞춰 visibilitychange 를 냄
+       단 통화 중에는 hidden 흉내를 내지 않음 (자료함이 hidden 이면 연결 다시 잇기를 쉬어 통화 신호가 끊길 수 있음) · 'fg' 이벤트는 그대로 보냄 */
+    private BroadcastReceiver scr;
+    static volatile boolean fgOn = true, inCall;
+    void fgSet(boolean on) {
+        if (fgOn == on) return; fgOn = on;
+        notifyListeners("fg", new JSObject().put("on", on));
+        if (!on && inCall) return;
+        final String js = on
+            ? "(function(){try{delete document.hidden;delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));}catch(e){}})()"
+            : "(function(){try{Object.defineProperty(document,'hidden',{get:function(){return true},configurable:true});Object.defineProperty(document,'visibilityState',{get:function(){return 'hidden'},configurable:true});document.dispatchEvent(new Event('visibilitychange'));}catch(e){}})()";
+        try { getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null)); } catch (Exception e) { }
+    }
+
+    /* 1.0.12 권한 상태 · 설정 열기 (앱 화면이 설치 직후·라운지에서 안내할 때 씀)
+       perm() → { notif, fsi(잠긴 화면에 받기 화면), battery(절전 예외), ring(벨 알림 칸 꺼지지 않음), msg(새 글 칸), all(벨에 꼭 필요한 notif·fsi 둘 다), sdk }
+       openPerm({k:'notif'|'fsi'|'battery'|'app'}) → 그 설정 화면으로 (돌아오면 perm() 다시 부르기) · notif 는 아직 안 물었으면 허락 창 */
+    @PluginMethod
+    public void perm(PluginCall call) {
+        Context c = getContext();
+        android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+        boolean notif = notifOk() && (nm == null || nm.areNotificationsEnabled());
+        boolean fsi = Build.VERSION.SDK_INT < 34 || (nm != null && nm.canUseFullScreenIntent());
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        boolean bat = Build.VERSION.SDK_INT < 23 || (pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        boolean ring = true, msg = true;
+        if (Build.VERSION.SDK_INT >= 26 && nm != null) {
+            android.app.NotificationChannel r = nm.getNotificationChannel(RingService.CH), m = nm.getNotificationChannel(RingService.CHM);
+            if (r != null) ring = r.getImportance() >= android.app.NotificationManager.IMPORTANCE_HIGH;
+            if (m != null) msg = m.getImportance() != android.app.NotificationManager.IMPORTANCE_NONE;
+        }
+        call.resolve(new JSObject().put("notif", notif).put("fsi", fsi).put("battery", bat).put("ring", ring).put("msg", msg).put("all", notif && fsi && ring).put("sdk", Build.VERSION.SDK_INT));
+    }
+
+    @PluginMethod
+    public void openPerm(PluginCall call) {
+        String k = call.getString("k", "app"); Context c = getContext(); String pkg = c.getPackageName();
+        if ("notif".equals(k) && Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED && !c.getSharedPreferences("mnm_call", Context.MODE_PRIVATE).getBoolean("askedNotif", false)) {
+            c.getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putBoolean("askedNotif", true).apply();
+            requestPermissionForAlias("notif", call, "permDone"); return;
+        }
+        Intent i;
+        if ("fsi".equals(k) && Build.VERSION.SDK_INT >= 34) i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:" + pkg));
+        else if ("battery".equals(k) && Build.VERSION.SDK_INT >= 23) i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + pkg));   // 삼성: 배터리 → 제한 없음
+        else if ("notif".equals(k) && Build.VERSION.SDK_INT >= 26) i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, pkg);
+        else i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + pkg));
+        try { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); call.resolve(new JSObject().put("ok", true)); }
+        catch (Exception e) { call.resolve(new JSObject().put("ok", false)); }
+    }
+
+    @PermissionCallback
+    private void permDone(PluginCall call) { perm(call); }
+
+    /* 1.0.12 받기 화면의 건 사람 사진: 웹(자료함)이 사진을 물을 주소와 이 기기 전용 열쇠를 맡겨 둠
+       ringPic({url:'https://…?id={id}', tok, rej:'https://…(거절 POST)?id={id}'}) · 지우기는 ringPic({}) 또는 off(). 앱이 꺼져 있어도 받기 화면이 이것으로 1.5초 안에 사진을 받아 봄
+       주소는 https 만 · 답은 그림(jpeg/png/webp, 256KB 까지) */
+    @PluginMethod
+    public void ringPic(PluginCall call) {
+        String u = call.getString("url", ""), t = call.getString("tok", ""), r = call.getString("rej", "");
+        SharedPreferences.Editor e = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit();
+        if (u == null || !u.startsWith("https://") || t == null || t.isEmpty()) e.remove("picUrl").remove("picTok").remove("rejUrl"); else { e.putString("picUrl", u).putString("picTok", t); if (r != null && r.startsWith("https://")) e.putString("rejUrl", r); else e.remove("rejUrl"); }
+        e.apply(); call.resolve(new JSObject().put("ok", true));
+    }
+
+    @PluginMethod
+    public void fg(PluginCall call) { call.resolve(new JSObject().put("on", fgOn)); }
+
+    /* 앱이 이미 켜져 있을 때 벨을 눌러 돌아옴 → 웹에 'ring' (자료함이 받기 화면을 다시 띄움) */
+    volatile boolean ready;   // 웹이 push() 를 한 번 부른 뒤 (그 전에는 이벤트 대신 push() 답 msg:1 로)
+    void msgTapped() { pendingMsg = false; notifyListeners("msg", new JSObject().put("at", System.currentTimeMillis())); }
+    void ringTapped() { pendingCall = false; notifyListeners("ring", new JSObject().put("at", System.currentTimeMillis())); }
+
+    private PowerManager.WakeLock near;
+    private boolean spk;
+
+    private AudioManager am() { return (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE); }
+
+    @PluginMethod
+    public void begin(PluginCall call) {
+        Context c = getContext();
+        String name = call.getString("name", "");
+        /* 안드로이드 13+: '통화 중' 알림이 보이려면 알림 허락이 필요 → 처음 한 번만 물음 (거절해도 통화는 됨) */
+        try {
+            if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && getActivity() != null) {
+                SharedPreferences sp = c.getSharedPreferences("mnm_call", Context.MODE_PRIVATE);
+                if (!sp.getBoolean("askedNotif", false)) { sp.edit().putBoolean("askedNotif", true).apply(); getActivity().requestPermissions(new String[]{ Manifest.permission.POST_NOTIFICATIONS }, 7102); }
+            }
+        } catch (Exception e) { }
+        try {
+            Intent i = new Intent(c, CallService.class).putExtra("name", name == null ? "" : name.length() > 40 ? name.substring(0, 40) : name);
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+        } catch (Exception e) { /* 알림을 못 띄워도 통화는 계속 */ }
+        try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); } catch (Exception e) { }
+        RingService.cancel(c); spk = false; route(false); nearOn(); inCall = true;
+        call.resolve(new JSObject().put("ok", true));
+    }
+
+    /* 1.0.12 앱이 꺼져 있을 때 벨: 구글 알림(FCM) 받는 주소 · ask:true 면 알림 허락을 한 번 물음 (안드로이드 13+)
+       답: { token, ok, perm, call } — perm: 알림이 보이는지 · call: 벨을 눌러 앱이 켜졌으면 1 (한 번만) */
+    @PluginMethod
+    public void push(PluginCall call) {
+        SharedPreferences sp = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE);
+        if (Boolean.TRUE.equals(call.getBoolean("ask", false)) && Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED && !sp.getBoolean("askedNotif", false)) {   // 한 번만 (begin 과 같은 규칙)
+            sp.edit().putBoolean("askedNotif", true).apply(); requestPermissionForAlias("notif", call, "pushPerm"); return;
+        }
+        pushDone(call);
+    }
+
+    @PermissionCallback
+    private void pushPerm(PluginCall call) { pushDone(call); }
+
+    private boolean notifOk() { return Build.VERSION.SDK_INT < 33 || getContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
+
+    private void pushDone(PluginCall call) {
+        ready = true; final boolean perm = notifOk(); final int cl = pendingCall ? 1 : 0; pendingCall = false; final int ms = pendingMsg ? 1 : 0; pendingMsg = false;
+        try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
+                String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
+                SharedPreferences.Editor e = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putLong("pushAt", System.currentTimeMillis()).putBoolean("pushOk", tk != null && !tk.isEmpty());
+                if (tk != null && !tk.isEmpty()) e.putString("fcm", tk); else e.putString("pushErr", t.getException() == null ? "빈 주소" : t.getException().getClass().getSimpleName()); e.apply();
+                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl).put("msg", ms));
+            });
+        } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm").put("perm", perm).put("call", cl)); }
+    }
+
+    /* 웹이 지금 통화를 받을 수 있는 화면인지 (자료함이 켜져 있음). 앱이 앞에 있어도 이것이 false 면 휴대폰 벨을 울림 */
+    @PluginMethod
+    public void web(PluginCall call) { RingService.web = Boolean.TRUE.equals(call.getBoolean("on", false)); if (RingService.web) RingService.msgClear(getContext()); call.resolve(new JSObject().put("on", RingService.web)); }
+
+    /* 로그아웃: 구글 알림 주소를 지우고 저장한 것도 지움 */
+    @PluginMethod
+    public void off(PluginCall call) {
+        getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().remove("fcm").remove("picUrl").remove("picTok").remove("rejUrl").apply();
+        RingService.web = false; RingService.cancel(getContext());
+        try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken().addOnCompleteListener(t -> call.resolve(new JSObject().put("ok", t.isSuccessful())));
+        } catch (Throwable e) { call.resolve(new JSObject().put("ok", false).put("why", "nofcm")); }
+    }
+
+    @PluginMethod
+    public void speaker(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", !spk));
+        spk = route(on) ? on : spk;
+        if (spk) nearOff(); else nearOn();
+        call.resolve(new JSObject().put("on", spk));
+    }
+
+    @PluginMethod
+    public void end(PluginCall call) {
+        inCall = false; if (!fgOn) { fgOn = true; fgSet(false); }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
+        try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
+        route(false); nearOff();
+        try { am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { }
+        spk = false;
+        call.resolve(new JSObject().put("ok", true));
+    }
+
+    /* 소리 나갈 곳: 안드로이드 12+ 는 통화 기기를 직접 고르고, 그 전은 스피커폰 켜기/끄기 */
+    private boolean route(boolean on) {
+        AudioManager a = am();
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                if (!on) { a.clearCommunicationDevice(); return true; }
+                for (AudioDeviceInfo d : a.getAvailableCommunicationDevices()) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return a.setCommunicationDevice(d);
+                return false;
+            }
+            a.setSpeakerphoneOn(on); return true;
+        } catch (Exception e) { return false; }
+    }
+
+    /* 수화기로 들을 때 귀에 대면 화면을 꺼서 볼이 단추를 누르지 않게 */
+    private void nearOn() {
+        try {
+            if (near == null) {
+                PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+                if (pm == null || !pm.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) return;
+                near = pm.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "mnm:call");
+            }
+            if (!near.isHeld()) near.acquire(4 * 60 * 60 * 1000L);
+        } catch (Exception e) { }
+    }
+    private void nearOff() { try { if (near != null && near.isHeld()) near.release(); } catch (Exception e) { } }
+
+    @Override
+    protected void handleOnDestroy() { try { if (scr != null) getContext().unregisterReceiver(scr); } catch (Exception e) { } nearOff(); try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { } }
+}
