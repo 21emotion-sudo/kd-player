@@ -1,0 +1,94 @@
+package com.airportdiaries.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.drawable.Icon;
+import android.net.Uri;
+import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
+import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Date;
+import java.util.Locale;
+
+/* 1.0.12 '벨 점검': 앱 아이콘을 길게 눌러 엶. 꺼진 앱 벨이 안 올 때 휴대폰 쪽 어디가 막혔는지 오너가 직접 봄
+   보여 주는 것: 알림 허락 · 벨 알림 칸 · 절전 예외 · 화면 위 전화 허락 · 벨 주소 받음 여부와 시각 · 마지막 받은 신호와 처리. 주소 값·이름은 보이지 않음 */
+final class BellCheck {
+    private BellCheck() { }
+
+    static void shortcut(Context c) {
+        if (Build.VERSION.SDK_INT < 25) return;
+        try {
+            ShortcutManager sm = c.getSystemService(ShortcutManager.class); if (sm == null) return;
+            Intent i = new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra("mnmCheck", 1);
+            ShortcutInfo s = new ShortcutInfo.Builder(c, "bell").setShortLabel("벨 점검").setLongLabel("전화 벨 점검").setIcon(Icon.createWithResource(c, R.mipmap.ic_launcher)).setIntent(i).build();
+            sm.setDynamicShortcuts(Collections.singletonList(s));
+        } catch (Throwable e) { }
+    }
+
+    static void maybe(Activity a, Intent i) {
+        if (i == null || i.getIntExtra("mnmCheck", 0) != 1) return;
+        i.removeExtra("mnmCheck");
+        a.getWindow().getDecorView().post(() -> show(a));
+    }
+
+    private static String at(long t) { return t <= 0 ? "없음" : new SimpleDateFormat("M/d HH:mm:ss", Locale.KOREA).format(new Date(t)); }
+    private static String rd(java.io.File f) { try { return f.isFile() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8").trim() : ""; } catch (Throwable e) { return ""; } }
+    private static String ok(boolean b) { return b ? "✔" : "✖"; }
+
+    static void show(Activity a) {
+        SharedPreferences sp = a.getSharedPreferences("mnm_call", Context.MODE_PRIVATE);
+        NotificationManager nm = a.getSystemService(NotificationManager.class);
+        boolean perm = Build.VERSION.SDK_INT < 33 || a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        boolean all = nm == null || nm.areNotificationsEnabled();
+        String ch = "아직 안 만들어짐 (벨 시험을 누르면 만들어짐)";
+        if (Build.VERSION.SDK_INT >= 26 && nm != null) { NotificationChannel c = nm.getNotificationChannel(RingService.CH); if (c != null) ch = c.getImportance() >= NotificationManager.IMPORTANCE_HIGH ? "✔ 켜짐" : c.getImportance() == NotificationManager.IMPORTANCE_NONE ? "✖ 꺼짐" : "△ 소리·팝업 약함"; }
+        PowerManager pm = a.getSystemService(PowerManager.class);
+        boolean bat = Build.VERSION.SDK_INT < 23 || (pm != null && pm.isIgnoringBatteryOptimizations(a.getPackageName()));
+        boolean fs = Build.VERSION.SDK_INT < 34 || (nm != null && nm.canUseFullScreenIntent());
+        String tok = RingService.token(a);
+        boolean pushOk = sp.getBoolean("pushOk", false);
+        StringBuilder b = new StringBuilder();
+        b.append(ok(perm && all)).append(" 알림 허락\n");
+        b.append("   전화 벨 알림 칸: ").append(ch).append('\n');
+        b.append(ok(bat)).append(" 절전 예외 ").append(bat ? "" : "(권장: 제한 없음)").append('\n');
+        b.append(ok(fs)).append(" 잠긴 화면에 전화 띄우기 ").append(fs ? "" : "(꺼져 있으면 잠긴 화면에 받기 화면이 안 떠요 → 아래 '전화 화면 허용')").append('\n');
+        b.append(ok(!tok.isEmpty())).append(" 벨 주소 받음 ").append(tok.isEmpty() ? "" : "(" + tok.length() + "자)").append('\n');
+        b.append("   앱이 주소를 서버에 건넨 마지막 때: ").append(at(sp.getLong("pushAt", 0))).append(pushOk ? "" : sp.getLong("pushAt", 0) > 0 ? " · 실패 " + sp.getString("pushErr", "") : "").append('\n');
+        b.append("   주소가 새로 바뀐 때: ").append(at(sp.getLong("tokAt", 0))).append('\n');
+        b.append("마지막 받은 신호: ").append(at(sp.getLong("rxAt", 0)));
+        if (sp.getLong("rxAt", 0) > 0) b.append(" · ").append(sp.getString("rxT", "")).append(" → ").append(sp.getString("rxDid", ""));
+        b.append("\n마지막 새 글 신호: ").append(at(sp.getLong("mxAt", 0)));
+        if (sp.getLong("mxAt", 0) > 0) b.append(" → ").append(sp.getString("mxDid", ""));
+        if (Build.VERSION.SDK_INT >= 26 && nm != null) { NotificationChannel m = nm.getNotificationChannel(RingService.CHM); if (m != null && m.getImportance() == NotificationManager.IMPORTANCE_NONE) b.append("\n✖ 새 글 알림 칸이 꺼져 있어요"); }
+        try {   // 실시간 갱신 상태: 지금 쓰는 웹 판 · 다음에 열 때 바뀔 판 · 되돌린 판
+            java.io.File L = new java.io.File(a.getFilesDir(), "live");
+            String act = rd(new java.io.File(L, "active")), nx = rd(new java.io.File(L, "next")), bd = rd(new java.io.File(L, "bad"));
+            b.append("\n웹 판: ").append(act.isEmpty() ? "앱에 든 판" : act);
+            if (!nx.isEmpty() && !nx.equals(act)) b.append(" · 다음에 열 때 ").append(nx.equals("-") ? "앱에 든 판" : nx);
+            if (!bd.isEmpty()) b.append(" · 되돌린 판 ").append(bd.replace('\n', ','));
+        } catch (Throwable e) { }
+        b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
+        new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())
+            .setPositiveButton("벨 시험 (5초)", (d, w) -> RingService.ring(a, "", 5000))
+            .setNeutralButton(fs ? "알림 설정" : "전화 화면 허용", (d, w) -> {
+                try {
+                    Intent i = !fs ? new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + a.getPackageName()))
+                        : Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, a.getPackageName())
+                        : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()));
+                    a.startActivity(i);
+                } catch (Throwable e) { }
+            })
+            .setNegativeButton("닫기", null).show();
+    }
+}

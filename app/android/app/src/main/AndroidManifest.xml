@@ -49,6 +49,12 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+        <service android:name=".RingService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
+        <receiver android:name=".RingOff" android:exported="false" />
+        <activity android:name=".IncomingActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:taskAffinity="com.airportdiaries.app.incoming" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <service android:name=".CallService" android:exported="false" android:foregroundServiceType="microphone" />
     </application>
 
     <!-- Permissions -->
@@ -64,6 +70,14 @@
     <!-- AI 질문 🎤 받아쓰기 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- 1.0.12 음성 통화: 화면이 꺼져도 통화가 이어지게 (앞쪽 서비스 · 마이크) · 귀에 대면 화면 끄기 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 1.0.12 앱이 꺼져 있을 때 전화 벨: 잠금 화면 위 전화 화면 · 진동 -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 2026-12-25 공부방 1.12.0: 기기 연결 QR 읽기 (처음 쓸 때만 허락을 물음 · 거절해도 번호 입력으로 됨). 카메라 없는 기기도 설치되게 required=false -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />

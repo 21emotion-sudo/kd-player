@@ -276,6 +276,7 @@ Claude 는 출시 절차를 안내할 때 이 두 가지를 먼저 짚어 드립
 - **오너 답 (12-26, 관리 경유)**: 1.0.12 합치기·제출은 아직 기다림 · '벨 점검' 화면(앱 아이콘 길게 누르기에서만)은 스토어판에도 둠. '합쳐' 하시면 그 순간 최신 웹으로 다시 합치고 AAB (임시 합치기로 컴파일 통과 확인함 – store-app + 2.10.97 + cdc12f0e)
 - **1.0.12 기준 갱신 (12-27)**: store-app-call bf7121cf (안드로이드 15+ 화면이 시스템 막대 밑까지 그려져 아래 단추줄과 겹치던 것 – 네이티브가 막대·키보드 높이만큼 띄움 · 오너 시험 통과) + 웹 2.11.0. 임시 합치기 컴파일 통과. ⚠ 지금 후보 1.0.11 AAB 에는 이 고침이 없음 (웹 2.11.0 이 짐작 여백으로 임시로 받침) → 올린다면 1.0.12 권장
 - **1.0.12 기준 다시 (12-27)**: store-app-call e6033bb8 (네이티브 받기 화면 IncomingActivity · 권한 안내 MnmCall.perm/openPerm) + 웹 2.11.1. 오너 시험 통과: 통화 · 벨 · 벨 멈춤 · 새 글 알림(앱 닫힘) · 화면 맞춤 · 잠긴 화면 받기 화면. 임시 합치기 컴파일 통과. 권한: CAMERA · FOREGROUND_SERVICE(+_MICROPHONE) · INTERNET · MODIFY_AUDIO_SETTINGS · POST_NOTIFICATIONS · RECORD_AUDIO · USE_FULL_SCREEN_INTENT · VIBRATE · WAKE_LOCK → Play 신고 2개(전체 화면 인텐트 · 앞쪽 서비스 마이크) + 데이터 보안에 '새 글 알림'은 FCM 토큰(기기 ID)로 이미 포함
+- **✅ 합침 (오너 12-27 '합쳐')**: store-app-call 372a2134 → claude/store-app. 1.0.12 내부 테스트 AAB(maltong-builds malnmal-1.0.12-vc13-web2.11.2.aab)와 같은 내용. 비공개·정식 트랙 제출은 따로 오너 확인
 - 합칠 때: `app/.gitignore` 만 양쪽에서 같은 줄을 더해 겹침 → 두 줄 모두 남기면 됨 (google-services.json · GoogleService-Info.plist)
 - 가족 폰 시험: ✅ 앱 켜진 채 전화 받기 · ✅ 통화 중 화면 끄기/다른 앱 이동에도 통화 유지 (오너 12-26 안드로이드 시험판) · ☐ 스피커 · ☐ 귀에 대면 화면 꺼짐 · ☐ '통화 중' 알림 · ☐ 앱을 끈 상태에서 벨 · 잠금 화면 위 전화 화면 (FCM 키가 서버 malnmal-room 에 들어간 뒤)
 

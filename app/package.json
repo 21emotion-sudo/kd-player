@@ -18,7 +18,8 @@
     "@capacitor/filesystem": "8.1.6",
     "@capacitor/ios": "8.7.1",
     "@capacitor/share": "8.0.3",
-    "@revenuecat/purchases-capacitor": "15.2.0"
+    "@revenuecat/purchases-capacitor": "15.2.0",
+    "mnm-call": "file:native-plugins/mnm-call"
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.1",
