@@ -9026,6 +9026,16 @@ function vltHome() { try { if (window.Vault && document.getElementById('vaultHos
 const exprDayN = () => { const d = new Date(Date.now() + 9 * 3600e3); return Math.floor(d.getTime() / 864e5); };
 let exprAu = null;
 function exprStop() { try { if (exprAu) { exprAu.pause(); exprAu = null; } window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } }
+/* 2.14.1 (오너: 드라마를 보다가 전화를 걸었는데 드라마가 계속 나옴 · 전화 작업 대화방 부탁): 전화 벨 · 걸기 때 vault-call 이 부름 →
+   앱 안 모든 소리 멈춤 (드라마 · 단어 소리 · 표현 · AI 대화 · 빠른 대화 · 통역 · 읽어 주기 · 연습 녹음 · 일본어 · 단어장 창). 통화가 끝나도 저절로 다시 틀지 않음 */
+window.KDP_QUIET = why => {
+  const t = f => { try { f(); } catch (e) { } };
+  t(() => pause()); t(() => { if (msAu) msAu.pause(); }); t(() => exprStop()); t(() => tkStop()); t(() => tlStop()); t(() => itStopAll()); t(() => micStop());
+  t(() => window.speechSynthesis && speechSynthesis.cancel());
+  const doc1 = d => { t(() => d.querySelectorAll('audio,video').forEach(m => { if (m.id !== 'nosleep' && !m.paused) m.pause(); })); };
+  doc1(document);
+  document.querySelectorAll('iframe').forEach(f => t(() => { const w = f.contentWindow; doc1(f.contentDocument); t(() => w.speechSynthesis && w.speechSynthesis.cancel()); if (typeof w.KDP_QUIET === 'function') w.KDP_QUIET(why); }));
+};
 /* 2.10.62 (오너: "다음누르면 다음표현 · 다이어리버튼을 누르면 해당 다이어리 재생화면으로"): next() = 다음 표현 · open() = 그 Day 재생 화면 (공부방이 이 둘을 쓰는 판부터 보임) */
 function exprOpenDay(day, lang) {
   vltHome();
@@ -10286,7 +10296,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.14.0';
+const VER = '2.14.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드

@@ -16,7 +16,7 @@
    통화 한 통은 최대 max 분 (기본 180분 · 끝나기 5분 전에 알림) · 오너 결정 2026-12-26 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.6.3', RING = 45000, ICE_WAIT = 3000, ICE_FAST = 2000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.6.4', RING = 45000, ICE_WAIT = 3000, ICE_FAST = 2000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -302,7 +302,9 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   let glare = '', holdHooked = 0;
   function micSet(c) { if (c && c.ms) c.ms.getAudioTracks().forEach(t => { t.enabled = !c.mute && !c.held; }); }
   /* 0.6.3 앱 안 소리(드라마·영어 듣기 등)를 멈춤: 통화 소리 · 벨 말고 다른 audio/video */
-  function quiet1() { try { document.querySelectorAll('audio,video').forEach(e => { if (e.closest && e.closest('.mnc')) return; if (cur && e === cur.au) return; if (!e.paused) { try { e.pause(); } catch (x) { } } }); } catch (e) { } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
+  /* 0.6.4 드라마 다이어리는 문장 사이 쉬는 틈(소리 없음 · 타이머)에 있으면 audio 가 이미 멈춘 것처럼 보여 다음 문장이 이어 나오던 것:
+     앱이 주는 멈춤(KDP_QUIET, 없으면 드라마 플레이어의 pause())을 먼저 부름 */
+  function quiet1() { try { if (typeof window.KDP_QUIET === 'function') window.KDP_QUIET('call'); else if (typeof window.pause === 'function' && document.getElementById('au')) window.pause(); } catch (e) { } try { document.querySelectorAll('audio,video').forEach(e => { if (e.closest && e.closest('.mnc')) return; if (cur && e === cur.au) return; if (!e.paused) { try { e.pause(); } catch (x) { } } }); } catch (e) { } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
   /* 0.6.3 통화 중 휴대폰 전화·카톡 통화를 받으면(네이티브 'hold') 내 마이크를 잠깐 끄고 상대에게 알림 · 돌아오면 다시 켬 */
   function holdHook() { if (holdHooked) return; const N = nat(); if (!N || !N.addListener) return; holdHooked = 1; try { N.addListener('hold', v => { const c = cur; if (!c || (c.st !== 'talk' && c.st !== 'conn')) return; c.held = !!(v && v.on); micSet(c); send(c, 'hold', { on: c.held ? 1 : 0, n: (c.hn = (c.hn || 0) + 1) }).catch(() => { }); c.say = c.held ? '다른 전화를 받는 동안 이 통화는 잠시 멈췄어요 · 끝나면 다시 이어져요' : ''; paint(); }); } catch (e) { } }
   function natAns(n) {
