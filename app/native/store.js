@@ -139,8 +139,23 @@ async function delAccount() {
     try { if (NATIVE && ready) await Purchases.logOut(); } catch (e) { }
     rcUser = ''; cust = null; tipsSrv = null;
     AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.em'); localStorage.removeItem('kdp.gk'); AUTH.email = '';   // 2.10.44: 웹처럼 Gemini 키(kdp.gk)도 지움
-    await purgeAll(); showGate('계정을 삭제했습니다. 이용해 주셔서 감사합니다.');
+    await purgeAll(); await wipeDevice(); showGate('계정을 삭제했습니다. 이용해 주셔서 감사합니다.');
   } catch (e) { toast('삭제 실패: ' + msg(e), 4000); }
+}
+
+/* 1.0.17 계정 삭제 뒤 이 기기에 남은 것까지 지움 (포렌식 흔적 줄이기): 웹 저장소 전부 · 자료함 DB · 알림 DB · 캐시 ·
+   휴대폰 보안 칩 열쇠(KDP_VKEY · 지문 열쇠) · 전화 벨 설정(MnmCall.off) · 받은 웹 판(live/). 하나가 실패해도 나머지는 계속 */
+async function wipeDevice() {
+  const T = (p, ms) => Promise.race([Promise.resolve().then(p).catch(() => { }), new Promise(r => setTimeout(r, ms || 4000))]);
+  try { const C = window.Capacitor; if (C && C.isPluginAvailable && C.isPluginAvailable('MnmCall')) await T(() => C.Plugins.MnmCall.off()); } catch (e) { }
+  for (const V of [window.KDP_VKEY, window.KDP_VKEY && window.KDP_VKEY.bio]) {
+    if (!V || !V.list) continue;
+    await T(async () => { const ids = await V.list(); for (const id of ids || []) await V.drop(id).catch(() => { }); });
+  }
+  await T(async () => { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); });
+  await T(async () => { const L = indexedDB.databases ? await indexedDB.databases() : [{ name: 'mnm-vault' }, { name: 'mnm-push' }, { name: 'kdp' }]; for (const d of L) if (d && d.name) await new Promise(r => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = () => r(); }); });
+  await T(async () => { if (NATIVE) { await Filesystem.rmdir({ path: 'live', directory: IOS ? Directory.Library : Directory.Data, recursive: true }); } });
+  try { localStorage.clear(); sessionStorage.clear(); } catch (e) { }
 }
 
 /* ------------------------------------------------------------ 보상형 광고 (무료 회원만, 원할 때만) */
@@ -295,7 +310,7 @@ html.dark #memEnd{background:#3a2f12!important;border-color:#6b5a24!important;co
     else if (b.dataset.act === 'restore') restore();
     else if (b.dataset.act === 'manage') manage();
   });
-  bakMount(acct);
+  bakMount(acct); scrMount(document.getElementById('bakSet') || acct);
   const del = document.createElement('button'); del.className = 'btn g'; del.id = 'acctDel'; del.textContent = '계정 삭제';
   del.onclick = delAccount; acct.appendChild(del);
   // 설정이 열릴 때마다 멤버십 칸을 새로 그림. 2.0 처음 화면은 위 줄 단추(#bSet) 말고 큰 칸·다른 길로도 openSet()을 부르므로 openSet 자체를 감쌈
@@ -330,6 +345,35 @@ function bakMount(acct) {
     const on = !tg.dataset.on;
     if (on && !confirm(BAK_INFO + '\n\n휴대폰 백업을 켤까요?')) return;
     try { const r = await BAK.set({ on }); show(!!(r && r.on)); toast(r && r.on ? '휴대폰 백업을 켰어요' : '휴대폰 백업을 껐어요'); } catch (e) { toast('바꾸지 못했어요'); }
+  };
+}
+/* ------------------------------------------------------------ 1.0.17 화면 보호 (안드로이드 · 기본 켜짐)
+   대화방·자료함(#vaultHost)이 화면에 있는 동안 MnmScreen.set({on:true}) → 캡처·녹화 막고 '최근 앱' 미리보기 그림 안 남김.
+   설정 › 화면 보호에서 끌 수 있음 (kdp.scrOff = '1') */
+const SCR = NATIVE && !IOS && Capacitor.isPluginAvailable('MnmScreen') ? Capacitor.registerPlugin('MnmScreen') : null;
+const SCR_KEY = 'kdp.scrOff', scrOff = () => { try { return localStorage.getItem(SCR_KEY) === '1'; } catch (e) { return false; } };
+let scrNow = null;
+function scrTick() {
+  if (!SCR) return;
+  let v = false; try { const h = document.getElementById('vaultHost'); v = !!(h && h.getClientRects().length && getComputedStyle(h).display !== 'none'); } catch (e) { }
+  const want = v && !scrOff();
+  if (want !== scrNow) { scrNow = want; SCR.set({ on: want }).catch(() => { scrNow = null; }); }
+}
+if (SCR) { setInterval(scrTick, 700); document.addEventListener('visibilitychange', scrTick); try { new MutationObserver(scrTick).observe(document.body, { attributes: true, childList: true, subtree: false, attributeFilter: ['class', 'style'] }); } catch (e) { } }
+function scrMount(after) {
+  if (!SCR || document.getElementById('scrSet')) return;
+  const w = document.createElement('div'); w.id = 'scrSet'; w.className = 'set';
+  w.innerHTML = '<div class="lb">화면 보호</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px"><button class="btn g" id="scrTg" style="padding:5px 12px;font-size:13px">…</button></div>' +
+    '<div id="scrNote" style="font-size:12px;color:var(--mute);line-height:1.5;margin-top:4px"></div>';
+  after.parentNode.insertBefore(w, after.nextSibling);
+  const tg = w.querySelector('#scrTg'), note = w.querySelector('#scrNote');
+  const show = () => { const on = !scrOff(); tg.textContent = on ? '켜짐 – 끄기' : '꺼짐 – 켜기'; note.textContent = on ? '대화방·자료함이 열려 있는 동안 화면 캡처·녹화를 막고, \'최근 앱\' 화면에 내용을 보이지 않게 해요 (기본).' : '대화방·자료함 화면도 캡처할 수 있어요. 캡처한 그림은 갤러리에 남으니 조심해 주세요.'; };
+  show();
+  tg.onclick = () => {
+    const on = !scrOff();
+    if (on && !confirm('화면 보호를 끌까요?\n\n끄면 대화방·자료함 화면을 캡처할 수 있고, \'최근 앱\' 화면에 내용이 보이며 그 그림이 휴대폰 안에 남을 수 있어요.')) return;
+    try { if (on) localStorage.setItem(SCR_KEY, '1'); else localStorage.removeItem(SCR_KEY); } catch (e) { }
+    show(); scrTick(); toast(on ? '화면 보호를 껐어요' : '화면 보호를 켰어요');
   };
 }
 let lastQuiet = 0;
