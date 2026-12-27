@@ -111,7 +111,10 @@ public class MainActivity extends BridgeActivity {
     private boolean msgTap(Intent i) { if (i == null || i.getIntExtra("mnmMsg", 0) != 1) return false; i.removeExtra("mnmMsg"); RingService.msgClear(this); return true; }
 
     @Override
-    public void onResume() { super.onResume(); RingService.front = true; unreadOpen(); RingService.msgClear(this); CallPlugin p = CallPlugin.inst; if (p != null) p.fgSet(true); }
+    public void onResume() { super.onResume();
+        if (!lockCall && Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false); }   // [받기] 로 연 때가 아니면 잠금 화면 위에 뜨지 않음
+        if (!lockCall && locked()) return;   // 잠긴 채 잠깐 깨어난 것(받기 화면 뒤): 앱을 보고 있는 것으로 치지 않음
+        RingService.front = true; unreadOpen(); RingService.msgClear(this); CallPlugin p = CallPlugin.inst; if (p != null) p.fgSet(true); }
 
     @Override
     public void onPause() { RingService.front = false; CallPlugin p = CallPlugin.inst; if (p != null) p.fgSet(false); super.onPause(); }
