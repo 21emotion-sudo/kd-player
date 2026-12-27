@@ -9164,9 +9164,41 @@ async function vltExpr(off) {
    → 허락하면 자료함(1.16 부터 알림 기본 켜짐)이 저절로 이 기기 알림을 켬 · 한 번만 물음 · 거절하면 다시 안 물음 (휴대폰 설정에서 켤 수 있음)
    브라우저는 누름 없이는 허락 창을 못 띄움 · 안드로이드 앱 · 아이폰 사파리 탭(알림 없음)은 건너뜀 */
 function npAsk() { try { if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'default' || ivNat() || localStorage.getItem('kdp.npA')) return; localStorage.setItem('kdp.npA', '1'); const r = Notification.requestPermission(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
+/* 2.11.1 (오너: "최초 설치 때 권한을 반드시 안내하고, 라운지에서도 안 되어 있으면 될 때까지 창을 계속 띄워 달라")
+   안드로이드 스토어 앱(MnmCall.perm 있는 판)만: 알림 · 벨 칸 · 잠긴 화면 받기 화면 중 하나라도 꺼져 있으면 창 (켜고 돌아오면 다시 확인 → 다 되면 닫힘)
+   켜기: 처음 · 라운지/대화방 쪽 열 때 · 앱으로 돌아올 때 · [나중에] 는 이번만 닫음 · 옛 앱(perm 없음)·웹은 조용히 넘김 · 절전 예외는 '권장' 만 */
+function permPl() { try { const C = window.Capacitor; return C && C.getPlatform && C.getPlatform() === 'android' && C.Plugins && C.Plugins.MnmCall && C.Plugins.MnmCall.perm ? C.Plugins.MnmCall : null; } catch (e) { return null; } }
+let permBusy = false;
+async function permCheck() {
+  const P = permPl(); if (!P || permBusy || !AUTH.t) return; permBusy = true;
+  try { const r = await P.perm(); if (r && r.all === false) permShow(r); else permHide(r && r.all); } catch (e) { } finally { permBusy = false; }
+}
+function permHide(done) { const w = document.getElementById('permW'); if (!w) return; w.remove(); if (done) toast('전화와 새 글 알림 준비가 끝났어요'); }
+function permShow(r) {
+  let w = document.getElementById('permW');
+  if (!w) {
+    w = document.createElement('div'); w.id = 'permW'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '알림 권한 안내');
+    w.style.cssText = 'position:fixed;inset:0;z-index:900;background:rgba(40,25,15,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + var(--safe-b,0px))';
+    document.body.appendChild(w);
+    w.onclick = async e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k;
+      if (k === 'later') { permHide(false); return; }
+      try { const P = permPl(); if (P) { const v = await P.openPerm({ k }); if (v && typeof v.all === 'boolean') { if (v.all) permHide(true); else permShow(v); } } } catch (e2) { } };
+  }
+  const row = (ok, t, d, k, opt) => `<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #eadfd4"><span style="font-size:20px;width:26px;text-align:center">${ok ? '✅' : (opt ? '◻️' : '⛔')}</span><div style="flex:1;min-width:0"><b style="font-size:15px">${t}</b><div style="font-size:12.5px;color:#7a6a5c;margin-top:2px">${d}</div></div>${ok ? '' : `<button type="button" data-k="${k}" style="flex:none;border:0;border-radius:12px;padding:9px 13px;font-weight:700;font-size:14px;background:${opt ? '#efe4da' : '#ff7a45'};color:${opt ? '#5a4030' : '#fff'}">켜기</button>`}</div>`;
+  const nOk = !!(r.notif && r.ring), nD = !r.notif ? '전화 벨과 새 글 알림을 받으려면 꼭 필요해요' : (!r.ring ? '알림은 켜졌지만 \'전화 벨\' 칸이 꺼져 있어요' : (r.msg === false ? '\'새 글\' 칸도 켜 두시면 새 글을 알려 드려요' : '켜져 있어요'));
+  w.innerHTML = `<div style="width:100%;max-width:440px;background:#fffaf5;color:#3d2a1e;border-radius:20px;padding:18px 18px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
+    <div style="font-size:18px;font-weight:800">전화와 새 글을 받으려면</div>
+    <div style="font-size:13px;color:#7a6a5c;margin:4px 0 8px">앱이 꺼져 있어도 벨이 울리고 받는 화면이 뜨도록 아래를 켜 주세요. 켜고 돌아오면 저절로 확인해요.</div>
+    ${row(nOk, '1. 알림 허용', nD, 'notif')}
+    ${row(!!r.fsi, '2. 잠긴 화면에서 전화 받기', '화면이 꺼져 있을 때 받는 화면을 띄워요 (\'전체 화면 알림\' 허용)', 'fsi')}
+    ${row(!!r.battery, '3. 배터리 제한 없음 (권장)', '오래 쉬어도 벨이 늦지 않게 · 삼성: 앱 정보 → 배터리 → 제한 없음', 'battery', 1)}
+    <button type="button" data-k="later" style="display:block;width:100%;margin-top:8px;border:0;background:none;color:#8a7868;font-size:14px;padding:10px">나중에</button></div>`;
+}
+try { const C = window.Capacitor; if (C && C.Plugins && C.Plugins.App && C.Plugins.App.addListener) C.Plugins.App.addListener('resume', () => setTimeout(permCheck, 400)); } catch (e) { }
+setTimeout(permCheck, 2500);
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
-  npAsk();
+  npAsk(); permCheck();
   try { ivPrep(); } catch (e) { }   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 */
   try { edgeWarm(); } catch (e) { }
   try { await vltLoad(); if (!!Vault._tr !== (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) || !!Vault._fx !== (S.vtFix !== false && verGE(AUTH.v, '5.19.16'))) vltReinit(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
@@ -10267,7 +10299,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.11.0';
+const VER = '2.11.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
