@@ -4,17 +4,11 @@ import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.Gravity;
-import android.view.View;
 import android.view.WindowManager;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 /* 1.0.12 걸려 온 전화 받기 화면 (가벼운 네이티브 화면). 꺼진/잠긴 화면에서 벨 알림의 전체 화면으로 바로 뜸
    [받기] → (잠금이면 풀기) → 말앤말을 mnmCall=1 로 열어 웹이 통화 화면을 띄움 · [닫기] → 벨만 끔 (상대에게는 '못 받은 전화')
@@ -32,31 +26,20 @@ public class IncomingActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        float d = getResources().getDisplayMetrics().density;
-        LinearLayout v = new LinearLayout(this); v.setOrientation(LinearLayout.VERTICAL); v.setGravity(Gravity.CENTER_HORIZONTAL);
-        v.setBackgroundColor(0xFF2B2420); v.setPadding((int) (24 * d), (int) (120 * d), (int) (24 * d), (int) (80 * d));
-        TextView app = new TextView(this); app.setText(getString(R.string.app_name)); app.setTextColor(0xFFE8D5C8); app.setTextSize(18); app.setGravity(Gravity.CENTER);
-        TextView t = new TextView(this); t.setText("음성 통화가 왔어요"); t.setTextColor(Color.WHITE); t.setTextSize(30); t.setGravity(Gravity.CENTER); t.setPadding(0, (int) (16 * d), 0, 0);
-        TextView s = new TextView(this); s.setText("받으면 말앤말이 열리고 통화가 이어져요"); s.setTextColor(0xFFBFAFA4); s.setTextSize(15); s.setGravity(Gravity.CENTER); s.setPadding(0, (int) (10 * d), 0, 0);
-        View sp = new View(this);
-        LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER);
-        Button no = btn("닫기", 0xFFD9534F, d), yes = btn("받기", 0xFF2E9E5B, d);
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(0, (int) (64 * d), 1); bl.setMargins((int) (12 * d), 0, (int) (12 * d), 0);
-        row.addView(no, bl); row.addView(yes, new LinearLayout.LayoutParams(bl));
-        v.addView(app); v.addView(t); v.addView(s);
-        v.addView(sp, new LinearLayout.LayoutParams(1, 0, 1));
-        v.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        // 시스템 막대 뒤까지 그림 (막대는 투명 · 밝은 아이콘)
+        getWindow().setStatusBarColor(Color.TRANSPARENT); getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        try { androidx.core.view.WindowInsetsControllerCompat w = androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()); w.setAppearanceLightStatusBars(false); w.setAppearanceLightNavigationBars(false); } catch (Exception e) { }
+        IncomingView v = new IncomingView(this, getString(R.string.app_name), new IncomingView.Act() {
+            @Override public void no() { RingService.cancel(IncomingActivity.this); finish(); }
+            @Override public void yes() { answer(); }
+        });
+        // 화면 읽기(TalkBack)에서도 받기·닫기
+        androidx.core.view.ViewCompat.addAccessibilityAction(v, "받기", (vv, a) -> { answer(); return true; });
+        androidx.core.view.ViewCompat.addAccessibilityAction(v, "닫기", (vv, a) -> { RingService.cancel(this); finish(); return true; });
         setContentView(v);
-        no.setOnClickListener(x -> { RingService.cancel(this); finish(); });
-        yes.setOnClickListener(x -> answer());
         long ms = getIntent().getLongExtra("ms", 45000);
         h.postDelayed(this::finish, Math.max(5000, ms));
-    }
-
-    private Button btn(String txt, int col, float d) {
-        Button b = new Button(this); b.setText(txt); b.setTextColor(Color.WHITE); b.setTextSize(20); b.setAllCaps(false);
-        GradientDrawable g = new GradientDrawable(); g.setColor(col); g.setCornerRadius(32 * d); b.setBackground(g);
-        return b;
     }
 
     private void answer() {
