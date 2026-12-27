@@ -76,7 +76,7 @@ public class IncomingActivity extends Activity {
     }
 
     /* 거절: 벨을 끄고, 웹이 맡겨 둔 주소로 서버에 '거절' 을 알림 → 건 사람 화면에 '지금은 받을 수 없어요' */
-    private void decline() { rejPost(this, getIntent().getStringExtra("id"), null); RingService.cancel(this); finish(); }
+    private void decline() { RingService.quietUntil = System.currentTimeMillis() + 45000; rejPost(this, getIntent().getStringExtra("id"), null); RingService.cancel(this); finish(); }
 
     /* 거절을 서버에 알림 (웹이 맡겨 둔 rej 주소 · 기기 열쇠) — 받기 화면 [거절] · 알림 줄 [닫기] 공통. done 은 끝나면 부름 (없어도 됨) */
     static void rejPost(android.content.Context cx, final String id, final Runnable done) {
@@ -96,7 +96,7 @@ public class IncomingActivity extends Activity {
 
     private void answer() {
         RingService.cancel0(this);   // 벨만 끔 (이 화면은 잠금 풀기 뒤에 닫음)
-        CallPlugin.ansAt = System.currentTimeMillis(); String aid = getIntent().getStringExtra("id"); CallPlugin.ansId = aid == null ? "" : aid;   // 웹이 다시 묻지 않고 바로 받게
+        RingService.quietUntil = System.currentTimeMillis() + 45000; CallPlugin.ansAt = System.currentTimeMillis(); String aid = getIntent().getStringExtra("id"); CallPlugin.ansId = aid == null ? "" : aid;   // 웹이 다시 묻지 않고 바로 받게
         final Intent open = new Intent(this, MainActivity.class).putExtra("mnmCall", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         /* 잠금을 풀지 않고 바로: 말앤말이 잠금 화면 위에 '연결하는 중' 덮개 → 통화 화면만 띄움. 통화가 끝나면 다시 잠금 화면 뒤로 (MainActivity.lockDone) */
         startActivity(open); finish();
