@@ -133,6 +133,6 @@ const sorted = Object.fromEntries(Object.keys(files).sort().map(k => [k, files[k
 const id = v + '-' + createHash('sha256').update(JSON.stringify(sorted)).digest('hex').slice(0, 10);
 { const h = readFileSync(join(OUT, 'index.html'), 'utf8'), m = h.match(/connect-src ([^;"]*)/);
   if (m && !/(^|\s)(https:\/\/malnmal\.com|https:|\*)(\s|$)/.test(m[1])) { console.error('✗ index.html CSP connect-src 가 https://malnmal.com 을 막음 → 실시간 갱신 안 됨'); process.exit(1); } }
-writeFileSync(join(OUT, 'live-base.json'), JSON.stringify({ id, v, minNative: MIN_NATIVE, files: sorted }));
+writeFileSync(join(OUT, 'live-base.json'), JSON.stringify({ id, v, minNative: MIN_NATIVE, at: Date.now(), files: sorted }));   // at: 12-27 앱이 이보다 먼저 서명된 판은 받지 않음
 console.log(`www/ 준비 완료 (웹판 v${v} + 스토어 결제 · 실시간 갱신 id ${id})`);
 if (!existsSync(join(OUT, 'native', 'store.js'))) process.exit(1);

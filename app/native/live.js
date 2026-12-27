@@ -9,6 +9,17 @@
 
 export const LIVE_WEB = 'https://malnmal.com/app-live/';
 const MAX_FILE = 25 * 1024 * 1024, MAX_TOTAL = 80 * 1024 * 1024;
+// 12-27 오너 승인 서명: app-live.yml 이 오너가 승인한 뒤에만 manifest.json 에 서명(manifest.sig = ECDSA P-256 · SHA-256 · r||s base64).
+// 공개 열쇠는 앱에 박혀 있고(LiveLayer.java 와 같은 값), 앱 빌드 SIG_FROM(versionCode) 이상은 네이티브가 서명 없는 판을 쓰지 않음
+export const LIVE_PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcRKVj9rgTl8RTP+lnN5Fioj/+3QjEKfb7y/JVMF0yD8Kb/RWXMQfT7soWh8vyvN7EIyIe1oYehz+LW7pe3SRIA==';
+export const SIG_FROM = 18;
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+export async function liveVerify(text, sigB64) {
+  try {
+    const k = await crypto.subtle.importKey('spki', unb64(LIVE_PUB), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, unb64(String(sigB64 || '').trim()), new TextEncoder().encode(text));
+  } catch (e) { return false; }
+}
 
 const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
 export async function sha256(buf) { return hex(await crypto.subtle.digest('SHA-256', buf)); }
@@ -22,8 +33,13 @@ function b64(buf) {
 // net: { json(url), bin(url) → ArrayBuffer }
 // base: 앱에 든 live-base.json, build: 앱 빌드 번호(versionCode)
 export async function liveUpdate({ fs, net, base, build, log = () => { } }) {
-  const m = await net.json(LIVE_WEB + 'manifest.json?t=' + Date.now());
+  const t0 = Date.now(), mText = net.text ? await net.text(LIVE_WEB + 'manifest.json?t=' + t0) : null;
+  const m = mText != null ? JSON.parse(mText) : await net.json(LIVE_WEB + 'manifest.json?t=' + t0);
   if (!m || !m.files || !m.id) return { skip: 'no manifest' };
+  if (!/^[A-Za-z0-9._-]{1,80}$/.test(String(m.id))) return { skip: 'bad id' };
+  let sig = null; if (mText != null) { try { sig = await net.text(LIVE_WEB + 'manifest.sig?t=' + t0); } catch (e) { sig = null; } }
+  if (sig != null && !(await liveVerify(mText, sig))) return { skip: 'bad sig ' + m.id };
+  if (sig == null && (+build || 0) >= SIG_FROM) return { skip: 'no sig ' + m.id };   // 서명 안 된 판(오너 승인 전) → 이 앱은 쓰지 않음
   if ((+build || 0) < (+m.minNative || 0)) return { skip: 'native ' + build + ' < ' + m.minNative };
   const active = ((await fs.read('live/active')) || '').trim();
   const next = ((await fs.read('live/next')) || '').trim();
@@ -49,6 +65,7 @@ export async function liveUpdate({ fs, net, base, build, log = () => { } }) {
     await fs.writeBin(dir + '/' + p, buf); got[p] = h; n++;
   }
   await fs.write(dir + '/.files.json', JSON.stringify(got));
+  if (mText != null && sig != null) { await fs.write(dir + '/.m.json', mText); await fs.write(dir + '/.m.sig', sig.trim()); }   // 네이티브(LiveLayer)가 켤 때 다시 확인
   await fs.write('live/next', m.id);
   // 지난 판 정리 (지금 쓰는 판과 새 판만 남김)
   try { for (const d of await fs.list('live')) if (d !== m.id && d !== active && !/^(next|active|trial|bad|last|native)$/.test(d)) await fs.rm('live/' + d); } catch (e) { }
@@ -73,5 +90,6 @@ export function capFs(Filesystem, Directory, platform) {
 }
 export const fetchNet = {
   async json(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); },
+  async text(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.text(); },
   async bin(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status + ' ' + u); return r.arrayBuffer(); },
 };

@@ -27,6 +27,8 @@ public final class LiveLayer {
 
     /** 앱 빌드 번호(versionCode) – MainActivity.onCreate 가 채움 */
     static volatile String build = "";
+    /** 앱에 든 판을 만든 시각(live-base.json 의 at) – 이보다 먼저 서명된 판은 받지 않음(옛 판 되돌리기 막기) */
+    static volatile long baseAt = 0;
 
     static boolean okId(String id) { return id.matches("[A-Za-z0-9._\\-]{1,80}"); }
 
@@ -56,7 +58,72 @@ public final class LiveLayer {
         String id = read(active);
         if (id.isEmpty() || !okId(id)) return null;
         File dir = new File(root, id);
-        return dir.isDirectory() ? dir : null;
+        if (!dir.isDirectory()) return null;
+        if (!verify(root, dir, id)) {   // 서명이 없거나 틀림 · 옛 판으로 되돌리기 · 이 앱에 맞지 않음 → 쓰지 않고 bad 에 적음
+            String old = read(bad);
+            write(bad, (old.isEmpty() ? "" : old + "\n") + id);
+            active.delete(); trial.delete(); files = null;
+            return null;
+        }
+        return dir;
+    }
+
+    /* 12-27 오너 승인 서명 (native/live.js · app/scripts/sign-live.mjs 와 짝)
+       live/<id>/.m.json = 서명한 manifest 글자 그대로 · .m.sig = ECDSA P-256 SHA-256 서명(r||s base64).
+       확인: 서명 · id · minNative · 서명 시각(at)이 전에 받은 판보다 늦은지(옛 판 되돌리기 막기). 통과하면 파일별 sha256 표를 기억해 fileFor 가 파일마다 확인 */
+    static final String PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcRKVj9rgTl8RTP+lnN5Fioj/+3QjEKfb7y/JVMF0yD8Kb/RWXMQfT7soWh8vyvN7EIyIe1oYehz+LW7pe3SRIA==";
+    private static volatile java.util.Map<String, String> files = null;
+    private static volatile File filesDir0 = null;
+
+    static boolean verify(File root, File dir, String id) {
+        try {
+            byte[] text = Files.readAllBytes(new File(dir, ".m.json").toPath());
+            byte[] rs = android.util.Base64.decode(read(new File(dir, ".m.sig")), android.util.Base64.DEFAULT);
+            if (rs.length != 64) return false;
+            java.security.PublicKey k = java.security.KeyFactory.getInstance("EC").generatePublic(new java.security.spec.X509EncodedKeySpec(android.util.Base64.decode(PUB, android.util.Base64.DEFAULT)));
+            java.security.Signature v = java.security.Signature.getInstance("SHA256withECDSA");
+            v.initVerify(k); v.update(text);
+            if (!v.verify(der(rs))) return false;
+            org.json.JSONObject m = new org.json.JSONObject(new String(text, StandardCharsets.UTF_8));
+            if (!id.equals(m.optString("id"))) return false;
+            long nat = 0; try { nat = Long.parseLong(build); } catch (Exception e) { }
+            if (nat > 0 && nat < m.optLong("minNative", 0)) return false;
+            long at = m.optLong("at", 0), seen = 0;
+            File sf = new File(root, "seen");
+            try { seen = Long.parseLong(read(sf)); } catch (Exception e) { }
+            seen = Math.max(seen, baseAt);
+            if (at <= 0 || at < seen) return false;
+            if (at > seen) write(sf, String.valueOf(at));
+            org.json.JSONObject f = m.getJSONObject("files");
+            java.util.HashMap<String, String> map = new java.util.HashMap<>();
+            for (java.util.Iterator<String> it = f.keys(); it.hasNext(); ) { String p = it.next(); map.put(p, f.getString(p)); }
+            files = map; filesDir0 = dir;
+            return true;
+        } catch (Throwable e) { return false; }
+    }
+
+    /** r||s(각 32바이트) → DER (안드로이드 Signature 가 받는 모양) */
+    static byte[] der(byte[] rs) {
+        byte[] r = int1(java.util.Arrays.copyOfRange(rs, 0, 32)), s = int1(java.util.Arrays.copyOfRange(rs, 32, 64));
+        byte[] o = new byte[6 + r.length + s.length];
+        o[0] = 0x30; o[1] = (byte) (4 + r.length + s.length); o[2] = 0x02; o[3] = (byte) r.length;
+        System.arraycopy(r, 0, o, 4, r.length); o[4 + r.length] = 0x02; o[5 + r.length] = (byte) s.length;
+        System.arraycopy(s, 0, o, 6 + r.length, s.length);
+        return o;
+    }
+    private static byte[] int1(byte[] x) {
+        int i = 0; while (i < x.length - 1 && x[i] == 0 && (x[i + 1] & 0x80) == 0) i++;
+        byte[] t = java.util.Arrays.copyOfRange(x, i, x.length);
+        if ((t[0] & 0x80) != 0) { byte[] u = new byte[t.length + 1]; System.arraycopy(t, 0, u, 1, t.length); return u; }
+        return t;
+    }
+
+    static String sha256(File f) {
+        try {
+            java.security.MessageDigest d = java.security.MessageDigest.getInstance("SHA-256");
+            try (java.io.InputStream in = new java.io.FileInputStream(f)) { byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) d.update(b, 0, n); }
+            StringBuilder sb = new StringBuilder(); for (byte x : d.digest()) sb.append(String.format("%02x", x)); return sb.toString();
+        } catch (Exception e) { return ""; }
     }
 
     static void wipe(File f) {
@@ -69,7 +136,12 @@ public final class LiveLayer {
         if (dir == null || path == null || path.contains("..")) return null;
         String p = path.startsWith("/") ? path.substring(1) : path;
         if (p.isEmpty() || p.startsWith(".")) return null;
+        java.util.Map<String, String> map = files;
+        if (map == null || filesDir0 == null || !dir.equals(filesDir0)) return null;   // 서명 확인을 통과한 판만
+        String h = map.get(p);
+        if (h == null) return null;                     // 서명한 목록에 없는 파일은 주지 않음
         File f = new File(dir, p);
-        return f.isFile() ? f : null;
+        if (!f.isFile()) return null;                   // 앱에 든 것과 같아 받지 않은 파일 → 앱에 든 파일
+        return h.equalsIgnoreCase(sha256(f)) ? f : null; // 받은 뒤 바뀐 파일(다른 코드가 고친 것)은 쓰지 않음
     }
 }

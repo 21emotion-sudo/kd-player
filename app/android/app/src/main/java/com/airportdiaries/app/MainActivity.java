@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // 앱 실시간 갱신: 받은 웹 파일이 있으면 그것을, 없으면 앱에 든 파일을 보여 줌 (LiveLayer · native/live.js)
         try { android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0); LiveLayer.build = String.valueOf(Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode); } catch (Exception e) { }   // 1.0.17 앱이 바뀌면 받은 웹 판 버림
+        try (java.io.InputStream in = getAssets().open("public/live-base.json")) { java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) bo.write(b, 0, n); LiveLayer.baseAt = new org.json.JSONObject(bo.toString("UTF-8")).optLong("at", 0); } catch (Exception e) { }
         final File files = getFilesDir();
         bridgeBuilder.setRouteProcessor((basePath, path) -> {
             if ("/index.html".equals(path)) { liveDir = LiveLayer.prepare(files); RingService.web = false; MainActivity a0 = cur; if (a0 != null && a0.lockCall && CallPlugin.inCall) a0.runOnUiThread(a0::lockDone); }   // 잠금 화면 위 통화 중 페이지가 새로 열리면(통화 화면이 사라짐) 바로 잠금 뒤로   // 페이지를 열 때마다 새 판 반영 · 웹이 다시 알릴 때까지 휴대폰이 벨을 맡음
