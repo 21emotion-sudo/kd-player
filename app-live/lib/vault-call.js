@@ -16,7 +16,7 @@
    통화 한 통은 최대 max 분 (기본 180분 · 끝나기 5분 전에 알림) · 오너 결정 2026-12-26 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.5.4', RING = 45000, ICE_WAIT = 3000, ICE_FAST = 2000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.5.5', RING = 45000, ICE_WAIT = 3000, ICE_FAST = 2000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -322,7 +322,9 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
       if (api.ok && !api.ok(k)) return;
       const n = cur = { id: s.id, k, dir: 'in', st: 'in', off: s.sdp, at: m.at || at, priv: privOf(k, m) }; n.ui = ui(); paint(); n.ring = tone('in');
       n.to = setTimeout(() => { if (cur === n && n.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - n.at)));
-      n.iceP = iceList();   // 0.5.3 벨이 울리는 동안 통화 도우미 출입증을 미리 받아 둠 ([받기] 뒤 기다림 줄임)
+      n.iceP = iceList();
+      /* 0.5.5 안드로이드 앱: 화면이 꺼졌거나 앱이 뒤에 있으면 휴대폰(네이티브)이 벨을 울리므로 여기 '띵동' 은 멈춤 (두 소리가 겹치던 것) */
+      { const N = nat(); if (N && N.fg) N.fg().then(v => { if (v && v.on === false && cur === n && n.st === 'in' && n.ring) { n.ring(); n.ring = null; } }).catch(() => { }); }   // 0.5.3 벨이 울리는 동안 통화 도우미 출입증을 미리 받아 둠 ([받기] 뒤 기다림 줄임)
       natAns(n);
       return;
     }
