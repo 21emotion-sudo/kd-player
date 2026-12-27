@@ -26,7 +26,8 @@ public class CallService extends Service {
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         PendingIntent pi = open == null ? null : PendingIntent.getActivity(this, 0, open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
-        b.setSmallIcon(android.R.drawable.sym_action_call).setContentTitle("음성 통화 중").setContentText(name == null || name.isEmpty() ? "눌러서 통화 화면으로" : name + " · 눌러서 통화 화면으로").setOngoing(true).setCategory(Notification.CATEGORY_CALL);
+        // 12-27 보안 점검: 상대 이름은 알림에 넣지 않음 (잠금 화면·안드로이드 알림 기록에 남지 않게)
+        b.setSmallIcon(android.R.drawable.sym_action_call).setContentTitle("음성 통화 중").setContentText("눌러서 통화 화면으로").setOngoing(true).setCategory(Notification.CATEGORY_CALL);
         if (pi != null) b.setContentIntent(pi);
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(7101, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
