@@ -40,6 +40,8 @@ const PATCHES = [
   ['index.html', ' 웹앱 주소 보내기</span>', ' 앱 알려 주기</span>', 0],   // 2.9.74 처음 화면 공유 카드 없어짐(오너: 카톡 공유만) → 0번이어도 됨   // 앱 이름(말통→말N말 2.9.43)이 바뀌어도 맞도록 이름 뒤만 고침   // 2.4.13 공유 단추 (앱은 스토어 주소를 보냄 – store.js appShareApp)
   ['index.html', '\n<head>\n', '\n<head>\n<script>window.KDP_NATIVE = 1;</script>\n', 1],   // 2.4.0: 주석 안에도 <head> 글자가 생겨 줄 단위로 찾음
   ['index.html', '</body>', '<script src="native/store.js"></script>\n</body>', 1],
+  // 12-27 웹 2.10.76 부터 CSP connect-src 가 좁아져 malnmal.com 이 빠짐 → 앱의 실시간 갱신(app-live/manifest.json)이 막혀 새 판을 못 받았음. 앱 판에만 malnmal.com 을 더함
+  ['index.html', "connect-src 'self' ", "connect-src 'self' https://malnmal.com ", 1],
   ['index.html', '</head>', '<script src="native/stt.js"></script>\n<script src="native/vaultkey.js"></script>\n</head>', 1],   // 12-24 비밀 자료함 보안 칩 열쇠 (window.KDP_VKEY)   // 12-21 휴대폰 음성 인식 – 웹 스크립트보다 먼저 SpeechRecognition 을 채움 (native/stt.js)
   // 앱 안에서는 Google 로그인 버튼을 쓰지 않음 (앱 내장 화면에서 Google 이 막고, 애플은 Google 로그인이 있으면 Apple 로그인도 요구)
   ['index.html', "if (!AUTH.gid) { box.style.display = 'none'; return; }", "if (!AUTH.gid || window.KDP_NATIVE) { box.style.display = 'none'; return; }", 0],   // 2.9.49 부터 웹이 직접 Capacitor 에서 숨김 → 0번이어도 됨,
@@ -129,6 +131,8 @@ const files = {};
 })('');
 const sorted = Object.fromEntries(Object.keys(files).sort().map(k => [k, files[k]]));
 const id = v + '-' + createHash('sha256').update(JSON.stringify(sorted)).digest('hex').slice(0, 10);
+{ const h = readFileSync(join(OUT, 'index.html'), 'utf8'), m = h.match(/connect-src ([^;"]*)/);
+  if (m && !/(^|\s)(https:\/\/malnmal\.com|https:|\*)(\s|$)/.test(m[1])) { console.error('✗ index.html CSP connect-src 가 https://malnmal.com 을 막음 → 실시간 갱신 안 됨'); process.exit(1); } }
 writeFileSync(join(OUT, 'live-base.json'), JSON.stringify({ id, v, minNative: MIN_NATIVE, files: sorted }));
 console.log(`www/ 준비 완료 (웹판 v${v} + 스토어 결제 · 실시간 갱신 id ${id})`);
 if (!existsSync(join(OUT, 'native', 'store.js'))) process.exit(1);
