@@ -16,7 +16,7 @@
    통화 한 통은 최대 max 분 (기본 180분 · 끝나기 5분 전에 알림) · 오너 결정 2026-12-26 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.5.1', RING = 45000, ICE_WAIT = 3000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.5.2', RING = 45000, ICE_WAIT = 3000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -51,8 +51,9 @@
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
   }, ico = (n, cls) => `<svg class="${cls || 'ic'}" viewBox="0 0 24 24" aria-hidden="true">${SVG[n]}</svg>`;
   const CSS = `.mnc{position:fixed;inset:0;z-index:2147483000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;overflow:hidden;
-padding:max(56px,calc(env(safe-area-inset-top) + 32px)) 24px max(28px,calc(env(safe-area-inset-bottom) + 16px));font:16px/1.5 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
-background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,143,.78) 54%,rgba(20,64,143,.42) 68%,rgba(14,48,112,.5) 82%,rgba(10,34,88,.92) 100%),var(--mncbg) 82% 100%/auto 58% no-repeat,#14408f}
+padding:max(40px,calc(var(--safe-t,env(safe-area-inset-top,0px)) + 24px)) 24px max(24px,calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 18px));font:16px/1.5 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+background:linear-gradient(180deg,#040A22 0%,#081638 50%,#0A1636 100%)}
+.mnc>canvas.sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}.mnc>:not(canvas){position:relative;z-index:1}
 .mnc svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mnc .top{display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px}
 .mnc .fc{width:112px;height:112px;border-radius:50%;border:4px solid #fff;background:#dfe8f7 center/cover no-repeat;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .mnc .who{font-size:34px;font-weight:800;margin-top:18px;line-height:1.2;word-break:keep-all;max-width:100%;overflow:hidden;text-overflow:ellipsis}.mnc .st{font-size:19px;opacity:.92;margin-top:8px;min-height:1.5em;font-variant-numeric:tabular-nums}
@@ -63,12 +64,64 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
 .mnc button{width:78px;height:78px;border-radius:50%;border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}.mnc button svg{width:34px;height:34px}.mnc button:active{transform:scale(.95)}
 .mnc .no{background:#ef4444;box-shadow:0 6px 18px rgba(239,68,68,.4)}.mnc .yes{background:#22c55e;box-shadow:0 6px 18px rgba(34,197,94,.4)}.mnc .yes svg{width:36px;height:36px}.mnc .mu{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.mnc .mu[aria-pressed=true]{background:#fff;color:#14408f}
 .mnc .tip{font-size:13px;opacity:.85;margin-top:22px;display:flex;gap:8px;align-items:flex-start;justify-content:center;text-align:left;word-break:keep-all}.mnc .tip svg{width:18px;height:18px;flex:none;margin-top:2px}.mnc .help{margin-top:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.6;text-align:left;word-break:keep-all;width:100%;box-sizing:border-box}.mnc .help .cd{display:block;margin-top:6px;font-size:12px;opacity:.65}.mnc .say{font-size:13px;margin-top:14px;min-height:1.3em;opacity:.9}
+@media (max-height:800px){.mnc .fc{width:96px;height:96px}.mnc .who{font-size:30px;margin-top:12px}.mnc .bx{margin-top:14px;padding:10px 14px;font-size:13px;line-height:1.5}.mnc .bx b{font-size:16px}.mnc .bars{margin-top:12px;height:40px}.mnc .tip{margin-top:12px}.mnc .lk1{margin-top:12px}}
 @media (max-height:640px){.mnc .fc{width:84px;height:84px}.mnc .who{font-size:28px;margin-top:10px}.mnc .bx{margin-top:14px}.mnc .bars{margin-top:12px;height:44px}.mnc button{width:66px;height:66px}}`;
   function ui() {
     if (!document.getElementById('mnc-css')) { const s = document.createElement('style'); s.id = 'mnc-css'; s.textContent = CSS; document.head.appendChild(s); }
     const d = document.createElement('div'); d.className = 'mnc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '음성 통화');
-    if (BASE) d.style.setProperty('--mncbg', `url("${BASE}img/ui/home-sky.webp")`);
+    try { sky(d); } catch (e) { }
     d.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) act(b.dataset.c); }); document.body.appendChild(d); return d;
+  }
+  /* 0.5.2 오너 시안: 밤 공항 (받기 화면과 같은 그림) · 활주로 불빛 · 물에 비친 빛 · 관제탑 빨간 불 깜박 · 비행기가 천천히 지나감
+     움직이지 않는 부분은 한 번만 그려 두고(크기 바뀔 때만 다시), 매번은 비행기 · 탑 불빛만 · 화면이 닫히면 멈춤 */
+  function sky(d) {
+    const cv = document.createElement('canvas'); cv.className = 'sky'; cv.setAttribute('aria-hidden', 'true'); d._sky = cv; d.prepend(cv);
+    const reduce = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let bg = null, W = 0, H = 0, R = 1, last = 0;
+    const rnd = seed => { let x = seed >>> 0 || 1; return () => (x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; };
+    const lg = (c, y0, y1, cols, st) => { const g = c.createLinearGradient(0, y0, 0, y1); cols.forEach((k, i) => g.addColorStop(st ? st[i] : i / (cols.length - 1), k)); return g; };
+    const geo = () => { const hy = H * 0.74, th = Math.min(H * 0.075, W * 0.17); return { hy, th, x0: W * 0.06, x1: W * 0.76, tx: W * 0.87, sh: th * 2.4 }; };
+    function draw0() {
+      bg = document.createElement('canvas'); bg.width = W * R; bg.height = H * R; const c = bg.getContext('2d'); c.scale(R, R);
+      const { hy, th, x0, x1, tx, sh } = geo(), u = Math.min(W, H);
+      c.fillStyle = lg(c, 0, H, ['#040A22', '#081638', '#0A1636'], [0, .5, 1]); c.fillRect(0, 0, W, H);
+      let g = c.createRadialGradient(W * 1.05, -H * .05, 0, W * 1.05, -H * .05, Math.max(W, H) * .55); g.addColorStop(0, 'rgba(58,123,255,.33)'); g.addColorStop(1, 'rgba(58,123,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = lg(c, hy - H * .3, hy, ['rgba(16,42,106,0)', 'rgba(35,83,184,.55)']); c.fillRect(0, hy - H * .3, W, H * .3);
+      g = c.createRadialGradient(W * .45, hy, 0, W * .45, hy, W * .6); g.addColorStop(0, 'rgba(77,141,255,.35)'); g.addColorStop(1, 'rgba(77,141,255,0)'); c.fillStyle = g; c.fillRect(0, hy - H * .3, W, H * .3);
+      const mount = (base, amp, col, seed) => { const q = rnd(seed), a1 = q() * 6, a2 = q() * 6; c.beginPath(); c.moveTo(0, base); for (let i = 0; i <= 40; i++) { const k = i / 40; c.lineTo(W * k, base - amp * (.45 + .3 * Math.sin(k * 5.3 + a1) + .25 * Math.sin(k * 11.7 + a2))); } c.lineTo(W, base); c.closePath(); c.fillStyle = col; c.fill(); };
+      mount(hy, th * 1.5, '#12265E', 3); mount(hy, th * .9, '#0D1C4A', 11);
+      const top = hy - th, roof = close => { c.beginPath(); c.moveTo(x0, hy - th * .25); c.bezierCurveTo(x0 + (x1 - x0) * .28, top - th * .1, x0 + (x1 - x0) * .66, top - th * .12, x1, hy - th * .4); if (close) { c.lineTo(x1, hy); c.lineTo(x0, hy); c.closePath(); } };
+      roof(1); c.fillStyle = lg(c, top, hy, ['#16306E', '#0B1840']); c.fill();
+      c.save(); roof(1); c.clip(); const wq = rnd(9), cw = Math.max(2, W * .011), rh = th * .16;
+      for (let row = 0; row < 4; row++) { const yy = hy - th * .1 - (row + 1) * rh * 1.25; for (let x = x0 + cw; x < x1 - cw; x += cw * 1.6) { const k = wq(); if (k < .15) continue; const a = (110 + 145 * k) / 255; c.fillStyle = wq() < .2 ? `rgba(255,214,150,${a})` : `rgba(205,225,255,${a})`; c.fillRect(x, yy, cw, rh); } } c.restore();
+      roof(1); c.fillStyle = lg(c, hy - th * .6, hy, ['rgba(77,141,255,0)', 'rgba(77,141,255,.4)']); c.fill();
+      roof(0); c.strokeStyle = 'rgba(79,134,255,.45)'; c.lineWidth = Math.max(4, u * .014); c.stroke(); c.strokeStyle = '#B5D2FF'; c.lineWidth = Math.max(1.2, u * .004); c.stroke();
+      const sw = Math.max(3, W * .016), cy0 = hy - sh, tw = Math.max(16, W * .06), ch = th * .45;
+      c.fillStyle = '#1E3A7E'; c.fillRect(tx - sw / 2, cy0, sw, hy - cy0); c.fillStyle = '#1A3270'; c.fillRect(tx - tw * .38, cy0 - ch * .15, tw * .76, ch * .15);
+      c.beginPath(); c.moveTo(tx - tw * .4, cy0 - ch * .15); c.lineTo(tx + tw * .4, cy0 - ch * .15); c.lineTo(tx + tw * .5, cy0 - ch); c.lineTo(tx - tw * .5, cy0 - ch); c.closePath(); c.fillStyle = '#20397A'; c.fill();
+      c.fillStyle = '#DDEBFF'; c.fillRect(tx - tw * .44, cy0 - ch * .82, tw * .88, ch * .37); c.fillStyle = '#1A3270'; c.fillRect(tx - tw * .52, cy0 - ch * 1.2, tw * 1.04, ch * .2); c.fillRect(tx - sw * .12, cy0 - ch * 1.75, sw * .24, ch * .55);
+      c.fillStyle = '#0A1638'; c.fillRect(0, hy, W, H * .012); const rd = rnd(5); for (let i = 0; i < 46; i++) { const x = W * (i / 46) + rd() * W * .01; c.fillStyle = rd() < .25 ? '#FFD27A' : '#E8F0FF'; c.beginPath(); c.arc(x, hy + H * .006, Math.max(1, u * .0035), 0, 7); c.fill(); }
+      const wy = hy + H * .012, wl = H - wy; c.fillStyle = lg(c, wy, H, ['#0E2257', '#07102E']); c.fillRect(0, wy, W, wl); const rq = rnd(21), seg = Math.max(2, wl * .03);
+      for (let x = W * .01; x < W; x += W * .011) { const term = x > x0 && x < x1, t2 = Math.abs(x - tx) < W * .02, k = rq(); if (!term && !t2 && k > .18) continue; if (term && k < .3) continue; const len = wl * (t2 ? .75 : term ? .35 + .35 * rq() : .2), wd = W * (.004 + .004 * rq()), warm = rq() < .2, p0 = rq() * 6.28;
+        for (let y = 0; y < len; y += seg) { const f = 1 - y / len, a = .66 * f * f, dx = Math.sin(y * .09 + p0) * W * .004 * (.4 + y / len); c.fillStyle = warm ? `rgba(255,210,150,${a})` : `rgba(200,222,255,${a})`; c.fillRect(x + dx, wy + y, wd * (1 + .6 * y / len), seg * .7); } }
+      c.fillStyle = lg(c, H * .86, H, ['rgba(10,22,54,0)', 'rgba(10,22,54,.9)']); c.fillRect(0, H * .86, W, H * .14);
+    }
+    function frame(t) {
+      if (!d.isConnected) return; requestAnimationFrame(frame); if (t - last < 40) return; last = t;
+      const w = d.clientWidth, h = d.clientHeight, r = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return;
+      if (w !== W || h !== H || r !== R || !bg) { W = w; H = h; R = r; cv.width = W * R; cv.height = H * R; draw0(); }
+      const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.scale(R, R);
+      const { hy, th, tx, sh } = geo(), u = Math.min(W, H), s = reduce ? 0 : t / 1000;
+      const on = reduce || (s % 1.6) < 0.8; c.fillStyle = on ? '#FF4A4A' : 'rgba(255,74,74,.25)'; c.beginPath(); c.arc(tx, hy - sh - th * .45 * 1.8, Math.max(2, u * .007), 0, 7); c.fill();
+      if (on) { const g = c.createRadialGradient(tx, hy - sh - th * .81, 0, tx, hy - sh - th * .81, u * .03); g.addColorStop(0, 'rgba(255,74,74,.5)'); g.addColorStop(1, 'rgba(255,74,74,0)'); c.fillStyle = g; c.fillRect(tx - u * .03, hy - sh - th * .81 - u * .03, u * .06, u * .06); }
+      const k = reduce ? .3 : (s / 28) % 1, px = -W * .15 + k * W * 1.3, py = hy - th * 2.6 - k * th * 1.2, pw = Math.max(26, W * .085);   // 비행기: 왼쪽 아래에서 오른쪽 위로 천천히
+      c.save(); c.translate(px, py); c.rotate(-.12); c.fillStyle = 'rgba(232,240,255,.95)';
+      c.beginPath(); c.ellipse(0, 0, pw * .5, pw * .07, 0, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(-pw * .05, 0); c.lineTo(-pw * .22, pw * .28); c.lineTo(-pw * .12, pw * .28); c.lineTo(pw * .1, 0); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-pw * .4, 0); c.lineTo(-pw * .5, -pw * .17); c.lineTo(-pw * .42, -pw * .17); c.lineTo(-pw * .3, 0); c.closePath(); c.fill();
+      c.fillStyle = (s % 1) < .15 ? '#FF6A6A' : 'rgba(255,106,106,0)'; c.beginPath(); c.arc(-pw * .17, pw * .27, Math.max(1.2, u * .003), 0, 7); c.fill(); c.restore();
+    }
+    requestAnimationFrame(frame);
   }
   /* 얼굴: 자료함이 주는 그림 주소만 (https · 같은 곳 · data:image) · 글자로 넣지 않고 style 로만 */
   const faceOf = k => { try { const u = api && api.face ? String(api.face(k) || '') : ''; return /^(https?:|data:image\/(png|jpe?g|webp|gif);)/.test(u) && !/["\\\n]/.test(u) ? u : ''; } catch (e) { return ''; } };
@@ -82,6 +135,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     const lock = talk || (c.st === 'end' && c.t0) ? `<div class="bx">${'<b>' + ico('lock') + '두 사람만 들을 수 있게 잠근 통화</b>'}<span class="g">서버는 녹음 · 저장하지 않아요</span>${c.priv ? `<small class="pv">${PRIV}</small>` : ''}${c.sas ? `<span class="sas">확인 번호 ${c.sas} · 상대 화면과 같으면 안전해요</span>` : ''}</div>` : `<div class="lk1">${ico('lock')}두 사람만 들을 수 있게 잠근 통화</div><div class="lk1 g">서버는 녹음 · 저장하지 않아요</div>${c.priv ? `<small class="pv">${PRIV}</small>` : ''}`;
     c.ui.innerHTML = `<div class="top"><div class="fc"></div><div class="who">${esc(nameOf(c.k))}</div><div class="st" aria-live="polite">${esc(stOf(c))}</div>${lock}${c.help ? `<div class="help" role="alert">${esc(helpOf(c.help))}<small class="cd">확인용 코드: ${esc(c.code || '?')}</small></div>` : ''}${c.st === 'talk' ? '<div class="bars" aria-hidden="true">' + '<i></i>'.repeat(7) + '</div>' : ''}</div>
 <div class="bot"><div class="bt">${bt}</div>${c.say ? `<div class="say" role="status">${esc(c.say)}</div>` : ''}${talk ? `<div class="tip">${ico('info')}<span>통화 중에는 이 화면을 켜 두세요.<br>다른 앱으로 가면 소리가 끊길 수 있어요.</span></div>` : ''}</div>`;
+    if (c.ui._sky) c.ui.prepend(c.ui._sky);
     const f = faceOf(c.k), fc = c.ui.querySelector('.fc'); if (f && fc) fc.style.backgroundImage = `url("${f}")`;
     if (c.st === 'talk') bars(c);
   }
