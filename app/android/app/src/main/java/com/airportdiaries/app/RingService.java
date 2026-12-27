@@ -54,6 +54,7 @@ public class RingService extends FirebaseMessagingService {
         if (!nid.isEmpty() && nid.equals(lastId) && System.currentTimeMillis() < ringEnd) { note(t, "같은 전화 · 다시 안 띄움"); return; }
         IncomingActivity on = IncomingActivity.cur;   // 받기 화면이 이미 떠 있으면(표가 새로 와도) 다시 띄우지 않고 표만 바꿈 · 깜박임
         if (on != null && !on.isFinishing() && System.currentTimeMillis() < ringEnd) { if (!nid.isEmpty()) { lastId = nid; on.getIntent().putExtra("id", nid); } note(t, "받기 화면 떠 있음 · 표만 바꿈"); return; }   // 같은 전화 신호가 또 오면 받기 화면을 다시 띄우지 않음 (잠긴 화면 깜박임)
+        if (otherCall(this)) { lastId = nid; note(t, "다른 통화 중 · 조용한 알림"); ringSoft(this, Math.max(15000, Math.min(45000, 45000 - Math.max(0, age)))); return; }   // 12-27 휴대폰 전화·카톡 통화 중이면 큰 벨·전체 화면 대신 조용한 알림
         note(t, "벨 울림");
         lastId = nid;   // 통화 id (있으면 받기 화면이 건 사람 사진을 물을 때 씀 · 이름·사진은 FCM 에 없음)
         ring(this, "", Math.max(15000, Math.min(45000, 45000 - Math.max(0, age))));
@@ -149,4 +150,32 @@ public class RingService extends FirebaseMessagingService {
         return k;
     }
     static boolean keyOk(android.content.Context c, android.content.Intent i) { String g = i == null ? null : i.getStringExtra("mnmK"); return g != null && java.security.MessageDigest.isEqual(g.getBytes(), key(c).getBytes()); }
+
+    /* 12-27 다른 통화 중인지: 휴대폰 전화(IN_CALL) · 다른 앱 인터넷 전화(IN_COMMUNICATION, 우리 통화가 아닐 때) · 전화 벨이 울리는 중(RINGTONE) · 걸러 받기(CALL_SCREENING). 권한 필요 없음 */
+    static boolean otherCall(Context c) {
+        try { android.media.AudioManager a = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE); if (a == null) return false; int m = a.getMode();
+            return m == android.media.AudioManager.MODE_IN_CALL || m == android.media.AudioManager.MODE_RINGTONE || (m == android.media.AudioManager.MODE_IN_COMMUNICATION && !CallPlugin.inCall) || (Build.VERSION.SDK_INT >= 30 && m == 4 /* MODE_CALL_SCREENING */);
+        } catch (Exception e) { return false; }
+    }
+    static final String CHW = "ringw1";
+    /* 다른 통화 중에 온 전화: 소리 없이 짧은 진동 한 번 · 위에 뜨는 알림(받기/닫기) · 전체 화면 받기 화면은 띄우지 않음 (지금 통화를 가리지 않게) */
+    static void ringSoft(Context c, long ms) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class); if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHW) == null) {
+            NotificationChannel ch = new NotificationChannel(CHW, "통화 중에 걸려 온 전화", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("다른 통화 중에 전화가 오면 소리 없이 알려요"); ch.setSound(null, null); ch.enableVibration(true); ch.setVibrationPattern(new long[]{ 0, 250 }); ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+        Intent open = new Intent(c, MainActivity.class).putExtra("mnmCall", 1).putExtra("mnmK", key(c)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Intent inc = new Intent(c, IncomingActivity.class).putExtra("ms", ms).putExtra("id", lastId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+        PendingIntent pf = PendingIntent.getActivity(c, 4, inc, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent px = PendingIntent.getBroadcast(c, 2, new Intent(c, RingOff.class).putExtra("id", lastId), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHW) : new Notification.Builder(c);
+        b.setSmallIcon(android.R.drawable.sym_call_incoming).setContentTitle("다른 통화 중에 음성 통화가 왔어요").setContentText("지금 통화를 끝내고 받거나, 닫아 주세요")
+            .setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(pf)
+            .addAction(new Notification.Action.Builder(null, "받기", pi).build()).addAction(new Notification.Action.Builder(null, "닫기", px).build());
+        b.setOnlyAlertOnce(true); ringEnd = System.currentTimeMillis() + ms; if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(ms);
+        try { nm.notify(ID, b.build()); } catch (SecurityException e) { }
+    }
 }
