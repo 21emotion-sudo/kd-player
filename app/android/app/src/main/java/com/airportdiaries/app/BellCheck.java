@@ -30,14 +30,14 @@ final class BellCheck {
         if (Build.VERSION.SDK_INT < 25) return;
         try {
             ShortcutManager sm = c.getSystemService(ShortcutManager.class); if (sm == null) return;
-            Intent i = new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra("mnmCheck", 1);
+            Intent i = new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra("mnmCheck", 1).putExtra("mnmK", RingService.key(c));
             ShortcutInfo s = new ShortcutInfo.Builder(c, "bell").setShortLabel("벨 점검").setLongLabel("전화 벨 점검").setIcon(Icon.createWithResource(c, R.mipmap.ic_launcher)).setIntent(i).build();
             sm.setDynamicShortcuts(Collections.singletonList(s));
         } catch (Throwable e) { }
     }
 
     static void maybe(Activity a, Intent i) {
-        if (i == null || i.getIntExtra("mnmCheck", 0) != 1) return;
+        if (i == null || i.getIntExtra("mnmCheck", 0) != 1) return; if (!RingService.keyOk(a, i)) { i.removeExtra("mnmCheck"); return; }
         i.removeExtra("mnmCheck");
         a.getWindow().getDecorView().post(() -> {
             // 자료함 1.18.3: 받기까지 단계별 때 (Vault.callT() · 시각 · 단계 이름만, 개인 정보 없음)
