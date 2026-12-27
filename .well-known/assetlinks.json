@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.airportdiaries.app",
+    "sha256_cert_fingerprints": [
+      "81:AA:2B:2D:A5:F7:20:A0:34:29:F8:D6:5C:05:CF:6D:63:6F:D4:B5:1F:61:64:50:6C:AA:A6:F1:DD:14:8D:6A"
+    ]
+  }
+}]
