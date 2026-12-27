@@ -74,7 +74,7 @@ public class MainActivity extends BridgeActivity {
 
     /* 1.0.12 걸려 온 전화 벨을 눌러 열었으면 잠금 화면 위로 켜고 벨을 멈춤 (통화 화면은 웹이 띄움) */
     private boolean wake(Intent i) {
-        if (i == null || i.getIntExtra("mnmCall", 0) != 1) return false;
+        if (i == null || i.getIntExtra("mnmCall", 0) != 1) return false; if (!RingService.keyOk(this, i)) { i.removeExtra("mnmCall"); return false; }   // 보안 점검: 다른 앱이 보낸 것은 따르지 않음
         i.removeExtra("mnmCall");
         RingService.quietUntil = System.currentTimeMillis() + 45000; RingService.cancel(this);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
@@ -111,7 +111,7 @@ public class MainActivity extends BridgeActivity {
     }
     private void hideCover() { if (cover == null) return; try { ((android.view.ViewGroup) cover.getParent()).removeView(cover); } catch (Exception e) { } cover = null; }
 
-    private boolean msgTap(Intent i) { if (i == null || i.getIntExtra("mnmMsg", 0) != 1) return false; i.removeExtra("mnmMsg"); RingService.msgClear(this); return true; }
+    private boolean msgTap(Intent i) { if (i == null || i.getIntExtra("mnmMsg", 0) != 1) return false; if (!RingService.keyOk(this, i)) { i.removeExtra("mnmMsg"); return false; } i.removeExtra("mnmMsg"); RingService.msgClear(this); return true; }
 
     @Override
     public void onResume() { super.onResume();

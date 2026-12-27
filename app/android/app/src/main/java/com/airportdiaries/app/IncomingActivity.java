@@ -23,6 +23,7 @@ public class IncomingActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);   // 보안 점검: 받기 화면은 화면 캡처 · 최근 앱 미리보기에 안 담김
         cur = this;
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
@@ -97,7 +98,7 @@ public class IncomingActivity extends Activity {
     private void answer() {
         RingService.cancel0(this);   // 벨만 끔 (이 화면은 잠금 풀기 뒤에 닫음)
         RingService.quietUntil = System.currentTimeMillis() + 45000; CallPlugin.ansAt = System.currentTimeMillis(); String aid = getIntent().getStringExtra("id"); CallPlugin.ansId = aid == null ? "" : aid;   // 웹이 다시 묻지 않고 바로 받게
-        final Intent open = new Intent(this, MainActivity.class).putExtra("mnmCall", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        final Intent open = new Intent(this, MainActivity.class).putExtra("mnmCall", 1).putExtra("mnmK", RingService.key(this)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         /* 잠금을 풀지 않고 바로: 말앤말이 잠금 화면 위에 '연결하는 중' 덮개 → 통화 화면만 띄움. 통화가 끝나면 다시 잠금 화면 뒤로 (MainActivity.lockDone) */
         startActivity(open); finish();
     }

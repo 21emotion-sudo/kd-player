@@ -72,7 +72,7 @@ public class RingService extends FirebaseMessagingService {
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
-        Intent open = new Intent(c, MainActivity.class).putExtra("mnmCall", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent open = new Intent(c, MainActivity.class).putExtra("mnmCall", 1).putExtra("mnmK", key(c)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         // 전체 화면(꺼진·잠긴 화면)과 알림 본문은 가벼운 받기 화면으로 · '받기' 단추는 바로 말앤말
         Intent inc = new Intent(c, IncomingActivity.class).putExtra("ms", ms).putExtra("id", lastId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
@@ -116,7 +116,7 @@ public class RingService extends FirebaseMessagingService {
             ch.setShowBadge(true);
             nm.createNotificationChannel(ch);
         }
-        Intent open = new Intent(c, MainActivity.class).putExtra("mnmMsg", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent open = new Intent(c, MainActivity.class).putExtra("mnmMsg", 1).putExtra("mnmK", key(c)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHM) : new Notification.Builder(c);
         b.setSmallIcon(android.R.drawable.stat_notify_chat)
@@ -141,4 +141,12 @@ public class RingService extends FirebaseMessagingService {
     static void cancel0(Context c) { ringEnd = 0; NotificationManager nm = c.getSystemService(NotificationManager.class); if (nm != null) nm.cancel(ID); }
 
     static String token(Context c) { SharedPreferences sp = c.getSharedPreferences("mnm_call", MODE_PRIVATE); return sp.getString("fcm", ""); }
+
+    /* 보안 점검: 앱 안에서만 아는 난수. 벨·새 글 알림·벨 점검이 MainActivity 를 열 때 넣고, MainActivity 가 확인 → 다른 앱이 보낸 mnmCall/mnmMsg/mnmCheck 는 따르지 않음 */
+    static synchronized String key(android.content.Context c) {
+        android.content.SharedPreferences sp = c.getSharedPreferences("mnm_call", android.content.Context.MODE_PRIVATE); String k = sp.getString("nk", "");
+        if (k.isEmpty()) { byte[] r = new byte[16]; new java.security.SecureRandom().nextBytes(r); StringBuilder b = new StringBuilder(); for (byte x : r) b.append(String.format("%02x", x)); k = b.toString(); sp.edit().putString("nk", k).apply(); }
+        return k;
+    }
+    static boolean keyOk(android.content.Context c, android.content.Intent i) { String g = i == null ? null : i.getStringExtra("mnmK"); return g != null && java.security.MessageDigest.isEqual(g.getBytes(), key(c).getBytes()); }
 }
