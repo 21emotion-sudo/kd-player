@@ -54,7 +54,7 @@ final class IncomingView extends View {
     void setPriv(boolean on) { priv = on; invalidate(); }
     void connecting() { conn = true; setContentDescription(name + "님과 연결하는 중이에요"); invalidate(); }
     void setName(String n) { if (n != null && !n.trim().isEmpty()) { name = n.trim(); upd(); invalidate(); } }
-    private void upd() { setContentDescription(name + "님의 음성 통화가 왔어요. 두 사람만 들을 수 있게 잠근 통화, 서버는 녹음·저장하지 않아요. 아래 왼쪽 거절, 오른쪽 받기"); }
+    private void upd() { setContentDescription(name + "님의 음성 통화가 왔어요. 두 사람만 들을 수 있게 잠근 통화, 말앤말 서버는 녹음·저장하지 않아요. 아래 왼쪽 거절, 오른쪽 받기"); }
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); an.start(); ViewCompat.requestApplyInsets(this); }
     @Override protected void onDetachedFromWindow() { an.cancel(); super.onDetachedFromWindow(); }
 
@@ -165,10 +165,12 @@ final class IncomingView extends View {
         if (priv) { t.setTextAlign(Paint.Align.CENTER); t.setTypeface(Typeface.DEFAULT); t.setColor(0xFFDDE7FF); t.setTextSize(Math.min(0.032f * u, r.height() * 0.3f));   // 보안 대화방 전화: 칸 아래 작은 안내
             String[] ln = PRIV.split(" · "); for (int i = 0; i < ln.length; i++) c.drawText(TextUtils.ellipsize(ln[i], t, r.width(), TextUtils.TruncateAt.END).toString(), r.centerX(), r.bottom + r.height() * 0.42f + i * t.getTextSize() * 1.3f, t); }
         glowBox(c, r, u, 0xCC0A1F3A, 0xCC3EDB86, 0x5532D27A);
-        String a = "서버는 ", g = "녹음 · 저장하지 않아요"; float s = r.height() * 0.42f;
-        t.setTypeface(Typeface.DEFAULT); t.setTextSize(Math.min(0.044f * u, r.height() * 0.42f)); float aw = t.measureText(a);
+        String a = "말앤말 서버는 ", g = "녹음 · 저장하지 않아요"; float s = r.height() * 0.42f;   // 보안 점검: '서버' 범위를 말앤말 서버로 좁힘
+        float ts = Math.min(0.044f * u, r.height() * 0.42f), icoW = s * 1.2f, gap = r.height() * 0.22f;
+        t.setTypeface(Typeface.DEFAULT); t.setTextSize(ts); float aw = t.measureText(a);
         t.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD)); float gw = t.measureText(g);
-        float icoW = s * 1.2f, gap = r.height() * 0.22f, x0 = Math.max(r.left + r.height() * 0.3f, r.centerX() - (icoW + gap + aw + gw) / 2), x = x0 + s * 0.45f, y = r.centerY() - s * 0.1f;
+        float room = r.width() - r.height() * 0.6f - icoW - gap; if (aw + gw > room && room > 0) { ts *= room / (aw + gw); t.setTextSize(ts); gw = t.measureText(g); t.setTypeface(Typeface.DEFAULT); aw = t.measureText(a); t.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD)); }   // 좁은 화면이면 글자를 줄여 칸 안에
+        float x0 = Math.max(r.left + r.height() * 0.3f, r.centerX() - (icoW + gap + aw + gw) / 2), x = x0 + s * 0.45f, y = r.centerY() - s * 0.1f;
         p.setStyle(Paint.Style.STROKE); p.setColor(0xFFE6ECF8); p.setStrokeWidth(s * 0.1f);   // 구름 + ✕
         Path cl = new Path(); cl.moveTo(x - s * 0.5f, y + s * 0.35f); cl.lineTo(x + s * 0.62f, y + s * 0.35f);
         cl.arcTo(new RectF(x + s * 0.32f, y - s * 0.05f, x + s * 0.82f, y + s * 0.35f), 90, -180); cl.arcTo(new RectF(x - s * 0.22f, y - s * 0.48f, x + s * 0.5f, y + s * 0.24f), -20, -160);
