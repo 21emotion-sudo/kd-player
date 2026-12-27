@@ -50,7 +50,9 @@ public class RingService extends FirebaseMessagingService {
         long age = at > 0 ? System.currentTimeMillis() - at : 0;
         if (age > 90000) { note(t, "늦게 도착(" + (age / 1000) + "초)"); return; }
         String nid = d.get("id") == null ? "" : d.get("id");
-        if (!nid.isEmpty() && nid.equals(lastId) && System.currentTimeMillis() < ringEnd) { note(t, "같은 전화 · 다시 안 띄움"); return; }   // 같은 전화 신호가 또 오면 받기 화면을 다시 띄우지 않음 (잠긴 화면 깜박임)
+        if (!nid.isEmpty() && nid.equals(lastId) && System.currentTimeMillis() < ringEnd) { note(t, "같은 전화 · 다시 안 띄움"); return; }
+        IncomingActivity on = IncomingActivity.cur;   // 받기 화면이 이미 떠 있으면(표가 새로 와도) 다시 띄우지 않고 표만 바꿈 · 깜박임
+        if (on != null && !on.isFinishing() && System.currentTimeMillis() < ringEnd) { if (!nid.isEmpty()) { lastId = nid; on.getIntent().putExtra("id", nid); } note(t, "받기 화면 떠 있음 · 표만 바꿈"); return; }   // 같은 전화 신호가 또 오면 받기 화면을 다시 띄우지 않음 (잠긴 화면 깜박임)
         note(t, "벨 울림");
         lastId = nid;   // 통화 id (있으면 받기 화면이 건 사람 사진을 물을 때 씀 · 이름·사진은 FCM 에 없음)
         ring(this, "", Math.max(15000, Math.min(45000, 45000 - Math.max(0, age))));
