@@ -17,6 +17,7 @@ public class IncomingActivity extends Activity {
     static volatile IncomingActivity cur;
     private final Handler h = new Handler(Looper.getMainLooper());
 
+    static volatile String lastName = ""; static volatile android.graphics.Bitmap lastPic;   // 이번 전화의 건 사람 (서버 답) · 새 전화가 오면 지움
     static void close() { IncomingActivity a = cur; if (a != null) a.runOnUiThread(a::finish); }
 
     @Override
@@ -37,6 +38,7 @@ public class IncomingActivity extends Activity {
         // 화면 읽기(TalkBack)에서도 받기·닫기
         androidx.core.view.ViewCompat.addAccessibilityAction(v, "받기", (vv, a) -> { answer(); return true; });
         androidx.core.view.ViewCompat.addAccessibilityAction(v, "거절", (vv, a) -> { decline(); return true; });
+        lastName = ""; lastPic = null;
         setContentView(v);
         photo(v, getIntent().getStringExtra("id"));
         long ms = getIntent().getLongExtra("ms", 45000);
@@ -67,7 +69,8 @@ public class IncomingActivity extends Activity {
                 }
                 final android.graphics.Bitmap b = img == null ? null : android.graphics.BitmapFactory.decodeByteArray(img, 0, img.length);
                 final String fn = nm == null ? "" : nm.replaceAll("[\\p{Cntrl}]", "").trim();
-                runOnUiThread(() -> { if (isFinishing()) return; if (b != null) v.setPhoto(b); if (!fn.isEmpty()) v.setName(fn.length() > 40 ? fn.substring(0, 40) : fn); });
+                final String nm40 = fn.length() > 40 ? fn.substring(0, 40) : fn; if (b != null) lastPic = b; if (!nm40.isEmpty()) lastName = nm40;   // 받은 뒤 '연결하는 중' 덮개에도 씀
+                runOnUiThread(() -> { if (isFinishing()) return; if (b != null) v.setPhoto(b); if (!nm40.isEmpty()) v.setName(nm40); });
             } catch (Exception e) { } finally { if (c != null) c.disconnect(); }
         }).start();
     }
@@ -95,13 +98,8 @@ public class IncomingActivity extends Activity {
         RingService.cancel0(this);   // 벨만 끔 (이 화면은 잠금 풀기 뒤에 닫음)
         CallPlugin.ansAt = System.currentTimeMillis(); String aid = getIntent().getStringExtra("id"); CallPlugin.ansId = aid == null ? "" : aid;   // 웹이 다시 묻지 않고 바로 받게
         final Intent open = new Intent(this, MainActivity.class).putExtra("mnmCall", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        KeyguardManager km = getSystemService(KeyguardManager.class);
-        if (Build.VERSION.SDK_INT >= 26 && km != null && km.isKeyguardLocked()) {
-            km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
-                @Override public void onDismissSucceeded() { startActivity(open); finish(); }
-                @Override public void onDismissCancelled() { }   // 잠금 풀기를 그만두면 받기 화면에 그대로 머묾
-            });
-        } else { startActivity(open); finish(); }
+        /* 잠금을 풀지 않고 바로: 말앤말이 잠금 화면 위에 '연결하는 중' 덮개 → 통화 화면만 띄움. 통화가 끝나면 다시 잠금 화면 뒤로 (MainActivity.lockDone) */
+        startActivity(open); finish();
     }
 
     @Override
