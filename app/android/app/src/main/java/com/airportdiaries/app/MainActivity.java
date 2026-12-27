@@ -102,7 +102,7 @@ public class MainActivity extends BridgeActivity {
     private void showCover() {
         if (cover != null) return;
         cover = new IncomingView(this, getString(R.string.app_name), new IncomingView.Act() { @Override public void no() { if (!locked()) hideCover(); } @Override public void yes() { } });
-        String n = IncomingActivity.lastName; if (n != null && !n.isEmpty()) cover.setName(n); if (IncomingActivity.lastPic != null) cover.setPhoto(IncomingActivity.lastPic);
+        String n = IncomingActivity.lastName; if (n != null && !n.isEmpty()) cover.setName(n); if (IncomingActivity.lastPic != null) cover.setPhoto(IncomingActivity.lastPic); if (IncomingActivity.lastSec) cover.setPriv(true);
         cover.connecting();
         ((android.view.ViewGroup) getWindow().getDecorView()).addView(cover, new android.view.ViewGroup.LayoutParams(-1, -1));
     }

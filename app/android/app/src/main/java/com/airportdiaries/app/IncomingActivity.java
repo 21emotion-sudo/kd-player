@@ -17,7 +17,7 @@ public class IncomingActivity extends Activity {
     static volatile IncomingActivity cur;
     private final Handler h = new Handler(Looper.getMainLooper());
 
-    static volatile String lastName = ""; static volatile android.graphics.Bitmap lastPic;   // 이번 전화의 건 사람 (서버 답) · 새 전화가 오면 지움
+    static volatile boolean lastSec; static volatile String lastName = ""; static volatile android.graphics.Bitmap lastPic;   // 이번 전화의 건 사람 (서버 답) · 새 전화가 오면 지움
     static void close() { IncomingActivity a = cur; if (a != null) a.runOnUiThread(a::finish); }
 
     @Override
@@ -38,7 +38,7 @@ public class IncomingActivity extends Activity {
         // 화면 읽기(TalkBack)에서도 받기·닫기
         androidx.core.view.ViewCompat.addAccessibilityAction(v, "받기", (vv, a) -> { answer(); return true; });
         androidx.core.view.ViewCompat.addAccessibilityAction(v, "거절", (vv, a) -> { decline(); return true; });
-        lastName = ""; lastPic = null;
+        lastName = ""; lastPic = null; lastSec = false;
         setContentView(v);
         photo(v, getIntent().getStringExtra("id"));
         long ms = getIntent().getLongExtra("ms", 45000);
@@ -59,18 +59,18 @@ public class IncomingActivity extends Activity {
                 String ct = String.valueOf(c.getContentType());
                 java.io.InputStream in = c.getInputStream(); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
                 while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); if (o.size() > 400 * 1024) return; }
-                byte[] img = null; String nm = null;
+                byte[] img = null; String nm = null; boolean sec = false;
                 if (ct.startsWith("image/")) img = o.toByteArray();
                 else if (ct.startsWith("application/json")) {   // { name, pic: base64 그림 } (둘 다 없어도 됨)
                     org.json.JSONObject j = new org.json.JSONObject(o.toString("UTF-8"));
-                    nm = j.optString("name", ""); String pc = j.optString("pic", "");
+                    nm = j.optString("name", ""); String pc = j.optString("pic", ""); sec = j.optBoolean("sec", false);
                     if (pc.startsWith("data:")) pc = pc.substring(pc.indexOf(',') + 1);
                     if (!pc.isEmpty()) img = android.util.Base64.decode(pc, android.util.Base64.DEFAULT);
                 }
                 final android.graphics.Bitmap b = img == null ? null : android.graphics.BitmapFactory.decodeByteArray(img, 0, img.length);
                 final String fn = nm == null ? "" : nm.replaceAll("[\\p{Cntrl}]", "").trim();
-                final String nm40 = fn.length() > 40 ? fn.substring(0, 40) : fn; if (b != null) lastPic = b; if (!nm40.isEmpty()) lastName = nm40;   // 받은 뒤 '연결하는 중' 덮개에도 씀
-                runOnUiThread(() -> { if (isFinishing()) return; if (b != null) v.setPhoto(b); if (!nm40.isEmpty()) v.setName(nm40); });
+                final String nm40 = fn.length() > 40 ? fn.substring(0, 40) : fn; final boolean sec1 = sec; lastSec = sec; if (b != null) lastPic = b; if (!nm40.isEmpty()) lastName = nm40;   // 받은 뒤 '연결하는 중' 덮개에도 씀
+                runOnUiThread(() -> { if (isFinishing()) return; if (sec1) v.setPriv(true); if (b != null) v.setPhoto(b); if (!nm40.isEmpty()) v.setName(nm40); });
             } catch (Exception e) { } finally { if (c != null) c.disconnect(); }
         }).start();
     }
