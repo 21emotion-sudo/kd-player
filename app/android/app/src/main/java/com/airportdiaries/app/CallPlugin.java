@@ -114,6 +114,13 @@ public class CallPlugin extends Plugin {
     /* 앱이 이미 켜져 있을 때 벨을 눌러 돌아옴 → 웹에 'ring' (자료함이 받기 화면을 다시 띄움) */
     volatile boolean ready;   // 웹이 push() 를 한 번 부른 뒤 (그 전에는 이벤트 대신 push() 답 msg:1 로)
     void msgTapped() { pendingMsg = false; notifyListeners("msg", new JSObject().put("at", System.currentTimeMillis())); }
+    /* 받기 화면에서 [받기] 를 누른 때 · 통화 id — 웹(vault-call 0.4.7)이 전화 신호를 받으면 ans() 로 한 번 물어 바로 받음 */
+    static volatile long ansAt; static volatile String ansId = "";
+    @PluginMethod
+    public void ans(PluginCall call) {
+        JSObject r = new JSObject().put("at", ansAt).put("id", ansId == null ? "" : ansId); ansAt = 0; ansId = ""; call.resolve(r);
+    }
+
     void ringTapped() { pendingCall = false; notifyListeners("ring", new JSObject().put("at", System.currentTimeMillis())); }
 
     private PowerManager.WakeLock near;
