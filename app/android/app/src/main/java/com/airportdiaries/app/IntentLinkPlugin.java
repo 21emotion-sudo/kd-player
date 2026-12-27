@@ -16,6 +16,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  */
 @CapacitorPlugin(name = "IntentLink")
 public class IntentLinkPlugin extends Plugin {
+    private static final int KAKAO_REQ = 7301;
+    private static final int KAKAO_TASK_FLAGS = Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+        | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_NEW_DOCUMENT;
 
     @Override
     public Boolean shouldOverrideLoad(Uri url) {
@@ -33,8 +36,14 @@ public class IntentLinkPlugin extends Plugin {
             i.addCategory(Intent.CATEGORY_BROWSABLE);
             i.setComponent(null);
             i.setSelector(null);
+            // 1.0.17 우리 앱 파일 접근 권한을 남에게 넘기는 플래그를 떼어 냄 (intent:// 주소에 넣어 오는 경우)
+            i.setFlags(i.getFlags() & ~(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION));
+            // 1.0.18 카톡 공유: 카카오 SDK 가 launchFlags=0x14008000(새 작업·비우기)을 붙여 카톡이 따로 떠서 보낸 뒤 말앤말로 안 돌아옴
+            //   → 그 플래그를 떼고 우리 작업 안에서 엶(보낸 뒤 카톡 공유 화면이 닫히면 말앤말이 다시 보임). 카톡이 채팅방으로 넘어가 버리면 앱에서 막을 수 없음
+            boolean kakao = "kakaolink".equalsIgnoreCase(i.getScheme());
+            if (kakao) i.setFlags(i.getFlags() & ~KAKAO_TASK_FLAGS);
             try {
-                getActivity().startActivity(i);
+                if (kakao) getActivity().startActivityForResult(i, KAKAO_REQ); else getActivity().startActivity(i);
             } catch (ActivityNotFoundException e) {
                 String fb = i.getStringExtra("browser_fallback_url");
                 if (fb != null && (fb.startsWith("https://") || fb.startsWith("http://"))) view(Uri.parse(fb));
@@ -46,7 +55,7 @@ public class IntentLinkPlugin extends Plugin {
             try {
                 Intent i = new Intent(Intent.ACTION_VIEW, url);
                 i.addCategory(Intent.CATEGORY_BROWSABLE);
-                getActivity().startActivity(i);
+                if (s.equals("kakaolink")) getActivity().startActivityForResult(i, KAKAO_REQ); else getActivity().startActivity(i);
             } catch (ActivityNotFoundException e) {
                 if (s.startsWith("kakao")) store("com.kakao.talk");
                 else if (s.equals("market")) view(Uri.parse("https://play.google.com/store/apps/" + (url.getEncodedSchemeSpecificPart() + "").replaceFirst("^//", "")));
