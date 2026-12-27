@@ -49,12 +49,14 @@ public class RingService extends FirebaseMessagingService {
         // 늦은 전화 거르기: FCM 이 45초 넘은 것은 버리므로 여기서는 휴대폰 시계가 틀려도 되게 넉넉히 (90초) · 울리는 시간은 15~45초
         long age = at > 0 ? System.currentTimeMillis() - at : 0;
         if (age > 90000) { note(t, "늦게 도착(" + (age / 1000) + "초)"); return; }
+        String nid = d.get("id") == null ? "" : d.get("id");
+        if (!nid.isEmpty() && nid.equals(lastId) && System.currentTimeMillis() < ringEnd) { note(t, "같은 전화 · 다시 안 띄움"); return; }   // 같은 전화 신호가 또 오면 받기 화면을 다시 띄우지 않음 (잠긴 화면 깜박임)
         note(t, "벨 울림");
-        lastId = d.get("id") == null ? "" : d.get("id");   // 통화 id (있으면 받기 화면이 건 사람 사진을 물을 때 씀 · 이름·사진은 FCM 에 없음)
+        lastId = nid;   // 통화 id (있으면 받기 화면이 건 사람 사진을 물을 때 씀 · 이름·사진은 FCM 에 없음)
         ring(this, "", Math.max(15000, Math.min(45000, 45000 - Math.max(0, age))));
     }
 
-    static volatile String lastId = "";
+    static volatile String lastId = ""; static volatile long ringEnd;
     static void ring(Context c, String from, long ms) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
@@ -84,6 +86,7 @@ public class RingService extends FirebaseMessagingService {
             .setContentIntent(pf).setFullScreenIntent(pf, true)
             .addAction(new Notification.Action.Builder(null, "받기", pi).build())
             .addAction(new Notification.Action.Builder(null, "닫기", px).build());
+        b.setOnlyAlertOnce(true); ringEnd = System.currentTimeMillis() + ms;
         if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(ms);
         else b.setSound(tone, AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setPriority(Notification.PRIORITY_MAX).setVibrate(new long[]{ 0, 800, 600, 800, 600 });
         Notification n = b.build(); n.flags |= Notification.FLAG_INSISTENT;   // 받거나 시간이 지날 때까지 벨을 계속
@@ -132,7 +135,7 @@ public class RingService extends FirebaseMessagingService {
     }
 
     static void cancel(Context c) { IncomingActivity.close(); cancel0(c); }
-    static void cancel0(Context c) { NotificationManager nm = c.getSystemService(NotificationManager.class); if (nm != null) nm.cancel(ID); }
+    static void cancel0(Context c) { ringEnd = 0; NotificationManager nm = c.getSystemService(NotificationManager.class); if (nm != null) nm.cancel(ID); }
 
     static String token(Context c) { SharedPreferences sp = c.getSharedPreferences("mnm_call", MODE_PRIVATE); return sp.getString("fcm", ""); }
 }
