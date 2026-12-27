@@ -9160,6 +9160,17 @@ function permShow(r) {
 }
 try { const C = window.Capacitor; if (C && C.Plugins && C.Plugins.App && C.Plugins.App.addListener) C.Plugins.App.addListener('resume', () => setTimeout(permCheck, 400)); } catch (e) { }
 setTimeout(permCheck, 2500);
+/* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
+function pnShow() {
+  try { if (!AUTH.t || localStorage.getItem('kdp.pn0102') || Date.now() > Date.UTC(2027, 1, 1) || document.getElementById('pnW')) return; } catch (e) { return; }
+  if (document.getElementById('permW')) { setTimeout(pnShow, 15000); return; }
+  const w = document.createElement('div'); w.id = 'pnW'; w.setAttribute('role', 'status');
+  w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:880;max-width:440px;margin:0 auto;background:#fffaf5;color:#3d2a1e;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
+  w.innerHTML = '<div style="flex:1;min-width:0"><b>개인정보 처리방침이 바뀌어요</b><div style="font-size:12.5px;color:#7a6a5c;margin-top:2px">2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등</div></div><a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:18px;color:#8a7868;padding:4px 2px">✕</button>';
+  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k) return; try { localStorage.setItem('kdp.pn0102', '1'); } catch (e2) { } w.remove(); };
+  document.body.appendChild(w);
+}
+setTimeout(pnShow, 4000);
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
   npAsk(); permCheck();
@@ -10241,7 +10252,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.12.1';
+const VER = '2.12.2';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
