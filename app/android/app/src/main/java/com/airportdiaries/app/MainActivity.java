@@ -91,7 +91,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     /* 1.0.12 잠금 화면 위 통화: [받기] 로 연 동안만 잠금 화면 위에 뜸. 통화가 끝나면(또는 시작 안 되면) 다시 잠금 뒤로 — 잠긴 휴대폰으로 앱 안을 볼 수 없게 */
-    static volatile MainActivity cur; private boolean lockCall; private IncomingView cover;
+    static volatile MainActivity cur; private boolean lockCall; private ConnectView cover;
     private boolean locked() { android.app.KeyguardManager km = getSystemService(android.app.KeyguardManager.class); return km != null && km.isKeyguardLocked(); }
     void lockDone() {
         if (!lockCall) return; lockCall = false; hideCover();
@@ -101,9 +101,8 @@ public class MainActivity extends BridgeActivity {
     static void callEnd() { MainActivity a = cur; if (a != null) a.runOnUiThread(a::lockDone); }
     private void showCover() {
         if (cover != null) return;
-        cover = new IncomingView(this, getString(R.string.app_name), new IncomingView.Act() { @Override public void no() { if (!locked()) hideCover(); } @Override public void yes() { } });
+        cover = new ConnectView(this); cover.setOnClickListener(v -> { if (!locked()) hideCover(); });   // 웹 통화 화면과 같은 모양
         String n = IncomingActivity.lastName; if (n != null && !n.isEmpty()) cover.setName(n); if (IncomingActivity.lastPic != null) cover.setPhoto(IncomingActivity.lastPic); if (IncomingActivity.lastSec) cover.setPriv(true);
-        cover.connecting();
         ((android.view.ViewGroup) getWindow().getDecorView()).addView(cover, new android.view.ViewGroup.LayoutParams(-1, -1));
     }
     private void hideCover() { if (cover == null) return; try { ((android.view.ViewGroup) cover.getParent()).removeView(cover); } catch (Exception e) { } cover = null; }
