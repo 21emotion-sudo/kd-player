@@ -160,7 +160,7 @@ final class IncomingView extends View {
         c.save(); c.clipRect(l, tp, r, b);
         float hy = tp + h * 0.62f;
         p.setShader(new LinearGradient(0, tp, 0, hy, new int[]{ 0x000A1636, 0xFF14214E, 0xFF2A2C64 }, new float[]{ 0, 0.6f, 1 }, Shader.TileMode.CLAMP)); c.drawRect(l, tp, r, hy, p);
-        p.setShader(new RadialGradient(l + w * 0.4f, hy, w * 0.6f, 0x55FF9E5A, 0x00FF9E5A, Shader.TileMode.CLAMP)); c.drawRect(l, tp, r, hy, p); p.setShader(null);
+        p.setShader(new RadialGradient(l + w * 0.4f, hy, Math.min(w * 0.6f, (hy - tp) * 0.95f), 0x55FF9E5A, 0x00FF9E5A, Shader.TileMode.CLAMP)); c.drawRect(l, tp, r, hy, p); p.setShader(null);
         java.util.Random rd = new java.util.Random(7); p.setColor(0x99FFFFFF);   // 별
         for (int i = 0; i < 28; i++) { float sx = l + rd.nextFloat() * w, sy = tp + rd.nextFloat() * h * 0.45f; float tw = 0.5f + 0.5f * (float) Math.sin((ph * 6 + i) * Math.PI); p.setAlpha((int) (60 + 100 * tw)); c.drawCircle(sx, sy, 0.0025f * u * (1 + rd.nextFloat()), p); }
         p.setAlpha(255);
@@ -190,8 +190,8 @@ final class IncomingView extends View {
         for (int i = 0; i < 26; i++) { float x = l + w * (0.02f + i * 0.038f); p.setColor(cols[i % 3]); c.drawCircle(x, hy + h * 0.01f, 0.003f * u, p); }
         // 물과 비친 불빛
         float wy = hy + h * 0.02f;
-        p.setShader(new LinearGradient(0, wy, 0, b, 0xFF101C45, 0xFF07102A, Shader.TileMode.CLAMP)); c.drawRect(l, wy, r, b, p); p.setShader(null);
-        for (float x = tl + w * 0.015f; x < tr - w * 0.015f; x += w * 0.028f) refl(c, x + w * 0.0085f, wy, (b - wy) * 0.8f, w * 0.012f, 0xFFFFB566);
+        p.setShader(new LinearGradient(0, wy, 0, b, 0xFF101C45, 0xFF0A1636, Shader.TileMode.CLAMP)); c.drawRect(l, wy, r, b, p); p.setShader(null);
+        for (float x = tl + w * 0.015f; x < tr - w * 0.015f; x += w * 0.056f) refl(c, x + w * 0.0085f, wy, (b - wy) * 0.6f, w * 0.008f, 0xFFFFB566);
         refl(c, tx, wy, (b - wy) * 0.9f, w * 0.02f, 0xFF8FD3FF);
         for (int i = 0; i < 26; i += 2) refl(c, l + w * (0.02f + i * 0.038f), wy, (b - wy) * 0.4f, w * 0.006f, cols[i % 3]);
         // 작은 비행기 (천천히 지나감 · 깜박이는 불빛)
@@ -199,6 +199,7 @@ final class IncomingView extends View {
         Path pl2 = new Path(plane); Matrix m = new Matrix(); m.setScale(ps / 24f, ps / 24f); m.postRotate(-80, 0, 0); m.postTranslate(px, py); pl2.transform(m);
         p.setColor(0xCCDDE6FF); c.drawPath(pl2, p);
         if ((ph * 20) % 1f < 0.3f) { p.setColor(0xFFFF5050); c.drawCircle(px + ps * 0.15f, py - ps * 0.05f, 0.004f * u, p); }
+        p.setShader(new LinearGradient(0, b - h * 0.18f, 0, b, 0x000A1636, 0xFF0A1636, Shader.TileMode.CLAMP)); c.drawRect(l, b - h * 0.18f, r, b, p); p.setShader(null);   // 아래 가장자리를 바탕에 녹임
         c.restore();
     }
 

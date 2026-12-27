@@ -91,6 +91,7 @@ public class IncomingActivity extends Activity {
 
     private void answer() {
         RingService.cancel0(this);   // 벨만 끔 (이 화면은 잠금 풀기 뒤에 닫음)
+        CallPlugin.ansAt = System.currentTimeMillis(); String aid = getIntent().getStringExtra("id"); CallPlugin.ansId = aid == null ? "" : aid;   // 웹이 다시 묻지 않고 바로 받게
         final Intent open = new Intent(this, MainActivity.class).putExtra("mnmCall", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         KeyguardManager km = getSystemService(KeyguardManager.class);
         if (Build.VERSION.SDK_INT >= 26 && km != null && km.isKeyguardLocked()) {

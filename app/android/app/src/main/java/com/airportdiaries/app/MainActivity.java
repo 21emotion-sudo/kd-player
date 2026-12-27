@@ -70,7 +70,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); BellCheck.maybe(this, intent); if (msgTap(intent)) { CallPlugin p = CallPlugin.inst; if (p != null) p.msgTapped(); else CallPlugin.pendingMsg = true; } if (wake(intent)) { CallPlugin p = CallPlugin.inst; if (p != null) p.ringTapped(); else CallPlugin.pendingCall = true; } }
+    protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); BellCheck.maybe(this, intent); if (msgTap(intent)) { CallPlugin p = CallPlugin.inst; if (p != null) p.msgTapped(); else CallPlugin.pendingMsg = true; } if (wake(intent)) { CallPlugin p = CallPlugin.inst; if (p != null && p.ready) p.ringTapped(); else CallPlugin.pendingCall = true; } }
 
     /* 새 글 알림이 남아 있을 때 앱 아이콘으로 열어도 대화방으로 (알림을 누른 것과 같게) */
     private void unreadOpen() {
