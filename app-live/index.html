@@ -2212,6 +2212,25 @@ html.ui2 body :is(#homeMain,#talkMain,#itp,#swGh) .scrT .scrB button{width:38px;
 html.ui2 body :is(#homeMain,#talkMain,#itp,#swGh) .scrT .scrB svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 html.ui2 body.mtalk.tks #talkMain .tkbar{display:none}
 html body #swDots{display:none}
+html body #u2Tabs{display:none}   /* 2.12.5 (오너: "큰 칸 대신 홈 · 드라마 · AI대화 · 통역 · 단어를 바로 누를 수 있는 탭으로") */
+html.ui2 body.swOn #u2Tabs{display:flex;gap:6px;flex:none;padding:4px 12px 8px;background:var(--u2bg);position:relative;z-index:4;border-bottom:2.5px solid #eed0bf}
+html.ui2 body.swOn #top{border-bottom:0}
+html.ui2 body #u2Tabs button{flex:1 1 0;min-width:0;height:34px;margin:0;padding:0 4px;border:1.5px solid var(--u2l,#ead8cc);border-radius:17px;background:#fff;color:var(--u2ink,#3a2a24);font:800 14px/1 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+html.ui2 body #u2Tabs button.on{background:var(--u2a);border-color:var(--u2a);color:#fff}
+html.ui2 body.nd.mhome #u2Tabs{background:transparent;border-bottom:0}
+html:not(.dark).ui2 body.nd.mhome.hmSc #u2Tabs{background:rgba(247,246,252,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html.dark.ui2 body #u2Tabs{background:#1f1a18;border-bottom-color:#3a2f2a}
+html.dark.ui2 body #u2Tabs button{background:#2a2321;color:#f3e9e4;border-color:#4a3c36}
+html.dark.ui2 body #u2Tabs button.on{background:var(--u2a);border-color:var(--u2a);color:#fff}
+html.ui2 body.swOn #swDots{display:none!important}
+html.ui2 body #homeMain :is(.ndGrid,.u2Grid,.u2Q){display:none!important}
+html body #lCh .lChF{display:flex;align-items:center;gap:6px;width:calc(100% - 20px);margin:0 10px 6px;padding:6px 10px;border:1.5px solid var(--u2l,#ead8cc);border-radius:12px;background:#fff;color:var(--u2ink,#3a2a24);font:700 13.5px/1.3 var(--sans);text-align:left;cursor:pointer}   /* 2.12.5 (오너: "채널 칸을 숨길 수 있게") */
+html body #lCh .lChF span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #lCh .lChF i{flex:none;font-style:normal;font-size:12.5px;color:var(--u2m,#6b5a52)}
+html body #lCh.open .lChF{width:auto;margin:0 10px 4px auto;padding:2px 6px;border:0;background:none}
+html body #lCh.fold .u2Ch,html body #lCh.fold .lChSet{display:none!important}
+html.dark body #lCh .lChF{background:#2a2321;color:#f3e9e4;border-color:#4a3c36}
+html.dark body #lCh.open .lChF{background:none}
 html.ui2 body.swOn #swDots{display:flex;align-items:center;position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:0 4px;border-radius:8px;background:var(--u2bg);z-index:3}
 html.ui2 body #swDots button{flex:none;width:15px;height:14px;padding:0;margin:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 html.ui2 body #swDots button.on{width:26px}
@@ -2820,7 +2839,7 @@ html.boot.dark{background-color:#1d1a18}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline"><!-- 2.10.46+ (오너 12-15 R38 "영어 5000단어를 최빈도 순으로" · 이름 바꿀 때 빠졌던 것 되살림) -->최빈도 순 <span id="tagL0">영어</span> 5,000단어로<br>드라마로 듣고 AI와 말하는<br><span id="tagL">영어</span> 다이어리 <span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div>
+      <div class="tagline"><!-- 2.12.5 (오너: "맨 밑 글은 빼고 로고만") 글 뺌 · 로고만 --><span id="tagL0" hidden>영어</span><span id="tagL" hidden>영어</span><span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div>
     </div>
   </aside>
   <div id="vocWrap"><div class="wrapTop"><button type="button" class="lgHome" id="vocHome" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button><b id="vocTt">단어장</b></div><iframe id="vocFrame" title="단어장"></iframe></div>
@@ -2845,6 +2864,7 @@ html.boot.dark{background-color:#1d1a18}
       <button class="ic" id="bSet" title="설정"><svg class="i"><use href="#i-set"/></svg><span>설정</span></button>
       <nav id="swDots" aria-label="화면 넘기기"></nav>
     </header>
+    <nav id="u2Tabs" aria-label="화면 바로 가기"></nav>
     <div id="modeBar" role="tablist"><button data-m="home">처음으로</button><button data-m="diary" class="on">다이어리</button><button data-m="talk">AI와 대화</button><button data-m="it" style="display:none">통역</button></div>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
 <div id="homeMain"></div>
@@ -8391,10 +8411,13 @@ function scrUp() {
   if (!D.children.length) { D.innerHTML = SWP.map((k, j) => `<button type="button" data-j="${j}" aria-label="${scrInfo(j)[0]}"><i aria-hidden="true"></i></button>`).join('');
     D.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const c = swpCur(), j = +b.dataset.j; if (c < 0 || j === c) return; if (swpBusy(c)) { toast('지금 하던 것을 마친 뒤에 넘길 수 있어요'); return; } swpGo(j, j > c ? 1 : -1); }); }
   D.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-current', j === i ? 'true' : 'false'); });
+  { const T = $('#u2Tabs'); if (T) { if (!T.children.length) { T.innerHTML = ['홈', '드라마', 'AI대화', '통역', '단어'].map((n, j) => `<button type="button" data-j="${j}">${n}</button>`).join('');
+      T.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const c = swpCur(), j = +b.dataset.j; if (c < 0 || j === c) return; if (swpBusy(c)) { toast('지금 하던 것을 마친 뒤에 넘길 수 있어요'); return; } swpGo(j, j > c ? 1 : -1); }); }
+    T.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); } }
   { const h = $('#ndNav [data-g="home"]'); if (h) { h.classList.toggle('on', i === 0); if (i === 0) h.setAttribute('aria-current', 'page'); else h.removeAttribute('aria-current'); } }
   const f = scrInfo(2)[1], g = scrInfo(3)[1], a = $('.scrT[data-scr="2"] p'), b = $('.scrT[data-scr="3"] p');
   if (a && a.textContent !== f) a.textContent = f; if (b && b.textContent !== g) b.textContent = g;
-  const h = $('#top'); if (h && h.offsetHeight) document.documentElement.style.setProperty('--hdH', h.offsetHeight + 'px');
+  const h = $('#top'), tb = $('#u2Tabs'); if (h && h.offsetHeight) document.documentElement.style.setProperty('--hdH', h.offsetHeight + (tb ? tb.offsetHeight : 0) + 'px');
 }
 { let q = 0; const go = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; scrUp(); }); };
   new MutationObserver(go).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -8428,7 +8451,7 @@ function swPre() {
   const ghFor = j => {
     if (gh && gj === j) return; if (!gh) { gh = document.createElement('div'); gh.id = 'swGh'; gh.setAttribute('aria-hidden', 'true'); document.body.appendChild(gh); }
     gj = j; const h = $('#homeMain'), cs = h && getComputedStyle(h); if (cs) { gh.style.backgroundColor = cs.backgroundColor; gh.style.backgroundImage = cs.backgroundImage; gh.style.backgroundSize = cs.backgroundSize; }
-    gh.style.top = Math.round($('#top').getBoundingClientRect().bottom) + 'px';
+    { const tb = $('#u2Tabs'); gh.style.top = Math.round(Math.max($('#top').getBoundingClientRect().bottom, tb && tb.offsetHeight ? tb.getBoundingClientRect().bottom : 0)) + 'px'; }
     const sn = j >= 0 && SWS[j] && SWS[j].fl === flSel() ? SWS[j] : null; gh.classList.toggle('snap', !!sn); gh.dataset.j = j;
     if (sn) { gh.innerHTML = ''; const c = sn.c.cloneNode(true); c.style.setProperty('display', sn.d, 'important'); c.style.setProperty('position', 'absolute', 'important'); c.style.setProperty('inset', '0', 'important'); c.style.setProperty('overflow', 'hidden', 'important'); c.setAttribute('aria-hidden', 'true'); c.inert = true; gh.appendChild(c); }
     else gh.innerHTML = j < 0 ? '' : scrT(j) + '<div class="gk"></div><div class="gk"></div>';
@@ -8459,7 +8482,7 @@ function swPre() {
     if (el) { stuck(); return; }
     x0 = null; lk = 0; if (e.touches.length !== 1) return; const t = e.touches[0]; i = swpCur();
     if (i < 0 || t.clientX < 18 || t.clientX > innerWidth - 18) return;
-    if (e.target.closest && e.target.closest('input, textarea, select, .u2Tun, .tunWheel, .u2Seg, #itSens, .pBand, [data-noswipe], #swDots, #top')) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, .u2Tun, .tunWheel, .u2Seg, #itSens, .pBand, [data-noswipe], #swDots, #u2Tabs, #top')) return;
     for (let n = e.target; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return; }
     if (swpBusy(i)) return; x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
   }, { passive: true });
@@ -9534,6 +9557,17 @@ function lChUI() {
   const box = $('#lCh'); if (!box) return;
   const on = flSel() !== 'ja' && !!(LIB && LIB.me && AUTH.t) && !(typeof TK !== 'undefined' && $('#tkSide') && $('#tkSide').style.display !== 'none');
   box.innerHTML = on ? chBarHTML('lChB', chFields(), S.tab === 'my' || CH_MY0 ? 'my' : '') : ''; chBarBind($('#lChB'));
+  lChFold(on);
+}
+/* 2.12.5 (오너: "드라마 재생목록 화면의 채널 칸을 숨길 수 있게"): 채널 칸 접기 · 펴기 (접으면 지금 채널 이름 한 줄) · 이 기기에 기억 */
+function lChFold(on) {
+  const box = $('#lCh'); if (!box) return; box.classList.remove('fold', 'open'); if (!on) return;
+  let f = 0; try { f = localStorage.getItem('kdp.lchf') === '1'; } catch (e) { }
+  const n = ((box.querySelector('.tunC.on b') || {}).textContent || '').trim(), c = ((box.querySelector('.tunC.on em') || {}).textContent || '').trim();
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'lChF'; b.setAttribute('aria-expanded', f ? 'false' : 'true');
+  b.innerHTML = f ? `<span>📻 ${esc(c)}${n ? ' · ' + esc(n) : ''}</span><i>채널 펴기 ▾</i>` : '<i>채널 접기 ▴</i>';
+  box.insertBefore(b, box.firstChild); box.classList.add(f ? 'fold' : 'open');
+  b.onclick = e => { e.stopPropagation(); try { localStorage.setItem('kdp.lchf', f ? '0' : '1'); } catch (x) { } box.querySelector('.lChF').remove(); lChFold(1); };
 }
 /* 2.9.12 (오너: "채널 돌릴때마다 너무 시간이 오래걸리면 안되고 채널 마무리되면 불러와야지"):
    ‹ › · 밀기 = 이름만 바로 바뀜 · 1.5초 멈추면 그 채널만 불러옴 · 한 번 연 채널은 기억해 두었다가 바로 보여 줌 (뒤에서 새로 확인) */
@@ -10252,7 +10286,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.12.4';
+const VER = '2.12.5';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
