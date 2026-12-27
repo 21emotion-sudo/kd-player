@@ -51,7 +51,7 @@ export async function liveUpdate({ fs, net, base, build, log = () => { } }) {
   await fs.write(dir + '/.files.json', JSON.stringify(got));
   await fs.write('live/next', m.id);
   // 지난 판 정리 (지금 쓰는 판과 새 판만 남김)
-  try { for (const d of await fs.list('live')) if (d !== m.id && d !== active && !/^(next|active|trial|bad|last)$/.test(d)) await fs.rm('live/' + d); } catch (e) { }
+  try { for (const d of await fs.list('live')) if (d !== m.id && d !== active && !/^(next|active|trial|bad|last|native)$/.test(d)) await fs.rm('live/' + d); } catch (e) { }
   log('live ' + m.id + ' ready: ' + n + ' new, ' + Object.keys(got).length + ' files');
   return { done: m.id, files: Object.keys(got).length, downloaded: n };
 }

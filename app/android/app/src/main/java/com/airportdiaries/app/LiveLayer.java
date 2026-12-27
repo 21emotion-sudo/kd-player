@@ -25,11 +25,18 @@ public final class LiveLayer {
         try (FileOutputStream o = new FileOutputStream(f)) { o.write(s.getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { }
     }
 
+    /** 앱 빌드 번호(versionCode) – MainActivity.onCreate 가 채움 */
+    static volatile String build = "";
+
     static boolean okId(String id) { return id.matches("[A-Za-z0-9._\\-]{1,80}"); }
 
     public static synchronized File prepare(File filesDir) {
         File root = new File(filesDir, "live");
         if (!root.isDirectory()) return null;
+        /* 1.0.17 앱(스토어 판)이 바뀌면 받아 둔 웹 판을 모두 버리고 앱에 든 판으로 시작 – 잘못된(또는 나쁜) 받은 판이 스토어 업데이트 뒤까지 남지 않게 */
+        File nat = new File(root, "native");
+        String vc = build;
+        if (!vc.isEmpty() && !vc.equals(read(nat))) { wipe(root); root.mkdirs(); write(nat, vc); return null; }
         File next = new File(root, "next"), active = new File(root, "active"), trial = new File(root, "trial"), bad = new File(root, "bad");
         if (next.isFile()) {
             String id = read(next);
@@ -50,6 +57,11 @@ public final class LiveLayer {
         if (id.isEmpty() || !okId(id)) return null;
         File dir = new File(root, id);
         return dir.isDirectory() ? dir : null;
+    }
+
+    static void wipe(File f) {
+        File[] k = f.listFiles();
+        if (k != null) for (File c : k) { if (c.isDirectory()) wipe(c); c.delete(); }
     }
 
     /** 요청 경로(/index.html, /native/store.js …)에 맞는 받은 파일. 없거나 이상한 경로면 null */

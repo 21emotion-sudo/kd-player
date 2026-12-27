@@ -95,6 +95,15 @@ function rcEvent_(ev) {
     ids.forEach(function (id) { var em = norm_(id); if (/@/.test(em) && roster_()[em]) { try { rcSync_(em); done.push(em); } catch (x) { Logger.log('rc transfer ' + em + ': ' + x); } } });
     return 'transfer ' + done.join(',');
   }
+  // 12-27 보안: RevenueCat 비밀 API 키가 있으면 웹훅 내용은 믿지 않고 '신호'로만 씀 → RevenueCat 에 직접 물어 맞춤
+  //   (웹훅 주소의 k 가 새어도 남의 등급·만료일·커피 잔 수를 마음대로 바꾸지 못함)
+  if (prop_('RC_API_KEY')) {
+    var em0 = rcEmail_(ev);
+    if (!em0) return 'skip no email';
+    if (rcSeen_(ev.id)) return 'dup';
+    rcSync_(em0);
+    return 'sync ' + type;
+  }
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     if (rcSeen_(ev.id)) return 'dup';

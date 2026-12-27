@@ -139,8 +139,23 @@ async function delAccount() {
     try { if (NATIVE && ready) await Purchases.logOut(); } catch (e) { }
     rcUser = ''; cust = null; tipsSrv = null;
     AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.em'); localStorage.removeItem('kdp.gk'); AUTH.email = '';   // 2.10.44: 웹처럼 Gemini 키(kdp.gk)도 지움
-    await purgeAll(); showGate('계정을 삭제했습니다. 이용해 주셔서 감사합니다.');
+    await purgeAll(); await wipeDevice(); showGate('계정을 삭제했습니다. 이용해 주셔서 감사합니다.');
   } catch (e) { toast('삭제 실패: ' + msg(e), 4000); }
+}
+
+/* 1.0.17 계정 삭제 뒤 이 기기에 남은 것까지 지움 (포렌식 흔적 줄이기): 웹 저장소 전부 · 자료함 DB · 알림 DB · 캐시 ·
+   휴대폰 보안 칩 열쇠(KDP_VKEY · 지문 열쇠) · 전화 벨 설정(MnmCall.off) · 받은 웹 판(live/). 하나가 실패해도 나머지는 계속 */
+async function wipeDevice() {
+  const T = (p, ms) => Promise.race([Promise.resolve().then(p).catch(() => { }), new Promise(r => setTimeout(r, ms || 4000))]);
+  try { const C = window.Capacitor; if (C && C.isPluginAvailable && C.isPluginAvailable('MnmCall')) await T(() => C.Plugins.MnmCall.off()); } catch (e) { }
+  for (const V of [window.KDP_VKEY, window.KDP_VKEY && window.KDP_VKEY.bio]) {
+    if (!V || !V.list) continue;
+    await T(async () => { const ids = await V.list(); for (const id of ids || []) await V.drop(id).catch(() => { }); });
+  }
+  await T(async () => { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); });
+  await T(async () => { const L = indexedDB.databases ? await indexedDB.databases() : [{ name: 'mnm-vault' }, { name: 'mnm-push' }, { name: 'kdp' }]; for (const d of L) if (d && d.name) await new Promise(r => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = () => r(); }); });
+  await T(async () => { if (NATIVE) { await Filesystem.rmdir({ path: 'live', directory: IOS ? Directory.Library : Directory.Data, recursive: true }); } });
+  try { localStorage.clear(); sessionStorage.clear(); } catch (e) { }
 }
 
 /* ------------------------------------------------------------ 보상형 광고 (무료 회원만, 원할 때만) */

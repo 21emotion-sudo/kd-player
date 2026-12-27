@@ -33,6 +33,8 @@ public class IntentLinkPlugin extends Plugin {
             i.addCategory(Intent.CATEGORY_BROWSABLE);
             i.setComponent(null);
             i.setSelector(null);
+            // 1.0.17 우리 앱 파일 접근 권한을 남에게 넘기는 플래그를 떼어 냄 (intent:// 주소에 넣어 오는 경우)
+            i.setFlags(i.getFlags() & ~(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION));
             try {
                 getActivity().startActivity(i);
             } catch (ActivityNotFoundException e) {
