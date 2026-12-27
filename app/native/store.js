@@ -461,14 +461,17 @@ if (NATIVE) {
 
 /* ------------------------------------------------------------ 2026-12-20 앱 실시간 갱신 (native/live.js): 웹판이 바뀌면 바뀐 파일만 받아 다음에 열 때부터 씀 */
 let liveBusy = false, liveAt = 0, livePaused = 0, liveReady = false;
+/* 1.0.16 마지막 확인 결과를 live/last 에 남김 (벨 점검 화면 · 고장 찾기용 – 판 id·결과·시각만, 개인 정보 없음) */
+function liveNote(fs, what) { try { fs.write('live/last', new Date().toISOString().slice(0, 19) + ' ' + String(what).slice(0, 120)).catch(() => { }); } catch (e) { } }
 async function liveRun(fs) {
   if (liveBusy || Date.now() - liveAt < 30 * 60e3) return; liveBusy = true; liveAt = Date.now();   // 1.0.16: 3시간 → 30분
   try {
     const base = await (await fetch('live-base.json', { cache: 'no-store' })).json();
     const info = await App.getInfo();
     const r = await liveUpdate({ fs, net: fetchNet, base, build: info.build });
+    liveNote(fs, r && (r.done ? 'ok ' + r.done : r.skip ? 'skip ' + r.skip : '?'));
     if (r && r.done) { liveReady = true; liveOffer(); }
-  } catch (e) { liveAt = Date.now() - 20 * 60e3; }   // 실패 → 10분 뒤 다시
+  } catch (e) { liveAt = Date.now() - 20 * 60e3; liveNote(fs, 'err ' + ((e && e.message) || e)); }   // 실패 → 10분 뒤 다시
   finally { liveBusy = false; }
 }
 function liveIdle() { const a = [...document.querySelectorAll('audio,video')]; return !a.some(x => !x.paused && !x.ended); }
