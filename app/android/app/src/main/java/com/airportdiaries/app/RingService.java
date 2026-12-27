@@ -27,10 +27,14 @@ public class RingService extends FirebaseMessagingService {
     static volatile boolean web;     // 웹(자료함)이 통화를 받을 수 있는지 (MnmCall.web) · 둘 다 참일 때만 웹이 직접 울리므로 여기서는 안 울림
 
     @Override
-    public void onNewToken(String token) { getSharedPreferences("mnm_call", MODE_PRIVATE).edit().putString("fcm", token).putLong("tokAt", System.currentTimeMillis()).apply(); }
+    public void onNewToken(String token) { getSharedPreferences("mnm_call", MODE_PRIVATE).edit().putString("fcm", token).apply(); tokAt = System.currentTimeMillis(); }
+
+    /* 벨 점검(BellCheck)용 기록: 앱 저장소에 남기지 않고 앱이 켜져 있는 동안 기억에만 (앱을 닫으면 사라짐) */
+    static volatile long rxAt, mxAt, pushAt, tokAt; static volatile String rxT = "", rxDid = "", mxDid = "", pushErr = ""; static volatile boolean pushOk;
+    static void forgetOld(Context c) { c.getSharedPreferences("mnm_call", MODE_PRIVATE).edit().remove("rxAt").remove("rxT").remove("rxDid").remove("mxAt").remove("mxDid").remove("pushAt").remove("pushOk").remove("pushErr").remove("tokAt").apply(); }
 
     /* 벨 점검(BellCheck)용: 마지막으로 받은 신호와 어떻게 했는지 (내용·이름은 없음) */
-    private void note(String t, String did) { getSharedPreferences("mnm_call", MODE_PRIVATE).edit().putLong("rxAt", System.currentTimeMillis()).putString("rxT", t == null ? "?" : t).putString("rxDid", did).apply(); }
+    private void note(String t, String did) { rxAt = System.currentTimeMillis(); rxT = t == null ? "?" : t; rxDid = did; }
 
     @Override
     public void onMessageReceived(RemoteMessage msg) {
@@ -91,10 +95,10 @@ public class RingService extends FirebaseMessagingService {
     static final int IDM = 7202;
     private void msgIn() {
         SharedPreferences sp = getSharedPreferences("mnm_call", MODE_PRIVATE);
-        sp.edit().putLong("mxAt", System.currentTimeMillis()).apply();
-        if (front && web) { sp.edit().putString("mxDid", "앱 화면이 받음").apply(); return; }
+        mxAt = System.currentTimeMillis();
+        if (front && web) { mxDid = "앱 화면이 받음"; return; }
         int n = sp.getInt("mxN", 0) + 1;
-        sp.edit().putInt("mxN", n).putString("mxDid", "알림 (" + n + "개째)").apply();
+        sp.edit().putInt("mxN", n).apply(); mxDid = "알림 (" + n + "개째)";
         msgShow(this, n);
     }
     static void msgShow(Context c, int n) {

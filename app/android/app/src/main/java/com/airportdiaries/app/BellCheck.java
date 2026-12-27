@@ -57,19 +57,19 @@ final class BellCheck {
         boolean bat = Build.VERSION.SDK_INT < 23 || (pm != null && pm.isIgnoringBatteryOptimizations(a.getPackageName()));
         boolean fs = Build.VERSION.SDK_INT < 34 || (nm != null && nm.canUseFullScreenIntent());
         String tok = RingService.token(a);
-        boolean pushOk = sp.getBoolean("pushOk", false);
+        boolean pushOk = RingService.pushOk;
         StringBuilder b = new StringBuilder();
         b.append(ok(perm && all)).append(" 알림 허락\n");
         b.append("   전화 벨 알림 칸: ").append(ch).append('\n');
         b.append(ok(bat)).append(" 절전 예외 ").append(bat ? "" : "(권장: 제한 없음)").append('\n');
         b.append(ok(fs)).append(" 잠긴 화면에 전화 띄우기 ").append(fs ? "" : "(꺼져 있으면 잠긴 화면에 받기 화면이 안 떠요 → 아래 '전화 화면 허용')").append('\n');
         b.append(ok(!tok.isEmpty())).append(" 벨 주소 받음 ").append(tok.isEmpty() ? "" : "(" + tok.length() + "자)").append('\n');
-        b.append("   앱이 주소를 서버에 건넨 마지막 때: ").append(at(sp.getLong("pushAt", 0))).append(pushOk ? "" : sp.getLong("pushAt", 0) > 0 ? " · 실패 " + sp.getString("pushErr", "") : "").append('\n');
-        b.append("   주소가 새로 바뀐 때: ").append(at(sp.getLong("tokAt", 0))).append('\n');
-        b.append("마지막 받은 신호: ").append(at(sp.getLong("rxAt", 0)));
-        if (sp.getLong("rxAt", 0) > 0) b.append(" · ").append(sp.getString("rxT", "")).append(" → ").append(sp.getString("rxDid", ""));
-        b.append("\n마지막 새 글 신호: ").append(at(sp.getLong("mxAt", 0)));
-        if (sp.getLong("mxAt", 0) > 0) b.append(" → ").append(sp.getString("mxDid", ""));
+        b.append("   앱이 주소를 서버에 건넨 마지막 때: ").append(at(RingService.pushAt)).append(pushOk ? "" : RingService.pushAt > 0 ? " · 실패 " + RingService.pushErr : "").append('\n');
+        b.append("   주소가 새로 바뀐 때: ").append(at(RingService.tokAt)).append('\n');
+        b.append("마지막 받은 신호: ").append(at(RingService.rxAt));
+        if (RingService.rxAt > 0) b.append(" · ").append(RingService.rxT).append(" → ").append(RingService.rxDid);
+        b.append("\n마지막 새 글 신호: ").append(at(RingService.mxAt));
+        if (RingService.mxAt > 0) b.append(" → ").append(RingService.mxDid);
         if (Build.VERSION.SDK_INT >= 26 && nm != null) { NotificationChannel m = nm.getNotificationChannel(RingService.CHM); if (m != null && m.getImportance() == NotificationManager.IMPORTANCE_NONE) b.append("\n✖ 새 글 알림 칸이 꺼져 있어요"); }
         try {   // 실시간 갱신 상태: 지금 쓰는 웹 판 · 다음에 열 때 바뀔 판 · 되돌린 판
             java.io.File L = new java.io.File(a.getFilesDir(), "live");

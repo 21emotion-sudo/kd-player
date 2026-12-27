@@ -34,6 +34,7 @@ public class CallPlugin extends Plugin {
 
     @Override
     public void load() {
+        RingService.forgetOld(getContext());   // 예전 판이 앱 저장소에 남긴 벨 점검 기록 지움
         inst = this;
         // 화면 꺼짐·켜짐도 앞/뒤 신호로 (onPause 가 늦거나 안 오는 기기 대비)
         try {
@@ -169,8 +170,8 @@ public class CallPlugin extends Plugin {
         try {
             com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
                 String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
-                SharedPreferences.Editor e = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putLong("pushAt", System.currentTimeMillis()).putBoolean("pushOk", tk != null && !tk.isEmpty());
-                if (tk != null && !tk.isEmpty()) e.putString("fcm", tk); else e.putString("pushErr", t.getException() == null ? "빈 주소" : t.getException().getClass().getSimpleName()); e.apply();
+                RingService.pushAt = System.currentTimeMillis(); RingService.pushOk = tk != null && !tk.isEmpty();
+                if (tk != null && !tk.isEmpty()) getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putString("fcm", tk).apply(); else RingService.pushErr = t.getException() == null ? "빈 주소" : t.getException().getClass().getSimpleName();
                 call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl).put("msg", ms));
             });
         } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm").put("perm", perm).put("call", cl)); }
