@@ -62,6 +62,7 @@ final class IncomingView extends View {
 
     @Override protected void onDraw(Canvas c) {
         float W = getWidth(), H = getHeight(); if (W <= 0 || H <= 0) return;
+        c.drawColor(0xFF040A22); p.setColor(Color.BLACK); p.setAlpha(255);   // 불투명 바탕 · 앞 그림(점 세 개)의 투명도가 남아 바탕이 비치던 것
         // 바탕 + 오른쪽 위 파란 빛 곡선
         p.setShader(new LinearGradient(0, 0, 0, H, new int[]{ 0xFF040A22, 0xFF081638, 0xFF0A1636 }, new float[]{ 0, 0.5f, 1 }, Shader.TileMode.CLAMP)); c.drawRect(0, 0, W, H, p);
         p.setShader(new RadialGradient(W * 1.05f, -0.05f * H, 0.9f * Math.max(W, H) * 0.6f, 0x553A7BFF, 0x003A7BFF, Shader.TileMode.CLAMP)); c.drawRect(0, 0, W, H, p); p.setShader(null);
