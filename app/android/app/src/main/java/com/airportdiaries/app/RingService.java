@@ -63,6 +63,9 @@ public class RingService extends FirebaseMessagingService {
         }
         Intent open = new Intent(c, MainActivity.class).putExtra("mnmCall", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        // 전체 화면(꺼진·잠긴 화면)과 알림 본문은 가벼운 받기 화면으로 · '받기' 단추는 바로 말앤말
+        Intent inc = new Intent(c, IncomingActivity.class).putExtra("ms", ms).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+        PendingIntent pf = PendingIntent.getActivity(c, 4, inc, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Intent no = new Intent(c, RingOff.class);
         PendingIntent px = PendingIntent.getBroadcast(c, 2, no, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
@@ -72,7 +75,7 @@ public class RingService extends FirebaseMessagingService {
             .setCategory(Notification.CATEGORY_CALL)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setAutoCancel(true).setOngoing(true)
-            .setContentIntent(pi).setFullScreenIntent(pi, true)
+            .setContentIntent(pf).setFullScreenIntent(pf, true)
             .addAction(new Notification.Action.Builder(null, "받기", pi).build())
             .addAction(new Notification.Action.Builder(null, "닫기", px).build());
         if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(ms);
@@ -122,7 +125,8 @@ public class RingService extends FirebaseMessagingService {
         NotificationManager nm = c.getSystemService(NotificationManager.class); if (nm != null) nm.cancel(IDM);
     }
 
-    static void cancel(Context c) { NotificationManager nm = c.getSystemService(NotificationManager.class); if (nm != null) nm.cancel(ID); }
+    static void cancel(Context c) { IncomingActivity.close(); cancel0(c); }
+    static void cancel0(Context c) { NotificationManager nm = c.getSystemService(NotificationManager.class); if (nm != null) nm.cancel(ID); }
 
     static String token(Context c) { SharedPreferences sp = c.getSharedPreferences("mnm_call", MODE_PRIVATE); return sp.getString("fcm", ""); }
 }

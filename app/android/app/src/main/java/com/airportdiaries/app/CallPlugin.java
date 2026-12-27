@@ -58,6 +58,45 @@ public class CallPlugin extends Plugin {
         try { getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null)); } catch (Exception e) { }
     }
 
+    /* 1.0.12 권한 상태 · 설정 열기 (앱 화면이 설치 직후·라운지에서 안내할 때 씀)
+       perm() → { notif, fsi(잠긴 화면에 받기 화면), battery(절전 예외), ring(벨 알림 칸 꺼지지 않음), msg(새 글 칸), all(벨에 꼭 필요한 notif·fsi 둘 다), sdk }
+       openPerm({k:'notif'|'fsi'|'battery'|'app'}) → 그 설정 화면으로 (돌아오면 perm() 다시 부르기) · notif 는 아직 안 물었으면 허락 창 */
+    @PluginMethod
+    public void perm(PluginCall call) {
+        Context c = getContext();
+        android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+        boolean notif = notifOk() && (nm == null || nm.areNotificationsEnabled());
+        boolean fsi = Build.VERSION.SDK_INT < 34 || (nm != null && nm.canUseFullScreenIntent());
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        boolean bat = Build.VERSION.SDK_INT < 23 || (pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        boolean ring = true, msg = true;
+        if (Build.VERSION.SDK_INT >= 26 && nm != null) {
+            android.app.NotificationChannel r = nm.getNotificationChannel(RingService.CH), m = nm.getNotificationChannel(RingService.CHM);
+            if (r != null) ring = r.getImportance() >= android.app.NotificationManager.IMPORTANCE_HIGH;
+            if (m != null) msg = m.getImportance() != android.app.NotificationManager.IMPORTANCE_NONE;
+        }
+        call.resolve(new JSObject().put("notif", notif).put("fsi", fsi).put("battery", bat).put("ring", ring).put("msg", msg).put("all", notif && fsi && ring).put("sdk", Build.VERSION.SDK_INT));
+    }
+
+    @PluginMethod
+    public void openPerm(PluginCall call) {
+        String k = call.getString("k", "app"); Context c = getContext(); String pkg = c.getPackageName();
+        if ("notif".equals(k) && Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED && !c.getSharedPreferences("mnm_call", Context.MODE_PRIVATE).getBoolean("askedNotif", false)) {
+            c.getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putBoolean("askedNotif", true).apply();
+            requestPermissionForAlias("notif", call, "permDone"); return;
+        }
+        Intent i;
+        if ("fsi".equals(k) && Build.VERSION.SDK_INT >= 34) i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:" + pkg));
+        else if ("battery".equals(k) && Build.VERSION.SDK_INT >= 23) i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + pkg));   // 삼성: 배터리 → 제한 없음
+        else if ("notif".equals(k) && Build.VERSION.SDK_INT >= 26) i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, pkg);
+        else i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + pkg));
+        try { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); call.resolve(new JSObject().put("ok", true)); }
+        catch (Exception e) { call.resolve(new JSObject().put("ok", false)); }
+    }
+
+    @PermissionCallback
+    private void permDone(PluginCall call) { perm(call); }
+
     @PluginMethod
     public void fg(PluginCall call) { call.resolve(new JSObject().put("on", fgOn)); }
 
