@@ -68,7 +68,7 @@ public class RingService extends FirebaseMessagingService {
         // 전체 화면(꺼진·잠긴 화면)과 알림 본문은 가벼운 받기 화면으로 · '받기' 단추는 바로 말앤말
         Intent inc = new Intent(c, IncomingActivity.class).putExtra("ms", ms).putExtra("id", lastId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
         PendingIntent pf = PendingIntent.getActivity(c, 4, inc, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Intent no = new Intent(c, RingOff.class);
+        Intent no = new Intent(c, RingOff.class).putExtra("id", lastId);
         PendingIntent px = PendingIntent.getBroadcast(c, 2, no, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
         b.setSmallIcon(android.R.drawable.sym_call_incoming)

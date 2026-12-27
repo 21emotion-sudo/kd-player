@@ -73,20 +73,22 @@ public class IncomingActivity extends Activity {
     }
 
     /* 거절: 벨을 끄고, 웹이 맡겨 둔 주소로 서버에 '거절' 을 알림 → 건 사람 화면에 '지금은 받을 수 없어요' */
-    private void decline() {
-        final String id = getIntent().getStringExtra("id");
-        android.content.SharedPreferences sp = getSharedPreferences("mnm_call", MODE_PRIVATE);
+    private void decline() { rejPost(this, getIntent().getStringExtra("id"), null); RingService.cancel(this); finish(); }
+
+    /* 거절을 서버에 알림 (웹이 맡겨 둔 rej 주소 · 기기 열쇠) — 받기 화면 [거절] · 알림 줄 [닫기] 공통. done 은 끝나면 부름 (없어도 됨) */
+    static void rejPost(android.content.Context cx, final String id, final Runnable done) {
+        android.content.SharedPreferences sp = cx.getSharedPreferences("mnm_call", MODE_PRIVATE);
         final String u = sp.getString("rejUrl", ""), t = sp.getString("picTok", "");
-        if (id != null && id.matches("[A-Za-z0-9_-]{4,64}") && !u.isEmpty() && !t.isEmpty()) new Thread(() -> {
+        if (id == null || !id.matches("[A-Za-z0-9_-]{4,64}") || u.isEmpty() || t.isEmpty()) { if (done != null) done.run(); return; }
+        new Thread(() -> {
             java.net.HttpURLConnection c = null;
             try {
                 c = (java.net.HttpURLConnection) new java.net.URL(u.replace("{id}", id)).openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(4000); c.setRequestMethod("POST"); c.setDoOutput(true); c.setInstanceFollowRedirects(false);
                 c.setRequestProperty("Authorization", "Bearer " + t); c.setRequestProperty("Content-Type", "application/json");
                 c.getOutputStream().write(("{\"id\":\"" + id + "\"}").getBytes("UTF-8")); c.getResponseCode();
-            } catch (Exception e) { } finally { if (c != null) c.disconnect(); }
+            } catch (Exception e) { } finally { if (c != null) c.disconnect(); if (done != null) done.run(); }
         }).start();
-        RingService.cancel(this); finish();
     }
 
     private void answer() {
