@@ -2704,20 +2704,43 @@ html.dark.ui2 body.nd #itInfo{border-color:#c9b6ac;color:#c9b6ac}
 #meEd .meBig{width:96px;height:96px;box-shadow:0 0 0 4px #fff,0 4px 12px rgba(140,90,60,.2)}
 #meEd .meTop p{margin:0;font-size:12.5px;color:#7a685f}
 #meEd .meLb{display:block;margin:12px 2px 6px;font-size:14px;font-weight:900}
-#meEd .meGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:10px;border-radius:18px;background:#fff}
-#meEd .meGrid button{width:100%;aspect-ratio:1;border:0;padding:0;cursor:pointer}
-#meEd .meGrid button.on{box-shadow:0 0 0 3px #ef5a2f}
-#meEd .meGrid .mePh{border-radius:50%;background:#fff3ec center/cover no-repeat;border:1.5px dashed #ef9a78;color:#c4532c;font:800 9.5px/1.15 var(--sans);display:grid;place-items:center}
-#meEd .meGrid .mePh.has span,#meEd .meGrid .mePh[style] span{display:none}
+/* 2.15.1 (오너: "얼굴 중복된건 제거하고 기본하나하고 사진선택 만 남겨줘"): 캐릭터 28가지 → 사진 선택 · 기본 두 칸 */
+#meEd .meGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#meEd .meGrid button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px;border:2px solid transparent;border-radius:18px;background:#fff;color:inherit;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+#meEd .meGrid button.on{border-color:#ef5a2f}
+#meEd .meGrid button.on b::before{content:'✓ '}
+#meEd .meGrid .meF{width:64px;height:64px;box-sizing:border-box}
+#meEd .meGrid [data-f] .meF{box-shadow:0 0 0 1.5px #f0ddd2}
+#meEd .meGrid .mePh .meF:not(.meP){display:grid;place-items:center;background:#fff3ec;border:1.5px dashed #ef9a78;color:#c4532c}
+#meEd .meGrid .mePh .meF svg{width:28px;height:28px}
+#meEd .meGrid .mePh .meF.meP svg{display:none}
 #meEd .meNote{margin:10px 2px 0;font-size:11.5px;color:#7a685f;line-height:1.45}
-#meEd .meGrid button:active{transform:scale(.9)}
+#meEd .meGrid button:active{transform:scale(.97)}
 #meEd input:not([type]){width:100%;box-sizing:border-box;min-height:44px;padding:8px 14px;border:1px solid #ecdcd2;border-radius:14px;background:#fff;font-size:16px}
 #meEd .meTg{display:flex;align-items:flex-start;gap:10px;margin:14px 0 4px;padding:12px;border-radius:16px;background:#fff}
 #meEd .meTg input{width:20px;height:20px;margin:2px 0 0;accent-color:#ef5a2f;flex:none}
 #meEd .meTg span{display:flex;flex-direction:column;gap:3px}
 #meEd .meTg small{font-size:12px;color:#7a685f;line-height:1.4}
 #meEd .meSv{width:100%;margin-top:14px;min-height:50px;border-radius:16px;font-size:17px;font-weight:900}
-html.dark #meCard,html.dark #meEd .meGrid,html.dark #meEd .meTg{background:#2e2622;color:#f1e4dc}
+html.dark #meCard,html.dark #meEd .meGrid button,html.dark #meEd .meTg{background:#2e2622;color:#f1e4dc}
+/* 2.15.1 (오너: "내정보 누르고 맨위박스를 누르면 오류경고가 나와"): 대화방 쪽 '내정보'에서 열 때는 그 화면의 파랑으로 */
+#meEd.vm{z-index:600;background:rgba(15,28,54,.45)}
+#meEd.vm .meIn{background:#eef5fe;color:#17202e}
+#meEd.vm .meX{color:#1a5fc4;box-shadow:0 2px 6px rgba(50,90,150,.12)}
+#meEd.vm .meBig{box-shadow:0 0 0 4px #fff,0 4px 12px rgba(50,90,150,.2)}
+#meEd.vm .meTop p,#meEd.vm .meNote,#meEd.vm .meTg small{color:#566274}
+#meEd.vm .meGrid button.on{border-color:#2f7ee8}
+#meEd.vm .meGrid .mePh .meF:not(.meP){background:#e9f2ff;border-color:#8fb6ee;color:#1a5fc4}
+#meEd.vm .meGrid [data-f] .meF{box-shadow:0 0 0 1.5px #dce6f3}
+#meEd.vm input:not([type]){border-color:#dce6f3}
+#meEd.vm .meTg input{accent-color:#1f6fe0}
+#meEd.vm .meSv{background:linear-gradient(180deg,#3b86ee,#1f6fe0);box-shadow:0 3px 8px rgba(31,111,224,.28);color:#fff}
+html.dark #meEd.vm .meIn{background:#141b26;color:#e6edf7}
+html.dark #meEd.vm .meGrid button,html.dark #meEd.vm .meTg,html.dark #meEd.vm input:not([type]){background:#202a38;color:#e6edf7;border-color:#33415a}
+html.dark #meEd.vm .meGrid button.on{border-color:#8fbcff}
+html.dark #meEd .meGrid [data-f] .meF{box-shadow:none}
+html.dark #meEd.vm .meX{background:#2b384a;color:#8fbcff}
+html.dark #meEd.vm .meTop p,html.dark #meEd.vm .meNote,html.dark #meEd.vm .meTg small{color:#a9b7c9}
 html.dark #meEd .meIn{background:#231c19;color:#f1e4dc}
 html.dark #meEd input:not([type]){background:#2e2622;color:#f1e4dc;border-color:#4a3c35}
 #vocFrame.ndWait{visibility:hidden}
@@ -6612,14 +6635,15 @@ function itBar() {
   else { if (o.parentNode === m) $('#itLeft').before(o); if (i.parentNode) i.remove(); delete m.dataset.noswipe; }
 }
 /* 2.10.24 (오너: "캐릭터얼굴등 내 정보 수정이 있어야겠네"): 새 디자인 '내정보' 맨 위 내 프로필 칸 → 내 정보 수정
-   (친구에게 보일 얼굴 캐릭터 28가지 · 이름 · 한 줄 소개 · 접속 상태 보이기) · 이 기기에 저장 + 공부방(vault.js)이 Vault.setProfile 을 주면 거기로도 보냄
+   (친구에게 보일 얼굴 (2.15.1 부터 사진 또는 기본 하나 · 예전에 고른 캐릭터는 바꾸기 전까지 그대로) · 이름 · 한 줄 소개 · 접속 상태 보이기) · 이 기기에 저장 + 공부방(vault.js)이 Vault.setProfile 을 주면 거기로도 보냄
    (Vault.init 의 profile: meProf 로 공부방이 언제든 읽어 갈 수 있음 · 서버 저장과 친구 목록 표시는 자료함 작업 대화방 몫) */
 const ME_FACES = ['pmc_m', 'pmc_f', 'contractor_m', 'contractor_f', 'supervision_m', 'supervision_f', 'design_m', 'design_f', 'operator_m', 'operator_f', 'biz_m', 'biz_f', 'it_m', 'it_f',
   'med_m', 'med_f', 'fin_m', 'fin_f', 'trade_m', 'trade_f', 'sports_m', 'sports_f', 'life_m', 'life_f', 'travel_m', 'travel_f', 'trip_m', 'haru_f'];
+const meDef = () => { let h = ''; try { h = heroPic(); } catch (e) { } return ME_FACES.includes(h) ? h : 'travel_m'; };   /* 기본 얼굴: 내 역할의 캐릭터 */
 function meProf() {
-  const p = safeJSON(localStorage.getItem('kdp.prof')) || {}; let h = ''; try { h = heroPic(); } catch (e) { }
+  const p = safeJSON(localStorage.getItem('kdp.prof')) || {};
   const ph = typeof p.photo === 'string' && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.photo) && p.photo.length < 80000 ? p.photo : '';
-  return { face: p.face === 'photo' && ph ? 'photo' : ME_FACES.includes(p.face) ? p.face : ME_FACES.includes(h) ? h : 'travel_m', photo: ph, name: String(p.name || '').slice(0, 12), bio: String(p.bio || '').slice(0, 30), online: p.online !== false };
+  return { face: p.face === 'photo' && ph ? 'photo' : ME_FACES.includes(p.face) ? p.face : meDef(), photo: ph, name: String(p.name || '').slice(0, 12), bio: String(p.bio || '').slice(0, 30), online: p.online !== false };
 }
 /* 2.10.24 (오너: "자기사진도 캐릭터로 사용할수있게해줘"): 사진은 가운데를 정사각형으로 잘라 256px · 이 기기에서 줄인 뒤 저장 (원본은 보내지 않음) */
 function meFace(f, ph) { return f === 'photo' ? `background-image:url(${ph})` : `background-image:url(img/ui/role/${f}.webp)`; }
@@ -6636,23 +6660,26 @@ function meCardUI() {
   const p = meProf(), mf = c.querySelector('.meF'); mf.setAttribute('style', meFace(p.face, p.photo)); mf.classList.toggle('meP', p.face === 'photo');
   $('#meCN').textContent = p.name || '이름을 정해 주세요'; $('#meCB').textContent = p.bio || '친구에게 보일 얼굴 · 이름 · 한 줄 소개';
 }
-function meEdOpen() {
-  const E = $('#meEd'), p = meProf(); let face = p.face, photo = p.photo;
+function meEdOpen(o) {
+  const vm = !!(o && o.vm), E = $('#meEd'), p = meProf(); let face = p.face, photo = p.photo; if (vm && !p.name && o.nm) p.name = String(o.nm).trim().slice(0, 12); E.classList.toggle('vm', vm);
   E.innerHTML = `<div class="meIn"><div class="meHd"><b>내 정보 수정</b><button type="button" class="meX" aria-label="닫기">닫기</button></div>
     <div class="meTop"><i class="meF meBig" aria-hidden="true"></i><p>친구 목록과 대화방에 이렇게 보여요</p></div>
-    <div class="meLb">얼굴 고르기</div><div class="meGrid"><button type="button" class="mePh${face === 'photo' ? ' on' : ''}" aria-label="내 사진 쓰기"${photo ? ` style="background-image:url(${photo})"` : ''}><span>📷<br>내 사진</span></button><input type="file" id="mePhF" accept="image/*" hidden>${ME_FACES.map(f => `<button type="button" data-f="${f}" class="meF${f === face ? ' on' : ''}" style="${meFace(f)}" aria-label="캐릭터 ${f}"></button>`).join('')}</div>
+    <div class="meLb">얼굴</div><div class="meGrid"><button type="button" class="mePh"><i class="meF" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg></i><b></b></button><input type="file" id="mePhF" accept="image/*" hidden><button type="button" data-f="${meDef()}"><i class="meF" aria-hidden="true" style="${meFace(meDef())}"></i><b>기본</b></button></div>
     <label class="meLb" for="meNm">친구에게 보일 이름</label><input id="meNm" maxlength="12" placeholder="예: 지원 · 별명도 돼요" value="${esc(p.name)}">
     <label class="meLb" for="meBio">한 줄 소개</label><input id="meBio" maxlength="30" placeholder="예: 현장 영어 공부 중이에요" value="${esc(p.bio)}">
     <label class="meTg"><input type="checkbox" id="meOn"${p.online ? ' checked' : ''}><span><b>내 접속 상태 보이기</b><small>끄면 친구에게 온라인·오프라인이 안 보이고, 나도 친구 상태를 볼 수 없어요</small></span></label>
     <p class="meNote">사진은 이 휴대폰에서 작게 줄여 저장하고, 친구 목록과 대화방에만 보여요 · 원본은 보내지 않아요</p>
     <button type="button" class="btn meSv">저장</button></div>`;
   const big = E.querySelector('.meBig'), pb = E.querySelector('.mePh'), fi = E.querySelector('#mePhF');
-  const pv = () => { big.setAttribute('style', meFace(face, photo)); big.classList.toggle('meP', face === 'photo'); E.querySelectorAll('.meGrid .on').forEach(x => x.classList.remove('on')); (face === 'photo' ? pb : E.querySelector(`.meGrid [data-f="${face}"]`)).classList.add('on'); }; pv();
-  E.querySelectorAll('.meGrid button[data-f]').forEach(b => b.onclick = () => { face = b.dataset.f; pv(); });
+  const df = E.querySelector('.meGrid [data-f]'), pi = pb.querySelector('.meF');
+  const pv = () => { const ph = face === 'photo'; big.setAttribute('style', meFace(face, photo)); big.classList.toggle('meP', ph);
+    pi.setAttribute('style', photo ? meFace('photo', photo) : ''); pi.classList.toggle('meP', !!photo); pb.querySelector('b').textContent = !photo ? '사진 선택' : ph ? '사진 바꾸기' : '내 사진';
+    [[pb, ph], [df, face === df.dataset.f]].forEach(([x, on]) => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); }; pv();
+  df.onclick = () => { face = df.dataset.f; pv(); };
   pb.onclick = () => { if (photo && face !== 'photo') { face = 'photo'; pv(); return; } fi.click(); };
   fi.onchange = async () => { const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return;
-    try { photo = await mePhoto(f); face = 'photo'; pb.setAttribute('style', `background-image:url(${photo})`); pb.classList.add('has'); pv(); } catch (e) { toast('사진을 열지 못했어요 · 다른 사진으로 해 주세요', 3500); } };
-  const close = () => { E.hidden = true; E.innerHTML = ''; };
+    try { photo = await mePhoto(f); face = 'photo'; pv(); } catch (e) { toast('사진을 열지 못했어요 · 다른 사진으로 해 주세요', 3500); } };
+  const close = () => { E.hidden = true; E.innerHTML = ''; meEdX = null; if (vm && o.back) try { o.back(); } catch (e) { } }; meEdX = close;
   E.querySelector('.meX').onclick = close; E.onclick = e => { if (e.target === E) close(); };
   E.querySelector('.meSv').onclick = () => {
     const n = { face, photo: face === 'photo' ? photo : '', name: $('#meNm').value.trim().slice(0, 12), bio: $('#meBio').value.trim().slice(0, 30), online: $('#meOn').checked };
@@ -6664,7 +6691,8 @@ function meEdOpen() {
   };
   E.hidden = false;
 }
-$('#meCard').onclick = meEdOpen;
+let meEdX = null;   /* 열려 있으면 닫는 함수 ('뒤로'용) */
+$('#meCard').onclick = () => meEdOpen();
 function itStopUI() { const x = $('#itStop'); if (x) x.hidden = !(IT.on || LV.on || IT.mr || IT.say); $('#itp').classList.toggle('itRun', !!(IT.on || LV.on || IT.mr || IT.say)); }
 function itSt(t) { $('#itSt').textContent = t; }
 /* 2.4.3 (오너: "모든앱에서 마이크가 준비되면 알림소리를 줘 꺼지면 그것도 알림소리를 줘"): 마이크 켜짐·꺼짐 알림음 4가지 (설정 › 마이크 알림음 · 기본 D · 2.4.4)
@@ -9018,6 +9046,7 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: o => ivSend(o && o.url),   /* 2.10.78 o.url = 대화방 초대 주소 (자료함 1.17 부터) · 없으면 예전처럼 앱 초대 */   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
       go: t => vltOpen(t),   /* 2.10.65 공부방 1.15.0: 아이콘 숫자 · 알림을 눌러 켰을 때 그 공부방을 엶 */
+      me: () => meEdOpen({ vm: 1, back: () => vltOpen('me') }),   /* 2.15.1 '내정보' 맨 위 칸 (보통은 아래 vltMe 가 먼저 받음) */
       home: vltHome, expr: vltExpr, exprStop, card: vltCards, drama: () => { if (vltHome() === false) return; setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
   if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to, o) => { if (o && o.sec) return Promise.reject(new Error('보안 대화방에서는 번역을 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
   if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = (text, o) => { if (o && o.sec) return Promise.reject(new Error('보안 대화방에서는 오타 고치기를 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), mode: 'fix' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
@@ -9249,12 +9278,24 @@ function pnShow() {
   document.body.appendChild(w);
 }
 setTimeout(pnShow, 4000);
+function vltMe() {   /* 2.15.1 대화방 '내정보' 맨 위 칸(내 얼굴 · 이름)을 누르면 '내 정보 수정' 을 그 위에 띄움 */
+  const h = document.getElementById('vaultHost'), R = h && h.shadowRoot; if (!R || h.__me) return; h.__me = 1;
+  const nmT = b => { const n = b && b.querySelector('.g b'), t = n && n.firstChild; return t && t.nodeType === 3 ? t : null; };
+  /* 저장한 얼굴 · 이름 · 소개를 그 칸에 바로 (대화방은 서버 답에 바뀐 것이 있을 때만 다시 그림) */
+  const put = () => { try { const b = R.querySelector('[data-act="me"]'), p = meProf(); if (!b) return; const a = b.querySelector('.av'), t = nmT(b), ph = p.face === 'photo' && p.photo;
+    if (a) { a.className = ph ? 'av ph f-me' : 'av'; a.setAttribute('style', ph ? '' : meFace(p.face, '')); } if (t && p.name) t.nodeValue = p.name;
+    let s = b.querySelector('.g small:not(.el)'); if (p.bio && !s) { s = document.createElement('small'); b.querySelector('.g').appendChild(s); } if (s) { if (p.bio) s.textContent = p.bio; else s.remove(); } } catch (e) { } };
+  R.addEventListener('click', e => {
+    const b = e.target && e.target.closest && e.target.closest('[data-act="me"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault();
+    const t = nmT(b); meEdOpen({ vm: 1, nm: t && t.nodeValue !== '이름 없음' ? t.nodeValue : '', back: put });
+  }, true);
+}
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
   npAsk(); permCheck();
   try { ivPrep(); } catch (e) { }   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 */
   try { edgeWarm(); } catch (e) { }
-  try { await vltLoad(); if (!!Vault._tr !== (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) || !!Vault._fx !== (S.vtFix !== false && verGE(AUTH.v, '5.19.16'))) vltReinit(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
+  try { await vltLoad(); if (!!Vault._tr !== (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) || !!Vault._fx !== (S.vtFix !== false && verGE(AUTH.v, '5.19.16'))) vltReinit(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch'); vltMe();   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
   catch (e) { toast(e.message); }
 }
 /* 2.10.34 (오너: "저 메세지 나오는데도 5~10초"): 초대 링크로 켜졌고 로그인되어 있으면, 회원 정보를 받는 동안에도 '초대 확인 중…' 을 띄움 (공부방이 열리거나 열 수 없다고 알릴 때 닫음) */
@@ -9282,8 +9323,8 @@ try { new MutationObserver(() => { const s = $('#vltN'), d = $('#ndNavN'), e = $
 /* 2.10.38 스토어 앱 '뒤로' 단추용 (스토어 작업 대화방 요청): isRootScreen = 학습 홈 맨 처음 (공부방 쪽 화면 · 홈 안 메뉴가 열려 있지 않음) → 앱을 내림
    appBack = 공부방 쪽(라운지 · 친구 · 공부방 · 자료함)이 열려 있으면 그 안에서 한 단계 뒤로 하고 true · 아니면 false (그때는 지금처럼 navBack) */
 window.isRootScreen = () => { try { return MODE === 'home' && !U2SUB && !document.getElementById('vaultHost'); } catch (e) { return false; } };
-window.appBack = () => { try { if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (!document.getElementById('vaultHost') && history.state && history.state.vlt) history.replaceState(null, ''); return true; } } catch (e) { } return false; };
-addEventListener('popstate', () => { if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
+window.appBack = () => { try { if (meEdX) { meEdX(); return true; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (!document.getElementById('vaultHost') && history.state && history.state.vlt) history.replaceState(null, ''); return true; } } catch (e) { } return false; };
+addEventListener('popstate', () => { if (meEdX && document.getElementById('vaultHost')) { meEdX(); history.pushState({ vlt: 1 }, ''); return; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
 setInterval(vltUI, 4000); setTimeout(vltUI, 800);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max') + `<span>${on ? '원래대로' : '크게'}</span>`; $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
@@ -10343,7 +10384,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.15.0';
+const VER = '2.15.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
