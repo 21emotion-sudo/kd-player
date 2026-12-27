@@ -38,8 +38,30 @@ public class IncomingActivity extends Activity {
         androidx.core.view.ViewCompat.addAccessibilityAction(v, "받기", (vv, a) -> { answer(); return true; });
         androidx.core.view.ViewCompat.addAccessibilityAction(v, "닫기", (vv, a) -> { RingService.cancel(this); finish(); return true; });
         setContentView(v);
+        photo(v, getIntent().getStringExtra("id"));
         long ms = getIntent().getLongExtra("ms", 45000);
         h.postDelayed(this::finish, Math.max(5000, ms));
+    }
+
+    /* 건 사람 사진: 웹이 맡겨 둔 주소·열쇠로 서버에 물음 (받는 본인 · 벨이 울리는 동안만 서버가 답) · 1.5초 넘거나 없으면 사람 그림 그대로 */
+    private void photo(IncomingView v, String id) {
+        android.content.SharedPreferences sp = getSharedPreferences("mnm_call", MODE_PRIVATE);
+        final String u = sp.getString("picUrl", ""), t = sp.getString("picTok", "");
+        if (id == null || id.isEmpty() || !id.matches("[A-Za-z0-9_-]{4,64}") || u.isEmpty() || t.isEmpty()) return;
+        new Thread(() -> {
+            java.net.HttpURLConnection c = null;
+            try {
+                c = (java.net.HttpURLConnection) new java.net.URL(u.replace("{id}", id)).openConnection();
+                c.setConnectTimeout(1500); c.setReadTimeout(1500); c.setRequestProperty("Authorization", "Bearer " + t); c.setInstanceFollowRedirects(false);
+                if (c.getResponseCode() != 200) return;
+                String ct = String.valueOf(c.getContentType());
+                if (!ct.startsWith("image/")) return;
+                java.io.InputStream in = c.getInputStream(); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
+                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); if (o.size() > 256 * 1024) return; }
+                final android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeByteArray(o.toByteArray(), 0, o.size());
+                if (b != null) runOnUiThread(() -> { if (!isFinishing()) v.setPhoto(b); });
+            } catch (Exception e) { } finally { if (c != null) c.disconnect(); }
+        }).start();
     }
 
     private void answer() {

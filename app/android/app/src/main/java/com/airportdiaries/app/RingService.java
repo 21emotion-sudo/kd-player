@@ -46,9 +46,11 @@ public class RingService extends FirebaseMessagingService {
         long age = at > 0 ? System.currentTimeMillis() - at : 0;
         if (age > 90000) { note(t, "늦게 도착(" + (age / 1000) + "초)"); return; }
         note(t, "벨 울림");
+        lastId = d.get("id") == null ? "" : d.get("id");   // 통화 id (있으면 받기 화면이 건 사람 사진을 물을 때 씀 · 이름·사진은 FCM 에 없음)
         ring(this, "", Math.max(15000, Math.min(45000, 45000 - Math.max(0, age))));
     }
 
+    static volatile String lastId = "";
     static void ring(Context c, String from, long ms) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
@@ -64,7 +66,7 @@ public class RingService extends FirebaseMessagingService {
         Intent open = new Intent(c, MainActivity.class).putExtra("mnmCall", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         // 전체 화면(꺼진·잠긴 화면)과 알림 본문은 가벼운 받기 화면으로 · '받기' 단추는 바로 말앤말
-        Intent inc = new Intent(c, IncomingActivity.class).putExtra("ms", ms).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+        Intent inc = new Intent(c, IncomingActivity.class).putExtra("ms", ms).putExtra("id", lastId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
         PendingIntent pf = PendingIntent.getActivity(c, 4, inc, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Intent no = new Intent(c, RingOff.class);
         PendingIntent px = PendingIntent.getBroadcast(c, 2, no, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
