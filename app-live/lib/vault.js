@@ -7,7 +7,7 @@
    비밀번호·비밀 열쇠·풀린 내용은 이 파일 밖(서버·localStorage·로그)으로 나가지 않음. 하나뿐인 예외 = 받은 사람이 누른 '신고' */
 (() => {
 'use strict';
-const VER = '1.18.2', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
+const VER = '1.18.3', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
 const te = new TextEncoder(), td = new TextDecoder(), SC = crypto.subtle;
 let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, cut = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [], home = '', VK = null, vids = new Set(), faces = new Map(), profK = '', isReg = 1, lpT = 0, lpF = false, inq = new Map(), gotS = new Set(), gotL = [], gotT = 0, tailP = Promise.resolve();   /* home: 어느 단추로 열었는지 ch 공부방 · vt 자료함 · VK: 자료함 열쇠 (비밀번호를 넣었을 때만) · vids: 잠긴 자료함에만 있는 자료 번호 */
 const TABS = ['lg', 'fr', 'ch', 'vt', 'me'], first1 = () => ({ tab: home || 'ch' }), title1 = () => ({ lg: '라운지', vt: '자료함', fr: '친구' }[home] || '대화방');
@@ -549,7 +549,7 @@ const dropSt = () => { stK = ''; return tx(['a'], 'readwrite', t => { t.objectSt
 /* 먼저 그린 목록으로는 서버에 아무 것도 하지 않음: 새로 확인한 뒤에 함 */
 /* 1.10.0 서버 부름: 답이 없으면 끝없이 기다리지 않고, 두 번 해도 같은 부름은 끊겼을 때 저절로 다시 함.
    글(new)은 번호가 같으면 서버가 'bad id' 로 막으므로, 답만 끊긴 것이면 간 것으로 침 → 같은 글이 두 번 가지 않음 */
-const isNet = e => /^(인터넷 연결|서버 (\d|연결|응답))/.test(errT(e)), REDO = { ttl: 1, hide: 1, prof: 1, face: 1, link: 1, inv: 1, delreq: 1, reg: 1, dev: 1, room: 2, state: 2, peek: 1, enter: 2, join: 2, got: 2, read: 1, new: 2, done: 2 }, WAITS = { part: 180000, get: 180000, repPart: 180000, new: 60000, done: 60000 };
+const isNet = e => /^(인터넷 연결|서버 (\d|연결|응답))/.test(errT(e)), REDO = { ttl: 1, hide: 1, prof: 1, face: 1, link: 1, inv: 1, delreq: 1, reg: 1, dev: 1, room: 2, state: 2, peek: 1, enter: 2, join: 2, got: 2, read: 1, new: 2, done: 2, sig: 2, sigs: 1 }, WAITS = { sig: 8000, sigs: 6000, part: 180000, get: 180000, repPart: 180000, new: 60000, done: 60000 };
 const askAt = new WeakMap(); let lastMut = 0;   /* 상태를 물어본 때 · 내가 바꾼 답을 받은 때 */
 /* 연결 기록: 끊긴 때 · 종류 · 걸린 시간만 (내용 · 이름 없음). 앱 정보에서 봄 */
 const NETK = 'mnm-net', netL = () => { try { const a = JSON.parse(localStorage.getItem(NETK) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -561,6 +561,7 @@ async function callR(raw, b0) {
     const a0 = Date.now(); let t = 0; try { const v = await Promise.race([raw(b), new Promise((_, no) => { t = setTimeout(() => no(new Error('인터넷 연결이 느려서 답을 받지 못했어요 · 다시 해 주세요')), b.d ? 180000 : WAITS[op] || 30000); })]); if (v && v.reg != null && v.v) srvV = v.v; if (v && v.s && v.s.rooms) askAt.set(v.s, q0); if (v && v.rooms) { if (op === 'state') askAt.set(v, q0); else lastMut = Date.now(); } if (secOff && op !== 'state' && K && Date.now() - secAt > 10000) { secAt = Date.now(); setTimeout(() => { if (K && secOff) refresh(); }, 50); } return v; }
     catch (e) {
       /* 번호는 겹칠 수 없게 길어서, 이미 있다는 것은 앞서 보낸 것이 닿았다는 뜻 (브라우저가 스스로 다시 보내는 때도 있음) */
+      if (op === 'sig' && e.message === 'bad id') return { id: b.id, on: 0 };   /* 앞서 보낸 것이 닿았음 */
       if (op === 'new' && e.message === 'bad id') return { on: b.d ? 1 : 0, id: b.id, at: Date.now() + ((st && st.off) || 0) };
       if (op === 'done' && /^보내던 자료를 찾을 수/.test(e.message)) { let x = null; try { x = ((await raw({ op: 'state', dv: b.dv })).sent || []).find(y => y.id === b.id); } catch (z) { } if (x) return { id: b.id, at: x.at }; }
       if (!isNet(e) || i >= (REDO[op] || 0) || navigator.onLine === false) { if (isNet(e) && !['part', 'get', 'repPart'].includes(op)) lockSec(); if (isNet(e)) netW(op, Date.now() - a0, 0); throw e; } netW(op, Date.now() - a0, 1); await wait(800 * (i + 1));
@@ -607,7 +608,7 @@ async function lHttp(w, b) {
 }
 async function lCall(w, b) {
   let miss = 0;
-  if (Date.now() > lhttp && b.op !== 'get' && !(b.d && b.d.length > 200000)) {
+  if (Date.now() > lhttp && b.op !== 'get' && !b.hq && !(b.d && b.d.length > 200000)) {
     let s = null; try { s = await lSock(w); } catch (e) { miss = 1; }
     if (s) { if (Date.now() - lrx > 15000) lPing(s); return new Promise((ok, no) => { const i = ++lseq; lwait.set(i, { ok, no }); try { s.send(JSON.stringify({ i, b })); } catch (e) { lwait.delete(i); no(L_NET()); } }); }
   }
@@ -1129,7 +1130,7 @@ async function send1(x, k, dl, prog) {
   if (size > maxOf(x)) throw new Error(`한 파일은 ${maxOf(x) / 1048576}MB까지 보낼 수 있어요 (${x.name})`);
   const room = isG(k) ? k : '', ex = !self1 && ttlOf(k) ? 1 : 0, L = self1 ? [] : people(k).filter(f => f.ok), acc = K, parts = []; if ((!self1 && !L.length) || L.some(f => chg[f.c])) throw new Error('받는 분을 다시 확인해 주세요');
   const meta = { v: 1, id, kind: x.kind, name: x.name || '', mime: x.mime || '', text: x.text || '', size, n, dl: dl ? 1 : 0, room: room && srOf(k) ? room + '!' : room, ex, ...(own && !room && !self1 ? { to: k } : {}), ...(x.sec ? { sec: x.sec } : {}), ...(x.q ? { q: x.q } : {}), ...xtF(x.xt) };
-  const m = b64u(await seal(key, te.encode(JSON.stringify(meta)), 'meta|' + id)), keys = [], hush = x.kind === 'room' && x.ring !== 1; x.sid = id;
+  const m = b64u(await seal(key, te.encode(JSON.stringify(meta)), 'meta|' + id)), keys = [], hush = x.kind === 'room' && (x.ring !== 1 || verOk(1, 9, 3));   /* 1.18.3 전화 신호는 안 읽은 글로 안 셈 */ x.sid = id;
   for (const f of L) keys.push({ c: f.c, kv: f.kv, w: await wrapFor(fk, unb64(box.pins[f.c].pk), st.code, f.c, id) });
   if (own) keys.push({ c: st.code, kv: st.kv, w: await wrapFor(fk, K.pk, st.code, st.code, id) });   /* 다른 내 기기에도 */
   /* 서버 1.5.2: 조각이 하나뿐인 자료는 함께 보내 한 번에 끝냄 */
@@ -1221,9 +1222,9 @@ async function fcSet(ask) {
   if (ask && v.perm === false) toast('휴대폰 설정에서 말앤말 알림을 허용해야 벨과 새 글 알림이 와요');
 }
 /* 벨을 눌러 열었으면 대화방으로: 대화방이 열려야 잠긴 전화 신호를 풀 수 있음 */
-async function fcGo() { for (let i = 0; i < 180 && !(H && H.ok()); i++) await wait(250);   /* 벨이 울리는 45초 동안은 기다림: 꺼진 앱을 열고 잠금을 푸는 데 오래 걸림 */
-  if (!H || !H.ok()) return; if (host && host.isConnected) { if (K) V.nudge(); return; } if (H.go) await H.go('ch'); else V.open('ch'); for (let i = 0; i < 180 && !(K && st && !st.cached) && host && host.isConnected; i++) await wait(250); if (K && host && host.isConnected) V.nudge(); }
-function fcInit() { fgInit(); const p = fcP(); if (!p) return; try { if (p.addListener) ['ring', 'msg'].forEach(k => p.addListener(k, () => { fcGo().catch(() => { }); })); } catch (e) { } fcDo('push').then(v => { if (v && (v.call || v.msg)) return fcGo(); }).catch(() => { }); }
+async function fcGo() { for (let i = 0; i < 750 && !(H && H.ok()); i++) await wait(60);   /* 벨이 울리는 45초 동안은 기다림: 꺼진 앱을 열고 잠금을 푸는 데 오래 걸림 */
+  if (!H || !H.ok()) return; if (host && host.isConnected) { if (K) V.nudge(); return; } ct1('대화방 열기'); if (H.go) await H.go('ch'); else V.open('ch'); for (let i = 0; i < 750 && !(K && st && !st.cached) && host && host.isConnected; i++) await wait(60); ct1('대화방 열림'); if (K && host && host.isConnected) V.nudge(); }
+function fcInit() { fgInit(); const p = fcP(); if (!p) return; try { if (p.addListener) ['ring', 'msg'].forEach(k => p.addListener(k, () => { if (k === 'ring') { ct1('받기 누름'); ringPull().catch(() => { }); } fcGo().catch(() => { }); })); } catch (e) { } fcDo('push').then(v => { if (v && v.call) { ct1('받기로 켜짐'); ringPull().catch(() => { }); } if (v && (v.call || v.msg)) return fcGo(); }).catch(() => { }); }
 /* 로그아웃: 서버와 휴대폰 두 곳에서 지움. 한쪽이 안 되어도 앞 회원의 벨이 울리지 않게 */
 function fcOff() { if (!fcP()) return; fcWeb(0); if (lw && dvR) lHttp(lw, { op: 'push', a: 'del', dv: dvR.id + '.' + dvR.t }).catch(() => { }); fcDo('off'); }
 const puWant = () => !!box && (!box.pu || box.pu.on !== 0), puOk = () => (puCan() && Notification.permission === 'granted') || fcOn();
@@ -1394,7 +1395,7 @@ main{padding-left:16px;padding-right:16px}nav{border-radius:0;border-top:1px sol
 .qk .ic,.qk button:nth-child(n) .ic{background:none;color:#1f6fe0;width:32px;height:32px;padding:0;stroke-width:2}.dk .qk button:nth-child(n) .ic{color:var(--ac)}.qk{gap:9px}.qk button{padding:13px 4px 11px;gap:5px;border-radius:16px}
 .chs{gap:7px;padding:2px 0}.chs button{display:flex;align-items:center;gap:4px;min-height:38px;padding:5px 13px}.chs .ic{width:17px;height:17px}.chs [aria-pressed=true]{background:var(--gr)}
 .kt{background:#fde3e0;color:#d2321f;font-size:14px}.kt .ic{width:24px;height:24px;stroke-width:2.2}.kt.audio{background:#dfeaff;color:#e2632a}.kt.video{background:#efe6ff;color:#7a4fd0}.dk .kt.video{background:#3a2f52;color:#cbb2ff}.bb.f>button.vd{position:relative}.vd canvas{background:#222b38}.vd .pl{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(20,14,10,.62);border:2px solid #fff}.vd .pl::after{content:'';position:absolute;left:19px;top:14px;border:10px solid transparent;border-left:16px solid #fff;border-right:0}.vd .du{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:10px;background:rgba(20,14,10,.68);color:#fff}.kt.image{background:#e3f0ff;color:#2f7ee8}.dk .kt{background:#4a2a26;color:#ffab9f}.dk .kt.audio{background:#49331f;color:#ffb98a}.dk .kt.image{background:#26364e;color:#8fbcff}
-.tg{display:flex;align-items:center;gap:12px;padding:4px 6px;cursor:pointer}.tg .g{flex:1;min-width:0}
+.tg{display:flex;align-items:center;gap:12px;padding:4px 6px;cursor:pointer}.tg .g{flex:1;min-width:0}.inf .tg small{display:block;margin-top:4px;line-height:1.5}.tg.no{cursor:default}.tg.no b{opacity:.55}
 .tgi .tg b{display:flex;align-items:center}.tgi .tg b .i{flex:none;width:38px;height:44px;min-height:0;padding:0;margin:-12px 0;background:none!important;border:0;box-shadow:none;color:#5b6b82}.dk .tgi .tg b .i{color:#a9b8cc}.tgi b .i .ic{width:21px;height:21px}
 .lh{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 16px}.lh b{font-weight:800}.lh .g{flex:1}.lq{padding:8px 12px}.fl .rw{min-height:58px;padding:7px 14px}.fl .av{width:42px;height:42px;font-size:17px}.fl .i{color:var(--mute);margin:0!important}
 .inf{gap:12px}.inf .nm{font-size:18px;font-weight:800}.c.inf>button:not(.a):not(.t){background:var(--card);border:1.5px solid var(--line);border-radius:16px;min-height:52px;font-weight:700;box-shadow:0 2px 5px rgba(50,90,150,.07)}.tk{display:flex;gap:12px;align-items:flex-start;padding:6px 4px;cursor:pointer}.tk input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:#1f6fe0}.tk .g{flex:1}.tk b,.tk small{display:block}.tk b{font-size:17px;font-weight:800}.tk small{margin-top:4px;line-height:1.5}
@@ -1592,7 +1593,7 @@ const ltr = (k, n) => `<span class="rp lt${hashN(k || 'x', 8)}" aria-hidden="tru
 /* 자료함의 공부방별 묶음 이름: 없어졌거나 나온 방은 '(지난 방)' */
 const alive = k => !st.code || !!(isG(k) ? groupOf(k) : friendOf(k));
 const bundle = k => k === 'own' ? { n: '내가 담은 파일', p: 3 } : alive(k) ? { n: roomName(k), p: picOf(k) } : { n: ((box.past[k] || {}).n || (isG(k) ? '대화방' : nameOf(k))) + ' (지난 방)', p: box.past[k] ? box.past[k].p : hashN(k, 5) };
-const inRoom = k => [...items.values()].filter(o => keyOf(o) === k && !o.h).sort((a, b) => a.at - b.at);
+const inRoom = k => [...items.values()].filter(o => keyOf(o) === k && !o.h && !(o.kind === 'sys' && /^📞/.test(o.text) && srOf(k))).sort((a, b) => a.at - b.at);
 const unseen = k => inRoom(k).filter(o => !o.mine && !hid(o) && (!o.sn || o.dr)).length;
 const unN = k => inRoom(k).filter(o => !o.mine && !hid(o) && !o.sn).length;
 const inVault = f => [...items.values()].filter(o => o.v && (f == null || (o.folder || '') === f)).sort((a, b) => (b.va || b.at) - (a.va || a.at));
@@ -1709,7 +1710,7 @@ const dkO = new MutationObserver(dark);
 /* 공부방 맨 위에 늘 보이는 안내 */
 function pin() {
   const e = q('#pin'), rm = !!K && view.pg === 'room', on = rm && !!st && !st.closed && !view.pinX; q('.p').classList.toggle('rm', rm); e.hidden = !on;
-  if (on) { const x = ttlOf(view.k) ? '하루 뒤 모두 사라져요 · 남길 자료는 다운받아 주세요' : '대화방이 없어지면 다운로드하지 않은 자료와 보안 파일이 사라져요'; if (e.dataset.x !== x) { e.dataset.x = x; e.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 7A2.500 2.500 0 0 1 5 4.500h4l2 2h8A2.500 2.500 0 0 1 21.500 9v8.500A2.500 2.500 0 0 1 19 20H5a2.500 2.500 0 0 1-2.500-2.500z" fill="#f7b500"/><path d="M2.500 10h19v7.500A2.500 2.500 0 0 1 19 20H5a2.500 2.500 0 0 1-2.500-2.500z" fill="#ffd23e"/></svg><span>${x}</span><button data-act="pinX" aria-label="안내 닫기">${ic('x')}</button>`; } }
+  if (on) { const x = ttlOf(view.k) ? '하루 뒤 모두 사라져요 · 남길 자료는 길게 눌러 자료함에 담아 두세요' : '대화방이 없어지면 다운로드하지 않은 자료와 보안 파일이 사라져요'; if (e.dataset.x !== x) { e.dataset.x = x; e.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 7A2.500 2.500 0 0 1 5 4.500h4l2 2h8A2.500 2.500 0 0 1 21.500 9v8.500A2.500 2.500 0 0 1 19 20H5a2.500 2.500 0 0 1-2.500-2.500z" fill="#f7b500"/><path d="M2.500 10h19v7.500A2.500 2.500 0 0 1 19 20H5a2.500 2.500 0 0 1-2.500-2.500z" fill="#ffd23e"/></svg><span>${x}</span><button data-act="pinX" aria-label="안내 닫기">${ic('x')}</button>`; } }
 }
 function head(t, back, more, sub, pre) { puCard(1); pin(); q('header').dataset.h = ''; q('header').innerHTML = `${back ? `<button class="i" data-act="back" aria-label="뒤로">${ic('back')}</button>` : ''}${pre || ''}<div class="hd"><h1>${esc(t)}</h1>${sub ? sub[0] === '<' ? sub : `<small>${sub}</small>` : ''}</div><span id="busy" class="m" role="status">${esc(busy)}</span>${more || ''}${K && st && !st.closed ? '' : `<button class="i" data-act="close" aria-label="닫기">${ic('x')}</button>`}`; }
 /* 대화방 머리: 얼굴(여럿이면 방 그림) · 이름 · 온라인 또는 몇 명 */
@@ -1722,21 +1723,29 @@ const callFace = k => { const d = document.createElement('div'); d.innerHTML = r
 let callP = null, callAt = 0, callQ = Promise.resolve(); const ringM = new Map();   /* 통화 번호 → 그 신호의 번호표 앞부분 */
 function callMod() {
   return callP = callP || loadJs('vault-call.js', () => !!window.VaultCall).then(() => VaultCall.attach({ ringStop: 1, sec: k => !!srOf(k), ringIs: (rid, id) => !!rid && ringM.has(id) && String(rid).slice(0, 16) === ringM.get(id), ok: callOk, name: k => roomName(k), face: callFace, now: now1,
-    send: async (k, sig, ring) => { const k0 = K; if (!k0) throw new Error('x'); await ready(); if (K !== k0) throw new Error('x'); const x = { kind: 'room', text: JSON.stringify({ call: sig, ...(sigOn(k) ? {} : ownR(k)) }), ring: ring === 2 ? 2 : ring ? 1 : 0 }; if (x.ring === 1) rgO = { k, s: sig.id, x, at: Date.now(), a: k0 }; else if (rgO && rgO.s === sig.id) rgO = null; await sendOne(x, k, 0, () => { }); },
-    note: async (k, t) => { const at = callAt; if (!K || fol) return; if (sigOn(k)) { await noteM(k, t, at); if (sigA) H.call({ op: 'sigx', r: k, a: sigA }).catch(() => { }); } else await note(k, t, at); if (view.pg === 'room' && view.k === k) paintLog(); else soft(); } })).catch(e => { callP = null; throw e; });
+    send: async (k, sig, ring) => { const k0 = K; if (!k0) throw new Error('x'); await ready(); if (K !== k0) throw new Error('x'); const x = { kind: 'room', text: JSON.stringify({ call: sig, ...(sigOn(k) ? {} : ownR(k)) }), ring: ring === 2 ? 2 : ring ? 1 : 0 }; if (x.ring === 1) rgO = { k, s: sig.id, x, at: Date.now(), a: k0 }; else if (rgO && rgO.s === sig.id) rgO = null; const T = /^(off|ans)$/.test(sig.t); if (T) ct1(sig.t + ' 보내기 시작'); await sendOne(x, k, 0, () => { }); if (T) ct1(sig.t + ' 보냄'); },
+    note: async (k, t) => { const at = callAt; if (!K || fol) return; if (srOf(k)) { if (sigOn(k) && sigA) H.call({ op: 'sigx', r: k, a: sigA }).catch(() => { }); return; } await note(k, t, at);   /* 1.18.3 보안 대화방은 통화 줄을 아예 안 그림 (오너 결정) */ if (view.pg === 'room' && view.k === k) paintLog(); else soft(); } })).catch(e => { callP = null; throw e; });
 }
 /* 1.18.1 상대가 꺼진 앱의 받기 화면에서 [거절]: 서버가 전화 신호 번호로 알려 줌 → 지금 울리는 바로 그 전화만 끝내고, 상대의 다른 기기도 멈추게 끊음 신호를 보냄. 이미 받은 전화는 건드리지 않음 */
 let rgO = null;
 function ringNo(id) { const g = rgO; if (!g || !id || g.x.sid !== id || g.a !== K || Date.now() - g.at > 60000 || !callOn()) return; rgO = null; if (VaultCall.srvRej) VaultCall.srvRej(g.s); else VaultCall.signal({ k: g.k, from: '', me: false, at: now1(), sig: { v: 1, t: 'rej', id: g.s } }).catch(() => { }); sendOne({ kind: 'room', text: JSON.stringify({ call: { v: 1, t: 'bye', id: g.s }, ...ownR(g.k) }), ring: 2 }, g.k, 0, () => { }).catch(() => { }); }
-/* 1.18.2 보안 대화방의 전화는 기록을 남기지 않음 (서버 1.9.2). 신호는 서버 저장소에 안 적히고 45초 안에 버려짐. 휴대폰에도 '음성 통화' 줄을 저장하지 않고 화면에만 두어, 앱을 닫거나 잠그면 사라짐 */
-const sigOn = k => srOf(k) && verOk(1, 9, 2), noteM = async (k, text, at) => { const id = 's' + hex(rnd(16)); items.set(id, { id, room: k, f: '', name: '', kind: 'sys', text, at: at || Date.now(), size: 0, n: 0, mine: 0, v: 0, h: 0, sn: 1, rd: 1, rs: 1, dr: 0, ex: 0, tm: 1 }); };
+/* 1.18.2 보안 대화방의 전화는 기록을 남기지 않음 (서버 1.9.2). 신호는 서버 저장소에 안 적히고 45초 안에 버려짐. 휴대폰에도 '음성 통화' 줄을 적지도 그리지도 않음 */
+const sigOn = k => srOf(k) && verOk(1, 9, 2);
 let sigA = 0, sigR = 0, sigK = null; const sigSeen = new Set();
+async function sigIn(z, k0) { if (z.now < sigA - 60000) sigA = 0; for (const m of z.L || []) { sigA = Math.max(sigA, +m.at || 0); if (sigSeen.has(m.id) || !srOf(m.r)) continue; if (sigSeen.size > 300) sigSeen.clear(); sigSeen.add(m.id); try { await receive(Object.assign(m, { sg: 1 }), () => K === k0); } catch (e) { } if (K !== k0) return; } }
+/* 1.18.3 휴대폰 받기 화면에서 [받기] 를 누르고 돌아온 때: 잠든 사이 죽은 연결을 기다리지 않고 새 길로 전화 신호를 바로 받아 옴 (보안 대화방의 신호는 45초 뒤 없어짐). 이미 화면에 떠 있으면 할 일이 없음 */
+let rpR = 0; const ctL = [], ct1 = n => { ctL.push([Date.now(), n]); if (ctL.length > 40) ctL.shift(); };   /* 받기까지의 단계별 때: 기억에만 둠 (Vault.callT) */
+async function ringPull() {
+  if (rpR) return; rpR = 1; try { if (ls && Date.now() - lrx > 3000) ls.mnmEnd();   /* 답(ans)도 새 연결로 감 */
+   
+    for (const t0 = Date.now(); Date.now() - t0 < 25000 && !callOn();) { if (K && st && st.rooms && !st.cached && !st.other && !st.closed && !fol && callAble() && verOk(1, 9, 2) && st.rooms.some(g => g.s)) { const k0 = K; if (sigK !== k0) { sigK = k0; sigA = 0; sigSeen.clear(); } try { const z = await H.call({ op: 'sigs', a: sigA, hq: 1 }); if (K === k0) await sigIn(z, k0); } catch (e) { } await callQ; } if (!callOn()) await wait(K ? 700 : 150); } } finally { rpR = 0; }
+}
 async function sigGet() {
   if (!K || !st || !st.rooms || st.other || st.closed || fol || !callAble()) return; if (sigR) { sigR = 2; return; } sigR = 1; const k0 = K; if (sigK !== k0) { sigK = k0; sigA = 0; sigSeen.clear(); }
-  try { do { sigR = 1; const z = await H.call({ op: 'sigs', a: sigA }); if (K !== k0) return; if (z.now < sigA - 60000) sigA = 0; for (const m of z.L || []) { sigA = Math.max(sigA, +m.at || 0); if (sigSeen.has(m.id) || !srOf(m.r)) continue; if (sigSeen.size > 300) sigSeen.clear(); sigSeen.add(m.id); try { await receive(Object.assign(m, { sg: 1 }), () => K === k0); } catch (e) { } if (K !== k0) return; } } while (sigR === 2); } catch (e) { } finally { sigR = 0; }
+  try { do { sigR = 1; const z = await H.call({ op: 'sigs', a: sigA }); if (K !== k0) return; await sigIn(z, k0); if (K !== k0) return; } while (sigR === 2); } catch (e) { } finally { sigR = 0; }
 }
 /* 늦게 받은 부재중은 전화가 온 때로 적음 */
-function callSig(k, m, me, sig) { if (!callAble() || !sig || typeof sig !== 'object') return; if (rgO && rgO.s === sig.id) rgO = null;   /* 상대가 답함 */ if (m.sg && !me && sig.t === 'off' && seeNow()) H.call({ op: 'sigk', id: m.id }).catch(() => { });   /* 화면에 띄웠음 → 구글 · 애플 벨이 필요 없음 */ if (fols && !me && sig.t === 'off' && now1() - m.at < 45000 && callOk(k)) toW({ t: 'tc', n: roomName(k), h: K.acc }); const k0 = K; callQ = callQ.then(callMod).then(async () => {   /* 받은 차례대로 하나씩: '끊음'이 '전화 옴'을 앞지르면 끝난 전화가 울림 */
+function callSig(k, m, me, sig) { if (!callAble() || !sig || typeof sig !== 'object') return; if (!me && /^(off|ans)$/.test(sig.t)) ct1(sig.t + ' 받음'); if (rgO && rgO.s === sig.id) rgO = null;   /* 상대가 답함 */ if (m.sg && !me && sig.t === 'off' && seeNow()) H.call({ op: 'sigk', id: m.id }).catch(() => { });   /* 화면에 띄웠음 → 구글 · 애플 벨이 필요 없음 */ if (fols && !me && sig.t === 'off' && now1() - m.at < 45000 && callOk(k)) toW({ t: 'tc', n: roomName(k), h: K.acc }); const k0 = K; callQ = callQ.then(callMod).then(async () => {   /* 받은 차례대로 하나씩: '끊음'이 '전화 옴'을 앞지르면 끝난 전화가 울림 */
     if (sig.t === 'off' && !me && m.id) { const h = b64u(new Uint8Array(await SC.digest('SHA-256', te.encode('ring|' + m.id))).slice(0, 12)); if (ringM.size > 20) ringM.clear(); ringM.set(sig.id, h); } if (K !== k0) return; callAt = me || now1() - m.at < 45000 ? 0 : m.at; try { VaultCall.signal({ k, from: m.f, me, at: m.at, sig }).catch(() => { }); } finally { callAt = 0; } }).catch(() => { }); }
 function roomHead() {
   const k = view.k, g = isG(k) && groupOf(k), f = !isG(k) && friendOf(k), pre = roomPic(k), tw = g && g.mem.length === 2 && g.mem.find(m => m.c !== st.code), ln = tw ? tw.w ? '<small class="on x"><i></i>아직 안 들어왔어요</small>' : seenLine(tw.c) : '', nOn = g && !tw ? g.mem.filter(m => m.c !== st.code && isOn(m.c)).length : 0, wb = winOk(k) ? `<button class="i" data-act="winO" data-v="${k}" aria-label="새 창으로 열기" title="새 창으로 열기">${ic('win')}</button>` : '', sub = g ? ln ? srOf(k) ? ln.replace('</small>', ' · 🔒 보안</small>') : ln : `<small class="pp">${ic('two')}${g.mem.length}명${nOn ? ` · ${nOn}명 온라인` : ''}${srOf(k) ? ' · 🔒 보안' : ''}</small>` : f ? seenLine(k) : '', more = `${wb}${callHw() && callSee(k) ? `<button class="i" data-act="call" aria-label="음성 전화 걸기" title="음성 전화 걸기">${ic('tel')}</button>` : ''}<button class="i" data-act="find" aria-label="글 찾기">${ic('find')}</button>${g || f ? `<button class="i" data-act="info" aria-label="대화방 정보">${ic('dots')}</button>` : ''}`;
@@ -2218,7 +2227,7 @@ const PG = {
     head('대화방 정보', 1);
     body(`<div class="c inf"><div class="rpb">${roomPic(k)}</div><b class="nm">${esc(roomName(k))}${g ? ` <small>${g.mem.length}명</small>` : ''}</b>
     ${g && (box.rooms[k] || {}).d ? `<small>${esc(box.rooms[k].d)}</small>` : ''}${srOf(k) ? '<small>🔒 보안 대화방 · 인터넷에 연결되어 있을 때만 지난 대화가 보여요</small><small>' + NOAI + '</small>' : ''}${g ? `<button data-act="nick" data-v="${k}">대화방 이름 · 사진 바꾸기</button>` : `<button data-act="friend" data-v="${k}">친구 정보 · 안전 번호</button>`}<button data-act="invite"${dis}>친구 초대</button>${own && newSrv() ? `<button data-act="linkGo" data-v="${k}"${dis}>카카오톡 · 단톡방으로 초대</button>${g.lk ? `<button data-act="unlink" data-v="${k}"${dis}>초대 링크 끊기</button>` : ''}` : ''}
-    <label class="tg"><span class="g"><b>새 글 알림</b></span><input type="checkbox" role="switch" class="sw" data-mu="${k}" aria-label="새 글 알림"${muted(k) ? '' : ' checked'}></label>${sigOn(k) && callHw() ? `<div class="tgi"><label class="tg"><span class="g"><b>앱을 보고 있을 때만 전화 받기<button type="button" class="i" data-act="ncI" aria-label="앱을 보고 있을 때만 전화 받기 설명">${ic('inf')}</button></b></span><input type="checkbox" role="switch" class="sw" data-nc="${k}" aria-label="앱을 보고 있을 때만 전화 받기"${box.nc[k] ? ' checked' : ''}></label></div>` : ''}${own ? `<label class="tg"><span class="g"><b>누구나 이름 · 사진 바꾸기</b></span><input type="checkbox" role="switch" class="sw" id="rol" aria-label="누구나 이름 · 사진 바꾸기"${(box.rooms[k] || {}).ol ? '' : ' checked'}${dis}></label>` : ''}<label class="tk"><input type="checkbox" id="ttl" aria-label="하루 뒤 지우기"${ttlOf(k) ? ' checked' : ''}${(g && !own) || st.other ? ' disabled' : ''}><span class="g"><b>하루 뒤 지우기</b><small>${g ? own ? '방장인 나만 바꿀 수 있어요. ' : '방장만 바꿀 수 있어요. ' : '두 사람 모두 바꿀 수 있어요. '}켜면 전에 나눈 것까지 이 대화방의 글과 자료가 하루 뒤 모두에게서 지워져요. 다운받은 것은 남아요.</small></span></label></div>
+    <label class="tg"><span class="g"><b>새 글 알림</b></span><input type="checkbox" role="switch" class="sw" data-mu="${k}" aria-label="새 글 알림"${muted(k) ? '' : ' checked'}></label>${sigOn(k) && callHw() ? `<div class="tgi"><label class="tg"><span class="g"><b>앱을 보고 있을 때만 전화 받기<button type="button" class="i" data-act="ncI" aria-label="앱을 보고 있을 때만 전화 받기 설명">${ic('inf')}</button></b></span><input type="checkbox" role="switch" class="sw" data-nc="${k}" aria-label="앱을 보고 있을 때만 전화 받기"${box.nc[k] ? ' checked' : ''}></label></div>` : ''}${own ? `<label class="tg"><span class="g"><b>누구나 이름 · 사진 바꾸기</b></span><input type="checkbox" role="switch" class="sw" id="rol" aria-label="누구나 이름 · 사진 바꾸기"${(box.rooms[k] || {}).ol ? '' : ' checked'}${dis}></label>` : ''}<label class="tg${g && !own ? ' no' : ''}"><span class="g"><b>하루 뒤 지우기</b><small>${g ? own ? '방장인 나만 바꿀 수 있어요. ' : '방장만 바꿀 수 있어요. ' : '두 사람 모두 바꿀 수 있어요. '}켜면 전에 나눈 것까지 이 대화방의 글과 자료가 하루 뒤 모두에게서 지워져요. 자료함에 담은 것은 남아요.</small></span><input type="checkbox" role="switch" class="sw" id="ttl" aria-label="하루 뒤 지우기"${ttlOf(k) ? ' checked' : ''}${(g && !own) || st.other ? ' disabled' : ''}></label></div>
     <div class="tb3 al3">${(z => [['img', 'pic', '사진 · 동영상'], ['file', 'doc', '파일'], ['link', 'fwd', '링크']].map(([v, i, n]) => `<button data-act="all" data-v="${k}|${v}">${ic(i)}<span>${n}</span><small>${z[v].length}</small></button>`).join(''))(ALL(k))}</div>
     ${g ? `<div class="tt">함께하는 사람</div><div class="ls">${g.mem.map(m => { const t = `${av(m.name, m.c)}<span class="g"><b>${esc(m.name)}${m.c === st.code ? ' <small>나</small>' : ''}</b>${m.c === g.own ? '<small>방장</small>' : ''}${m.c === st.code ? '' : m.w ? '<small>초대함 · 아직 안 들어왔어요</small>' : m.pk && !m.ok ? '<small>지금은 대화방을 쓸 수 없는 상태예요</small>' : seenLine(m.c)}</span>`; return m.pk ? `<div class="rr"><button class="rw" data-act="friend" data-v="${m.c}" aria-label="${esc(m.name)} 정보">${t}</button>${own ? `<button class="t" style="margin-right:8px" data-act="kick" data-v="${m.c}" aria-label="${esc(m.name)} 내보내기"${dis}>내보내기</button>` : ''}</div>` : `<div class="rw">${t}</div>`; }).join('')}</div>` : ''}
     <button class="ob gy" data-act="clear" data-v="${k}">${ic('trash')}대화 지우기</button><small class="hint">내 휴대폰에서만 지워져요. 상대에게는 그대로 있어요.</small>
@@ -2963,8 +2972,10 @@ async function onSubmit(e) {
 }
 /* 오래 떠나 있으면 자료함만 잠금 */
 document.addEventListener('visibilitychange', () => visC());
+/* 앱을 열면 '음성 통화가 왔어요' 알림은 치움 */
+const bellX = () => { try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(g => g && g.getNotifications ? g.getNotifications() : []).then(L => L.forEach(n => { if (n.tag === 'mnm-call') n.close(); })).catch(() => { }); } catch (e) { } };
 function visC() {
-  const s = seeNow(), was = visW; visW = s; if (!s && !was) return; seeing(); if (!s) { hidAt = Date.now(); dftEnd(view); if (view.pg === 'room') view.away = 1; return; } const un0 = view.pg === 'room' && !view.away && view.un; view.away = 0;
+  const s = seeNow(), was = visW; visW = s; if (!s && !was) return; if (s) bellX(); seeing(); if (!s) { hidAt = Date.now(); dftEnd(view); if (view.pg === 'room') view.away = 1; return; } const un0 = view.pg === 'room' && !view.away && view.un; view.away = 0;
   if (host && host.isConnected && K && K.rl && hidAt && Date.now() - hidAt > IDLE && !view.run && !sending && !callOn()) { root.querySelectorAll('.dlg').forEach(d => d.remove()); lock(); start(); return; }
   if (host && host.isConnected && K) { if (hidAt && Date.now() - hidAt > IDLE && !view.run && !callOn()) lockVault(); if (!was && view.pg === 'room') { paintLog(); const e = un0 && q('#log .un'), m = q('main'); if (e) { const y = e.getBoundingClientRect().top - m.getBoundingClientRect().top; if (y < 60) m.scrollTop += y - 60; } V.badge(true); } if (!view.pg || view.pg === 'room') refresh(); } else V.badge();
 }
@@ -3011,6 +3022,7 @@ const V = window.Vault = {
   close(force) { if (!force && (view.run || sending)) { toast('보내는 중이에요 · 끝난 뒤 닫아 주세요'); return; } if (force) { fcOff(); dropL(); lForget(); puDrop(); } else keepL(); rGate = null; hush(); dftEnd(view); const bq = boxQ; lock(); pz = 0; if (own) bq.catch(() => { }).then(() => { if (!K) { freeW(); sayW('free'); } }); if (host) { body(''); host.remove(); q('footer').innerHTML = ''; root.querySelectorAll('.dlg').forEach(d => d.remove()); } V.badge(true); },
   /* 라운지의 '최근 활동': 이 기기에 잠가 둔 것만 읽음 (서버에 묻지 않음 · 화면과 저장된 것은 안 바뀜). 공부방을 지문으로 잠갔거나 아직 안 만들었으면 null
      → [{ k, name, pic, last, at, n, inv }] · 눌렀을 때는 Vault.open('room:' + k) */
+  callT: () => ctL.map(x => x.slice()),
   async recent(max = 3) { try { return await recent(max); } catch (e) { return null; } },
   /* 새 서버가 '바뀐 것이 있다'고 알림 (실시간 연결이 부름) */
   nudge() {
