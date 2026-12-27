@@ -98,13 +98,13 @@ public class CallPlugin extends Plugin {
     private void permDone(PluginCall call) { perm(call); }
 
     /* 1.0.12 받기 화면의 건 사람 사진: 웹(자료함)이 사진을 물을 주소와 이 기기 전용 열쇠를 맡겨 둠
-       ringPic({url:'https://…?id={id}', tok}) · 지우기는 ringPic({}) 또는 off(). 앱이 꺼져 있어도 받기 화면이 이것으로 1.5초 안에 사진을 받아 봄
+       ringPic({url:'https://…?id={id}', tok, rej:'https://…(거절 POST)?id={id}'}) · 지우기는 ringPic({}) 또는 off(). 앱이 꺼져 있어도 받기 화면이 이것으로 1.5초 안에 사진을 받아 봄
        주소는 https 만 · 답은 그림(jpeg/png/webp, 256KB 까지) */
     @PluginMethod
     public void ringPic(PluginCall call) {
-        String u = call.getString("url", ""), t = call.getString("tok", "");
+        String u = call.getString("url", ""), t = call.getString("tok", ""), r = call.getString("rej", "");
         SharedPreferences.Editor e = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit();
-        if (u == null || !u.startsWith("https://") || t == null || t.isEmpty()) e.remove("picUrl").remove("picTok"); else e.putString("picUrl", u).putString("picTok", t);
+        if (u == null || !u.startsWith("https://") || t == null || t.isEmpty()) e.remove("picUrl").remove("picTok").remove("rejUrl"); else { e.putString("picUrl", u).putString("picTok", t); if (r != null && r.startsWith("https://")) e.putString("rejUrl", r); else e.remove("rejUrl"); }
         e.apply(); call.resolve(new JSObject().put("ok", true));
     }
 
@@ -176,7 +176,7 @@ public class CallPlugin extends Plugin {
     /* 로그아웃: 구글 알림 주소를 지우고 저장한 것도 지움 */
     @PluginMethod
     public void off(PluginCall call) {
-        getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().remove("fcm").remove("picUrl").remove("picTok").apply();
+        getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().remove("fcm").remove("picUrl").remove("picTok").remove("rejUrl").apply();
         RingService.web = false; RingService.cancel(getContext());
         try {
             com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken().addOnCompleteListener(t -> call.resolve(new JSObject().put("ok", t.isSuccessful())));

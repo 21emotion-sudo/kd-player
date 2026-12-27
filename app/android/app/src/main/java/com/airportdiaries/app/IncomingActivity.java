@@ -31,12 +31,12 @@ public class IncomingActivity extends Activity {
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         try { androidx.core.view.WindowInsetsControllerCompat w = androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()); w.setAppearanceLightStatusBars(false); w.setAppearanceLightNavigationBars(false); } catch (Exception e) { }
         IncomingView v = new IncomingView(this, getString(R.string.app_name), new IncomingView.Act() {
-            @Override public void no() { RingService.cancel(IncomingActivity.this); finish(); }
+            @Override public void no() { decline(); }
             @Override public void yes() { answer(); }
         });
         // 화면 읽기(TalkBack)에서도 받기·닫기
         androidx.core.view.ViewCompat.addAccessibilityAction(v, "받기", (vv, a) -> { answer(); return true; });
-        androidx.core.view.ViewCompat.addAccessibilityAction(v, "닫기", (vv, a) -> { RingService.cancel(this); finish(); return true; });
+        androidx.core.view.ViewCompat.addAccessibilityAction(v, "거절", (vv, a) -> { decline(); return true; });
         setContentView(v);
         photo(v, getIntent().getStringExtra("id"));
         long ms = getIntent().getLongExtra("ms", 45000);
@@ -55,13 +55,38 @@ public class IncomingActivity extends Activity {
                 c.setConnectTimeout(1500); c.setReadTimeout(1500); c.setRequestProperty("Authorization", "Bearer " + t); c.setInstanceFollowRedirects(false);
                 if (c.getResponseCode() != 200) return;
                 String ct = String.valueOf(c.getContentType());
-                if (!ct.startsWith("image/")) return;
                 java.io.InputStream in = c.getInputStream(); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
-                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); if (o.size() > 256 * 1024) return; }
-                final android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeByteArray(o.toByteArray(), 0, o.size());
-                if (b != null) runOnUiThread(() -> { if (!isFinishing()) v.setPhoto(b); });
+                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); if (o.size() > 400 * 1024) return; }
+                byte[] img = null; String nm = null;
+                if (ct.startsWith("image/")) img = o.toByteArray();
+                else if (ct.startsWith("application/json")) {   // { name, pic: base64 그림 } (둘 다 없어도 됨)
+                    org.json.JSONObject j = new org.json.JSONObject(o.toString("UTF-8"));
+                    nm = j.optString("name", ""); String pc = j.optString("pic", "");
+                    if (pc.startsWith("data:")) pc = pc.substring(pc.indexOf(',') + 1);
+                    if (!pc.isEmpty()) img = android.util.Base64.decode(pc, android.util.Base64.DEFAULT);
+                }
+                final android.graphics.Bitmap b = img == null ? null : android.graphics.BitmapFactory.decodeByteArray(img, 0, img.length);
+                final String fn = nm == null ? "" : nm.replaceAll("[\\p{Cntrl}]", "").trim();
+                runOnUiThread(() -> { if (isFinishing()) return; if (b != null) v.setPhoto(b); if (!fn.isEmpty()) v.setName(fn.length() > 40 ? fn.substring(0, 40) : fn); });
             } catch (Exception e) { } finally { if (c != null) c.disconnect(); }
         }).start();
+    }
+
+    /* 거절: 벨을 끄고, 웹이 맡겨 둔 주소로 서버에 '거절' 을 알림 → 건 사람 화면에 '지금은 받을 수 없어요' */
+    private void decline() {
+        final String id = getIntent().getStringExtra("id");
+        android.content.SharedPreferences sp = getSharedPreferences("mnm_call", MODE_PRIVATE);
+        final String u = sp.getString("rejUrl", ""), t = sp.getString("picTok", "");
+        if (id != null && id.matches("[A-Za-z0-9_-]{4,64}") && !u.isEmpty() && !t.isEmpty()) new Thread(() -> {
+            java.net.HttpURLConnection c = null;
+            try {
+                c = (java.net.HttpURLConnection) new java.net.URL(u.replace("{id}", id)).openConnection();
+                c.setConnectTimeout(4000); c.setReadTimeout(4000); c.setRequestMethod("POST"); c.setDoOutput(true); c.setInstanceFollowRedirects(false);
+                c.setRequestProperty("Authorization", "Bearer " + t); c.setRequestProperty("Content-Type", "application/json");
+                c.getOutputStream().write(("{\"id\":\"" + id + "\"}").getBytes("UTF-8")); c.getResponseCode();
+            } catch (Exception e) { } finally { if (c != null) c.disconnect(); }
+        }).start();
+        RingService.cancel(this); finish();
     }
 
     private void answer() {
