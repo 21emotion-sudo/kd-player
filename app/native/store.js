@@ -295,6 +295,7 @@ html.dark #memEnd{background:#3a2f12!important;border-color:#6b5a24!important;co
     else if (b.dataset.act === 'restore') restore();
     else if (b.dataset.act === 'manage') manage();
   });
+  bakMount(acct);
   const del = document.createElement('button'); del.className = 'btn g'; del.id = 'acctDel'; del.textContent = '계정 삭제';
   del.onclick = delAccount; acct.appendChild(del);
   // 설정이 열릴 때마다 멤버십 칸을 새로 그림. 2.0 처음 화면은 위 줄 단추(#bSet) 말고 큰 칸·다른 길로도 openSet()을 부르므로 openSet 자체를 감쌈
@@ -302,6 +303,34 @@ html.dark #memEnd{background:#3a2f12!important;border-color:#6b5a24!important;co
   if (typeof window.openSet === 'function') { const o = window.openSet; window.openSet = function () { const r = o.apply(this, arguments); try { onSet(); } catch (e) { } return r; }; }
   else document.getElementById('bSet').addEventListener('click', onSet);
   render();
+}
+/* ------------------------------------------------------------ 1.0.15 휴대폰 백업 (안드로이드 · 기본 꺼짐 – 오너 12-27 "기본으로 꺼 주세요, 옵션으로 두세요, 안내해 주세요")
+   네이티브 MnmBackup(get/set) + MnmBackupAgent: 꺼져 있으면 구글 백업·새 폰으로 옮기기에 이 앱 자료가 하나도 안 실림.
+   켜도 통화 흔적과 자료함 열쇠(휴대폰 보안 칩)는 늘 빠짐 */
+const BAK = NATIVE && !IOS && Capacitor.isPluginAvailable('MnmBackup') ? Capacitor.registerPlugin('MnmBackup') : null;
+const BAK_INFO = '휴대폰 백업 안내\n\n' +
+  '• 기본은 꺼짐: 로그인 정보와 이 앱의 자료가 구글 백업이나 \'새 휴대폰으로 옮기기\'에 실리지 않아요. 휴대폰을 바꾸거나 앱을 다시 깔면 로그인부터 새로 해요.\n' +
+  '• 켜면: 새 휴대폰에서 로그인과 앱 설정이 이어질 수 있어요. 백업은 내 구글 계정에 저장돼요.\n' +
+  '• 어느 쪽이든: 비밀 자료함 열쇠는 이 휴대폰의 보안 칩 밖으로 나가지 않아, 새 휴대폰에서는 자료함 기기 연결(QR)을 다시 해야 해요. 통화 기록(벨이 온 때 등)은 백업에 넣지 않아요.\n' +
+  '• 끄기 전에 이미 올라간 예전 백업은 휴대폰 설정 › Google › 백업에서 지울 수 있어요.';
+function bakMount(acct) {
+  if (!BAK || document.getElementById('bakSet')) return;
+  const w = document.createElement('div'); w.id = 'bakSet'; w.className = 'set';   // 로그인과 상관없이 보이게 – 계정 칸(#acctSet, 로그인 때만 보임) 바로 뒤 별도 칸
+  w.innerHTML = '<div class="lb">휴대폰 백업</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px"><button class="btn g" id="bakTg" style="padding:5px 12px;font-size:13px">…</button><a href="#" id="bakQ" style="font-size:13px;color:var(--accent)">무엇인가요?</a></div>' +
+    '<div id="bakNote" style="font-size:12px;color:var(--mute);line-height:1.5;margin-top:4px"></div>';
+  acct.parentNode.insertBefore(w, acct.nextSibling);
+  const tg = w.querySelector('#bakTg'), note = w.querySelector('#bakNote');
+  const show = on => {
+    tg.textContent = on ? '켜짐 – 끄기' : '꺼짐 – 켜기'; tg.dataset.on = on ? '1' : '';
+    note.textContent = on ? '이 앱의 자료가 구글 백업·새 휴대폰 옮기기에 실려요 (자료함 열쇠·통화 기록은 빼고).' : '이 앱의 자료는 구글 백업·새 휴대폰 옮기기에 실리지 않아요 (기본).';
+  };
+  BAK.get().then(r => show(!!(r && r.on))).catch(() => show(false));
+  w.querySelector('#bakQ').onclick = e => { e.preventDefault(); alert(BAK_INFO); };
+  tg.onclick = async () => {
+    const on = !tg.dataset.on;
+    if (on && !confirm(BAK_INFO + '\n\n휴대폰 백업을 켤까요?')) return;
+    try { const r = await BAK.set({ on }); show(!!(r && r.on)); toast(r && r.on ? '휴대폰 백업을 켰어요' : '휴대폰 백업을 껐어요'); } catch (e) { toast('바꾸지 못했어요'); }
+  };
 }
 let lastQuiet = 0;
 async function refreshQuiet() {          // 설정을 열 때: 가격·잔 수를 조용히 새로 읽음 (1분에 한 번)
@@ -432,27 +461,47 @@ if (NATIVE) {
 
 /* ------------------------------------------------------------ 2026-12-20 앱 실시간 갱신 (native/live.js): 웹판이 바뀌면 바뀐 파일만 받아 다음에 열 때부터 씀 */
 let liveBusy = false, liveAt = 0, livePaused = 0, liveReady = false;
+/* 1.0.16 마지막 확인 결과를 live/last 에 남김 (벨 점검 화면 · 고장 찾기용 – 판 id·결과·시각만, 개인 정보 없음) */
+function liveNote(fs, what) { try { fs.write('live/last', new Date().toISOString().slice(0, 19) + ' ' + String(what).slice(0, 120)).catch(() => { }); } catch (e) { } }
 async function liveRun(fs) {
-  if (liveBusy || Date.now() - liveAt < 3 * 3600e3) return; liveBusy = true; liveAt = Date.now();
+  if (liveBusy || Date.now() - liveAt < 30 * 60e3) return; liveBusy = true; liveAt = Date.now();   // 1.0.16: 3시간 → 30분
   try {
     const base = await (await fetch('live-base.json', { cache: 'no-store' })).json();
     const info = await App.getInfo();
     const r = await liveUpdate({ fs, net: fetchNet, base, build: info.build });
-    if (r && r.done) liveReady = true;
-  } catch (e) { liveAt = Date.now() - 2 * 3600e3; }   // 실패 → 1시간 뒤 다시
+    liveNote(fs, r && (r.done ? 'ok ' + r.done : r.skip ? 'skip ' + r.skip : '?'));
+    if (r && r.done) { liveReady = true; liveOffer(); }
+  } catch (e) { liveAt = Date.now() - 20 * 60e3; liveNote(fs, 'err ' + ((e && e.message) || e)); }   // 실패 → 10분 뒤 다시
   finally { liveBusy = false; }
 }
 function liveIdle() { const a = [...document.querySelectorAll('audio,video')]; return !a.some(x => !x.paused && !x.ended); }
+function liveCall() { try { return !!(window.VaultCall && VaultCall.busy()); } catch (e) { return false; } }
+/* 1.0.16 새 판을 다 받으면 위 줄의 [업데이트 ↻] 단추를 보임 (웹판과 같은 단추 · 누르면 다시 열림 → 네이티브가 그 자리에서 새 판으로 바꿈).
+   통화 중이면 끝난 뒤에. 듣는 중·입력 중이 아니고 앱을 막 켠 참(20초 안)이면 묻지 않고 바로 다시 엶 */
+const liveT0 = Date.now();
+function liveUiBusy() {   // 설정·창이 열려 있거나 자료함/공부방이 떠 있으면 바로 다시 열지 않음
+  try { if (document.querySelector('.sheet.open,#veil.show')) return true; const v = document.getElementById('vaultHost'); return !!(v && v.getClientRects().length && getComputedStyle(v).display !== 'none'); } catch (e) { return true; }
+}
+function liveOffer() {
+  if (liveCall()) { setTimeout(liveOffer, 15000); return; }
+  const typing = (() => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value); })();
+  let rl = 0; try { rl = +sessionStorage.getItem('kdp.liveRl') || 0; } catch (e) { }
+  if (Date.now() - liveT0 < 20000 && Date.now() - rl > 600000 && liveIdle() && !typing && !liveUiBusy()) {   // 10분 안에 두 번 저절로 다시 열지는 않음 (혹시 바뀌지 않아 되풀이되는 일 막기)
+    try { sessionStorage.setItem('kdp.liveRl', String(Date.now())); } catch (e) { } location.reload(); return;
+  }
+  const u = document.getElementById('upd'); if (u) u.classList.add('show');
+  try { toast('새 판을 받았어요 · 위의 [업데이트 ↻] 를 누르면 바로 바뀌어요', 4000); } catch (e) { }
+}
 if (NATIVE) {
   const fs = capFs(Filesystem, Directory, Capacitor.getPlatform());
   // 화면이 제대로 떴으면 '시험 중' 표시를 지움 (새 판이 깨졌으면 여기까지 오지 못해 네이티브가 되돌림)
-  setTimeout(() => { if (typeof window.openSet === 'function' && document.querySelector('#sheetSet')) liveConfirm(fs).catch(() => { }); }, 4000);
-  setTimeout(() => liveRun(fs), 8000);
+  // 1.0.16: 4초 기다리지 않고 첫 화면이 준비되는 대로 (짧게 켰다 끄면 멀쩡한 판이 '되돌림'으로 남던 것) – 0.5초마다 15초까지
+  let lcN = 0; const lc = setInterval(() => { if (typeof window.openSet === 'function' && document.querySelector('#sheetSet')) { clearInterval(lc); liveConfirm(fs).catch(() => { }); setTimeout(() => liveRun(fs), 1500); } else if (++lcN > 30) clearInterval(lc); }, 500);
   App.addListener('pause', () => { livePaused = Date.now(); }).catch(() => { });
   App.addListener('resume', () => {
     const away = livePaused ? Date.now() - livePaused : 0;
     // 새 판을 받아 두었고 30분 넘게 다른 앱에 있다 돌아왔으면, 듣는 중이 아닐 때 새 판으로 다시 엶
-    if (liveReady && away > 30 * 60e3 && liveIdle()) { location.reload(); return; }
+    if (liveReady && away > 5 * 60e3 && liveIdle() && !liveCall()) { location.reload(); return; }   // 1.0.16: 30분 → 5분 · 통화 중 아님
     liveRun(fs);
   }).catch(() => { });
 }
