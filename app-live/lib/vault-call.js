@@ -16,7 +16,7 @@
    통화 한 통은 최대 max 분 (기본 180분 · 끝나기 5분 전에 알림) · 오너 결정 2026-12-26 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.5.4', RING = 45000, ICE_WAIT = 3000, ICE_FAST = 2000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.5.7', RING = 45000, ICE_WAIT = 3000, ICE_FAST = 2000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -269,14 +269,24 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   }
   /* 0.4.7 스토어 앱: 꺼진 앱의 받기 화면에서 이미 [받기] 를 눌렀으면 다시 묻지 않고 바로 받음.
      휴대폰이 기억한 '받기 누른 때(at) · 통화 id' 를 한 번만 물어봄 — 60초 안 · id 가 있으면 같은 통화일 때만 */
+  /* 0.5.6 앱이 켜진 채(화면만 꺼짐) 전화가 오면 웹이 먼저 받기 화면을 띄워 natAns 가 이미 한 번 '아직 안 받음'으로 끝남 → 휴대폰 받기 화면에서 [받기] 를 누르면 오는 'ring' 알림 때 다시 물어 바로 받음 */
+  let natHooked = 0;
+  function natHook() { if (natHooked) return; const N = nat(); if (!N || !N.addListener) return; natHooked = 1; try { N.addListener('ring', () => { const c = cur; if (c && c.dir === 'in' && c.st === 'in') natAns(c); }); } catch (e) { } }
+  /* 0.5.7 앱을 내려 둔(뒤에 있던) 채 [받기] → 'ring' 알림이 앱 화면이 다시 보이기 전에 와서, 숨은 화면에서 마이크를 열다 실패하던 것: 화면이 보일 때까지 (최대 8초) 기다렸다 받음 */
+  function whenSeen(f) {
+    if (document.visibilityState === 'visible') { f(); return; }
+    let done = 0; const go = () => { if (done) return; done = 1; document.removeEventListener('visibilitychange', on); clearTimeout(t); setTimeout(f, 150); };
+    const on = () => { if (document.visibilityState === 'visible') go(); }; document.addEventListener('visibilitychange', on); const t = setTimeout(go, 8000);
+  }
   function natAns(n) {
     const N = nat(); if (!N || !N.ans) return;
-    N.ans().then(v => { if (!v || !v.at || cur !== n || n.st !== 'in') return; if (Date.now() - v.at > 60000) return; if (v.id && v.id !== n.id && !(api && api.ringIs && api.ringIs(v.id, n.id))) return;   /* 0.4.8 FCM id 는 전화마다 새 번호표: 자료함이 그 전화의 것인지 확인 */ n.auto = 1; answer(); }).catch(() => { });
+    N.ans().then(v => { if (!v || !v.at || cur !== n || n.st !== 'in') return; if (Date.now() - v.at > 60000) return; if (v.id && v.id !== n.id && !(api && api.ringIs && api.ringIs(v.id, n.id))) return;   /* 0.4.8 FCM id 는 전화마다 새 번호표: 자료함이 그 전화의 것인지 확인 */ n.auto = 1; whenSeen(() => { if (cur === n && n.st === 'in') answer(); }); }).catch(() => { });
   }
   async function answer() {
     const c = cur; if (!c || c.st !== 'in') return; c.st = 'conn'; if (c.ring) c.ring(); c.ring = null; clearTimeout(c.to); paint();
     try {
-      c.ms = await mic(); if (cur !== c) { c.ms.getTracks().forEach(t => t.stop()); return; } wake(c); natBegin(c);
+      try { c.ms = await mic(); } catch (e) { if (!c.auto || c.micTry) throw e; c.micTry = 1; await new Promise(r => setTimeout(r, 800)); c.ms = await mic(); }   /* 0.5.7 바로 받기는 마이크 한 번 더 */
+      if (cur !== c) { c.ms.getTracks().forEach(t => t.stop()); return; } wake(c); natBegin(c);
       const pc = await pcMake(c); await pc.setRemoteDescription({ type: 'offer', sdp: c.off }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc); if (cur !== c) return;
       c.sas = await sasOf(pc.localDescription.sdp, c.off); paint(); await send(c, 'ans', { sdp: tune(pc.localDescription.sdp) });
       c.to = setTimeout(() => { if (cur === c && c.st === 'conn') finish(failT(c), 1); }, 20000);
@@ -322,8 +332,10 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
       if (api.ok && !api.ok(k)) return;
       const n = cur = { id: s.id, k, dir: 'in', st: 'in', off: s.sdp, at: m.at || at, priv: privOf(k, m) }; n.ui = ui(); paint(); n.ring = tone('in');
       n.to = setTimeout(() => { if (cur === n && n.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - n.at)));
-      n.iceP = iceList();   // 0.5.3 벨이 울리는 동안 통화 도우미 출입증을 미리 받아 둠 ([받기] 뒤 기다림 줄임)
-      natAns(n);
+      n.iceP = iceList();
+      /* 0.5.5 안드로이드 앱: 화면이 꺼졌거나 앱이 뒤에 있으면 휴대폰(네이티브)이 벨을 울리므로 여기 '띵동' 은 멈춤 (두 소리가 겹치던 것) */
+      { const N = nat(); if (N && N.fg) N.fg().then(v => { if (v && v.on === false && cur === n && n.st === 'in' && n.ring) { n.ring(); n.ring = null; } }).catch(() => { }); }   // 0.5.3 벨이 울리는 동안 통화 도우미 출입증을 미리 받아 둠 ([받기] 뒤 기다림 줄임)
+      natHook(); natAns(n);
       return;
     }
     if (!mine) return;
