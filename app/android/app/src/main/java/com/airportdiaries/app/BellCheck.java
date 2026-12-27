@@ -70,6 +70,7 @@ final class BellCheck {
         b.append(ok(perm && all)).append(" 알림 허락\n");
         b.append("   전화 벨 알림 칸: ").append(ch).append('\n');
         b.append(ok(bat)).append(" 절전 예외 ").append(bat ? "" : "(권장: 제한 없음)").append('\n');
+        try { int f = nm == null ? NotificationManager.INTERRUPTION_FILTER_ALL : nm.getCurrentInterruptionFilter(); boolean dnd = f != NotificationManager.INTERRUPTION_FILTER_ALL && f != NotificationManager.INTERRUPTION_FILTER_UNKNOWN; b.append(ok(!dnd)).append(" 방해 금지 모드 ").append(dnd ? "(켜져 있어요 · 벨이 안 울릴 수 있어요 → 설정에서 말앤말 시험 전화를 예외로)" : "꺼짐").append('\n'); } catch (Throwable e) { }   // 12-27
         b.append(ok(fs)).append(" 잠긴 화면에 전화 띄우기 ").append(fs ? "" : "(꺼져 있으면 잠긴 화면에 받기 화면이 안 떠요 → 아래 '전화 화면 허용')").append('\n');
         b.append(ok(!tok.isEmpty())).append(" 벨 주소 받음 ").append(tok.isEmpty() ? "" : "(" + tok.length() + "자)").append('\n');
         b.append("   앱이 주소를 서버에 건넨 마지막 때: ").append(at(RingService.pushAt)).append(pushOk ? "" : RingService.pushAt > 0 ? " · 실패 " + RingService.pushErr : "").append('\n');

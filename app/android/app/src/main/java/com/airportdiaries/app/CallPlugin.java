@@ -145,6 +145,7 @@ public class CallPlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
         } catch (Exception e) { /* 알림을 못 띄워도 통화는 계속 */ }
         try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); } catch (Exception e) { }
+        focusOn(); holdWatch(true);
         RingService.cancel(c); spk = false; route(false); nearOn(); inCall = true; MainActivity.callBegin();
         call.resolve(new JSObject().put("ok", true));
     }
@@ -203,6 +204,7 @@ public class CallPlugin extends Plugin {
     public void end(PluginCall call) {
         inCall = false; MainActivity.callEnd(); if (!fgOn) { fgOn = true; fgSet(false); }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
         try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
+        holdWatch(false); focusOff();
         route(false); nearOff();
         try { am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { }
         spk = false;
@@ -237,4 +239,36 @@ public class CallPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() { try { if (scr != null) getContext().unregisterReceiver(scr); } catch (Exception e) { } nearOff(); try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { } }
+
+    /* 12-27 다른 앱과 소리 나눠 쓰기:
+       · 통화를 시작하면 음악·동영상 앱(유튜브·멜론 등)이 잠깐 멈추도록 소리 차례(오디오 포커스)를 받음, 끝나면 돌려줌
+       · 통화 중에 휴대폰 전화·카톡 통화 등이 소리를 가져가면 'hold' 알림(on:true) → 웹이 내 마이크를 잠깐 끄고 상대에게 알림. 돌아오면 on:false + 통화 소리 설정을 다시 잡음 */
+    private Object focusReq; private boolean held, lostFocus; private final android.os.Handler hh = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final AudioManager.OnAudioFocusChangeListener focusL = f -> { lostFocus = f == AudioManager.AUDIOFOCUS_LOSS || f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT; holdCheck(); };
+    private void focusOn() {
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                android.media.AudioFocusRequest r = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setOnAudioFocusChangeListener(focusL, hh).setWillPauseWhenDucked(true).build();
+                focusReq = r; am().requestAudioFocus(r);
+            } else am().requestAudioFocus(focusL, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+        } catch (Exception e) { }
+        lostFocus = false;
+    }
+    private void focusOff() {
+        try { if (Build.VERSION.SDK_INT >= 26 && focusReq != null) am().abandonAudioFocusRequest((android.media.AudioFocusRequest) focusReq); else am().abandonAudioFocus(focusL); } catch (Exception e) { }
+        focusReq = null; lostFocus = false;
+    }
+    private final Runnable holdTick = new Runnable() { @Override public void run() { if (!inCall) return; holdCheck(); hh.postDelayed(this, 1500); } };
+    private void holdWatch(boolean on) { hh.removeCallbacks(holdTick); if (on) { held = false; hh.postDelayed(holdTick, 1500); } else if (held) { held = false; notifyListeners("hold", new JSObject().put("on", false)); } }
+    private void holdCheck() {
+        if (!inCall) return; int m; try { m = am().getMode(); } catch (Exception e) { return; }
+        boolean h = m == AudioManager.MODE_IN_CALL || (lostFocus && m != AudioManager.MODE_RINGTONE);   // 다른 전화 벨만 울리는 동안은 멈추지 않음(받았을 때부터)
+        if (h == held) return; held = h;
+        if (!h) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); } catch (Exception e) { } focusOn(); }   // 다른 통화가 끝남 → 통화 소리 다시
+        notifyListeners("hold", new JSObject().put("on", h));
+    }
+    @PluginMethod
+    public void state(PluginCall call) { call.resolve(new JSObject().put("other", RingService.otherCall(getContext())).put("hold", held)); }
 }
