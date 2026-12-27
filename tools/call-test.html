@@ -68,7 +68,7 @@ small{color:#666}#log{font-size:13px;color:#444;white-space:pre-wrap}
     async send(k, sig, ring) {
       log('보냄: ' + sig.t + (ring ? ' (ring ' + ring + ')' : ''));
       if (mode === 'bc') { if (!bc) throw new Error('이 브라우저는 창끼리 주고받기를 못 해요'); bc.postMessage({ from: me, sig, at: Date.now() }); return; }
-      if (sig.t === 'off' || sig.t === 'ans') { const c = await pack({ sig, at: Date.now() }); $('#code').value = c; log((sig.t === 'off' ? '걸기' : '답') + ' 코드가 생겼어요 · 복사해서 상대 기기에 보내 주세요 (' + c.length + '자)'); }
+      if (sig.t === 'off' || sig.t === 'ans' || sig.t === 'rv') { const c = await pack({ sig, at: Date.now() }); $('#code').value = c; log((sig.t === 'off' ? '걸기' : sig.t === 'rv' ? '확인 번호' : '답') + ' 코드가 생겼어요 · 복사해서 상대 기기에 보내 주세요 (' + c.length + '자)'); }
     }
   });
   if (bc) bc.onmessage = e => { const m = e.data; if (!m || m.from === me) return; setMode('bc'); log('받음: ' + (m.sig && m.sig.t)); VaultCall.signal({ k: 't', from: 'peer', me: 0, at: m.at, sig: m.sig }); };
