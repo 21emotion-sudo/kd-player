@@ -462,26 +462,43 @@ if (NATIVE) {
 /* ------------------------------------------------------------ 2026-12-20 앱 실시간 갱신 (native/live.js): 웹판이 바뀌면 바뀐 파일만 받아 다음에 열 때부터 씀 */
 let liveBusy = false, liveAt = 0, livePaused = 0, liveReady = false;
 async function liveRun(fs) {
-  if (liveBusy || Date.now() - liveAt < 3 * 3600e3) return; liveBusy = true; liveAt = Date.now();
+  if (liveBusy || Date.now() - liveAt < 30 * 60e3) return; liveBusy = true; liveAt = Date.now();   // 1.0.16: 3시간 → 30분
   try {
     const base = await (await fetch('live-base.json', { cache: 'no-store' })).json();
     const info = await App.getInfo();
     const r = await liveUpdate({ fs, net: fetchNet, base, build: info.build });
-    if (r && r.done) liveReady = true;
-  } catch (e) { liveAt = Date.now() - 2 * 3600e3; }   // 실패 → 1시간 뒤 다시
+    if (r && r.done) { liveReady = true; liveOffer(); }
+  } catch (e) { liveAt = Date.now() - 20 * 60e3; }   // 실패 → 10분 뒤 다시
   finally { liveBusy = false; }
 }
 function liveIdle() { const a = [...document.querySelectorAll('audio,video')]; return !a.some(x => !x.paused && !x.ended); }
+function liveCall() { try { return !!(window.VaultCall && VaultCall.busy()); } catch (e) { return false; } }
+/* 1.0.16 새 판을 다 받으면 위 줄의 [업데이트 ↻] 단추를 보임 (웹판과 같은 단추 · 누르면 다시 열림 → 네이티브가 그 자리에서 새 판으로 바꿈).
+   통화 중이면 끝난 뒤에. 듣는 중·입력 중이 아니고 앱을 막 켠 참(20초 안)이면 묻지 않고 바로 다시 엶 */
+const liveT0 = Date.now();
+function liveUiBusy() {   // 설정·창이 열려 있거나 자료함/공부방이 떠 있으면 바로 다시 열지 않음
+  try { if (document.querySelector('.sheet.open,#veil.show')) return true; const v = document.getElementById('vaultHost'); return !!(v && v.getClientRects().length && getComputedStyle(v).display !== 'none'); } catch (e) { return true; }
+}
+function liveOffer() {
+  if (liveCall()) { setTimeout(liveOffer, 15000); return; }
+  const typing = (() => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value); })();
+  let rl = 0; try { rl = +sessionStorage.getItem('kdp.liveRl') || 0; } catch (e) { }
+  if (Date.now() - liveT0 < 20000 && Date.now() - rl > 600000 && liveIdle() && !typing && !liveUiBusy()) {   // 10분 안에 두 번 저절로 다시 열지는 않음 (혹시 바뀌지 않아 되풀이되는 일 막기)
+    try { sessionStorage.setItem('kdp.liveRl', String(Date.now())); } catch (e) { } location.reload(); return;
+  }
+  const u = document.getElementById('upd'); if (u) u.classList.add('show');
+  try { toast('새 판을 받았어요 · 위의 [업데이트 ↻] 를 누르면 바로 바뀌어요', 4000); } catch (e) { }
+}
 if (NATIVE) {
   const fs = capFs(Filesystem, Directory, Capacitor.getPlatform());
   // 화면이 제대로 떴으면 '시험 중' 표시를 지움 (새 판이 깨졌으면 여기까지 오지 못해 네이티브가 되돌림)
-  setTimeout(() => { if (typeof window.openSet === 'function' && document.querySelector('#sheetSet')) liveConfirm(fs).catch(() => { }); }, 4000);
-  setTimeout(() => liveRun(fs), 8000);
+  // 1.0.16: 4초 기다리지 않고 첫 화면이 준비되는 대로 (짧게 켰다 끄면 멀쩡한 판이 '되돌림'으로 남던 것) – 0.5초마다 15초까지
+  let lcN = 0; const lc = setInterval(() => { if (typeof window.openSet === 'function' && document.querySelector('#sheetSet')) { clearInterval(lc); liveConfirm(fs).catch(() => { }); setTimeout(() => liveRun(fs), 1500); } else if (++lcN > 30) clearInterval(lc); }, 500);
   App.addListener('pause', () => { livePaused = Date.now(); }).catch(() => { });
   App.addListener('resume', () => {
     const away = livePaused ? Date.now() - livePaused : 0;
     // 새 판을 받아 두었고 30분 넘게 다른 앱에 있다 돌아왔으면, 듣는 중이 아닐 때 새 판으로 다시 엶
-    if (liveReady && away > 30 * 60e3 && liveIdle()) { location.reload(); return; }
+    if (liveReady && away > 5 * 60e3 && liveIdle() && !liveCall()) { location.reload(); return; }   // 1.0.16: 30분 → 5분 · 통화 중 아님
     liveRun(fs);
   }).catch(() => { });
 }
