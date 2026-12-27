@@ -27,6 +27,8 @@ final class IncomingView extends View {
     private final Path call = PathParser.createPathFromPathData("M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z");
     private final Path end = PathParser.createPathFromPathData("M12,9c-1.6,0 -3.15,0.25 -4.6,0.72v3.1c0,0.39 -0.23,0.74 -0.56,0.9 -0.98,0.49 -1.87,1.12 -2.66,1.85 -0.18,0.18 -0.43,0.28 -0.7,0.28 -0.28,0 -0.53,-0.11 -0.71,-0.29L0.29,13.08c-0.18,-0.17 -0.29,-0.42 -0.29,-0.7 0,-0.28 0.11,-0.53 0.29,-0.71C3.34,8.78 7.46,7 12,7s8.66,1.78 11.71,4.67c0.18,0.18 0.29,0.43 0.29,0.71 0,0.28 -0.11,0.53 -0.29,0.71l-2.48,2.48c-0.18,0.18 -0.43,0.29 -0.71,0.29 -0.27,0 -0.52,-0.11 -0.7,-0.28 -0.79,-0.74 -1.69,-1.36 -2.67,-1.85 -0.33,-0.16 -0.56,-0.5 -0.56,-0.9v-3.1C15.15,9.25 13.6,9 12,9z");
     private float ph;   // 퍼지는 고리 0..1
+    private android.graphics.Bitmap pic;   // 건 사람 사진 (있으면 사람 그림 대신 원 안에 잘라 넣음)
+    void setPhoto(android.graphics.Bitmap b) { pic = b; invalidate(); }
     private int down = 0;   // 누르는 중: 1 닫기 · 2 받기
     private final ValueAnimator an = ValueAnimator.ofFloat(0, 1);
 
@@ -82,10 +84,18 @@ final class IncomingView extends View {
         p.setShader(new LinearGradient(cx - ar, ay - ar, cx + ar, ay + ar, new int[]{ 0xFF6F6FD6, 0xFF3B66C8, 0xFF2A5BB8 }, null, Shader.TileMode.CLAMP)); c.drawCircle(cx, ay, ar, p);
         p.setShader(new RadialGradient(cx - ar * 0.35f, ay - ar * 0.45f, ar * 1.1f, 0x55FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)); c.drawCircle(cx, ay, ar, p);
         p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(0.007f * u); p.setColor(0xCC7FB4FF); c.drawCircle(cx, ay, ar, p); p.setStyle(Paint.Style.FILL);
-        p.setShader(new LinearGradient(0, ay - ar * 0.5f, 0, ay + ar * 0.55f, 0xFFFFFFFF, 0xFFCFDCF5, Shader.TileMode.CLAMP));
-        c.drawCircle(cx, ay - ar * 0.25f, ar * 0.245f, p);
-        c.drawRoundRect(new RectF(cx - ar * 0.47f, ay + ar * 0.08f, cx + ar * 0.47f, ay + ar * 0.52f), ar * 0.47f, ar * 0.47f, p);
-        p.setShader(null);
+        if (pic != null) {   // 사진: 원 안을 꽉 채우게 가운데 잘라 넣고 테두리
+            float pr = ar * 0.96f, sc = Math.max(2 * pr / pic.getWidth(), 2 * pr / pic.getHeight());
+            Matrix m = new Matrix(); m.setScale(sc, sc); m.postTranslate(cx - pic.getWidth() * sc / 2, ay - pic.getHeight() * sc / 2);
+            android.graphics.BitmapShader bs = new android.graphics.BitmapShader(pic, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); bs.setLocalMatrix(m);
+            p.setShader(bs); c.drawCircle(cx, ay, pr, p); p.setShader(null);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(0.007f * u); p.setColor(0xCC7FB4FF); c.drawCircle(cx, ay, ar, p); p.setStyle(Paint.Style.FILL);
+        } else {
+            p.setShader(new LinearGradient(0, ay - ar * 0.5f, 0, ay + ar * 0.55f, 0xFFFFFFFF, 0xFFCFDCF5, Shader.TileMode.CLAMP));
+            c.drawCircle(cx, ay - ar * 0.25f, ar * 0.245f, p);
+            c.drawRoundRect(new RectF(cx - ar * 0.47f, ay + ar * 0.08f, cx + ar * 0.47f, ay + ar * 0.52f), ar * 0.47f, ar * 0.47f, p);
+            p.setShader(null);
+        }
         // 아래 단추
         br = 0.117f * u; by = 0.797f * H;
         bx1 = cx - 0.47f * u; bx2 = cx + 0.47f * u;
