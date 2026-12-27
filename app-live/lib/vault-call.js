@@ -16,7 +16,7 @@
    통화 한 통은 최대 max 분 (기본 180분 · 끝나기 5분 전에 알림) · 오너 결정 2026-12-26 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.4.5', RING = 45000, ICE_WAIT = 3000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.4.6', RING = 45000, ICE_WAIT = 3000, GONE = 30000, RE_EVERY = 8000, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -312,7 +312,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
       try { await c.pc.setRemoteDescription({ type: 'answer', sdp: s.sdp }); c.sas = await sasOf(c.pc.localDescription.sdp, s.sdp); paint(); c.to = setTimeout(() => { if (cur === c && c.st === 'conn') finish(failT(c), 1); }, 20000); }
       catch (e) { send(c, 'bye').catch(() => { }); finish('연결하지 못했어요', 1); }
     }
-    else if (s.t === 'rej' && c.dir === 'out') finish(`${nameOf(k)}님이 받지 않았어요`, 0, '📞 상대가 거절한 음성 통화');
+    else if (s.t === 'rej' && c.dir === 'out') finish(`${nameOf(k)}님이 지금은 받을 수 없어요`, 0, '📞 상대가 받을 수 없었던 음성 통화');
     else if (s.t === 'busy' && c.dir === 'out') { send(c, 'bye').catch(() => { }); finish(`${nameOf(k)}님이 통화 중이에요`, 0, '📞 상대가 통화 중이었어요'); }
     else if (s.t === 'rsq' && c.dir === 'out' && c.st === 'talk') lost(c), reOffer(c);
     else if (s.t === 'rst' && c.dir === 'in' && c.pc && okSdp(s.sdp) && +s.n > (c.rn || 0)) {
@@ -328,6 +328,8 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     /* 최근 통화 상태 기록 (이 기기에만 · 최대 20개) */
     q: () => { try { return JSON.parse(localStorage.getItem('mnm-call-q') || '[]'); } catch (e) { return []; } },
     attach(a) { api = a; },
+    /* 0.4.6 꺼진 앱의 받기 화면에서 [거절]: 그 휴대폰은 잠긴 신호를 보낼 수 없어 서버가 알려 줌 → 자료함이 이것으로 넘김. 지금 거는 중인 그 통화(id)에만 */
+    srvRej(id) { const c = cur; if (c && id && c.id === id && c.dir === 'out' && c.st === 'out') { send(c, 'bye').catch(() => { }); finish(`${nameOf(c.k)}님이 지금은 받을 수 없어요`, 0, '📞 상대가 받을 수 없었던 음성 통화'); } },
     /* 이 기기에서 통화할 수 있는지 (단추를 보일지 정할 때) */
     able: () => !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
     start,
