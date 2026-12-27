@@ -69,7 +69,7 @@ public class IncomingActivity extends Activity {
                 }
                 final android.graphics.Bitmap b = img == null ? null : android.graphics.BitmapFactory.decodeByteArray(img, 0, img.length);
                 final String fn = nm == null ? "" : nm.replaceAll("[\\p{Cntrl}]", "").trim();
-                final String nm40 = fn.length() > 40 ? fn.substring(0, 40) : fn; final boolean sec1 = sec; lastSec = sec; if (b != null) lastPic = b; if (!nm40.isEmpty()) lastName = nm40;   // 받은 뒤 '연결하는 중' 덮개에도 씀
+                final String nm40 = sec ? "보안 대화방" : fn.length() > 40 ? fn.substring(0, 40) : fn;   /* 서버 1.9.3: 보안방은 {sec:true, name:"", pic:""} → 이름 자리에 '보안 대화방' · 얼굴 없음 */ final boolean sec1 = sec; lastSec = sec; if (b != null) lastPic = b; if (!nm40.isEmpty()) lastName = nm40;   // 받은 뒤 '연결하는 중' 덮개에도 씀
                 runOnUiThread(() -> { if (isFinishing()) return; if (sec1) v.setPriv(true); if (b != null) v.setPhoto(b); if (!nm40.isEmpty()) v.setName(nm40); });
             } catch (Exception e) { } finally { if (c != null) c.disconnect(); }
         }).start();
