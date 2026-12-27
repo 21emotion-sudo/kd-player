@@ -299,3 +299,10 @@ Claude 는 출시 절차를 안내할 때 이 두 가지를 먼저 짚어 드립
 - 웹 2.10.76 부터 index.html CSP `connect-src` 에서 malnmal.com 이 빠져, 앱이 `app-live/manifest.json` 을 못 가져왔음 → 그 뒤 모든 앱 판은 새 웹 판을 못 받음.
 - build-www.mjs 가 앱 판 connect-src 에 `https://malnmal.com` 을 더하고, 막히면 빌드를 멈춤. 이미 깔린 판은 실시간 갱신으로 못 고치므로 새 AAB 필요.
 - 체크리스트: 앱 판을 낼 때마다 '벨 점검 → 마지막 새 판 확인(live/last)' 이 `ok …` 또는 `skip have …` 인지 확인 (`err Failed to fetch` 면 CSP·네트워크 문제).
+
+### 12-27 실시간 갱신 오너 승인 서명 (오너 결정: '오너 승인 방식')
+- 흐름: 웹이 바뀌면 app-live.yml 의 build 가 앱용 판을 만들고 → **오너가 GitHub 에서 승인**해야 publish 가 서명(LIVE_SIGN_KEY)해 app-live/ 에 올림.
+- 앱 1.0.17(versionCode 18)부터 서명 맞는 판만 씀: JS(native/live.js liveVerify) + 네이티브(LiveLayer.verify · 파일마다 sha256 · 서명 시각으로 옛 판 되돌리기 거절).
+- 공개 열쇠는 native/live.js `LIVE_PUB` 와 LiveLayer.java `PUB` 두 곳(같은 값). 열쇠를 바꾸면 두 곳 다 바꾸고 새 AAB.
+- 오너 설정: Settings › Environments › app-live › Required reviewers(오너) · 배포 브랜치 main · 환경 비밀 LIVE_SIGN_KEY. 열쇠는 오너가 브라우저에서 직접 만듦(비밀 열쇠는 Claude 를 거치지 않음).
+- 비밀 열쇠가 없을 때는 서명 없이 올림(1.0.16 이하는 받고, 1.0.17+ 는 안 받음).
