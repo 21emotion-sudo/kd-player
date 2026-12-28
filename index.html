@@ -365,6 +365,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #gMsg:empty{display:none}
 #gMsg.err{color:#c0392b}
 #gGBtn{display:flex;justify-content:center;min-height:44px}
+#gate .glnk{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;min-height:44px;padding:0 12px;cursor:pointer}
+#gNatBtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:0 16px;border:1px solid #747775;border-radius:24px;background:#fff;color:#1f1f1f;font:inherit;font-weight:600;cursor:pointer}
 #gate .gor{color:var(--mute);font-size:var(--s1);margin:12px 0 4px}
 #gate .gfield{display:flex;gap:8px;margin:8px 0}
 #gate .gfield input{flex:1;min-width:0;padding:10px 12px;border:1px solid #c5cdd4;border-radius:10px;font:inherit;font-size:var(--b1)}
@@ -4121,8 +4123,9 @@ function showGate(msg, err, stale) {
   $('#gOther').style.display = stale === 'pending' ? '' : 'none';
   $('#gLogin').style.display = stale ? 'none' : '';
   if (AUTH.email && !$('#gEmail').value) $('#gEmail').value = AUTH.email;
-  gateMsg(msg || (stale ? '' : refPre() ? '친구가 초대했어요.\n메일 주소를 적고 "코드 받기"를 누르면 바로 시작해요.' : '구독 등록된 계정으로 로그인해 주세요.'), err);
-  { const n = $('#gate .gnote'), rf = refPre() && !stale; if (n.d0 === undefined) n.d0 = n.innerHTML; n.innerHTML = rf ? '메일로 온 6자리 코드와 실명을 넣으면 <b>기다림 없이</b> 바로 쓸 수 있어요.' : n.d0; n.style.display = stale ? 'none' : ''; $('#gEmail').placeholder = rf ? '메일 주소' : '구독 등록된 메일 주소'; }   /* 2.15.4 초대받아 처음 오신 분께 '구독 등록된 계정'이라고 묻던 것 */
+  const gN = !stale && AUTH.gid && gNat(), apN = !stale && ivNat();   /* 2.16.0 스토어 앱은 누구나 바로 시작 → '구독 등록된 계정'이라고 묻지 않음 */
+  gateMsg(msg || (stale ? '' : (refPre() ? '친구가 초대했어요.\n' : '') + (gN ? '구글 계정으로 한 번에 시작하세요.' : refPre() || apN ? '메일 주소를 적고 "코드 받기"를 누르면 바로 시작해요.' : '구독 등록된 계정으로 로그인해 주세요.')), err);
+  { const n = $('#gate .gnote'), rf = refPre() && !stale; if (n.d0 === undefined) n.d0 = n.innerHTML; n.innerHTML = gN ? '구글 계정이 없거나 다른 메일로 쓰시려면 메일 주소를 적고 코드를 받아 주세요.' : rf || apN ? '메일로 온 6자리 코드와 실명을 넣으면 <b>기다림 없이</b> 바로 쓸 수 있어요.' : n.d0; n.style.display = stale ? 'none' : ''; $('#gEmail').placeholder = rf || apN ? '메일 주소' : '구독 등록된 메일 주소'; }   /* 2.15.4 초대받아 처음 오신 분께 '구독 등록된 계정'이라고 묻던 것 */
   if (!stale && !msg) codeBack();
   $('#gate').classList.add('show');
   try { pause(); } catch (e) { }
@@ -4154,7 +4157,7 @@ function realName() {
 function refPre() { return !!localStorage.getItem('kdp.ref') && verGE(AUTH.v, '5.13.7'); }
 function askName(p) {
   NEED = p; $('#gSign').style.display = ''; $('#gVia').style.display = ''; $('#gRefN').style.display = refPre() ? '' : 'none';
-  $('#gApply').style.display = p.type === 'code' ? 'none' : ''; if (p.type === 'code') $('#gOk').textContent = '신청'; $('#gMailRow').style.display = p.type === 'code' ? '' : 'none';   /* 2.15.4 링크 · 구글로 온 분은 메일이 이미 확인됨 */
+  $('#gApply').style.display = p.type === 'code' ? 'none' : ''; if (p.type === 'code') $('#gOk').textContent = '신청'; $('#gMailRow').style.display = p.type === 'code' ? '' : 'none'; if (p.type === 'google' && gNat()) { $('#gGoogle').style.display = 'none'; const n = $('#gate .gnote'); n.innerHTML = '<button type="button" class="glnk">다른 계정으로 로그인</button>'; n.firstChild.onclick = () => { if ($('#gate').classList.contains('busy')) return; $('#gName').value = ''; hideGate(); showGate(); }; }   /* 2.15.4 링크 · 구글로 온 분은 메일이 이미 확인됨 */
   gateMsg('처음 오셨네요. 실명을 적고 "' + (p.type === 'code' ? '신청' : '이용 신청') + '"을 눌러 주세요.' + (refPre() ? '\n누르면 바로 시작해요.' : '\n관리자가 확인하면 메일로 알려 드립니다.')); $('#gName').focus();
 }
 $('#gApply').onclick = () => { if (!NEED || $('#gate').classList.contains('busy')) return; const n = realName(); if (!n) return; doLogin(Object.assign({}, NEED, { name: n, via: $('#gVia').value.trim() })); };
@@ -4164,9 +4167,25 @@ function loadGIS() {
     s.onload = res; s.onerror = () => { gisP = null; rej(new Error('gis')); }; document.head.appendChild(s);
   }));
 }
+/* 2.16.0 스토어 앱의 구글 로그인 부품 (GoogleLogin.signIn({clientId}) → {idToken, name} · 거절 code: cancel 닫음 · none 휴대폰에 구글 계정 없음) – 부품이 없는 앱에서는 전처럼 메일 코드만 */
+function gNat() { try { const C = window.Capacitor; return !!(C && ivNat() && C.getPlatform() === 'android' && C.isPluginAvailable('GoogleLogin')); } catch (e) { return false; } }
+let gNatOn = 0;
+async function gNatGo() {
+  if (gNatOn || $('#gate').classList.contains('busy')) return; gNatOn = 1; let r = null;
+  try { const C = window.Capacitor, P = (C.Plugins || {}).GoogleLogin || C.registerPlugin('GoogleLogin'); r = await P.signIn({ clientId: AUTH.gid }); }
+  catch (e) { const c = String((e && e.code) || ''); if (c !== 'cancel') gateMsg(c === 'none' ? '이 휴대폰에 구글 계정이 없어요. 아래에 메일 주소를 적고 "코드 받기"를 눌러 주세요.' : '구글 로그인을 열지 못했어요. 다시 누르거나 아래에서 메일 인증코드로 로그인해 주세요.', true); }
+  finally { gNatOn = 0; }
+  if (!r || !r.idToken) return;
+  if (r.name && !$('#gName').value) $('#gName').value = String(r.name).slice(0, 40);   /* 처음 오신 분: 실명 칸을 미리 채움 (고칠 수 있음) */
+  doLogin({ type: 'google', cred: r.idToken, ref: localStorage.getItem('kdp.ref') || '' });
+}
 async function renderGoogle() {
   const box = $('#gGoogle');
   /* 2.9.49 스토어 앱(Capacitor 웹뷰) 안에서는 구글이 로그인 창을 막으므로 구글 단추를 숨기고 이메일 인증코드만 */
+  if (AUTH.gid && gNat()) {   /* 2.16.0 안드로이드 스토어 앱(1.0.19~): 휴대폰의 구글 계정으로 바로 (휴대폰이 띄우는 계정 고르기 창 · 웹뷰 안 로그인 창이 아님) */
+    if (!$('#gNatBtn')) { $('#gGBtn').innerHTML = '<button type="button" id="gNatBtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google 계정으로 로그인</span></button>'; $('#gNatBtn').onclick = gNatGo; }
+    box.style.display = ''; return;
+  }
   if (!AUTH.gid || typeof window.Capacitor !== 'undefined') { box.style.display = 'none'; return; }
   try {
     await loadGIS();
@@ -4260,7 +4279,7 @@ $('#bDelAcct').onclick = async () => {
   if (inCall()) { if (!confirm('통화 중이에요. 통화를 끝내고 계정 삭제를 이어 갈까요?')) return; try { VaultCall.end(); } catch (e) { } }
   try { if (LIB && LIB.me && LIB.me.plan === 'owner') { toast('관리자 계정은 지울 수 없어요'); return; } } catch (e) { }
   if (!confirm('계정을 삭제할까요?\n\n' + AUTH.email + ' 의 회원 정보 · 이용 기록 · 내 대화 기록이 지워지고, 이 기기에 받은 파일도 지워집니다.\n대화방 · 자료함의 글과 자료는 이 기기에서 지워지고 다시 열 수 없습니다.')) return;
-  if (!confirm('정말 삭제합니다. 되돌릴 수 없습니다.\n\n※ 앱스토어 · 구글 플레이 구독은 계정 삭제와 별개로 계속 청구됩니다. 구독 중이면 먼저 스토어에서 해지해 주세요.')) return;
+  if (!confirm('정말 삭제합니다. 되돌릴 수 없습니다.\n\n※ 앱스토어 · 구글 플레이 구독은 계정 삭제와 별개로 계속 청구됩니다. 구독 중이면 먼저 스토어에서 해지해 주세요.\n※ 1년 안에 다시 가입하면 무료 체험은 다시 드리지 않아요.')) return;
   const b = $('#bDelAcct'); b.disabled = true;
   try { await gsPost('delAcct', {}); }
   catch (e) { b.disabled = false; toast('삭제하지 못했어요: ' + (e && e.message || e)); return; }
@@ -9775,12 +9794,12 @@ try { const C = window.Capacitor; if (C && C.Plugins && C.Plugins.App && C.Plugi
 setTimeout(permCheck, 2500);
 /* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
 function pnShow() {
-  let old = false; try { old = !!localStorage.getItem('kdp.pn0102'); if (!AUTH.t || localStorage.getItem('kdp.pn0110') || Date.now() > Date.UTC(2027, 1, 9) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
+  let old = 0; try { old = localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || localStorage.getItem('kdp.pn0110b') || Date.now() > Date.UTC(2027, 1, 9) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
   if (document.getElementById('permW') || document.querySelector('#gate.show,#u2Why.on,#ob.on')) { setTimeout(pnShow, 15000); return; }   /* 2.15.4 처음 안내의 [시작하기]를 덮던 것 */
   const w = document.createElement('div'); w.id = 'pnW'; w.setAttribute('role', 'status');
   w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:35;max-width:440px;margin:0 auto;background:#fffaf5;color:#3d2a1e;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
-  w.innerHTML = '<div style="flex:1;min-width:0"><b>개인정보 처리방침이 바뀌어요</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#7a6a5c;margin-top:2px">' + (old ? '2027년 1월 10일 시행 · 경고 · 이용 제한 기록과 탈퇴 날짜의 보관 기간' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록의 보관 기간은 1월 10일부터)') + '</div></div><a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#8a7868;padding:4px 2px">✕</button>';
-  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k) return; try { localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); } catch (e2) { } w.remove(); };
+  w.innerHTML = '<div style="flex:1;min-width:0"><b>개인정보 처리방침이 바뀌어요</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#7a6a5c;margin-top:2px">' + (old === 2 ? '2027년 1월 10일 시행 · 탈퇴한 날짜를 다시 가입할 때 무료 체험 확인에도 씀' : old ? '2027년 1월 10일 시행 · 경고 · 이용 제한 기록과 탈퇴 날짜의 보관 기간 · 쓰는 곳' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜는 1월 10일부터)') + '</div></div><a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#8a7868;padding:4px 2px">✕</button>';
+  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k) return; try { localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); } catch (e2) { } w.remove(); };
   document.body.appendChild(w);
 }
 setTimeout(pnShow, 4000);
@@ -10941,7 +10960,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.15.9';
+const VER = '2.16.0';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
