@@ -3008,7 +3008,8 @@ html.dark.ui2 body.nd .tkTiles button:first-child{box-shadow:0 0 0 2px #d9694a,0
 html body #trkField button.myCh{background-origin:border-box}
 html body .xrCard .ko,html body .xrCard .en{font-size:var(--t3)}
 html body .qa.demo{padding:12px 14px;border-radius:14px}
-html body #gate .gnote>div{text-wrap:balance}html body #gate .gnote>div+div{margin-top:4px}
+html body #gate .gnote>div{text-wrap:balance}html body #gate .gnote>div+div{margin-top:4px}html body #gate .gnote b{white-space:nowrap}
+html body:has(#vaultHost) #appOpen{top:calc(env(safe-area-inset-top,0px) + 68px)!important}
 html body #lyrIn .dlErr small{font-weight:400;letter-spacing:0}
 html body .nw{white-space:nowrap}
 html body #tkSit,html body #obName#obName,html body #itp .itFixM .ifTx{font-weight:400}
@@ -3373,14 +3374,14 @@ html.boot.dark{background-color:#1d1a18}
       <div class="gfield" id="gMailRow"><input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="구독 등록된 메일 주소"><button class="btn" id="gSend">코드 받기</button></div>
       <div id="gSign" style="display:none">
         <div class="gsignh" id="gRefN" style="display:none">🎁 친구가 보낸 링크로 오셨어요. 가입하면 <b>바로</b> 쓸 수 있고, <b>정식 출시 전에 가입하면 상급 구독 회원 권한을 기한 없이</b> 무료로 써요.</div>
-        <div class="gsignh">관리자가 누구신지 알아볼 수 있게 <b>실명</b>을 적어 주세요.</div>
+        <div class="gsignh">처음 오셨네요. 관리자가 누구신지 알아볼 수 있게 <b>실명</b>을 적어 주세요.</div>
         <div class="gfield"><input id="gName" autocomplete="name" maxlength="40" placeholder="실명 (필수)"></div>
         <div class="gfield"><input id="gVia" maxlength="80" placeholder="소개해 준 분 (선택)"></div>
         <button class="btn" id="gApply" style="display:none">이용 신청</button>
       </div>
       <div class="gfield" id="gCodeRow" style="display:none"><input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="600" placeholder="메일로 온 6자리 코드"><button class="btn" id="gOk">확인</button></div>
     </div>
-    <div class="gnote"><div>다이어리 메일을 받고 계시면 <b>그 메일 주소</b>로 로그인하세요.</div><div>처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용&nbsp;신청</b>이 됩니다.</div><div>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.</div></div>
+    <div class="gnote"><div>다이어리 메일을 받고 계시면 <b>그 메일 주소</b>로 로그인하세요.</div><div>처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.</div></div>
   </div>
 </div>
 <div id="ob" role="dialog" aria-modal="true" aria-label="처음 설정"><div id="obIn"></div></div>
@@ -4031,6 +4032,9 @@ document.addEventListener('click', async e => {
     if (!sessionStorage.getItem('kdp.appTry')) { sessionStorage.setItem('kdp.appTry', '1'); setTimeout(go, 300); }
   } catch (e) { }
 })();
+/* 2.15.9 스토어 앱을 만드는 도구가 이 문장들을 글자 그대로 찾아 앱용으로 바꾸므로 원문은 그대로 두고, 바로 위 안내와 겹치는 '처음 오셨네요.' 는 화면에서만 뺌 */
+try { for (const e of document.querySelectorAll('#gate div')) if (!e.children.length || (e.children.length === 1 && e.firstElementChild.tagName === 'B')) { const t = e.firstChild; if (t && t.nodeType === 3 && t.data.trimStart().startsWith('처음 오셨네요. ')) t.data = t.data.replace('처음 오셨네요. ', ''); }
+  for (const b of document.querySelectorAll('#gate .gnote>div>br')) { const d = document.createElement('div'); while (b.nextSibling) d.appendChild(b.nextSibling); b.parentElement.after(d); b.remove(); }   /* 문장마다 한 칸 (줄이 고르게 나뉨) */ } catch (e) { }
 /* 2.4.16 (서버 5.13.7 · 오너 "로그인 링크로해"): 인증 메일의 [말앤말 열기 · 바로 로그인] 단추 = 주소 끝 #ml=열쇠 → 주소에서 바로 지우고, 서버 확인(cfg) 뒤 login type=link 로 */
 let ML_K = '';
 /* 2.9.68 (오너: "홈 화면에 추가 하면은 ... 인증 코드를 또 물어 보는데 ... 브라우저에서 1번 만으로 끝내고 그거를 그대로 쓸 수는 없나"):
@@ -10937,7 +10941,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.15.8';
+const VER = '2.15.9';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
