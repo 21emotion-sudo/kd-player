@@ -3935,7 +3935,7 @@ addEventListener('resize', tzLater); document.addEventListener('visibilitychange
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myProg: a => ({ fn: 'myProg', d: a[0] }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '', lv: a[3] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), viewChan: a => ({ fn: 'viewChan', k: a[0] || '' }), setChan: a => ({ fn: 'setChan', to: a[0], from: a[1] || '' }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => Object.assign({ fn: 'code', email: a[0] }, a[1] || {}), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminCost: a => ({ fn: 'adminCost', ym: a[0] || '' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
+const API_FN = { gcode: a => ({ fn: 'gcode', code: a[0].code, ver: a[0].ver, nonce: a[0].nonce, ru: a[0].ru }), jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myProg: a => ({ fn: 'myProg', d: a[0] }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '', lv: a[3] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), viewChan: a => ({ fn: 'viewChan', k: a[0] || '' }), setChan: a => ({ fn: 'setChan', to: a[0], from: a[1] || '' }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => Object.assign({ fn: 'code', email: a[0] }, a[1] || {}), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }), /* admin:start */admin: a => ({ fn: 'admin' }), adminCost: a => ({ fn: 'adminCost', ym: a[0] || '' }), adminSet: a => Object.assign({ fn: 'adminSet' }, a[0]), /* admin:end */ };
 /* owner lock: when the server has APP_KEY set, every call carries the access code (asked once, kept on this device) */
 let codeAsk = null;
 async function gs(fn, ...args) {
@@ -3973,7 +3973,7 @@ async function gs1(fn, ...args) {
 }
 
 /* ---------- subscription: the player is free, the diary DB goes only to people on the owner's roster ---------- */
-const OPEN_FN = { cfg: 1, login: 1, sendCode: 1 };
+const OPEN_FN = { cfg: 1, login: 1, sendCode: 1, gcode: 1 };
 const SRV_BUSY = '서버가 잠깐 바빠요 · 잠시 뒤 다시 해 주세요';   /* 2.15.4 회원에게 '서버 500' · 개발자용 말이 보이던 것 */
 const NET_NO = '인터넷 연결이 없어요 · 연결을 확인하고 다시 눌러 주세요', NET_SLOW = '인터넷이 약해서 서버 답이 오지 않았어요 · 다시 눌러 주세요';
 /* 2.15.4 서버에 부탁할 때마다 기다리는 한도: 연결은 됐는데 답이 안 오는 곳(엘리베이터 · 지하 · 약한 신호)에서 끝없이 기다리던 것.
@@ -4207,7 +4207,20 @@ function loadGIS() {
   }));
 }
 /* 2.16.0 스토어 앱의 구글 로그인 부품 (GoogleLogin.signIn({clientId}) → {idToken, name} · 거절 code: cancel 닫음 · none 휴대폰에 구글 계정 없음) – 부품이 없는 앱에서는 전처럼 메일 코드만 */
-function gNat() { try { const C = window.Capacitor; return !!(C && ivNat() && C.getPlatform() === 'android' && C.isPluginAvailable('GoogleLogin')); } catch (e) { return false; } }
+/* 2.16.2 윈도우용 앱(KDP_DESKTOP): PC 브라우저에서 구글 로그인 → 한 번 쓰는 code 를 서버(gcode)가 구글 증표로 바꿔 줌. 서버에 데스크탑용 번호(gidD)가 있을 때만 단추가 보임 */
+const gDesk = () => !!(AUTH.gidD && window.KDP_DESKTOP && KDP_DESKTOP.google);
+let gDn = 0;
+async function gDeskGo() {
+  if ($('#gate').classList.contains('busy')) return; const n = ++gDn, on = () => n === gDn && $('#gate').classList.contains('show');   /* 다시 누르면 새로 시작 (앞의 것은 앱이 버림) */
+  gateMsg('브라우저에서 구글 로그인을 마쳐 주세요.\n끝나면 이 창으로 돌아와요.');
+  try {
+    const g = await KDP_DESKTOP.google(AUTH.gidD); if (!on()) return;
+    gateBusy(true); gateMsg('확인 중…'); let x; try { x = await gs('gcode', g); } finally { gateBusy(false); }
+    if (x.name && !$('#gName').value) $('#gName').value = String(x.name).slice(0, 40);
+    doLogin({ type: 'google', cred: x.cred, ref: localStorage.getItem('kdp.ref') || '' });
+  } catch (e) { if (on()) gateMsg(e && e.code === 'cancel' ? '구글 로그인을 마치지 않았어요. 다시 누르거나 메일 인증코드로 로그인해 주세요.' : /인증코드로/.test((e && e.message) || '') ? e.message : '구글 로그인을 하지 못했어요. 다시 누르거나 메일 인증코드로 로그인해 주세요.', !(e && e.code === 'cancel')); }
+}
+function gNat() { if (gDesk()) return true; try { const C = window.Capacitor; return !!(C && ivNat() && C.getPlatform() === 'android' && C.isPluginAvailable('GoogleLogin')); } catch (e) { return false; } }
 let gNatOn = 0;
 async function gNatGo() {
   if (gNatOn || $('#gate').classList.contains('busy')) return; gNatOn = 1; let r = null;
@@ -4219,13 +4232,13 @@ async function gNatGo() {
   doLogin({ type: 'google', cred: r.idToken, ref: localStorage.getItem('kdp.ref') || '' });
 }
 async function renderGoogle() {
-  const box = $('#gGoogle');
+  const box = $('#gGoogle'); box.classList.toggle('desk', gDesk());
   /* 2.9.49 스토어 앱(Capacitor 웹뷰) 안에서는 구글이 로그인 창을 막으므로 구글 단추를 숨기고 이메일 인증코드만 */
-  if (AUTH.gid && gNat()) {   /* 2.16.0 안드로이드 스토어 앱(1.0.19~): 휴대폰의 구글 계정으로 바로 (휴대폰이 띄우는 계정 고르기 창 · 웹뷰 안 로그인 창이 아님) */
-    if (!$('#gNatBtn')) { $('#gGBtn').innerHTML = '<button type="button" id="gNatBtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google 계정으로 로그인</span></button>'; $('#gNatBtn').onclick = gNatGo; }
+  if ((AUTH.gid || gDesk()) && gNat()) {   /* 2.16.0 안드로이드 스토어 앱(1.0.19~): 휴대폰의 구글 계정으로 바로 (휴대폰이 띄우는 계정 고르기 창 · 웹뷰 안 로그인 창이 아님) */
+    if (!$('#gNatBtn')) { $('#gGBtn').innerHTML = '<button type="button" id="gNatBtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google 계정으로 로그인</span></button>'; $('#gNatBtn').onclick = () => gDesk() ? gDeskGo() : gNatGo(); }
     box.style.display = ''; return;
   }
-  if (!AUTH.gid || typeof window.Capacitor !== 'undefined') { box.style.display = 'none'; return; }
+  if (!AUTH.gid || typeof window.Capacitor !== 'undefined' || window.KDP_DESKTOP) { box.style.display = 'none'; return; }
   try {
     await loadGIS();
     google.accounts.id.initialize({ client_id: AUTH.gid, callback: r => doLogin({ type: 'google', cred: r.credential, ref: localStorage.getItem('kdp.ref') || '' }), auto_select: false, cancel_on_tap_outside: true });
@@ -4335,7 +4348,7 @@ $('#bLogout').onclick = async () => {
 async function authBoot() {
   try {
     const c = await gs('cfg');
-    AUTH.req = !!c.auth; AUTH.gid = c.gid || ''; AUTH.v = String(c.v || ''); localStorage.setItem('kdp.sv', AUTH.v);
+    AUTH.req = !!c.auth; AUTH.gid = c.gid || ''; AUTH.gidD = c.gidD || ''; AUTH.v = String(c.v || ''); localStorage.setItem('kdp.sv', AUTH.v);
     AUTH.kk = String(c.kk || ''); localStorage.setItem('kdp.ivkey', AUTH.kk);   /* 2.9.65 카카오 JavaScript 키 (공개용 · 서버 5.19.1 cfg) */
     if (c.ai) { AUTH.ai = String(c.ai); localStorage.setItem('kdp.ai', AUTH.ai); } aiNoteSet();   // 1.47.0: 실제로 답하는 AI 모델 (서버 v5.9.3+)   // 1.42.0: 서버 버전
     localStorage.setItem('kdp.areq', AUTH.req ? '1' : '0'); localStorage.setItem('kdp.gid', AUTH.gid);
@@ -8835,7 +8848,7 @@ function u2Words() {
       <button class="u2Row" id="u2X" type="button">${U2I.st}<span>저장한 표현 복습${nx ? ' · ' + nx + '개' : ''}<small>AI와 대화를 끝내면 고친 표현이 저장돼요</small></span><i>›</i></button>
       <button class="u2Row" id="u2Wd" type="button">${U2I.t}<span>드라마에서 배운 단어로 대화<small>들은 Day의 단어를 AI와 써 봐요</small></span><i>›</i></button>
     </div>
-    ${(() => { const L = S.xp || []; if (!ndOn() || fja || !L.length) return ''; const x = L[Math.floor((Date.now() + 324e5) / 864e5) % L.length];   /* 2.10.1 시안 ⑤ '오늘의 표현': 저장한 표현 중 하루 하나 */
+    ${(() => { const L = (S.xp || []).filter(x => x && exprSents(x.en).length < 2); if (!ndOn() || fja || !L.length) return ''; const x = L[Math.floor((Date.now() + 324e5) / 864e5) % L.length];   /* 2.10.1 시안 ⑤ '오늘의 표현': 저장한 표현 중 하루 하나 */
       return `<button class="ndXp" id="u2Xd" type="button"><span class="ndXpK">💬 오늘의 표현</span><b lang="en">${esc(x.en)}</b><span>${esc(x.ko || '')}</span></button>`; })()}
   </div>`);
   if ($('#u2Xd')) $('#u2Xd').onclick = xrOpen;
@@ -9691,7 +9704,23 @@ function exprFind(L, sent) {   /* 표현은 두세 문장인데 대본은 한 �
     if (q > best) { best = q; k = j; e = j + m; }
   }
   if (k < 0) return null; const t0 = Math.max(0, +L[k][0]); let n = e + 1; while (n < L.length && +L[n][0] <= t0 + 0.2) n++;
-  return { t0, t1: Math.min(n < L.length ? +L[n][0] : t0 + 15, t0 + 15), end: +L[L.length - 1][0] };
+  return { t0, t1: Math.min(n < L.length ? +L[n][0] : t0 + 15, t0 + 15), end: +L[L.length - 1][0], c: exprPart(L.slice(k, e + 1), want) };
+}
+/* 2.16.2 대사 한 번(두세 문장)에서 이 문장의 자리: [앞 문장들 글자 수, 이 문장, 뒤 문장들] · 혼자면 null */
+function exprPart(L, want) {
+  const A = exprSents(L.map(l => String(l[1] || '').split('\n')[0].replace(/^[^:]{1,30}:\s+/, '').replace(/\([^)]*[^\x00-\x7f][^)]*\)/g, '')).join(' ')).map(exprNorm).filter(Boolean); if (A.length < 2) return null;
+  let i = A.indexOf(want); if (i < 0) { const W = want.split(' '); let b = 0.6; A.forEach((a, j) => { const T = a.split(' '), q = W.filter(w => T.includes(w)).length / Math.max(W.length, T.length); if (q > b) { b = q; i = j; } }); } if (i < 0) return null;
+  const n = X => X.reduce((a, x) => a + x.replace(/ /g, '').length + 2, 0); return [n(A.slice(0, i)), n([A[i]]), n(A.slice(i + 1))];
+}
+/* 소리(16비트 한 줄)에서 그 문장만: 말이 쉬는 곳 가운데 글자 수로 어림한 자리에 가장 가깝고 긴 곳에서 자름. → [처음, 끝] 표본 번호 · 못 찾으면 null */
+function exprGap(x, sr, c) {
+  const f = Math.round(sr / 100), N = Math.floor(x.length / f), E = new Float32Array(N); let pk = 0;
+  for (let i = 0; i < N; i++) { let q = 0; for (let j = i * f; j < i * f + f; j++) q += x[j] * x[j]; E[i] = Math.sqrt(q / f); if (E[i] > pk) pk = E[i]; }
+  const th = pk * 0.035, loud = i => E[i] > th; let a = 0, z = N - 1; while (a < N && !loud(a)) a++; while (z > a && !loud(z)) z--; if (z - a < 40) return null;
+  const G = []; let v = 0; for (let i = a; i <= z;) { if (loud(i)) { v++; i++; continue; } let j = i; while (j <= z && !loud(j)) j++; if (j - i >= 9) G.push({ i, j, v }); else v += j - i; i = j; }
+  const T = c[0] + c[1] + c[2], pick = want => { let g = null, b = -9; for (const q of G) { const d = Math.abs(q.v / v - want); if (d > 0.22 || q.j - q.i < 13) continue; const s = Math.min(q.j - q.i, 60) / 60 - d * 5; if (s > b) { b = s; g = q; } } return g; };
+  const g0 = c[0] ? pick(c[0] / T) : null, g1 = c[2] ? pick((c[0] + c[1]) / T) : null; if ((c[0] && !g0) || (c[2] && !g1) || (g0 && g1 && g1.i - g0.j < 25)) return null;
+  return [(g0 ? Math.max(g0.i, g0.j - 8) : 0) * f, g1 ? Math.min(g1.j, g1.i + 15) * f : x.length];
 }
 const exprId3 = u => u.length > 10 && u[0] === 73 && u[1] === 68 && u[2] === 51 ? 10 + ((u[6] & 127) << 21 | (u[7] & 127) << 14 | (u[8] & 127) << 7 | (u[9] & 127)) : 0;
 /* mp3 앞부분 u 에서 t0~t1 초 조각만 잘라 냄 · 0 = 아직 덜 받음 · null = mp3 아님 */
@@ -9710,8 +9739,13 @@ function exprCutMp3(u, t0, t1) {
 }
 /* 조각 → 바로 틀 수 있는 소리 주소. WAV 로 풀어 두면 어느 기기에서나 처음부터 정확히 남 · 풀지 못하면 mp3 그대로 */
 async function exprUrl(mp3) {
+  if (mp3[0] === 82 && mp3[1] === 73) return URL.createObjectURL(new Blob([mp3], { type: 'audio/wav' }));   /* 이미 한 문장만 잘라 둔 것 */
   try { const w = await toWav(mp3.slice().buffer), x = new Int16Array(await w.arrayBuffer(), 44); let pk = 0; for (let i = 0; i < x.length; i += 7) { const y = Math.abs(x[i]); if (y > pk) pk = y; } if (x.length > 4800 && pk > 200) return URL.createObjectURL(w); if (x.length > 4800) return ''; } catch (e) { }
   return URL.createObjectURL(new Blob([mp3], { type: 'audio/mpeg' }));
+}
+async function exprCutWav(u) {   /* mp3 대사 조각 → 그 문장만 든 WAV · 자를 곳을 못 찾으면 null */
+  const b = await (await toWav(u.slice().buffer)).arrayBuffer(), sr = new DataView(b).getUint32(24, true), x = new Int16Array(b, 44), g = exprGap(x, sr, u.c); if (!g) return null;
+  const y = x.slice(g[0], g[1]), o = new Uint8Array(44 + y.length * 2); exprWavHd(new DataView(o.buffer), sr, y.length); o.set(new Uint8Array(y.buffer), 44); return o;
 }
 /* 안 받은 Day: 앞에서부터 필요한 데까지만 이어 받음 (다음 표현이 같은 Day 면 받은 것을 다시 씀) */
 const exprPre = new Map();
@@ -9724,14 +9758,14 @@ async function exprNet(f, sent) {
   const id = f.bid || f.id, size = f.bsize || f.size || 1e9; let c = await exprMore(id, size, 49152); const h = exprId3(c.u); if (h > c.u.length) c = await exprMore(id, size, h + 8192);
   const m = readMeta(c.u.slice(0, Math.max(h, 10)).buffer), p = exprFind(m.lyr, sent); if (!p) return null;
   let to = size > 9e8 ? CH : h + (p.t1 + 1) / (p.end + 5) * (size - h) * 1.12 + 16384;
-  for (let i = 0; i < 6; i++) { c = await exprMore(id, size, Math.ceil(to)); const x = exprCutMp3(c.u, p.t0, p.t1); if (x) return x; if (x === null) return null; if (c.end) return exprCutEnd(c.u, p); to = Math.max(c.u.length, to) + size * 0.2; }
+  for (let i = 0; i < 6; i++) { c = await exprMore(id, size, Math.ceil(to)); const x = exprCutMp3(c.u, p.t0, p.t1); if (x) { x.c = p.c; return x; } if (x === null) return null; if (c.end) return exprCutEnd(c.u, p); to = Math.max(c.u.length, to) + size * 0.2; }
   return null;
 }
 async function exprLocal(f, sent) {
   const m = await DB.get('kv', 'lyr:' + f.id), p = m && exprFind(m.lyr, sent); if (!p) return null; const rec = await DB.get('files', f.id); if (!rec || !rec.buf) return null;
   return exprCutEnd(new Uint8Array(rec.buf), p);
 }
-function exprCutEnd(u, p) { for (let t = p.t1; t > p.t0 + 0.4; t -= 0.5) { const x = exprCutMp3(u, p.t0, t); if (x) return x; if (x === null) return null; } return null; }   /* 다 받은 파일: 마지막 줄은 끝이 모자라면 조금씩 앞당김 */
+function exprCutEnd(u, p) { for (let t = p.t1; t > p.t0 + 0.4; t -= 0.5) { const x = exprCutMp3(u, p.t0, t); if (x) { x.c = p.c; return x; } if (x === null) return null; } return null; }   /* 다 받은 파일: 마지막 줄은 끝이 모자라면 조금씩 앞당김 */
 async function exprFiles(day, trk) {
   for (let i = 0; i < 40 && !(LIB && LIB.folders); i++) await new Promise(r => setTimeout(r, 250));   /* 앱을 켠 바로 뒤 = 목록을 읽는 중 */
   const own = trk || 'pmc_arch', out = [], seen = {}, add = L => { try { allFiles(L).filter(f => !f.ja && isAdv(f.name) !== 3 && (r => r && r[0] <= day && day <= r[1])(dayRange(f.name || ''))).sort((a, b) => isAdv(a.name) - isAdv(b.name)).forEach(f => { if (!seen[f.id]) { seen[f.id] = 1; out.push(f); } }); } catch (e) { } };
@@ -9748,9 +9782,11 @@ function exprGet(k, make) {
   r.p = (async () => { try { let x = await exprKeep(k), had = !!x; if (!x) { x = await make(); if (x === 0) r.hard = 1; } if (x) { r.url = await exprUrl(x); if (r.url && !had) exprKeep(k, x); } } catch (e) { console.warn('expr', e && e.message); } if (!r.url) r.no = Date.now(); return r.url; })();
   return r;
 }
-const exprEn = (day, sent, trk) => exprGet('en:' + day + ':' + (trk || '') + ':' + exprNorm(sent), async () => {
-  const fs = await exprFiles(day, trk); for (const f of fs) { try { const x = await exprLocal(f, sent); if (x) return x; } catch (e) { } }
-  if (navigator.onLine === false || !AUTH.t) return null; let n = 0, soft = 0; for (const f of fs) { if (++n > 6) break; try { const x = await exprNet(f, sent); if (x) return x; } catch (e) { const m = String(e && e.message); if (m === NET_NO || m === NET_SLOW || m.startsWith(SRV_BUSY)) soft = 1; console.warn('expr', m); } } return soft || !fs.length ? null : 0;
+const exprEn = (day, sent, trk) => exprGet('e1:' + day + ':' + (trk || '') + ':' + exprNorm(sent), async () => {
+  /* 두세 문장을 이어 말한 대사: 그 문장만 잘라지는 목소리(중급 B1 · B2 · 상급)를 먼저 씀 · 어느 것도 안 잘라지면 대사째로 */
+  const fs = await exprFiles(day, trk); let keep = null; const use = async x => { if (!x || !x.c) return x; try { const y = await exprCutWav(x); if (y) return y; } catch (e) { } keep = keep || x; return null; };
+  for (const f of fs) { try { const x = await use(await exprLocal(f, sent)); if (x) return x; } catch (e) { } }
+  if (navigator.onLine === false || !AUTH.t) return keep; let n = 0, soft = 0, m0 = 0; for (const f of fs) { if (++n > 6 || (keep && ++m0 > 2)) break; try { const x = await use(await exprNet(f, sent)); if (x) return x; } catch (e) { const m = String(e && e.message); if (m === NET_NO || m === NET_SLOW || m.startsWith(SRV_BUSY)) soft = 1; console.warn('expr', m); } } return keep || (soft || !fs.length ? null : 0);
 });
 const exprJa = (src, t0, t1) => exprGet('ja:' + src.split('/').pop() + ':' + t0, async () => { const r = await fetch(src, AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : {}); if (!r.ok) return null; return exprCutMp3(new Uint8Array(await r.arrayBuffer()), t0 + 0.1, t1) || null; });
 /* 2.10.98 대화방 '공부 카드 보내기' (자료함 H.card): 오늘의 표현 먼저 + 영어는 최근 다이어리 단어 · 일본어는 오늘의 표현 다음 문장들. 단어장 앱의 저장소에는 쓰지 않음 */
@@ -9764,10 +9800,26 @@ async function vltCards() {
     const data = await new Promise(ok => { try { const q = db.transaction('kv').objectStore('kv').get('data'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (x) { ok(null); } });
     try { db.close(); } catch (x) { }
     const last = +localStorage.getItem('kdp.lastDay') || 0, days = ((data && data.kd && data.kd.days) || []).filter(d => d && d.items && d.items.length && (!last || d.day <= last)).slice(-3).reverse(), cl = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
-    for (const d of days) for (const i of d.items) if (i && i.en) put(cl(i.en), cl(i.ko), cl(i.ex) || ('다이어리 Day ' + d.day), L);
+    for (const d of days) for (const i of d.items) if (i && i.en) put(cl(i.en), cl(i.ko), (exprOne(cl(i.ex), cl(i.exKo), cl(i.en)) || {}).t || ('다이어리 Day ' + d.day), L);
   } catch (x) { }
   return out;
 }
+/* 2.16.2 (오너: "문장이 두개가 나올 경우를 만들지 마. 한 개의 문장만") 오늘의 표현은 늘 한 문장
+   영어 예문은 대사 한 번이라 두세 문장이 많음 → 그 표현이 든 문장 하나와 그 뜻만. 영어와 우리말의 문장 수가 달라 짝을 알 수 없는 것은 쓰지 않음 */
+function exprSents(t) {
+  const o = []; let c = ''; t = String(t || '').replace(/\s+/g, ' ').trim();
+  for (const w of t.split(' ')) { c += (c ? ' ' : '') + w; if (/[.!?…。！？]["'”’」』)]*$/.test(w) && !/^["'“‘(]*(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|approx|Inc|Ltd|Co|Jr|Sr|(?:[A-Za-z]\.)+[A-Za-z])\.["'”’)]*$/.test(w)) { o.push(c); c = ''; } }
+  if (c) o.push(c); return o;
+}
+function exprOne(ex, ko, key) {
+  const A = exprSents(ex), B = exprSents(ko); if (!A.length || A.length !== B.length) return null;
+  const K = exprNorm(key).split(' ').filter(w => w.length > 2), W = A.map(a => ' ' + exprNorm(a)), hit = W.map(w => (exprNorm(key) && (w + ' ').includes(' ' + exprNorm(key) + ' ') ? 9 : 0) + K.filter(k => w.includes(' ' + k.slice(0, Math.max(3, k.length - 2)))).length / Math.max(1, K.length));
+  let k = 0; if (A.length > 1) { hit.forEach((h, i) => { if (h > hit[k]) k = i; }); if (hit[k] < 0.5) return null; }
+  const t = A[k], q = B[k], odd = x => ((x.match(/["“”]/g) || []).length & 1) || /^\(|\)$/.test(x);
+  if (t.length > 90 || W[k].trim().split(' ').length < 3 || odd(t) || odd(q) || /^\d[\d:]*\s?[ap]\.m\./i.test(t)) return null;   /* 너무 짧은 대답 · 따옴표가 잘린 것 · 때와 곳만 적은 장면 줄은 뺌 */
+  return { t, ko: q };
+}
+const exprOneJa = t => (String(t || '').match(/[。！？!?…]+(?=[^。！？!?…」』）)\s])/g) || []).length === 0;
 async function vltExpr(off, pre) {   /* pre = 화면에 보이는 카드 → 소리 미리 준비 */
   off = Math.max(0, +off || 0);
   const n = exprDayN();
@@ -9776,7 +9828,7 @@ async function vltExpr(off, pre) {   /* pre = 화면에 보이는 카드 → 소
       const ix = await (await fetch(JA_URL + 'data/index.json', { cache: 'force-cache' })).json(), eps = (ix.eps || []).filter(e => e && e.n);
       if (!eps.length) return null;
       const e = eps[n % eps.length], nn = String(e.n).padStart(2, '0'), d = await (await fetch(JA_URL + 'data/ep' + nn + '.json', { cache: 'force-cache' })).json();
-      const L = (d.lines || []).filter(x => x.s !== 'T' && x.ja && x.ko && x.ja.length >= 6 && x.ja.length <= 28 && x.t1 > x.t0); if (!L.length) return null;
+      const L = (d.lines || []).filter(x => x.s !== 'T' && x.ja && x.ko && x.ja.length >= 6 && x.ja.length <= 28 && x.t1 > x.t0 && exprOneJa(x.ja)); if (!L.length) return null;
       const kj = (n * 7 + off) % L.length, x = L[kj], src = JA_URL + 'data/' + (d.audio || 'ep' + nn + '.mp3'), snd = () => exprJa(src, x.t0, x.t1); if (pre) snd();
       return { t: x.ja, ko: x.ko, kana: x.kana || '', lang: 'ja', tag: '일본어 · ' + (e.ko || ('Day ' + e.n)), n: kj + 1, of: L.length, day: +e.n,
         next: () => { exprStop(); return vltExpr(off + 1, 1); }, open: () => { exprStop(); exprOpenDay(+e.n, 'ja'); },
@@ -9786,13 +9838,15 @@ async function vltExpr(off, pre) {   /* pre = 화면에 보이는 카드 → 소
     const data = await new Promise(ok => { try { const q = db.transaction('kv').objectStore('kv').get('data'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } });
     try { db.close(); } catch (e) { }
     const days = ((data && data.kd && data.kd.days) || []).filter(d => d && d.items && d.items.length); if (!days.length) return null;
-    const last = +localStorage.getItem('kdp.lastDay') || 0, pick = days.filter(d => !last || d.day <= last), dd = (pick.length ? pick : days).slice(-3);
-    const all = [].concat(...dd.map(d => d.items.filter(i => i && i.ex && i.exKo && i.ex.length <= 90).map(i => ({ i, day: d.day, trk: d.trk })))); if (!all.length) return null;
-    const k = (n * 7 + off) % all.length, { i, day, trk } = all[k], clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
-    const snd = () => exprEn(day, clean(i.ex), trk); if (pre) snd();   /* 카드가 보일 때 미리 준비 → 누르면 바로 */
-    return { t: clean(i.ex), ko: clean(i.exKo), w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length, day,
+    const last = +localStorage.getItem('kdp.lastDay') || 0, pick = days.filter(d => !last || d.day <= last), clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
+    const all = [], seen = new Set(), src = (pick.length ? pick : days); let used = 0;
+    for (let j = src.length - 1; j >= 0 && used < 3; j--) { const d = src[j], a = []; for (const i of d.items) { const o = i && exprOne(clean(i.ex), clean(i.exKo), clean(i.en)); if (o && !seen.has(o.t)) { seen.add(o.t); a.push({ i, o, day: d.day, trk: d.trk }); } } if (a.length) { used++; all.unshift(...a); } }   /* 가까운 Day 셋 · 같은 문장은 한 번만 */
+    if (!all.length) return null;
+    const k = (n * 7 + off) % all.length, { i, o, day, trk } = all[k];
+    const snd = () => exprEn(day, o.t, trk); if (pre) snd();   /* 카드가 보일 때 미리 준비 → 누르면 바로 */
+    return { t: o.t, ko: o.ko, w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length, day,
       next: () => { exprStop(); return vltExpr(off + 1, 1); }, open: () => { exprStop(); exprOpenDay(day, 'en'); },
-      play: () => exprPlay({ t: clean(i.ex), lang: 'en', get: snd }) };
+      play: () => exprPlay({ t: o.t, lang: 'en', get: snd }) };
   } catch (e) { return null; }
 }
 /* 2.10.82 (오너: "알림받기를 기본설정으로 해줘") 라운지 · 친구 · 대화방 · 자료함을 처음 누르는 그 누름으로 기기 알림 허락을 바로 물음
@@ -11021,7 +11075,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.16.1';
+const VER = '2.16.2';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
