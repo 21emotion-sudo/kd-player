@@ -37,6 +37,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CallPlugin.class);   // 1:1 음성 통화: 통화 중 알림 · 스피커 · 귀에 대면 화면 끄기 (lib/vault-call.js) – 1.0.12
         registerPlugin(ScreenPlugin.class);   // 대화방·자료함이 열려 있는 동안 화면 캡처·최근 앱 미리보기 막기 – 1.0.17
         registerPlugin(BackupPlugin.class);   // 설정 › 휴대폰 백업 켜기/끄기 (기본 꺼짐 · MnmBackupAgent) – 1.0.15
+        registerPlugin(GoogleLoginPlugin.class);   // 1.0.19 구글로 로그인 (안드로이드만 · 웹이 isPluginAvailable 로 단추를 보임)
         registerPlugin(VaultBioPlugin.class);   // 비밀 자료함: 지문·얼굴이 있어야 풀리는 열쇠 (KDP_VKEY.bio) – 1.0.8
         super.onCreate(savedInstanceState);
         if (wake(getIntent())) CallPlugin.pendingCall = true;   // 꺼진 앱을 벨로 켬 → 웹이 push() 로 알아감

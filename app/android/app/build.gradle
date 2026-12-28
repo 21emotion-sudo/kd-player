@@ -61,6 +61,9 @@ dependencies {
     implementation "androidx.biometric:biometric:1.1.0"   // 1.0.8 지문·얼굴 (VaultBioPlugin)
     implementation platform("com.google.firebase:firebase-bom:34.4.0")   // 1.0.12 앱이 꺼져 있을 때 전화 벨 (RingService)
     implementation "com.google.firebase:firebase-messaging"
+    implementation "androidx.credentials:credentials:1.6.0"   // 1.0.19 구글로 로그인 (GoogleLoginPlugin)
+    implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.2.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
