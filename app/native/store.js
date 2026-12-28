@@ -41,7 +41,10 @@ async function who() {
   await init();
   if (!AUTH.t || !AUTH.email) throw new Error('먼저 로그인해 주세요');
   // 12-28 결제 회사에 주는 회원 번호: 서버(Store.gs 12-28+)가 준 rcid. 옛 서버면 예전처럼 메일 (서버가 두 번호를 다 확인)
-  if (rcidFor !== AUTH.email) { rcid = ''; rcidFor = ''; try { const s = await gs('store'); rcid = (s && s.rcid) || ''; rcidFor = AUTH.email; } catch (e) { } }
+  if (rcidFor !== AUTH.email) {   // 답이 왔는데 rcid 가 없을 때(옛 서버)만 메일. 답이 오지 않으면 로그인을 미루고 다음에 다시 물음 (메일 번호를 늘리지 않게)
+    let s = null; try { s = await gs('store'); } catch (e) { throw new Error('서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요'); }
+    rcid = (s && s.rcid) || ''; rcidFor = AUTH.email;
+  }
   const uid = rcid || AUTH.email;
   if (rcUser !== uid) { const r = await Purchases.logIn({ appUserID: uid }); rcUser = uid; cust = r.customerInfo; }
 }
