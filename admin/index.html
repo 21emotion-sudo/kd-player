@@ -384,7 +384,7 @@ details.ll td.c-m { display: none; }
       <!-- 2026-12-19 오너: "프로젝트(키) 분리를 며칠 전에 했어, 그 이전 사용금액도 알 수 있게 · 탭은 필요 없고"
            12/18 10:26 무렵까지 말앤말 · 귀뜸 · 개발 작업이 Gemini 키 하나(…cRWQ)를 같이 씀 → 서버 기록으로는 나눌 수 없어
            오너가 보여 준 Google Cloud 결제 보고서 값(12/18 확인)을 그대로 적어 둠. 고칠 때는 PRE 숫자만 -->
-      <details class="dl pre" id="preSplit">
+      <details class="dl pre hide" id="preSplit">
         <summary><b>키 분리 전</b><span class="muted">12/1 ~ 12/17 · 키 하나로 같이 쓴 합계</span><span class="sp"></span><b class="num" id="preTot"></b></summary>
         <div class="preB">
           <p class="note" id="preNote"></p>
@@ -778,7 +778,7 @@ function applyView() {
   document.querySelectorAll('.app').forEach(x => x.setAttribute('aria-selected', x.dataset.app === st.app));
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === st.tab));
   $('#mtTabs').classList.toggle('hide', !mt || !st.mtAuth);
-  $('#loginBox').classList.toggle('hide', !mt || st.mtAuth);
+  $('#loginBox').classList.toggle('hide', !mt || st.mtAuth); $('#preSplit').classList.toggle('hide', !st.mtAuth);   /* 로그인 전에는 금액을 보이지 않음 */
   ['cost', 'ledger', 'rep', 'users', 'drama', 'list', 'prod'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
   $('#tab-g2').classList.toggle('hide', mt);
   $('#logout').classList.toggle('hide', !mt || !st.mtAuth);

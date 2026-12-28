@@ -2878,6 +2878,15 @@ html body .infB::after{content:"";position:absolute;inset:-10px}
 html body #ctl#ctl .sc .stp button::after{content:"";position:absolute;inset:-7px -5px}
 html body .u2Tun .tunLvB::before{content:"";position:absolute;inset:-9px 0}
 html body .lChF::after{content:"";position:absolute;inset:-9px -12px}
+/* 2.15.4 안내 띠(처리방침)는 홈에서만: 처음 안내 · 창 · 대화방 · 다른 화면의 단추를 덮지 않게 */
+html body:not(.mhome) #pnW,html body.itOn #pnW,html body:has(.sheet.open) #pnW,html body:has(#side.open) #pnW,html body:has(#vaultHost) #pnW,html body:has(#ob.on) #pnW,html body:has(#u2Why.on) #pnW,html body:has(#gate.show) #pnW{display:none!important}
+html body .obGo.off{opacity:.45}
+#lyr{overflow-anchor:none}
+/* 2.15.4 여러 줄인 글 속의 마이크 · 스피커 그림이 아랫줄 글자를 덮던 것 (AI 대화 안내 줄) */
+html body #tkWait{line-height:1.7;padding:2px 4px}
+html body #tkWait .emo{width:1.7em;height:1.7em;margin:-.2em .15em -.2em 0;top:0}
+#vocErr{position:absolute;left:0;right:0;top:42%;transform:translateY(-50%);padding:0 28px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;font-size:15px;line-height:1.55;color:#4a3a33;word-break:keep-all}
+#vocErr b{font-size:18px}
 </style>
 <script>/* 2.4.0 다크모드: 지난번 어둡게였으면 저장해 둔 어두운 규칙을 먼저 붙임 (하얗게 번쩍이지 않게) */
 try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.getItem('kdp.dk') || 'null'); document.documentElement.classList.add('dark'); if (dk0 && dk0.css) { var st0 = document.createElement('style'); st0.id = 'dkCss'; st0.setAttribute('data-v', dk0.v); st0.textContent = dk0.css; document.head.appendChild(st0); } } } catch (e) { }
@@ -3229,7 +3238,7 @@ html.boot.dark{background-color:#1d1a18}
     <div id="gStale" style="display:none"><button class="btn" id="gRetry">다시 확인</button> <button class="btn g" id="gOther" style="display:none">다른 메일로 로그인</button></div>
     <div id="gLogin">
       <div id="gGoogle" style="display:none"><div id="gGBtn"></div><div class="gor">또는 이메일 인증코드로</div></div>
-      <div class="gfield"><input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="구독 등록된 메일 주소"><button class="btn" id="gSend">코드 받기</button></div>
+      <div class="gfield" id="gMailRow"><input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="구독 등록된 메일 주소"><button class="btn" id="gSend">코드 받기</button></div>
       <div id="gSign" style="display:none">
         <div class="gsignh" id="gRefN" style="display:none">🎁 친구가 보낸 링크로 오셨어요. 가입하면 <b>바로</b> 쓸 수 있고, <b>정식 출시 전에 가입하면 상급 구독 회원 권한을 기한 없이</b> 무료로 써요.</div>
         <div class="gsignh">처음 오셨네요. 관리자가 누구신지 알아볼 수 있게 <b>실명</b>을 적어 주세요.</div>
@@ -3237,7 +3246,7 @@ html.boot.dark{background-color:#1d1a18}
         <div class="gfield"><input id="gVia" maxlength="80" placeholder="소개해 준 분 (선택)"></div>
         <button class="btn" id="gApply" style="display:none">이용 신청</button>
       </div>
-      <div class="gfield" id="gCodeRow" style="display:none"><input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="메일로 온 6자리 코드"><button class="btn" id="gOk">확인</button></div>
+      <div class="gfield" id="gCodeRow" style="display:none"><input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="600" placeholder="메일로 온 6자리 코드"><button class="btn" id="gOk">확인</button></div>
     </div>
     <div class="gnote">다이어리 메일을 받고 계시면 <b>그 메일 주소</b>로 로그인하세요.<br>처음이신가요? 메일 주소로 인증코드를 받아 입력하면 <b>이용 신청</b>이 됩니다.<br>관리자가 확인하면 메일로 알려 드리고, 앱에서 바로 다이어리를 받아 볼 수 있습니다.</div>
   </div>
@@ -3346,7 +3355,9 @@ function dkBuild(D) {
       for (let i = 0; i < st.length; i++) { const p = st[i]; if (p.startsWith('--')) continue; const k = dkKind(p); if (!k) continue; const v0 = st.getPropertyValue(p); if (!v0) continue;
         if (!/(#|rgb|white|black|var\()/i.test(v0)) { if (p === 'background-image' ? /^(none|initial|unset|inherit)$|url\(/i.test(v0) : /^(none|transparent|initial|unset|inherit|currentcolor)$/i.test(v0) && /^(background-color|box-shadow|text-shadow|color|fill|stroke|border-(top|right|bottom|left)-color)$/.test(p)) d.push(`${p}:${v0}${st.getPropertyPriority(p) ? ' !important' : ''}`); continue; }   // 2.15.3 '없음 · 투명' 으로 되돌리는 줄도 다시 적음 (예전 노란 · 보라 바탕이 어두운 화면에만 되살아나던 것). 그림 줄도 함께 적어야 그림이 안 지워짐
         const v1 = dkVal(sub(v0), k); d.push(`${p}:${v1}${st.getPropertyPriority(p) ? ' !important' : ''}`); }   // 안 바뀐 색도 다시 적음 (어두운 규칙끼리 우선순위가 밝을 때와 같게)
-      for (const p of DK_SH) { const v0 = st.getPropertyValue(p); if (!v0 || !/var\(/.test(v0)) continue; const v1 = dkVal(sub(v0), dkKind(p) || 'bd'); d.push(`${p}:${v1}${st.getPropertyPriority(p) ? ' !important' : ''}`); }   // var() 가 든 묶음 표기는 낱개로 안 풀림
+      for (const p of DK_SH) { const v0 = st.getPropertyValue(p); if (!v0 || !/var\(/.test(v0)) continue; const v1 = dkVal(sub(v0), dkKind(p) || 'bd'), im = st.getPropertyPriority(p) ? ' !important' : '';
+        if (/^(border(-(top|right|bottom|left))?|outline)$/.test(p)) { const m = /#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\([^)]*\)|\b(?:transparent|currentcolor|white|black)\b/i.exec(v1); if (m) { d.push(`${p}-color:${m[0]}${im}`); continue; } }   // 2.15.4 굵기 · 모양까지 다시 적으면 '테두리 없음'으로 둔 단추에 줄이 생기던 것 → 색만
+        d.push(`${p}:${v1}${im}`); }   // var() 가 든 묶음 표기는 낱개로 안 풀림
       if (d.length) acc.push(`${dkSel(r.selectorText)}{${d.join(';')}}`); }
     else if (r.type === 4 || r.type === 12) { const a2 = []; walk(r.cssRules, a2); if (a2.length) acc.push(`@${r.type === 4 ? 'media ' + r.conditionText : 'supports ' + r.conditionText}{${a2.join('\n')}}`); }
   } };
@@ -3374,8 +3385,19 @@ function themeApply() {
   dkFrames();
 }
 /* 안에 든 화면: 단어장은 자기 어두운 화면을 말앤말 설정에 맞춤 · 일본어 드라마 쪽은 같은 변환을 그 문서에 */
+/* 2.15.4 단어장의 어두운 화면: 단어장이 켜지면서 제 설정으로 되돌아가, 휴대폰이 어두운 화면이면 제목 · 날짜가 안 보이고 앱만 어둡게 해 두면 단어장은 밝던 것
+   → 단어장 자체는 늘 밝은 색으로 두고 앱과 같은 변환을 그 문서에 입힘 (밝고 어두움은 앱 설정 하나로) · 단어장 안의 '화면' 고르기는 숨김 */
+function dkVoc() {
+  try {
+    const d = $('#vocFrame').contentDocument, H = d && d.documentElement; if (!d || !d.head || !d.querySelector('main')) return;
+    if (!H.__mnmT) { H.__mnmT = 1; new MutationObserver(() => { if (H.dataset.theme !== 'light') H.dataset.theme = 'light'; }).observe(H, { attributes: true, attributeFilter: ['data-theme'] }); const t = d.createElement('style'); t.textContent = '*:has(> #set-theme){display:none!important}html body .cardrow .card.revealed .c-q{flex:0 1 8.5rem;min-height:min-content}html body .cardrow .card.revealed .c-a{flex-shrink:.01}'; d.head.appendChild(t); }   // 뒤의 두 줄: 복습 카드를 뒤집으면 물음 칸이 먼저 줄어 뜻 · 예문이 보이게 (작은 휴대폰에서 뜻이 가려지던 것)
+    H.dataset.theme = 'light'; ndVoc(); const nd = String(ndOn()); let el = d.getElementById('dkCss'); if (el && el.dataset.nd !== nd) { el.remove(); el = null; }
+    if (DK_ON && !el) { H.classList.remove('dark'); el = d.createElement('style'); el.id = 'dkCss'; el.dataset.nd = nd; el.textContent = dkBuild(d) + '\nhtml.dark{background:none!important}'; d.head.appendChild(el); }   // 바탕은 본문 것 하나로 (단어가 적은 날 아래쪽 색이 갈라짐)
+    H.classList.toggle('dark', DK_ON);
+  } catch (e) { }
+}
 function dkFrames() {
-  try { const d = $('#vocFrame').contentDocument; if (d && d.documentElement && d.body) d.documentElement.dataset.theme = DK_ON ? 'dark' : 'light'; } catch (e) { }
+  dkVoc();
   try { const d = $('#jaFrame').contentDocument; if (!d || !d.body) return; const H = d.documentElement; let el = d.getElementById('dkCss');
     if (DK_ON && !el) { H.classList.remove('dark'); el = d.createElement('style'); el.id = 'dkCss'; el.textContent = dkBuild(d); d.head.appendChild(el); }
     H.classList.toggle('dark', DK_ON); } catch (e) { }
@@ -3760,10 +3782,10 @@ async function gs1(fn, ...args) {
     if (AUTH.t && !OPEN_FN[fn]) q.set('t', AUTH.t);
     const k = localStorage.getItem('kdp.k'); if (k) q.set('k', k);
     let r;   /* 2.10.41 로그인 열쇠·인증코드가 주소(서버 기록·브라우저 기록)에 남지 않게 본문(POST)으로 보냄 – 서버 doPost 가 같은 api_ 를 부름. 값은 예전처럼 글자로 */
-    try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.fromEntries(q)), cache: 'no-store', redirect: 'follow' }); } catch (e) { throw new Error('인터넷 연결 없음'); }
-    if (!r.ok) throw new Error('서버 ' + r.status);
-    let j; try { j = await r.json(); } catch (e) { throw new Error('서버 응답 오류 (Apps Script 액세스를 "모든 사용자"로 배포했는지 확인)'); }
-    if (!j.ok) { if (/^auth:/.test(j.e || '')) authFail(j.e.slice(5)); throw new Error(j.e || '서버 오류'); }
+    r = await fetchT(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.fromEntries(q)), cache: 'no-store', redirect: 'follow' }, FN_MS[fn]);
+    if (!r.ok) throw new Error(SRV_BUSY + ' (' + r.status + ')');
+    let j; try { j = await r.json(); } catch (e) { throw new Error(SRV_BUSY); }
+    if (!j.ok) { if (/^auth:/.test(j.e || '')) { authFail(j.e.slice(5)); throw authErr(j.e); } throw new Error(j.e || '서버 오류'); }
     if (j.nt && AUTH.t && !OPEN_FN[fn]) { AUTH.t = j.nt; try { localStorage.setItem('kdp.tok', j.nt); } catch (e) { } }   /* 2.10.44 서버 5.19.12: 쓰는 동안 새 로그인 열쇠 (90일 동안 안 쓰면 다시 로그인) */
     if (AUTH.req && AUTH.t && !OPEN_FN[fn]) authOk();
     return j.r;
@@ -3776,6 +3798,22 @@ async function gs1(fn, ...args) {
 
 /* ---------- subscription: the player is free, the diary DB goes only to people on the owner's roster ---------- */
 const OPEN_FN = { cfg: 1, login: 1, sendCode: 1 };
+const SRV_BUSY = '서버가 잠깐 바빠요 · 잠시 뒤 다시 해 주세요';   /* 2.15.4 회원에게 '서버 500' · 개발자용 말이 보이던 것 */
+const NET_NO = '인터넷 연결이 없어요 · 연결을 확인하고 다시 눌러 주세요', NET_SLOW = '인터넷이 약해서 서버 답이 오지 않았어요 · 다시 눌러 주세요';
+/* 2.15.4 서버에 부탁할 때마다 기다리는 한도: 연결은 됐는데 답이 안 오는 곳(엘리베이터 · 지하 · 약한 신호)에서 끝없이 기다리던 것.
+   ms = 첫 답이 올 때까지(올리는 시간 포함) · 답이 오기 시작하면 25초 동안 한 글자도 안 올 때만 그만둠 → 느려도 내려받는 중이면 끊지 않음 */
+const FN_MS = { _: 60000, sendCode: 40000, login: 40000, cfg: 40000, listLibrary: 90000, getChunk: 45000, getText: 45000, ask: 100000, talk: 100000, conv: 120000, interp: 90000, delAcct: 100000, vault: 200000, _st: 25000 };
+async function fetchT(url, o, ms) {
+  const c = typeof AbortController === 'function' ? new AbortController() : null; let t = 0; const arm = n => { clearTimeout(t); if (c) t = setTimeout(() => c.abort(), n); };
+  arm(ms || FN_MS._);
+  try {
+    const r = await fetch(url, c ? Object.assign({}, o, { signal: c.signal }) : o); let tx = '';
+    if (r.body && r.body.getReader && window.TextDecoder) { const rd = r.body.getReader(), td = new TextDecoder(); for (;;) { arm(FN_MS._st); const x = await rd.read(); if (x.done) break; tx += td.decode(x.value, { stream: true }); } tx += td.decode(); }
+    else tx = await r.text();
+    return { ok: r.ok, status: r.status, json: async () => JSON.parse(tx) };
+  } catch (e) { throw new Error(c && c.signal.aborted ? NET_SLOW : NET_NO); }
+  finally { clearTimeout(t); }
+}
 const AUTH = { ai: localStorage.getItem('kdp.ai') || '', v: localStorage.getItem('kdp.sv') || '', t: localStorage.getItem('kdp.tok') || '', email: localStorage.getItem('kdp.em') || '', req: localStorage.getItem('kdp.areq') === '1', gid: localStorage.getItem('kdp.gid') || '' };
 const AUTH_OFFLINE_DAYS = 14;
 /* 1.17.11 홈 화면에 추가 안내: 브라우저 탭에서는 로그인(과 아이폰은 받은 파일도)이 오래 남지 않을 수 있음.
@@ -3893,15 +3931,17 @@ function authOk() { localStorage.setItem('kdp.aok', Date.now()); if (gateMode ==
 /* v1.10: what a person was given stays usable offline (no time lock). Leaving the roster still wipes it at the next online check. */
 function authStale() { return false; }
 function authLocked() { return AUTH.req && (!AUTH.t || authStale()); }
+/* 2.15.4 회원에게 'auth:login' 같은 기계 말이 보이던 것 */
+function authErr(c) { const k = String(c).slice(5), e = new Error(k === 'pending' ? '아직 승인 전이에요 · 승인되면 바로 쓸 수 있어요' : k === 'expired' ? '구독 기간이 끝났어요' : k === 'denied' ? '구독 명단에 없는 계정이에요' : '로그인이 풀렸어요 · 다시 로그인해 주세요'); e.code = c; return e; }
 function authFail(code) {
-  AUTH.req = true; localStorage.setItem('kdp.areq', '1');
+  AUTH.req = true; localStorage.setItem('kdp.areq', '1'); if (code === 'login' && AUTH.t) authFail.out = 1;
   if (code === 'pending') { if (gateMode !== 'pending') showGate(PEND_MSG, false, 'pending'); else gateMsg(PEND_MSG + '\n(아직 승인 전입니다)'); return; }
   AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
   const who = AUTH.email ? ' (' + AUTH.email + ')' : '';
   if (code === 'denied' || code === 'expired') purgeAll();
   showGate(code === 'expired' ? '구독 기간이 끝났습니다' + who + '.\n이 기기에 받은 다이어리는 지웠습니다.'
     : code === 'denied' ? '구독 명단에 없는 계정입니다' + who + '.\n이 기기에 받은 다이어리는 지웠습니다.'
-    : '', code === 'denied' || code === 'expired');
+    : authFail.out ? '로그인이 풀렸어요.\n같은 메일로 다시 로그인하면 그대로 이어서 쓸 수 있어요.' : '', code === 'denied' || code === 'expired');
 }
 function purgeAll() {
   return purging || (purging = (async () => {
@@ -3924,13 +3964,28 @@ function showGate(msg, err, stale) {
   $('#gOther').style.display = stale === 'pending' ? '' : 'none';
   $('#gLogin').style.display = stale ? 'none' : '';
   if (AUTH.email && !$('#gEmail').value) $('#gEmail').value = AUTH.email;
-  gateMsg(msg || (stale ? '' : '구독 등록된 계정으로 로그인해 주세요.'), err);
+  gateMsg(msg || (stale ? '' : refPre() ? '친구가 초대했어요.\n메일 주소를 적고 "코드 받기"를 누르면 바로 시작해요.' : '구독 등록된 계정으로 로그인해 주세요.'), err);
+  { const n = $('#gate .gnote'), rf = refPre() && !stale; if (n.d0 === undefined) n.d0 = n.innerHTML; n.innerHTML = rf ? '메일로 온 6자리 코드와 실명을 넣으면 <b>기다림 없이</b> 바로 쓸 수 있어요.' : n.d0; $('#gEmail').placeholder = rf ? '메일 주소' : '구독 등록된 메일 주소'; }   /* 2.15.4 초대받아 처음 오신 분께 '구독 등록된 계정'이라고 묻던 것 */
+  if (!stale && !msg) codeBack();
   $('#gate').classList.add('show');
   try { pause(); } catch (e) { }
   if (!stale) renderGoogle();
   acctInfo(); a2Fill();
 }
-function hideGate() { gateMode = ''; NEED = null; $('#gate').classList.remove('show'); $('#gCodeRow').style.display = 'none'; $('#gSign').style.display = 'none'; $('#gApply').style.display = 'none'; $('#gOk').textContent = '확인'; $('#gCode').value = ''; acctInfo(); }
+/* 2.15.4 코드를 받아 메일 앱에 다녀오는 사이 앱이 다시 켜지면(아이폰 홈 화면 앱에서 잦음) 코드 칸이 사라져 처음부터 다시 받아야 했음 → 보낸 코드의 10분 동안 그 화면을 그대로 되살림 */
+const csGet = () => { try { const c = JSON.parse(localStorage.getItem('kdp.cs') || 'null'); return c && c.e && Date.now() - c.t < 590000 && Date.now() >= c.t ? c : null; } catch (e) { return null; } };
+const csPut = c => { try { if (c) localStorage.setItem('kdp.cs', JSON.stringify(c)); else localStorage.removeItem('kdp.cs'); } catch (e) { } };
+function codeRow(isNew) {
+  $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew ? '' : 'none'; $('#gRefN').style.display = isNew && refPre() ? '' : 'none'; $('#gApply').style.display = 'none';
+  $('#gOk').textContent = isNew ? '신청' : '확인'; $('#gCodeRow').style.display = '';
+}
+function codeBack() {
+  const c = csGet(); if (!c || AUTH.t || NEED) return false; const m = $('#gEmail').value.trim().toLowerCase(); if (m && m !== c.e) return false;   /* 다른 메일을 적는 중이면 그대로 */
+  $('#gEmail').value = c.e; if (c.nm && !$('#gName').value) $('#gName').value = c.nm; if (c.vi && !$('#gVia').value) $('#gVia').value = c.vi; codeRow(c.n);
+  gateMsg(c.e + ' 로 보낸 6자리 코드를 넣어 주세요.\n' + (c.n ? '실명도 적고 "신청"을 눌러 주세요. ' : '') + '코드는 ' + Math.max(1, Math.ceil((c.t + 600000 - Date.now()) / 60000)) + '분 더 쓸 수 있어요.'); return true;
+}
+for (const [id, k] of [['#gName', 'nm'], ['#gVia', 'vi']]) $(id).addEventListener('input', () => { const c = csGet(); if (c) { c[k] = $(id).value.slice(0, 80); csPut(c); } });
+function hideGate() { authFail.out = 0; gateMode = ''; NEED = null; csPut(null); $('#gMailRow').style.display = ''; $('#gate').classList.remove('show'); $('#gCodeRow').style.display = 'none'; $('#gSign').style.display = 'none'; $('#gApply').style.display = 'none'; $('#gOk').textContent = '확인'; $('#gCode').value = ''; acctInfo(); }
 /* 1.22.0 (server 5.5.4): a NEW sign-up needs the real name – the server answers "need:name" and the same login is sent again with it */
 let NEED = null;
 function realName() {
@@ -3942,10 +3997,10 @@ function realName() {
 function refPre() { return !!localStorage.getItem('kdp.ref') && verGE(AUTH.v, '5.13.7'); }
 function askName(p) {
   NEED = p; $('#gSign').style.display = ''; $('#gVia').style.display = ''; $('#gRefN').style.display = refPre() ? '' : 'none';
-  $('#gApply').style.display = p.type === 'code' ? 'none' : ''; if (p.type === 'code') $('#gOk').textContent = '신청';
+  $('#gApply').style.display = p.type === 'code' ? 'none' : ''; if (p.type === 'code') $('#gOk').textContent = '신청'; $('#gMailRow').style.display = p.type === 'code' ? '' : 'none';   /* 2.15.4 링크 · 구글로 온 분은 메일이 이미 확인됨 */
   gateMsg('처음 오셨네요. 실명을 적고 "' + (p.type === 'code' ? '신청' : '이용 신청') + '"을 눌러 주세요.' + (refPre() ? '\n누르면 바로 시작해요.' : '\n관리자가 확인하면 메일로 알려 드립니다.')); $('#gName').focus();
 }
-$('#gApply').onclick = () => { if (!NEED) return; const n = realName(); if (!n) return; doLogin(Object.assign({}, NEED, { name: n, via: $('#gVia').value.trim() })); };
+$('#gApply').onclick = () => { if (!NEED || $('#gate').classList.contains('busy')) return; const n = realName(); if (!n) return; doLogin(Object.assign({}, NEED, { name: n, via: $('#gVia').value.trim() })); };
 function loadGIS() {
   return gisP || (gisP = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
@@ -3972,10 +4027,11 @@ async function doLogin(p) {
     localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', r.email); localStorage.setItem('kdp.areq', '1');
     if (r.pending) { localStorage.removeItem('kdp.aok'); hideGate(); showGate(PEND_MSG, false, 'pending'); return; }
     authOk(); hideGate(); toast((r.name || r.email) + ' 님, 환영합니다'); sync(true); setTimeout(hkPrep, 1500);   /* 2.9.68 */
-  } catch (e) { if (/^need:name/.test(e.message || '')) askName(p); else if (/^home:/.test(e.message || '')) { showGate(); gateMsg('홈 화면 앱 첫 로그인 열쇠가 지났어요 (6시간) · 이번 한 번만 인증코드로 로그인해 주세요', true); } else gateMsg(e.message || String(e), true); }
+  } catch (e) { if (/^need:name/.test(e.message || '')) askName(p); else if (/^home:/.test(e.message || '')) { showGate(); gateMsg('홈 화면 앱 첫 로그인 열쇠가 지났어요 (6시간) · 이번 한 번만 인증코드로 로그인해 주세요', true); } else { if (/만료|5번 틀/.test(e.message || '')) csPut(null); gateMsg(e.message || String(e), true); } }
   finally { gateBusy(false); }
 }
 $('#gSend').onclick = async () => {
+  if ($('#gate').classList.contains('busy')) return;   /* 2.15.4 자판의 '이동'을 두 번 누르면 코드가 두 번 가서 첫 메일의 코드가 안 맞던 것 */
   const em = $('#gEmail').value.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { gateMsg('메일 주소를 확인해 주세요.', true); return; }
   gateBusy(true); gateMsg('인증코드를 보내는 중…');
@@ -3986,15 +4042,16 @@ $('#gSend').onclick = async () => {
       localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', AUTH.email); localStorage.setItem('kdp.areq', '1');
       authOk(); hideGate(); toast((r.name || AUTH.email) + ' 님, 환영합니다'); sync(true); return;
     }
-    const isNew = r && r.member === false;
-    $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew ? '' : 'none'; $('#gRefN').style.display = isNew && refPre() ? '' : 'none'; $('#gApply').style.display = 'none';
-    $('#gOk').textContent = isNew ? '신청' : '확인';
-    $('#gCodeRow').style.display = ''; gateMsg(em + ' 로 인증코드를 보냈습니다.' + (r && r.ml ? '\n메일(스팸함 포함)의 [바로 로그인] 단추를 누르거나, 6자리 코드를 아래에 입력해 주세요.' : '\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.') + (isNew ? (refPre() ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 바로 시작해요 (정식 출시 전 가입 = 상급 구독 회원 권한 · 기한 없음).' : '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.') : '')); $('#gCode').focus();
+    const isNew = r && r.member === false; NEED = null;
+    csPut({ e: AUTH.email, t: Date.now(), n: isNew ? 1 : 0, nm: $('#gName').value.slice(0, 40), vi: $('#gVia').value.slice(0, 80) }); $('#gCode').value = '';
+    codeRow(isNew); gateMsg(em + ' 로 인증코드를 보냈습니다.' + (r && r.ml ? '\n메일(스팸함 포함)의 [바로 로그인] 단추를 누르거나, 6자리 코드를 아래에 입력해 주세요.' : '\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.') + (isNew ? (refPre() ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 바로 시작해요 (정식 출시 전 가입 = 상급 구독 회원 권한 · 기한 없음).' : '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 이용 신청이 됩니다.') : '')); $('#gCode').focus();
   } catch (e) { gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 };
-$('#gOk').onclick = () => { const c = $('#gCode').value.replace(/\D/g, ''); if (c.length !== 6) { gateMsg('6자리 코드를 입력해 주세요.', true); return; } const sign = $('#gSign').style.display !== 'none', n = sign ? realName() : ''; if (sign && !n) return; doLogin({ type: 'code', email: $('#gEmail').value.trim(), code: c, name: n, via: sign ? $('#gVia').value.trim() : '', ref: localStorage.getItem('kdp.ref') || '' }); };
+$('#gOk').onclick = () => { if ($('#gate').classList.contains('busy')) return; const c = $('#gCode').value.replace(/\D/g, ''); if (c.length !== 6) { gateMsg('6자리 코드를 입력해 주세요.', true); return; } const sign = $('#gSign').style.display !== 'none', n = sign ? realName() : ''; if (sign && !n) return; doLogin({ type: 'code', email: $('#gEmail').value.trim(), code: c, name: n, via: sign ? $('#gVia').value.trim() : '', ref: localStorage.getItem('kdp.ref') || '' }); };
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
+/* 2.15.4 메일에서 '인증코드: 123456' 줄째, 또는 메일 전체를 붙여 넣어도 여섯 자리만 골라 넣음 */
+$('#gCode').addEventListener('input', () => { const i = $('#gCode'), v = i.value; if (/^\d{0,6}$/.test(v)) return; const m = /(?:^|\D)(\d{3})[ -]?(\d{3})(?!\d)/.exec(v); i.value = m ? m[1] + m[2] : v.replace(/\D/g, '').slice(0, 6); });
 $('#gEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gSend').click(); });
 $('#gRetry').onclick = () => { gateMsg('확인 중…'); sync(true); };
 $('#gOther').onclick = () => { AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true); showGate(); };
@@ -4379,12 +4436,19 @@ async function imgTrim(keep) {
   } catch (e) { }
 }
 let cutSeq = 0;
+/* 2.15.4 그림이 늦게 채워지면서 보던 줄이 그림 높이만큼 밀리던 것: 다 읽은 뒤 한 번에 보이고, 이미 아래를 보고 있으면 그만큼 따라감 */
+async function cutOn(el, u, my) {
+  const im = el.querySelector('img'), L = $('#lyr'), nx = el.nextElementSibling; im.src = u; try { await im.decode(); } catch (e) { } if (my !== cutSeq || !el.isConnected) return;
+  const y = nx && nx.getBoundingClientRect().top; el.classList.add('ok'); if (!nx || L.scrollTop < 40) return;
+  const d = nx.getBoundingClientRect().top - y; if (d <= 0) return; L.scrollTop += d;
+  const on = $('#lyrIn .b.on'); if (on && Date.now() - userScrollT > 3500) scrollToEl(on);
+}
 async function cutFill() {
   const my = ++cutSeq, lyr = $('#lyr');
   for (const el of [...document.querySelectorAll('#lyrIn .cut:not(.ok)')]) {
-    if (el.dataset.jimg) { const u = await jaPic(el.dataset.jimg); if (my !== cutSeq) return; if (u) { el.querySelector('img').src = u; el.classList.add('ok'); } continue; }   // 1.62.0 일본어 Day 그림 (없으면 안 보임)
+    if (el.dataset.jimg) { const u = await jaPic(el.dataset.jimg); if (my !== cutSeq) return; if (u) { await cutOn(el, u, my); if (my !== cutSeq) return; } continue; }   // 1.62.0 일본어 Day 그림 (없으면 안 보임)
     const f = imgFile(+el.dataset.d, el.dataset.a === '1'); if (!f) continue;
-    try { const u = await imgGet(f); if (my !== cutSeq) return; el.querySelector('img').src = u; el.classList.add('ok'); } catch (e) { console.warn('img', f.name, e); }
+    try { const u = await imgGet(f); if (my !== cutSeq) return; await cutOn(el, u, my); if (my !== cutSeq) return; } catch (e) { console.warn('img', f.name, e); }
   }
   const b0 = cur && cur.bubbles[0], f0 = b0 && S.cutBg ? imgFile(b0.day, !!b0.adv) : null;   // background = the Day that is open
   let u0 = ''; if (f0) try { u0 = await imgGet(f0); } catch (e) { }
@@ -4461,7 +4525,7 @@ function vocHTML(b) {
 }
 function renderLyrics() {
   const li = $('#lyrIn');
-  if (!cur) return;
+  if (!cur || openBad) return;
   if (!cur.bubbles.length) { li.innerHTML = '<div class="empty">이 파일에는 가사가 없습니다.</div>'; return; }
   const one = bs => bs.map((b, i) => {
     if (b.j) return jaBubHTML(b, i, bs);   // 1.62.0 일본어 Day: 같은 말풍선 화면
@@ -4481,13 +4545,14 @@ function renderLyrics() {
     if (b.kind === 'expr') { const [e, k] = b.parts.join(' ').split(' = '), f = S.flip && k && S.ko; return `<div class="b expr" data-i="${i}"><div class="en">${esc(f ? k : e)}</div><div class="ko">${esc(f ? e : (k || ''))}</div>${cnt}</div>`; }
     return `<div class="b ${b.kind === 'exhead' ? 'exhead' : 'narr'}${b.kind === 'diary' ? ' diary' : ''}" data-i="${i}"><div class="en">${en}</div>${ko}${voc}${cnt}</div>`;
   }).join('');
-  const st = $('#lyr').scrollTop;
+  const st = $('#lyr').scrollTop, cuts = [...li.querySelectorAll('.cut.ok')];
   if (multi && S.tmode === 'group' && multi.ids.includes(cur.f.id)) {   // AllDay: every picked day in one scroll; EachDay: this day only
     const T = id => esc(label(fileById(id)).t1);
     li.innerHTML = multi.ids.map(id => id === cur.f.id ? `<div class="sec cur" data-t="${T(id)}">${one(cur.bubbles)}</div>`
       : `<div class="sec" data-t="${T(id)}" data-f="${id}">${one(multi.sec[id] || []).replace(/ data-i="/g, ' data-o="')}</div>`).join('');
     $('#lyr').scrollTop = st;
   } else li.innerHTML = one(cur.bubbles);
+  for (const o of cuts) { const n = [...li.querySelectorAll('.cut:not(.ok)')].find(x => o.dataset.jimg ? x.dataset.jimg === o.dataset.jimg : x.dataset.d === o.dataset.d && x.dataset.a === o.dataset.a); if (n) n.replaceWith(o); }   /* 2.15.4 이미 떠 있던 그림은 그대로 옮김 (한글/English 를 누를 때마다 줄이 밀리던 것) */
   active = -1; markSel(); applyStyle(); tick(true); cutFill();
 }
 function fillSpeakers() {
@@ -4540,8 +4605,9 @@ async function openTrack(f, opt) {
   if (!(opt && opt.stay) && typeof MODE !== 'undefined' && MODE !== 'diary') setMode('diary');   // 1.28.0
   opening++; try { return await openTrack1(f, opt); } finally { opening--; }
 }
+let openBad = null;   /* 2.15.4 못 연 Day: 제목은 Day 2 인데 앞에 듣던 Day 0 의 글 · 소리가 이어지던 것 → 못 연 까닭을 그대로 두고, ▶ 를 누르거나 다시 연결되면 그 Day 를 엶 */
 async function openTrack1(f, opt) {
-  opt = opt || {};
+  opt = opt || {}; openBad = null;
   if (!opt.keepQueue) queue = null;
   if (!opt.keepQueue && !opt.keepMulti) multi = null;
   if (!opt.keepLoop) stopLoop();
@@ -4553,7 +4619,8 @@ async function openTrack1(f, opt) {
     if (f.ja) { J = await jaLoad(f.ja, jaLvOf(f)); rec = J.rec; meta = { title: J.ep.ja || '' }; }   // 1.62.0 일본어 Day: ja/data/epNN.json + mp3 (기기에 저장)
     else {
     if (!HAVE[f.id]) toast('내려받는 중…');
-    await Promise.all([HAVE[f.id] ? null : download(f, true), koFor(f)]);   // 1.21.0: the sound is fetched now (not by sync), its translation first in line
+    const slw = HAVE[f.id] ? 0 : setInterval(() => { if (MODE === 'diary' && $('#tSub').textContent === '불러오는 중…' && !(PROG[f.id] > 0)) $('#tSub').textContent = '인터넷이 느려요 · 계속 받는 중…'; }, 9000);   /* 2.15.4 */
+    try { await Promise.all([HAVE[f.id] ? null : download(f, true), koFor(f)]); } finally { clearInterval(slw); }   // 1.21.0: the sound is fetched now (not by sync), its translation first in line
     rec = await DB.get('files', f.id);
     if (!rec && HAVE[f.id] && !opt.reGet) { delete HAVE[f.id]; await DB.put('kv', 'have', HAVE); return openTrack1(f, Object.assign({}, opt, { reGet: 1 })); }   // 2.9.10 받은 줄 알았는데 휴대폰에 파일이 없으면 한 번 다시 받음
     if (!rec) throw new Error('파일 없음 (휴대폰 저장 공간에 저장되지 않았어요)');
@@ -4580,7 +4647,7 @@ async function openTrack1(f, opt) {
     if (opt.at) au.currentTime = opt.at;
     if (opt.play) play();
     status();
-  } catch (e) { console.error(e); const m = String((e && e.message) || e || '알 수 없는 오류').slice(0, 200); toast('열 수 없음: ' + m, 6000); $('#tSub').textContent = '오류 · ' + m; openErr(f, m); }
+  } catch (e) { console.error(e); const m = String((e && e.message) || e || '알 수 없는 오류').slice(0, 200); toast('열 수 없음: ' + m, 6000); try { pause(); } catch (x) { } if (MODE === 'diary') $('#tSub').textContent = '오류 · ' + m; openErr(f, m); if (MODE === 'diary') openBad = f; }
 }
 /* 2.9.10 (오너 12-20: "드라마가 다운로드 되지않아 … 오류만 나오고 원인은 처음에만 뜨고 그 다음부턴 오류원인도 뜨지않아"): 못 열면 이유를 화면 가운데에 남기고 [다시 받기] */
 function openErr(f, m) {
@@ -4599,6 +4666,7 @@ function play(user) {
   if (callNo()) return;
   if (!cur) { openList(); return; }
   if (!want && user !== true) return;
+  if (openBad) { if (user === true) want = true, openTrack(fileById(openBad.id) || openBad, { play: true }); return; }
   want = true; au.playbackRate = S.rate; const p = au.play(); if (p && p.catch) p.catch(e => console.warn(e));
 }
 function pause() { want = false; bubOne = null; cancelGap(); au.pause(); }
@@ -5108,7 +5176,7 @@ function download(f, hi) {
       await pool(offs, NET_MAX, async ([si, off], k) => {
         let tries = 0, u; const [id, sz] = src[si];
         if (SYNC_STOP && !hi) throw new Error('채널을 넘겨 멈춤');
-        for (; ;) { try { u = b64ToU8(await net(() => gs('getChunk', id, off, Math.min(CH, sz - off)), hi)); break; } catch (e) { if (++tries >= 3) throw e; await new Promise(r => setTimeout(r, 1500 * tries)); } }
+        for (; ;) { try { u = b64ToU8(await net(() => gs('getChunk', id, off, Math.min(CH, sz - off)), hi)); break; } catch (e) { tries += e && e.message === NET_SLOW ? 2 : 1; if (tries >= 3) throw e; await new Promise(r => setTimeout(r, 1500 * tries)); } }   /* 2.15.4 대답이 없던 것은 한 번만 더 (끝없이 '불러오는 중'이던 것) */
         parts[k] = u; got += u.length; PROG[f.id] = got / (size || 1); renderRowState(f.id); setChip();
       });
       const join = si => { const ps = parts.filter((p, k) => offs[k][0] === si), n = ps.reduce((a, p) => a + p.length, 0), u = new Uint8Array(n); let o = 0; ps.forEach(p => { u.set(p, o); o += p.length; }); return u; };
@@ -5225,11 +5293,13 @@ async function sync(manual) {
     await pool(todo, NET_MAX, async f => { if (SYNC_STOP) { syncLeft--; return; } try { await download(f); } catch (e) { console.warn('dl', f.name, e); } syncLeft--; renderList(); usage(); });
     if (SYNC_STOP) return;
     syncMsg = ''; localStorage.setItem('kdp.sync', Date.now());
-    if ((manual && manual !== 2) || todo.length) toast(todo.length ? `새 파일 ${todo.length}개 받음` : '최신 상태입니다');   // 2 = 채널 넘기기 (조용히)
+    if (openBad && !opening && MODE === 'diary') { const b = openBad; openTrack(fileById(b.id) || b, {}); }
+    const bad = todo.filter(f => !HAVE[f.id]).length;
+    if ((manual && manual !== 2) || todo.length) toast(todo.length ? (bad ? `새 파일 ${todo.length}개 가운데 ${bad}개를 받지 못했어요 · 인터넷을 확인하고 다시 해 주세요` : `새 파일 ${todo.length}개 받음`) : '최신 상태입니다');   // 2 = 채널 넘기기 (조용히)
     trialToast(lib.me); a2Daily(); setTimeout(preToday, 1500);
   } catch (e) {
     console.warn(e);
-    if (/^auth:/.test(e.message || '')) syncMsg = '🔒';
+    if (/^auth:/.test(e.code || '')) syncMsg = '🔒';
     else { syncMsg = '⚠ 오프라인'; if (manual) toast('동기화 실패: ' + (e.message || e)); if (gateMode === 'stale') gateMsg('아직 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.', true); }
   }
   finally { syncing = false; syncBytes = 0; setChip(); syncInfo(); usage(); if (!(LIB && LIB.folders) && typeof MODE !== 'undefined' && MODE === 'home') try { homeRender(); } catch (e) { } }
@@ -5538,7 +5608,7 @@ const USE_V = '5.16.0';
 let useLast = Date.now(), useTouch = Date.now(), useBusy = false;
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { useTouch = Date.now(); }, { passive: true, capture: true }));
 function useYM(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
-function usePend() { try { return JSON.parse(localStorage.getItem('kdp.use') || '{}') || {}; } catch (e) { return {}; } }
+function usePend() { const o = {}; try { const p = JSON.parse(localStorage.getItem('kdp.use') || '{}') || {}; for (const k in p) if (/^\d{4}-\d\d$/.test(k) && p[k] > 0) o[k] = +p[k]; } catch (e) { } return o; }
 function useActive() {
   const now = Date.now(), snd = !au.paused || (typeof LV !== 'undefined' && LV.on) || (typeof IT !== 'undefined' && (IT.on || IT.mr)) || (typeof tkRec !== 'undefined' && !!tkRec);
   return snd || (!document.hidden && now - useTouch < 60000);
@@ -5624,6 +5694,7 @@ function tutPlace() {
   const el = st.s(), C = $('#coach'), ring = C.querySelector('.ring'), hand = C.querySelector('.hand'), tip = C.querySelector('.tip');
   const r = el && el.getBoundingClientRect(), ok = r && r.width && r.height;
   ring.style.display = hand.style.display = ok ? '' : 'none';
+  if (!ok && (st.on === 'tap' || st.on === 'menu') && Date.now() - userScrollT > 1500) { if (TUT.mk !== TUT.k) { TUT.mk = TUT.k; TUT.ms = 0; } if (++TUT.ms % 3 === 0 && TUT.ms <= 9) tutSay(); }   /* 2.15.4 가리킬 말풍선이 화면 밖이면 데려옴 */
   if (ok) {
     if (st.on === 'tap' || st.on === 'menu') TUT.i = +el.dataset.i;
     const p = 6; Object.assign(ring.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
@@ -5634,6 +5705,7 @@ function tutPlace() {
   tip.style.top = below ? Math.min(innerHeight - 140, (ok ? r.bottom : innerHeight * 0.3) + 50) + 'px' : '';
   tip.style.bottom = below ? '' : Math.max(16, innerHeight - r.top + 14) + 'px';
 }
+function tutSay() { const el = [...document.querySelectorAll('#lyrIn .b[data-i]')].find(e => e.dataset.o == null && (cur.bubbles[+e.dataset.i] || {}).kind === 'say'); if (el) el.scrollIntoView({ block: 'center' }); }
 function tutShow() {
   const st = TUT_STEPS[TUT.k]; if (!st) return tutEnd(true);
   if (st.on === 'tap' || st.on === 'menu') {   // a spoken line in view (not the title)
@@ -5771,7 +5843,7 @@ window.MNM_CALL = { iceUrl: EDGE + '/turn', token: () => AUTH.t || '' };   /* 2.
 let edgeWarmT = 0;
 async function edgePost(path, body, fb) {
   let r, j;
-  try { r = await fetch(EDGE + '/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, body, { t: AUTH.t || '' })) }); j = await r.json(); }
+  try { r = await fetchT(EDGE + '/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, body, { t: AUTH.t || '' })) }, 15000); j = await r.json(); }
   catch (e) { return fb(); }
   if (!r.ok || !j || (!j.ok && /^auth:/.test(j.e || ''))) return fb(j);   /* 2.10.69 fb 가 까닭을 볼 수 있게 (빠른 대화 tl:bo) */
   if (!j.ok) throw new Error(j.e || '서버 응답 오류');
@@ -5781,11 +5853,10 @@ function edgeWarm() { if (!AUTH.t || Date.now() - edgeWarmT < 600000) return; ed
 async function gsPost(fn, body) {
   if (!/^https?:\/\//.test(API)) throw new Error('서버 연결 없음');
   let r;
-  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({}, body, { fn, t: AUTH.t || '' })), redirect: 'follow' }); }
-  catch (e) { throw new Error('인터넷 연결 없음'); }
-  if (!r.ok) throw new Error('서버 ' + r.status);
-  let j; try { j = await r.json(); } catch (e) { throw new Error('서버 응답 오류'); }
-  if (!j.ok) { if (/^auth:/.test(j.e || '')) authFail(j.e.slice(5)); if (/다 썼/.test(j.e || '') && !/^talk(Live|Fix)/.test(fn)) useLog(/통역/.test(j.e) ? 'if' : /목소리/.test(j.e) ? 'sf' : 'af'); throw new Error(j.e || '서버 오류'); }
+  r = await fetchT(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({}, body, { fn, t: AUTH.t || '' })), redirect: 'follow' }, FN_MS[fn]);
+  if (!r.ok) throw new Error(SRV_BUSY + ' (' + r.status + ')');
+  let j; try { j = await r.json(); } catch (e) { throw new Error(SRV_BUSY); }
+  if (!j.ok) { if (/^auth:/.test(j.e || '')) { authFail(j.e.slice(5)); throw authErr(j.e); } if (/다 썼/.test(j.e || '') && !/^talk(Live|Fix)/.test(fn)) useLog(/통역/.test(j.e) ? 'if' : /목소리/.test(j.e) ? 'sf' : 'af'); throw new Error(j.e || '서버 오류'); }
   try { const x = j.r || {}; if (fn === 'say') useLog('s'); else if (fn !== 'liveTok' && fn !== 'liveEnd' && !/^talk(Live|Fix)/.test(fn) && x.max > 0 && typeof x.left === 'number' && !x.week) useLog(fn === 'interp' ? 'i' : 'a', x.max - x.left); } catch (e) { }   // 1.44.0 요금제 추천
   return j.r;
 }
@@ -6016,7 +6087,7 @@ function obOpen(st, from) {
   const P = S.tkP || {}, hero = LIB && LIB.me && LIB.me.hero;
   Object.assign(OB, { st, from, mg: P.mg || (hero && hero.g) || '', name: (hero && hero.first) || S.myName || '', lv: P.lv || 'mid', grp: 0, i: S.tkLast >= 0 && TK_PRE[S.tkLast] ? S.tkLast : 10, face: '' });
   const g = TK_G.findIndex(x => x[1].includes(OB.i)); OB.grp = g < 0 ? 0 : g;
-  $('#ob').classList.add('on'); obRender();
+  OB.sh = 0; $('#ob').classList.add('on'); obRender();
 }
 function obClose(done) { $('#ob').classList.remove('on'); if (OB.from === 'first') { S.ob = 1; saveS(); if (!done) toast('[AI와 대화]에서 언제든 상황과 상대를 고를 수 있어요', 3500); } }
 function obMaybe() {
@@ -6037,7 +6108,7 @@ function obRender() {
     <div class="obBd fill"><div class="obL">이름 (영문)</div><input id="obName" maxlength="20" autocomplete="given-name" placeholder="예: Minsu · 비워도 돼요" value="${esc(OB.name)}">
       <div class="obL">성별</div><div class="obG"><button data-g="M" class="${OB.mg === 'M' ? 'on' : ''}">${obFace('colleague_m', 'g')}남자<small>내 역할 목소리: 남성</small></button><button data-g="F" class="${OB.mg === 'F' ? 'on' : ''}">${obFace('colleague_f', 'g')}여자<small>내 역할 목소리: 여성</small></button></div>
       <div class="obNote"><b>짧게 물어볼게요</b>① 이름 · 성별<br>② AI와 대화 / 드라마 다이어리 고르기<br>③ AI와 대화를 고르면: 연습할 상황 → 대화 상대</div></div>
-    <div class="obFt"><button class="obGo" id="obNx"${OB.mg ? '' : ' disabled'}>다음</button></div>`;
+    <div class="obFt"><button class="obGo${OB.mg ? '' : ' off'}" id="obNx">다음</button></div>`;
   } else if (n === 1.5) {
     h = `<div class="obH"><h1>${OB.name ? esc(OB.name) + '님, ' : ''}무엇부터 해 볼까요?</h1><p>나중에 홈에서 언제든 다른 것도 할 수 있어요.</p></div>
     <div class="obBd fill"><div class="obCh"><button class="t" data-k="t"><span class="e hmE t"></span><span><b>AI와 대화</b><small>상황을 고르면 AI가 상대역이 돼요. 한국어로 말해도 괜찮아요.</small></span><i>›</i></button>
@@ -6060,6 +6131,7 @@ function obRender() {
     <div class="obAll">${FACES.flatMap(r => [r + '_m', r + '_f']).map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}" aria-label="${esc(FACE_KO[k.replace(/_[mf]$/, '')] + (/_m$/.test(k) ? ' 남자' : ' 여자'))}">${obFace(k)}</button>`).join('')}</div></div>
     <div class="obFt"><button class="obGo" id="obNx">이 상대와 AI 대화 시작</button></div>`;
   }
+  if (OB.sh !== n) { OB.sh = n; OB.at = Date.now(); }
   $('#obIn').innerHTML = top + h;
   const q = s => $('#obIn').querySelectorAll(s);
   if ($('#obBk')) $('#obBk').onclick = () => { const pv = { 3: 2, 2: from1 ? 1.5 : 0, 1.5: 1 }[OB.st]; if (pv) { OB.st = pv; obRender(); } else obClose(false); };
@@ -6068,7 +6140,7 @@ function obRender() {
   if (n === 1) {
     q('.obG button').forEach(b => b.onclick = () => { OB.mg = b.dataset.g; OB.name = $('#obName').value; obRender(); });
     $('#obName').oninput = () => { OB.name = $('#obName').value; };
-    $('#obNx').onclick = () => { const v = $('#obName').value.trim(); if (v && !/^[A-Za-z][A-Za-z' -]{0,19}$/.test(v)) { toast('이름은 영문으로 적어 주세요 (예: Minsu)'); return; } OB.name = v; OB.st = 1.5; obRender(); };
+    $('#obNx').onclick = () => { if (!OB.mg) { toast('남자 · 여자 가운데 하나를 골라 주세요\n내 역할을 읽어 줄 목소리예요'); return; } const v = $('#obName').value.trim(); if (v && !/^[A-Za-z][A-Za-z' -]{0,19}$/.test(v)) { toast('이름은 영문으로 적어 주세요 (예: Minsu)'); return; } OB.name = v; OB.st = 1.5; obRender(); };
   } else if (n === 1.5) {
     q('.obCh button').forEach(b => b.onclick = () => {
       if (b.dataset.k === 't') { OB.st = 2; obRender(); return; }
@@ -6085,6 +6157,7 @@ function obRender() {
     $('#obNx').onclick = obGo;
   }
 }
+$('#ob').addEventListener('click', e => { if (Date.now() - (OB.at || 0) < 350) { e.stopPropagation(); e.preventDefault(); } }, true);   /* 2.15.4 빠르게 두 번 누르면 다음 장의 단추(드라마 다이어리 등)까지 눌리던 것 */
 function obSave() {
   const ag = /_f$/.test(OB.face) ? 'F' : OB.face ? 'M' : ((S.tkP || {}).ag || (OB.mg === 'F' ? 'M' : 'F'));
   S.tkP = Object.assign({}, S.tkP || {}, { lv: OB.lv, mg: OB.mg || (S.tkP || {}).mg || 'M', ag, auto: !S.tkP || S.tkP.auto !== false });
@@ -7709,18 +7782,25 @@ itNav();
 /* 1.44.0 (오너: "유료 사용자한테도 … 이 요금제가 나아요를 제안해줘 위든 아래로든"): 이 휴대폰에서 쓴 양을 날마다 적어 두고 (서버에 보내지 않음)
    최근 2주를 보고 더 맞는 요금제를 권함 – 한도를 자주 다 쓰면 위로, 상급을 거의 안 쓰면 아래로. */
 function useDay() { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+/* 2.15.4 이용 시간(달마다 초)과 이 기록(날마다 쓴 횟수)이 같은 칸 'kdp.use' 를 함께 써서 설정에 '전체 NaN분'이 보이던 것 → 이 기록은 'kdp.ulog' 로 옮김 */
+function uLog() {
+  let U = null; try { U = JSON.parse(localStorage.getItem('kdp.ulog') || 'null'); } catch (e) { } if (U && typeof U === 'object') return U;
+  U = {}; try { const p = JSON.parse(localStorage.getItem('kdp.use') || '{}') || {}; for (const k of Object.keys(p)) if (!/^\d{4}-\d\d$/.test(k)) { if (/^\d{4}-\d\d-\d\d$/.test(k) && p[k] && typeof p[k] === 'object') U[k] = p[k]; delete p[k]; } localStorage.setItem('kdp.ulog', JSON.stringify(U)); localStorage.setItem('kdp.use', JSON.stringify(p)); } catch (e) { }
+  return U;
+}
+uLog();
 function useLog(k, v) {
-  let U = {}; try { U = JSON.parse(localStorage.getItem('kdp.use') || '{}'); } catch (e) { }
+  const U = uLog();
   const d = useDay(), o = U[d] || (U[d] = {});
   if (k === 'a' || k === 'i') o[k] = Math.max(o[k] || 0, v || 0); else o[k] = (o[k] || 0) + (v || 1);
   Object.keys(U).sort().slice(0, -30).forEach(x => delete U[x]);
-  try { localStorage.setItem('kdp.use', JSON.stringify(U)); } catch (e) { }
+  try { localStorage.setItem('kdp.ulog', JSON.stringify(U)); } catch (e) { }
 }
 const PT_B = '기본 구독 (월 9,900원 · 연 99,000원)', PT_A = '상급 구독 (월 13,900원 · 연 139,000원)', PT_C = '맞춤형 (연 349,000원)';   /* 2.9.73 (오너: "맞춤형 가격도 보여줘") */
 const PT_BG = '다이어리 중급(B1·B2) 전체 · 단어장 · AI 하루 20번 · AI 대화 원어민 목소리 하루 40문장 · 통역 하루 50문장', PT_AG = '상급(C1) 에피소드 전체 · AI 하루 30번 · AI 대화 원어민 목소리 하루 120문장 · 통역 하루 100문장';
 function planTip() {
   const me = LIB && LIB.me; if (!me || me.plan === 'owner' || me.plan === 'max' || me.plan === 'comp' || me.cus || me.ended) return null;
-  let U = {}; try { U = JSON.parse(localStorage.getItem('kdp.use') || '{}'); } catch (e) { }
+  const U = uLog();
   const ks = Object.keys(U).sort().slice(-14), D = ks.map(k => U[k] || {});
   const cap = D.filter(o => o.af || o.sf || o.if).length, adv = D.reduce((n, o) => n + (o.adv || 0), 0), act = D.filter(o => o.a || o.i || o.s || o.adv).length;
   const mx = k => D.reduce((n, o) => Math.max(n, o[k] || 0), 0);
@@ -8720,17 +8800,18 @@ const U2WHY = [
 let U2W = 0;
 /* 2.10.30 (오너: "새로 링크가 가도 기존 회원이면 굳이 초기 안내 안 해도 되잖아"): 안내를 봤는지는 이 기기에만 적혀 있어 새 브라우저·카톡 링크로 열면 다시 나왔음
    → 로그인한 분은 서버 목록(LIB.me)이 온 뒤에 판단 · 이름·역할·시작점을 이미 정한 회원이면 '왜 말앤말'과 처음 3단계를 건너뜀 */
-function oldMem() { const m = LIB && LIB.me; return !!(m && (m.picked || m.named || (m.hero && m.hero.first) || m.start)); }
+/* 2.15.4 새 회원에게도 처음 안내가 한 번도 안 나오던 것: me.start(시작일)와 me.named(내 이름으로 듣기 권한)는 새 회원에게도 있음 → 역할 · 이름을 정했거나 이용한 시간이 있는 분만 '쓰던 회원' · 이 기기에서 안내를 보기 시작했으면(S.whyB) 끝까지 */
+function oldMem() { const m = LIB && LIB.me; return !S.whyB && !!(m && (m.plan === 'owner' || m.picked || (m.hero && m.hero.first) || (m.use && m.use.all > 0))); }
 function u2WhyMaybe() { if (vrWin()) return; if (AUTH.t && !(LIB && LIB.me)) return; if (!S.why2 && oldMem()) { S.why2 = 1; S.ob = 1; saveS(); }
   if (!ui2() || S.why2 || MODE !== 'home' || navigator.webdriver || $('#gate').classList.contains('show') || $('#ob').classList.contains('on')) { obMaybe(); return; } u2WhyOpen(); }
-function u2WhyOpen() { U2W = 0; u2WhyShow(); $('#u2Why').classList.add('on'); }
+function u2WhyOpen() { if (!S.why2 && !S.whyB) { S.whyB = 1; saveS(); } U2W = 0; u2WhyShow(); $('#u2Why').classList.add('on'); }
 function u2WhyShow() {
   const w = U2WHY[U2W], last = U2W === U2WHY.length - 1;
   $('#u2Why').innerHTML = `<div class="wTop"><span>${MK_HTML}</span><button type="button" id="u2WSk">${last ? '' : '건너뛰기'}</button></div>
     <div class="wIn"><div class="wPic">${U2I[w[3]]}</div><div class="wK">${w[0]}</div><div class="wT">${esc(w[1])}</div><div class="wB">${esc(w[2])}</div></div>
     <div class="wDots">${U2WHY.map((x, i) => `<i class="${i === U2W ? 'on' : ''}"></i>`).join('')}</div>
-    <button class="wGo" type="button" id="u2WGo">${last ? '시작하기' : '다음'}</button>${last ? '<div class="wN">예전 화면이 편하면 설정 → "새 화면 (2.0) 쓰기"를 끄세요</div>' : ''}`;
-  $('#u2WGo').onclick = () => { if (last) u2WhyEnd(); else { U2W++; u2WhyShow(); } };
+    <button class="wGo" type="button" id="u2WGo">${last ? '시작하기' : '다음'}</button>${last && S.why2 ? '<div class="wN">예전 화면이 편하면 설정 → "새 화면 (2.0) 쓰기"를 끄세요</div>' : ''}`;
+  const at = Date.now(); $('#u2WGo').onclick = () => { if (Date.now() - at < 350) return; if (last) u2WhyEnd(); else { U2W++; u2WhyShow(); } };   /* 2.15.4 두 번 누르면 한 장을 건너뛰던 것 */
   $('#u2WSk').onclick = u2WhyEnd;
 }
 function u2WhyEnd() { $('#u2Why').classList.remove('on'); S.why2 = 1; saveS(); setTimeout(obMaybe, 300); }
@@ -9151,7 +9232,7 @@ setTimeout(() => { try { vltIvStart(); } catch (e) { } }, 300);   /* 2.10.34 초
 function vltLocked() { toast('🔒 자료함은 구독 회원 전용입니다 · 친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요' + (LIB && LIB.me && LIB.me.price ? ' · ' + LIB.me.price : ''), 6000); }
 function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번역 · 오타 고치기를 바꾸면 Vault.init 다시) */
   const a = { call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
-    callOk: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan && me.plan !== 'free' && !me.ended); },   /* 2.10.88 전화 걸기는 구독 회원만 (오너 결정) · 받기는 누구나 */
+    callOk: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan && me.plan !== 'free' && !me.ended && !me.lite); },   /* 2.10.88 전화 걸기는 구독 회원만 (오너 결정) · 받기는 누구나 · 2.15.4 구독 기간이 끝난 분(lite)도 걸리던 것 */
     say: o => { try { const t = String(o && o.text || '').slice(0, 300), l = String(o && o.lang || 'en-US'); if (!t || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), v = bestVoice(new RegExp('^' + l.slice(0, 2), 'i')); if (v) u.voice = v; u.lang = v ? v.lang : l; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { } },   /* 2.10.87 자료함 1.17.1 공부 카드 듣기 = 가장 좋은 기기 목소리 */
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
@@ -9381,9 +9462,9 @@ setTimeout(permCheck, 2500);
 /* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
 function pnShow() {
   try { if (!AUTH.t || localStorage.getItem('kdp.pn0102') || Date.now() > Date.UTC(2027, 1, 1) || document.getElementById('pnW')) return; } catch (e) { return; }
-  if (document.getElementById('permW')) { setTimeout(pnShow, 15000); return; }
+  if (document.getElementById('permW') || document.querySelector('#gate.show,#u2Why.on,#ob.on')) { setTimeout(pnShow, 15000); return; }   /* 2.15.4 처음 안내의 [시작하기]를 덮던 것 */
   const w = document.createElement('div'); w.id = 'pnW'; w.setAttribute('role', 'status');
-  w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:880;max-width:440px;margin:0 auto;background:#fffaf5;color:#3d2a1e;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
+  w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:35;max-width:440px;margin:0 auto;background:#fffaf5;color:#3d2a1e;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
   w.innerHTML = '<div style="flex:1;min-width:0"><b>개인정보 처리방침이 바뀌어요</b><div style="font-size:12.5px;color:#7a6a5c;margin-top:2px">2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등</div></div><a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:18px;color:#8a7868;padding:4px 2px">✕</button>';
   w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k) return; try { localStorage.setItem('kdp.pn0102', '1'); } catch (e2) { } w.remove(); };
   document.body.appendChild(w);
@@ -10139,7 +10220,7 @@ function openVoc() {
   if (LIB && LIB.me && LIB.me.lite) { toast('🔒 단어장은 구독 회원 전용입니다\n매일 단어 20개 + 드라마 표현 10개 · 발음 · 예문 · 복습\n' + nl(LIB.me.price || ''), 6000); return; }   // 1.24.0 (server 5.5.9 무료 회원)
   closeAll();
   $('#vocTt').textContent = '영어 단어장'; vocLoad();
-  $('#vocWrap').classList.add('show'); tutOn('voc'); ndVoc();   // 1.23.0
+  $('#vocWrap').classList.add('show'); tutOn('voc'); ndVoc(); vocChk();   // 1.23.0
 }
 /* 1.61.6 (오너: "매일 단어 20+10 · 일본어도 마찬가지로 · 자주 쓰는 단어 5000개"): 일본어 단어장 (ja/voc/) – 영어 단어장과 같은 앱의 일본어판
    같은 단어장 창(#vocFrame)에 주소만 바꿔 띄움 · 무료 회원은 잠금 · 구독 상태는 'kdj.acc' 로 넘김 */
@@ -10149,13 +10230,28 @@ function openJv() {
   if (jaWordsLock()) return;
   jaAccSave(); closeAll();
   $('#vocTt').textContent = '일본어 단어장'; const f = $('#vocFrame'); if (f.getAttribute('src') !== JV_URL) f.src = JV_URL;
-  $('#vocWrap').classList.add('show');
+  $('#vocWrap').classList.add('show'); vocChk();
 }
 function closeVoc() { $('#vocWrap').classList.remove('show'); }
+/* 2.15.4 단어장을 처음 여는데 인터넷이 없으면 아무 말 없이 빈 화면만 남던 것: 여는 중 · 못 열었을 때 까닭과 [다시 열기] */
+let vocCk = 0;
+function vocChk() {
+  const f = $('#vocFrame'), W = $('#vocWrap'), my = ++vocCk, t0 = Date.now(); let E = $('#vocErr');
+  const put = h => { if (!E) { E = document.createElement('div'); E.id = 'vocErr'; W.appendChild(E); } if (E.dataset.h !== h) { E.dataset.h = h; E.innerHTML = h; const b = E.querySelector('.btn'), x = E.querySelector('.vX'); if (x) x.onclick = () => { if (E) E.remove(); closeVoc(); }; if (b) b.onclick = () => { const u = f.getAttribute('src'); f.removeAttribute('src'); if (E) E.remove(); u === JV_URL ? openJv() : openVoc(); }; } };
+  if (E) { E.remove(); E = null; }
+  const look = () => {
+    if (my !== vocCk || !W.classList.contains('show')) { if (E && my !== vocCk) E.remove(); return; }
+    let ok = false; try { const d = f.contentDocument; ok = !!(d && d.querySelector('main')); } catch (e) { } if (ok) { if (E) E.remove(); return; }
+    const t = Date.now() - t0, off = navigator.onLine === false;
+    if (t > (off ? 1500 : 15000)) put(`<b>단어장을 열지 못했어요</b><span>${off ? '인터넷 연결이 없어요. 단어장을 한 번 열어 두면 그다음부터는 인터넷 없이도 쓸 수 있어요.' : '인터넷이 약한 것 같아요. 잠시 뒤 다시 열어 주세요.'}</span><div><button type="button" class="btn">다시 열기</button> <button type="button" class="btn g vX">돌아가기</button></div>`);
+    else if (t > 1500) put('<span>단어장을 여는 중이에요…</span>');
+    setTimeout(look, 400);
+  };
+  setTimeout(look, 400);
+}
 /* 2.10.21 새 디자인 단어장 (관리자 먼저 · 오너 시안: "단어장도 시안을 최대한 따라가"): 단어장 앱(별도 작업 대화방 담당)은 그대로 두고 여기서 모양만 덧입힘
    – 위 탭은 아이콘 칸 · 단어 칸은 영어 위 / 뜻 아래 두 줄 · 줄마다 🔊 (단어장 자세히의 듣기 단추를 대신 누름) */
-const ND_VOC_CSS = `:root{--tabbar-h:76px!important}
-.tabs{height:var(--tabbar-h)!important}
+const ND_VOC_CSS = `:root{--tabbar-h:0px!important;--top-h:76px!important}
 .tabbar{background:#fbeee6!important;border:0!important;box-shadow:0 2px 8px rgba(150,90,60,.08)}
 .tabs{height:auto!important;padding:8px 10px!important;gap:8px;align-items:center}
 .tabs button:not(.to-player):not(.to-prev){flex:0 0 70px!important;height:60px!important;min-height:60px!important;padding:5px 0 4px!important;border-radius:18px!important;background:rgba(255,255,255,.75)!important;background-image:none!important;outline:0!important;box-shadow:none!important;color:#4a3a33!important;font-size:12.5px!important;font-weight:800!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important}
@@ -10165,7 +10261,7 @@ const ND_VOC_CSS = `:root{--tabbar-h:76px!important}
 html body .tabs button[aria-selected='true']:not(.to-prev),html body .tabs button.on:not(.to-prev){background:#fff!important;color:#ef5a2f!important;box-shadow:0 0 0 1.5px #ffd2bf,0 4px 12px rgba(239,90,47,.2)!important}
 .tabs button.to-player{margin-right:auto!important}
 .tabs button.to-prev{flex:0 0 auto!important;padding:0 4px!important}
-main>.view{margin-top:24px!important}
+main>.view{margin-top:6px!important}
 .tabs .ic{display:none!important}
 .tabs button:nth-last-of-type(3){--ndI:url("data:image/svg+xml,%3Csvg xmlns='http:\/\/www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='3'/%3E%3Cpath d='M9 15l3-8 3 8M10 12.5h4'/%3E%3C/svg%3E")}
 .tabs button:nth-last-of-type(2){--ndI:url("data:image/svg+xml,%3Csvg xmlns='http:\/\/www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3Cpath d='M8 9h8M8 12h5'/%3E%3C/svg%3E")}
@@ -10525,7 +10621,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.15.3';
+const VER = '2.15.4';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
@@ -10632,7 +10728,7 @@ function bootDone() { const h = document.documentElement; if (!h.classList.conta
   /* 1.24.4 (owner 12-14: "비행기모드 켰다가 껐는데 오프라인모드가 안없어져"): the ⚠ 오프라인 chip only went away at the next 30-minute sync.
      Now: back online, back in the app, or tapping the chip → check again at once. */
   const reSync = () => { if (/^⚠/.test(syncMsg) && !syncing && navigator.onLine !== false) sync(false); };
-  addEventListener('online', () => setTimeout(reSync, 1500));
+  addEventListener('online', () => setTimeout(() => { reSync(); if (openBad && !opening && MODE === 'diary') openTrack(fileById(openBad.id) || openBad, {}); }, 1500));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(reSync, 800); });
   addEventListener('pageshow', () => setTimeout(reSync, 800));
   $('#tStat').addEventListener('click', () => { if (/^⚠/.test(syncMsg) && !syncing) sync(true); });
