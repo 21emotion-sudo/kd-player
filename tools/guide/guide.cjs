@@ -191,7 +191,7 @@ function serve() {
   }).listen(PORT);
 }
 async function mock(ctx) {
-  await ctx.addInitScript(() => { localStorage.setItem('kdp.tok', 'TOK'); localStorage.setItem('kdp.em', 'minsoo.kim@example.com'); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.aok', Date.now()); localStorage.setItem('kdp.tut', '1'); localStorage.setItem('kdp.tip.set', '1'); localStorage.setItem('kdp.tip.list', '1'); try { const s = JSON.parse(localStorage.getItem('kdp.s') || '{}'); if (!s.ob) { s.ob = 1; localStorage.setItem('kdp.s', JSON.stringify(s)); } } catch (e) { } });   /* 2.10.51 설명서도 새 디자인(아래 메뉴 · 공부방)으로 찍음 (2.10.31~2.10.50 은 예전 화면으로 찍었음) · 처음 설정(이름·성별 4단계)은 마친 것으로 */
+  await ctx.addInitScript(() => { localStorage.setItem('kdp.tok', 'TOK'); localStorage.setItem('kdp.em', 'minsoo.kim@example.com'); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.oneWin', '1'); localStorage.setItem('kdp.aok', Date.now()); localStorage.setItem('kdp.tut', '1'); localStorage.setItem('kdp.tip.set', '1'); localStorage.setItem('kdp.tip.list', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1');   /* 처리방침 안내 띠가 단추를 가리지 않게 */ try { const s = JSON.parse(localStorage.getItem('kdp.s') || '{}'); if (!s.ob) { s.ob = 1; localStorage.setItem('kdp.s', JSON.stringify(s)); } } catch (e) { } });   /* 2.10.51 설명서도 새 디자인(아래 메뉴 · 공부방)으로 찍음 (2.10.31~2.10.50 은 예전 화면으로 찍었음) · 처음 설정(이름·성별 4단계)은 마친 것으로 */
   const kd = { days: KD.days.map(d => Object.assign({}, d, { date: d.date || DAY })) };
   await ctx.route(/script\.google\.com/, rt => {
     const rq = rt.request(); let p = Object.fromEntries(new URL(rq.url()).searchParams), out;
@@ -228,7 +228,7 @@ async function badges(target, list) {
       const Y = { tl: r.top - p, tr: r.top - p, tc: r.top - p, bl: r.bottom + p, br: r.bottom + p, bc: r.bottom + p, l: r.top + r.height / 2, r: r.top + r.height / 2 }[ps];
       const x = Math.max(R + 1, Math.min(W - R - 1, X)), y = Math.max(R + 1, Math.min(H - R - 1, Y));
       const b = document.createElement('div'); b.textContent = it.n;
-      b.style.cssText = `position:fixed;left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;border-radius:50%;background:#e53935;color:#fff;font:700 14px/24px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.4)`;
+      b.style.cssText = `position:fixed;left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;border-radius:50%;background:#e53935;color:#fff;font:700 13px/24px 'Pretendard Variable',system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.4)`;
       L.appendChild(b);
     });
     document.body.appendChild(L);

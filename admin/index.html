@@ -8,6 +8,7 @@
 <title>요금 · 이용자 관리</title>
 <link rel="icon" href="https://21emotion-sudo.github.io/kd-player/favicon.png">
 <link rel="apple-touch-icon" href="https://21emotion-sudo.github.io/kd-player/apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 /* 요금 · 이용자 관리 (말통 · 귀뜸, 관리자 전용) – 귀뜸은 귀뜸 서버 /usage · /usage/days, 말통은 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 · 드라마 탭은 v5.13.4 fn adminDrama */
 .viz-root {
@@ -34,13 +35,13 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* 아이폰이 긴 글만 저절로 키우지 않게 */
-body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+body { font: 15px/1.5 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; }
 .viz-root { min-height: 100vh; background: var(--page); color: var(--text-primary); padding: 0 0 40px; }
 button, input, select { font: inherit; color: inherit; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
 header.top { position: sticky; top: 0; z-index: 5; background: var(--surface-1); border-bottom: 1px solid var(--line); box-shadow: 0 1px 6px rgba(20, 35, 60, .08); }
 header.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 56px; flex-wrap: wrap; padding-top: env(safe-area-inset-top); }
-header.top h1 { font-size: 18px; margin: 0; font-weight: 700; }
+header.top h1 { font-size: 19px; margin: 0; font-weight: 700; }
 header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .sp { flex: 1; }
 /* 탭: 고른 쪽은 파랗게 채움 – 눌렸는지 한눈에 */
@@ -54,7 +55,7 @@ html.embed header.top h1 { display: none; }
 /* 맨 위: 앱 고르기 (말통 | 귀뜸) – 아래 파란 메뉴와 다르게 진한 알약 */
 .apps { display: flex; gap: 6px; background: var(--tab-off); border-radius: 12px; padding: 4px; }
 .appRow { display: flex; align-items: center; gap: 8px; }
-.pay { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; box-shadow: var(--shadow); }
+.pay { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 15px; white-space: nowrap; box-shadow: var(--shadow); }
 .pay small { display: block; font-size: 11px; font-weight: 400; color: var(--text-secondary); }
 .pay span:last-child { display: flex; flex-direction: column; line-height: 1.15; }
 .pay:hover { background: var(--surface-2); }
@@ -62,12 +63,12 @@ html.embed header.top h1 { display: none; }
 .app { border: 0; background: transparent; border-radius: 9px; padding: 0 16px; min-height: 40px; cursor: pointer; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
 .app b { font-size: 16px; font-weight: 700; white-space: nowrap; }
 .app small { white-space: nowrap; }
-.app small { font-size: 12px; font-variant-numeric: tabular-nums; }
+.app small { font-size: 13px; font-variant-numeric: tabular-nums; }
 .app:hover { color: var(--text-primary); }
 .app[aria-selected="true"] { background: var(--text-primary); color: var(--surface-1); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .app[aria-selected="true"] b { font-weight: 800; }
 .app:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.login h2 { font-size: 18px; margin: 0 0 6px; }   /* 앱 안 창: 제목은 앱 위쪽 줄이 보여 줌 */
+.login h2 { font-size: 19px; margin: 0 0 6px; }   /* 앱 안 창: 제목은 앱 위쪽 줄이 보여 줌 */
 @media (max-width: 600px) {
   body { font-size: 16px; }
   header.top .wrap { gap: 8px; padding-bottom: 10px; padding-top: max(env(safe-area-inset-top), 10px); }
@@ -79,7 +80,7 @@ html.embed header.top h1 { display: none; }
   .app small { font-size: 11px; }
   .tabs { flex: 1 0 100%; order: 1; }
   .tab { flex: 1; min-height: 46px; font-size: 16px; padding: 0 4px; white-space: nowrap; }
-  #mtTabs .tab { flex: 1 1 auto; font-size: 14px; padding: 0 3px; white-space: normal; word-break: keep-all; line-height: 1.2; }   /* 탭 5개 (제작 현황) */
+  #mtTabs .tab { flex: 1 1 auto; font-size: 13px; padding: 0 3px; white-space: normal; word-break: keep-all; line-height: 1.2; }   /* 탭 5개 (제작 현황) */
   header.top .sp { display: none; }
   #upd { order: 2; flex: 1; }
   #reload, #logout { order: 3; min-height: 36px; }
@@ -99,21 +100,21 @@ html.embed header.top h1 { display: none; }
 .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface-1); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
 .chip button { border: 0; background: none; cursor: pointer; padding: 0 0 0 4px; color: var(--text-secondary); }
 .note { font-size: 13px; color: var(--text-secondary); }
-.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 12px 0; }
+.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 15px; margin: 12px 0; }
 .err { color: var(--danger); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-@media (max-width: 520px) { .tile .v { font-size: 21px; } .tile { padding: 12px; } }
+@media (max-width: 520px) { .tile .v { font-size: 22px; } .tile { padding: 12px; } }
 .tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
 .tile .k { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .tile .k .btn { white-space: nowrap; }
 .nw { white-space: nowrap; }
-.tile .v { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.tile .s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.tile .v { font-size: 28px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tile .s { font-size: 13px; color: var(--text-tertiary); margin-top: 2px; }
 .g2cust { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .g2cust input { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 7px 10px; min-height: 36px; font: inherit; }
-#g2RTop { font-size: 20px; line-height: 1.25; }
+#g2RTop { font-size: 22px; line-height: 1.25; }
 @media (max-width: 520px) { #g2Items button, #g2Per button { font-size: 13px; padding: 5px 10px; } #g2Items { gap: 5px; } #g2RTop { font-size: 17px; } }
-h3.sub { font-size: 14px; margin: 18px 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+h3.sub { font-size: 15px; margin: 18px 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 #g2RItems .lab { cursor: pointer; }
 #g2RItems .lab[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
@@ -133,14 +134,14 @@ svg .gridl { stroke: var(--grid); }
 .tip .t { font-weight: 700; margin-bottom: 4px; }
 .tip .r { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
 .tip .r i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
-.hbar { display: grid; grid-template-columns: minmax(96px, auto) 1fr auto; gap: 6px 10px; align-items: center; font-size: 14px; }
+.hbar { display: grid; grid-template-columns: minmax(96px, auto) 1fr auto; gap: 6px 10px; align-items: center; font-size: 13px; }
 .hbar .bar { height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; }
 .hbar .val { font-variant-numeric: tabular-nums; text-align: right; color: var(--text-primary); }
 .hbar .lab { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .hbar .lab i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-th { font-size: 12px; color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
+th { font-size: 13px; color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tscroll table { min-width: 760px; }
@@ -150,17 +151,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .muted { color: var(--text-tertiary); }
 tr.over td { background: var(--warn-bg); }
 .ov { color: var(--warn-ink); font-weight: 600; white-space: nowrap; }
-.pill { font-size: 12px; border-radius: 999px; padding: 1px 8px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
+.pill { font-size: 11px; border-radius: 999px; padding: 1px 8px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
 tr.dirty td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 td select, td input { border: 1px solid var(--line); background: var(--surface-1); border-radius: 6px; padding: 4px 6px; font-size: 13px; max-width: 130px; }
 .search { border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 7px 10px; min-width: 200px; }
 .login { max-width: 380px; margin: 60px auto; background: var(--surface-1); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
-.login h1 { font-size: 20px; margin: 0 0 6px; }
-.login .lstep { display: block; margin: 14px 0 0; font-weight: 600; font-size: 14px; color: var(--text-primary, inherit); }
-.login .lstep b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sel, #1d66bd); color: #fff; font-size: 12px; margin-right: 6px; }
+.login h1 { font-size: 22px; margin: 0 0 6px; }
+.login .lstep { display: block; margin: 14px 0 0; font-weight: 600; font-size: 15px; color: var(--text-primary, inherit); }
+.login .lstep b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sel, #1d66bd); color: #fff; font-size: 13px; margin-right: 6px; }
 .login input { width: 100%; border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
 .addf { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end; }
-.addf label { font-size: 12px; color: var(--text-secondary); display: block; }
+.addf label { font-size: 13px; color: var(--text-secondary); display: block; }
 .addf input, .addf select { width: 100%; border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 7px 9px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-secondary); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; font-weight: 600; }
@@ -181,7 +182,7 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .uc summary { cursor: pointer; color: var(--text-secondary); }
 .uc label { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--text-secondary); }
 .uc label input { flex: 1; min-width: 0; color: var(--text-primary); }
-.bd { font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.bd { font-style: normal; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .bd-comp { color: var(--good-ink); border: 1px solid currentColor; }
 .bd-max { color: var(--warn-ink); background: var(--warn-bg); }
 .bd-wait { color: var(--danger); border: 1px solid currentColor; }
@@ -189,7 +190,7 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .uiss { margin: 2px 0 6px; padding: 0; list-style: none; font-size: 13px; color: var(--danger); font-weight: 600; }
 .uiss li::before { content: '⚠ '; }
 .uiss li.lo { font-weight: 500; }   /* 2026-12-20b: 가벼운 문제도 빨간색 (오너) */
-.uc .sthelp { margin: 4px 0 0; font-size: 12px; color: var(--text-secondary); }
+.uc .sthelp { margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); }
 .uhero { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; color: var(--text-secondary); }
 .uhero b { color: var(--text-primary); }
 .chips button.prob span { color: var(--danger); font-weight: 600; }
@@ -207,20 +208,20 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 #gDlg { border: 0; border-radius: 14px; padding: 18px; max-width: min(420px, calc(100vw - 32px)); background: var(--surface-1); color: var(--text-primary); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
 #gDlg::backdrop { background: rgba(0,0,0,.35); }
 #gDlg h3 { margin: 0 0 8px; font-size: 17px; }
-#gDlg p { margin: 6px 0; font-size: 14px; line-height: 1.5; }
-#gDlg ol { margin: 8px 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+#gDlg p { margin: 6px 0; font-size: 15px; line-height: 1.5; }
+#gDlg ol { margin: 8px 0; padding-left: 20px; font-size: 15px; line-height: 1.6; }
 #gDlg code { font-size: 13px; word-break: break-all; }
 #gDlg .row2 { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
 .dupg { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; margin: 0 0 10px; box-shadow: var(--shadow); }
 .dupg.weak { border-style: dashed; }
-.dupg h3 { font-size: 14px; margin: 2px 0 6px; color: var(--text-secondary); font-weight: 600; }
+.dupg h3 { font-size: 15px; margin: 2px 0 6px; color: var(--text-secondary); font-weight: 600; }
 .dupg .uc { box-shadow: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 8px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
 .dupg .uc .who { flex: 1 1 220px; min-width: 0; }
 .dupg .uc .who b { margin-right: 6px; }
 .dupg .uc .who span { font-size: 13px; overflow-wrap: anywhere; }
-.dupg .uc .meta { font-size: 12px; color: var(--text-secondary); flex: 1 1 100%; }
+.dupg .uc .meta { font-size: 13px; color: var(--text-secondary); flex: 1 1 100%; }
 .bd-keep { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
-.uc .hint { font-size: 12px; color: var(--text-tertiary); margin: 4px 0 0; }
+.uc .hint { font-size: 13px; color: var(--text-tertiary); margin: 4px 0 0; }
 .bd-grp { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
 .bd-nogrp { color: var(--warn-ink); background: var(--warn-bg); }
 .shr { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; box-shadow: var(--shadow); }
@@ -251,7 +252,7 @@ details.dl td.ttl { white-space: normal; min-width: 180px; }
 details.dl tr.sum td { font-weight: 700; border-bottom: 0; }
 details.dl > summary .split { flex: 1 0 100%; font-size: 13px; padding-left: 22px; }
 details.dl.flash { box-shadow: 0 0 0 3px var(--accent); }
-.lang { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid currentColor; color: var(--text-secondary); }
+.lang { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid currentColor; color: var(--text-secondary); }
 details.dl td.c-m { display: none; }
 /* 드라마 목록 */
 table.lsum tbody tr { cursor: pointer; }
@@ -273,10 +274,10 @@ details.ll.flash { box-shadow: 0 0 0 3px var(--accent); }
 details.ll .tscroll { padding: 0 16px 12px; }
 details.ll td.ttl { white-space: normal; min-width: 200px; }
 details.ll td.c-m { display: none; }
-.pl { border: 1px solid var(--line); background: var(--surface-1); color: var(--accent-ink); border-radius: 999px; min-width: 40px; min-height: 36px; cursor: pointer; font-size: 14px; }
+.pl { border: 1px solid var(--line); background: var(--surface-1); color: var(--accent-ink); border-radius: 999px; min-width: 40px; min-height: 36px; cursor: pointer; font-size: 15px; }
 .pl[aria-pressed="true"] { background: var(--sel); color: #fff; border-color: var(--sel); }
 .lplay { position: sticky; bottom: 8px; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.15); }
-.lplay .lpt { flex: 1 1 200px; font-size: 14px; font-weight: 600; min-width: 0; }
+.lplay .lpt { flex: 1 1 200px; font-size: 15px; font-weight: 600; min-width: 0; }
 .lplay audio { flex: 1 1 260px; min-width: 0; height: 40px; }
 @media (max-width: 600px) {
   details.ll .tscroll { overflow: visible; padding: 0 14px 8px; }
@@ -302,22 +303,22 @@ details.ll td.c-m { display: none; }
   details.dl tr.sum td.c-m { font-weight: 400; }
 }
 .hide { display: none !important; }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 30; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 10px 16px; border-radius: 10px; font-size: 15px; z-index: 30; }
 /* 제작 현황 (v5.17.0) */
 .viz-root { --st-ok: #2f9e44; --st-part: #e8a200; --st-miss: #c62f30; --st-none: #eceff3; }
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { --st-ok: #0aac23; --st-part: #d28e05; --st-miss: #eb6263; --st-none: #2c2c30; } }
 .pfilt { gap: 8px 12px; }
 .pfx input { width: 80px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-1); }
-.tile .v.sm { font-size: 18px; line-height: 1.35; }
+.tile .v.sm { font-size: 19px; line-height: 1.35; }
 /* 2026-12-25 전체 비용 */
 .lgForm { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 10px; align-items: end; }
 .lgForm label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--text-secondary); }
 .lgForm .w2 { grid-column: span 2; }
-.lgForm input, .lgForm select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); min-width: 0; }
+.lgForm input, .lgForm select { font: inherit; font-size: 15px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); min-width: 0; }
 .lgBtns { display: flex; gap: 6px; }
 .lgQuick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 #lgTbl td.num, #lgMonTbl td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#lgTbl .src { font-size: 12px; color: var(--text-tertiary); }
+#lgTbl .src { font-size: 13px; color: var(--text-tertiary); }
 #lgTbl tr.sum td, #lgGemTbl tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
 #lgGemTbl td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lgGem .tile { box-shadow: none; }
@@ -333,7 +334,7 @@ details.ll td.c-m { display: none; }
 .pratio .bar { display: flex; height: 22px; gap: 2px; margin: 10px 0 8px; }
 .pratio .bar span { display: block; height: 100%; }
 .pratio .bar span:first-child { border-radius: 4px 0 0 4px; } .pratio .bar span:last-child { border-radius: 0 4px 4px 0; }
-.pratio .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.pratio .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 3px 0; font-variant-numeric: tabular-nums; }
 .pratio .row i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .pheat { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .pheat svg text { font-size: 11px; fill: var(--text-secondary); }
@@ -382,9 +383,9 @@ details.ll td.c-m { display: none; }
     <main class="wrap">
       <div id="msg"></div>
       <!-- 2026-12-19 오너: "프로젝트(키) 분리를 며칠 전에 했어, 그 이전 사용금액도 알 수 있게 · 탭은 필요 없고"
-           12/18 10:26 무렵까지 말앤말 · 귀뜸 · 개발 작업이 Gemini 키 하나(…cRWQ)를 같이 씀 → 서버 기록으로는 나눌 수 없어
-           오너가 보여 준 Google Cloud 결제 보고서 값(12/18 확인)을 그대로 적어 둠. 고칠 때는 PRE 숫자만 -->
-      <details class="dl pre" id="preSplit">
+           12/18 10:26 무렵까지 말앤말 · 귀뜸 · 개발 작업이 Gemini 키 하나를 같이 씀 → 서버 기록으로는 나눌 수 없어
+           오너가 보여 준 Google Cloud 결제 보고서 값(12/18 확인)을 씀. 금액은 로그인한 관리자에게 서버가 줌 (서버 5.19.20 COST_PRE · 화면 코드에는 두지 않음) -->
+      <details class="dl pre hide" id="preSplit">
         <summary><b>키 분리 전</b><span class="muted">12/1 ~ 12/17 · 키 하나로 같이 쓴 합계</span><span class="sp"></span><b class="num" id="preTot"></b></summary>
         <div class="preB">
           <p class="note" id="preNote"></p>
@@ -744,7 +745,7 @@ $('#lOk').onclick = async () => {
 $('#lEmail').value = localStorage.getItem('kdp.dash.em') || '';
 $('#lEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lSend').click(); });
 $('#lCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lOk').click(); });
-$('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''; st.dash = st.users = st.drama = null; $('#amMt').textContent = ''; showLogin('로그아웃했습니다.'); };
+$('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''; st.dash = st.users = st.drama = null; $('#amMt').textContent = ''; renderPre(null); showLogin('로그아웃했습니다.'); };
 
 /* ---------- 상태 ---------- */
 const st = { lg: null, lgEdit: 0, tab: 'cost', ym: '', cur: '', dash: null, day: '', users: null, edits: {}, legacy: false, mtAuth: !!TOK, g2: null };
@@ -754,7 +755,7 @@ st.app = /[?&]app=(mt|g2)/.test(location.search) ? RegExp.$1 : (localStorage.get
 if (!/^(mt|g2)$/.test(st.app)) st.app = HOST_APP;
 function ymLab(ym) { return ym.slice(0, 4) + '년 ' + (+ym.slice(4)) + '월'; }
 function ymAdd(ym, n) { let y = +ym.slice(0, 4), m = +ym.slice(4) + n; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + String(m).padStart(2, '0'); }
-function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; (document.querySelector('.viz-root') || document.body).appendChild(d); setTimeout(() => d.remove(), 3200); }   /* 색 이름은 .viz-root 안에서만 정해져 있어 body 에 붙이면 바탕 없이 뒤 글자와 겹쳤음 */
 function setMsg(html) { $('#msg').innerHTML = html ? '<div class="warn">' + html + '</div>' : ''; }
 
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
@@ -778,7 +779,7 @@ function applyView() {
   document.querySelectorAll('.app').forEach(x => x.setAttribute('aria-selected', x.dataset.app === st.app));
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === st.tab));
   $('#mtTabs').classList.toggle('hide', !mt || !st.mtAuth);
-  $('#loginBox').classList.toggle('hide', !mt || st.mtAuth);
+  $('#loginBox').classList.toggle('hide', !mt || st.mtAuth); $('#preSplit').classList.toggle('hide', !st.mtAuth);   /* 로그인 전에는 금액을 보이지 않음 */
   ['cost', 'ledger', 'rep', 'users', 'drama', 'list', 'prod'].forEach(t => $('#tab-' + t).classList.toggle('hide', !mt || !st.mtAuth || st.tab !== t));
   $('#tab-g2').classList.toggle('hide', mt);
   $('#logout').classList.toggle('hide', !mt || !st.mtAuth);
@@ -804,7 +805,7 @@ async function loadDash() {
     catch (e2) { if (e2.auth) { showLogin('관리자 메일로 로그인해 주세요.'); throw e2; } updFor('mt', ''); setMsg(esc(e2.message)); throw e2; }
   }
   addRest(d); cutPre(d);
-  st.dash = d; st.ym = d.cost.ym; if (!st.cur || d.cost.cur) st.cur = d.cost.cur ? d.cost.ym : st.cur || d.cost.ym;
+  renderPre(d.pre || null); st.dash = d; st.ym = d.cost.ym; if (!st.cur || d.cost.cur) st.cur = d.cost.cur ? d.cost.ym : st.cur || d.cost.ym;
   updFor('mt', (d.now ? d.now.slice(5) : new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + ' 기준');
   if (d.cost.cur) $('#amMt').textContent = won(d.cut ? d.days.reduce((a, x) => a + x.tot, 0) : d.cost.total);
   setMsg(st.legacy ? '서버가 아직 v5.13.3 전이라 <b>일별 합계 · 사용자별 월 합계</b>만 보입니다. Code_v5.13.3 을 배포하면 기능별 · 시간대별 · 잔액이 함께 나옵니다.' : '');
@@ -1140,6 +1141,7 @@ $('#uList').onclick = async e => {
   const c = e.target.closest('[data-cost]'); if (c) { goCost(c.dataset.cost); return; }
   const dl = e.target.closest('[data-del]'); if (dl) { admDel(dl); return; }
   const rs = e.target.closest('[data-undel]'); if (rs) { admUndel(rs); return; }
+  const wp = e.target.closest('[data-wipe]'); if (wp) { admWipe(wp); return; }
   const ug = e.target.closest('[data-ungrp]'); if (ug) { grpOut(ug.dataset.ungrp); return; }
   const iv = e.target.closest('[data-invite]'); if (iv) { admInvite(iv); return; }
   const hc = e.target.closest('[data-hero-clear]'); if (hc) { admHeroClear(hc); return; }
@@ -1186,12 +1188,23 @@ async function admHeroClear(btn) {
 async function admDel(btn) {
   const em = btn.closest('.uc').dataset.e, r = st.users.rows.find(x => x.email === em); if (!r) return;
   if (!('del' in st.users)) { toast('삭제는 말앤말 서버 v5.13.6 부터 돼요'); return; }
-  const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱 접속과 매일 메일이 모두 멈춥니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.' + (r.grp ? '\n\n⚠ 테스터 그룹 회원이라 그룹에서도 빼야 완전히 빠져요.\n(서버 v5.13.9 부터는 그룹에 남아 있어도 다시 등록하지 않아요.)' : '') + '\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
+  const why = prompt((r.name ? r.name + ' · ' : '') + em + '\n\n명단에서 삭제할까요? 앱 접속과 매일 메일이 모두 멈춥니다.\n명단 파일의 \'삭제됨\' 탭으로 옮겨져 나중에 되살릴 수 있어요.' + (r.st === '정지' ? '\n\n이용 제한 중인 분이라, 지운 뒤에도 제한 기간 동안은 다시 가입할 수 없어요 (서버 5.19.21 부터).' : '') + (r.grp ? '\n\n⚠ 테스터 그룹 회원이라 그룹에서도 빼야 완전히 빠져요.\n(서버 v5.13.9 부터는 그룹에 남아 있어도 다시 등록하지 않아요.)' : '') + '\n\n까닭 (안 적어도 됨):', admIss(r).map(x => x.t).join(' / ').slice(0, 100));
   if (why === null) return;
   if (r.kind === 'max' && !confirm('준관리자 등급입니다. 정말 ' + em + ' 님을 삭제할까요?')) return;
   btn.disabled = true;
   try { const res = await call('adminSet', { email: em, del: 1, why }); if (res.list) st.users = res.list; renderUsers(); if (r.grp) grpAsk(r.ga || em, r.name); else toast(em + ' 삭제했습니다 · \'삭제됨\'에서 되살릴 수 있어요'); }
   catch (e2) { toast('삭제 실패: ' + e2.message); btn.disabled = false; }
+}
+/* 본인이 '계정 삭제'를 부탁했을 때 (처리방침 · 삭제 안내 페이지의 약속): 앱의 [계정 삭제]와 똑같이 모두 지움. 되살릴 수 없어 메일 주소를 한 번 더 적게 함 */
+const verGe = (v, w) => { const a = String(v || '').split('.').map(Number), b = w.split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; return true; };
+async function admWipe(btn) {
+  const em = btn.closest('.uc').dataset.e; btn.disabled = true;
+  try {
+    const c = await call('cfg', {}, true); if (!verGe(c && c.v, '5.19.21')) { toast('말앤말 서버 5.19.21 을 붙여넣은 뒤부터 돼요'); return; }
+    const a = prompt('완전히 지우기 · ' + em + '\n\n본인이 계정 삭제를 부탁했을 때만 쓰세요. 이용 기록 · 저장한 대화 · 나만의 드라마 · 대화방 기록까지 모두 지우고, 되살릴 수 없어요.\n\n지울 분의 메일 주소를 그대로 적어 주세요:', '');
+    if (a === null) return; if (a.trim().toLowerCase() !== em) { toast('메일 주소가 달라서 지우지 않았어요'); return; }
+    const res = await call('adminSet', { email: em, wipe: 1, sure: a.trim() }); if (res.list) st.users = res.list; renderUsers(); toast(res.wiped ? '완전히 지웠습니다' : '지우지 못했어요');
+  } catch (e2) { toast('지우기 실패: ' + e2.message); } finally { btn.disabled = false; }
 }
 async function admUndel(btn) {
   const em = btn.closest('.uc').dataset.e; if (!confirm(em + ' 님을 명단에 되살릴까요? (지우기 전 칸 그대로)')) return;
@@ -1256,7 +1269,7 @@ function renderBin(u, q) {
   const list = (u.del || []).filter(x => !q || ((x.name || '') + ' ' + x.email).toLowerCase().includes(q));
   $('#uList').innerHTML = list.map(x => `<div class="uc" data-e="${esc(x.email)}"><div class="uc1"><b>${esc(x.name || x.email.split('@')[0])}</b><span class="muted">${esc(x.email)}</span></div>
     <div class="uc2 note">${esc(['지운 날 ' + x.at, x.why].filter(Boolean).join(' · '))}</div>
-    <div class="uc3">${x.grp ? `<em class="bd bd-nogrp">그룹에 남아 있음</em><button type="button" class="btn sm" data-ungrp="${esc(x.ga || x.email)}">그룹에서 빼기</button>` : ''}<span class="sp"></span><button type="button" class="btn sm" data-undel>되살리기</button></div></div>`).join('') || '<div class="card note">삭제한 사람이 없습니다</div>';
+    <div class="uc3">${x.grp ? `<em class="bd bd-nogrp">그룹에 남아 있음</em><button type="button" class="btn sm" data-ungrp="${esc(x.ga || x.email)}">그룹에서 빼기</button>` : ''}<span class="sp"></span><button type="button" class="btn sm del" data-wipe>완전히 지우기</button><button type="button" class="btn sm" data-undel>되살리기</button></div></div>`).join('') || '<div class="card note">삭제한 사람이 없습니다</div>';
 }
 $('#aAdd').onclick = async () => {
   const p = { add: 1, email: $('#aEmail').value.trim().toLowerCase(), name: $('#aName').value.trim(), plan: admPlanV($('#aPlan').value), start: $('#aStart').value };
@@ -1769,15 +1782,15 @@ $('#g2Forget').onclick = () => { if (!confirm('이 기기에 저장한 귀뜸 �
 setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(true); }, 60000);   // 귀뜸 앱 위쪽 사용량과 같게 1분마다
 addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') { renderG2(); renderG2R(); } }, 150); });
 
-/* ---------- 키 분리 전 금액 (Google Cloud 결제 보고서에서 옮겨 적은 값 · 서버 기록이 아님) ---------- */
-const PRE = { from: '2026-12-01', to: '2026-12-17', seen: '2026-12-18', total: 177771, gross: 186986, saved: 9215, img: 46408 + 17696 };
-function renderPre() {   // 분리 전은 합계만 (말앤말 · 귀뜸 몫으로 나누지 않음)
-  $('#preTot').textContent = won(PRE.total);
-  $('#preNote').innerHTML = `Google Cloud 결제 › 보고서 (Gemini Project) 에서 ${+PRE.seen.slice(5, 7)}/${+PRE.seen.slice(8)}에 본 값: 사용 ${won(PRE.gross)} − 절감 ${won(PRE.saved)} = <b>${won(PRE.total)}</b>. ` +
-    `이때는 말앤말 · 귀뜸 · 개발 작업이 Gemini 키 하나(…cRWQ)를 같이 써서 앱별로 나누지 않아요 (그림 만들기 ${won(PRE.img)} 포함 – 두 앱에 없는 기능이라 개발 작업). ` +
+/* ---------- 키 분리 전 금액 (Google Cloud 결제 보고서에서 옮겨 적은 값 · 서버 5.19.20 이 adminDash 의 pre 로 줌) ---------- */
+function renderPre(p) {   // 분리 전은 합계만 (말앤말 · 귀뜸 몫으로 나누지 않음)
+  $('#preTot').textContent = p ? won(+p.total || 0) : '';
+  $('#preNote').innerHTML = !p ? '이 금액은 서버 5.19.20 을 붙여넣은 뒤부터 여기에 보여요.' :
+    `Google Cloud 결제 › 보고서 (Gemini Project) 에서 ${+String(p.seen).slice(5, 7)}/${+String(p.seen).slice(8, 10)}에 본 값: 사용 ${won(+p.gross || 0)} − 절감 ${won(+p.saved || 0)} = <b>${won(+p.total || 0)}</b>. ` +
+    `이때는 말앤말 · 귀뜸 · 개발 작업이 Gemini 키 하나를 같이 써서 앱별로 나누지 않아요 (그림 만들기 ${won(+p.img || 0)} 포함 – 두 앱에 없는 기능이라 개발 작업). ` +
     '11월분은 빠져 있어요. 12/18부터는 아래 말앤말 · 귀뜸 금액에서 따로 셉니다.';
 }
-renderPre();
+renderPre(null);
 
 /* ---------- 바깥 페이지 (Google 결제 등) ---------- */
 // 2026-12-19 오너: "한번 로그인 하면 아이디 패스워드 자꾸 물어보지 않게" — 아이폰·아이패드 홈 화면 앱에서 새 창은 앱 속 브라우저로 열려
@@ -1943,9 +1956,9 @@ function pRunRow(r) {
   return `<tr><td>${pWhen(pMs(r.start))}</td><td>${pWhen(pMs(r.end))}</td><td>${esc(r.kind || '–')}</td>` +
     `<td><span class="${s[2]}">${s[0]} ${esc(s[1])}</span>${r.why ? '<div class="muted">' + esc(r.why) + '</div>' : ''}</td>` +
     `<td class="wrap">${esc(made) || '–'}</td><td class="wrap" title="${esc(trs.join(' · '))}">${tr.length ? esc(trs.slice(0, 4).join(' · ')) + (tr.length > 4 ? ` <span class="muted">외 ${tr.length - 4}개</span>` : '') : '–'}</td>` +
-    `<td>${['b1', 'b2', 'c1'].filter(k => +lv[k]).map(k => P_LV[k] + ' ' + lv[k]).join(' · ') || '–'}</td>` +
+    `<td>${['b1', 'b2', 'c1'].filter(k => +lv[k]).map(k => P_LV[k] + ' ' + pNum(+lv[k])).join(' · ') || '–'}</td>` +
     `<td class="wrap muted">${[md.tts, md.img, md.text].filter(Boolean).map(esc).join(' · ') || '–'}</td>` +
-    `<td class="num">${tk.in != null || tk.out != null ? pNum(+tk.in) + ' / ' + pNum(+tk.out) : '–'}${r.img_count ? `<div class="muted">그림 ${r.img_count}장</div>` : ''}</td>` +
+    `<td class="num">${tk.in != null || tk.out != null ? pNum(+tk.in) + ' / ' + pNum(+tk.out) : '–'}${r.img_count ? `<div class="muted">그림 ${esc(r.img_count)}장</div>` : ''}</td>` +
     `<td class="num">${c == null ? '–' : won(c)}</td><td>${ml.sent != null || ml.failed != null ? '보냄 ' + (+ml.sent || 0) + (+ml.failed ? ` · <span class="st-bad">실패 ${ml.failed}</span>` : '') : '–'}</td>` +
     `<td class="wrap">${prob.length ? '<span class="st-bad">⚠</span> ' + esc(prob.join(' · ')) : ''}${r.next ? (prob.length ? '<br>' : '') + '<span class="muted">다음: ' + esc(r.next) + '</span>' : ''}${!prob.length && !r.next ? '–' : ''}</td></tr>`;
 }
@@ -1993,7 +2006,7 @@ function pTrackBars(T, L) {
   const last = (a) => a && a.length ? a[a.length - 1][0] : '–';
   $('#pBarsTbl').innerHTML = `<table><thead><tr><th>트랙</th><th class="num">B1</th><th class="num">B2</th><th class="num">C1</th><th class="num">한국어 B1·B2·C1</th><th class="num">그림</th><th>프롤로그</th><th class="num">이름 폴더</th><th>성별 F·M</th><th>마지막 고친 날</th></tr></thead><tbody>` +
     T.map(t => `<tr><td>${esc(pLab(t))} <span class="muted">${esc(t.k)}</span></td><td class="num">${t.b1.length} <span class="muted">~${last(t.b1)}</span></td><td class="num">${t.b2.length}</td><td class="num">${t.c1.length}</td>` +
-      `<td class="num">${t.ko.length} · ${t.kob2.length} · ${t.koc1.length}</td><td class="num">${t.img.length}</td><td>${(t.d0 || []).map(k => P_LV[k] || ({ ko: '한국어', kob2: '한국어 B2', koc1: '한국어 C1', img: '그림' })[k] || k).join(' · ') || '–'}</td>` +
+      `<td class="num">${t.ko.length} · ${t.kob2.length} · ${t.koc1.length}</td><td class="num">${t.img.length}</td><td>${(t.d0 || []).map(k => P_LV[k] || ({ ko: '한국어', kob2: '한국어 B2', koc1: '한국어 C1', img: '그림' })[k] || esc(k)).join(' · ') || '–'}</td>` +
       `<td class="num">${t.named || 0}</td><td>${t.gF ? 'F' : '–'} · ${t.gM ? 'M' : '–'}</td><td>${pWhen(t.last)}</td></tr>`).join('') + '</tbody></table>';
 }
 function pTrackTip(t) {
@@ -2191,7 +2204,7 @@ function rpWho(e) {
   const w = (st.rp.who || {})[e]; if (!e) return '<span class="note">탈퇴한 분</span>';
   if (!w) return esc(e);
   const bad = /정지/.test(w.st);
-  return `<div>${esc(w.name || e)}</div><div class="note">${esc(e)}</div><div class="note">${bad ? '<b style="color:#c0392b">' + (w.until ? w.until + '까지 정지' : '정지 중') + '</b>' : esc(w.st)}${w.warn ? ' · 경고 ' + w.warn + '회' : ''}</div>`;
+  return `<div>${esc(w.name || e)}</div><div class="note">${esc(e)}</div><div class="note">${bad ? '<b style="color:#c0392b">' + (w.until ? esc(w.until) + '까지 정지' : '정지 중') + '</b>' : esc(w.st)}${+w.warn ? ' · 경고 ' + +w.warn + '회' : ''}</div>`;
 }
 function renderRep() {
   const R = st.rp; if (!R) return;
@@ -2203,7 +2216,7 @@ function renderRep() {
   if (!L.length) { $('#rpTbl').innerHTML = '<tr><td class="note">' + (R.items.length ? '처리할 신고가 없어요.' : '아직 신고가 없어요.') + '</td></tr>'; return; }
   $('#rpTbl').innerHTML = '<tr><th>때</th><th>종류 · 이유</th><th>신고한 분</th><th>신고당한 분</th><th>자료</th><th>처리</th><th>제재</th></tr>' + L.map(x => {
     const w = (R.who || {})[x.to] || {}, bad = /정지/.test(w.st || '');
-    return `<tr data-row="${x.row}" data-rid="${esc(x.rid)}" data-to="${esc(x.to)}">
+    return `<tr data-row="${+x.row}" data-rid="${esc(x.rid)}" data-to="${esc(x.to)}">
       <td style="white-space:nowrap">${esc(x.at)}</td><td><b>${esc(x.kind)}</b><div>${esc(x.why)}</div></td>
       <td class="note">${esc(x.by)}</td><td>${rpWho(x.to)}</td>
       <td>${/^https:\/\/drive\.google\.com\//.test(x.dir) ? `<a href="${esc(x.dir)}" target="_blank" rel="noopener">열기</a>` : ''}</td>

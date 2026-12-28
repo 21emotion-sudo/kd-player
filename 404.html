@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>말앤말</title>
+<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">
+<title>말앤말 · 찾는 쪽이 없어요</title>
+<link rel="stylesheet" href="/fonts/fonts.css"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.6 'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:#fff4eb;color:#4a3a33;text-align:center;word-break:keep-all}main{padding:24px}img{width:84px;height:84px;border-radius:20px}h1{font-size:22px;font-weight:800;letter-spacing:-.6px;margin:16px 0 6px}p{margin:0 0 20px}a{display:inline-block;padding:13px 26px;border-radius:14px;background:#d9512c;color:#fff;font-weight:700;text-decoration:none}@media (prefers-color-scheme:dark){body{background:#241d1a;color:#f3e6dd}}</style></head>
+<body><main><img src="/icon-192.png" alt=""><h1>찾는 쪽이 없어요</h1><p>주소가 잘못 적혔거나 옮겨진 쪽이에요.<br>잠시 뒤 말앤말로 갑니다.</p><a href="/">말앤말 열기</a></main>
 <script>
-// a mistyped address: /kd-player/me... (any case) -> the owner's app, anything else -> the app
+/* 잘못 적은 주소 · 옛 주소 → 말앤말 첫 화면 (초대 코드가 붙어 있으면 그대로 넘김) */
 (function () {
-  var p = location.pathname.toLowerCase();
-  var to = /\/kd-player\/m/.test(p) ? '/kd-player/me-d68b88c2/' : '/kd-player/';
-  location.replace(to);
+  var p = location.pathname.toLowerCase().replace(/\/+$/, '').replace(/\.html?$/, ''), last = p.slice(p.lastIndexOf('/') + 1);
+  var to = { privacy: '/legal/privacy.html', terms: '/legal/terms.html', guide: '/guide/', help: '/guide/' }[last], m = /[?&]ref=([\w-]{4,60})/.exec(location.search);
+  if (!to || to.toLowerCase() === location.pathname.toLowerCase()) to = '/' + (m ? '?ref=' + m[1] : '') + (/^#ml=[\w.-]+$/.test(location.hash) ? location.hash : '');
+  document.querySelector('a').href = to; setTimeout(function () { location.replace(to); }, 1800);
 })();
-</script></head>
-<body style="font:17px -apple-system,sans-serif;text-align:center;padding:40px 20px">
-<a href="/kd-player/">말앤말</a></body></html>
+</script></body></html>
