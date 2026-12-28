@@ -281,8 +281,9 @@ function mount() {
 #memSet .mbtn b{font-size:15px}#memSet .mbtn small{font-size:12px;color:var(--mute)}
 #memSet .mbtn.on{background:var(--accent);color:#fff}#memSet .mbtn.on small{color:#eef}
 #memSet .mbtn.t{flex:1 1 30%;min-width:96px;padding:10px 6px;border-color:#e0b77a;align-items:center;text-align:center}
-#memSet .mbtn.t b{font-size:14px;white-space:nowrap}
+#memSet .mbtn.t b{font-size:14px;white-space:normal;word-break:keep-all;line-height:1.25}
 #memSet .mbtn:disabled{opacity:.55}
+#memSet .mbtn.on:disabled{opacity:1;cursor:default}
 #memSet .mrow{display:flex;gap:8px;margin:6px 0 12px}
 #memSet .mlb{font-size:15px;font-weight:600;margin-top:6px}#memSet .mlb span{font-weight:400;font-size:12px;color:var(--mute);margin-left:6px}
 #memSet .mnote{font-size:12px;color:var(--mute);line-height:1.5}
