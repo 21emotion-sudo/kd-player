@@ -382,8 +382,8 @@ details.ll td.c-m { display: none; }
     <main class="wrap">
       <div id="msg"></div>
       <!-- 2026-12-19 오너: "프로젝트(키) 분리를 며칠 전에 했어, 그 이전 사용금액도 알 수 있게 · 탭은 필요 없고"
-           12/18 10:26 무렵까지 말앤말 · 귀뜸 · 개발 작업이 Gemini 키 하나(…cRWQ)를 같이 씀 → 서버 기록으로는 나눌 수 없어
-           오너가 보여 준 Google Cloud 결제 보고서 값(12/18 확인)을 그대로 적어 둠. 고칠 때는 PRE 숫자만 -->
+           12/18 10:26 무렵까지 말앤말 · 귀뜸 · 개발 작업이 Gemini 키 하나를 같이 씀 → 서버 기록으로는 나눌 수 없어
+           오너가 보여 준 Google Cloud 결제 보고서 값(12/18 확인)을 씀. 금액은 로그인한 관리자에게 서버가 줌 (서버 5.19.20 COST_PRE · 화면 코드에는 두지 않음) -->
       <details class="dl pre hide" id="preSplit">
         <summary><b>키 분리 전</b><span class="muted">12/1 ~ 12/17 · 키 하나로 같이 쓴 합계</span><span class="sp"></span><b class="num" id="preTot"></b></summary>
         <div class="preB">
@@ -744,7 +744,7 @@ $('#lOk').onclick = async () => {
 $('#lEmail').value = localStorage.getItem('kdp.dash.em') || '';
 $('#lEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lSend').click(); });
 $('#lCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lOk').click(); });
-$('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''; st.dash = st.users = st.drama = null; $('#amMt').textContent = ''; showLogin('로그아웃했습니다.'); };
+$('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''; st.dash = st.users = st.drama = null; $('#amMt').textContent = ''; renderPre(null); showLogin('로그아웃했습니다.'); };
 
 /* ---------- 상태 ---------- */
 const st = { lg: null, lgEdit: 0, tab: 'cost', ym: '', cur: '', dash: null, day: '', users: null, edits: {}, legacy: false, mtAuth: !!TOK, g2: null };
@@ -804,7 +804,7 @@ async function loadDash() {
     catch (e2) { if (e2.auth) { showLogin('관리자 메일로 로그인해 주세요.'); throw e2; } updFor('mt', ''); setMsg(esc(e2.message)); throw e2; }
   }
   addRest(d); cutPre(d);
-  st.dash = d; st.ym = d.cost.ym; if (!st.cur || d.cost.cur) st.cur = d.cost.cur ? d.cost.ym : st.cur || d.cost.ym;
+  renderPre(d.pre || null); st.dash = d; st.ym = d.cost.ym; if (!st.cur || d.cost.cur) st.cur = d.cost.cur ? d.cost.ym : st.cur || d.cost.ym;
   updFor('mt', (d.now ? d.now.slice(5) : new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + ' 기준');
   if (d.cost.cur) $('#amMt').textContent = won(d.cut ? d.days.reduce((a, x) => a + x.tot, 0) : d.cost.total);
   setMsg(st.legacy ? '서버가 아직 v5.13.3 전이라 <b>일별 합계 · 사용자별 월 합계</b>만 보입니다. Code_v5.13.3 을 배포하면 기능별 · 시간대별 · 잔액이 함께 나옵니다.' : '');
@@ -1769,15 +1769,15 @@ $('#g2Forget').onclick = () => { if (!confirm('이 기기에 저장한 귀뜸 �
 setInterval(() => { if (!document.hidden && st.app === 'g2' && st.g2) loadG2(true); }, 60000);   // 귀뜸 앱 위쪽 사용량과 같게 1분마다
 addEventListener('resize', () => { clearTimeout(st.g2rs); st.g2rs = setTimeout(() => { if (st.g2 && st.app === 'g2') { renderG2(); renderG2R(); } }, 150); });
 
-/* ---------- 키 분리 전 금액 (Google Cloud 결제 보고서에서 옮겨 적은 값 · 서버 기록이 아님) ---------- */
-const PRE = { from: '2026-12-01', to: '2026-12-17', seen: '2026-12-18', total: 177771, gross: 186986, saved: 9215, img: 46408 + 17696 };
-function renderPre() {   // 분리 전은 합계만 (말앤말 · 귀뜸 몫으로 나누지 않음)
-  $('#preTot').textContent = won(PRE.total);
-  $('#preNote').innerHTML = `Google Cloud 결제 › 보고서 (Gemini Project) 에서 ${+PRE.seen.slice(5, 7)}/${+PRE.seen.slice(8)}에 본 값: 사용 ${won(PRE.gross)} − 절감 ${won(PRE.saved)} = <b>${won(PRE.total)}</b>. ` +
-    `이때는 말앤말 · 귀뜸 · 개발 작업이 Gemini 키 하나(…cRWQ)를 같이 써서 앱별로 나누지 않아요 (그림 만들기 ${won(PRE.img)} 포함 – 두 앱에 없는 기능이라 개발 작업). ` +
+/* ---------- 키 분리 전 금액 (Google Cloud 결제 보고서에서 옮겨 적은 값 · 서버 5.19.20 이 adminDash 의 pre 로 줌) ---------- */
+function renderPre(p) {   // 분리 전은 합계만 (말앤말 · 귀뜸 몫으로 나누지 않음)
+  $('#preTot').textContent = p ? won(+p.total || 0) : '';
+  $('#preNote').innerHTML = !p ? '이 금액은 서버 5.19.20 을 붙여넣은 뒤부터 여기에 보여요.' :
+    `Google Cloud 결제 › 보고서 (Gemini Project) 에서 ${+String(p.seen).slice(5, 7)}/${+String(p.seen).slice(8, 10)}에 본 값: 사용 ${won(+p.gross || 0)} − 절감 ${won(+p.saved || 0)} = <b>${won(+p.total || 0)}</b>. ` +
+    `이때는 말앤말 · 귀뜸 · 개발 작업이 Gemini 키 하나를 같이 써서 앱별로 나누지 않아요 (그림 만들기 ${won(+p.img || 0)} 포함 – 두 앱에 없는 기능이라 개발 작업). ` +
     '11월분은 빠져 있어요. 12/18부터는 아래 말앤말 · 귀뜸 금액에서 따로 셉니다.';
 }
-renderPre();
+renderPre(null);
 
 /* ---------- 바깥 페이지 (Google 결제 등) ---------- */
 // 2026-12-19 오너: "한번 로그인 하면 아이디 패스워드 자꾸 물어보지 않게" — 아이폰·아이패드 홈 화면 앱에서 새 창은 앱 속 브라우저로 열려
@@ -1943,9 +1943,9 @@ function pRunRow(r) {
   return `<tr><td>${pWhen(pMs(r.start))}</td><td>${pWhen(pMs(r.end))}</td><td>${esc(r.kind || '–')}</td>` +
     `<td><span class="${s[2]}">${s[0]} ${esc(s[1])}</span>${r.why ? '<div class="muted">' + esc(r.why) + '</div>' : ''}</td>` +
     `<td class="wrap">${esc(made) || '–'}</td><td class="wrap" title="${esc(trs.join(' · '))}">${tr.length ? esc(trs.slice(0, 4).join(' · ')) + (tr.length > 4 ? ` <span class="muted">외 ${tr.length - 4}개</span>` : '') : '–'}</td>` +
-    `<td>${['b1', 'b2', 'c1'].filter(k => +lv[k]).map(k => P_LV[k] + ' ' + lv[k]).join(' · ') || '–'}</td>` +
+    `<td>${['b1', 'b2', 'c1'].filter(k => +lv[k]).map(k => P_LV[k] + ' ' + pNum(+lv[k])).join(' · ') || '–'}</td>` +
     `<td class="wrap muted">${[md.tts, md.img, md.text].filter(Boolean).map(esc).join(' · ') || '–'}</td>` +
-    `<td class="num">${tk.in != null || tk.out != null ? pNum(+tk.in) + ' / ' + pNum(+tk.out) : '–'}${r.img_count ? `<div class="muted">그림 ${r.img_count}장</div>` : ''}</td>` +
+    `<td class="num">${tk.in != null || tk.out != null ? pNum(+tk.in) + ' / ' + pNum(+tk.out) : '–'}${r.img_count ? `<div class="muted">그림 ${esc(r.img_count)}장</div>` : ''}</td>` +
     `<td class="num">${c == null ? '–' : won(c)}</td><td>${ml.sent != null || ml.failed != null ? '보냄 ' + (+ml.sent || 0) + (+ml.failed ? ` · <span class="st-bad">실패 ${ml.failed}</span>` : '') : '–'}</td>` +
     `<td class="wrap">${prob.length ? '<span class="st-bad">⚠</span> ' + esc(prob.join(' · ')) : ''}${r.next ? (prob.length ? '<br>' : '') + '<span class="muted">다음: ' + esc(r.next) + '</span>' : ''}${!prob.length && !r.next ? '–' : ''}</td></tr>`;
 }
@@ -1993,7 +1993,7 @@ function pTrackBars(T, L) {
   const last = (a) => a && a.length ? a[a.length - 1][0] : '–';
   $('#pBarsTbl').innerHTML = `<table><thead><tr><th>트랙</th><th class="num">B1</th><th class="num">B2</th><th class="num">C1</th><th class="num">한국어 B1·B2·C1</th><th class="num">그림</th><th>프롤로그</th><th class="num">이름 폴더</th><th>성별 F·M</th><th>마지막 고친 날</th></tr></thead><tbody>` +
     T.map(t => `<tr><td>${esc(pLab(t))} <span class="muted">${esc(t.k)}</span></td><td class="num">${t.b1.length} <span class="muted">~${last(t.b1)}</span></td><td class="num">${t.b2.length}</td><td class="num">${t.c1.length}</td>` +
-      `<td class="num">${t.ko.length} · ${t.kob2.length} · ${t.koc1.length}</td><td class="num">${t.img.length}</td><td>${(t.d0 || []).map(k => P_LV[k] || ({ ko: '한국어', kob2: '한국어 B2', koc1: '한국어 C1', img: '그림' })[k] || k).join(' · ') || '–'}</td>` +
+      `<td class="num">${t.ko.length} · ${t.kob2.length} · ${t.koc1.length}</td><td class="num">${t.img.length}</td><td>${(t.d0 || []).map(k => P_LV[k] || ({ ko: '한국어', kob2: '한국어 B2', koc1: '한국어 C1', img: '그림' })[k] || esc(k)).join(' · ') || '–'}</td>` +
       `<td class="num">${t.named || 0}</td><td>${t.gF ? 'F' : '–'} · ${t.gM ? 'M' : '–'}</td><td>${pWhen(t.last)}</td></tr>`).join('') + '</tbody></table>';
 }
 function pTrackTip(t) {
@@ -2191,7 +2191,7 @@ function rpWho(e) {
   const w = (st.rp.who || {})[e]; if (!e) return '<span class="note">탈퇴한 분</span>';
   if (!w) return esc(e);
   const bad = /정지/.test(w.st);
-  return `<div>${esc(w.name || e)}</div><div class="note">${esc(e)}</div><div class="note">${bad ? '<b style="color:#c0392b">' + (w.until ? w.until + '까지 정지' : '정지 중') + '</b>' : esc(w.st)}${w.warn ? ' · 경고 ' + w.warn + '회' : ''}</div>`;
+  return `<div>${esc(w.name || e)}</div><div class="note">${esc(e)}</div><div class="note">${bad ? '<b style="color:#c0392b">' + (w.until ? esc(w.until) + '까지 정지' : '정지 중') + '</b>' : esc(w.st)}${+w.warn ? ' · 경고 ' + +w.warn + '회' : ''}</div>`;
 }
 function renderRep() {
   const R = st.rp; if (!R) return;
@@ -2203,7 +2203,7 @@ function renderRep() {
   if (!L.length) { $('#rpTbl').innerHTML = '<tr><td class="note">' + (R.items.length ? '처리할 신고가 없어요.' : '아직 신고가 없어요.') + '</td></tr>'; return; }
   $('#rpTbl').innerHTML = '<tr><th>때</th><th>종류 · 이유</th><th>신고한 분</th><th>신고당한 분</th><th>자료</th><th>처리</th><th>제재</th></tr>' + L.map(x => {
     const w = (R.who || {})[x.to] || {}, bad = /정지/.test(w.st || '');
-    return `<tr data-row="${x.row}" data-rid="${esc(x.rid)}" data-to="${esc(x.to)}">
+    return `<tr data-row="${+x.row}" data-rid="${esc(x.rid)}" data-to="${esc(x.to)}">
       <td style="white-space:nowrap">${esc(x.at)}</td><td><b>${esc(x.kind)}</b><div>${esc(x.why)}</div></td>
       <td class="note">${esc(x.by)}</td><td>${rpWho(x.to)}</td>
       <td>${/^https:\/\/drive\.google\.com\//.test(x.dir) ? `<a href="${esc(x.dir)}" target="_blank" rel="noopener">열기</a>` : ''}</td>
