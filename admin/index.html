@@ -8,6 +8,7 @@
 <title>요금 · 이용자 관리</title>
 <link rel="icon" href="https://21emotion-sudo.github.io/kd-player/favicon.png">
 <link rel="apple-touch-icon" href="https://21emotion-sudo.github.io/kd-player/apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 /* 요금 · 이용자 관리 (말통 · 귀뜸, 관리자 전용) – 귀뜸은 귀뜸 서버 /usage · /usage/days, 말통은 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 · 드라마 탭은 v5.13.4 fn adminDrama */
 .viz-root {
@@ -34,13 +35,13 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* 아이폰이 긴 글만 저절로 키우지 않게 */
-body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+body { font: 15px/1.5 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; }
 .viz-root { min-height: 100vh; background: var(--page); color: var(--text-primary); padding: 0 0 40px; }
 button, input, select { font: inherit; color: inherit; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
 header.top { position: sticky; top: 0; z-index: 5; background: var(--surface-1); border-bottom: 1px solid var(--line); box-shadow: 0 1px 6px rgba(20, 35, 60, .08); }
 header.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 56px; flex-wrap: wrap; padding-top: env(safe-area-inset-top); }
-header.top h1 { font-size: 18px; margin: 0; font-weight: 700; }
+header.top h1 { font-size: 19px; margin: 0; font-weight: 700; }
 header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .sp { flex: 1; }
 /* 탭: 고른 쪽은 파랗게 채움 – 눌렸는지 한눈에 */
@@ -54,7 +55,7 @@ html.embed header.top h1 { display: none; }
 /* 맨 위: 앱 고르기 (말통 | 귀뜸) – 아래 파란 메뉴와 다르게 진한 알약 */
 .apps { display: flex; gap: 6px; background: var(--tab-off); border-radius: 12px; padding: 4px; }
 .appRow { display: flex; align-items: center; gap: 8px; }
-.pay { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; box-shadow: var(--shadow); }
+.pay { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 15px; white-space: nowrap; box-shadow: var(--shadow); }
 .pay small { display: block; font-size: 11px; font-weight: 400; color: var(--text-secondary); }
 .pay span:last-child { display: flex; flex-direction: column; line-height: 1.15; }
 .pay:hover { background: var(--surface-2); }
@@ -62,12 +63,12 @@ html.embed header.top h1 { display: none; }
 .app { border: 0; background: transparent; border-radius: 9px; padding: 0 16px; min-height: 40px; cursor: pointer; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
 .app b { font-size: 16px; font-weight: 700; white-space: nowrap; }
 .app small { white-space: nowrap; }
-.app small { font-size: 12px; font-variant-numeric: tabular-nums; }
+.app small { font-size: 13px; font-variant-numeric: tabular-nums; }
 .app:hover { color: var(--text-primary); }
 .app[aria-selected="true"] { background: var(--text-primary); color: var(--surface-1); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .app[aria-selected="true"] b { font-weight: 800; }
 .app:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.login h2 { font-size: 18px; margin: 0 0 6px; }   /* 앱 안 창: 제목은 앱 위쪽 줄이 보여 줌 */
+.login h2 { font-size: 19px; margin: 0 0 6px; }   /* 앱 안 창: 제목은 앱 위쪽 줄이 보여 줌 */
 @media (max-width: 600px) {
   body { font-size: 16px; }
   header.top .wrap { gap: 8px; padding-bottom: 10px; padding-top: max(env(safe-area-inset-top), 10px); }
@@ -79,7 +80,7 @@ html.embed header.top h1 { display: none; }
   .app small { font-size: 11px; }
   .tabs { flex: 1 0 100%; order: 1; }
   .tab { flex: 1; min-height: 46px; font-size: 16px; padding: 0 4px; white-space: nowrap; }
-  #mtTabs .tab { flex: 1 1 auto; font-size: 14px; padding: 0 3px; white-space: normal; word-break: keep-all; line-height: 1.2; }   /* 탭 5개 (제작 현황) */
+  #mtTabs .tab { flex: 1 1 auto; font-size: 13px; padding: 0 3px; white-space: normal; word-break: keep-all; line-height: 1.2; }   /* 탭 5개 (제작 현황) */
   header.top .sp { display: none; }
   #upd { order: 2; flex: 1; }
   #reload, #logout { order: 3; min-height: 36px; }
@@ -99,21 +100,21 @@ html.embed header.top h1 { display: none; }
 .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface-1); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
 .chip button { border: 0; background: none; cursor: pointer; padding: 0 0 0 4px; color: var(--text-secondary); }
 .note { font-size: 13px; color: var(--text-secondary); }
-.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 12px 0; }
+.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 15px; margin: 12px 0; }
 .err { color: var(--danger); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-@media (max-width: 520px) { .tile .v { font-size: 21px; } .tile { padding: 12px; } }
+@media (max-width: 520px) { .tile .v { font-size: 22px; } .tile { padding: 12px; } }
 .tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
 .tile .k { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .tile .k .btn { white-space: nowrap; }
 .nw { white-space: nowrap; }
-.tile .v { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.tile .s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.tile .v { font-size: 28px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tile .s { font-size: 13px; color: var(--text-tertiary); margin-top: 2px; }
 .g2cust { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .g2cust input { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 7px 10px; min-height: 36px; font: inherit; }
-#g2RTop { font-size: 20px; line-height: 1.25; }
+#g2RTop { font-size: 22px; line-height: 1.25; }
 @media (max-width: 520px) { #g2Items button, #g2Per button { font-size: 13px; padding: 5px 10px; } #g2Items { gap: 5px; } #g2RTop { font-size: 17px; } }
-h3.sub { font-size: 14px; margin: 18px 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+h3.sub { font-size: 15px; margin: 18px 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 #g2RItems .lab { cursor: pointer; }
 #g2RItems .lab[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
@@ -133,14 +134,14 @@ svg .gridl { stroke: var(--grid); }
 .tip .t { font-weight: 700; margin-bottom: 4px; }
 .tip .r { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
 .tip .r i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
-.hbar { display: grid; grid-template-columns: minmax(96px, auto) 1fr auto; gap: 6px 10px; align-items: center; font-size: 14px; }
+.hbar { display: grid; grid-template-columns: minmax(96px, auto) 1fr auto; gap: 6px 10px; align-items: center; font-size: 13px; }
 .hbar .bar { height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; }
 .hbar .val { font-variant-numeric: tabular-nums; text-align: right; color: var(--text-primary); }
 .hbar .lab { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .hbar .lab i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-th { font-size: 12px; color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
+th { font-size: 13px; color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tscroll table { min-width: 760px; }
@@ -150,17 +151,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .muted { color: var(--text-tertiary); }
 tr.over td { background: var(--warn-bg); }
 .ov { color: var(--warn-ink); font-weight: 600; white-space: nowrap; }
-.pill { font-size: 12px; border-radius: 999px; padding: 1px 8px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
+.pill { font-size: 11px; border-radius: 999px; padding: 1px 8px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
 tr.dirty td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 td select, td input { border: 1px solid var(--line); background: var(--surface-1); border-radius: 6px; padding: 4px 6px; font-size: 13px; max-width: 130px; }
 .search { border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 7px 10px; min-width: 200px; }
 .login { max-width: 380px; margin: 60px auto; background: var(--surface-1); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
-.login h1 { font-size: 20px; margin: 0 0 6px; }
-.login .lstep { display: block; margin: 14px 0 0; font-weight: 600; font-size: 14px; color: var(--text-primary, inherit); }
-.login .lstep b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sel, #1d66bd); color: #fff; font-size: 12px; margin-right: 6px; }
+.login h1 { font-size: 22px; margin: 0 0 6px; }
+.login .lstep { display: block; margin: 14px 0 0; font-weight: 600; font-size: 15px; color: var(--text-primary, inherit); }
+.login .lstep b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sel, #1d66bd); color: #fff; font-size: 13px; margin-right: 6px; }
 .login input { width: 100%; border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
 .addf { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end; }
-.addf label { font-size: 12px; color: var(--text-secondary); display: block; }
+.addf label { font-size: 13px; color: var(--text-secondary); display: block; }
 .addf input, .addf select { width: 100%; border: 1px solid var(--line); background: var(--surface-1); border-radius: 8px; padding: 7px 9px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-secondary); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; font-weight: 600; }
@@ -181,7 +182,7 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .uc summary { cursor: pointer; color: var(--text-secondary); }
 .uc label { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--text-secondary); }
 .uc label input { flex: 1; min-width: 0; color: var(--text-primary); }
-.bd { font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.bd { font-style: normal; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .bd-comp { color: var(--good-ink); border: 1px solid currentColor; }
 .bd-max { color: var(--warn-ink); background: var(--warn-bg); }
 .bd-wait { color: var(--danger); border: 1px solid currentColor; }
@@ -189,7 +190,7 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .uiss { margin: 2px 0 6px; padding: 0; list-style: none; font-size: 13px; color: var(--danger); font-weight: 600; }
 .uiss li::before { content: '⚠ '; }
 .uiss li.lo { font-weight: 500; }   /* 2026-12-20b: 가벼운 문제도 빨간색 (오너) */
-.uc .sthelp { margin: 4px 0 0; font-size: 12px; color: var(--text-secondary); }
+.uc .sthelp { margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); }
 .uhero { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; color: var(--text-secondary); }
 .uhero b { color: var(--text-primary); }
 .chips button.prob span { color: var(--danger); font-weight: 600; }
@@ -207,20 +208,20 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 #gDlg { border: 0; border-radius: 14px; padding: 18px; max-width: min(420px, calc(100vw - 32px)); background: var(--surface-1); color: var(--text-primary); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
 #gDlg::backdrop { background: rgba(0,0,0,.35); }
 #gDlg h3 { margin: 0 0 8px; font-size: 17px; }
-#gDlg p { margin: 6px 0; font-size: 14px; line-height: 1.5; }
-#gDlg ol { margin: 8px 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+#gDlg p { margin: 6px 0; font-size: 15px; line-height: 1.5; }
+#gDlg ol { margin: 8px 0; padding-left: 20px; font-size: 15px; line-height: 1.6; }
 #gDlg code { font-size: 13px; word-break: break-all; }
 #gDlg .row2 { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
 .dupg { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; margin: 0 0 10px; box-shadow: var(--shadow); }
 .dupg.weak { border-style: dashed; }
-.dupg h3 { font-size: 14px; margin: 2px 0 6px; color: var(--text-secondary); font-weight: 600; }
+.dupg h3 { font-size: 15px; margin: 2px 0 6px; color: var(--text-secondary); font-weight: 600; }
 .dupg .uc { box-shadow: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 8px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
 .dupg .uc .who { flex: 1 1 220px; min-width: 0; }
 .dupg .uc .who b { margin-right: 6px; }
 .dupg .uc .who span { font-size: 13px; overflow-wrap: anywhere; }
-.dupg .uc .meta { font-size: 12px; color: var(--text-secondary); flex: 1 1 100%; }
+.dupg .uc .meta { font-size: 13px; color: var(--text-secondary); flex: 1 1 100%; }
 .bd-keep { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
-.uc .hint { font-size: 12px; color: var(--text-tertiary); margin: 4px 0 0; }
+.uc .hint { font-size: 13px; color: var(--text-tertiary); margin: 4px 0 0; }
 .bd-grp { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
 .bd-nogrp { color: var(--warn-ink); background: var(--warn-bg); }
 .shr { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; box-shadow: var(--shadow); }
@@ -251,7 +252,7 @@ details.dl td.ttl { white-space: normal; min-width: 180px; }
 details.dl tr.sum td { font-weight: 700; border-bottom: 0; }
 details.dl > summary .split { flex: 1 0 100%; font-size: 13px; padding-left: 22px; }
 details.dl.flash { box-shadow: 0 0 0 3px var(--accent); }
-.lang { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid currentColor; color: var(--text-secondary); }
+.lang { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid currentColor; color: var(--text-secondary); }
 details.dl td.c-m { display: none; }
 /* 드라마 목록 */
 table.lsum tbody tr { cursor: pointer; }
@@ -273,10 +274,10 @@ details.ll.flash { box-shadow: 0 0 0 3px var(--accent); }
 details.ll .tscroll { padding: 0 16px 12px; }
 details.ll td.ttl { white-space: normal; min-width: 200px; }
 details.ll td.c-m { display: none; }
-.pl { border: 1px solid var(--line); background: var(--surface-1); color: var(--accent-ink); border-radius: 999px; min-width: 40px; min-height: 36px; cursor: pointer; font-size: 14px; }
+.pl { border: 1px solid var(--line); background: var(--surface-1); color: var(--accent-ink); border-radius: 999px; min-width: 40px; min-height: 36px; cursor: pointer; font-size: 15px; }
 .pl[aria-pressed="true"] { background: var(--sel); color: #fff; border-color: var(--sel); }
 .lplay { position: sticky; bottom: 8px; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.15); }
-.lplay .lpt { flex: 1 1 200px; font-size: 14px; font-weight: 600; min-width: 0; }
+.lplay .lpt { flex: 1 1 200px; font-size: 15px; font-weight: 600; min-width: 0; }
 .lplay audio { flex: 1 1 260px; min-width: 0; height: 40px; }
 @media (max-width: 600px) {
   details.ll .tscroll { overflow: visible; padding: 0 14px 8px; }
@@ -302,22 +303,22 @@ details.ll td.c-m { display: none; }
   details.dl tr.sum td.c-m { font-weight: 400; }
 }
 .hide { display: none !important; }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 30; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 10px 16px; border-radius: 10px; font-size: 15px; z-index: 30; }
 /* 제작 현황 (v5.17.0) */
 .viz-root { --st-ok: #2f9e44; --st-part: #e8a200; --st-miss: #c62f30; --st-none: #eceff3; }
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { --st-ok: #0aac23; --st-part: #d28e05; --st-miss: #eb6263; --st-none: #2c2c30; } }
 .pfilt { gap: 8px 12px; }
 .pfx input { width: 80px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-1); }
-.tile .v.sm { font-size: 18px; line-height: 1.35; }
+.tile .v.sm { font-size: 19px; line-height: 1.35; }
 /* 2026-12-25 전체 비용 */
 .lgForm { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 10px; align-items: end; }
 .lgForm label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--text-secondary); }
 .lgForm .w2 { grid-column: span 2; }
-.lgForm input, .lgForm select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); min-width: 0; }
+.lgForm input, .lgForm select { font: inherit; font-size: 15px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); min-width: 0; }
 .lgBtns { display: flex; gap: 6px; }
 .lgQuick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 #lgTbl td.num, #lgMonTbl td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#lgTbl .src { font-size: 12px; color: var(--text-tertiary); }
+#lgTbl .src { font-size: 13px; color: var(--text-tertiary); }
 #lgTbl tr.sum td, #lgGemTbl tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
 #lgGemTbl td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lgGem .tile { box-shadow: none; }
@@ -333,7 +334,7 @@ details.ll td.c-m { display: none; }
 .pratio .bar { display: flex; height: 22px; gap: 2px; margin: 10px 0 8px; }
 .pratio .bar span { display: block; height: 100%; }
 .pratio .bar span:first-child { border-radius: 4px 0 0 4px; } .pratio .bar span:last-child { border-radius: 0 4px 4px 0; }
-.pratio .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.pratio .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 3px 0; font-variant-numeric: tabular-nums; }
 .pratio .row i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .pheat { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .pheat svg text { font-size: 11px; fill: var(--text-secondary); }
