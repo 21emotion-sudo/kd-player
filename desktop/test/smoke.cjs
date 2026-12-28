@@ -3,13 +3,13 @@
 const { _electron } = require('playwright'), fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert/strict');
 const { serve, net, seen, EM, args } = require('./fake.cjs'), SHOT = process.argv[2] || '', PORT = 8797;
 (async () => {
-  const srv = serve(PORT);
+  const srv = serve(PORT), OLD = { cfg: () => ({ auth: true, gid: 'test-client', v: '5.19.15', kk: '' }) };   // 서버에 데스크톱 번호(gidD)가 없을 때
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'mnm-')), HOME = `http://127.0.0.1:${PORT}/`, blocked = new Set();
   const boot = () => _electron.launch({ executablePath: require('electron'), args, env: { ...process.env, MNM_URL: HOME, MNM_DATA: data } });
   let app = await boot(); const ok = [], step = s => { ok.push(s); console.log('  ✓ ' + s); };
   const timer = setTimeout(() => { console.error('✗ 90초 넘음'); process.exit(1); }, 90000);
   try {
-    await net(app, blocked); let pg = await app.firstWindow(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await net(app, blocked, OLD); let pg = await app.firstWindow(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.reload(); const snap = async n => { if (SHOT) await pg.screenshot({ path: path.join(SHOT, n + '.png') }); };
     await pg.evaluate(() => { localStorage.setItem('kdp.tut', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); });
     await pg.waitForSelector('#gate.show #gEmail', { timeout: 20000 }); await pg.waitForTimeout(800); await snap('1_login'); step('로그인 화면');
@@ -32,7 +32,7 @@ const { serve, net, seen, EM, args } = require('./fake.cjs'), SHOT = process.arg
     await pg.evaluate(() => { window.open('https://example.com/a'); window.open('file:///etc/passwd'); location.href = 'https://example.com/b'; }); await new Promise(r => setTimeout(r, 800));
     assert.deepEqual(await app.evaluate(() => global.__o), ['https://example.com/a', 'https://example.com/b']); assert.ok(pg.url().startsWith(HOME)); step('바깥 링크는 기본 브라우저로 · file: 은 막힘');
     if (process.platform === 'win32') { const v = await app.evaluate(async ({ safeStorage, Notification }) => { const e = await safeStorage.encryptStringAsync('열쇠'), d = await safeStorage.decryptStringAsync(e); return [await safeStorage.isAsyncEncryptionAvailable(), (d.result || d) === '열쇠', !e.toString('utf8').includes('열쇠'), Notification.isSupported()]; }); assert.deepEqual(v, [true, true, true, true]); step('윈도우 보관함으로 잠그고 풀기 · 윈도우 알림 쓸 수 있음'); }
-    await app.close(); app = await boot(); await net(app, blocked); pg = await app.firstWindow(); await pg.waitForFunction(() => typeof AUTH !== 'undefined' && AUTH.t === 'TOK' && !document.querySelector('#gate').classList.contains('show'), null, { timeout: 20000 }); step('껐다 켜도 로그인 유지');
+    await app.close(); app = await boot(); await net(app, blocked, OLD); pg = await app.firstWindow(); await pg.waitForFunction(() => typeof AUTH !== 'undefined' && AUTH.t === 'TOK' && !document.querySelector('#gate').classList.contains('show'), null, { timeout: 20000 }); step('껐다 켜도 로그인 유지');
     assert.deepEqual(errs, []); step('화면 오류 없음');
     console.log(`smoke OK ${ok.length} · 막은 바깥 주소: ${[...blocked].join(', ') || '없음'}`);
   } catch (e) { try { const pg = app.windows()[0]; if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'fail.png') }); console.error(await pg.evaluate(() => JSON.stringify({ lib: !!LIB, sync: !!syncing, mode: MODE, p: au.paused, t: au.currentTime, rs: au.readyState, err: au.error && au.error.message, b: document.querySelectorAll('#lyrIn .b').length, cur: !!cur }))); } catch (x) { }

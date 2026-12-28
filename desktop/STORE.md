@@ -22,7 +22,20 @@
 
 > MalNMal is a desktop app built with Electron and packaged as MSIX. Electron apps are Win32 processes, so runFullTrust is required for the app to start. The app uses it only to show its own window, stay in the notification area so the user can receive new-message and voice-call notifications, open links in the default browser, and protect chat keys with Windows data protection (DPAPI). It does not install services or drivers, change system settings, or read files other than those the user selects.
 
-**Notes for certification**: 심사용 시험 계정이 꼭 필요합니다 [5]. 심사하는 사람은 메일 인증코드를 받을 수 없으므로, 코드 없이 들어갈 방법을 관리 작업 대화방이 정해야 합니다. 계정과 비밀번호는 파트너 센터에만 적고 저장소와 대화창에는 적지 않습니다. 함께 적을 것: 창을 닫으면 시계 옆에 남는다는 것, 끝내는 방법, 구독은 휴대폰 앱에서만 한다는 것.
+**Notes for certification** (심사용 시험 계정이 꼭 필요함 [5])
+
+메일 주소와 심사 코드는 **오너가 파트너 센터에 직접** 적습니다. 저장소와 대화창에는 적지 않습니다. 아래 글의 `[ ]` 두 곳만 채웁니다.
+
+> The app needs an internet connection and a sign-in. Please use this review account. No access to an email inbox is needed.
+>
+> 1. Start the app. In the email box, type: [review email]
+> 2. Click the button "코드 받기" (Get code).
+> 3. In the 6-digit code box, type the fixed review code: [review code]. Do not wait for an email.
+> 4. Click "확인" (OK). If a short introduction appears, click "건너뛰기" (Skip).
+>
+> Closing the window keeps the app in the notification area (next to the clock) so that it can notify the user of new messages and voice calls. To quit, right-click the icon there and choose "끝내기" (Quit).
+>
+> Nothing is sold inside the desktop app. Subscriptions are purchased only in the mobile app.
 
 ## 스토어 소개 글 (초안)
 

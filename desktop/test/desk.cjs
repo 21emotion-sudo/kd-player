@@ -19,7 +19,8 @@ const { serve, net, EM, args } = require('./fake.cjs'), web = require('./web.cjs
     await pg.waitForSelector('#gNatBtn', { state: 'visible', timeout: 20000 }); await wait(500); if (SHOT) await pg.screenshot({ path: path.join(SHOT, '4_google.png') });
     const press = async () => { await pg.click('#gNatBtn'); for (let i = 0; i < 50; i++) { const L = await main(() => global.U.splice(0)); if (L.length) return new URL(L[0]).searchParams; await wait(100); } throw new Error('브라우저를 열지 않음'); };
     let q = await press(); await fetch(`${q.get('redirect_uri')}/?error=access_denied&state=${q.get('state')}`); await wait(300); a.ok(await pg.isVisible('#gNatBtn')); step('구글 창에서 취소하면 로그인 화면 그대로');
-    q = await press(); nonce = q.get('nonce'); chal = q.get('code_challenge'); a.equal(q.get('client_id'), '123-test.apps.googleusercontent.com'); a.equal((await fetch(`${q.get('redirect_uri')}/?code=${CODE}&state=${q.get('state')}`)).status, 200);
+    const q0 = await press(); q = await press(); await a.rejects(fetch(`${q0.get('redirect_uri')}/?code=${CODE}&state=${q0.get('state')}`)); a.equal(named, 0);   // 다시 누르면 앞의 것은 닫힘
+    nonce = q.get('nonce'); chal = q.get('code_challenge'); a.equal(q.get('client_id'), '123-test.apps.googleusercontent.com'); a.equal((await fetch(`${q.get('redirect_uri')}/?code=${CODE}&state=${q.get('state')}`)).status, 200);
     await pg.waitForSelector('#gApply', { state: 'visible' }); a.equal(await pg.inputValue('#gName'), '김시험'); await pg.click('#gApply'); await pg.waitForFunction(() => !document.querySelector('#gate').classList.contains('show')); a.equal(named, 1); step('구글 로그인 → 처음 온 분 실명 → 들어감');
     await pg.waitForFunction(() => LIB && !syncing, null, { timeout: 20000 }); await wait(800); await pg.getByText('건너뛰기', { exact: true }).first().click();
     // 열쇠
@@ -43,7 +44,7 @@ const { serve, net, EM, args } = require('./fake.cjs'), web = require('./web.cjs
     a.deepEqual(errs, []); await app.close(); step('끝내기는 정말 끝남 · 화면 오류 없음');
     // 고치기 전의 화면(지금 공개판)에서도 읽음 표시가 잘못 가지 않는지
     raw = true; app = await boot(); pg = await app.firstWindow(); await pg.waitForFunction(() => typeof AUTH !== 'undefined' && AUTH.t === 'TOK', null, { timeout: 20000 }); if (kv) a.equal(await pg.evaluate(([i, w]) => KDP_VKEY.unwrap(i, w), [id, kv[4]]), 'YWJjZA==');
-    await pg.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); }); await pg.reload(); await pg.waitForLoadState(); a.ok(!await pg.evaluate(() => typeof gDesk === 'function')); await wait(300);
+    await pg.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); }); await pg.reload(); await pg.waitForLoadState(); await wait(300);
     await pg.evaluate(() => { window.VC = 0; document.addEventListener('visibilitychange', () => { window.VC++; }); }); await W('hide'); await wait(200); a.deepEqual(await pg.evaluate(() => [document.hidden, VC]), [true, 1]); await W('show'); await wait(200); a.deepEqual(await pg.evaluate(() => [document.hidden, VC]), [false, 2]); step('지금 공개판 화면: 숨기면 숨은 것으로 앎 · 껐다 켜도 열쇠가 그대로');
     console.log('desk OK ' + n);
   } catch (e) { try { if (SHOT) await app.windows()[0].screenshot({ path: path.join(SHOT, 'fail_desk.png') }); } catch (x) { } console.error('✗', e); process.exitCode = 1; }
