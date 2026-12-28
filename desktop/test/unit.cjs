@@ -24,6 +24,9 @@ const get = (u, h = {}, method = 'GET') => new Promise((ok, no) => http.request(
   a.deepEqual(await k.list(), []); await a.rejects(k.wrap(id, T), { code: 'NO_KEY' }); await k.make(id); await k.make(id2); await a.rejects(k.make(id));
   const w = await k.wrap(id, T); a.equal(await k.unwrap(id, w), T); a.notEqual(await k.wrap(id, T), w); await a.rejects(k.unwrap(id2, w)); const bad = Buffer.from(w, 'base64'); bad[20] ^= 1; await a.rejects(k.unwrap(id, bad.toString('base64')));
   a.deepEqual((await k.list()).sort(), [id, id2].sort()); for (const v of ['../x', 'mnv..', 'mnb' + 'ab'.repeat(16), '', null]) { await a.rejects(k.make(v), { code: 'BAD_ID' }); await a.rejects(k.drop(v), { code: 'BAD_ID' }); }
+  // 보관함이 풀지 못하거나 꺼져 있으면: '잃어버림(NO_KEY)'이라고 하지 않고, 열쇠 파일을 지우거나 새로 만들지 않음
+  const was = fs.readFileSync(path.join(dir, 'keys', id)), op = box.open; for (const f of [async () => { throw new Error('dpapi'); }, async () => '', async () => 'AAAA']) { box.open = f; await a.rejects(k.unwrap(id, w), e => e.code !== 'NO_KEY'); await a.rejects(k.wrap(id, T), e => e.code !== 'NO_KEY'); }
+  a.deepEqual(fs.readFileSync(path.join(dir, 'keys', id)), was); a.equal((await k.list()).length, 2); box.open = op; a.equal(await k.unwrap(id, w), T);
   await k.drop(id); await k.drop(id); await a.rejects(k.unwrap(id, w), { code: 'NO_KEY' }); on = false; a.equal(await k.available(), false); await a.rejects(k.make(id));
   fs.rmSync(dir, { recursive: true }); console.log('keys OK');
 })().catch(e => { console.error('✗', e); process.exit(1); });
