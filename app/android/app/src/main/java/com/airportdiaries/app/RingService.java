@@ -44,12 +44,27 @@ public class RingService extends FirebaseMessagingService {
         if ("bye".equals(t)) { note(t, "벨 멈춤"); cancel(this); return; }
         if ("msg".equals(t)) { msgIn(); return; }
         if (!"call".equals(t)) { note(t, "모르는 신호"); return; }
-        if (front && web) { note(t, "앱 화면이 받음"); return; }
         long at = 0; try { at = Long.parseLong(d.get("at")); } catch (Exception e) { }
         // 늦은 전화 거르기: FCM 이 45초 넘은 것은 버리므로 여기서는 휴대폰 시계가 틀려도 되게 넉넉히 (90초) · 울리는 시간은 15~45초
         long age = at > 0 ? System.currentTimeMillis() - at : 0;
         if (age > 90000) { note(t, "늦게 도착(" + (age / 1000) + "초)"); return; }
         String nid = d.get("id") == null ? "" : d.get("id");
+        if (front && web) {
+            // 1.0.19 앱이 앞에 있어도 웹의 서버 연결이 조용히 죽어 있으면 아무도 전화를 모름 → 웹에 'call' 을 알리고,
+            //   웹이 3초 안에 web({on:true}) 로 '받았어요' 하지 않으면 벨. 이 답을 아는 웹(web({on:true, ack:1}))일 때만 — 옛 웹은 예전처럼 웹에 맡김
+            CallPlugin p = CallPlugin.inst;
+            if (!webAck || p == null || !p.ready) { note(t, "앱 화면이 받음"); return; }
+            final long sent = System.currentTimeMillis(), ms = Math.max(15000, Math.min(45000, 45000 - Math.max(0, age))) - 3000;
+            final Context app = getApplicationContext(); final String id = nid;
+            p.callIn(id); note(t, "앱 화면에 알림 · 3초 기다림");
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                if (webAt >= sent) { rxDid = "앱 화면이 받음(답 옴)"; return; }
+                if (CallPlugin.inCall || System.currentTimeMillis() < quietUntil) { rxDid = "답 없음 · 이미 통화/거절"; return; }
+                lastId = id; rxDid = "답 없음 → 벨";
+                if (otherCall(app)) ringSoft(app, ms); else ring(app, "", ms);
+            }, 3000);
+            return;
+        }
         if (CallPlugin.inCall || System.currentTimeMillis() < quietUntil) { note(t, "방금 받거나 거절함 · 다시 안 띄움"); return; }   // [받기]/[거절] 뒤 늦게 온 같은 전화 신호가 받기 화면을 다시 띄워 '연결하는 중' 화면이 깜박이던 것
         if (!nid.isEmpty() && nid.equals(lastId) && System.currentTimeMillis() < ringEnd) { note(t, "같은 전화 · 다시 안 띄움"); return; }
         IncomingActivity on = IncomingActivity.cur;   // 받기 화면이 이미 떠 있으면(표가 새로 와도) 다시 띄우지 않고 표만 바꿈 · 깜박임
@@ -61,6 +76,7 @@ public class RingService extends FirebaseMessagingService {
     }
 
     static volatile String lastId = ""; static volatile long ringEnd, quietUntil;
+    static volatile boolean webAck; static volatile long webAt;   // 1.0.19 웹이 'call' 이벤트에 답할 줄 앎 · 마지막 web({on:true}) 시각
     static void ring(Context c, String from, long ms) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;

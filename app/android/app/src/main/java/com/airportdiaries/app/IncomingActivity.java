@@ -77,7 +77,7 @@ public class IncomingActivity extends Activity {
     }
 
     /* 거절: 벨을 끄고, 웹이 맡겨 둔 주소로 서버에 '거절' 을 알림 → 건 사람 화면에 '지금은 받을 수 없어요' */
-    private void decline() { RingService.quietUntil = System.currentTimeMillis() + 45000; rejPost(this, getIntent().getStringExtra("id"), null); RingService.cancel(this); finish(); }
+    private void decline() { RingService.quietUntil = System.currentTimeMillis() + 12000;   /* 1.0.19 거절 뒤 다시 걸면 울리게 (45초 → 12초 · 늦게 온 같은 신호는 막음) */ rejPost(this, getIntent().getStringExtra("id"), null); RingService.cancel(this); finish(); }
 
     /* 거절을 서버에 알림 (웹이 맡겨 둔 rej 주소 · 기기 열쇠) — 받기 화면 [거절] · 알림 줄 [닫기] 공통. done 은 끝나면 부름 (없어도 됨) */
     static void rejPost(android.content.Context cx, final String id, final Runnable done) {

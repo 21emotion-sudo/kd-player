@@ -17,7 +17,7 @@ public class MainActivity extends BridgeActivity {
         try (java.io.InputStream in = getAssets().open("public/live-base.json")) { java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) bo.write(b, 0, n); LiveLayer.baseAt = new org.json.JSONObject(bo.toString("UTF-8")).optLong("at", 0); } catch (Exception e) { }
         final File files = getFilesDir();
         bridgeBuilder.setRouteProcessor((basePath, path) -> {
-            if ("/index.html".equals(path)) { liveDir = LiveLayer.prepare(files); RingService.web = false; MainActivity a0 = cur; if (a0 != null && a0.lockCall && CallPlugin.inCall) a0.runOnUiThread(a0::lockDone); }   // 잠금 화면 위 통화 중 페이지가 새로 열리면(통화 화면이 사라짐) 바로 잠금 뒤로   // 페이지를 열 때마다 새 판 반영 · 웹이 다시 알릴 때까지 휴대폰이 벨을 맡음
+            if ("/index.html".equals(path)) { liveDir = LiveLayer.prepare(files); RingService.web = false; RingService.webAck = false; MainActivity a0 = cur; if (a0 != null && a0.lockCall && CallPlugin.inCall) a0.runOnUiThread(a0::lockDone); CallPlugin cp = CallPlugin.inst; if (CallPlugin.inCall && cp != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(cp::cleanup); }   /* 1.0.19 통화 중 화면이 새로 열리면 통화 표시가 남아 뒤의 전화를 다 넘기던 것 */   // 잠금 화면 위 통화 중 페이지가 새로 열리면(통화 화면이 사라짐) 바로 잠금 뒤로   // 페이지를 열 때마다 새 판 반영 · 웹이 다시 알릴 때까지 휴대폰이 벨을 맡음
             ProcessedRoute r = new ProcessedRoute();
             File f = LiveLayer.fileFor(liveDir, path);
             if (f != null) {
@@ -81,7 +81,7 @@ public class MainActivity extends BridgeActivity {
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         lockCall = true; cur = this; showCover();
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
-        h.postDelayed(() -> { if (CallPlugin.inCall) return; if (locked()) lockDone(); else hideCover(); }, 20000);   // 20초 안에 통화가 시작되지 않으면: 잠겨 있으면 잠금 화면으로 돌아감(풀면 앱의 받기 화면) · 아니면 덮개만 걷음
+        h.postDelayed(() -> { if (CallPlugin.inCall) return; RingService.quietUntil = Math.min(RingService.quietUntil, System.currentTimeMillis() + 2000);   /* 1.0.19 벨을 눌렀는데 통화가 시작 안 됐으면 조용한 시간 끝냄 */ if (locked()) lockDone(); else hideCover(); }, 20000);   // 20초 안에 통화가 시작되지 않으면: 잠겨 있으면 잠금 화면으로 돌아감(풀면 앱의 받기 화면) · 아니면 덮개만 걷음
         return true;
     }
 

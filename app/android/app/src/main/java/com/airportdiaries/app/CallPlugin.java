@@ -122,6 +122,8 @@ public class CallPlugin extends Plugin {
         JSObject r = new JSObject().put("at", ansAt).put("id", ansId == null ? "" : ansId); ansAt = 0; ansId = ""; call.resolve(r);
     }
 
+    /* 1.0.19 앱이 앞에 있을 때 온 전화: 웹에 알려 연결을 확인하게 함 (웹은 확인 뒤 web({on:true}) 로 답) */
+    void callIn(String id) { notifyListeners("call", new JSObject().put("id", id == null ? "" : id)); }
     void ringTapped() { pendingCall = false; notifyListeners("ring", new JSObject().put("at", System.currentTimeMillis())); }
 
     private PowerManager.WakeLock near;
@@ -180,7 +182,7 @@ public class CallPlugin extends Plugin {
 
     /* 웹이 지금 통화를 받을 수 있는 화면인지 (자료함이 켜져 있음). 앱이 앞에 있어도 이것이 false 면 휴대폰 벨을 울림 */
     @PluginMethod
-    public void web(PluginCall call) { RingService.web = Boolean.TRUE.equals(call.getBoolean("on", false)); if (RingService.web) RingService.msgClear(getContext()); call.resolve(new JSObject().put("on", RingService.web)); }
+    public void web(PluginCall call) { RingService.web = Boolean.TRUE.equals(call.getBoolean("on", false)); RingService.webAck = RingService.web && Integer.valueOf(1).equals(call.getInt("ack", 0)); if (RingService.web) RingService.webAt = System.currentTimeMillis();   /* 1.0.19 ack:1 을 줄 때마다 'call' 답 규칙 켬 (옛 웹은 안 줌 → 예전처럼) */ if (RingService.web) RingService.msgClear(getContext()); call.resolve(new JSObject().put("on", RingService.web)); }
 
     /* 로그아웃: 구글 알림 주소를 지우고 저장한 것도 지움 */
     @PluginMethod
@@ -201,14 +203,17 @@ public class CallPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void end(PluginCall call) {
+    public void end(PluginCall call) { cleanup(); call.resolve(new JSObject().put("ok", true)); }
+
+    /* 통화 뒷정리 — end() 와, 1.0.19 통화 중에 웹 화면이 새로 열렸을 때(MainActivity) 공통 */
+    void cleanup() {
+        RingService.quietUntil = Math.min(RingService.quietUntil, System.currentTimeMillis() + 2000);   // 1.0.19 끊고 바로 다시 걸면 울리게 (예전: 받은 뒤 45초 조용)
         inCall = false; MainActivity.callEnd(); if (!fgOn) { fgOn = true; fgSet(false); }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
         try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
         holdWatch(false); focusOff();
         route(false); nearOff();
         try { am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { }
         spk = false;
-        call.resolve(new JSObject().put("ok", true));
     }
 
     /* 소리 나갈 곳: 안드로이드 12+ 는 통화 기기를 직접 고르고, 그 전은 스피커폰 켜기/끄기 */
