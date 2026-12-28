@@ -14,7 +14,8 @@ let win = null, tray = null, keys = null, quitting = false, locked = false, coun
 
 app.setPath('userData', path.join(app.getPath('appData'), 'MalNMal' + (DEV ? '-dev' : '')));
 if (DEV && process.env.MNM_DATA) app.setPath('userData', process.env.MNM_DATA);
-app.setAppUserModelId('com.malnmal.desktop' + (DEV ? '.dev' : ''));
+const STORE = !!process.windowsStore;   // Microsoft Store 판: 이름표와 '같이 켜기'를 윈도우가 맡음
+if (!STORE) app.setAppUserModelId('com.malnmal.desktop' + (DEV ? '.dev' : ''));
 app.enableSandbox();
 nativeTheme.themeSource = 'system';
 
@@ -61,7 +62,8 @@ function trayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: '말앤말 열기', click: () => show() }, { type: 'separator' },
     { label: '새 글 알림', type: 'checkbox', checked: opts().note, click: i => setOpt('note', i.checked) },
-    { label: '컴퓨터를 켤 때 같이 켜기', type: 'checkbox', enabled: !DEV, checked: !DEV && auto(), click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) },
+    STORE ? { label: '컴퓨터를 켤 때 같이 켜기 (윈도우 설정)', click: () => shell.openExternal('ms-settings:startupapps').catch(() => { }) }
+      : { label: '컴퓨터를 켤 때 같이 켜기', type: 'checkbox', enabled: !DEV, checked: !DEV && auto(), click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) },
     { type: 'separator' }, { label: '끝내기', click: () => app.quit() },
   ]));
 }

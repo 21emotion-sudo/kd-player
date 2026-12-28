@@ -24,3 +24,17 @@ nsis:
   uninstallDisplayName: 말앤말
   deleteAppDataOnUninstall: false
   include: build/installer.nsh
+# Microsoft Store 묶음 (서명은 심사 뒤 스토어가 함). 아래 세 값은 파트너 센터에서 앱 이름을 예약한 뒤
+# '제품 관리 > 제품 ID' 에 나오는 것으로 바꿈: 비밀이 아니고, 앱을 받으면 누구나 볼 수 있는 값
+appx:
+  identityName: MalNMal.NotReservedYet
+  publisher: CN=00000000-0000-0000-0000-000000000000
+  publisherDisplayName: MalNMal
+  applicationId: MalNMal
+  displayName: 말앤말
+  backgroundColor: '#FAE6D9'
+  languages: [ko-KR]
+  minVersion: 10.0.17763.0
+  maxVersionTested: 10.0.26100.0
+  customExtensionsPath: build/startup.xml
+  artifactName: MalNMal-Store-${version}.${ext}

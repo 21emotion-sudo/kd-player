@@ -46,14 +46,19 @@ jobs:
         run: |
           npm run dist:win
           if ($LASTEXITCODE) { exit 1 }
-          Get-ChildItem dist/*.exe | ForEach-Object { "$($_.Name) $([math]::Round($_.Length/1MB,1))MB $((Get-FileHash $_).Hash)" }
+          npm run dist:store
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem dist/*.exe, dist/*.appx | ForEach-Object { "$($_.Name) $([math]::Round($_.Length/1MB,1))MB $((Get-FileHash $_).Hash)" }
       - name: 설치 · 켜기(인터넷 막음) · 지우기
         run: ./test/install.ps1
+      - name: 스토어 묶음 깔기 · 켜기(인터넷 막음) · 지우기
+        run: ./test/store.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: malnmal-desktop-win
           path: |
             desktop/dist/*.exe
+            desktop/dist/*.appx
             desktop/shots/*.png
           retention-days: 7
