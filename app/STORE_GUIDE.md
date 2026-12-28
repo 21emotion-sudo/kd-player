@@ -310,4 +310,4 @@ Claude 는 출시 절차를 안내할 때 이 두 가지를 먼저 짚어 드립
 ### 12-27 앱 링크(assetlinks) 완료
 - https://malnmal.com/.well-known/assetlinks.json : com.airportdiaries.app · 지문 2개 = Play 앱 서명 키(7B:BC:74:…:EB:2F:C1) + 업로드 키(81:AA:2B:…:8D:6A). 구글 Digital Asset Links API 에서도 확인.
 - AndroidManifest 의 malnmal.com '/' · '/index.html' autoVerify 와 짝. 이미 깔린 폰은 다시 확인될 때까지 걸리거나 앱 정보 › 기본으로 열기 › 지원되는 링크 추가.
-- 카톡 공유 뒤 복귀(IntentLinkPlugin b8d5d70e): 시험판 r 로 오너 확인 중 – 확인 뒤 1.0.18 에.
+- 카톡 공유 뒤 복귀(IntentLinkPlugin b8d5d70e): 1.0.18 내부 테스트에서 오너 확인 – 복귀 ✓ · 방 만들기 화면 그대로 ✓ · 초대 링크로 바로 앱 ✓ (2026-12-28)
