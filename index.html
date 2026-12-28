@@ -3928,7 +3928,7 @@ function purgeAll() {
     cur = null; LIB = null; HAVE = {};
     for (const k of Object.keys(KO)) delete KO[k];
     for (const k of Object.keys(FACE)) delete FACE[k];
-    try { await DB.clear('files'); await DB.clear('kv'); } catch (e) { console.warn('purge', e); }
+    exprStop(); exprKept = null; exprMk.clear(); exprPre.clear(); try { await DB.clear('files'); await DB.clear('kv'); } catch (e) { console.warn('purge', e); }
     try { closeVoc(); $('#vocFrame').removeAttribute('src'); indexedDB.deleteDatabase('kdv'); indexedDB.deleteDatabase('kdvj'); } catch (e) { }
     localStorage.removeItem('kdp.last'); localStorage.removeItem('kdp.chLast'); localStorage.removeItem('kdp.posM'); localStorage.removeItem('kdp.sync'); ['0', '1', '2'].forEach(k => localStorage.removeItem('kdp.lastL' + k));
     try { $('#lyrIn').innerHTML = '<div class="empty">회원 로그인이 필요합니다.</div>'; renderTabs(); renderList(); usage(); syncInfo(); } catch (e) { }
@@ -9239,13 +9239,13 @@ function vltLocked() { toast('🔒 자료함은 구독 회원 전용입니다 ·
 function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번역 · 오타 고치기를 바꾸면 Vault.init 다시) */
   const a = { call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
     callOk: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan && me.plan !== 'free' && !me.ended && !me.lite); },   /* 2.10.88 전화 걸기는 구독 회원만 (오너 결정) · 받기는 누구나 · 2.15.4 구독 기간이 끝난 분(lite)도 걸리던 것 */
-    say: o => { try { const t = String(o && o.text || '').slice(0, 300), l = String(o && o.lang || 'en-US'); if (!t || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), v = bestVoice(new RegExp('^' + l.slice(0, 2), 'i')); if (v) u.voice = v; u.lang = v ? v.lang : l; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { } },   /* 2.10.87 자료함 1.17.1 공부 카드 듣기 = 가장 좋은 기기 목소리 */
+    say: o => { const t = String(o && o.text || '').slice(0, 300), l = String(o && o.lang || 'en-US'); if (!t || callNo()) return; exprStop(); exprSess(); const me = exprTk; exprSay(t, l, () => me === exprTk, () => { if (me === exprTk) exprFree(); }); },   /* 2.10.87 자료함 1.17.1 공부 카드 듣기 = 가장 좋은 기기 목소리 */
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: o => ivSend(o && o.url),   /* 2.10.78 o.url = 대화방 초대 주소 (자료함 1.17 부터) · 없으면 예전처럼 앱 초대 */   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
       go: t => vltOpen(t),   /* 2.10.65 공부방 1.15.0: 아이콘 숫자 · 알림을 눌러 켰을 때 그 공부방을 엶 */
       me: () => meEdOpen({ vm: 1, back: () => vltOpen('me') }),   /* 2.15.1 '내정보' 맨 위 칸 (보통은 아래 vltMe 가 먼저 받음) */
-      home: vltHome, expr: vltExpr, exprStop, card: vltCards, drama: () => { if (vltHome() === false) return; setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
+      home: vltHome, expr: () => vltExpr(0, 1), exprStop, card: vltCards, drama: () => { if (vltHome() === false) return; setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
   if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to, o) => { if (o && o.sec) return Promise.reject(new Error('보안 대화방에서는 번역을 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
   if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = (text, o) => { if (o && o.sec) return Promise.reject(new Error('보안 대화방에서는 오타 고치기를 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), mode: 'fix' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
   try { Vault._tr = !!a.trans; Vault._fx = !!a.fix; } catch (e) { }   /* 2.10.56 서버 판을 늦게 알았을 때 열 때 다시 부르기 위한 표시 */
@@ -9290,8 +9290,6 @@ function vltHas(t) { try { return !!(window.Vault && Array.isArray(Vault.tabs) &
 function vltHome() { if (inCall() && document.getElementById('vaultHost')) { if (!confirm('통화 중이에요. 통화를 끝내고 처음 화면으로 갈까요?')) return false; } try { if (window.Vault && document.getElementById('vaultHost')) Vault.close(); } catch (e) { } if (history.state && history.state.vlt) { try { history.back(); } catch (e) { } } closeAll(); goHome(); const h = $('#homeMain'); if (h) h.scrollTo({ top: 0 }); }
 /* 2.10.37 라운지 '오늘의 표현': 영어 = 단어장(같은 주소의 IndexedDB 'kdv')에 받아 둔 다이어리 단어 예문 · 일본어 = 일본어 드라마 대사(소리 구간 그대로). 날마다 하나씩 바뀜 · 없으면 null */
 const exprDayN = () => { const d = new Date(Date.now() + 9 * 3600e3); return Math.floor(d.getTime() / 864e5); };
-let exprAu = null;
-function exprStop() { try { if (exprAu) { exprAu.pause(); exprAu = null; } window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } }
 /* 2.14.1 (오너: 드라마를 보다가 전화를 걸었는데 드라마가 계속 나옴 · 전화 작업 대화방 부탁): 전화 벨 · 걸기 때 vault-call 이 부름 →
    앱 안 모든 소리 멈춤 (드라마 · 단어 소리 · 표현 · AI 대화 · 빠른 대화 · 통역 · 읽어 주기 · 연습 녹음 · 일본어 · 단어장 창). 통화가 끝나도 저절로 다시 틀지 않음 */
 window.KDP_QUIET = why => {
@@ -9322,21 +9320,99 @@ function exprOpenDay(day, lang) {
     } catch (e) { toast(e.message || String(e)); }
   }, 150);
 }
-/* 2.10.62 (오너: "이거 재생하면 소리 안나와"): 아이폰 무음 모드에서는 읽어 주기(speechSynthesis)가 소리 없이 끝남 → 오늘의 표현 ▶를 누르는 순간 소리 길을 '재생'으로 바꾸고 무음 소리를 한 번 틀어 깨움 (마이크를 쓰는 중이면 건드리지 않음) */
-let exprSessT = 0;
-document.addEventListener('pointerdown', e => {
+/* 2.15.7 (오너: "소리가 안들리네" · 네 번째) 라운지 '오늘의 표현' 소리를 새로 짬
+   전: 기기에 받아 둔 Day 만 배우 목소리(중간으로 건너뛰어 음소거를 풂) · 없으면 기기 읽어 주기 → 아이폰 무음 모드에서 소리 없음, 건너뛰기가 끝나지 않으면 음소거 채로 재생
+   지금: 그 문장만 잘라 낸 짧은 소리를 처음부터 끝까지 틂 (건너뛰기 · 음소거 없음). 안 받은 Day 는 앞부분부터 그 문장까지만 받아 잘라 두고 기기에 보관
+   소리 길 셋: 손가락으로 연 플레이어 하나 → 소리 장치(AudioContext) → 기기 읽어 주기 (안 나면 한 줄로 알림) */
+let exprAu = null, exprEl = null, exprTk = 0, exprOff = null, exprAc = null, exprCut0 = 0, exprU = null, exprHint = 0, exprSessT = 0, exprSilU = '', exprPrm = 0, exprMs = [], exprDic = 0, exprOn = '';
+function exprStop() {
+  exprTk++; const off = exprOff; exprOff = null;
+  try { if (exprAu) exprAu.pause(); } catch (e) { } exprAu = null;
+  try { if (exprAc) { exprAc.onended = null; exprAc.stop(); } } catch (e) { } exprAc = null;
+  try { const S = window.speechSynthesis; if (S && (exprU || S.speaking || S.pending)) { S.cancel(); exprU = null; exprCut0 = Date.now(); } } catch (e) { }
+  if (off) off();
+}
+function exprMic() { try { return inCall() || IT.on || LV.on || !!LV.ss || micLive() || exprMs.some(t => t.readyState === 'live') || Date.now() - exprDic < 90000; } catch (e) { return false; } }
+/* 아이폰: 무음 스위치와 상관없이 나는 '재생' 길로 바꿈 (마이크를 쓰는 중이면 건드리지 않음) · 끝나면 되돌림 */
+function exprSess() {
   try {
-    const p = e.composedPath ? e.composedPath() : []; if (!p.some(n => n && n.dataset && (n.dataset.act === 'exPlay'))) return;
-    const as = navigator.audioSession; if (as && as.type !== 'play-and-record') { as.type = 'playback'; clearTimeout(exprSessT); exprSessT = setTimeout(() => { try { if (as.type === 'playback' && !exprAu) as.type = 'auto'; } catch (x) { } }, 30000); }
-    const a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='); a.playsInline = true; a.volume = 0; a.play().catch(() => { });
+    const as = navigator.audioSession; if (!as || exprMic()) return;
+    as.type = 'playback'; clearTimeout(exprSessT);
+    const back = () => { if ((exprAu && !exprAu.paused) || exprAc || exprU) { exprSessT = setTimeout(back, 5000); return; } try { if (as.type === 'playback') as.type = 'auto'; } catch (x) { } }; exprSessT = setTimeout(back, 30000);
   } catch (x) { }
-}, true);
-/* 2.10.82 (오너: "플레이 누르면 (스턱) 이말 한번나오고 그 다음은 소리가 안나")
-   원인 1: 읽어 주기 목소리 목록을 아직 못 받았을 때 문장 대신 '단어' 소리 파일(stuck)을 틀었음 → 단어 소리로 바꾸지 않음
-   원인 2: 아이폰 읽어 주기(speechSynthesis)는 무음 스위치를 따름 → 그 Day 를 기기에 받아 두었으면 Day 소리에서 이 문장 부분을 찾아 배우 목소리로 틂 (무음 모드에서도 남) */
-let exprSegC = { id: '', url: '' }, exprHint = 0;
-function exprHintIos() { try { if (exprHint || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return; exprHint = 1; toast('소리가 안 나면 아이폰 옆 무음 스위치를 꺼 주세요 · 내려받아 둔 Day 의 표현은 배우 목소리로 나와요', 6000); } catch (e) { } }
-/* 2.10.86 (오너: "음성 품질이 많이 떨어지네") 기기 읽어 주기 목소리 중 가장 좋은 것을 고름 (고급 · 자연 · 온라인 목소리 먼저, 장난 목소리 뺌) */
+}
+function exprFree() { clearTimeout(exprSessT); try { const as = navigator.audioSession; if (as && as.type === 'playback') as.type = 'auto'; } catch (x) { } }
+/* '재생' 길로 둔 채 마이크를 켜면 아이폰이 거절함 → 어디서든 마이크나 받아쓰기를 켜기 바로 앞에 되돌리고, 켜진 마이크를 기억함 (녹음 · 전화 · 말로 쓰기 중에는 길을 바꾸지 않음) */
+try {
+  const md = navigator.mediaDevices, g0 = md && md.getUserMedia && md.getUserMedia.bind(md);
+  if (g0) md.getUserMedia = c => { if (!c || !c.audio) return g0(c); exprFree(); return g0(c).then(s => { exprMs = exprMs.filter(t => t.readyState === 'live').concat(s.getAudioTracks()); return s; }); };
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition, s0 = R && R.prototype && R.prototype.start;
+  if (s0) R.prototype.start = function () { exprFree(); exprDic = Date.now(); try { this.addEventListener('end', () => { exprDic = 0; }); } catch (x) { } return s0.apply(this, arguments); };
+} catch (x) { }
+document.addEventListener('pointerdown', e => { try { const p = e.composedPath ? e.composedPath() : []; if (p.some(n => n && n.dataset && n.dataset.act === 'exPlay')) exprSess(); } catch (x) { } }, true);
+function exprSil() {   /* 0.1초 조용한 소리: 받는 동안 플레이어를 손가락으로 열어 둠 */
+  if (exprSilU) return exprSilU; const n = 2400, b = new ArrayBuffer(44 + n * 2); exprWavHd(new DataView(b), 24000, n);
+  return exprSilU = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+function exprWavHd(v, sr, n) {
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+}
+/* 기기 읽어 주기 (마지막 길): 아이폰은 멈춤 바로 뒤에 읽으라고 하면 소리가 없음 → 읽던 것이 있을 때만 멈추고 조금 뒤에 */
+function exprSay(text, lang, live, fin, hint) {
+  const S = window.speechSynthesis; if (!S || !window.SpeechSynthesisUtterance) { toast(hint ? '소리를 받지 못했어요 · 인터넷 연결을 확인해 주세요' : '이 기기에서는 소리를 낼 수 없어요'); fin(); return; }
+  const go = () => {
+    if (!live()) return; let st = 0;
+    try {
+      const v = bestVoice(new RegExp('^' + String(lang || 'en').slice(0, 2), 'i')), u = exprU = new SpeechSynthesisUtterance(text); if (v) try { u.voice = v; } catch (e) { } u.lang = v ? v.lang : lang; u.rate = 0.95;
+      u.onstart = () => { st = 1; }; u.onend = u.onerror = () => { if (exprU === u) exprU = null; fin(); };
+      if (S.paused) S.resume(); S.speak(u);
+    } catch (e) { fin(); return; }
+    if (hint) exprHintIos();
+    setTimeout(() => { if (!live() || st || S.speaking) return; try { S.cancel(); exprCut0 = Date.now(); } catch (e) { } toast('소리가 나오지 않았어요 · 한 번 더 눌러 주세요'); fin(); }, 4000);
+  };
+  if (S.speaking || S.pending) { try { S.cancel(); } catch (e) { } exprCut0 = Date.now(); }
+  if (Date.now() - exprCut0 < 300) setTimeout(go, 200); else go();
+}
+function exprHintIos() { try { if (Date.now() - exprHint < 8000 || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return; exprHint = Date.now(); toast('배우 목소리를 아직 받지 못해 휴대폰 목소리로 읽어요 · 소리가 안 나면 아이폰 옆 무음 스위치를 꺼 주세요', 6000); } catch (e) { } }
+async function exprAcPlay(url, live, fin) {
+  const ac = sndAc(); if (!ac) throw new Error('no ac'); if (ac.state !== 'running') { try { await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 800))]); } catch (e) { } } if (ac.state !== 'running') throw new Error('ac off');
+  const b = await (await fetch(url)).arrayBuffer(), buf = await new Promise((res, rej) => { const p = ac.decodeAudioData(b, res, rej); if (p && p.then) p.then(res, rej); });
+  if (!live()) return; const s = ac.createBufferSource(); s.buffer = buf; s.connect(ac.destination); s.onended = () => { if (exprAc === s) exprAc = null; fin(); }; exprAc = s; s.start();
+}
+/* r = exprGet() 결과 {url, p} · 돌려주는 약속은 소리가 끝나면 '거절'로 끝남 → 자료함이 ■ 를 바로 ▶ 로 되돌림 (사람이 멈추면 조용히 끝남) */
+function exprPlay(o) {
+  if (callNo()) return Promise.reject(new Error('통화 중'));
+  if (exprOff && exprOn === o.t) { exprStop(); exprFree(); return Promise.reject(new Error('멈춤')); }   /* 자료함이 단추를 먼저 되돌린 뒤에도 소리가 나거나 받는 중 = 멈춤 */
+  exprStop(); exprSess(); exprOn = o.t; try { if (!au.paused) pause(); } catch (e) { }   /* 뒤에서 나던 드라마는 멈춤 */
+  const me = exprTk, live = () => me === exprTk, a = exprEl || (exprEl = new Audio()); a.preload = 'auto'; a.setAttribute('playsinline', ''); a.muted = false; a.volume = 1; a.onended = a.onpause = null; exprAu = a;
+  try { sndAc(); } catch (e) { }   /* 뒤의 두 길도 손가락이 닿은 이때 열어 둠 */
+  if (!exprPrm) { exprPrm = 1; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); speechSynthesis.cancel(); exprCut0 = Date.now(); } catch (e) { } }
+  /* 단추 모양은 소리가 정말 끝날 때까지 ■ · 라운지를 떠나거나 다음 표현으로 넘기면 늦게 온 소리도 안 냄 */
+  let gone = 0; const iv = setInterval(() => {
+    const h = document.getElementById('vaultHost'), c = h && h.shadowRoot && h.shadowRoot.querySelector('#ex .ex1'), mine = c && (c.querySelector('.ext') || {}).textContent === o.t;
+    if (!live()) { clearInterval(iv); if (mine && !exprOff) c.classList.remove('xon'); return; }
+    gone = mine ? 0 : gone + 1; if (gone > 1 || inCall()) { clearInterval(iv); exprStop(); exprFree(); return; } if (mine && !c.classList.contains('xon')) c.classList.add('xon');
+  }, 200);
+  return new Promise((ok, end) => {
+    exprOff = ok;
+    const fin = () => { if (!live()) return; exprAu = null; exprOff = null; exprTk++; a.onpause = null; exprFree(); end(new Error('끝')); };
+    const say = () => { if (!live()) return; a.onpause = null; try { a.pause(); } catch (e) { } if (o.lang === 'ja' && !(window.speechSynthesis && bestVoice(/^ja/i))) { toast('소리를 받지 못했어요 · 인터넷 연결을 확인해 주세요'); fin(); return; } exprSay(o.t, o.lang === 'ja' ? 'ja-JP' : 'en-US', live, fin, 1); };
+    const run = async url => {
+      a.onended = fin; a.src = url; let bad = 0; const p = a.play();
+      try { await Promise.race([p, new Promise((r, n) => setTimeout(() => n(new Error('늦음')), 2500))]); } catch (e) { bad = 1; }
+      for (let i = 0; !bad && live(); i++) { if (a.currentTime > 0.02 || a.ended) { a.onpause = () => { if (live() && !a.ended) setTimeout(() => { if (live() && a.paused && !a.ended && !exprAc) fin(); }, 400); }; return; } if (i > 11) bad = 1; else await new Promise(r => setTimeout(r, 120)); }   /* 튼다고 하고 안 나아가면 */
+      if (!live()) return; a.onended = null; try { a.pause(); } catch (e) { }
+      try { await exprAcPlay(url, live, fin); } catch (e) { say(); }
+    };
+    const r = o.get(); if (r.url) { run(r.url); return; }
+    a.src = exprSil(); try { const p = a.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+    const w = setTimeout(() => { if (live()) toast('소리를 받는 중이에요 · 받는 대로 바로 나와요', 3000); }, 500);
+    Promise.race([r.p, new Promise(x => setTimeout(() => x(''), 15000))]).then(u => { clearTimeout(w); if (!live()) return; if (u) run(u); else say(); });
+  });
+}
+/* 기기 읽어 주기 목소리 중 가장 좋은 것 (2.10.86) */
 function bestVoice(re) {
   try {
     const vs = (speechSynthesis.getVoices() || []).filter(v => re.test(String(v.lang || '').replace('_', '-'))); if (!vs.length) return null;
@@ -9350,36 +9426,80 @@ function bestVoice(re) {
   } catch (e) { return null; }
 }
 try { if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', () => { }); } } catch (e) { }
-/* 2.10.86 그 Day 를 아직 안 받았으면 ▶ 를 누를 때 조용히 받아 둠 → 다음부터 배우 목소리 (내 목록에 있는 Day 만) */
-let exprDlT = 0;
-function exprFetchDay(day, cb) {
-  try {
-    if (!LIB) return;
-    const last = fileById(localStorage.getItem('kdp.last') || ''), lv = last ? isAdv(last.name) : 0;
-    const fs = allFiles(LIB).filter(f => !f.ja && (r => r && r[0] <= day && day <= r[1])(dayRange(f.name || ''))).sort((a, b) => (isAdv(a.name) === lv ? 0 : 1) - (isAdv(b.name) === lv ? 0 : 1));
-    if (!fs.length) return; if (fs.some(f => HAVE[f.id])) { if (cb) cb(); return; }
-    if (Date.now() - exprDlT < 60000) return;
-    exprDlT = Date.now(); download(fs[0]).then(() => { if (cb) cb(); }).catch(() => { });
-  } catch (e) { }
+const exprNorm = t => String(t || '').toLowerCase().replace(/<[^>]*>/g, '').replace(/^[^:]{1,30}:\s+/, '').replace(/[^a-z0-9']+/g, ' ').trim();
+/* 대본(시각 붙은 줄)에서 이 문장 자리 {t0, t1} · 똑같은 줄 먼저, 없으면 낱말이 거의 같은 줄 (내 이름으로 듣기 = 이름만 다름) */
+function exprFind(L, sent) {   /* 표현은 두세 문장인데 대본은 한 문장이 한 줄 → 이어진 줄 넷까지 묶어 견줌 · 똑같은 것 > 품고 있는 것(짧을수록) > 비슷한 것 */
+  const want = exprNorm(sent); if (want.length < 4 || !L || !L.length) return null; const W = want.split(' '); let k = -1, e = -1, best = 0;
+  const X = L.map((l, j) => { const raw = String(l && l[1] || ''); return / = /.test(raw) && j > L.length / 2 ? '' : exprNorm(raw); });
+  for (let j = 0; j < L.length; j++) for (let m = 0, tx = ''; m < 4 && X[j + m]; m++) {
+    tx = m ? tx + ' ' + X[j + m] : X[j]; const T = tx.split(' '), left = T.slice(); if (m && T.length > W.length * 1.4) break;
+    let c = 0; W.forEach(w => { const i = left.indexOf(w); if (i >= 0) { left.splice(i, 1); c++; } }); let q = c / Math.max(W.length, T.length);
+    if (tx === want) q = 3; else if ((' ' + tx + ' ').includes(' ' + want + ' ')) q = 1 + W.length / T.length; else if (W.length < 5 || q < 0.75) q = 0;
+    if (q > best) { best = q; k = j; e = j + m; }
+  }
+  if (k < 0) return null; const t0 = Math.max(0, +L[k][0]); let n = e + 1; while (n < L.length && +L[n][0] <= t0 + 0.2) n++;
+  return { t0, t1: Math.min(n < L.length ? +L[n][0] : t0 + 15, t0 + 15), end: +L[L.length - 1][0] };
 }
-async function exprSeg(day, sent) {
-  try {
-    const norm = t => String(t || '').toLowerCase().replace(/<[^>]*>/g, '').replace(/^[^:]{1,30}:\s+/, '').replace(/[^a-z0-9']+/g, ' ').trim(), want = norm(sent);
-    if (want.length < 6 || !LIB) return null;
-    const last = fileById(localStorage.getItem('kdp.last') || ''), lv = last ? isAdv(last.name) : 0;
-    const fs = allFiles(LIB).filter(f => !f.ja && HAVE[f.id] && (r => r && r[0] <= day && day <= r[1])(dayRange(f.name || ''))).sort((a, b) => (isAdv(a.name) === lv ? 0 : 1) - (isAdv(b.name) === lv ? 0 : 1));
-    for (const f of fs) {
-      const m = await DB.get('kv', 'lyr:' + f.id), L = (m && m.lyr) || [];
-      for (let j = 0; j < L.length; j++) {
-        const tx = norm(L[j] && L[j][1]); if (!tx || !(tx.includes(want) || (want.includes(tx) && tx.length >= want.length * 0.7))) continue;
-        if (exprSegC.id !== f.id) { const rec = await DB.get('files', f.id); if (!rec || !rec.buf) break; if (exprSegC.url) URL.revokeObjectURL(exprSegC.url); exprSegC = { id: f.id, url: URL.createObjectURL(new Blob([rec.buf], { type: f.mime || 'audio/mpeg' })) }; }
-        const t0 = Math.max(0, +L[j][0] - 0.05), nx = j + 1 < L.length ? +L[j + 1][0] : t0 + 6;
-        return { url: exprSegC.url, t0, t1: Math.min(nx, t0 + 15) };
-      }
-    }
-  } catch (e) { }
+const exprId3 = u => u.length > 10 && u[0] === 73 && u[1] === 68 && u[2] === 51 ? 10 + ((u[6] & 127) << 21 | (u[7] & 127) << 14 | (u[8] & 127) << 7 | (u[9] & 127)) : 0;
+/* mp3 앞부분 u 에서 t0~t1 초 조각만 잘라 냄 · 0 = 아직 덜 받음 · null = mp3 아님 */
+function exprCutMp3(u, t0, t1) {
+  const B1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], B2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], SR = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+  let i = exprId3(u), t = 0, a = -1, bad = 0, got = 0;
+  while (i + 4 <= u.length) {
+    const v = u[i + 1] >> 3 & 3, b = u[i + 2] >> 4, s = u[i + 2] >> 2 & 3;
+    if (u[i] !== 255 || (u[i + 1] & 224) !== 224 || v === 1 || (u[i + 1] >> 1 & 3) !== 1 || !b || b === 15 || s === 3) { if (++bad > 4096) return null; i++; continue; }
+    const sr = SR[v][s], n = Math.floor((v === 3 ? 144 : 72) * (v === 3 ? B1 : B2)[b] * 1000 / sr) + (u[i + 2] >> 1 & 1), d = (v === 3 ? 1152 : 576) / sr;
+    if (!got++ && /Xing|Info/.test(String.fromCharCode.apply(null, u.subarray(i + 4, i + 44)))) { i += n; continue; }   /* 첫 조각 = 길이표 */
+    if (t >= t1) return a < 0 ? null : u.slice(a, i);
+    if (i + n > u.length) return 0; if (a < 0 && t + d > t0 - 0.2) a = i; t += d; i += n;
+  }
+  return got ? 0 : null;
+}
+/* 조각 → 바로 틀 수 있는 소리 주소. WAV 로 풀어 두면 어느 기기에서나 처음부터 정확히 남 · 풀지 못하면 mp3 그대로 */
+async function exprUrl(mp3) {
+  try { const w = await toWav(mp3.slice().buffer), x = new Int16Array(await w.arrayBuffer(), 44); let pk = 0; for (let i = 0; i < x.length; i += 7) { const y = Math.abs(x[i]); if (y > pk) pk = y; } if (x.length > 4800 && pk > 200) return URL.createObjectURL(w); if (x.length > 4800) return ''; } catch (e) { }
+  return URL.createObjectURL(new Blob([mp3], { type: 'audio/mpeg' }));
+}
+/* 안 받은 Day: 앞에서부터 필요한 데까지만 이어 받음 (다음 표현이 같은 Day 면 받은 것을 다시 씀) */
+const exprPre = new Map();
+function exprMore(id, size, to) {
+  let c = exprPre.get(id); if (c && c.at && Date.now() - c.at > 20000) { c = { u: c.u, q: Promise.resolve(), end: c.end, at: 0 }; exprPre.set(id, c); } if (!c) { c = { u: new Uint8Array(0), q: Promise.resolve(), end: 0 }; exprPre.set(id, c); if (exprPre.size > 4) exprPre.delete(exprPre.keys().next().value); }
+  const job = c.q.then(async () => { c.at = Date.now(); while (!c.end && c.u.length < Math.min(to, size)) { const n = Math.min(CH, Math.min(to, size) - c.u.length), x = b64ToU8(await net(() => gs('getChunk', id, c.u.length, n), true)), y = new Uint8Array(c.u.length + x.length); y.set(c.u); y.set(x, c.u.length); c.u = y; c.at = Date.now(); if (x.length < n) c.end = 1; } if (c.u.length >= size) c.end = 1; return c; }).finally(() => { c.at = 0; });
+  c.q = job.catch(() => { }); return job;
+}
+async function exprNet(f, sent) {
+  const id = f.bid || f.id, size = f.bsize || f.size || 1e9; let c = await exprMore(id, size, 49152); const h = exprId3(c.u); if (h > c.u.length) c = await exprMore(id, size, h + 8192);
+  const m = readMeta(c.u.slice(0, Math.max(h, 10)).buffer), p = exprFind(m.lyr, sent); if (!p) return null;
+  let to = size > 9e8 ? CH : h + (p.t1 + 1) / (p.end + 5) * (size - h) * 1.12 + 16384;
+  for (let i = 0; i < 6; i++) { c = await exprMore(id, size, Math.ceil(to)); const x = exprCutMp3(c.u, p.t0, p.t1); if (x) return x; if (x === null) return null; if (c.end) return exprCutEnd(c.u, p); to = Math.max(c.u.length, to) + size * 0.2; }
   return null;
 }
+async function exprLocal(f, sent) {
+  const m = await DB.get('kv', 'lyr:' + f.id), p = m && exprFind(m.lyr, sent); if (!p) return null; const rec = await DB.get('files', f.id); if (!rec || !rec.buf) return null;
+  return exprCutEnd(new Uint8Array(rec.buf), p);
+}
+function exprCutEnd(u, p) { for (let t = p.t1; t > p.t0 + 0.4; t -= 0.5) { const x = exprCutMp3(u, p.t0, t); if (x) return x; if (x === null) return null; } return null; }   /* 다 받은 파일: 마지막 줄은 끝이 모자라면 조금씩 앞당김 */
+async function exprFiles(day, trk) {
+  for (let i = 0; i < 40 && !(LIB && LIB.folders); i++) await new Promise(r => setTimeout(r, 250));   /* 앱을 켠 바로 뒤 = 목록을 읽는 중 */
+  const own = trk || 'pmc_arch', out = [], seen = {}, add = L => { try { allFiles(L).filter(f => !f.ja && isAdv(f.name) !== 3 && (r => r && r[0] <= day && day <= r[1])(dayRange(f.name || ''))).sort((a, b) => isAdv(a.name) - isAdv(b.name)).forEach(f => { if (!seen[f.id]) { seen[f.id] = 1; out.push(f); } }); } catch (e) { } };
+  try { add(CH_LC[own] || libNmp(await DB.get('kv', 'chl:' + own))); } catch (e) { } add(LIB);   /* 이 단어가 나온 채널의 Day 먼저 (다른 채널을 보고 있어도) */
+  return out;
+}
+/* 만들어 둔 조각은 기기에 40개까지 보관 → 다시 누르면 인터넷 없이 바로 */
+let exprKept = null;
+async function exprKeep(k, x) { try { if (!exprKept) { const v = (await DB.get('kv', 'exs')) || []; if (!exprKept) exprKept = v; } if (!x) { const h = exprKept.find(z => z.k === k); return h && h.x; } exprKept = exprKept.filter(z => z.k !== k).concat({ k, x }).slice(-40); await DB.put('kv', 'exs', exprKept); } catch (e) { } return null; }
+const exprMk = new Map();
+function exprGet(k, make) {
+  let r = exprMk.get(k); if (r && (r.url || (r.p && (r.no ? Date.now() - r.no < (r.hard ? 600000 : 5000) : Date.now() - r.at < 20000)))) return r;   /* 아예 없는 문장은 10분, 인터넷 탓이면 5초 뒤 다시 · 걸려 있는 받기는 20초까지만 믿음 */
+  r = { url: '', no: 0, hard: 0, at: Date.now(), p: null }; exprMk.set(k, r); if (exprMk.size > 40) { const [k0, r0] = exprMk.entries().next().value; exprMk.delete(k0); if (r0.url && !(exprEl && exprEl.src === r0.url)) URL.revokeObjectURL(r0.url); }
+  r.p = (async () => { try { let x = await exprKeep(k), had = !!x; if (!x) { x = await make(); if (x === 0) r.hard = 1; } if (x) { r.url = await exprUrl(x); if (r.url && !had) exprKeep(k, x); } } catch (e) { console.warn('expr', e && e.message); } if (!r.url) r.no = Date.now(); return r.url; })();
+  return r;
+}
+const exprEn = (day, sent, trk) => exprGet('en:' + day + ':' + (trk || '') + ':' + exprNorm(sent), async () => {
+  const fs = await exprFiles(day, trk); for (const f of fs) { try { const x = await exprLocal(f, sent); if (x) return x; } catch (e) { } }
+  if (navigator.onLine === false || !AUTH.t) return null; let n = 0, soft = 0; for (const f of fs) { if (++n > 6) break; try { const x = await exprNet(f, sent); if (x) return x; } catch (e) { const m = String(e && e.message); if (m === NET_NO || m === NET_SLOW || m.startsWith(SRV_BUSY)) soft = 1; console.warn('expr', m); } } return soft || !fs.length ? null : 0;
+});
+const exprJa = (src, t0, t1) => exprGet('ja:' + src.split('/').pop() + ':' + t0, async () => { const r = await fetch(src, AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : {}); if (!r.ok) return null; return exprCutMp3(new Uint8Array(await r.arrayBuffer()), t0 + 0.1, t1) || null; });
 /* 2.10.98 대화방 '공부 카드 보내기' (자료함 H.card): 오늘의 표현 먼저 + 영어는 최근 다이어리 단어 · 일본어는 오늘의 표현 다음 문장들. 단어장 앱의 저장소에는 쓰지 않음 */
 async function vltCards() {
   const out = [], seen = new Set(), put = (w, m, n, l) => { w = String(w || '').trim(); if (!w || seen.has(w) || out.length >= 30) return; seen.add(w); out.push({ w: w.slice(0, 120), m: String(m || '').trim().slice(0, 200), n: String(n || '').trim().slice(0, 200), l }); };
@@ -9395,7 +9515,7 @@ async function vltCards() {
   } catch (x) { }
   return out;
 }
-async function vltExpr(off) {
+async function vltExpr(off, pre) {   /* pre = 화면에 보이는 카드 → 소리 미리 준비 */
   off = Math.max(0, +off || 0);
   const n = exprDayN();
   try {
@@ -9404,29 +9524,22 @@ async function vltExpr(off) {
       if (!eps.length) return null;
       const e = eps[n % eps.length], nn = String(e.n).padStart(2, '0'), d = await (await fetch(JA_URL + 'data/ep' + nn + '.json', { cache: 'force-cache' })).json();
       const L = (d.lines || []).filter(x => x.s !== 'T' && x.ja && x.ko && x.ja.length >= 6 && x.ja.length <= 28 && x.t1 > x.t0); if (!L.length) return null;
-      const kj = (n * 7 + off) % L.length, x = L[kj], src = JA_URL + 'data/' + (d.audio || 'ep' + nn + '.mp3');
+      const kj = (n * 7 + off) % L.length, x = L[kj], src = JA_URL + 'data/' + (d.audio || 'ep' + nn + '.mp3'), snd = () => exprJa(src, x.t0, x.t1); if (pre) snd();
       return { t: x.ja, ko: x.ko, kana: x.kana || '', lang: 'ja', tag: '일본어 · ' + (e.ko || ('Day ' + e.n)), n: kj + 1, of: L.length, day: +e.n,
-        next: () => vltExpr(off + 1), open: () => exprOpenDay(+e.n, 'ja'),
-        play: () => { if (callNo()) return Promise.resolve(); exprStop(); const a = new Audio(src); exprAu = a; a.currentTime = x.t0; const st = () => { if (a.currentTime >= x.t1) { a.pause(); a.removeEventListener('timeupdate', st); } }; a.addEventListener('timeupdate', st); return a.play().catch(() => { }); } };
+        next: () => { exprStop(); return vltExpr(off + 1, 1); }, open: () => { exprStop(); exprOpenDay(+e.n, 'ja'); },
+        play: () => exprPlay({ t: x.ja, lang: 'ja', get: snd }) };
     }
     const db = await new Promise((ok, no) => { const r = indexedDB.open('kdv', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('kv'); } catch (e) { } }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
     const data = await new Promise(ok => { try { const q = db.transaction('kv').objectStore('kv').get('data'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } });
     try { db.close(); } catch (e) { }
     const days = ((data && data.kd && data.kd.days) || []).filter(d => d && d.items && d.items.length); if (!days.length) return null;
     const last = +localStorage.getItem('kdp.lastDay') || 0, pick = days.filter(d => !last || d.day <= last), dd = (pick.length ? pick : days).slice(-3);
-    const all = [].concat(...dd.map(d => d.items.filter(i => i && i.ex && i.exKo && i.ex.length <= 90).map(i => ({ i, day: d.day })))); if (!all.length) return null;
-    const k = (n * 7 + off) % all.length, { i, day } = all[k], clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
-    let seg = await exprSeg(day, clean(i.ex));   /* 2.10.82 기기에 받아 둔 그 Day 소리에서 이 문장 부분을 찾음 → 배우 목소리 (아이폰 무음 모드에서도 남) */
+    const all = [].concat(...dd.map(d => d.items.filter(i => i && i.ex && i.exKo && i.ex.length <= 90).map(i => ({ i, day: d.day, trk: d.trk })))); if (!all.length) return null;
+    const k = (n * 7 + off) % all.length, { i, day, trk } = all[k], clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
+    const snd = () => exprEn(day, clean(i.ex), trk); if (pre) snd();   /* 카드가 보일 때 미리 준비 → 누르면 바로 */
     return { t: clean(i.ex), ko: clean(i.exKo), w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length, day,
-      next: () => vltExpr(off + 1), open: () => exprOpenDay(day, 'en'),
-      play: () => { if (callNo()) return Promise.resolve(); exprStop(); const t = clean(i.ex);
-        if (seg) { const a = new Audio(seg.url); exprAu = a; a.playsInline = true; a.muted = true; let on = false;
-          const go = () => { try { a.currentTime = seg.t0; } catch (e) { } }; a.addEventListener('loadedmetadata', go, { once: true }); if (a.readyState >= 1) go();
-          a.addEventListener('seeked', () => { on = true; a.muted = false; setTimeout(() => { if (exprAu === a && on) a.pause(); }, Math.max(300, (seg.t1 - seg.t0) * 1000 - 60)); }, { once: true });
-          const st = () => { if (on && a.currentTime >= seg.t1) { a.pause(); a.removeEventListener('timeupdate', st); } }; a.addEventListener('timeupdate', st);
-          return a.play().catch(() => { }); }
-        exprFetchDay(day, () => exprSeg(day, t).then(x => { if (x) seg = x; })); try { if ('speechSynthesis' in window) { const v = bestVoice(/^en-/i), u = new SpeechSynthesisUtterance(t); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = 0.95; speechSynthesis.speak(u); exprHintIos(); return Promise.resolve(); } } catch (e) { }
-        if (!i.au) return Promise.resolve(); const a = new Audio(VOC_URL + 'audio/' + i.au + '.mp3'); exprAu = a; return a.play().catch(() => { }); } };
+      next: () => { exprStop(); return vltExpr(off + 1, 1); }, open: () => { exprStop(); exprOpenDay(day, 'en'); },
+      play: () => exprPlay({ t: clean(i.ex), lang: 'en', get: snd }) };
   } catch (e) { return null; }
 }
 /* 2.10.82 (오너: "알림받기를 기본설정으로 해줘") 라운지 · 친구 · 대화방 · 자료함을 처음 누르는 그 누름으로 기기 알림 허락을 바로 물음
@@ -9490,6 +9603,7 @@ function vltMe() {   /* 2.15.1 대화방 '내정보' 맨 위 칸(내 얼굴 · �
 }
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
+  if ($('#itp').classList.contains('itRun')) { itStopAll(); toast('통역을 멈췄어요'); setTimeout(() => { if (!IT.on && !LV.on && !LV.ss) micRelease(); }, 400); }   /* 2.15.7 대화방을 보는 동안 뒤에서 계속 듣지 않게 */
   npAsk(); permCheck();
   try { ivPrep(); } catch (e) { }   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 */
   try { edgeWarm(); } catch (e) { }
@@ -10605,7 +10719,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.15.6';
+const VER = '2.15.7';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
