@@ -248,7 +248,7 @@ function render() {
   const curId = comp ? '' : subOf(me), cur0 = STORE.subs.find(s => s.id === curId);
   const pr = per || (cur0 && cur0.per) || 'month', list = STORE.subs.filter(s => (s.per || 'month') === pr && (!s.hidden || s.id === curId));
   box.innerHTML = `<div class="lb">멤버십 · 후원</div>
-    <div class="mplan">${esc(planLine(me))}</div>
+    <div class="mplan">${esc(planLine(me)).replace(/ ·/g, '\u00a0·').replace(/(\S)·/g, '$1\u2060·')}</div>
     ${n ? `<div class="mcup">☕ 커피 ${n}잔 응원 <span>· 고맙습니다!</span></div>` : ''}
     ${comp ? '' : `<div class="mper"><button data-per="month" class="${pr === 'month' ? 'on' : ''}">월간</button><button data-per="year" class="${pr === 'year' ? 'on' : ''}">연간 <span>2달 무료 효과</span></button></div>
       <div class="msub">${list.map(s => `<button class="mbtn${curId === s.id ? ' on' : ''}" data-sub="${s.id}" ${busy || curId === s.id ? 'disabled' : ''}>
@@ -269,7 +269,7 @@ function mount() {
   const acct = document.getElementById('acctSet'); if (!acct || document.getElementById('memSet')) return;
   const st = document.createElement('style');
   st.textContent = `html body .setfoot .lgl{display:none}
-#memSet .mplan{font-size:14px;margin-bottom:6px}
+#memSet .mplan{font-size:14px;margin-bottom:6px;word-break:keep-all}
 #memSet .mcup{font-size:17px;font-weight:700;color:#7a4a12;background:#fff4e6;border:1px solid #f1d3a8;border-radius:12px;padding:8px 12px;margin:6px 0 10px}
 #memSet .mcup span{font-weight:400;font-size:13px}
 #memSet .mper{display:flex;gap:0;margin:8px 0 2px;border:1.5px solid var(--accent);border-radius:12px;overflow:hidden}
