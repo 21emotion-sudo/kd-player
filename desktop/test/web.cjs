@@ -18,6 +18,7 @@ const P = {
     ["c.st = 'conn'; if (c.ring) c.ring(); c.ring = null; clearTimeout(c.to); ph(c, 'mic');", "c.st = 'conn'; if (c.ring) c.ring(); c.ring = null; if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(0); clearTimeout(c.to); ph(c, 'mic');"],
   ],
 };
-module.exports = (name, s) => { for (const [a, b] of P[name] || []) { if (s.includes(b)) continue; const n = s.split(a).length - 1; if (n !== 1) throw new Error(`${name}: 고칠 자리가 ${n}곳 · ${a.slice(0, 60)}`); s = s.replace(a, () => b); } return s; };
+module.exports = (name, s) => { s = s.replace(/\r\n/g, '\n');   // 윈도우에서 받은 파일
+  for (const [a, b] of P[name] || []) { if (s.includes(b)) continue; const n = s.split(a).length - 1; if (n !== 1) throw new Error(`${name}: 고칠 자리가 ${n}곳 · ${a.slice(0, 60)}`); s = s.replace(a, () => b); } return s; };
 module.exports.P = P;
 if (require.main === module) for (const f in P) { const r = require('path').join(__dirname, '../..', f); module.exports(f, require('fs').readFileSync(r, 'utf8')); console.log('ok', f, P[f].length); }
