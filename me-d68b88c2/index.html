@@ -2816,6 +2816,70 @@ body{letter-spacing:-.2px}
 #tkStart{border-radius:14px;background:var(--coral);font-weight:700}
 .tkOpt .tkG .lb{width:58px}
 .tkIntro{text-align:center;margin:4px 8px 10px}
+/* ---------- 2.15.3 (오너 12-28: "모든 페이지마다 다 실행시켜보고 … 앱을 수정 보완해줘"): 여러 크기 화면 점검에서 찾은 것 ---------- */
+/* 넓은 화면 (PC · 아이패드 가로): 왼쪽 재생목록이 통역 창의 마이크를 가리고, 아래 메뉴가 재생목록의 아랫줄을 덮던 것 → 둘 다 재생목록 오른쪽부터 */
+@media (min-width:900px){
+  html.ui2 body.itOn #itp{left:340px;padding-left:max(12px,calc((100vw - 340px) / 2 - 380px));padding-right:max(12px,calc((100vw - 340px) / 2 - 380px))}
+  html.ui2 body.nd.swOn.vlt2 #ndNav{left:340px}
+  html:not(.dark).ui2 body.nd.mhome.swOn.vlt2 #ndNav{left:350px}
+}
+/* 낮은 화면 (작은 휴대폰 · 브라우저 안): 글 자리의 아래 여백(40vh)이 줄지 않아 재생 단추 아랫줄이 화면 밖으로 밀리던 것 */
+@media (max-height:700px){#lyr{padding-bottom:max(36px,calc(100vh - 440px))}}
+/* 가로로 돌린 휴대폰: 재생 단추 두 줄을 한 줄로 · 재생목록은 통째로 넘겨 보기 · 통역은 제목과 아래 메뉴를 숨겨 글칸을 넓게 (전에는 글칸이 한 줄도 안 됨) */
+@media (min-width:560px) and (max-height:480px){
+  html body #ctl .pSlI{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:12px}
+  html body #ctl .pSlI>.prog{flex:1 0 100%;max-width:none}
+  html body #ctl .pSlI>.crow{flex:1 1 230px;max-width:320px;margin:0}
+  html body #ctl .pSlI>.study{flex:1 1 360px;max-width:440px;margin:0}
+  html body #ctl.pFd .pSlI{overflow:hidden}
+  html body #side{height:100%;border-radius:0;overflow-y:auto;overscroll-behavior:contain}
+  html body #side>*{flex:none}
+  html body #side>.hd{position:sticky;top:0;z-index:3}
+  html body #side #sbody{overflow:visible;min-height:0;height:auto;flex:none}
+  html.ui2 body.itOn #itp .scrT.scrT,html.ui2 body.nd.swOn.vlt2.itOn #ndNav{display:none}
+  html.ui2 body.nd.swOn.vlt2.itOn #itp{padding-bottom:calc(8px + var(--safe-b))}
+  html body #itp .itSide{padding:6px 14px}
+  html body #itp:not(.itStream) .itBig{font-size:20px;line-height:1.25;margin:2px 0;flex:0 1 auto}
+  html body #itp:not(.itStream) .itEn2{font-size:15px;margin:0;flex:none}
+  html body #itp:not(.itStream) #itLog{border-top:0}
+}
+/* 폭 345 이하 (화면을 크게 쓰는 휴대폰): Day 제목이 한 글자로 눌리던 것 · AI 대화의 수준 단추가 옆으로 나가던 것 */
+@media (max-width:345px){
+  html.ui2 body:not(.hdH) #top>.ic:not(#u2Back):not(#bList):not(#u2Prev){width:41px;min-width:41px}
+  html.ui2 body:not(.hdH) #top>.ic:not(#u2Back):not(#bList):not(#u2Prev) span{font-size:10px;letter-spacing:-.5px}
+  html.ui2 body:not(.hdH) #top>#tt{padding-right:0}
+  html body.tkc #tkFoot .tkin .btn{padding:7px 6px;font-size:13px}
+  html body.tkc #tkFoot .tkin{gap:4px}
+  html body.tkc #tkFoot .tkLvB button{width:22px}html body.tkc #tkFoot .tkLvB b{min-width:34px}
+  html body #ctl#ctl .sc>button{width:35px;padding:0 1px;font-size:10px}
+  html body #ctl#ctl .sc .stp button{width:17px}
+  html body #ctl#ctl .sc .stp span{font-size:11.5px;letter-spacing:-.3px}
+}
+html body #ctl#ctl .sc .stp span{white-space:nowrap}
+/* 배운 단어가 없는 회원에게 보이던 빈 흰 카드 (AI와 대화) */
+html.ui2 body.nd #tkStep2:has(>#tkWords[style*="none"]){display:none}
+/* 대화 끝: '오늘 할 일 0 / 3' 이 두 줄로 꺾이던 것 · 연속 공부 글자가 흐리던 것 */
+.dnQ b{white-space:nowrap}
+html:not(.dark) body .dnSt{color:#b8432a}
+.obInk{color:var(--ink)}
+/* 작은 안내 글이 너무 옅던 것: 흐린 글자색을 한 단계 진하게 (흰 바탕 3.3 → 5.1, 살구 바탕 2.7 → 4.2) · 아직 안 한 일 · 잠긴 Day 도 읽히게 */
+html:root{--mute:#7d6b61}
+html body .aiNote,html body #itp .aiNote,html.ui2 body #homeMain .nd .u2Ai{opacity:1}
+html.ui2 body #homeMain .u2Tk{opacity:.8}
+html body .row.locked .tx{opacity:.76}
+html body .thSeg small,html body #dnRedo small{opacity:1}
+html:not(.dark) body #tSub{color:#8d6a5c}html:not(.dark) body .obOwn{color:#c0492a}
+/* 설정 '수준 고르기': 360 폭 휴대폰에서 C2 만 다음 줄로 떨어지던 것 */
+html body #myRoleSet .myLv{gap:5px}
+html body #myRoleSet .myLv button{min-width:36px}
+/* 처음 화면 '카톡으로 초대하기': 폭 375 이하에서 받는 선물 글이 … 로 잘리던 것 → 두 줄까지 */
+@media (max-width:375px){html.ui2 body #homeMain .nd .ivCard .ivK>span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}}
+/* 작은 단추: 모양은 그대로 두고 손가락이 닿는 자리만 넓힘 */
+html body .infB,html body #ctl#ctl .sc .stp button,html body .u2Tun .tunLvB,html body .lChF{position:relative}
+html body .infB::after{content:"";position:absolute;inset:-10px}
+html body #ctl#ctl .sc .stp button::after{content:"";position:absolute;inset:-7px -5px}
+html body .u2Tun .tunLvB::before{content:"";position:absolute;inset:-9px 0}
+html body .lChF::after{content:"";position:absolute;inset:-9px -12px}
 </style>
 <script>/* 2.4.0 다크모드: 지난번 어둡게였으면 저장해 둔 어두운 규칙을 먼저 붙임 (하얗게 번쩍이지 않게) */
 try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.getItem('kdp.dk') || 'null'); document.documentElement.classList.add('dark'); if (dk0 && dk0.css) { var st0 = document.createElement('style'); st0.id = 'dkCss'; st0.setAttribute('data-v', dk0.v); st0.textContent = dk0.css; document.head.appendChild(st0); } } } catch (e) { }
@@ -2977,7 +3041,7 @@ html.boot.dark{background-color:#1d1a18}
   <button class="btn" id="mhX">알겠어요</button>
 </div></div>
     <div id="pChW" hidden><div class="pSl" id="pChS"><div class="pSlI"><div id="pCh"></div></div></div><button type="button" class="pBand" id="pChT" aria-expanded="true" aria-controls="pChS"><b>채널</b><small id="pChN"></small><i class="pChev" aria-hidden="true"></i></button></div>
-    <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 [목록]에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
+    <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 목록 단추에서 Day를 고르세요.<br>새 Day는 저절로 내려받아요.</div></div></div>
     <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn" id="bSelAsk"><svg class="i"><use href="#i-ai"/></svg>AI 강사</button><button class="btn g" id="bSelClr">해제</button></div>
     <footer id="ctl">
       <button type="button" class="pBand" id="ctlT" aria-expanded="true" aria-controls="ctlB"><b>재생</b><i class="pChev" aria-hidden="true"></i></button>
@@ -3280,8 +3344,9 @@ function dkBuild(D) {
   D = D || document; const V = dkVars(D), sub = v => { for (let i = 0; i < 4 && /var\(/.test(v); i++) v = v.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g, (m, n, fb) => V[n] || fb || m); return v; };
   const out = [];
   const walk = (L, acc) => { for (const r of L) {
-    if (r.type === 1) { const d = []; const st = r.style;
-      for (let i = 0; i < st.length; i++) { const p = st[i]; if (p.startsWith('--')) continue; const k = dkKind(p); if (!k) continue; const v0 = st.getPropertyValue(p); if (!v0 || !/(#|rgb|white|black|var\()/i.test(v0)) continue;
+    if (r.type === 1) { const d = []; const st = r.style; if (/^html\.dark\b/.test(r.selectorText)) { acc.push(`${dkSel(r.selectorText)}{${st.cssText}}`); continue; }   // 2.15.3 손으로 적은 어두운 규칙은 바꾸지 않고 그대로, 저절로 바꾼 것보다 앞서게 (처음 화면에 밝은 하늘 그림이 다시 깔려 제목이 안 보이던 것)
+      for (let i = 0; i < st.length; i++) { const p = st[i]; if (p.startsWith('--')) continue; const k = dkKind(p); if (!k) continue; const v0 = st.getPropertyValue(p); if (!v0) continue;
+        if (!/(#|rgb|white|black|var\()/i.test(v0)) { if (p === 'background-image' ? /^(none|initial|unset|inherit)$|url\(/i.test(v0) : /^(none|transparent|initial|unset|inherit|currentcolor)$/i.test(v0) && /^(background-color|box-shadow|text-shadow|color|fill|stroke|border-(top|right|bottom|left)-color)$/.test(p)) d.push(`${p}:${v0}${st.getPropertyPriority(p) ? ' !important' : ''}`); continue; }   // 2.15.3 '없음 · 투명' 으로 되돌리는 줄도 다시 적음 (예전 노란 · 보라 바탕이 어두운 화면에만 되살아나던 것). 그림 줄도 함께 적어야 그림이 안 지워짐
         const v1 = dkVal(sub(v0), k); d.push(`${p}:${v1}${st.getPropertyPriority(p) ? ' !important' : ''}`); }   // 안 바뀐 색도 다시 적음 (어두운 규칙끼리 우선순위가 밝을 때와 같게)
       for (const p of DK_SH) { const v0 = st.getPropertyValue(p); if (!v0 || !/var\(/.test(v0)) continue; const v1 = dkVal(sub(v0), dkKind(p) || 'bd'); d.push(`${p}:${v1}${st.getPropertyPriority(p) ? ' !important' : ''}`); }   // var() 가 든 묶음 표기는 낱개로 안 풀림
       if (d.length) acc.push(`${dkSel(r.selectorText)}{${d.join(';')}}`); }
@@ -5990,7 +6055,7 @@ function obRender() {
   } else {
     const pair = [rk + '_m', rk + '_f'];
     if (!OB.face) OB.face = (S.tkFace || {})[OB.i] || pair[OB.mg === 'F' ? 0 : 1];   // 처음엔 나와 다른 성별
-    h = `<div class="obH"><h1>누구와 대화할까요?</h1><p>${esc(p[0])} · AI는 <b style="color:var(--ink)">${esc(p[2])}</b> 역할이에요.</p></div>
+    h = `<div class="obH"><h1>누구와 대화할까요?</h1><p>${esc(p[0])} · AI는 <b class="obInk">${esc(p[2])}</b> 역할이에요.</p></div>
     <div class="obBd fill"><div class="obP">${pair.map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}">${obFace(k)}<b>${/_m$/.test(k) ? '남자' : '여자'} 상대</b><small>${esc(p[2])}</small></button>`).join('')}</div>
     <p class="obNt">${pair.includes(OB.face) ? '' : '고른 얼굴: ' + esc(FACE_KO[OB.face.replace(/_[mf]$/, '')]) + ' · '}얼굴·목소리만 바뀌고 역할은 그대로예요.</p>
       <div class="obT"><b>다른 사람으로 바꾸기</b><span>80명 · 넘겨 보세요</span></div>
@@ -9645,12 +9710,20 @@ function pFold(el, key, on, now) {   // 2.9.34 (오너: "눌렀을때는 바로,
   if (now) { el.classList.add('pNow'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('pNow'))); }
   el.classList.add('pAn'); el.classList.toggle('pFd', on);
   const b = el.querySelector('.pBand'); if (b) { b.setAttribute('aria-expanded', on ? 'false' : 'true'); b.title = (on ? '펼치기' : '접기'); }
-  try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) { }
+  if (!lowScr()) try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) { }   // 가로로 돌린 동안 바꾼 것은 기억하지 않음
   clearTimeout(el._pt); el._pt = setTimeout(() => { if (!el.classList.contains('pFd')) el.classList.remove('pAn'); }, 480);
+}
+/* 2.15.3 가로로 돌린 휴대폰 (폭 560 이상 · 높이 480 이하): 채널 칸이 저절로 접혀 가사 · Day 목록이 보임 (전에는 가사 자리가 28px, 목록 자리는 0). 세우면 기억해 둔 모양으로 */
+var LOWQ = null, LOW_L = 0;
+function lowScr() { if (!LOWQ && window.matchMedia) LOWQ = matchMedia('(min-width:560px) and (max-height:480px)'); return !!(LOWQ && LOWQ.matches); }
+function lowFit() {
+  const w = $('#pChW'); if (!w) return; const low = lowScr(); let f = 0; try { f = localStorage.getItem('kdp.pChF') === '1'; } catch (e) { }
+  pFold(w, 'kdp.pChF', low || f, 1); LOW_L = 0; const l = $('#lCh .lChF'); if (l) { l.remove(); lChFold(1); }
 }
 (function () {
   const w = $('#pChW'), c = $('#ctl'); if (!w || !c) return;
-  if (localStorage.getItem('kdp.pChF') === '1') pFold(w, 'kdp.pChF', true, 1);
+  if (localStorage.getItem('kdp.pChF') === '1' || lowScr()) pFold(w, 'kdp.pChF', true, 1);
+  try { if (LOWQ) LOWQ.addEventListener ? LOWQ.addEventListener('change', lowFit) : LOWQ.addListener(lowFit); } catch (e) { }
   if (localStorage.getItem('kdp.ctlF') === '1') pFold(c, 'kdp.ctlF', true, 1);
   $('#pChT').onclick = () => { if (w._dg) { w._dg = 0; return; } pFold(w, 'kdp.pChF', undefined, 1); }; $('#ctlT').onclick = () => { if (c._dg) { c._dg = 0; return; } pFold(c, 'kdp.ctlF', undefined, 1); };
   pDrag(w, 'kdp.pChF', 1); pDrag(c, 'kdp.ctlF', -1);
@@ -9706,12 +9779,12 @@ function lChUI() {
 /* 2.12.5 (오너: "드라마 재생목록 화면의 채널 칸을 숨길 수 있게"): 채널 칸 접기 · 펴기 (접으면 지금 채널 이름 한 줄) · 이 기기에 기억 */
 function lChFold(on) {
   const box = $('#lCh'); if (!box) return; box.classList.remove('fold', 'open'); if (!on) return;
-  let f = 0; try { f = localStorage.getItem('kdp.lchf') === '1'; } catch (e) { }
+  let f = 0; try { f = localStorage.getItem('kdp.lchf') === '1'; } catch (e) { } const low = lowScr(); if (low) f = !LOW_L;
   const n = ((box.querySelector('.tunC.on b') || {}).textContent || '').trim(), c = ((box.querySelector('.tunC.on em') || {}).textContent || '').trim();
   const b = document.createElement('button'); b.type = 'button'; b.className = 'lChF'; b.setAttribute('aria-expanded', f ? 'false' : 'true');
   b.innerHTML = f ? `<span>📻 ${esc(c)}${n ? ' · ' + esc(n) : ''}</span><i>채널 펴기 ▾</i>` : '<i>채널 접기 ▴</i>';
   box.insertBefore(b, box.firstChild); box.classList.add(f ? 'fold' : 'open');
-  b.onclick = e => { e.stopPropagation(); try { localStorage.setItem('kdp.lchf', f ? '0' : '1'); } catch (x) { } box.querySelector('.lChF').remove(); lChFold(1); };
+  b.onclick = e => { e.stopPropagation(); if (lowScr()) LOW_L = f ? 1 : 0; else try { localStorage.setItem('kdp.lchf', f ? '0' : '1'); } catch (x) { } box.querySelector('.lChF').remove(); lChFold(1); };
 }
 /* 2.9.12 (오너: "채널 돌릴때마다 너무 시간이 오래걸리면 안되고 채널 마무리되면 불러와야지"):
    ‹ › · 밀기 = 이름만 바로 바뀜 · 1.5초 멈추면 그 채널만 불러옴 · 한 번 연 채널은 기억해 두었다가 바로 보여 줌 (뒤에서 새로 확인) */
@@ -10454,7 +10527,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.15.2';
+const VER = '2.15.3';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
@@ -10583,6 +10656,8 @@ function moreChk() {
 $('#moreHint button').onclick = () => { const e = $('#moreHint')._e; if (e) e.scrollBy({ top: Math.round(e.clientHeight * .6), behavior: 'smooth' }); };
 document.addEventListener('scroll', () => { if ($('#moreHint').classList.contains('on')) moreChk(); }, true);
 addEventListener('resize', moreChk); setInterval(moreChk, 800);
+/* 2.15.3 화면을 바꿔 누르면 바로 다시 봄 (전에는 0.8초 동안 앞 화면의 '아래에 더 있어요' 가 다음 화면의 단추를 가렸음) */
+for (const ev of ['click', 'popstate']) addEventListener(ev, () => { if ($('#moreHint').classList.contains('on')) { requestAnimationFrame(moreChk); setTimeout(moreChk, 160); } }, true);
 </script>
 </body>
 </html>
