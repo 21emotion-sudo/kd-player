@@ -4,7 +4,7 @@ name: 데스크탑 윈도우 시험판
 on:
   push:
     branches: [claude/desktop-site]
-    paths: ['desktop/**', '.github/workflows/desktop-win.yml']
+    paths: ['desktop/**', '!desktop/**.md', '.github/workflows/desktop-win.yml']
   workflow_dispatch:
 permissions:
   contents: read
