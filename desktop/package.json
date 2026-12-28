@@ -1,0 +1,18 @@
+{
+  "name": "malnmal-desktop",
+  "productName": "말앤말",
+  "version": "0.1.0",
+  "private": true,
+  "description": "말앤말 데스크탑 시험판",
+  "author": "말앤말",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/smoke.cjs",
+    "dist:win": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

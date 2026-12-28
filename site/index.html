@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>말앤말 소개</title>
+<!-- 시안: 정식 공개 전에는 검색에 나오지 않게 둠. 공개할 때 이 줄을 지움 -->
+<meta name="robots" content="noindex">
+<meta name="description" content="드라마로 듣는 영어 · 일본어 다이어리, 단어장, AI 대화, 통역, 친구와 나누는 잠긴 대화방까지 한 앱에.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:light;--bg:#fae6d9;--card:#fff;--ink:#3d2c25;--mute:#6b5a52;--line:#ead8cc;--key:#b4432a;--deep:#4b352c;--sky:#d3e7fc}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}a{color:inherit}
+h1,h2,h3{font-family:Jua,'Pretendard Variable',sans-serif;font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,60px)}h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:23px}p{margin:0}
+.band{padding:clamp(48px,7vw,96px) max(5vw,20px)}.in{max-width:1160px;margin:auto}
+:focus-visible{outline:3px solid var(--key);outline-offset:3px;border-radius:8px}
+header{position:sticky;top:0;z-index:5;background:#fff8f3;border-bottom:1px solid var(--line);padding:6px max(5vw,20px)}
+header .in{display:flex;align-items:center;gap:22px}header img{height:48px;width:auto}
+nav{margin-left:auto;display:flex;gap:4px}nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 12px;border-radius:12px}nav a:hover{background:var(--bg)}
+.hero{background:linear-gradient(#fae6d900 55%,var(--bg) 98%),url(img/home-sky.webp) 60% 30%/cover;padding-block:clamp(36px,5vw,72px) 0;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center}
+.hero p{font-size:clamp(17px,1.6vw,20px);margin:18px 0 26px;max-width:29em}
+.go{display:flex;flex-wrap:wrap;gap:10px}
+.b{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:16px;background:var(--key);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #8a2f1b}
+.b.w{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.stage{position:relative;height:clamp(440px,48vw,600px)}
+.win{position:absolute;left:0;top:0;width:78%;height:120%;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px #4b352c40}
+.win i{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;font:600 14px 'Pretendard Variable',sans-serif;color:var(--mute);background:#fff8f3;border-bottom:1px solid var(--line)}
+.win i svg{margin-left:auto}.win img{width:100%}
+.ph{border:9px solid #2d211c;border-radius:38px;overflow:hidden;background:#2d211c;box-shadow:0 20px 44px #4b352c4d}.ph img{border-radius:28px;width:100%}
+.stage .ph{position:absolute;right:0;top:16%;width:43%}
+.day{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.lead{color:var(--mute);margin-top:14px;max-width:34em}
+.pts{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px}.pts li{padding-left:26px;position:relative}.pts li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--key)}
+.play{background:#fff8f3;border-radius:28px;padding:clamp(18px,2.6vw,30px);box-shadow:0 5px 0 var(--line)}
+.play .t{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px}.play .t b{font-size:18px;margin-right:auto}
+button{font:700 16px 'Pretendard Variable',sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--key);background:#fff;color:var(--key);cursor:pointer}button:hover{background:var(--bg)}
+.l{max-width:88%;margin-top:14px}.l small{display:block;font-size:14px;color:var(--mute);margin:0 6px 4px}.l div{background:#fff;border-radius:6px 20px 20px 20px;padding:12px 16px;font-size:18px;line-height:1.5}.l span{display:block;margin:6px 6px 0;font-size:15px;color:var(--mute);line-height:1.5}
+.l.me{margin-left:auto}.l.me small{text-align:right}.l.me div{background:#ffe3c8;border-radius:20px 6px 20px 20px}
+.three{background:#fff}.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:36px}
+.f{display:flex;flex-direction:column;border-radius:28px;padding:26px 26px 0;overflow:hidden;background:var(--c)}.f p{margin:8px 0 22px;color:#4d3d36}.f .ph{border-width:7px;border-bottom:0;border-radius:32px 32px 0 0;margin:auto auto 0;width:min(270px,92%);height:340px;box-shadow:none}.f .ph img{border-radius:24px 24px 0 0}
+.lock{background:var(--deep);color:#fff4ec}.lock .in{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);align-items:center}
+.lock .lead{color:#f1dccf}.lock dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:28px 32px}.lock dt{font:400 22px/1.3 Jua,sans-serif;color:#ffc9a8}.lock dd{margin:6px 0 0}
+.lock img{width:min(230px,60%);margin-top:26px}
+.get{background:var(--sky)}.get .row{margin-top:30px}.g{background:#fff;border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:8px}.g svg{width:44px;height:44px;color:var(--ink)}.g p{color:var(--mute);flex:1}
+.soon{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;background:#efe6e0;color:#5c4b43;font-weight:700;margin-top:10px}.g .b{align-self:flex-start;margin-top:10px}
+.pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:34px;background:#fff;border-radius:28px;overflow:hidden}
+.pr>div{padding:30px clamp(18px,2.6vw,34px)}.pr>div+div{border-left:1px solid var(--line)}
+.pr strong{display:block;font:400 clamp(28px,3vw,38px)/1.2 Jua,sans-serif;margin:12px 0 2px}.pr em{font-style:normal;color:var(--mute)}.pr ul{margin:18px 0 0;padding-left:1.1em}.pr li{margin-top:6px}
+.note{margin-top:20px;font-size:15px;color:var(--mute);max-width:62em}
+footer{background:#fff8f3;border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}footer img{width:92px}footer nav{margin:0 0 0 auto;flex-wrap:wrap}footer p{font-size:15px;color:var(--mute);flex-basis:100%}
+@media(max-width:860px){.hero .in,.day,.lock .in{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.stage{height:min(112vw,560px)}.pr{grid-template-columns:minmax(0,1fr)}.pr>div+div{border-left:0;border-top:1px solid var(--line)}.f .ph{height:300px}footer nav{margin:0 -12px}}
+@media(max-width:520px){header nav a:not(.k){display:none}.lock dl{grid-template-columns:1fr}.b{flex:1 1 auto;justify-content:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><div class="in"><a href="#top" aria-label="말앤말 처음으로"><img src="img/maltong.webp" alt="말앤말" width="320" height="269"></a>
+<nav aria-label="차례"><a href="#what">무엇을 하나요</a><a href="#room">대화방</a><a href="#price" class="k">요금</a><a href="#get" class="k">받기</a></nav></div></header>
+<main id="top">
+<section class="band hero"><div class="in"><div>
+<h1>드라마로 듣고<br>말해 보는<br>영어 · 일본어</h1>
+<p>말앤말은 매일 한 편씩 듣는 드라마 다이어리에 단어장, AI 대화, 통역, 친구와 나누는 잠긴 대화방을 한데 담은 앱입니다.</p>
+<div class="go"><a class="b" href="#get">받는 곳 보기</a><a class="b w" href="#what">먼저 둘러보기</a></div></div>
+<div class="stage"><div class="win"><i>말앤말<svg width="62" height="12" viewBox="0 0 62 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 6h10M27 1h9v10h-9zM51 1l10 10M61 1 51 11"/></svg></i><img src="img/app-diary.webp" alt="드라마 다이어리 화면: 말풍선 대본과 재생 단추" width="585" height="1200"></div>
+<div class="ph"><img src="img/app-talk.webp" alt="AI와 대화 화면: 현장 회의, 공항 체크인 같은 상황 고르기" width="585" height="1200"></div></div></div></section>
+
+<section class="band" id="what"><div class="in day"><div>
+<h2>매일 한 편, 말풍선으로 읽는 드라마</h2>
+<p class="lead">새 공항을 짓는 사람들의 이야기를 소리로 듣고 대본으로 따라갑니다. 비즈니스, 여행 · 호텔, 의료 · 제약 같은 다른 분야 이야기도 늘어나고 있어요.</p>
+<ul class="pts"><li>한 문장씩 반복해 듣고, 따라 말할 틈을 둡니다.</li><li>한글을 크게 보거나 외국어를 크게 볼 수 있습니다.</li><li>모르는 문장은 길게 눌러 AI 강사에게 한국어로 묻습니다.</li></ul></div>
+<div class="play"><div class="t"><b>첫 장면, 중단된 인수인계</b><button id="flip" type="button">한글 크게 보기</button></div><div id="sc" aria-live="polite"></div></div></div></section>
+
+<section class="band three"><div class="in"><h2>들은 말은 바로 써 봅니다</h2><div class="row">
+<div class="f" style="--c:#e9e2fb"><h3>AI와 대화</h3><p>현장 회의, 공항 체크인, 식당 주문. 상황을 고르면 AI가 상대역이 되어 목소리로 대화합니다.</p><div class="ph"><img loading="lazy" src="img/app-talk.webp" alt="AI와 대화 화면" width="585" height="1200"></div></div>
+<div class="f" style="--c:#d3e7fc"><h3>통역</h3><p>마주 앉아 번갈아 말하면 한국어와 외국어를 글과 소리로 옮겨 줍니다. 상대 쪽 글은 거꾸로 보여요.</p><div class="ph"><img loading="lazy" src="img/app-interp.webp" alt="통역 화면: 위쪽은 상대가 읽기 좋게 거꾸로 보임" width="585" height="1200"></div></div>
+<div class="f" style="--c:#ffd6c2"><h3>단어장</h3><p>드라마에 나온 말을 날짜별로 모아 뜻을 가리고 외우고, 발음을 듣고, 카드로 복습합니다.</p><div class="ph"><img loading="lazy" src="img/app-words.webp" alt="단어장 화면: 그날의 표현 목록" width="585" height="1200"></div></div>
+</div></div></section>
+
+<section class="band lock" id="room"><div class="in"><div><h2>친구와는 잠긴 대화방에서</h2><p class="lead">함께 공부하는 친구, 동료와 글과 사진과 파일을 나누고 전화로 이야기합니다. 대화방은 무료 회원도 쓸 수 있습니다.</p><img loading="lazy" src="img/rest.webp" alt="" width="284" height="360"></div>
+<dl><div><dt>보내는 기기에서 잠급니다</dt><dd>글과 파일은 잠긴 채로 갑니다. 여는 열쇠를 서버에 두지 않아 운영자도 내용을 볼 수 없습니다.</dd></div>
+<div><dt>1:1 전화</dt><dd>앱 안에서 바로 전화합니다. 말앤말 서버는 통화를 녹음하거나 저장하지 않습니다.</dd></div>
+<div><dt>비밀 자료함</dt><dd>비밀번호로 잠그는 나만의 보관함입니다. 비밀번호는 운영자도 찾아 드릴 수 없으니 꼭 기억해 주세요.</dd></div>
+<div><dt>차단과 신고</dt><dd>원하지 않는 상대는 차단하고 신고할 수 있습니다.</dd></div></dl></div></section>
+
+<section class="band get" id="get"><div class="in"><h2>받는 곳</h2><div class="row" id="stores"></div></div></section>
+
+<section class="band" id="price"><div class="in"><h2>요금</h2><div class="pr">
+<div><h3>무료 회원</h3><strong>0원</strong><em>기한 없음</em><ul><li>매일 그날의 중급 한 편</li><li>친구와 대화방</li><li>AI 기능 맛보기</li></ul></div>
+<div><h3>기본 구독</h3><strong>월 9,900원</strong><em>연간은 99,000원</em><ul><li>중급(B1 · B2) 다이어리 전체</li><li>단어장 전체</li><li>AI와 대화 하루 1번 (약 5분)</li></ul></div>
+<div><h3>상급 구독</h3><strong>월 13,900원</strong><em>연간은 139,000원</em><ul><li>기본 구독의 모든 것</li><li>상급(C1) 다이어리 전체</li><li>AI와 대화 하루 1~2번 (약 8분)</li></ul></div></div>
+<p class="note">처음 구독하는 분은 1개월 무료 체험을 할 수 있습니다. 체험이 끝나는 날 첫 요금이 청구되고 자동으로 갱신되며, 끝나기 24시간 전까지 해지하면 청구되지 않습니다. 체험 중에는 AI 회화 같은 일부 기능이 첫 결제 뒤에 열립니다. 구독은 휴대폰 앱의 스토어 결제로 하며, 스토어에 표시된 금액이 기준입니다.</p></div></section>
+</main>
+<footer class="band" style="padding-block:36px"><div class="in"><img src="img/maltong.webp" alt="말앤말" width="320" height="269"><span>문의 <a href="mailto:help@malnmal.com">help@malnmal.com</a></span>
+<nav aria-label="약관"><a href="https://malnmal.com/legal/terms.html">이용약관 · 사업자 정보</a><a href="https://malnmal.com/legal/privacy.html">개인정보처리방침</a><a href="https://malnmal.com/guide/">사용 설명서</a></nav>
+<p>이야기에 나오는 사람, 회사, 사건은 모두 지어낸 것입니다. 화면 사진은 견본 자료로 찍었습니다.</p></div></footer>
+<script>{
+/* 받는 곳: 준비되면 url 에 주소만 넣으면 '준비 중'이 단추로 바뀝니다 */
+const STORES = [
+  { n: '안드로이드', d: '휴대폰과 태블릿에서 씁니다.', url: '', i: '<rect x="13" y="4" width="18" height="36" rx="4"/><path d="M20 35h4"/>' },
+  { n: '아이폰', d: '아이폰에서 씁니다.', url: '', i: '<rect x="13" y="4" width="18" height="36" rx="6"/><path d="M19 9h6"/>' },
+  { n: '윈도우', d: 'PC에 깔아 큰 화면으로 씁니다. 맥은 윈도우 다음에 만듭니다.', url: '', i: '<rect x="4" y="8" width="36" height="23" rx="3"/><path d="M15 38h14M22 31v7"/>' },
+];
+document.getElementById('stores').innerHTML = STORES.map(s => `<div class="g"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">${s.i}</svg><h3>${s.n}</h3><p>${s.d}</p>${s.url ? `<a class="b" href="${s.url}">${s.n}용 받기</a>` : '<span class="soon">준비 중</span>'}</div>`).join('');
+const L = [['David', "Joe, welcome on board. I hope the flight wasn't too brutal – you look like someone who spent the night in a middle seat.", '합류를 환영해요. 비행이 너무 힘들지 않았길 바라요. 가운데 좌석에서 밤을 새운 사람 얼굴이네요.'],
+  ['Joe', "Close enough, but I'm keen to get started, so please don't go easy on me.", '거의 맞아요. 그래도 빨리 시작하고 싶으니 봐주지 마세요.', 1],
+  ['David', "Good, because I won't – let me bring you up to speed before Priya steals you for the paperwork.", '좋아요, 안 봐줄 거니까. Priya가 서류 일로 데려가기 전에 현황부터 알려 줄게요.']];
+let ko = false; const b = document.getElementById('flip');
+const draw = () => { b.textContent = ko ? '영어 크게 보기' : '한글 크게 보기';
+  document.getElementById('sc').innerHTML = L.map(l => `<div class="l${l[3] ? ' me' : ''}"><small>${l[0]}</small><div lang="${ko ? 'ko' : 'en'}">${ko ? l[2] : l[1]}</div><span lang="${ko ? 'en' : 'ko'}">${ko ? l[1] : l[2]}</span></div>`).join(''); };
+b.onclick = () => { ko = !ko; draw(); }; draw();
+}</script></body></html>

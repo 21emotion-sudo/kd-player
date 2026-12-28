@@ -1,0 +1,52 @@
+# 데스크탑 시험판을 윈도우에서 만들고 확인. 결과는 artifact(7일)로만 두고 어디에도 올리지 않음.
+# 비밀 값 없음 · 실제 서버에 접속하지 않음 (확인은 저장소의 공개판 화면 + 가짜 서버, 설치판은 방화벽으로 인터넷을 막고 켬).
+name: 데스크탑 윈도우 시험판
+on:
+  push:
+    branches: [claude/desktop-site]
+    paths: ['desktop/**', '.github/workflows/desktop-win.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-win-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 부품 받기
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright@1.66.1
+          mkdir shots | Out-Null
+      - name: 규칙 확인
+        run: node test/rules.cjs
+      - name: 로그인 · 재생 확인 (가짜 서버)
+        run: node test/smoke.cjs shots
+      - name: 설치 파일 만들기
+        run: |
+          npm run dist:win
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem dist/*.exe | ForEach-Object { "$($_.Name) $([math]::Round($_.Length/1MB,1))MB $((Get-FileHash $_).Hash)" }
+      - name: 설치 · 켜기(인터넷 막음) · 지우기
+        run: ./test/install.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: malnmal-desktop-win
+          path: |
+            desktop/dist/*.exe
+            desktop/shots/*.png
+          retention-days: 7
