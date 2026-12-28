@@ -52,7 +52,7 @@ button{font:700 16px 'Pretendard Variable',sans-serif;min-height:44px;padding:0 
 .pr>div{padding:30px clamp(18px,2.6vw,34px)}.pr>div+div{border-left:1px solid var(--line)}
 .pr strong{display:block;font:400 clamp(28px,3vw,38px)/1.2 Jua,sans-serif;margin:12px 0 2px}.pr em{font-style:normal;color:var(--mute)}.pr ul{margin:18px 0 0;padding-left:1.1em}.pr li{margin-top:6px}
 .note{margin-top:20px;font-size:15px;color:var(--mute);max-width:62em}
-footer{background:#fff8f3;border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}footer img{width:92px}footer nav{margin:0 0 0 auto;flex-wrap:wrap}footer p{font-size:15px;color:var(--mute);flex-basis:100%}
+footer{background:#fff8f3;border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}footer img{width:92px}footer span a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px}footer nav{margin:0 0 0 auto;flex-wrap:wrap}footer p{font-size:15px;color:var(--mute);flex-basis:100%}
 @media(max-width:860px){.hero .in,.day,.lock .in{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.stage{height:min(112vw,560px)}.pr{grid-template-columns:minmax(0,1fr)}.pr>div+div{border-left:0;border-top:1px solid var(--line)}.f .ph{height:300px}footer nav{margin:0 -12px}}
 @media(max-width:520px){header nav a:not(.k){display:none}.lock dl{grid-template-columns:1fr}.b{flex:1 1 auto;justify-content:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -81,15 +81,15 @@ footer{background:#fff8f3;border-top:1px solid var(--line)}footer .in{display:fl
 
 <section class="band lock" id="room"><div class="in"><div><h2>친구와는 잠긴 대화방에서</h2><p class="lead">함께 공부하는 친구, 동료와 글과 사진과 파일을 나누고 전화로 이야기합니다. 대화방은 무료 회원도 쓸 수 있습니다.</p><img loading="lazy" src="img/rest.webp" alt="" width="284" height="360"></div>
 <dl><div><dt>보내는 기기에서 잠급니다</dt><dd>글과 파일은 잠긴 채로 갑니다. 여는 열쇠를 서버에 두지 않아 운영자도 내용을 볼 수 없습니다.</dd></div>
-<div><dt>1:1 전화</dt><dd>앱 안에서 바로 전화합니다. 말앤말 서버는 통화를 녹음하거나 저장하지 않습니다.</dd></div>
+<div><dt>1:1 전화</dt><dd>거는 것은 구독 회원, 받는 것은 누구나 할 수 있습니다. 말앤말 서버는 통화를 녹음하거나 저장하지 않습니다.</dd></div>
 <div><dt>비밀 자료함</dt><dd>비밀번호로 잠그는 나만의 보관함입니다. 비밀번호는 운영자도 찾아 드릴 수 없으니 꼭 기억해 주세요.</dd></div>
 <div><dt>차단과 신고</dt><dd>원하지 않는 상대는 차단하고 신고할 수 있습니다.</dd></div></dl></div></section>
 
 <section class="band get" id="get"><div class="in"><h2>받는 곳</h2><div class="row" id="stores"></div></div></section>
 
 <section class="band" id="price"><div class="in"><h2>요금</h2><div class="pr">
-<div><h3>무료 회원</h3><strong>0원</strong><em>기한 없음</em><ul><li>매일 그날의 중급 한 편</li><li>친구와 대화방</li><li>AI 기능 맛보기</li></ul></div>
-<div><h3>기본 구독</h3><strong>월 9,900원</strong><em>연간은 99,000원</em><ul><li>중급(B1 · B2) 다이어리 전체</li><li>단어장 전체</li><li>AI와 대화 하루 1번 (약 5분)</li></ul></div>
+<div><h3>무료 회원</h3><strong>0원</strong><em>기한 없음</em><ul><li>매일 그날의 중급(B1) 한 편</li><li>매주 월요일 중급(B2) 한 편 (일부 분야 제외)</li><li>친구와 대화방, 걸려 온 전화 받기</li><li>AI 기능 맛보기</li></ul></div>
+<div><h3>기본 구독</h3><strong>월 9,900원</strong><em>연간은 99,000원</em><ul><li>중급(B1 · B2) 다이어리 전체</li><li>단어장 전체</li><li>AI와 대화 하루 1번 (약 5분)</li><li>1:1 전화 걸기</li></ul></div>
 <div><h3>상급 구독</h3><strong>월 13,900원</strong><em>연간은 139,000원</em><ul><li>기본 구독의 모든 것</li><li>상급(C1) 다이어리 전체</li><li>AI와 대화 하루 1~2번 (약 8분)</li></ul></div></div>
 <p class="note">처음 구독하는 분은 1개월 무료 체험을 할 수 있습니다. 체험이 끝나는 날 첫 요금이 청구되고 자동으로 갱신되며, 끝나기 24시간 전까지 해지하면 청구되지 않습니다. 체험 중에는 AI 회화 같은 일부 기능이 첫 결제 뒤에 열립니다. 구독은 휴대폰 앱의 스토어 결제로 하며, 스토어에 표시된 금액이 기준입니다.</p></div></section>
 </main>
