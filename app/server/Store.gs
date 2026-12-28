@@ -1,5 +1,9 @@
 /**
- * 말N말(옛 말통) – 스토어 앱 추가 기능 (Store.gs)
+ * 말앤말(옛 말통) – 스토어 앱 추가 기능 (Store.gs)
+ *
+ * 2026-12-28 보안 모의 점검 반영: 결제 알림이 236건 뒤 멈추던 것 · 계정을 지운 뒤 구독 갱신 알림으로 명단에 다시 생기던 것 ·
+ *   결제 확인 되풀이 막기(하루 30번) · 광고 보상을 하루 몇백 명이 받아도 되게 · 계정 삭제 때 명단 줄이 밀리지 않게 · 맘껏 회원 등급 지키기 ·
+ *   결제 회사에 주는 회원 번호를 메일 대신 지문으로 바꿀 준비(fn store 의 rcid – 앱이 쓰기 시작하기 전까지는 예전처럼 메일) (Code.gs 5.19.19 와 5.19.21 어느 쪽과도 됨)
  *
  * Code.gs 와 같은 Apps Script 프로젝트에 "새 파일"로 넣습니다 (파일 ＋ → 스크립트 → 이름 Store).
  * Code.gs 쪽에는 app/server/apply-store-hooks.py 가 넣는 몇 줄(“// [store]” 표시)만 있으면 됩니다.
@@ -38,12 +42,16 @@ var STORE_COL = 18, STORE_HEAD = '스토어';     // R열: 마지막 스토어 �
 
 /* ------------------------------------------------------------------ RevenueCat webhook */
 
+/** 12-28: 이번 요청이 결제 알림(웹훅)인지 – 웹훅은 명단에 없는 사람을 새로 만들지 않고, 하루 확인 횟수에도 넣지 않음 */
+var RC_HOOK_ = false;
+
 /** doPost 에서 ?fn=rc 일 때 부름 */
 function rcHook_(e) {
   var out = { ok: true };
   try {
     var key = prop_('RC_HOOK_KEY');
     if (!key || String((e.parameter && e.parameter.k) || '') !== key) throw new Error('bad key');
+    RC_HOOK_ = true;
     var body = JSON.parse((e.postData && e.postData.contents) || '{}');
     out.r = rcEvent_(body.event || {});
   } catch (err) {
@@ -53,21 +61,41 @@ function rcHook_(e) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** 같은 이벤트가 두 번 와도(재전송) 한 번만 처리 */
-function rcSeen_(id) {
+/** 같은 이벤트가 두 번 와도(재전송) 한 번만 처리. put = 처리했다고 적기.
+ *  12-28: 속성 한 칸은 9KB 까지라 400개를 적으면 236건째부터 넘쳐 그 뒤 결제 알림을 '모두' 못 받았음 → 최근 150개만 · 적지 못해도 결제 처리는 계속 */
+function rcSeen_(id, put) {
   if (!id) return false;
-  var sp = PropertiesService.getScriptProperties(), list;
-  try { list = JSON.parse(sp.getProperty('RC_SEEN') || '[]'); } catch (x) { list = []; }
+  id = String(id).slice(0, 50);
+  var sp = PropertiesService.getScriptProperties(), list = null;
+  try { list = JSON.parse(sp.getProperty('RC_SEEN') || '[]'); } catch (x) { }
+  if (!Array.isArray(list)) list = [];
   if (list.indexOf(id) >= 0) return true;
-  list.push(id); if (list.length > 400) list = list.slice(-400);
-  sp.setProperty('RC_SEEN', JSON.stringify(list));
+  if (put) { list.push(id); try { sp.setProperty('RC_SEEN', JSON.stringify(list.slice(-150))); } catch (x) { Logger.log('RC_SEEN: ' + x); } }
   return false;
+}
+/** 12-28 웹훅을 받았는데 RevenueCat 확인이 실패한 사람을 적어 두었다가 다음 알림 때 다시 (웹 앱은 실패를 응답 번호로 알릴 수 없어 RevenueCat 이 실패한 줄 모름). ok = 됐으니 지움 → 남은 목록 */
+function rcTodo_(email, ok) {
+  var sp = PropertiesService.getScriptProperties(), a = null;
+  try { a = JSON.parse(sp.getProperty('RC_TODO') || '[]'); } catch (x) { }
+  if (!Array.isArray(a)) a = [];
+  var b = a.filter(function (e) { return e !== email; }); if (!ok) b.push(email);
+  if (!ok || b.length !== a.length) { if (b.length) sp.setProperty('RC_TODO', JSON.stringify(b.slice(-100))); else sp.deleteProperty('RC_TODO'); }
+  return b;
 }
 
 function rcEmail_(ev) {
   var ids = [ev.app_user_id, ev.original_app_user_id].concat(ev.aliases || []);
-  for (var i = 0; i < ids.length; i++) { var em = norm_(ids[i]); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return em; }
+  for (var i = 0; i < ids.length; i++) { var em = rcWho_(ids[i]); if (em) return em; }
   return '';
+}
+/** 12-28 결제 회사(RevenueCat)에 알려 주는 회원 번호: 서버만 아는 비밀로 만든 지문. 메일 주소를 그대로 쓰면 남이 메일만 알아도 구독 여부를 조회할 수 있음
+ *  (RevenueCat 권고: 메일 주소를 쓰지 말 것 · https://www.revenuecat.com/docs/customers/identifying-customers). 앱은 fn store 의 rcid 를 Purchases.logIn 에 씀 */
+function rcId_(email) { return 'm_' + b64u_(Utilities.computeHmacSha256Signature('rc:' + norm_(email), secret_())).slice(0, 32); }
+/** 회원 번호(지문 또는 예전처럼 메일) → 메일. 지문 → 메일 표는 RCU_<지문> (fn store 때 적고, 계정을 지우면 지움) */
+function rcWho_(id) {
+  id = String(id == null ? '' : id).trim();
+  if (/^m_[\w-]{32}$/.test(id)) return PropertiesService.getScriptProperties().getProperty('RCU_' + id) || '';
+  id = norm_(id); return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id) ? id : '';
 }
 
 /** 스토어 1개월 무료 체험의 끝나는 날을 사람마다 기억 (스크립트 속성 RCT_<메일> = yyyy-MM-dd, ''면 지움).
@@ -92,7 +120,7 @@ function rcEvent_(ev) {
   if (!type || type === 'TEST') return 'test';
   if (type === 'TRANSFER') {                       // 구매 복원으로 구매가 다른 계정으로 옮겨 감 → 양쪽을 RevenueCat 기준으로 다시 맞춤
     var ids = [].concat(ev.transferred_to || [], ev.transferred_from || []), done = [];
-    ids.forEach(function (id) { var em = norm_(id); if (/@/.test(em) && roster_()[em]) { try { rcSync_(em); done.push(em); } catch (x) { Logger.log('rc transfer ' + em + ': ' + x); } } });
+    ids.forEach(function (id) { var em = rcWho_(id); if (em && done.indexOf(em) < 0 && roster_()[em]) { try { rcSync_(em); done.push(em); } catch (x) { Logger.log('rc transfer ' + em + ': ' + x); } } });
     return 'transfer ' + done.join(',');
   }
   // 12-27 보안: RevenueCat 비밀 API 키가 있으면 웹훅 내용은 믿지 않고 '신호'로만 씀 → RevenueCat 에 직접 물어 맞춤
@@ -101,14 +129,17 @@ function rcEvent_(ev) {
     var em0 = rcEmail_(ev);
     if (!em0) return 'skip no email';
     if (rcSeen_(ev.id)) return 'dup';
-    rcSync_(em0);
+    try { rcSync_(em0); } catch (x) { rcTodo_(em0); throw x; }   // 12-28 처리한 뒤에만 '봤음'으로 적음
+    rcSeen_(ev.id, 1);
+    rcTodo_(em0, 1).slice(0, 2).forEach(function (e) { try { rcSync_(e); rcTodo_(e, 1); } catch (x) { } });   // 전에 확인하지 못한 사람
     return 'sync ' + type;
   }
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    if (rcSeen_(ev.id)) return 'dup';
+    if (rcSeen_(ev.id, 1)) return 'dup';
     var email = rcEmail_(ev);
     if (!email) return 'no email (' + ev.app_user_id + ')';
+    if (!roster_(true)[email]) return 'no member';   // 12-28 지운 계정의 구독 갱신 알림 → 명단에 새로 만들지 않음 (다시 가입하면 앱의 '구매 복원'으로 맞춤)
     var r = storeRow_(email, ev.store);
     var sh = rosterSheet_(), row = r.row;
     var prod = rcProd_(ev.product_id), store = /APP_STORE|MAC/.test(ev.store || '') ? 'iOS' : /PLAY/.test(ev.store || '') ? 'Android' : String(ev.store || '');
@@ -129,7 +160,7 @@ function rcEvent_(ev) {
       plan = np;
     }
     if (!plan) return 'skip ' + prod;
-    var comp = /^(comp)$/.test(plan_(r)) || email === OWNER;
+    var comp = /^(comp|max)$/.test(plan_(r)) || email === OWNER;   // 12-28 맘껏도 그대로
     var exp = ev.expiration_at_ms ? Utilities.formatDate(new Date(+ev.expiration_at_ms), 'Asia/Seoul', 'yyyy-MM-dd') : '';
     var tag = { INITIAL_PURCHASE: '구독 시작', RENEWAL: '갱신', PRODUCT_CHANGE: '등급 변경', CANCELLATION: '해지 예약', UNCANCELLATION: '해지 취소',
       EXPIRATION: '만료', BILLING_ISSUE: '결제 문제', SUBSCRIPTION_EXTENDED: '연장', SUBSCRIPTION_PAUSED: '일시 중지', TEMPORARY_ENTITLEMENT_GRANT: '임시 이용' }[type] || type;
@@ -147,7 +178,16 @@ function rcEvent_(ev) {
     note_(sh, row, store + ' ' + plan + ' ' + tag + (exp ? ' ~' + exp : '') + (comp ? ' (영구·관리자: 등급 그대로)' : ''));
     CacheService.getScriptCache().remove('roster');
     return tag;
-  } finally { lock.releaseLock(); }
+  } finally { storeDone_(lock); }
+}
+/** 12-28 명단에 쓴 것을 시트에 다 적은 뒤에 잠금을 풂 (안 그러면 다음 요청이 예전 내용을 볼 수 있음) */
+function storeDone_(lock) { try { SpreadsheetApp.flush(); } catch (x) { } lock.releaseLock(); }
+/** 12-28 결제 확인(바깥 부름)은 한 사람 하루 30번까지 – 되풀이해 서버의 하루 몫을 다 쓰지 못하게. 넘으면 아는 것만 답함 */
+function rcMay_(email) {
+  if (RC_HOOK_ || email === OWNER) return true;
+  var c = CacheService.getScriptCache(), k = 'RCS_' + today_() + '_' + email, n = +(c.get(k) || 0);
+  if (n >= 30) return false;
+  c.put(k, String(n + 1), 21600); return true;
 }
 
 /** RevenueCat REST(v1)에서 이 사람의 구독·후원을 읽어 명단을 맞춤 (fn=storeSync, TRANSFER) */
@@ -155,10 +195,21 @@ function rcSync_(email) {
   email = norm_(email);
   var key = prop_('RC_API_KEY');
   if (!key) return store_(email);                  // 키가 없으면 웹훅만으로 (조금 늦게) 반영
-  var res = UrlFetchApp.fetch('https://api.revenuecat.com/v1/subscribers/' + encodeURIComponent(email),
-    { headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true });
-  if (res.getResponseCode() !== 200) throw new Error('스토어 확인 실패 (' + res.getResponseCode() + ')');
-  var sub = (JSON.parse(res.getContentText()) || {}).subscriber || {}, now = Date.now();
+  if (RC_HOOK_ && !roster_()[email] && !roster_(true)[email]) return 'no member';   // 12-28 지운 계정의 구독 갱신 알림 → 명단에 새로 만들지 않음 (다시 가입하면 앱의 '구매 복원'으로 맞춤)
+  if (!rcMay_(email)) return store_(email);
+  var sub = { subscriptions: {}, non_subscriptions: {} }, now = Date.now();
+  /* 12-28 새 회원 번호(지문)와 예전 번호(메일) 둘 다 봄 → 앱이 번호를 바꾸는 동안에도 산 것이 그대로 이어짐 · 201 = 그 번호로 처음 물어봄(산 것 없음) */
+  UrlFetchApp.fetchAll([rcId_(email), email].map(function (u) { return { url: 'https://api.revenuecat.com/v1/subscribers/' + encodeURIComponent(u), headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true }; })).forEach(function (res) {
+    var c = res.getResponseCode(); if (c !== 200 && c !== 201) throw new Error('스토어 확인 실패 (' + c + ')');
+    var o = (JSON.parse(res.getContentText()) || {}).subscriber || {}, a = o.subscriptions || {}, b = o.non_subscriptions || {}, k;
+    for (k in a) if (!sub.subscriptions[k] || (Date.parse(a[k].expires_date || '') || 0) > (Date.parse(sub.subscriptions[k].expires_date || '') || 0)) sub.subscriptions[k] = a[k];
+    for (k in b) {   // 두 번호가 같은 고객(별칭)이면 같은 후원이 두 번 오므로 거래 번호로 한 번만 셈
+      var have = sub.non_subscriptions[k] || [], seen = {};
+      have.forEach(function (t) { seen[String(t.id || t.store_transaction_id || '')] = 1; });
+      (b[k] || []).forEach(function (t) { var tid = String(t.id || t.store_transaction_id || ''); if (!tid || !seen[tid]) { have.push(t); if (tid) seen[tid] = 1; } });
+      sub.non_subscriptions[k] = have;
+    }
+  });
   var best = '', bestX = 0, lastX = 0, trialX = 0;
   var subs = sub.subscriptions || {};
   for (var id in subs) {
@@ -174,7 +225,7 @@ function rcSync_(email) {
   if (!best && !lastX && !cups) return store_(email);  // 스토어 결제 기록 없음 → 그대로
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    var r = storeRow_(email, 'app'), sh = rosterSheet_(), comp = plan_(r) === 'comp' || email === OWNER;
+    var r = storeRow_(email, 'app'), sh = rosterSheet_(), comp = /^(comp|max)$/.test(plan_(r)) || email === OWNER;
     if (!comp && (best || lastX)) {
       if (best) sh.getRange(r.row, 11).setValue(best);
       sh.getRange(r.row, 4).setValue(Utilities.formatDate(new Date(best ? bestX : lastX), 'Asia/Seoul', 'yyyy-MM-dd'));
@@ -184,7 +235,7 @@ function rcSync_(email) {
     if (cups > (r.tips || 0)) { head_(sh, TIP_COL, TIP_HEAD); sh.getRange(r.row, TIP_COL).setValue(cups); }
     if (best || lastX) note_(sh, r.row, '스토어 확인 ' + today_() + ': ' + (best ? best + ' ~' + Utilities.formatDate(new Date(bestX), 'Asia/Seoul', 'yyyy-MM-dd') : '구독 없음(만료)'));
     CacheService.getScriptCache().remove('roster');
-  } finally { lock.releaseLock(); }
+  } finally { storeDone_(lock); }
   return store_(email);
 }
 
@@ -232,17 +283,23 @@ function appEnter_(email, extra) {
     if (!r) {
       var nm = typeof realName_ === 'function' ? realName_(extra) : String((extra && extra.name) || '').trim();   // v5.5.4: real name
       if (!nm) throw new Error('need:name');
-      var via = (extra && extra.via) || '';
+      var via = String((extra && extra.via) || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]+/g, ' ').trim().slice(0, 40);   // 12-28 줄바꿈 · 안 보이는 글자 빼기
       sh.appendRow([email, nm, '활성', '', '스토어 앱 가입', today_(), '', via ? '소개: ' + via : '', '', refCode_(email), '무료', '', '', today_()]);
-      try { mail_({ to: OWNER, name: '말N말', subject: '[말N말] 스토어 앱 새 가입: ' + nm + (via ? ' · 소개 ' + via : '') + ' (' + email + ')',
-        body: '실명: ' + nm + '\n소개해 준 분: ' + (via || '(안 적음)') + '\n로그인 주소: ' + email + '\n\n스토어 앱에서 가입했습니다 (무료로 바로 시작).' }); } catch (x) { }
+      storeTell_('스토어 앱 새 가입: ' + nm + (via ? ' · 소개 ' + via : '') + ' (' + email + ')',
+        '실명: ' + nm + '\n소개해 준 분: ' + (via || '(안 적음)') + '\n로그인 주소: ' + email + '\n\n스토어 앱에서 가입했습니다 (무료로 바로 시작).');
     } else if (/대기|신청/.test(r.st)) {
       sh.getRange(r.row, 3).setValue('활성'); sh.getRange(r.row, 14).setValue(today_());
       sh.getRange(r.row, 5).setValue(String(sh.getRange(r.row, 5).getValue()) + ' → 앱에서 시작 ' + today_());
     }
     CacheService.getScriptCache().remove('roster');
-  } finally { lock.releaseLock(); }
+  } finally { storeDone_(lock); }
   return issue_(email);
+}
+/** 관리자에게 알림 메일. 12-28 하루 메일이 얼마 안 남았으면 보내지 않음 (로그인 코드 몫 · Code.gs 5.19.20 부터) */
+function storeTell_(subject, body) {
+  var o = { to: OWNER, name: '말앤말', subject: '[말앤말] ' + subject, body: body };
+  if (typeof mailLeft_ === 'function') o.soft = 1;
+  try { mail_(o); } catch (x) { }
 }
 
 /** 심사용 계정: REVIEW_EMAIL + REVIEW_CODE 가 맞으면 메일 없이 통과 */
@@ -267,14 +324,15 @@ function delAcct_(email) {
   if (email === OWNER) throw new Error('관리자 계정은 지울 수 없습니다.');
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    var r = roster_(true)[email];
-    if (r) rosterSheet_().deleteRow(r.row);
+    var sh = rosterSheet_();
+    /* 12-28 줄을 지우면 아래 회원들의 줄 번호가 하나씩 밀려, 바로 그때 저장 중이던 다른 회원의 진도 · 등급이 옆 사람 줄에 적힐 수 있었음 → 그 줄의 내용만 비움 (빈 줄은 명단에 안 보임) */
+    for (var i = 0, r; i < 5 && (r = roster_(true)[email]); i++) sh.getRange(r.row, 1, 1, sh.getLastColumn()).clearContent();   // 같은 메일의 줄이 둘이어도 모두
     CacheService.getScriptCache().remove('roster');
-    try { if (typeof convDir_ === 'function') { var cd = convDir_(email, false); if (cd) cd.setTrashed(true); } } catch (x) { }   // v5.8.0 '내 대화' 저장 폴더
-    try { if (typeof myWipe_ === 'function') myWipe_(email); } catch (x) { }   // v5.14.2+ 나만의 드라마: 직접 적은 역할 글·참고 지침·참고 파일·만든 드라마 (Code.gs 가 정의)
-    var sp = PropertiesService.getScriptProperties(); ['RCT_', 'ADD_'].forEach(function (k) { sp.deleteProperty(k + email); });   // 체험 끝 날짜 · 광고로 연 Day
-    try { mail_({ to: OWNER, name: '말N말', subject: '[말N말] 계정 삭제: ' + email, body: email + ' 님이 앱에서 계정을 삭제했습니다. 명단에서 지웠습니다.' }); } catch (x) { }
-  } finally { lock.releaseLock(); }
+  } finally { storeDone_(lock); }   // 아래 정리(myWipe_)도 같은 잠금을 잡으므로 먼저 풂
+  try { if (typeof convDir_ === 'function') { var cd = convDir_(email, false); if (cd) cd.setTrashed(true); } } catch (x) { }   // v5.8.0 '내 대화' 저장 폴더
+  try { if (typeof myWipe_ === 'function') myWipe_(email); } catch (x) { }   // v5.14.2+ 나만의 드라마: 직접 적은 역할 글·참고 지침·참고 파일·만든 드라마 (Code.gs 가 정의)
+  var sp = PropertiesService.getScriptProperties(); ['RCT_', 'ADD_'].forEach(function (k) { sp.deleteProperty(k + email); }); try { sp.deleteProperty('RCU_' + rcId_(email)); rcTodo_(email, 1); } catch (x) { }   // 체험 끝 날짜 · 광고로 연 Day
+  storeTell_('계정 삭제: ' + email, email + ' 님이 앱에서 계정을 삭제했습니다. 명단에서 지웠습니다.');
   return { deleted: true };
 }
 
@@ -282,8 +340,9 @@ function delAcct_(email) {
 function store_(email) {
   var r = roster_()[norm_(email)] || {};
   var review = !!prop_('REVIEW_EMAIL') && norm_(prop_('REVIEW_EMAIL')) === norm_(email);   // 심사 계정: 영구(v5.2)여도 앱이 구독 버튼을 보여 줌
-  var me = me_(norm_(email));
-  return { tips: r.tips || 0, me: me, review: review, subs: STORE_SUBS, tipCups: STORE_TIPS, ads: storeAds_(norm_(email), me) };
+  var me = me_(norm_(email)), rid = '';
+  if (roster_()[norm_(email)]) try { rid = rcId_(email); var sp = PropertiesService.getScriptProperties(); if (sp.getProperty('RCU_' + rid) !== norm_(email)) sp.setProperty('RCU_' + rid, norm_(email)); } catch (x) { rid = ''; }   // 12-28 결제 회사에 쓸 회원 번호
+  return { tips: r.tips || 0, me: me, review: review, rcid: rid, subs: STORE_SUBS, tipCups: STORE_TIPS, ads: storeAds_(norm_(email), me) };
 }
 
 /* ------------------------------------------------------------ 보상형 광고 (오너 결정 2026-12-15 "광고는 보상형 광고로")
@@ -295,7 +354,7 @@ function store_(email) {
 var STORE_AD_MAX = 3;
 var STORE_AD_HOURS = 24;
 function storeAdKey_() { return 'ADR_' + today_().replace(/-/g, ''); }
-function storeAdUsed_(sp, email) { try { return JSON.parse(sp.getProperty(storeAdKey_()) || '{}')[email] || 0; } catch (e) { return 0; } }
+function storeAdUsed_(sp, email) { if (typeof qRead_ === 'function') { var q = qRead_(sp, storeAdKey_(), email); return +q.P[q.id] || 0; } try { return JSON.parse(sp.getProperty(storeAdKey_()) || '{}')[email] || 0; } catch (e) { return 0; } }
 /** 광고로 연 지난 Day (없으면 0) */
 function storeAdDay_(email) {
   try { var o = JSON.parse(PropertiesService.getScriptProperties().getProperty('ADD_' + email) || 'null'); return o && o.x > Date.now() ? +o.d || 0 : 0; } catch (e) { return 0; }
@@ -315,18 +374,22 @@ function adReward_(email, me, p) {
   if (kind === 'day' && !(day >= 1 && day < liteDay_(me))) throw new Error('지난 Day 번호를 골라 주세요 (Day 1–' + Math.max(1, liteDay_(me) - 1) + ')');
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    var sp = PropertiesService.getScriptProperties(), k = storeAdKey_(), R = {};
-    try { R = JSON.parse(sp.getProperty(k) || '{}'); } catch (e) { R = {}; }
-    if (!sp.getProperty(k)) sp.getKeys().forEach(function (x) { if (/^ADR_\d{8}$/.test(x) && x !== k) sp.deleteProperty(x); });   // 새 날
-    var n = R[email] || 0;
+    /* 12-28 한 칸(9KB)에 모든 회원을 적으면 하루 260명쯤에서 넘쳐 '모두' 못 받았음 → Code.gs 5.19.20 의 나눈 칸(qRead_ · qSave_)이 있으면 그것으로 */
+    var sp = PropertiesService.getScriptProperties(), k = storeAdKey_(), many = typeof qRead_ === 'function', q = many ? qRead_(sp, k, email) : null, R = {};
+    if (!many) try { R = JSON.parse(sp.getProperty(k) || '{}'); } catch (e) { R = {}; }
+    if (many ? q.fresh : !sp.getProperty(k)) {   // 새 날: 지난 날 칸 · 24시간이 끝난 '연 Day' 지우기
+      var all = sp.getProperties(), now = Date.now();
+      for (var x in all) if (/^ADR_\d{8}/.test(x) && x.indexOf(k) !== 0) sp.deleteProperty(x); else if (x.indexOf('ADD_') === 0) { var od = null; try { od = JSON.parse(all[x]); } catch (e) { } if (!od || !(+od.x > now)) sp.deleteProperty(x); }
+    }
+    var n = many ? +q.P[q.id] || 0 : R[email] || 0;
     if (n >= STORE_AD_MAX) throw new Error('오늘 광고 보상 ' + STORE_AD_MAX + '번을 다 받았습니다 · 내일 다시 · 구독하면 광고 없이 모두 열립니다');
     if (kind === 'ai') {   // 이번 주 쓴 횟수를 하나 줄임 (Code.gs v5.5.9 weekKey_/weekRead_)
-      var wk = weekKey_(), W = weekRead_(sp);
-      W[email] = (W[email] || 0) - 1; sp.setProperty(wk, JSON.stringify(W));
+      if (many) { var w = qRead_(sp, weekKey_(), email); w.P[w.id] = (+w.P[w.id] || 0) - 1; qSave_(sp, w); }
+      else { var wk = weekKey_(), W = weekRead_(sp); W[email] = (W[email] || 0) - 1; sp.setProperty(wk, JSON.stringify(W)); }
     } else {
       sp.setProperty('ADD_' + email, JSON.stringify({ d: day, x: Date.now() + STORE_AD_HOURS * 3600000 }));
     }
-    R[email] = n + 1; sp.setProperty(k, JSON.stringify(R));
+    if (many) { q.P[q.id] = n + 1; qSave_(sp, q); } else { R[email] = n + 1; sp.setProperty(k, JSON.stringify(R)); }
   } finally { lock.releaseLock(); }
   return { ok: kind, ads: storeAds_(email, me), ai: aiLeft_(email, me) };
 }

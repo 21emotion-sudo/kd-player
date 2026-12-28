@@ -40,7 +40,10 @@ const base = id => String(id || '').split(':')[0];     // Android 구독은 "상
 async function who() {
   await init();
   if (!AUTH.t || !AUTH.email) throw new Error('먼저 로그인해 주세요');
-  if (rcUser !== AUTH.email) { const r = await Purchases.logIn({ appUserID: AUTH.email }); rcUser = AUTH.email; cust = r.customerInfo; }
+  // 12-28 결제 회사에 주는 회원 번호: 서버(Store.gs 12-28+)가 준 rcid. 옛 서버면 예전처럼 메일 (서버가 두 번호를 다 확인)
+  if (rcidFor !== AUTH.email) { rcid = ''; rcidFor = ''; try { const s = await gs('store'); rcid = (s && s.rcid) || ''; rcidFor = AUTH.email; } catch (e) { } }
+  const uid = rcid || AUTH.email;
+  if (rcUser !== uid) { const r = await Purchases.logIn({ appUserID: uid }); rcUser = uid; cust = r.customerInfo; }
 }
 const price = (id, fb) => (P[id] && P[id].priceString) || fb;
 /** 스토어 무료 체험(첫 구독 혜택): '1개월' 같은 길이, 없으면 '' – 애플 규칙상 체험 길이·체험 뒤 가격·자동 갱신을 버튼 가까이에 보여 줌 */
@@ -64,7 +67,7 @@ async function refresh(want) {        // want(me, tips) 가 참이 될 때까지
     let r = null;
     try { r = await gs(i === 0 ? 'storeSync' : 'store'); } catch (e) { if (/unknown fn/.test(e.message)) break; }
     if (r && r.me && LIB) LIB.me = Object.assign(LIB.me || {}, r.me);
-    if (r) { tipsSrv = r.tips || 0; review = !!r.review; ads = r.ads || null; }
+    if (r) { tipsSrv = r.tips || 0; review = !!r.review; ads = r.ads || null; if (r.rcid && AUTH.email) { rcid = r.rcid; rcidFor = AUTH.email; } }
     render();
     if (!want || (r && want(r.me || {}, r.tips || 0))) break;
     await new Promise(res => setTimeout(res, 2500));
@@ -72,6 +75,7 @@ async function refresh(want) {        // want(me, tips) 가 참이 될 때까지
   try { await sync(true); } catch (e) { }
   render();
 }
+let rcid = '', rcidFor = '';   // 12-28 서버가 준 결제용 회원 번호와 그 번호의 메일
 let tipsSrv = null, review = false, ads = null;   // ads = 서버가 알려 준 보상형 광고 상태 {max, left, day, until} (무료 회원만)
 // review = 스토어 심사 계정 (서버가 영구로 다뤄도 구독 버튼을 보여 줌)
 function cups() {
