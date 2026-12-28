@@ -13,7 +13,7 @@ $p.Refresh(); "창 제목: $($p.MainWindowTitle)"
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object System.Drawing.Bitmap $b.Width, $b.Height
 [System.Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size); $m.Save("$PWD\shots\installed.png")
-if (-not $p.MainWindowTitle) { throw '창이 뜨지 않음' }
+if ($p.MainWindowTitle -notlike '*인터넷 연결 안 됨*') { throw '인터넷이 없을 때의 안내 화면이 뜨지 않음' }
 Get-Process MalNMal | Stop-Process -Force; Start-Sleep 2
 $un = Get-ChildItem $exe.Directory -Filter 'Uninstall*.exe' | Select-Object -First 1
 Start-Process $un.FullName -ArgumentList '/S' -Wait

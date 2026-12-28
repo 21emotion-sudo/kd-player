@@ -7,11 +7,13 @@ const { appUrl, isApp, outside, allowed } = require('./rules');
 const DEV = !app.isPackaged;
 const HOME = appUrl(DEV ? process.env.MNM_URL : '');   // 다른 주소는 개발할 때만 (설치판은 언제나 공개판)
 const BG = '#fae6d9';
+// 설치판은 file: 주소로 앱 안 파일을 열지 못하게 잠가 두었으므로(electronFuses) 글로 읽어서 띄움
+const OFFLINE = 'data:text/html;charset=utf-8,' + encodeURIComponent(fs.readFileSync(path.join(__dirname, 'offline.html'), 'utf8'));
 let win = null;
 
 app.setPath('userData', path.join(app.getPath('appData'), 'MalNMal' + (DEV ? '-dev' : '')));
 if (DEV && process.env.MNM_DATA) app.setPath('userData', process.env.MNM_DATA);
-app.setAppUserModelId('com.malnmal.desktop');
+app.setAppUserModelId('com.malnmal.desktop' + (DEV ? '.dev' : ''));
 app.enableSandbox();
 nativeTheme.themeSource = 'system';
 
@@ -30,7 +32,7 @@ function guard(wc) {
     if (isApp(url, HOME)) { setImmediate(() => child(url)); return { action: 'deny' }; }   // 설명서 · 약관
     openOutside(url); return { action: 'deny' };
   });
-  const stop = (e, url) => { if (!isApp(url, HOME) && !url.startsWith('file:')) { e.preventDefault(); openOutside(url); } };
+  const stop = (e, url) => { if (!isApp(url, HOME)) { e.preventDefault(); openOutside(url); } };
   wc.on('will-navigate', e => stop(e, e.url));
   wc.on('will-redirect', e => { if (e.isMainFrame) stop(e, e.url); });
   wc.on('will-attach-webview', e => e.preventDefault());
@@ -54,7 +56,7 @@ function create() {
   guard(wc);
   // 구글은 앱 안에 끼운 화면에서의 로그인을 금지함 → 단추를 숨기고 메일 인증코드만 (2단계에서 PC 브라우저를 여는 방식으로)
   wc.on('dom-ready', () => wc.insertCSS('#gGoogle{display:none!important}').catch(() => { }));
-  wc.on('did-fail-load', (e, code, desc, url, main) => { if (main && code !== -3) win.loadFile(path.join(__dirname, 'offline.html')); });
+  wc.on('did-fail-load', (e, code, desc, url, main) => { if (main && code !== -3) win.loadURL(OFFLINE).catch(() => { }); });
   wc.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit') load(); });
   win.once('ready-to-show', () => win.show());
   win.on('close', saveState);
