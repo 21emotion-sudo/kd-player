@@ -2705,20 +2705,43 @@ html.dark.ui2 body.nd #itInfo{border-color:#c9b6ac;color:#c9b6ac}
 #meEd .meBig{width:96px;height:96px;box-shadow:0 0 0 4px #fff,0 4px 12px rgba(140,90,60,.2)}
 #meEd .meTop p{margin:0;font-size:12.5px;color:#7a685f}
 #meEd .meLb{display:block;margin:12px 2px 6px;font-size:14px;font-weight:900}
-#meEd .meGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:10px;border-radius:18px;background:#fff}
-#meEd .meGrid button{width:100%;aspect-ratio:1;border:0;padding:0;cursor:pointer}
-#meEd .meGrid button.on{box-shadow:0 0 0 3px #ef5a2f}
-#meEd .meGrid .mePh{border-radius:50%;background:#fff3ec center/cover no-repeat;border:1.5px dashed #ef9a78;color:#c4532c;font:800 9.5px/1.15 var(--sans);display:grid;place-items:center}
-#meEd .meGrid .mePh.has span,#meEd .meGrid .mePh[style] span{display:none}
+/* 2.15.1 (오너: "얼굴 중복된건 제거하고 기본하나하고 사진선택 만 남겨줘"): 캐릭터 28가지 → 사진 선택 · 기본 두 칸 */
+#meEd .meGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#meEd .meGrid button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px;border:2px solid transparent;border-radius:18px;background:#fff;color:inherit;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+#meEd .meGrid button.on{border-color:#ef5a2f}
+#meEd .meGrid button.on b::before{content:'✓ '}
+#meEd .meGrid .meF{width:64px;height:64px;box-sizing:border-box}
+#meEd .meGrid [data-f] .meF{box-shadow:0 0 0 1.5px #f0ddd2}
+#meEd .meGrid .mePh .meF:not(.meP){display:grid;place-items:center;background:#fff3ec;border:1.5px dashed #ef9a78;color:#c4532c}
+#meEd .meGrid .mePh .meF svg{width:28px;height:28px}
+#meEd .meGrid .mePh .meF.meP svg{display:none}
 #meEd .meNote{margin:10px 2px 0;font-size:11.5px;color:#7a685f;line-height:1.45}
-#meEd .meGrid button:active{transform:scale(.9)}
+#meEd .meGrid button:active{transform:scale(.97)}
 #meEd input:not([type]){width:100%;box-sizing:border-box;min-height:44px;padding:8px 14px;border:1px solid #ecdcd2;border-radius:14px;background:#fff;font-size:16px}
 #meEd .meTg{display:flex;align-items:flex-start;gap:10px;margin:14px 0 4px;padding:12px;border-radius:16px;background:#fff}
 #meEd .meTg input{width:20px;height:20px;margin:2px 0 0;accent-color:#ef5a2f;flex:none}
 #meEd .meTg span{display:flex;flex-direction:column;gap:3px}
 #meEd .meTg small{font-size:12px;color:#7a685f;line-height:1.4}
 #meEd .meSv{width:100%;margin-top:14px;min-height:50px;border-radius:16px;font-size:17px;font-weight:900}
-html.dark #meCard,html.dark #meEd .meGrid,html.dark #meEd .meTg{background:#2e2622;color:#f1e4dc}
+html.dark #meCard,html.dark #meEd .meGrid button,html.dark #meEd .meTg{background:#2e2622;color:#f1e4dc}
+/* 2.15.1 (오너: "내정보 누르고 맨위박스를 누르면 오류경고가 나와"): 대화방 쪽 '내정보'에서 열 때는 그 화면의 파랑으로 */
+#meEd.vm{z-index:600;background:rgba(15,28,54,.45)}
+#meEd.vm .meIn{background:#eef5fe;color:#17202e}
+#meEd.vm .meX{color:#1a5fc4;box-shadow:0 2px 6px rgba(50,90,150,.12)}
+#meEd.vm .meBig{box-shadow:0 0 0 4px #fff,0 4px 12px rgba(50,90,150,.2)}
+#meEd.vm .meTop p,#meEd.vm .meNote,#meEd.vm .meTg small{color:#566274}
+#meEd.vm .meGrid button.on{border-color:#2f7ee8}
+#meEd.vm .meGrid .mePh .meF:not(.meP){background:#e9f2ff;border-color:#8fb6ee;color:#1a5fc4}
+#meEd.vm .meGrid [data-f] .meF{box-shadow:0 0 0 1.5px #dce6f3}
+#meEd.vm input:not([type]){border-color:#dce6f3}
+#meEd.vm .meTg input{accent-color:#1f6fe0}
+#meEd.vm .meSv{background:linear-gradient(180deg,#3b86ee,#1f6fe0);box-shadow:0 3px 8px rgba(31,111,224,.28);color:#fff}
+html.dark #meEd.vm .meIn{background:#141b26;color:#e6edf7}
+html.dark #meEd.vm .meGrid button,html.dark #meEd.vm .meTg,html.dark #meEd.vm input:not([type]){background:#202a38;color:#e6edf7;border-color:#33415a}
+html.dark #meEd.vm .meGrid button.on{border-color:#8fbcff}
+html.dark #meEd .meGrid [data-f] .meF{box-shadow:none}
+html.dark #meEd.vm .meX{background:#2b384a;color:#8fbcff}
+html.dark #meEd.vm .meTop p,html.dark #meEd.vm .meNote,html.dark #meEd.vm .meTg small{color:#a9b7c9}
 html.dark #meEd .meIn{background:#231c19;color:#f1e4dc}
 html.dark #meEd input:not([type]){background:#2e2622;color:#f1e4dc;border-color:#4a3c35}
 #vocFrame.ndWait{visibility:hidden}
@@ -2782,6 +2805,68 @@ body{letter-spacing:-.2px}
 #tkStart{border-radius:14px;background:var(--coral);font-weight:700}
 .tkOpt .tkG .lb{width:58px}
 .tkIntro{text-align:center;margin:4px 8px 10px}
+/* ---------- 2.15.3 (오너 12-28: "모든 페이지마다 다 실행시켜보고 … 앱을 수정 보완해줘"): 여러 크기 화면 점검에서 찾은 것 ---------- */
+/* 넓은 화면 (PC · 아이패드 가로): 왼쪽 재생목록이 통역 창의 마이크를 가리고, 아래 메뉴가 재생목록의 아랫줄을 덮던 것 → 둘 다 재생목록 오른쪽부터 */
+@media (min-width:900px){
+  html.ui2 body.itOn #itp{left:340px;padding-left:max(12px,calc((100vw - 340px) / 2 - 380px));padding-right:max(12px,calc((100vw - 340px) / 2 - 380px))}
+  html.ui2 body.nd.swOn.vlt2 #ndNav{left:340px}
+  html:not(.dark).ui2 body.nd.mhome.swOn.vlt2 #ndNav{left:350px}
+}
+/* 낮은 화면 (작은 휴대폰 · 브라우저 안): 글 자리의 아래 여백(40vh)이 줄지 않아 재생 단추 아랫줄이 화면 밖으로 밀리던 것 */
+@media (max-height:700px){#lyr{padding-bottom:max(36px,calc(100vh - 440px))}}
+/* 가로로 돌린 휴대폰: 재생 단추 두 줄을 한 줄로 · 재생목록은 통째로 넘겨 보기 · 통역은 제목과 아래 메뉴를 숨겨 글칸을 넓게 (전에는 글칸이 한 줄도 안 됨) */
+@media (min-width:560px) and (max-height:480px){
+  html body #ctl .pSlI{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:12px}
+  html body #ctl .pSlI>.prog{flex:1 0 100%;max-width:none}
+  html body #ctl .pSlI>.crow{flex:1 1 230px;max-width:320px;margin:0}
+  html body #ctl .pSlI>.study{flex:1 1 360px;max-width:440px;margin:0}
+  html body #ctl.pFd .pSlI{overflow:hidden}
+  html body #side{height:100%;border-radius:0;overflow-y:auto;overscroll-behavior:contain}
+  html body #side>*{flex:none}
+  html body #side>.hd{position:sticky;top:0;z-index:3}
+  html body #side #sbody{overflow:visible;min-height:0;height:auto;flex:none}
+  html.ui2 body.itOn #itp .scrT.scrT,html.ui2 body.nd.swOn.vlt2.itOn #ndNav{display:none}
+  html.ui2 body.nd.swOn.vlt2.itOn #itp{padding-bottom:calc(8px + var(--safe-b))}
+  html body #itp .itSide{padding:6px 14px}
+  html body #itp:not(.itStream) .itBig{font-size:20px;line-height:1.25;margin:2px 0;flex:0 1 auto}
+  html body #itp:not(.itStream) .itEn2{font-size:15px;margin:0;flex:none}
+  html body #itp:not(.itStream) #itLog{border-top:0}
+}
+/* 폭 345 이하 (화면을 크게 쓰는 휴대폰): Day 제목이 한 글자로 눌리던 것 · AI 대화의 수준 단추가 옆으로 나가던 것 */
+@media (max-width:345px){
+  html.ui2 body:not(.hdH) #top>.ic:not(#u2Back):not(#bList):not(#u2Prev){width:41px;min-width:41px}
+  html.ui2 body:not(.hdH) #top>.ic:not(#u2Back):not(#bList):not(#u2Prev) span{font-size:10px;letter-spacing:-.5px}
+  html.ui2 body:not(.hdH) #top>#tt{padding-right:0}
+  html body.tkc #tkFoot .tkin .btn{padding:7px 6px;font-size:13px}
+  html body.tkc #tkFoot .tkin{gap:4px}
+  html body.tkc #tkFoot .tkLvB button{width:22px}html body.tkc #tkFoot .tkLvB b{min-width:34px}
+  html body #ctl#ctl .sc>button{width:35px;padding:0 1px;font-size:10px}
+  html body #ctl#ctl .sc .stp button{width:17px}
+  html body #ctl#ctl .sc .stp span{font-size:11.5px;letter-spacing:-.3px}
+}
+html body #ctl#ctl .sc .stp span{white-space:nowrap}
+/* 대화 끝: '오늘 할 일 0 / 3' 이 두 줄로 꺾이던 것 · 연속 공부 글자가 흐리던 것 */
+.dnQ b{white-space:nowrap}
+html:not(.dark) body .dnSt{color:#b8432a}
+.obInk{color:var(--ink)}
+/* 작은 안내 글이 너무 옅던 것: 흐린 글자색을 한 단계 진하게 (흰 바탕 3.3 → 5.1, 살구 바탕 2.7 → 4.2) · 아직 안 한 일 · 잠긴 Day 도 읽히게 */
+html:root{--mute:#7d6b61}
+html body .aiNote,html body #itp .aiNote,html.ui2 body #homeMain .nd .u2Ai{opacity:1}
+html.ui2 body #homeMain .u2Tk{opacity:.8}
+html body .row.locked .tx{opacity:.76}
+html body .thSeg small,html body #dnRedo small{opacity:1}
+html:not(.dark) body #tSub{color:#8d6a5c}html:not(.dark) body .obOwn{color:#c0492a}
+/* 설정 '수준 고르기': 360 폭 휴대폰에서 C2 만 다음 줄로 떨어지던 것 */
+html body #myRoleSet .myLv{gap:5px}
+html body #myRoleSet .myLv button{min-width:36px}
+/* 처음 화면 '카톡으로 초대하기': 폭 375 이하에서 받는 선물 글이 … 로 잘리던 것 → 두 줄까지 */
+@media (max-width:375px){html.ui2 body #homeMain .nd .ivCard .ivK>span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}}
+/* 작은 단추: 모양은 그대로 두고 손가락이 닿는 자리만 넓힘 */
+html body .infB,html body #ctl#ctl .sc .stp button,html body .u2Tun .tunLvB,html body .lChF{position:relative}
+html body .infB::after{content:"";position:absolute;inset:-10px}
+html body #ctl#ctl .sc .stp button::after{content:"";position:absolute;inset:-7px -5px}
+html body .u2Tun .tunLvB::before{content:"";position:absolute;inset:-9px 0}
+html body .lChF::after{content:"";position:absolute;inset:-9px -12px}
 </style>
 <script>/* 2.4.0 다크모드: 지난번 어둡게였으면 저장해 둔 어두운 규칙을 먼저 붙임 (하얗게 번쩍이지 않게) */
 try { if (localStorage.getItem('kdp.dkon')) { var dk0 = JSON.parse(localStorage.getItem('kdp.dk') || 'null'); document.documentElement.classList.add('dark'); if (dk0 && dk0.css) { var st0 = document.createElement('style'); st0.id = 'dkCss'; st0.setAttribute('data-v', dk0.v); st0.textContent = dk0.css; document.head.appendChild(st0); } } } catch (e) { }
@@ -2942,7 +3027,7 @@ html.boot.dark{background-color:#1d1a18}
   <button class="btn" id="mhX">알겠어요</button>
 </div></div>
     <div id="pChW" hidden><div class="pSl" id="pChS"><div class="pSlI"><div id="pCh"></div></div></div><button type="button" class="pBand" id="pChT" aria-expanded="true" aria-controls="pChS"><b>채널</b><small id="pChN"></small><i class="pChev" aria-hidden="true"></i></button></div>
-    <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 [목록]에서 날짜를 고르세요.<br>구글 드라이브의 새 파일은 자동으로 내려받습니다.</div></div></div>
+    <div id="lyr"><div id="lyrIn"><div class="empty">왼쪽 위 목록 단추에서 Day를 고르세요.<br>새 Day는 저절로 내려받아요.</div></div></div>
     <div id="selbar"><b id="selN">0개 선택</b><button class="btn" id="bSelPlay1">1A 하나씩</button><button class="btn" id="bSelPlayA">A 전체</button><button class="btn" id="bSelAsk"><svg class="i"><use href="#i-ai"/></svg>AI 강사</button><button class="btn g" id="bSelClr">해제</button></div>
     <footer id="ctl">
       <button type="button" class="pBand" id="ctlT" aria-expanded="true" aria-controls="ctlB"><b>재생</b><i class="pChev" aria-hidden="true"></i></button>
@@ -3237,8 +3322,9 @@ function dkBuild(D) {
   D = D || document; const V = dkVars(D), sub = v => { for (let i = 0; i < 4 && /var\(/.test(v); i++) v = v.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g, (m, n, fb) => V[n] || fb || m); return v; };
   const out = [];
   const walk = (L, acc) => { for (const r of L) {
-    if (r.type === 1) { const d = []; const st = r.style;
-      for (let i = 0; i < st.length; i++) { const p = st[i]; if (p.startsWith('--')) continue; const k = dkKind(p); if (!k) continue; const v0 = st.getPropertyValue(p); if (!v0 || !/(#|rgb|white|black|var\()/i.test(v0)) continue;
+    if (r.type === 1) { const d = []; const st = r.style; if (/^html\.dark\b/.test(r.selectorText)) { acc.push(`${dkSel(r.selectorText)}{${st.cssText}}`); continue; }   // 2.15.3 손으로 적은 어두운 규칙은 바꾸지 않고 그대로, 저절로 바꾼 것보다 앞서게 (처음 화면에 밝은 하늘 그림이 다시 깔려 제목이 안 보이던 것)
+      for (let i = 0; i < st.length; i++) { const p = st[i]; if (p.startsWith('--')) continue; const k = dkKind(p); if (!k) continue; const v0 = st.getPropertyValue(p); if (!v0) continue;
+        if (!/(#|rgb|white|black|var\()/i.test(v0)) { if (p === 'background-image' ? /^(none|initial|unset|inherit)$|url\(/i.test(v0) : /^(none|transparent|initial|unset|inherit|currentcolor)$/i.test(v0) && /^(background-color|box-shadow|text-shadow|color|fill|stroke|border-(top|right|bottom|left)-color)$/.test(p)) d.push(`${p}:${v0}${st.getPropertyPriority(p) ? ' !important' : ''}`); continue; }   // 2.15.3 '없음 · 투명' 으로 되돌리는 줄도 다시 적음 (예전 노란 · 보라 바탕이 어두운 화면에만 되살아나던 것). 그림 줄도 함께 적어야 그림이 안 지워짐
         const v1 = dkVal(sub(v0), k); d.push(`${p}:${v1}${st.getPropertyPriority(p) ? ' !important' : ''}`); }   // 안 바뀐 색도 다시 적음 (어두운 규칙끼리 우선순위가 밝을 때와 같게)
       for (const p of DK_SH) { const v0 = st.getPropertyValue(p); if (!v0 || !/var\(/.test(v0)) continue; const v1 = dkVal(sub(v0), dkKind(p) || 'bd'); d.push(`${p}:${v1}${st.getPropertyPriority(p) ? ' !important' : ''}`); }   // var() 가 든 묶음 표기는 낱개로 안 풀림
       if (d.length) acc.push(`${dkSel(r.selectorText)}{${d.join(';')}}`); }
@@ -3611,6 +3697,15 @@ function tzShadow() {
   } catch (e) { }
 }
 setInterval(() => { if (!document.hidden && document.getElementById('vaultHost')) tzShadow(); }, 1500);
+/* 2.15.2 (오너: "대화방 찾기 화면" · "대화방내 찾기"): 아이폰에서 글쇠판이 올라오면 대화방 화면이 왼쪽 띠(24칸)로 좁아지던 것.
+   카톡 단추의 작은 그림과 '글쇠판이 올라온 화면'의 이름표가 같아(kb) 화면이 그림 크기로 줄었음 → 자료함 화면에서 이름을 가를 때까지 여기서 막음 */
+function vltKb() {
+  try {
+    const h = document.getElementById('vaultHost'), R = h && h.shadowRoot; if (!R || R.querySelector('#kbFix')) return;
+    const e = document.createElement('style'); e.id = 'kbFix'; e.textContent = '.p.kb{width:auto!important;margin:0!important;border-radius:0!important}'; R.insertBefore(e, R.firstChild);
+  } catch (e) { }
+}
+document.addEventListener('focusin', vltKb, true);   /* 어느 길로 열렸든 글을 쓰려고 누르는 그 순간에 이미 들어가 있음 */
 function tzApply() {
   try { TZ = tzMeasure(); tzDoc(document, TZ); } catch (e) { console.warn('tz', e); }
   tzFrames(); tzShadow();
@@ -5922,7 +6017,7 @@ function obRender() {
   } else {
     const pair = [rk + '_m', rk + '_f'];
     if (!OB.face) OB.face = (S.tkFace || {})[OB.i] || pair[OB.mg === 'F' ? 0 : 1];   // 처음엔 나와 다른 성별
-    h = `<div class="obH"><h1>누구와 대화할까요?</h1><p>${esc(p[0])} · AI는 <b style="color:var(--ink)">${esc(p[2])}</b> 역할이에요.</p></div>
+    h = `<div class="obH"><h1>누구와 대화할까요?</h1><p>${esc(p[0])} · AI는 <b class="obInk">${esc(p[2])}</b> 역할이에요.</p></div>
     <div class="obBd fill"><div class="obP">${pair.map(k => `<button data-f="${k}" class="${OB.face === k ? 'on' : ''}">${obFace(k)}<b>${/_m$/.test(k) ? '남자' : '여자'} 상대</b><small>${esc(p[2])}</small></button>`).join('')}</div>
     <p class="obNt">${pair.includes(OB.face) ? '' : '고른 얼굴: ' + esc(FACE_KO[OB.face.replace(/_[mf]$/, '')]) + ' · '}얼굴·목소리만 바뀌고 역할은 그대로예요.</p>
       <div class="obT"><b>다른 사람으로 바꾸기</b><span>80명 · 넘겨 보세요</span></div>
@@ -6615,14 +6710,15 @@ function itBar() {
   else { if (o.parentNode === m) $('#itLeft').before(o); if (i.parentNode) i.remove(); delete m.dataset.noswipe; }
 }
 /* 2.10.24 (오너: "캐릭터얼굴등 내 정보 수정이 있어야겠네"): 새 디자인 '내정보' 맨 위 내 프로필 칸 → 내 정보 수정
-   (친구에게 보일 얼굴 캐릭터 28가지 · 이름 · 한 줄 소개 · 접속 상태 보이기) · 이 기기에 저장 + 공부방(vault.js)이 Vault.setProfile 을 주면 거기로도 보냄
+   (친구에게 보일 얼굴 (2.15.1 부터 사진 또는 기본 하나 · 예전에 고른 캐릭터는 바꾸기 전까지 그대로) · 이름 · 한 줄 소개 · 접속 상태 보이기) · 이 기기에 저장 + 공부방(vault.js)이 Vault.setProfile 을 주면 거기로도 보냄
    (Vault.init 의 profile: meProf 로 공부방이 언제든 읽어 갈 수 있음 · 서버 저장과 친구 목록 표시는 자료함 작업 대화방 몫) */
 const ME_FACES = ['pmc_m', 'pmc_f', 'contractor_m', 'contractor_f', 'supervision_m', 'supervision_f', 'design_m', 'design_f', 'operator_m', 'operator_f', 'biz_m', 'biz_f', 'it_m', 'it_f',
   'med_m', 'med_f', 'fin_m', 'fin_f', 'trade_m', 'trade_f', 'sports_m', 'sports_f', 'life_m', 'life_f', 'travel_m', 'travel_f', 'trip_m', 'haru_f'];
+const meDef = () => { let h = ''; try { h = heroPic(); } catch (e) { } return ME_FACES.includes(h) ? h : 'travel_m'; };   /* 기본 얼굴: 내 역할의 캐릭터 */
 function meProf() {
-  const p = safeJSON(localStorage.getItem('kdp.prof')) || {}; let h = ''; try { h = heroPic(); } catch (e) { }
+  const p = safeJSON(localStorage.getItem('kdp.prof')) || {};
   const ph = typeof p.photo === 'string' && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.photo) && p.photo.length < 80000 ? p.photo : '';
-  return { face: p.face === 'photo' && ph ? 'photo' : ME_FACES.includes(p.face) ? p.face : ME_FACES.includes(h) ? h : 'travel_m', photo: ph, name: String(p.name || '').slice(0, 12), bio: String(p.bio || '').slice(0, 30), online: p.online !== false };
+  return { face: p.face === 'photo' && ph ? 'photo' : ME_FACES.includes(p.face) ? p.face : meDef(), photo: ph, name: String(p.name || '').slice(0, 12), bio: String(p.bio || '').slice(0, 30), online: p.online !== false };
 }
 /* 2.10.24 (오너: "자기사진도 캐릭터로 사용할수있게해줘"): 사진은 가운데를 정사각형으로 잘라 256px · 이 기기에서 줄인 뒤 저장 (원본은 보내지 않음) */
 function meFace(f, ph) { return f === 'photo' ? `background-image:url(${ph})` : `background-image:url(img/ui/role/${f}.webp)`; }
@@ -6639,23 +6735,26 @@ function meCardUI() {
   const p = meProf(), mf = c.querySelector('.meF'); mf.setAttribute('style', meFace(p.face, p.photo)); mf.classList.toggle('meP', p.face === 'photo');
   $('#meCN').textContent = p.name || '이름을 정해 주세요'; $('#meCB').textContent = p.bio || '친구에게 보일 얼굴 · 이름 · 한 줄 소개';
 }
-function meEdOpen() {
-  const E = $('#meEd'), p = meProf(); let face = p.face, photo = p.photo;
+function meEdOpen(o) {
+  const vm = !!(o && o.vm), E = $('#meEd'), p = meProf(); let face = p.face, photo = p.photo; if (vm && !p.name && o.nm) p.name = String(o.nm).trim().slice(0, 12); E.classList.toggle('vm', vm);
   E.innerHTML = `<div class="meIn"><div class="meHd"><b>내 정보 수정</b><button type="button" class="meX" aria-label="닫기">닫기</button></div>
     <div class="meTop"><i class="meF meBig" aria-hidden="true"></i><p>친구 목록과 대화방에 이렇게 보여요</p></div>
-    <div class="meLb">얼굴 고르기</div><div class="meGrid"><button type="button" class="mePh${face === 'photo' ? ' on' : ''}" aria-label="내 사진 쓰기"${photo ? ` style="background-image:url(${photo})"` : ''}><span>📷<br>내 사진</span></button><input type="file" id="mePhF" accept="image/*" hidden>${ME_FACES.map(f => `<button type="button" data-f="${f}" class="meF${f === face ? ' on' : ''}" style="${meFace(f)}" aria-label="캐릭터 ${f}"></button>`).join('')}</div>
+    <div class="meLb">얼굴</div><div class="meGrid"><button type="button" class="mePh"><i class="meF" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg></i><b></b></button><input type="file" id="mePhF" accept="image/*" hidden><button type="button" data-f="${meDef()}"><i class="meF" aria-hidden="true" style="${meFace(meDef())}"></i><b>기본</b></button></div>
     <label class="meLb" for="meNm">친구에게 보일 이름</label><input id="meNm" maxlength="12" placeholder="예: 지원 · 별명도 돼요" value="${esc(p.name)}">
     <label class="meLb" for="meBio">한 줄 소개</label><input id="meBio" maxlength="30" placeholder="예: 현장 영어 공부 중이에요" value="${esc(p.bio)}">
     <label class="meTg"><input type="checkbox" id="meOn"${p.online ? ' checked' : ''}><span><b>내 접속 상태 보이기</b><small>끄면 친구에게 온라인·오프라인이 안 보이고, 나도 친구 상태를 볼 수 없어요</small></span></label>
     <p class="meNote">사진은 이 휴대폰에서 작게 줄여 저장하고, 친구 목록과 대화방에만 보여요 · 원본은 보내지 않아요</p>
     <button type="button" class="btn meSv">저장</button></div>`;
   const big = E.querySelector('.meBig'), pb = E.querySelector('.mePh'), fi = E.querySelector('#mePhF');
-  const pv = () => { big.setAttribute('style', meFace(face, photo)); big.classList.toggle('meP', face === 'photo'); E.querySelectorAll('.meGrid .on').forEach(x => x.classList.remove('on')); (face === 'photo' ? pb : E.querySelector(`.meGrid [data-f="${face}"]`)).classList.add('on'); }; pv();
-  E.querySelectorAll('.meGrid button[data-f]').forEach(b => b.onclick = () => { face = b.dataset.f; pv(); });
+  const df = E.querySelector('.meGrid [data-f]'), pi = pb.querySelector('.meF');
+  const pv = () => { const ph = face === 'photo'; big.setAttribute('style', meFace(face, photo)); big.classList.toggle('meP', ph);
+    pi.setAttribute('style', photo ? meFace('photo', photo) : ''); pi.classList.toggle('meP', !!photo); pb.querySelector('b').textContent = !photo ? '사진 선택' : ph ? '사진 바꾸기' : '내 사진';
+    [[pb, ph], [df, face === df.dataset.f]].forEach(([x, on]) => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); }; pv();
+  df.onclick = () => { face = df.dataset.f; pv(); };
   pb.onclick = () => { if (photo && face !== 'photo') { face = 'photo'; pv(); return; } fi.click(); };
   fi.onchange = async () => { const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return;
-    try { photo = await mePhoto(f); face = 'photo'; pb.setAttribute('style', `background-image:url(${photo})`); pb.classList.add('has'); pv(); } catch (e) { toast('사진을 열지 못했어요 · 다른 사진으로 해 주세요', 3500); } };
-  const close = () => { E.hidden = true; E.innerHTML = ''; };
+    try { photo = await mePhoto(f); face = 'photo'; pv(); } catch (e) { toast('사진을 열지 못했어요 · 다른 사진으로 해 주세요', 3500); } };
+  const close = () => { E.hidden = true; E.innerHTML = ''; meEdX = null; if (vm && o.back) try { o.back(); } catch (e) { } }; meEdX = close;
   E.querySelector('.meX').onclick = close; E.onclick = e => { if (e.target === E) close(); };
   E.querySelector('.meSv').onclick = () => {
     const n = { face, photo: face === 'photo' ? photo : '', name: $('#meNm').value.trim().slice(0, 12), bio: $('#meBio').value.trim().slice(0, 30), online: $('#meOn').checked };
@@ -6667,7 +6766,8 @@ function meEdOpen() {
   };
   E.hidden = false;
 }
-$('#meCard').onclick = meEdOpen;
+let meEdX = null;   /* 열려 있으면 닫는 함수 ('뒤로'용) */
+$('#meCard').onclick = () => meEdOpen();
 function itStopUI() { const x = $('#itStop'); if (x) x.hidden = !(IT.on || LV.on || IT.mr || IT.say); $('#itp').classList.toggle('itRun', !!(IT.on || LV.on || IT.mr || IT.say)); }
 function itSt(t) { $('#itSt').textContent = t; }
 /* 2.4.3 (오너: "모든앱에서 마이크가 준비되면 알림소리를 줘 꺼지면 그것도 알림소리를 줘"): 마이크 켜짐·꺼짐 알림음 4가지 (설정 › 마이크 알림음 · 기본 D · 2.4.4)
@@ -9021,6 +9121,7 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: o => ivSend(o && o.url),   /* 2.10.78 o.url = 대화방 초대 주소 (자료함 1.17 부터) · 없으면 예전처럼 앱 초대 */   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
       go: t => vltOpen(t),   /* 2.10.65 공부방 1.15.0: 아이콘 숫자 · 알림을 눌러 켰을 때 그 공부방을 엶 */
+      me: () => meEdOpen({ vm: 1, back: () => vltOpen('me') }),   /* 2.15.1 '내정보' 맨 위 칸 (보통은 아래 vltMe 가 먼저 받음) */
       home: vltHome, expr: vltExpr, exprStop, card: vltCards, drama: () => { if (vltHome() === false) return; setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
   if (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) a.trans = (text, to, o) => { if (o && o.sec) return Promise.reject(new Error('보안 대화방에서는 번역을 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), to: /^(en|ja|ko)$/.test(to) ? to : 'ko', mode: 'tr' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오너: "번역 켜고" · 서버 5.19.16 fn msgAi · 설정에서 끌 수 있음 */
   if (S.vtFix !== false && verGE(AUTH.v, '5.19.16')) a.fix = (text, o) => { if (o && o.sec) return Promise.reject(new Error('보안 대화방에서는 오타 고치기를 쓰지 않아요')); const b = { tx: String(text || '').slice(0, 2000), mode: 'fix' }; return edgePost('msg', b, () => gsPost('msgAi', b)).then(r => (r && r.out) || ''); };   /* 2.10.56 오타 고치기 (공부방이 H.fix 를 쓰는 판부터 보임) */
@@ -9252,12 +9353,24 @@ function pnShow() {
   document.body.appendChild(w);
 }
 setTimeout(pnShow, 4000);
+function vltMe() {   /* 2.15.1 대화방 '내정보' 맨 위 칸(내 얼굴 · 이름)을 누르면 '내 정보 수정' 을 그 위에 띄움 */
+  const h = document.getElementById('vaultHost'), R = h && h.shadowRoot; if (!R || h.__me) return; h.__me = 1;
+  const nmT = b => { const n = b && b.querySelector('.g b'), t = n && n.firstChild; return t && t.nodeType === 3 ? t : null; };
+  /* 저장한 얼굴 · 이름 · 소개를 그 칸에 바로 (대화방은 서버 답에 바뀐 것이 있을 때만 다시 그림) */
+  const put = () => { try { const b = R.querySelector('[data-act="me"]'), p = meProf(); if (!b) return; const a = b.querySelector('.av'), t = nmT(b), ph = p.face === 'photo' && p.photo;
+    if (a) { a.className = ph ? 'av ph f-me' : 'av'; a.setAttribute('style', ph ? '' : meFace(p.face, '')); } if (t && p.name) t.nodeValue = p.name;
+    let s = b.querySelector('.g small:not(.el)'); if (p.bio && !s) { s = document.createElement('small'); b.querySelector('.g').appendChild(s); } if (s) { if (p.bio) s.textContent = p.bio; else s.remove(); } } catch (e) { } };
+  R.addEventListener('click', e => {
+    const b = e.target && e.target.closest && e.target.closest('[data-act="me"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault();
+    const t = nmT(b); meEdOpen({ vm: 1, nm: t && t.nodeValue !== '이름 없음' ? t.nodeValue : '', back: put });
+  }, true);
+}
 async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
   npAsk(); permCheck();
   try { ivPrep(); } catch (e) { }   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 */
   try { edgeWarm(); } catch (e) { }
-  try { await vltLoad(); if (!!Vault._tr !== (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) || !!Vault._fx !== (S.vtFix !== false && verGE(AUTH.v, '5.19.16'))) vltReinit(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch');   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
+  try { await vltLoad(); if (!!Vault._tr !== (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) || !!Vault._fx !== (S.vtFix !== false && verGE(AUTH.v, '5.19.16'))) vltReinit(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) ? tab : 'ch'); vltMe(); vltKb();   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
   catch (e) { toast(e.message); }
 }
 /* 2.10.34 (오너: "저 메세지 나오는데도 5~10초"): 초대 링크로 켜졌고 로그인되어 있으면, 회원 정보를 받는 동안에도 '초대 확인 중…' 을 띄움 (공부방이 열리거나 열 수 없다고 알릴 때 닫음) */
@@ -9285,8 +9398,8 @@ try { new MutationObserver(() => { const s = $('#vltN'), d = $('#ndNavN'), e = $
 /* 2.10.38 스토어 앱 '뒤로' 단추용 (스토어 작업 대화방 요청): isRootScreen = 학습 홈 맨 처음 (공부방 쪽 화면 · 홈 안 메뉴가 열려 있지 않음) → 앱을 내림
    appBack = 공부방 쪽(라운지 · 친구 · 공부방 · 자료함)이 열려 있으면 그 안에서 한 단계 뒤로 하고 true · 아니면 false (그때는 지금처럼 navBack) */
 window.isRootScreen = () => { try { return MODE === 'home' && !U2SUB && !document.getElementById('vaultHost'); } catch (e) { return false; } };
-window.appBack = () => { try { if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (!document.getElementById('vaultHost') && history.state && history.state.vlt) history.replaceState(null, ''); return true; } } catch (e) { } return false; };
-addEventListener('popstate', () => { if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
+window.appBack = () => { try { if (meEdX) { meEdX(); return true; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (!document.getElementById('vaultHost') && history.state && history.state.vlt) history.replaceState(null, ''); return true; } } catch (e) { } return false; };
+addEventListener('popstate', () => { if (meEdX && document.getElementById('vaultHost')) { meEdX(); history.pushState({ vlt: 1 }, ''); return; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
 setInterval(vltUI, 4000); setTimeout(vltUI, 800);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max') + `<span>${on ? '원래대로' : '크게'}</span>`; $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
@@ -9559,12 +9672,20 @@ function pFold(el, key, on, now) {   // 2.9.34 (오너: "눌렀을때는 바로,
   if (now) { el.classList.add('pNow'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('pNow'))); }
   el.classList.add('pAn'); el.classList.toggle('pFd', on);
   const b = el.querySelector('.pBand'); if (b) { b.setAttribute('aria-expanded', on ? 'false' : 'true'); b.title = (on ? '펼치기' : '접기'); }
-  try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) { }
+  if (!lowScr()) try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) { }   // 가로로 돌린 동안 바꾼 것은 기억하지 않음
   clearTimeout(el._pt); el._pt = setTimeout(() => { if (!el.classList.contains('pFd')) el.classList.remove('pAn'); }, 480);
+}
+/* 2.15.3 가로로 돌린 휴대폰 (폭 560 이상 · 높이 480 이하): 채널 칸이 저절로 접혀 가사 · Day 목록이 보임 (전에는 가사 자리가 28px, 목록 자리는 0). 세우면 기억해 둔 모양으로 */
+var LOWQ = null, LOW_L = 0;
+function lowScr() { if (!LOWQ && window.matchMedia) LOWQ = matchMedia('(min-width:560px) and (max-height:480px)'); return !!(LOWQ && LOWQ.matches); }
+function lowFit() {
+  const w = $('#pChW'); if (!w) return; const low = lowScr(); let f = 0; try { f = localStorage.getItem('kdp.pChF') === '1'; } catch (e) { }
+  pFold(w, 'kdp.pChF', low || f, 1); LOW_L = 0; const l = $('#lCh .lChF'); if (l) { l.remove(); lChFold(1); }
 }
 (function () {
   const w = $('#pChW'), c = $('#ctl'); if (!w || !c) return;
-  if (localStorage.getItem('kdp.pChF') === '1') pFold(w, 'kdp.pChF', true, 1);
+  if (localStorage.getItem('kdp.pChF') === '1' || lowScr()) pFold(w, 'kdp.pChF', true, 1);
+  try { if (LOWQ) LOWQ.addEventListener ? LOWQ.addEventListener('change', lowFit) : LOWQ.addListener(lowFit); } catch (e) { }
   if (localStorage.getItem('kdp.ctlF') === '1') pFold(c, 'kdp.ctlF', true, 1);
   $('#pChT').onclick = () => { if (w._dg) { w._dg = 0; return; } pFold(w, 'kdp.pChF', undefined, 1); }; $('#ctlT').onclick = () => { if (c._dg) { c._dg = 0; return; } pFold(c, 'kdp.ctlF', undefined, 1); };
   pDrag(w, 'kdp.pChF', 1); pDrag(c, 'kdp.ctlF', -1);
@@ -9620,12 +9741,12 @@ function lChUI() {
 /* 2.12.5 (오너: "드라마 재생목록 화면의 채널 칸을 숨길 수 있게"): 채널 칸 접기 · 펴기 (접으면 지금 채널 이름 한 줄) · 이 기기에 기억 */
 function lChFold(on) {
   const box = $('#lCh'); if (!box) return; box.classList.remove('fold', 'open'); if (!on) return;
-  let f = 0; try { f = localStorage.getItem('kdp.lchf') === '1'; } catch (e) { }
+  let f = 0; try { f = localStorage.getItem('kdp.lchf') === '1'; } catch (e) { } const low = lowScr(); if (low) f = !LOW_L;
   const n = ((box.querySelector('.tunC.on b') || {}).textContent || '').trim(), c = ((box.querySelector('.tunC.on em') || {}).textContent || '').trim();
   const b = document.createElement('button'); b.type = 'button'; b.className = 'lChF'; b.setAttribute('aria-expanded', f ? 'false' : 'true');
   b.innerHTML = f ? `<span>📻 ${esc(c)}${n ? ' · ' + esc(n) : ''}</span><i>채널 펴기 ▾</i>` : '<i>채널 접기 ▴</i>';
   box.insertBefore(b, box.firstChild); box.classList.add(f ? 'fold' : 'open');
-  b.onclick = e => { e.stopPropagation(); try { localStorage.setItem('kdp.lchf', f ? '0' : '1'); } catch (x) { } box.querySelector('.lChF').remove(); lChFold(1); };
+  b.onclick = e => { e.stopPropagation(); if (lowScr()) LOW_L = f ? 1 : 0; else try { localStorage.setItem('kdp.lchf', f ? '0' : '1'); } catch (x) { } box.querySelector('.lChF').remove(); lChFold(1); };
 }
 /* 2.9.12 (오너: "채널 돌릴때마다 너무 시간이 오래걸리면 안되고 채널 마무리되면 불러와야지"):
    ‹ › · 밀기 = 이름만 바로 바뀜 · 1.5초 멈추면 그 채널만 불러옴 · 한 번 연 채널은 기억해 두었다가 바로 보여 줌 (뒤에서 새로 확인) */
@@ -10346,7 +10467,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.15.0';
+const VER = '2.15.3';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
@@ -10475,6 +10596,8 @@ function moreChk() {
 $('#moreHint button').onclick = () => { const e = $('#moreHint')._e; if (e) e.scrollBy({ top: Math.round(e.clientHeight * .6), behavior: 'smooth' }); };
 document.addEventListener('scroll', () => { if ($('#moreHint').classList.contains('on')) moreChk(); }, true);
 addEventListener('resize', moreChk); setInterval(moreChk, 800);
+/* 2.15.3 화면을 바꿔 누르면 바로 다시 봄 (전에는 0.8초 동안 앞 화면의 '아래에 더 있어요' 가 다음 화면의 단추를 가렸음) */
+for (const ev of ['click', 'popstate']) addEventListener(ev, () => { if ($('#moreHint').classList.contains('on')) { requestAnimationFrame(moreChk); setTimeout(moreChk, 160); } }, true);
 </script>
 <script src="native/store.js"></script>
 </body>
