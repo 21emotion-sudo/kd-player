@@ -502,6 +502,8 @@ function vfOpen(url) {
   if (!m || !/^https:\/\/(www\.)?malnmal\.com\//.test(url)) return false;
   try { localStorage.setItem('kdp.vf', JSON.stringify({ v: m[1], at: Date.now() })); } catch (e) { }
   if (new URLSearchParams(location.search).get('vf') === m[1]) return false;
+  // 12-28 통화 중이면 화면을 새로 열지 않음(통화가 끊김) → 적어 둔 kdp.vf 로 다음에 열 때 이어 감
+  if (liveCall() || (typeof window.inCall === 'function' && (() => { try { return window.inCall(); } catch (e) { return false; } })())) { try { toast('통화가 끝나면 초대를 이어서 열어요'); } catch (e) { } return false; }
   location.replace(location.pathname + '?vf=' + m[1]);
   return true;
 }
