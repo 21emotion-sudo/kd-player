@@ -1,15 +1,16 @@
-// 말앤말 데스크탑 시험판 – 지금 공개판 화면(malnmal.com)을 전용 창에 띄웁니다.
+// 말앤말 데스크탑 – 지금 공개판 화면(malnmal.com)을 전용 창에 띄웁니다. 창을 닫아도 시계 옆에 남아 새 글과 전화를 알립니다.
 // 화면 코드는 인터넷에서 오므로, 그 코드에 컴퓨터를 만질 힘을 주지 않습니다 (sandbox · contextIsolation · nodeIntegration 끔).
-const { app, BrowserWindow, Menu, session, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, nativeTheme, powerMonitor, safeStorage, session, shell } = require('electron');
 const path = require('path'), fs = require('fs');
-const { appUrl, isApp, outside, allowed } = require('./rules');
+const { appUrl, isApp, outside, allowed } = require('./rules'), { signIn } = require('./google'), makeKeys = require('./keys');
 
 const DEV = !app.isPackaged;
 const HOME = appUrl(DEV ? process.env.MNM_URL : '');   // 다른 주소는 개발할 때만 (설치판은 언제나 공개판)
 const BG = '#fae6d9';
 // 설치판은 file: 주소로 앱 안 파일을 열지 못하게 잠가 두었으므로(electronFuses) 글로 읽어서 띄움
 const OFFLINE = 'data:text/html;charset=utf-8,' + encodeURIComponent(fs.readFileSync(path.join(__dirname, 'offline.html'), 'utf8'));
-let win = null;
+const pic = (n, scaleFactor) => nativeImage.createFromBuffer(fs.readFileSync(path.join(__dirname, n)), { scaleFactor });
+let win = null, tray = null, keys = null, quitting = false, locked = false, count = 0, note = null;
 
 app.setPath('userData', path.join(app.getPath('appData'), 'MalNMal' + (DEV ? '-dev' : '')));
 if (DEV && process.env.MNM_DATA) app.setPath('userData', process.env.MNM_DATA);
@@ -27,6 +28,66 @@ function saveState() { try { if (win && !win.isMaximized() && !win.isMinimized()
 /** 밖으로 가는 링크는 이 창이 아니라 PC 의 기본 브라우저 · 메일 앱에서 */
 function openOutside(url) { if (outside(url)) shell.openExternal(url).catch(() => { }); }
 
+/* ---------- 알림 · 시계 옆 ---------- */
+const optFile = () => path.join(app.getPath('userData'), 'options.json');
+let opt = null; const opts = () => { if (!opt) { opt = { note: true, told: false }; try { const o = JSON.parse(fs.readFileSync(optFile(), 'utf8')); for (const k in opt) if (typeof o[k] === 'boolean') opt[k] = o[k]; } catch (e) { } } return opt; };
+const setOpt = (k, v) => { opts()[k] = v; try { fs.writeFileSync(optFile(), JSON.stringify(opt)); } catch (e) { } };
+/** 사람이 보고 있을 수 있는 창인지 (숨김 · 내려놓음 · 컴퓨터 잠금이면 아님) */
+const seen = w => !!w && !w.isDestroyed() && w.isVisible() && !w.isMinimized() && !locked;
+const tellFg = w => { if (!w.isDestroyed()) w.webContents.send('mnm-fg', seen(w)); };
+function show(kind) {
+  if (!win) create(); else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+  if (kind) win.webContents.send('mnm-open', kind);
+}
+function say(body, kind) {
+  if (note) note.close(); note = null; if (!Notification.isSupported()) return;
+  const n = note = new Notification({ title: '말앤말', body, timeoutType: kind === 'call' ? 'never' : 'default' });
+  n.on('click', () => show(kind)); n.on('close', () => { if (note === n) note = null; }); n.show();
+}
+/** 새 글 수: 늘었고 창을 보고 있지 않을 때만 알림. 이름과 글 내용은 넣지 않음 */
+function badge(n) {
+  const more = n > count; count = n; app.setBadgeCount(n);
+  if (win && process.platform === 'win32') win.setOverlayIcon(n ? pic('dot.png', 2) : null, n ? `새 글 ${n}개` : '');
+  if (tray) tray.setToolTip(n ? `말앤말 · 새 글 ${n}개` : '말앤말');
+  if (more && !seen(win) && opts().note) say(`새 글이 ${n}개 있어요`, 'msg');
+}
+let calling = false;
+function ring(on) {
+  if (on === calling) return; calling = on; if (win) win.flashFrame(on && !win.isFocused());
+  if (on && !seen(win)) say('음성 통화가 왔어요 · 눌러서 받기', 'call'); else if (!on && note) { note.close(); note = null; }
+}
+const auto = () => app.getLoginItemSettings({ args: ['--hidden'] }).openAtLogin;
+function trayMenu() {
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: '말앤말 열기', click: () => show() }, { type: 'separator' },
+    { label: '새 글 알림', type: 'checkbox', checked: opts().note, click: i => setOpt('note', i.checked) },
+    { label: '컴퓨터를 켤 때 같이 켜기', type: 'checkbox', enabled: !DEV, checked: !DEV && auto(), click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) },
+    { type: 'separator' }, { label: '끝내기', click: () => app.quit() },
+  ]));
+}
+function makeTray() { try { tray = new Tray(pic('tray.png', 2)); tray.setToolTip('말앤말'); tray.on('click', () => show()); trayMenu(); } catch (e) { tray = null; } }   // 못 만들면 창을 닫을 때 앱도 끝남
+
+/* ---------- 화면이 부르는 것: 이 앱 화면의 맨 위 문서만 ---------- */
+const box = {
+  available: async () => await safeStorage.isAsyncEncryptionAvailable() && (process.platform !== 'linux' || DEV),
+  lock: t => safeStorage.encryptStringAsync(t),
+  open: async b => { const r = await safeStorage.decryptStringAsync(b); return typeof r === 'string' ? r : r.result; },
+};
+const KEY = ['available', 'make', 'wrap', 'unwrap', 'drop', 'list'];
+ipcMain.handle('mnm', async (e, f, a, b, c) => {
+  const w = BrowserWindow.fromWebContents(e.sender), main = !!w && w === win;
+  if (!w || !e.senderFrame || e.senderFrame !== e.sender.mainFrame || !isApp(e.senderFrame.url, HOME)) return { err: 'DENIED' };
+  try {
+    if (f === 'ready') { tellFg(w); return {}; }
+    if (f === 'key' && KEY.includes(a)) return { v: await keys[a](b, c) };
+    if (!main) return { err: 'DENIED' };
+    if (f === 'badge') { badge(Number.isInteger(a) && a > 0 ? Math.min(a, 9999) : 0); return {}; }
+    if (f === 'call') { ring(!!a); return {}; }
+    if (f === 'google') { const r = await signIn(a, u => shell.openExternal(u)); if (r.code) show(); return r.e ? { err: r.e } : { v: r }; }
+    return { err: 'DENIED' };
+  } catch (x) { return { err: /^[A-Z_]{2,20}$/.test(x.code || '') ? x.code : 'FAIL' }; }
+});
+
 function guard(wc) {
   wc.setWindowOpenHandler(({ url }) => {
     if (isApp(url, HOME)) { setImmediate(() => child(url)); return { action: 'deny' }; }   // 설명서 · 약관
@@ -43,23 +104,30 @@ function guard(wc) {
     if (t.length) Menu.buildFromTemplate(t).popup();
   });
 }
-const prefs = () => ({ preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false, spellcheck: false, backgroundThrottling: false, devTools: DEV });
+const prefs = () => ({ preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', devTools: DEV });   // 마지막 것: 켤 때 숨어 있어도 전화 벨이 울리게
 
+const watch = w => { for (const k of ['show', 'hide', 'minimize', 'restore']) w.on(k, () => tellFg(w)); };
 function child(url) {
   const w = new BrowserWindow({ width: 900, height: 860, backgroundColor: BG, autoHideMenuBar: true, title: '말앤말', webPreferences: prefs() });
-  guard(w.webContents); w.loadURL(url).catch(() => { });
+  watch(w); guard(w.webContents); w.loadURL(url).catch(() => { });
 }
 
-function create() {
+function create(hidden) {
   win = new BrowserWindow({ ...readState(), minWidth: 360, minHeight: 560, backgroundColor: BG, autoHideMenuBar: true, title: '말앤말', show: false, webPreferences: prefs() });
   const wc = win.webContents;
-  guard(wc);
-  // 구글은 앱 안에 끼운 화면에서의 로그인을 금지함 → 단추를 숨기고 메일 인증코드만 (2단계에서 PC 브라우저를 여는 방식으로)
-  wc.on('dom-ready', () => wc.insertCSS('#gGoogle{display:none!important}').catch(() => { }));
+  guard(wc); watch(win);
+  // 구글은 앱 안에 끼운 화면에서의 로그인을 금지함 → 웹용 단추는 숨김. 화면이 데스크탑용 단추를 그리면(class desk) 보임
+  wc.on('dom-ready', () => wc.insertCSS('#gGoogle:not(.desk){display:none!important}').catch(() => { }));
+  wc.on('did-start-navigation', e => { if (e.isMainFrame && !e.isSameDocument) ring(false); });
   wc.on('did-fail-load', (e, code, desc, url, main) => { if (main && code !== -3) win.loadURL(OFFLINE).catch(() => { }); });
   wc.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit') load(); });
-  win.once('ready-to-show', () => win.show());
-  win.on('close', saveState);
+  if (!hidden || !tray) win.once('ready-to-show', () => win.show());
+  win.on('focus', () => win.flashFrame(false));
+  win.on('close', e => {
+    saveState(); if (quitting || !tray) return; e.preventDefault(); win.hide();
+    if (!opts().told) { setOpt('told', true); say('창을 닫아도 시계 옆에 남아 새 글을 알려 드려요. 완전히 끝내려면 시계 옆 그림을 오른쪽 단추로 눌러 주세요.'); }
+  });
+  if (process.platform === 'win32') win.on('query-session-end', () => { quitting = true; });
   win.on('closed', () => { win = null; });
   load();
 }
@@ -76,13 +144,16 @@ function menu() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+  app.on('second-instance', () => { show(); });
+  app.on('before-quit', () => { quitting = true; });
   app.whenReady().then(() => {
     const s = session.defaultSession;
     s.setPermissionRequestHandler((wc, perm, cb, d) => cb(allowed(perm, d.requestingUrl || (wc && wc.getURL()) || '', HOME)));
     s.setPermissionCheckHandler((wc, perm, origin) => allowed(perm, origin, HOME));
-    menu(); create();
-    app.on('activate', () => { if (!win) create(); });
+    keys = makeKeys(path.join(app.getPath('userData'), 'keys'), box);
+    for (const [k, v] of [['lock-screen', true], ['unlock-screen', false]]) powerMonitor.on(k, () => { locked = v; BrowserWindow.getAllWindows().forEach(tellFg); });
+    menu(); makeTray(); create(process.argv.includes('--hidden'));
+    app.on('activate', () => show());
   });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }

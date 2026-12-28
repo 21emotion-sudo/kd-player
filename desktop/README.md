@@ -1,12 +1,14 @@
-# 말앤말 데스크탑 시험판
+# 말앤말 데스크탑
 
-계획과 비교: [PLAN.md](PLAN.md)
+계획과 비교: [PLAN.md](PLAN.md) · 화면과 서버에 필요한 것: [WEB.md](WEB.md)
 
 ```
 npm ci
 npm start                               # 공개판(malnmal.com)을 전용 창에
 node test/rules.cjs                     # 주소 · 허락 규칙
 xvfb-run -a node test/smoke.cjs [사진 폴더]   # 로그인 → 재생 (가짜 서버, playwright 필요, root 가 아닌 사용자로)
+node test/unit.cjs                      # 구글 로그인 길 · 열쇠 보관
+xvfb-run -a node test/desk.cjs [사진 폴더]    # 구글 · 알림 · 전화 · 열쇠 (WEB.md 의 고칠 곳을 넣은 화면으로)
 npm run dist:win                        # 윈도우 설치 파일 (윈도우에서)
 ```
 

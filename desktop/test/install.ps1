@@ -14,9 +14,18 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object System.Drawing.Bitmap $b.Width, $b.Height
 [System.Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size); $m.Save("$PWD\shots\installed.png")
 if ($p.MainWindowTitle -notlike '*인터넷 연결 안 됨*') { throw '인터넷이 없을 때의 안내 화면이 뜨지 않음' }
+$p.CloseMainWindow() | Out-Null; Start-Sleep 3; $p.Refresh()
+if ($p.HasExited) { throw '창을 닫으니 앱이 꺼짐 (시계 옆에 남아야 함)' }
+$again = Start-Process $exe.FullName -PassThru; Start-Sleep 5; $p.Refresh()
+if (-not $again.HasExited -or -not $p.MainWindowTitle) { throw '다시 켰을 때 남아 있던 창이 열리지 않음' }
+'창 닫기 → 시계 옆 → 다시 열기 OK'
+$run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+if (-not (Test-Path $run)) { New-Item $run -Force | Out-Null }
+New-ItemProperty $run -Name com.malnmal.desktop -Value "`"$($exe.FullName)`" --hidden" -Force | Out-Null
 Get-Process MalNMal | Stop-Process -Force; Start-Sleep 2
 $un = Get-ChildItem $exe.Directory -Filter 'Uninstall*.exe' | Select-Object -First 1
 Start-Process $un.FullName -ArgumentList '/S' -Wait
 for ($i = 0; $i -lt 20 -and (Test-Path $exe.FullName); $i++) { Start-Sleep 1 }
 if (Test-Path $exe.FullName) { throw '지워지지 않음' }
+if ((Get-ItemProperty $run).'com.malnmal.desktop') { throw '같이 켜기 설정이 남음' }
 '설치 · 켜기 · 지우기 OK'
