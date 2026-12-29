@@ -4,7 +4,7 @@ const { serve, net, EM, args } = require('./fake.cjs'), SHOT = process.argv[2] |
 (async () => {
   let raw = false, named = 0, nonce = '', chal = ''; const srv = serve(PORT, (n, s) => raw && n === 'lib/vault.js' ? 'window.Vault = { init() { }, badge() { }, open() { }, warm() { } };' : s), data = fs.mkdtempSync(path.join(os.tmpdir(), 'mnd-')), CODE = '4/0AbCd-efgh_ijkl';
   // 가짜 대화방 서버: 숫자 묻기(n)에만 답하고, 새 글 · 전화 소식을 밀어 줌
-  const L = { n: 0, ws: null, ops: [] }; const live = x => x.context().routeWebSocket(/^ws:\/\/127\.0\.0\.1:9\//, ws => { L.ws = ws; ws.onMessage(t => { if (t === 'ping') return ws.send('pong'); const m = JSON.parse(t); if (!m.i) return; L.ops.push(m.b.op); ws.send(JSON.stringify(m.b.op === 'n' ? { i: m.i, ok: true, r: { n: L.n, k: {}, reg: 1, v: '1.9.5' } } : { i: m.i, ok: false, e: '시험에 없음' })); }); });
+  const L = { n: 0, ws: null, ops: [] }; const live = x => x.context().routeWebSocket(/^ws:\/\/127\.0\.0\.1:9\//, ws => { L.ws = ws; ws.onMessage(t => { if (t === 'ping') return ws.send('pong'); const m = JSON.parse(t); if (m.b && m.b.op === 'see') L.see = m.b; if (!m.i) return; L.ops.push(m.b.op); ws.send(JSON.stringify(m.b.op === 'n' ? { i: m.i, ok: true, r: { n: L.n, k: {}, reg: 1, v: '1.9.6' } } : { i: m.i, ok: false, e: '시험에 없음' })); }); });
   const more = {
     vault: p => { if (p.op === 'where') return { u: 'ws://127.0.0.1:9', k: 'KEY', l: 3600000 }; throw new Error('새 판으로 옮겼어요'); },
     gcode: p => { a.equal(p.code, CODE); a.equal(p.nonce, nonce); a.match(p.ru, /^http:\/\/127\.0\.0\.1:\d+$/); a.equal(crypto.createHash('sha256').update(p.ver).digest('base64url'), chal); return { cred: 'ID-TOKEN', name: '김시험' }; },
@@ -36,14 +36,18 @@ const { serve, net, EM, args } = require('./fake.cjs'), SHOT = process.argv[2] |
     // 진짜 자료함 화면(대화방은 닫힌 채) + 가짜 대화방 서버
     for (let i = 0; i < 100 && !(L.ws && L.ops.includes('n')); i++) { if (i % 20 === 0) await pg.evaluate(() => { Vault.badge(true); }); await wait(100); } a.ok(L.ws, '대화방 서버에 이어지지 않음'); await wait(300); await notes(); const push = o => L.ws.send(JSON.stringify(o));
     L.n = 2; push({ push: 'new' }); await wait(700); a.deepEqual(await notes(), ['새 글이 2개 있어요']); push({ push: 'new' }); await wait(700); a.deepEqual(await notes(), []); step('새 글 소식 → 화면 → 알림 한 번 (숫자가 그대로면 없음)');
-    push({ push: 'call', on: 1, r: 'r1' }); await wait(500); a.deepEqual(await notes(), ['음성 통화가 왔어요 · 눌러서 받기']); push({ push: 'call', on: 0, r: 'r1' }); await wait(300);
+    push({ push: 'call', on: 1, r: 'r1' }); await wait(500); a.deepEqual(await notes(), ['음성 통화가 왔어요 · 눌러서 받기']); push({ push: 'call', on: 0, r: 'r1' }); await wait(300); a.match(String(L.see && L.see.dv), /^[^.]+\..+$/); a.equal(L.see.v, 0);
+    // 옴과 끊김이 함께 옴 → 알림이 남지 않음 · 두 사람이 함께 걸면 한 사람이 끊어도 알림이 남음
+    await main(() => { global.C = []; const p = global.L.constructor.prototype, c = p.close; p.close = function () { global.C.push(this.body); return c.call(this); }; }); const shut = () => main(() => global.C.splice(0).filter(x => /통화/.test(x)).length);
+    push({ push: 'call', on: 1, r: 'r2' }); push({ push: 'call', on: 0, r: 'r2' }); await wait(500); a.equal((await notes()).length, await shut());
+    push({ push: 'call', on: 1, r: 'r3' }); await wait(300); push({ push: 'call', on: 1, r: 'r4' }); await wait(300); a.ok((await notes()).length >= 1); await shut(); push({ push: 'call', on: 0, r: 'r3' }); await wait(300); a.equal(await shut(), 0); push({ push: 'call', on: 0, r: 'r4' }); await wait(300); a.equal(await shut(), 1); step('전화 소식: 옴과 끊김이 함께 와도 남지 않음 · 두 사람 중 하나만 끊으면 그대로');
     const w1 = L.ws; await w1.close(); for (let i = 0; i < 80 && L.ws === w1; i++) await wait(100); a.notEqual(L.ws, w1); await wait(400); await notes(); L.n = 3; push({ push: 'new' }); await wait(700); a.deepEqual(await notes(), ['새 글이 3개 있어요']); step('대화방을 닫아 둔 때의 전화 소식 · 숨은 동안 끊긴 연결도 다시 이음');
     await W('show'); await wait(200);
     // 앱과의 약속 하나씩: 화면이 고른 글만, 숫자로는 알리지 않음
     const D = (f, ...v) => pg.evaluate(([f, v]) => { KDP_DESKTOP[f](...v); }, [f, v]); await D('caps', { msg: 1, call: 1 }); await D('msg', { n: 3 }); await wait(200); a.deepEqual(await notes(), []); await W('close'); await wait(200); await notes();
     await pg.evaluate(() => navigator.setAppBadge(7)); await wait(200); a.deepEqual(await notes(), []); await D('msg', { n: 7, sum: 0 }); await wait(150); await D('msg', { n: 9, sum: 1 }); await wait(150); await D('msg', { n: '<b>' }); await wait(200); a.deepEqual(await notes(), ['새 글이 7개 있어요', '안 읽은 글이 9개 모였어요', '새 글이 있어요']); step('화면이 고른 새 글만 알림 (두 번 알리지 않음)');
     // 대화방을 열지 않은 화면의 전화: 창이 보여도 알림 · 누르면 f('call') · call(0) 은 여러 번 와도 됨 · 새 글이 전화 알림을 지우지 않음
-    await pg.evaluate(() => { window.OP = []; KDP_DESKTOP.onOpen(k => { OP.push(k); }); }); await W('show'); await D('call', 1); await wait(200); a.deepEqual(await notes(), []); await D('call', 0); await D('call', 0); await main(() => { global.C = []; const c = global.L.constructor.prototype.close; global.L.constructor.prototype.close = function () { global.C.push(this.body); return c.call(this); }; });
+    await pg.evaluate(() => { window.OP = []; KDP_DESKTOP.onOpen(k => { OP.push(k); }); }); await W('show'); await D('call', 1); await wait(200); a.deepEqual(await notes(), []); await D('call', 0); await D('call', 0); await main(() => { global.C = []; });
     await D('call', 1, { shut: 1 }); await wait(200); a.deepEqual(await notes(), ['음성 통화가 왔어요 · 눌러서 받기']); await main(() => { global.L.emit('click'); }); await wait(200); a.deepEqual(await pg.evaluate(() => OP), ['call']);
     await W('close'); await D('msg', { n: 1 }); await wait(200); a.ok(!(await main(() => global.C)).includes('음성 통화가 왔어요 · 눌러서 받기')); await D('call', 0); await D('call', 0); await wait(200); a.equal((await main(() => global.C)).filter(x => /통화/.test(x)).length, 1); await W('show'); await wait(200); await notes(); step('대화방을 닫아 둔 때의 전화: 창이 보여도 알림 · 끊기면 지움');
     // 대화방 창: 화면의 winOpen 과 같은 부름
