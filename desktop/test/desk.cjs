@@ -70,6 +70,7 @@ const { serve, net, EM, args } = require('./fake.cjs'), SHOT = process.argv[2] |
     raw = true; app = await boot(); pg = await app.firstWindow(); await pg.waitForFunction(() => typeof AUTH !== 'undefined' && AUTH.t === 'TOK', null, { timeout: 20000 }); if (kv) a.equal(await pg.evaluate(([i, w]) => KDP_VKEY.unwrap(i, w), [id, kv[4]]), 'YWJjZA==');
     await pg.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); }); await pg.reload(); await pg.waitForLoadState(); await wait(300);
     await pg.evaluate(() => { window.VC = 0; document.addEventListener('visibilitychange', () => { window.VC++; }); }); await W('hide'); await wait(200); a.deepEqual(await pg.evaluate(() => [document.hidden, VC]), [true, 1]); await W('show'); await wait(200); a.deepEqual(await pg.evaluate(() => [document.hidden, VC]), [false, 2]); step('자료함이 옛 판인 화면: 숨기면 숨은 것으로 앎 · 껐다 켜도 열쇠가 그대로');
+    a.equal(await pg.evaluate(async () => { await vltLoad(); return !!Vault.tabs; }), false); await pg.evaluate(() => navigator.clearAppBadge()); await wait(100);   // 새로 열기 전에 진짜 화면이 남긴 숫자를 지움
     await notes(); await W('hide'); await wait(200); await notes();
     await pg.evaluate(() => navigator.setAppBadge(2)); await wait(200); a.deepEqual(await notes(), ['새 글이 2개 있어요']);
     await pg.evaluate(() => navigator.setAppBadge(1)); await wait(200); a.deepEqual(await notes(), []); await main(() => global.L.emit('click')); await wait(300); a.equal((await W('isVisible'))[1], true);
