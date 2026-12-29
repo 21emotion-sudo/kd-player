@@ -117,7 +117,7 @@ function renderToday(): void {
   else renderHome()
 }
 
-const SCOPE_LABEL: Record<Scope, string> = { today: '오늘', yest: '어제', week: '금주에', month: '금월에', all: '지금까지' }
+const SCOPE_LABEL: Record<Scope, string> = { today: '오늘', yest: '어제', week: '이번 주에', month: '이번 달에', all: '지금까지' }
 /** '어제' 칸: 화~토는 어제, 일·월요일은 금요일부터 어제까지 (주말엔 새 단어가 없으니) */
 const yestLong = () => prevWeekday(today()) === today() - 1
 
@@ -1090,13 +1090,13 @@ function renderSettings(): void {
       '순위·읽는 법·한글 발음·품사·예문은 자동으로 만든 것이라 틀린 곳이 있을 수 있어요.'
   } else
   $('info').textContent =
-    `${fmt(dc.total)}개 — 일상 영어 ${fmt(dc.daily ?? 0)} (구동사·대화 표현·일상 단어, 자동 생성) · 회의 표현 ${fmt(dc.base)} · 건축·공사 ${fmt(dc.aec)} (Reply Coach ${source.commit || '?'} 용어집). ` +
+    `${fmt(dc.total)}개 — 일상 영어 ${fmt(dc.daily ?? 0)} (구동사·대화 표현·일상 단어, 자동 생성) · 회의 표현 ${fmt(dc.base)} · 건축·공사 ${fmt(dc.aec)}. ` +
     '순위·발음기호·품사·예문·소리는 자동으로 만든 것이라 틀린 곳이 있을 수 있어요.' +
     (ACCESS.free
       ? ` 지금은 무료 회원이라 드라마 다이어리 Day 1~${ACCESS.freeKd}의 단어(${fmt(items.length)}개)만 받아요.` +
         (ACCESS.locked?.words ? ` 업무·일상 단어 ${fmt(ACCESS.locked.words)}개는 구독하면 열려요.` : '')
       : '')
-  $('ver').textContent = `빌드 ${__BUILD__}`
+  $('ver').textContent = `판 ${__BUILD__.slice(0, 4)}.${__BUILD__.slice(4, 6)}.${__BUILD__.slice(6, 8)}`
   audioInfo()
 }
 chips('set-fs', String(state.fs), (v) => {
@@ -1242,9 +1242,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   //  home:1 → 새 말N말는 처음 화면으로 넘어감 (옛 말N말는 kdv:'close' 만 보고 단어장만 닫음)
   back.className = 'to-player'
   // 2026-12-17 (오너: "처음화면이 남아있으면 안 되는 거지 말통 아이콘이 와야지"): '처음 화면' 글자 → 말N말 로고 (누르면 말N말 처음 화면)
-  back.innerHTML = '<img class="mt-logo" src="maltong.webp" alt="" aria-hidden="true"><span>말N말</span>'
-  back.title = '말N말 처음 화면으로'
-  back.setAttribute('aria-label', '말N말 처음 화면으로')
+  back.innerHTML = '<img class="mt-logo" src="maltong.webp" alt="" aria-hidden="true"><span>말앤말</span>'
+  back.title = '말앤말 처음 화면으로'
+  back.setAttribute('aria-label', '말앤말 처음 화면으로')
   back.addEventListener('click', () => (embedded ? parent.postMessage({ kdv: 'close', home: 1 }, location.origin) : (location.href = '../')))
   tabs.insertBefore(back, tabs.firstChild)
   // 2026-12-18 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말통우측옆에 하나 만들어줘"): 말N말 안에서 열렸을 때만 로고 옆 ‹ 이전 = 단어장을 닫고 열기 전 화면으로
@@ -1293,7 +1293,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   if (ACCESS.err) {
     const msg: Record<string, string> = {
-      login: '단어장은 말N말 구독 회원 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
+      login: '단어장은 말앤말 구독 회원 전용이에요.<br>플레이어에서 로그인한 뒤 다시 열어 주세요.',
       lite: `🔒 일본어 단어장은 구독 회원 전용입니다<br>영어·일본어 구독 하나로 모두 열려요${ACCESS.price ? `<br><b class="kdv-price">${esc(ACCESS.price)}</b>` : ''}`,
       denied: '구독 명단에 없는 계정이에요.<br>플레이어에서 구독 상태를 확인해 주세요.',
       expired: '구독 기간이 끝났어요.<br>외운 기록은 이 기기에 그대로 남아 있어요.',

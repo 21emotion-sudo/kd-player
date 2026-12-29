@@ -3282,3 +3282,6 @@ html body .list .wkend .go-kd {
 html body .tabs .to-player .mt-logo{width:46px;height:39px}
 html body .tabs .to-player span{display:none}
 :root[data-theme='dark'] body .tabs .to-player .mt-logo{content:url(maltong-dark.webp)}
+
+/* 2026-12-30 줄 끝에서 갈라지지 않게 (예: 영어→한글) */
+.nw { white-space: nowrap; }
