@@ -460,7 +460,8 @@ html body .sheet .hd #admDash:active{transform:translateY(1px) scale(.97);box-sh
 .lockrow{padding:12px 14px;margin:8px 10px;border-radius:12px;background:#fff7e0;color:#6b5200;font-size:var(--b2);line-height:1.5;border:1px solid #f0dc9c}
 #docW{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:#fff;color:#1d2733;outline:none}html.docOn body{overflow:hidden}
 #docW .dT{flex:none;padding:calc(6px + var(--safe-t)) 8px 6px;border-bottom:1px solid #e6e0da;background:#fffaf5}#docW .dB{min-height:44px;padding:0 12px;border:0;background:none;color:#b4532a;font:700 calc(var(--b1)*var(--tm,1)) var(--sans);cursor:pointer}
-#docW .dM{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#docW .dM.fr{overflow:hidden}#docW iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+#docW .dZ{position:absolute;inset:0;overflow:auto;background:rgba(20,16,14,.94);display:flex;padding:calc(12px + var(--safe-t)) 8px calc(12px + var(--safe-b))}#docW .dZ img{margin:auto;max-width:100%;height:auto;touch-action:pinch-zoom}
+#docW .dM{outline:none;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#docW .dM.fr{overflow:hidden}#docW iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 #docW .dN{padding:48px 20px;text-align:center;font:400 calc(var(--b2)*var(--tm,1))/1.6 var(--sans)}#docW .dN p{margin:0 0 14px;white-space:pre-line}#docW .dN button{min-height:44px;padding:0 18px;border:1px solid #d9c7b8;border-radius:12px;background:#fff;color:#7a4a2e;font:700 calc(var(--b2)*var(--tm,1)) var(--sans)}
 html.dark #docW{background:#1f1b18;color:#eee3d8}html.dark #docW .dT{background:#2a2420;border-color:#443a33}html.dark #docW .dB{color:#ffb48f}html.dark #docW .dN button{background:#332c27;border-color:#5a4c42;color:#ffd9c2}
 #toast{position:fixed;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:var(--b2);z-index:650;display:none;max-width:90%;text-align:center}   /* 2.10.49 99 → 650: 공부방 화면(z 500) 위에서도 안내 글이 보이게 */
@@ -9913,7 +9914,8 @@ function vltMe() {   /* 2.15.1 대화방 '내정보' 맨 위 칸(내 얼굴 · �
     const t = nmT(b); meEdOpen({ vm: 1, nm: t && t.nodeValue !== '이름 없음' ? t.nodeValue : '', back: put });
   }, true);
 }
-async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
+async function vltOpen(tab) { try { if (DOC) DOC.shut(1); } catch (e) { }   /* 2.18.2 약관을 보다가 알림 · 전화로 대화방을 열면 뒤에 가려지지 않게 */
+    /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
   if ($('#itp').classList.contains('itRun')) { itStopAll(); toast('통역을 멈췄어요'); setTimeout(() => { if (!IT.on && !LV.on && !LV.ss) micRelease(); }, 400); }   /* 2.15.7 대화방을 보는 동안 뒤에서 계속 듣지 않게 */
   npAsk(); permCheck();
@@ -9952,9 +9954,9 @@ window.appBack = () => { try { if (meEdX) { meEdX(); return true; } if (document
    거기서 '돌아가기'를 누르면 앱이 아니라 누리집의 로그인 화면이 나왔음 → 앱 안에 그대로 띄우고, 닫으면 보던 자리로. 스토어 앱 멤버십 칸의 링크(data-url)도 여기서 받음 */
 const DOC_B = 'https://malnmal.com/', DOC_RE = /^https:\/\/malnmal\.com\/(legal\/[\w-]+\.html|(?:fonts|lib)\/[\w./-]+(?:\.txt|\/LICENSE))$/; let DOC = null, docSkip = 0;
 function docOpen(url, name) {
-  if (DOC) return; const w = document.createElement('div'), foc = document.activeElement; w.id = 'docW'; w.tabIndex = -1; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', name);
+  if (DOC) return; const w = document.createElement('div'), foc = document.activeElement; w.id = 'docW'; w.dataset.noswipe = '1'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', name);
   w.innerHTML = '<div class="dT"><button type="button" class="dB">‹ 말앤말로 돌아가기</button></div><div class="dM"></div>';
-  const m = w.querySelector('.dM'), b = w.querySelector('.dB'), st = []; let n = 0;
+  const m = w.querySelector('.dM'), b = w.querySelector('.dB'), st = []; m.tabIndex = -1; let n = 0;
   const msg = (t, u) => { m.innerHTML = '<div class="dN" role="status"><p></p></div>'; m.querySelector('p').textContent = t; if (!u) return;
     const r = document.createElement('button'); r.type = 'button'; r.textContent = '다시 열기'; r.onclick = () => load(u); m.firstChild.appendChild(r); };
   const load = async (u, top) => { const k = ++n; msg('여는 중이에요…'); let t, ok;
@@ -9964,26 +9966,32 @@ function docOpen(url, name) {
     css.textContent = DOC_CSS; if (/\.html$/.test(u)) { const D = new DOMParser().parseFromString(t, 'text/html'); D.querySelectorAll('script,style,link,iframe').forEach(e => e.remove());
       D.querySelectorAll('a[href="../"]').forEach(e => { const p = e.closest('p'); (p || e).remove(); });
       for (const e of D.body.querySelectorAll('*')) for (const y of [...e.attributes]) if (/^on/i.test(y.name)) e.removeAttribute(y.name);
-      for (const e of D.querySelectorAll('a[href]')) { try { e.href = new URL(e.getAttribute('href'), u).href; } catch (x) { } }
+      for (const e of D.querySelectorAll('a[href]')) { try { const h = new URL(e.getAttribute('href'), u); if (/^(https?|mailto|tel):$/.test(h.protocol)) e.href = h.href; else e.removeAttribute('href'); } catch (x) { e.removeAttribute('href'); } }
       bd.append(...D.body.childNodes); } else { const p = document.createElement('pre'); p.textContent = t; bd.appendChild(p); }
     R.append(css, bd); m.replaceChildren(h); m.scrollTop = top || 0;
     R.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; if (DOC_RE.test(a.href)) { e.preventDefault(); st.push([u, m.scrollTop]); load(a.href); } else if (/^https?:/.test(a.href)) { a.target = '_blank'; a.rel = 'noopener'; } }); };
-  const back = () => { const p = st.pop(); if (!p) return false; load(p[0], p[1]); return true; };
+  const zoom = u => { const z = document.createElement('div'), g = document.createElement('img'); z.className = 'dZ'; g.src = u; g.alt = '크게 본 그림 (누르면 닫힘)'; z.appendChild(g); z.onclick = () => z.remove(); w.appendChild(z); };   /* 설명서 그림: 새 창 대신 여기서 크게 */
+  const back = () => { const z = w.querySelector('.dZ'); if (z) { z.remove(); return true; } const p = st.pop(); if (!p) return false; load(p[0], p[1]); return true; };
   const shut = pop => { if (!DOC) return; DOC = null; n++; w.remove(); document.documentElement.classList.remove('docOn'); try { if (foc && foc.focus) foc.focus({ preventScroll: true }); } catch (e) { }
-    if (!pop && history.state && history.state.doc) { docSkip = 1; setTimeout(() => { docSkip = 0; }, 1200); history.back(); } };
-  DOC = { back, shut }; b.onclick = () => shut(); document.body.appendChild(w); document.documentElement.classList.add('docOn'); history.pushState({ doc: 1 }, ''); w.focus({ preventScroll: true });
+    if (!pop && history.state && history.state.doc) { clearTimeout(docSkip); docSkip = setTimeout(() => { docSkip = 0; }, 1200); history.back(); } };
+  DOC = { back, shut }; b.onclick = () => shut(); document.body.appendChild(w); document.documentElement.classList.add('docOn'); history.pushState({ doc: 1 }, ''); m.focus({ preventScroll: true });
   if (DOC_RE.test(url)) load(url); else {   /* 사용 설명서: 앱과 함께 있는 파일이라 그대로 띄움 */
     const i = document.createElement('iframe'); i.title = name; i.src = url; m.classList.add('fr'); m.appendChild(i);
-    i.onload = () => { try { const D = i.contentDocument; D.querySelectorAll('a[href="../"]').forEach(e => { if (e.closest('footer')) e.onclick = x => { x.preventDefault(); shut(); }; else e.remove(); });
-      D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href') === '#') return; const g = D.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); if (g) { e.preventDefault(); g.scrollIntoView(); } });
-      D.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); }); } catch (e) { } }; }
+    /* 글꼴 · 그림을 다 받기 전에 눌러도 앱 안에서 처리 (느린 인터넷) */
+    const tick = () => { if (!DOC || !i.isConnected) return; try { const D = i.contentDocument; if (D && D.URL !== 'about:blank') { if (!D.__doc) { D.__doc = 1;
+        D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const q = a.getAttribute('href'); if (q === '../') { e.preventDefault(); shut(); return; }
+          if (q[0] === '#' && q.length > 1) { e.preventDefault(); const g = D.getElementById(decodeURIComponent(q.slice(1))); if (g) g.scrollIntoView(); return; }
+          if (/\.(jpe?g|png|webp)([?#]|$)/i.test(q)) { e.preventDefault(); zoom(a.href); } }, true);
+        D.addEventListener('keydown', e => { if (e.key === 'Escape' && !back()) shut(); }); }
+      if (D.readyState !== 'loading') { D.querySelectorAll('a[href="../"]').forEach(e => { if (!e.closest('footer')) e.remove(); }); return; } } } catch (e) { } setTimeout(tick, 40); }; tick(); }
 }
 const DOC_CSS = ':host{display:block}.b{font:400 calc(15px*var(--tm,1))/1.7 var(--sans);max-width:760px;margin:0 auto;padding:18px 18px calc(28px + var(--safe-b,0px));color:#1d2733;word-break:keep-all;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}h1{font-size:calc(22px*var(--tm,1));font-weight:800;letter-spacing:-.6px;margin:0 0 12px}h2{font-size:calc(17px*var(--tm,1));font-weight:700;letter-spacing:-.4px;margin:28px 0 8px}li{margin:6px 0}a{color:#1f5fbf}table{border-collapse:collapse;width:100%;font-size:calc(15px*var(--tm,1));table-layout:fixed}td,th{border:1px solid #d5dbe1;padding:6px 8px;vertical-align:top;text-align:left}th{background:#f2f5f8}@media (max-width:520px){table{font-size:calc(14px*var(--tm,1))}td,th{padding:5px 4px}}pre{white-space:pre-wrap;font:inherit;font-size:calc(14px*var(--tm,1))}.dk{color:#eee3d8}.dk a{color:#8fbcff}.dk td,.dk th{border-color:#4a413a}.dk th{background:#332c27}';
 document.addEventListener('click', e => { if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !e.target.closest) return; const a = e.target.closest('a'); if (!a) return; const d = a.dataset.url || '';
   if (DOC_RE.test(d)) { e.preventDefault(); e.stopPropagation(); docOpen(d, a.textContent.trim()); } else if (DOC_RE.test(a.href) || a.matches('#guideLink,.guideL')) { e.preventDefault(); docOpen(a.href, a.matches('#guideLink,.guideL') ? '사용 설명서' : /privacy/.test(a.href) ? '개인정보처리방침' : a.textContent.trim()); } }, true);
+document.addEventListener('focusin', e => { if (!DOC) return; const w = document.getElementById('docW'), t = e.target; if (w && !w.contains(t) && t.closest('#app,.sheet,#side,#ndNav') && !t.closest('.mnc,#vaultHost,[role="alertdialog"]')) w.querySelector('.dB').focus({ preventScroll: true }); });   /* Tab 이 뒤 화면으로 새지 않게 (걸려 온 전화 창은 그대로) */
 document.addEventListener('keydown', e => { if (DOC && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!DOC.back()) DOC.shut(); } }, true);
 { const ab = window.appBack; window.appBack = () => { if (DOC) { if (!DOC.back()) DOC.shut(); return true; } return ab(); }; }
-addEventListener('popstate', e => { if (docSkip) { docSkip = 0; e.stopImmediatePropagation(); return; } if (!DOC) return; e.stopImmediatePropagation(); if (DOC.back()) history.pushState({ doc: 1 }, ''); else DOC.shut(1); }, true);
+addEventListener('popstate', e => { if (docSkip) { clearTimeout(docSkip); docSkip = 0; e.stopImmediatePropagation(); return; } if (!DOC) return; e.stopImmediatePropagation(); if (DOC.back()) history.pushState({ doc: 1 }, ''); else DOC.shut(1); }, true);
 addEventListener('popstate', () => { if (meEdX && document.getElementById('vaultHost')) { meEdX(); history.pushState({ vlt: 1 }, ''); return; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
 setInterval(vltUI, 4000); setTimeout(vltUI, 800);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
@@ -11106,6 +11114,7 @@ let seeking = false;
 $('#seek').addEventListener('input', e => { seeking = true; if (au.duration) $('#tCur').textContent = fmt(e.target.value / 1000 * au.duration); });
 $('#seek').addEventListener('change', e => { seeking = false; if (au.duration) { if (loop) stopLoop(); au.currentTime = e.target.value / 1000 * au.duration; tick(true, true); } });
 document.addEventListener('keydown', e => {
+  if (DOC) return;   // 2.18.2 약관 · 설명서를 보는 동안 재생 단축키 안 씀
   if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName) || e.target.isContentEditable || e.isComposing) return;   // 2.6.7 (오너: "띄어쓰기하려고 스페이스바를 누르면 드라마가 재생됨") 글 쓰는 칸에서는 단축키 안 씀
   if (e.code === 'Space') { e.preventDefault(); if (au.paused && !gw) play(true); else pause(); }
   else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
