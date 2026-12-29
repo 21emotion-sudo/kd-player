@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="https://21emotion-sudo.github.io/kd-player/apple-touch-icon.png">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* 요금 · 이용자 관리 (말통 · 귀뜸, 관리자 전용) – 귀뜸은 귀뜸 서버 /usage · /usage/days, 말통은 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 · 드라마 탭은 v5.13.4 fn adminDrama */
+/* 요금 · 이용자 관리 (말앤말 · 귀뜸, 관리자 전용) – 귀뜸은 귀뜸 서버 /usage · /usage/days, 말앤말은 서버 v5.13.3 의 fn adminDash · adminBal · admin · adminSet 을 씀 · 드라마 탭은 v5.13.4 fn adminDrama */
 .viz-root {
   color-scheme: light;
   --page: #e3e8ef; --surface-1: #ffffff; --surface-2: #f4f6f9; --line: #d5dce5; --grid: #eceff3;
@@ -52,7 +52,7 @@ header.top .sub { color: var(--text-secondary); font-size: 13px; }
 .tab[aria-selected="true"] { background: var(--sel); color: #fff; font-weight: 800; }
 .tab:focus-visible, .chips button:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 html.embed header.top h1 { display: none; }
-/* 맨 위: 앱 고르기 (말통 | 귀뜸) – 아래 파란 메뉴와 다르게 진한 알약 */
+/* 맨 위: 앱 고르기 (말앤말 | 귀뜸) – 아래 파란 메뉴와 다르게 진한 알약 */
 .apps { display: flex; gap: 6px; background: var(--tab-off); border-radius: 12px; padding: 4px; }
 .appRow { display: flex; align-items: center; gap: 8px; }
 .pay { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 15px; white-space: nowrap; box-shadow: var(--shadow); }
@@ -362,7 +362,7 @@ details.ll td.c-m { display: none; }
           <button class="app" role="tab" data-app="mt" aria-selected="true"><b>말앤말</b><small id="amMt"></small></button>
           <button class="app" role="tab" data-app="g2" aria-selected="false"><b>귀뜸</b><small id="amG2"></small></button>
         </div>
-        <!-- 2026-12-19 오너: "말통 귀뜸 옆에 제미나이 결제잔액 바로가기 버튼" · 귀뜸 설정의 'Gemini 잔액 · 충전'과 같은 곳 (두 앱이 같은 Google 결제 계정) -->
+        <!-- 2026-12-19 오너: "말앤말 귀뜸 옆에 제미나이 결제잔액 바로가기 버튼" · 귀뜸 설정의 'Gemini 잔액 · 충전'과 같은 곳 (두 앱이 같은 Google 결제 계정) -->
         <a class="pay" data-ext href="https://aistudio.google.com/billing" target="_blank" rel="noopener" title="Google AI Studio › 결제: Gemini API 키의 남은 선불 잔액 · 충전 (새 창)"><span aria-hidden="true">💳</span><span>Gemini API 잔액<small>충전</small></span></a>
       </div>
       <div class="tabs" role="tablist" id="mtTabs" aria-label="말앤말 메뉴">
@@ -693,7 +693,7 @@ details.ll td.c-m { display: none; }
 <script>/* 다른 사이트가 관리 창을 틀(iframe) 안에 몰래 넣지 못하게 (앱 안의 같은 주소 틀은 허용) */ try { if (window.top !== window.self) { let same = false; try { same = window.top.location.origin === location.origin; } catch (e) { } if (!same) { document.documentElement.style.visibility = 'hidden'; try { window.top.location.replace(location.href); } catch (e) { } } } } catch (e) { }</script>
 <script>
 'use strict';
-// 키 분리 (2026-12-18 오전): 말통 · 귀뜸 금액은 이 날부터만 셈. 그 전은 맨 위 '키 분리 전' 한 줄에 합계로만 (2026-12-19 오너: "말통 귀뜸 사용금액은 분리후만")
+// 키 분리 (2026-12-18 오전): 말앤말 · 귀뜸 금액은 이 날부터만 셈. 그 전은 맨 위 '키 분리 전' 한 줄에 합계로만 (2026-12-19 오너: "말앤말 귀뜸 사용금액은 분리후만")
 const SPLIT = '2026-12-18', SPLIT_YM = SPLIT.slice(0, 7).replace('-', '');
 try { if (window.self !== window.top) document.documentElement.classList.add('embed'); } catch (e) { document.documentElement.classList.add('embed'); }
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
@@ -707,7 +707,7 @@ const COL = k => `var(--s${ORDER.indexOf(k) + 1})`;
 const PLAN_LAB = { owner: '관리자', max: '준관리자', comp: '상급 · 기한 없음', adv: '상급 구독·맞춤형', paid: '기본 구독', free: '무료 체험·무료 회원' };   // 2026-12-19 용어 정리   // 앱 설정창 'API 요금 · 사용자별'과 같은 이름
 const AC_NET = { paid: 6375, adv: 8951 };   // 한 달 순수입 (연간 기준 – 더 낮은 쪽, 부가세·수수료 뺀 값) – 앱 설정창과 같은 값
 
-/* ---------- 로그인: 같은 주소의 말통 앱에 로그인돼 있으면 그 열쇠를 씀 ---------- */
+/* ---------- 로그인: 같은 주소의 말앤말 앱에 로그인돼 있으면 그 열쇠를 씀 ---------- */
 // 앱 안 창(iframe)으로 열려도 같은 주소라 앱의 'kdp.tok'로 그대로 들어옴. 한 열쇠가 안 되면 다른 열쇠로 한 번 더
 const tokList = () => [localStorage.getItem('kdp.dash.tok'), localStorage.getItem('kdp.tok')].filter((v, i, a) => v && a.indexOf(v) === i);
 let TOK = tokList()[0] || '';
@@ -749,7 +749,7 @@ $('#logout').onclick = () => { localStorage.removeItem('kdp.dash.tok'); TOK = ''
 
 /* ---------- 상태 ---------- */
 const st = { lg: null, lgEdit: 0, tab: 'cost', ym: '', cur: '', dash: null, day: '', users: null, edits: {}, legacy: false, mtAuth: !!TOK, g2: null };
-// 맨 위 앱 고르기: 마지막에 본 앱, 처음이면 이 화면을 연 앱 (말통 = github.io · 귀뜸 = 귀뜸 서버의 /ipad/admin/)
+// 맨 위 앱 고르기: 마지막에 본 앱, 처음이면 이 화면을 연 앱 (말앤말 = github.io · 귀뜸 = 귀뜸 서버의 /ipad/admin/)
 const HOST_APP = /\/ipad\/admin\//.test(location.pathname) ? 'g2' : 'mt';
 st.app = /[?&]app=(mt|g2)/.test(location.search) ? RegExp.$1 : (localStorage.getItem('kdp.dash.app') || HOST_APP);
 if (!/^(mt|g2)$/.test(st.app)) st.app = HOST_APP;
@@ -1507,7 +1507,7 @@ $('#dSer').addEventListener('click', e => {
 /* ===================== 귀뜸 (회의 통역 앱) 이용요금 ===================== */
 // 귀뜸 서버(Cloud Run)의 GET /usage = 서버가 Gemini 를 부를 때 받은 토큰 수 × 단가 (추정) · ChatGPT 받아쓰기 몫 · 사용 한도
 // GET /usage/days?ym= (귀뜸 서버에 붙이면) = 날마다 모델별 → 일별 그래프. 없으면 오늘 · 이번 달 합계만
-// 연결: 귀뜸 앱 안에서 열면 같은 주소라 귀뜸 설정(rc.settings.v1)의 서버 주소·토큰을 그대로 씀. 말통에서는 접속 링크를 한 번 붙여 넣음 (kdp.g2)
+// 연결: 귀뜸 앱 안에서 열면 같은 주소라 귀뜸 설정(rc.settings.v1)의 서버 주소·토큰을 그대로 씀. 말앤말에서는 접속 링크를 한 번 붙여 넣음 (kdp.g2)
 const G2_FX = 1450;   // 귀뜸 설정 usdKrw 기본값 · 말앤말 서버 USD_KRW 와 같게
 const G2_KIND = { live: '실시간 회의', suggest: '답변 제안', translate: '번역', memo: '회의 메모', minutes: '회의록', ai: '기타 AI', audio: '말 받아쓰기' };
 function g2Cred() {
