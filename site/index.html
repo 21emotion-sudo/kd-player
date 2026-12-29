@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* 이 페이지가 첫 화면(/)이 된 뒤에만 움직임: 홈 화면에 넣은 웹앱 · 데스크탑 앱 · 초대나 로그인 링크로 온 분은 그리기 전에 웹앱(/app/)으로. 뒤에 붙은 값은 그대로 넘김 */
+if (location.pathname === '/') { const q = [...new URLSearchParams(location.search).keys()].some(k => !/^(utm_\w+|fbclid|gclid|n_\w+)$/.test(k)), h = location.hash && !/^#(what|room|price|get)$/.test(location.hash);
+  if (q || h || window.KDP_DESKTOP || navigator.standalone || matchMedia('(display-mode: standalone)').matches) location.replace('/app/' + location.search + location.hash); }</script>
 <title>말앤말 소개</title>
 <!-- 시안: 정식 공개 전에는 검색에 나오지 않게 둠. 공개할 때 이 줄을 지움 -->
 <meta name="robots" content="noindex">
