@@ -1,10 +1,10 @@
-// 말앤말 데스크탑 – 지금 공개판 화면(malnmal.com)을 전용 창에 띄웁니다. 창을 닫아도 시계 옆에 남아 새 글과 전화를 알립니다.
+// 말앤말 데스크탑(윈도우 · 맥) – 지금 공개판 화면(malnmal.com)을 전용 창에 띄웁니다. 창을 닫아도 시계 옆에 남아 새 글과 전화를 알립니다.
 // 화면 코드는 인터넷에서 오므로, 그 코드에 컴퓨터를 만질 힘을 주지 않습니다 (sandbox · contextIsolation · nodeIntegration 끔).
-const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, nativeTheme, powerMonitor, safeStorage, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, nativeTheme, powerMonitor, safeStorage, session, shell, systemPreferences } = require('electron');
 const path = require('path'), fs = require('fs');
 const { appUrl, isApp, isRoom, outside, allowed } = require('./rules'), { signIn } = require('./google'), makeKeys = require('./keys');
 
-const DEV = !app.isPackaged;
+const DEV = !app.isPackaged, MAC = process.platform === 'darwin';
 const HOME = appUrl(DEV ? process.env.MNM_URL : '');   // 다른 주소는 개발할 때만 (설치판은 언제나 공개판)
 const BG = '#fae6d9';
 // 설치판은 file: 주소로 앱 안 파일을 열지 못하게 잠가 두었으므로(electronFuses) 글로 읽어서 띄움
@@ -39,6 +39,7 @@ const seen = w => !!w && !w.isDestroyed() && w.isVisible() && !w.isMinimized() &
 const tellFg = w => { if (!w.isDestroyed()) w.webContents.send('mnm-fg', seen(w)); };
 function show(kind) {
   if (!win) create(); else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+  if (MAC) app.focus({ steal: true });   // 브라우저에서 구글 로그인을 마치고 돌아올 때 앞으로
   if (kind) win.webContents.send('mnm-open', kind);
 }
 function say(body, kind) {
@@ -66,17 +67,17 @@ function ring(on, shut) {
   if (on === calling) return; calling = on; if (win) win.flashFrame(on && !win.isFocused());
   if (!on) hush('call'); else if (shut || !seen(win)) say('음성 통화가 왔어요 · 눌러서 받기', 'call');
 }
-const auto = () => app.getLoginItemSettings({ args: ['--hidden'] }).openAtLogin;
+const auto = () => app.getLoginItemSettings(MAC ? {} : { args: ['--hidden'] }).openAtLogin;
 function trayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: '말앤말 열기', click: () => show() }, { type: 'separator' },
     { label: '새 글 알림', type: 'checkbox', checked: opts().note, click: i => setOpt('note', i.checked) },
     STORE ? { label: '컴퓨터를 켤 때 같이 켜기 (윈도우 설정)', click: () => shell.openExternal('ms-settings:startupapps').catch(() => { }) }
-      : { label: '컴퓨터를 켤 때 같이 켜기', type: 'checkbox', enabled: !DEV, checked: !DEV && auto(), click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) },
+      : { label: '컴퓨터를 켤 때 같이 켜기', type: 'checkbox', enabled: !DEV, checked: !DEV && auto(), click: i => app.setLoginItemSettings(MAC ? { openAtLogin: i.checked } : { openAtLogin: i.checked, args: ['--hidden'] }) },
     { type: 'separator' }, { label: '끝내기', click: () => app.quit() },
   ]));
 }
-function makeTray() { try { tray = new Tray(pic('tray.png', 2)); tray.setToolTip('말앤말'); tray.on('click', () => show()); trayMenu(); } catch (e) { tray = null; } }   // 못 만들면 창을 닫을 때 앱도 끝남
+function makeTray() { try { tray = new Tray(pic('tray.png', 2)); tray.setToolTip('말앤말'); if (!MAC) tray.on('click', () => show()); trayMenu(); } catch (e) { tray = null; } }   // 못 만들면 창을 닫을 때 앱도 끝남
 
 /* ---------- 화면이 부르는 것: 이 앱 화면의 맨 위 문서만 ---------- */
 const box = {
@@ -142,7 +143,7 @@ function create(hidden) {
   win.on('focus', () => win.flashFrame(false));
   win.on('close', e => {
     saveState(); if (quitting || !tray) return; e.preventDefault(); win.hide();
-    if (!opts().told) { setOpt('told', true); say('창을 닫아도 시계 옆에 남아 새 글을 알려 드려요. 완전히 끝내려면 시계 옆 그림을 오른쪽 단추로 눌러 주세요.'); }
+    if (!opts().told) { setOpt('told', true); say(MAC ? '창을 닫아도 화면 맨 위 막대에 남아 새 글을 알려 드려요. 완전히 끝내려면 command + Q 를 눌러 주세요.' : '창을 닫아도 시계 옆에 남아 새 글을 알려 드려요. 완전히 끝내려면 시계 옆 그림을 오른쪽 단추로 눌러 주세요.'); }
   });
   if (process.platform === 'win32') win.on('query-session-end', () => { quitting = true; });
   win.on('closed', () => { win = null; });
@@ -153,9 +154,10 @@ const load = () => { if (win) win.loadURL(HOME).catch(() => { }); };
 function menu() {
   const zoom = [{ label: '크게', role: 'zoomIn', accelerator: 'CommandOrControl+=' }, { label: '작게', role: 'zoomOut' }, { label: '원래 크기', role: 'resetZoom' }];
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: '말앤말', submenu: [{ label: '처음 화면으로 다시 열기', accelerator: 'CommandOrControl+R', click: load }, { type: 'separator' }, { label: '끝내기', role: 'quit' }] },
+    { label: '말앤말', submenu: [{ label: '처음 화면으로 다시 열기', accelerator: 'CommandOrControl+R', click: load }, { type: 'separator' }, ...(MAC ? [{ label: '말앤말 가리기', role: 'hide' }, { label: '다른 앱 가리기', role: 'hideOthers' }, { type: 'separator' }] : []), { label: '끝내기', role: 'quit' }] },
     { label: '편집', submenu: [{ label: '실행 취소', role: 'undo' }, { label: '잘라내기', role: 'cut' }, { label: '복사', role: 'copy' }, { label: '붙여넣기', role: 'paste' }, { label: '모두 선택', role: 'selectAll' }] },
     { label: '보기', submenu: [...zoom, { type: 'separator' }, { label: '전체 화면', role: 'togglefullscreen' }] },
+    ...(MAC ? [{ label: '창', submenu: [{ label: '창 닫기', role: 'close' }, { label: '내려놓기', role: 'minimize' }] }] : []),
   ]));
 }
 
@@ -165,12 +167,19 @@ else {
   app.on('before-quit', () => { quitting = true; });
   app.whenReady().then(() => {
     const s = session.defaultSession;
-    s.setPermissionRequestHandler((wc, perm, cb, d) => cb(allowed(perm, d.requestingUrl || (wc && wc.getURL()) || '', HOME)));
+    s.setPermissionRequestHandler(async (wc, perm, cb, d) => {
+      let ok = allowed(perm, d.requestingUrl || (wc && wc.getURL()) || '', HOME);
+      // 맥은 앱에게도 마이크 · 카메라를 따로 물음. 한 번 거절하면 맥의 설정에서만 바꿀 수 있음
+      if (ok && MAC && !DEV && perm === 'media') for (const t of d.mediaTypes || []) ok = ok && await systemPreferences.askForMediaAccess(t === 'video' ? 'camera' : 'microphone').catch(() => false);
+      cb(ok);
+    });
     s.setPermissionCheckHandler((wc, perm, origin) => allowed(perm, origin, HOME));
     keys = makeKeys(path.join(app.getPath('userData'), 'keys'), box);
     for (const [k, v] of [['lock-screen', true], ['unlock-screen', false]]) powerMonitor.on(k, () => { locked = v; BrowserWindow.getAllWindows().forEach(tellFg); });
-    menu(); makeTray(); create(process.argv.includes('--hidden'));
-    app.on('activate', () => show());
+    // 맥은 '같이 켜기'에 --hidden 을 붙일 수 없어, 로그인할 때 저절로 켜진 것인지 물어봄. 켜질 때 오는 activate 는 창을 부른 것이 아님
+    const quiet = process.argv.includes('--hidden') || (MAC && app.getLoginItemSettings().wasOpenedAtLogin), t0 = Date.now();
+    menu(); makeTray(); create(quiet);
+    app.on('activate', () => { if (!quiet || Date.now() - t0 > 3000) show(); });
   });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }

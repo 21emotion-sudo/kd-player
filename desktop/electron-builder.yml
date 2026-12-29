@@ -17,6 +17,26 @@ win:
   target: [{ target: nsis, arch: [x64] }]
   icon: build/icon.png
   artifactName: MalNMal-Setup-${version}.${ext}
+# 맥: 애플 인증서가 아직 없어 이름 없는 서명(-)만 함 → 처음 켤 때 맥이 막음. 인증서가 생기면 identity 줄을 지우고 공증(notarize)을 켬
+mac:
+  target: [{ target: dmg, arch: [universal] }]
+  icon: build/icon.png
+  category: public.app-category.education
+  electronLanguages: [ko, en]
+  identity: '-'
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  notarize: false
+  entitlements: build/mac.plist
+  entitlementsInherit: build/mac.plist
+  artifactName: MalNMal-Mac-${version}.${ext}
+  extendInfo:
+    CFBundleDisplayName: 말앤말
+    CFBundleDevelopmentRegion: ko
+    NSMicrophoneUsageDescription: 전화와 말하기 연습, 통역에 마이크를 씁니다.
+    NSCameraUsageDescription: 초대 QR을 읽거나 사진을 찍을 때 카메라를 씁니다.
+dmg:
+  title: 말앤말
 nsis:
   oneClick: true
   perMachine: false

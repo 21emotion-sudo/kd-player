@@ -1,0 +1,57 @@
+# 데스크탑 시험판을 맥에서 만들고 확인. 결과는 artifact(7일)로만 두고 어디에도 올리지 않음.
+# 비밀 값 없음 · 실제 서버에 접속하지 않음 (확인은 저장소의 공개판 화면 + 가짜 서버, 설치판은 말앤말 주소를 막고 켬).
+name: 데스크탑 맥 시험판
+on:
+  push:
+    branches: [claude/desktop-site]
+    paths: ['desktop/**', '!desktop/**.md', '.github/workflows/desktop-mac.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 부품 받기
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright@1.66.1
+          mkdir shots
+      - name: 규칙 확인
+        run: node test/rules.cjs && node test/unit.cjs
+      - name: 로그인 · 재생 확인 (가짜 서버)
+        run: node test/smoke.cjs shots
+      - name: 구글 로그인 · 알림 · 전화 · 열쇠 확인 (가짜 서버)
+        if: success() || failure()
+        run: node test/desk.cjs shots
+      - name: 설치 파일 만들기
+        if: success() || failure()
+        run: |
+          npm run dist:mac
+          ls -l dist/*.dmg
+          shasum -a 256 dist/*.dmg
+      - name: 열기 · 켜기(말앤말 주소 막음) · 끝내기
+        if: success() || failure()
+        run: ./test/install.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: malnmal-desktop-mac
+          path: |
+            desktop/dist/*.dmg
+            desktop/shots/*.png
+          retention-days: 7

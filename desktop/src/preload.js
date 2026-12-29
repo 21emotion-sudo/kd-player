@@ -4,7 +4,7 @@ if (/^https?:$/.test(location.protocol)) {
   const on = { fg: null, open: null }, ask = (f, ...a) => ipcRenderer.invoke('mnm', f, ...a);
   for (const k of ['fg', 'open']) ipcRenderer.on('mnm-' + k, (e, v) => { if (on[k]) on[k](v); });
   contextBridge.executeInMainWorld({
-    args: [{ v: '0.2.2', os: process.platform }, ask, (k, f) => { on[k] = f; }],
+    args: [{ v: '0.3.0', os: process.platform }, ask, (k, f) => { on[k] = f; }],
     func: (info, ask, listen) => {
       const call = async (...a) => { const r = await ask(...a); if (r && r.err) throw Object.assign(new Error(r.err), { code: r.err }); return r && r.v; }, run = (...a) => { call(...a).catch(() => { }); };
       let fg = true, fgCb = null, openCb = null, opened = '';

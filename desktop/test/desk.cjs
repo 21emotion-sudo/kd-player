@@ -31,7 +31,7 @@ const { serve, net, EM, args } = require('./fake.cjs'), SHOT = process.argv[2] |
     const kv = await pg.evaluate(async id => { const V = window.KDP_VKEY; if (!await V.available()) return null; await V.make(id); const w = await V.wrap(id, 'YWJjZA=='); let c = '', d = ''; try { await V.unwrap('mnv' + '0'.repeat(32), w); } catch (e) { c = e.code; } try { await V.make('../../x'); } catch (e) { d = e.code; } return [await V.unwrap(id, w), (await V.list()).includes(id), c, d, w]; }, id);
     if (kv) { a.deepEqual(kv.slice(0, 4), ['YWJjZA==', true, 'NO_KEY', 'BAD_ID']); const f = fs.readFileSync(path.join(data, 'keys', id)); a.ok(f.length > 44); step('대화방 열쇠를 보관함으로 잠그고 풀기' + (process.platform === 'win32' ? ' (윈도우 보관함)' : '')); } else { a.notEqual(process.platform, 'win32'); console.log('  – 이 기계에는 보관함이 없어 열쇠는 unit.cjs 로만 봄'); }
     // 창 닫기 · 새 글
-    await pg.evaluate(() => vltLoad()); await notes(); a.deepEqual(await W('close'), [false, false]); await wait(300); a.match((await notes()).join(), /시계 옆에 남아/); step('창을 닫아도 앱은 시계 옆에 남음 · 처음 한 번 알려 줌');
+    await pg.evaluate(() => vltLoad()); await notes(); a.deepEqual(await W('close'), [false, false]); await wait(300); a.match((await notes()).join(), process.platform === 'darwin' ? /맨 위 막대에 남아/ : /시계 옆에 남아/); step('창을 닫아도 앱은 시계 옆에 남음 · 처음 한 번 알려 줌');
     a.equal(await pg.evaluate(() => document.hidden), false);
     // 진짜 자료함 화면(대화방은 닫힌 채) + 가짜 대화방 서버
     for (let i = 0; i < 100 && !(L.ws && L.ops.includes('n')); i++) { if (i % 20 === 0) await pg.evaluate(() => { Vault.badge(true); }); await wait(100); } a.ok(L.ws, '대화방 서버에 이어지지 않음'); await wait(300); await notes(); const push = o => L.ws.send(JSON.stringify(o));

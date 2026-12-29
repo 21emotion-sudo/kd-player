@@ -46,15 +46,15 @@ button{font:700 16px 'Pretendard Variable',sans-serif;min-height:44px;padding:0 
 .lock{background:var(--deep);color:#fff4ec}.lock .in{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);align-items:center}
 .lock .lead{color:#f1dccf}.lock dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:28px 32px}.lock dt{font:400 22px/1.3 Jua,sans-serif;color:#ffc9a8}.lock dd{margin:6px 0 0}
 .lock img{width:min(230px,60%);margin-top:26px}
-.get{background:var(--sky)}.get .row{margin-top:30px}.g{background:#fff;border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:8px}.g svg{width:44px;height:44px;color:var(--ink)}.g p{color:var(--mute);flex:1}
+.get{background:var(--sky)}.get .row{margin-top:30px;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.g{background:#fff;border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:8px}.g svg{width:44px;height:44px;color:var(--ink)}.g p{color:var(--mute);flex:1}
 .soon{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;background:#efe6e0;color:#5c4b43;font-weight:700;margin-top:10px}.g .b{align-self:flex-start;margin-top:10px}
 .pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:34px;background:#fff;border-radius:28px;overflow:hidden}
 .pr>div{padding:30px clamp(18px,2.6vw,34px)}.pr>div+div{border-left:1px solid var(--line)}
 .pr strong{display:block;font:400 clamp(28px,3vw,38px)/1.2 Jua,sans-serif;margin:12px 0 2px}.pr em{font-style:normal;color:var(--mute)}.pr ul{margin:18px 0 0;padding-left:1.1em}.pr li{margin-top:6px}
 .note{margin-top:20px;font-size:15px;color:var(--mute);max-width:62em}
 footer{background:#fff8f3;border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}footer img{width:92px}footer span a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px}footer nav{margin:0 0 0 auto;flex-wrap:wrap}footer p{font-size:15px;color:var(--mute);flex-basis:100%}
-@media(max-width:860px){.hero .in,.day,.lock .in{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.stage{height:min(112vw,560px)}.pr{grid-template-columns:minmax(0,1fr)}.pr>div+div{border-left:0;border-top:1px solid var(--line)}.f .ph{height:300px}footer nav{margin:0 -12px}}
-@media(max-width:520px){header nav a:not(.k){display:none}.lock dl{grid-template-columns:1fr}.b{flex:1 1 auto;justify-content:center}}
+@media(max-width:860px){.hero .in,.day,.lock .in{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.stage{height:min(112vw,560px)}.pr{grid-template-columns:minmax(0,1fr)}.pr>div+div{border-left:0;border-top:1px solid var(--line)}.f .ph{height:300px}footer nav{margin:0 -12px}.get .row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header nav a:not(.k){display:none}.lock dl{grid-template-columns:1fr}.b{flex:1 1 auto;justify-content:center}.get .row{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header><div class="in"><a href="#top" aria-label="말앤말 처음으로"><img src="img/maltong.webp" alt="말앤말" width="320" height="269"></a>
@@ -94,15 +94,19 @@ footer{background:#fff8f3;border-top:1px solid var(--line)}footer .in{display:fl
 <p class="note">처음 구독하는 분은 1개월 무료 체험을 할 수 있습니다. 체험이 끝나는 날 첫 요금이 청구되고 자동으로 갱신되며, 끝나기 24시간 전까지 해지하면 청구되지 않습니다. 체험 중에는 AI 회화 같은 일부 기능이 첫 결제 뒤에 열립니다. 구독은 휴대폰 앱의 스토어 결제로 하며, 스토어에 표시된 금액이 기준입니다.</p></div></section>
 </main>
 <footer class="band" style="padding-block:36px"><div class="in"><img src="img/maltong.webp" alt="말앤말" width="320" height="269"><span>문의 <a href="mailto:help@malnmal.com">help@malnmal.com</a></span>
-<nav aria-label="약관"><a href="https://malnmal.com/legal/terms.html">이용약관 · 사업자 정보</a><a href="https://malnmal.com/legal/privacy.html">개인정보처리방침</a><a href="https://malnmal.com/guide/">사용 설명서</a></nav>
+<nav aria-label="약관"><a href="https://malnmal.com/legal/terms.html">이용약관 · 사업자 정보</a><a href="https://malnmal.com/legal/privacy.html">개인정보처리방침</a><a href="https://malnmal.com/guide/">사용 설명서</a><a id="web">웹에서 열기</a></nav>
 <p>이야기에 나오는 사람, 회사, 사건은 모두 지어낸 것입니다. 화면 사진은 견본 자료로 찍었습니다.</p></div></footer>
 <script>{
 /* 받는 곳: 준비되면 url 에 주소만 넣으면 '준비 중'이 단추로 바뀝니다 */
 const STORES = [
   { n: '안드로이드', d: '휴대폰과 태블릿에서 씁니다.', url: '', i: '<rect x="13" y="4" width="18" height="36" rx="4"/><path d="M20 35h4"/>' },
   { n: '아이폰', d: '아이폰에서 씁니다.', url: '', i: '<rect x="13" y="4" width="18" height="36" rx="6"/><path d="M19 9h6"/>' },
-  { n: '윈도우', d: 'PC에 깔아 큰 화면으로 씁니다. 맥은 윈도우 다음에 만듭니다.', url: '', i: '<rect x="4" y="8" width="36" height="23" rx="3"/><path d="M15 38h14M22 31v7"/>' },
+  { n: '윈도우', d: 'PC에 깔아 큰 화면으로 씁니다.', url: '', i: '<rect x="4" y="8" width="36" height="23" rx="3"/><path d="M15 38h14M22 31v7"/>' },
+  { n: '맥', d: '맥북과 아이맥에서 씁니다.', url: '', i: '<rect x="8" y="9" width="28" height="20" rx="3"/><path d="M3 35h38"/>' },
 ];
+/* 웹앱 주소: 첫 화면이 이 소개로 바뀌는 날 웹앱의 새 주소로 바꿈 */
+const WEB = 'https://malnmal.com/';
+document.getElementById('web').href = WEB;
 document.getElementById('stores').innerHTML = STORES.map(s => `<div class="g"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">${s.i}</svg><h3>${s.n}</h3><p>${s.d}</p>${s.url ? `<a class="b" href="${s.url}">${s.n}용 받기</a>` : '<span class="soon">준비 중</span>'}</div>`).join('');
 const L = [['David', "Joe, welcome on board. I hope the flight wasn't too brutal – you look like someone who spent the night in a middle seat.", '합류를 환영해요. 비행이 너무 힘들지 않았길 바라요. 가운데 좌석에서 밤을 새운 사람 얼굴이네요.'],
   ['Joe', "Close enough, but I'm keen to get started, so please don't go easy on me.", '거의 맞아요. 그래도 빨리 시작하고 싶으니 봐주지 마세요.', 1],

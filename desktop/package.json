@@ -1,7 +1,7 @@
 {
   "name": "malnmal-desktop",
   "productName": "말앤말",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "description": "말앤말 데스크탑",
   "author": "말앤말",
@@ -10,6 +10,7 @@
     "start": "electron .",
     "test": "node test/smoke.cjs",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --universal --publish never",
     "dist:store": "electron-builder --win appx --x64 --publish never"
   },
   "devDependencies": {
