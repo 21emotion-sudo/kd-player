@@ -21,7 +21,7 @@
      - 신호 덧붙임(예전 판은 모르는 것을 그냥 넘김): off.tr · ans.tr = 뒤따라 보내기를 앎 · rv.c / ice.c = 길 목록 · bye.w = 끊은 까닭 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.7.1', RING = 45000, RING_OUT = 52000 /* 건 쪽은 7초 더 기다림: 끝날 무렵 받아서 앱이 켜지는 중인 상대를 놓치지 않게 */, ICE_FAST = 2000, GONE = 26000, RE_EVERY = 4500, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.7.2', RING = 45000, RING_OUT = 52000 /* 건 쪽은 7초 더 기다림: 끝날 무렵 받아서 앱이 켜지는 중인 상대를 놓치지 않게 */, ICE_FAST = 2000, GONE = 26000, RE_EVERY = 4500, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -199,12 +199,12 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     if (kind === 'late') return '앱을 완전히 닫았다가 다시 연 뒤 해 주세요. 마이크를 물어보는 창이 떠 있으면 \'허용\'을 눌러 주세요.';
     if (kind === 'none') return '이어폰이나 마이크 연결을 확인한 뒤 다시 해 주세요.';
     const ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1), nat = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-    if (nat) return '휴대폰 설정 → 애플리케이션 → 말앤말 → 권한 → 마이크 → \'허용\' 으로 바꿔 주세요.';
+    if (nat) return '휴대폰 설정 → 애플리케이션 → 말앤말 → 권한 → 마이크 → \'허용\'으로 바꿔 주세요.';
     const pwa = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     if (ios && pwa) return '홈 화면 앱은 사파리 설정과 따로 마이크 허락을 기억해요. 앱을 완전히 닫았다가 다시 열고, 마이크를 물어보면 \'허용\'을 눌러 주세요. 묻지 않고 또 막히면 사파리 창에서 말앤말을 열어 전화해 주세요. (홈 화면 아이콘을 지우면 이 기기에 둔 자료도 함께 지워질 수 있으니 지우지 마세요)';
-    if (ios) return '아이폰 설정 → 앱 → Safari → 마이크 → \'허용\' 으로 한 번만 바꾸면 다음부터 묻지 않아요. 그다음 말앤말을 완전히 닫았다가 다시 열어 주세요. (물어볼 때 \'허용\'을 눌러도 돼요)';
-    if (/Android/.test(ua)) return '주소창 옆 자물쇠(설정) → 권한 → 마이크 → \'허용\' 으로 바꿔 주세요.';
-    return '주소창 왼쪽 아이콘 → 마이크 → \'허용\' 으로 바꾼 뒤 다시 해 주세요.';
+    if (ios) return '아이폰 설정 → 앱 → Safari → 마이크 → \'허용\'으로 한 번만 바꾸면 다음부터 묻지 않아요. 그다음 말앤말을 완전히 닫았다가 다시 열어 주세요. (물어볼 때 \'허용\'을 눌러도 돼요)';
+    if (/Android/.test(ua)) return '주소창 옆 자물쇠(설정) → 권한 → 마이크 → \'허용\'으로 바꿔 주세요.';
+    return '주소창 왼쪽 아이콘 → 마이크 → \'허용\'으로 바꾼 뒤 다시 해 주세요.';
   }
   /* 0.4.0 다시 잇기: 건 쪽이 새 길 찾기(ICE restart) 제안을 보내고, 받은 쪽은 건 쪽에 부탁만 함 (둘이 동시에 내지 않게) */
   const live = pc => pc && (pc.connectionState === 'connected' || /^(connected|completed)$/.test(pc.iceConnectionState));
@@ -427,7 +427,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     N.ans().then(v => { if (!v || !v.at || cur !== n || n.st !== 'in') return; if (Date.now() - v.at > 60000) return; if (!v.id || (v.id !== n.id && !(api && api.ringIs && api.ringIs(v.id, n.id)))) return;   /* 0.5.9 보안 점검: 번호표가 없으면 받지 않음 (아무 전화나 받던 것) */   /* 0.4.8 FCM id 는 전화마다 새 번호표: 자료함이 그 전화의 것인지 확인 */ n.auto = 1; whenSeen(() => { if (cur === n && n.st === 'in') answer(); }); }).catch(() => { });
   }
   async function answer() {
-    const c = cur; if (!c || c.st !== 'in') return; c.st = 'conn'; if (c.ring) c.ring(); c.ring = null; clearTimeout(c.to); ph(c, 'mic'); if (!c.gT) guard(c); kick(1); paint();
+    const c = cur; if (!c || c.st !== 'in') return; c.st = 'conn'; if (c.ring) c.ring(); c.ring = null; if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(0); clearTimeout(c.to); ph(c, 'mic'); if (!c.gT) guard(c); kick(1); paint();
     try {
       try { c.ms = await mic(); } catch (e) { if (!c.auto || c.micTry) throw e; c.micTry = 1; await new Promise(r => setTimeout(r, 800)); c.ms = await mic(); }   /* 0.5.7 바로 받기는 마이크 한 번 더 */
       if (cur !== c) { c.ms.getTracks().forEach(t => t.stop()); return; } micKeep(c); wake(c); natBegin(c); ph(c, 'make');
@@ -438,7 +438,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
       if (cur !== c) return; if (!e.mic) { send(c, 'rej').catch(() => { }); finish(korOf(e, '받지 못했어요'), 1); return; }
       /* 마이크 때문이면 아직 울리는 중으로 되돌림: 고친 뒤 '받기'를 다시 누르면 됨 */
       if (c.ms) c.ms.getTracks().forEach(t => t.stop()); c.ms = null; if (c.pc) { try { c.pc.close(); } catch (z) { } c.pc = null; } if (c.au) { c.au.remove(); c.au = null; }
-      c.st = 'in'; ph(c, 'in'); c.why = e.message; c.help = e.mic; c.code = e.code; paint(); c.to = setTimeout(() => { if (cur === c && c.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - c.at)));
+      c.st = 'in'; ph(c, 'in'); if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(1); c.why = e.message; c.help = e.mic; c.code = e.code; paint(); c.to = setTimeout(() => { if (cur === c && c.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - c.at)));
     }
   }
   function act(a) {
@@ -455,7 +455,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   /* 0.7.0 건 쪽이 인터넷 때문에 못 이었으면 화면을 20초 남겨 [다시 걸기] 를 바로 누를 수 있게 (통화는 이미 끝났으므로 그 사이 온 전화도 받을 수 있음) */
   let inEnd = 0, endU = null; function endUi() { if (endU) { endU.remove(); endU = null; } }
   function finish(why, err, line, redo) {
-    const c = cur; if (!c) return; cur = null; c.st = 'end'; c.why = why; if (c.ring) c.ring(); clearTimeout(c.to); clearTimeout(c.gone); clearInterval(c.tick); clearInterval(c.reT); clearInterval(c.qT); clearInterval(c.gT); clearTimeout(c.icT); qSave(c); if (c.nb || c.dir === 'in') { const N = nat(); if (N) N.end().catch(() => { }); } if (c.dir === 'in') inEnd = Date.now();
+    const c = cur; if (!c) return; cur = null; c.st = 'end'; c.why = why; if (c.ring) c.ring(); clearTimeout(c.to); clearTimeout(c.gone); clearInterval(c.tick); clearInterval(c.reT); clearInterval(c.qT); clearInterval(c.gT); clearTimeout(c.icT); qSave(c); if (c.nb || c.dir === 'in') { const N = nat(); if (N) N.end().catch(() => { }); } if (c.dir === 'in') { inEnd = Date.now(); if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(0); }
     if (c.ms) c.ms.getTracks().forEach(t => t.stop()); if (c.pc) try { c.pc.close(); } catch (e) { } if (c.au) { c.au.srcObject = null; c.au.remove(); } if (c.wl) c.wl.release().catch(() => { });
     const sec = c.t0 ? Math.round((Date.now() - c.t0) / 1000) : 0, L = line === '-' ? '' : line || (sec ? `📞 음성 통화 ${clock(sec)}` : '');
     if (L && api && api.note) api.note(c.k, L).catch(() => { });
@@ -486,6 +486,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
       const inEnd0 = inEnd;   /* 0.7.0 앱(1.0.18까지)은 [받기]·[거절] 뒤 45초 동안 새 전화에도 벨을 안 울림 → 그동안은 여기 벨을 끄지 않음 */
       const n = cur = { id: s.id, k, dir: 'in', st: 'in', off: s.sdp, at: m.at || at, priv: privOf(k, m), hA: okH(s.h) ? s.h : '', tr: s.tr ? 1 : 0, rc: [] }; endUi(); n.ui = ui(); paint(); n.ring = tone('in');
       n.to = setTimeout(() => { if (cur === n && n.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - n.at)));
+      if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(1);   /* 0.7.2 윈도우 앱: 이름 없는 '전화가 왔어요' 알림 */
       n.iceP = iceList();
       /* 0.5.5 안드로이드 앱: 화면이 꺼졌거나 앱이 뒤에 있으면 휴대폰(네이티브)이 벨을 울리므로 여기 '띵동' 은 멈춤 (두 소리가 겹치던 것) */
       { const N = nat(); if (N && N.fg) N.fg().then(v => { if (v && v.on === false && cur === n && n.st === 'in' && n.ring && Date.now() - inEnd0 > 50000) { n.ring(); n.ring = null; } }).catch(() => { }); }   // 0.5.3 벨이 울리는 동안 통화 도우미 출입증을 미리 받아 둠 ([받기] 뒤 기다림 줄임)
