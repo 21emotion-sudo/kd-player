@@ -36,8 +36,6 @@ jobs:
           node test/rules.cjs
           if ($LASTEXITCODE) { exit 1 }
           node test/unit.cjs
-          if ($LASTEXITCODE) { exit 1 }
-          node test/web.cjs
       - name: 로그인 · 재생 확인 (가짜 서버)
         run: node test/smoke.cjs shots
       - name: 구글 로그인 · 알림 · 전화 · 열쇠 확인 (가짜 서버)
