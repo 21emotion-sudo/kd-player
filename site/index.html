@@ -42,6 +42,7 @@ nav{margin-left:auto;display:flex;gap:4px}nav a{text-decoration:none;font-weight
 .play{background:#fff8f3;border-radius:28px;padding:clamp(18px,2.6vw,30px);box-shadow:0 5px 0 var(--line)}
 .play .t{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px}.play .t b{font-size:18px;margin-right:auto}
 button{font:700 16px 'Pretendard Variable',sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--key);background:#fff;color:var(--key);cursor:pointer}button:hover{background:var(--bg)}
+#mb{display:none;margin-left:auto;align-items:center;gap:6px;padding:0 14px 0 18px}#mb svg{transition:transform .2s}#mb[aria-expanded=true] svg{transform:rotate(180deg)}
 .l{max-width:88%;margin-top:14px}.l small{display:block;font-size:14px;color:var(--mute);margin:0 6px 4px}.l div{background:#fff;border-radius:6px 20px 20px 20px;padding:12px 16px;font-size:18px;line-height:1.5}.l span{display:block;margin:6px 6px 0;font-size:15px;color:var(--mute);line-height:1.5}
 .l.me{margin-left:auto}.l.me small{text-align:right}.l.me div{background:#ffe3c8;border-radius:20px 6px 20px 20px}
 .three{background:#fff}.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:36px}
@@ -57,12 +58,11 @@ button{font:700 16px 'Pretendard Variable',sans-serif;min-height:44px;padding:0 
 .note{margin-top:20px;font-size:15px;color:var(--mute);max-width:62em}
 footer{background:#fff8f3;border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}footer img{width:92px}footer span a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px}footer nav{margin:0 0 0 auto;flex-wrap:wrap}footer p{font-size:15px;color:var(--mute);flex-basis:100%}
 @media(max-width:860px){.hero .in,.day,.lock .in{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.stage{height:min(112vw,560px)}.pr{grid-template-columns:minmax(0,1fr)}.pr>div+div{border-left:0;border-top:1px solid var(--line)}.f .ph{height:300px}footer nav{margin:0 -12px}.get .row{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){header .in{gap:6px}header nav{gap:0;margin-right:-7px}header nav a{font-size:15px;padding:11px 7px;white-space:nowrap}.lock dl{grid-template-columns:1fr}.b{flex:1 1 auto;justify-content:center}.get .row{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:350px){header img{height:38px}header nav a{font-size:14px;padding:12px 5px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:520px){#mb{display:inline-flex}header nav{display:none;position:absolute;right:max(5vw,20px);top:calc(100% + 8px);width:200px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 34px #4b352c33}#mb[aria-expanded=true]+nav{display:grid}header nav a{padding:12px 16px}.lock dl{grid-template-columns:1fr}.b{flex:1 1 auto;justify-content:center}.get .row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#mb svg{transition:none}}
 </style></head><body>
 <header><div class="in"><a href="#top" aria-label="말앤말 처음으로"><img src="img/maltong.webp" alt="말앤말" width="320" height="269"></a>
-<nav aria-label="차례"><a href="#what">무엇을 하나요</a><a href="#room">대화방</a><a href="#price">요금</a><a href="#get">받기</a></nav></div></header>
+<button id="mb" type="button" aria-expanded="false" aria-controls="mn">메뉴<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><nav id="mn" aria-label="차례"><a href="#what">무엇을 하나요</a><a href="#room">대화방</a><a href="#price">요금</a><a href="#get">받기</a></nav></div></header>
 <main id="top">
 <section class="band hero"><div class="in"><div>
 <h1>드라마로 듣고<br>말해 보는<br>영어 · 일본어</h1>
@@ -115,6 +115,10 @@ document.getElementById('stores').innerHTML = STORES.map(s => `<div class="g"><s
 const L = [['David', "Joe, welcome on board. I hope the flight wasn't too brutal – you look like someone who spent the night in a middle seat.", '합류를 환영해요. 비행이 너무 힘들지 않았길 바라요. 가운데 좌석에서 밤을 새운 사람 얼굴이네요.'],
   ['Joe', "Close enough, but I'm keen to get started, so please don't go easy on me.", '거의 맞아요. 그래도 빨리 시작하고 싶으니 봐주지 마세요.', 1],
   ['David', "Good, because I won't – let me bring you up to speed before Priya steals you for the paperwork.", '좋아요, 안 봐줄 거니까. Priya가 서류 일로 데려가기 전에 현황부터 알려 줄게요.']];
+const mb = document.getElementById('mb'), fold = on => mb.setAttribute('aria-expanded', !!on);   /* 좁은 화면의 접힌 메뉴 */
+mb.onclick = () => fold(mb.getAttribute('aria-expanded') !== 'true');
+document.addEventListener('click', e => { if (!mb.contains(e.target)) fold(); });   /* 고르거나 바깥을 누르면 접힘 */
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && mb.getAttribute('aria-expanded') === 'true') { fold(); mb.focus(); } });
 let ko = false; const b = document.getElementById('flip');
 const draw = () => { b.textContent = ko ? '영어 크게 보기' : '한글 크게 보기';
   document.getElementById('sc').innerHTML = L.map(l => `<div class="l${l[3] ? ' me' : ''}"><small>${l[0]}</small><div lang="${ko ? 'ko' : 'en'}">${ko ? l[2] : l[1]}</div><span lang="${ko ? 'en' : 'ko'}">${ko ? l[1] : l[2]}</span></div>`).join(''); };
