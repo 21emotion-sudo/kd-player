@@ -17,6 +17,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.text.TextUtils;
 import android.text.TextPaint;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
@@ -36,7 +37,7 @@ final class IncomingView extends View {
     private final Path call = PathParser.createPathFromPathData("M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z");
     private final Path end = PathParser.createPathFromPathData("M12,9c-1.6,0 -3.15,0.25 -4.6,0.72v3.1c0,0.39 -0.23,0.74 -0.56,0.9 -0.98,0.49 -1.87,1.12 -2.66,1.85 -0.18,0.18 -0.43,0.28 -0.7,0.28 -0.28,0 -0.53,-0.11 -0.71,-0.29L0.29,13.08c-0.18,-0.17 -0.29,-0.42 -0.29,-0.7 0,-0.28 0.11,-0.53 0.29,-0.71C3.34,8.78 7.46,7 12,7s8.66,1.78 11.71,4.67c0.18,0.18 0.29,0.43 0.29,0.71 0,0.28 -0.11,0.53 -0.29,0.71l-2.48,2.48c-0.18,0.18 -0.43,0.29 -0.71,0.29 -0.27,0 -0.52,-0.11 -0.7,-0.28 -0.79,-0.74 -1.69,-1.36 -2.67,-1.85 -0.33,-0.16 -0.56,-0.5 -0.56,-0.9v-3.1C15.15,9.25 13.6,9 12,9z");
     private final Path plane = PathParser.createPathFromPathData("M21,16v-2l-8,-5V3.5C13,2.67 12.33,2 11.5,2S10,2.67 10,3.5V9l-8,5v2l8,-2.5V19l-2,1.5V22l3.5,-1 3.5,1v-1.5L13,19v-5.5l8,2.5z");
-    private float ph; private int down = 0; private boolean conn;   // conn: [받기] 뒤 '연결하는 중' 덮개 (단추 없음 · 누르면 닫힘)
+    private float ph; private boolean conn;   // conn: [받기] 뒤 '연결하는 중' 덮개 (단추 없음 · 누르면 닫힘)
     private Bitmap pic; private String name = "말앤말 친구";
     private int pt, pb, pl, pr;
     private final ValueAnimator an = ValueAnimator.ofFloat(0, 1);
@@ -54,7 +55,7 @@ final class IncomingView extends View {
     void setPriv(boolean on) { priv = on; invalidate(); }
     void connecting() { conn = true; setContentDescription(name + "님과 연결하는 중이에요"); invalidate(); }
     void setName(String n) { if (n != null && !n.trim().isEmpty()) { name = n.trim(); upd(); invalidate(); } }
-    private void upd() { setContentDescription(name + "님의 음성 통화가 왔어요. 두 사람만 들을 수 있게 잠근 통화, 말앤말 서버는 녹음·저장하지 않아요. 아래 왼쪽 거절, 오른쪽 받기"); }
+    private void upd() { setContentDescription(name + "님의 음성 통화가 왔어요. 두 사람만 들을 수 있게 잠근 통화, 말앤말 서버는 녹음·저장하지 않아요. 아래 왼쪽 거절, 오른쪽 받기. 단추를 위로 밀어서 골라요"); }
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); an.start(); ViewCompat.requestApplyInsets(this); }
     @Override protected void onDetachedFromWindow() { an.cancel(); super.onDetachedFromWindow(); }
 
@@ -90,7 +91,7 @@ final class IncomingView extends View {
             nameBlock(c, cx + cr + 0.05f * u, cy, colR - (cx + cr + 0.05f * u), u);
             lockBox(c, new RectF(L + 0.05f * w, T + 0.37f * h, colR, T + 0.37f * h + 0.11f * u), u);
             p.setColor(0x55FFFFFF); c.drawRect(colR + 0.03f * w, T + 0.08f * h, colR + 0.03f * w + Math.max(1, 0.003f * u), T + 0.5f * h, p);
-            br = 0.10f * u; by = T + 0.24f * h; bx1 = colR + 0.03f * w + (R - colR - 0.03f * w) * 0.3f; bx2 = colR + 0.03f * w + (R - colR - 0.03f * w) * 0.72f;
+            br = 0.10f * u; by = T + 0.34f * h;   /* 1.0.19 밀어 올릴 자리 (0.24 → 0.34) */ bx1 = colR + 0.03f * w + (R - colR - 0.03f * w) * 0.3f; bx2 = colR + 0.03f * w + (R - colR - 0.03f * w) * 0.72f;
             greenBox(c, new RectF(L + 0.05f * w, T + 0.55f * h, R - 0.05f * w, T + 0.55f * h + 0.1f * u), u);
             airport(c, L, T + 0.55f * h + 0.14f * u, R, B, u);
         }
@@ -99,8 +100,16 @@ final class IncomingView extends View {
             c.drawText("연결하는 중이에요", (bx1 + bx2) / 2, by, t);
             for (int i = 0; i < 3; i++) { float k = (float) Math.abs(Math.sin((ph * 18 - i * 0.33f) * Math.PI)); p.setColor(Color.argb((int) (90 + 165 * k), 120, 200, 255)); c.drawCircle((bx1 + bx2) / 2 + (i - 1) * 0.04f * u, by + 0.06f * u, 0.009f * u, p); }
         } else {
-        button(c, bx1, by, br, 0xFFFF5A5F, 0xFFD8283A, end, down == 1);
-        button(c, bx2, by, br, 0xFF2FD679, 0xFF15994B, call, down == 2);
+        float d1 = drag == 1 ? dy : 0, d2 = drag == 2 ? dy : 0, th = thr();
+        if (drag != 1) arrows(c, bx1, by, th); if (drag != 2) arrows(c, bx2, by, th);
+        if (drag != 0) { p.setColor(0x22FFFFFF); float gx = drag == 1 ? bx1 : bx2; c.drawCircle(gx, by, br, p); }   // 처음 자리
+        if (hint != null && System.currentTimeMillis() < hintUntil) {   // 그냥 눌렀을 때: '위로 밀어서 …'
+            t.setTypeface(Typeface.DEFAULT); t.setTextAlign(Paint.Align.CENTER); t.setColor(Color.WHITE); t.setTextSize(0.044f * u); float tw = t.measureText(hint), hx = Math.max(L + tw / 2 + dp(16), Math.min(R - tw / 2 - dp(16), (bx1 + bx2) / 2)), hy = Math.max(T + dp(28), by - br - th * 0.55f);
+            p.setColor(0xE6101E46); c.drawRoundRect(new RectF(hx - tw / 2 - dp(14), hy - t.getTextSize() * 1.05f, hx + tw / 2 + dp(14), hy + t.getTextSize() * 0.55f), dp(18), dp(18), p);
+            c.drawText(hint, hx, hy, t);
+        }
+        button(c, bx1, by + d1, br, 0xFFFF5A5F, 0xFFD8283A, end, drag == 1 && armed);
+        button(c, bx2, by + d2, br, 0xFF2FD679, 0xFF15994B, call, drag == 2 && armed);
         t.setTypeface(Typeface.DEFAULT); t.setTextAlign(Paint.Align.CENTER); t.setTextSize(0.046f * u); t.setColor(Color.WHITE);
         c.drawText("거절", bx1, by + br + 0.07f * u, t); c.drawText("받기", bx2, by + br + 0.07f * u, t);
         }
@@ -247,6 +256,15 @@ final class IncomingView extends View {
         m.lineTo(r, base); m.close(); p.setColor(col); c.drawPath(m, p);
     }
 
+    /* 단추 위 작은 화살표 두 개 (위로 밀기) · 움직임 줄이기(애니메이션 끔)면 an 이 돌지 않아 가만히 있음 */
+    private void arrows(Canvas c, float x, float y, float th) {
+        float s = Math.min(br * 0.28f, dp(9)), gap = Math.min(dp(14), th * 0.18f), bob = (float) Math.sin(ph * Math.PI * 2 * 8) * dp(2.5f);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeWidth(dp(2.2f));
+        for (int i = 0; i < 2; i++) { float ay = y - br - dp(10) - i * gap - bob; p.setColor(i == 0 ? 0xCCFFFFFF : 0x77FFFFFF);
+            Path a = new Path(); a.moveTo(x - s, ay + s * 0.55f); a.lineTo(x, ay - s * 0.45f); a.lineTo(x + s, ay + s * 0.55f); c.drawPath(a, p); }
+        p.setStrokeCap(Paint.Cap.BUTT); p.setStrokeJoin(Paint.Join.MITER); p.setStyle(Paint.Style.FILL);
+    }
+
     private void button(Canvas c, float x, float y, float r, int top, int bot, Path ico, boolean pr) {
         p.setColor((bot & 0x00FFFFFF) | 0x66000000); p.setMaskFilter(new BlurMaskFilter(r * 0.35f, BlurMaskFilter.Blur.NORMAL)); c.drawCircle(x, y, r * 1.02f, p); p.setMaskFilter(null);
         float rr = pr ? r * 0.94f : r;
@@ -256,14 +274,51 @@ final class IncomingView extends View {
         p.setColor(Color.WHITE); c.drawPath(q, p);
     }
 
+    /* 1.0.19 밀어서 받기 · 밀어서 거절 (오너 12-30: 주머니에서 잘못 눌리지 않게) — 앱 안 받기 화면(vault-call 0.8.0)과 같은 규칙
+       단추에서 시작해 위로 약 90dp(가로·작은 화면은 위쪽 여유의 80%까지만) 밀고 떼면 실행 · 못 미치면 제자리로 · 그냥 누르면 안내 글만
+       두 손가락 · 옆으로 크게 벗어남 · 단추 밖에서 시작 · ACTION_CANCEL 은 취소. 화면 읽기(TalkBack)는 IncomingActivity 의 받기·거절 동작 그대로 */
+    private int drag = 0, pid = -1; private boolean track, armed; private float sx, sy, dy; private String hint; private long hintUntil; private ValueAnimator back;
+    private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
+    private float thr() { return Math.min(dp(90), Math.max(dp(48), (by - pt - br * 1.1f) * 0.9f)); }
+    private void settle() {   // 놓친 밀기: 단추를 제자리로
+        track = false; armed = false; pid = -1;
+        if (back != null) back.cancel();
+        if (drag == 0 || dy == 0 || !(android.os.Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled())) { drag = 0; dy = 0; invalidate(); return; }
+        back = ValueAnimator.ofFloat(dy, 0); back.setDuration(160);
+        back.addUpdateListener(a -> { dy = (float) a.getAnimatedValue(); if (dy == 0) drag = 0; invalidate(); });
+        back.start();
+    }
+    private void tell(int d) {
+        hint = d == 2 ? "위로 밀어서 받아 주세요" : "위로 밀어서 거절해 주세요"; hintUntil = System.currentTimeMillis() + 2200;
+        announceForAccessibility(hint); invalidate(); postInvalidateDelayed(2300);
+    }
+
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (conn) { if (e.getActionMasked() == MotionEvent.ACTION_UP) { performClick(); act.no(); } return true; }
-        float x = e.getX(), y = e.getY(); int hit = Math.hypot(x - bx1, y - by) < br * 1.3f ? 1 : Math.hypot(x - bx2, y - by) < br * 1.3f ? 2 : 0;
         switch (e.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: down = hit; invalidate(); return true;
-            case MotionEvent.ACTION_MOVE: if (down != 0 && hit != down) { down = 0; invalidate(); } return true;
-            case MotionEvent.ACTION_UP: { int d = down; down = 0; invalidate(); if (d != 0 && d == hit) { performClick(); if (d == 1) act.no(); else act.yes(); } return true; }
-            case MotionEvent.ACTION_CANCEL: down = 0; invalidate(); return true;
+            case MotionEvent.ACTION_DOWN: {
+                float x = e.getX(), y = e.getY(); int hit = Math.hypot(x - bx1, y - by) < br * 1.3f ? 1 : Math.hypot(x - bx2, y - by) < br * 1.3f ? 2 : 0;
+                if (back != null) back.cancel();
+                drag = hit; dy = 0; armed = false; track = hit != 0; if (track) hint = null; pid = e.getPointerId(0); sx = x; sy = y; invalidate(); return true;
+            }
+            case MotionEvent.ACTION_POINTER_DOWN: if (track) settle(); return true;   // 두 손가락 이상 → 취소
+            case MotionEvent.ACTION_MOVE: {
+                if (!track) return true;
+                int i = e.findPointerIndex(pid); if (i < 0 || e.getPointerCount() > 1) { settle(); return true; }
+                float x = e.getX(i), y = e.getY(i), th = thr();
+                if (Math.abs(x - sx) > Math.max(br * 1.2f, dp(64))) { settle(); return true; }   // 옆으로 크게 벗어남 → 취소
+                dy = Math.max(Math.max(-(th + dp(20)), pt + br * 1.05f - by), Math.min(0, y - sy));   // 단추가 화면 위로 나가지 않게
+                boolean now = -dy >= th; if (now && !armed) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); armed = now;
+                invalidate(); return true;
+            }
+            case MotionEvent.ACTION_UP: {
+                if (!track) return true;
+                int d = drag; boolean go = armed, tap = -dy < dp(12);
+                if (go) { track = false; armed = false; pid = -1; invalidate(); performClick(); if (d == 1) act.no(); else act.yes(); }
+                else { settle(); if (tap) tell(d); }
+                return true;
+            }
+            case MotionEvent.ACTION_CANCEL: if (track) settle(); return true;
         }
         return super.onTouchEvent(e);
     }
