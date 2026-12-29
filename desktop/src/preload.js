@@ -4,7 +4,7 @@ if (/^https?:$/.test(location.protocol)) {
   const on = { fg: null, open: null }, ask = (f, ...a) => ipcRenderer.invoke('mnm', f, ...a);
   for (const k of ['fg', 'open']) ipcRenderer.on('mnm-' + k, (e, v) => { if (on[k]) on[k](v); });
   contextBridge.executeInMainWorld({
-    args: [{ v: '0.2.0', os: process.platform }, ask, (k, f) => { on[k] = f; }],
+    args: [{ v: '0.2.1', os: process.platform }, ask, (k, f) => { on[k] = f; }],
     func: (info, ask, listen) => {
       const call = async (...a) => { const r = await ask(...a); if (r && r.err) throw Object.assign(new Error(r.err), { code: r.err }); return r && r.v; }, run = (...a) => { call(...a).catch(() => { }); };
       let fg = true, fgCb = null, openCb = null, opened = '';
@@ -20,7 +20,7 @@ if (/^https?:$/.test(location.protocol)) {
       Object.defineProperty(navigator, 'setAppBadge', { configurable: true, value: async n => { run('badge', n === undefined ? 1 : Math.max(0, Math.min(9999, n | 0))); } });
       Object.defineProperty(navigator, 'clearAppBadge', { configurable: true, value: async () => { run('badge', 0); } });
       const fix = (k, v) => Object.defineProperty(window, k, { value: Object.freeze(v), enumerable: true });
-      fix('KDP_DESKTOP', { ...info, google: id => call('google', String(id)), call: on => run('call', on ? 1 : 0), onFg: f => { fgCb = f; f(fg); }, onOpen: f => { openCb = f; if (opened) { const k = opened; opened = ''; f(k); } } });
+      fix('KDP_DESKTOP', { ...info, google: id => call('google', String(id)), call: (on, o) => run('call', on ? 1 : 0, { shut: o && o.shut ? 1 : 0 }), caps: o => run('caps', { msg: o && o.msg ? 1 : 0 }), msg: o => run('msg', { n: o ? o.n | 0 : 0, sum: o && o.sum ? 1 : 0 }), onFg: f => { fgCb = f; f(fg); }, onOpen: f => { openCb = f; if (opened) { const k = opened; opened = ''; f(k); } } });
       fix('KDP_VKEY', Object.fromEntries(['available', 'make', 'wrap', 'unwrap', 'drop', 'list'].map(k => [k, (...a) => call('key', k, ...a.slice(0, 2).map(String))])));
       // 크롬의 받아쓰기는 이 앱에서 동작하지 않음(구글 열쇠가 없음) → 없는 것으로 보여야 화면이 '녹음해서 보내기'로 넘어감
       for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) try { Object.defineProperty(window, k, { value: undefined, configurable: true, writable: true }); } catch (e) { }

@@ -10,7 +10,8 @@ const BG = '#fae6d9';
 // 설치판은 file: 주소로 앱 안 파일을 열지 못하게 잠가 두었으므로(electronFuses) 글로 읽어서 띄움
 const OFFLINE = 'data:text/html;charset=utf-8,' + encodeURIComponent(fs.readFileSync(path.join(__dirname, 'offline.html'), 'utf8'));
 const pic = (n, scaleFactor) => nativeImage.createFromBuffer(fs.readFileSync(path.join(__dirname, n)), { scaleFactor });
-let win = null, tray = null, keys = null, quitting = false, locked = false, count = 0, note = null;
+let win = null, tray = null, keys = null, quitting = false, locked = false, count = 0, caps = {};
+const notes = {};   // 떠 있는 알림: 전화(call)와 그 밖(msg)을 따로 – 새 글이 전화 알림을 밀어내지 않게
 
 app.setPath('userData', path.join(app.getPath('appData'), 'MalNMal' + (DEV ? '-dev' : '')));
 if (DEV && process.env.MNM_DATA) app.setPath('userData', process.env.MNM_DATA);
@@ -41,21 +42,29 @@ function show(kind) {
   if (kind) win.webContents.send('mnm-open', kind);
 }
 function say(body, kind) {
-  if (note) note.close(); note = null; if (!Notification.isSupported()) return;
-  const n = note = new Notification({ title: '말앤말', body, timeoutType: kind === 'call' ? 'never' : 'default' });
-  n.on('click', () => show(kind)); n.on('close', () => { if (note === n) note = null; }); n.show();
+  const k = kind === 'call' ? 'call' : 'msg'; hush(k); if (!Notification.isSupported()) return;
+  const n = notes[k] = new Notification({ title: '말앤말', body, timeoutType: kind === 'call' ? 'never' : 'default' });
+  n.on('click', () => show(kind)); n.on('close', () => { if (notes[k] === n) delete notes[k]; }); n.show();
 }
-/** 새 글 수: 늘었고 창을 보고 있지 않을 때만 알림. 이름과 글 내용은 넣지 않음 */
+function hush(k) { const n = notes[k]; delete notes[k]; if (n) n.close(); }
+/** 새 글 수: 아이콘에 표시. 화면이 msg 를 부를 줄 모르는 옛 판이면(caps.msg 없음) 늘었고 창을 보고 있지 않을 때 알림까지. 이름과 글 내용은 넣지 않음 */
 function badge(n) {
   const more = n > count; count = n; app.setBadgeCount(n);
   if (win && process.platform === 'win32') win.setOverlayIcon(n ? pic('dot.png', 2) : null, n ? `새 글 ${n}개` : '');
   if (tray) tray.setToolTip(n ? `말앤말 · 새 글 ${n}개` : '말앤말');
-  if (more && !seen(win) && opts().note) say(`새 글이 ${n}개 있어요`, 'msg');
+  if (!n) hush('msg');
+  if (more && !caps.msg && !seen(win) && opts().note) say(`새 글이 ${n}개 있어요`, 'msg');
+}
+/** 화면이 '지금 알려도 되는 글'이라고 고른 것 (1시간 끄기 · 밤 · 방마다 고른 알림을 화면이 따름) */
+function msg(o) {
+  if (seen(win) || !opts().note) return; const n = Number.isInteger(o && o.n) && o.n > 0 ? Math.min(o.n, 9999) : 0;
+  say(!n ? '새 글이 있어요' : o.sum === 1 ? `안 읽은 글이 ${n}개 모였어요` : `새 글이 ${n}개 있어요`, 'msg');
 }
 let calling = false;
-function ring(on) {
+/** shut: 대화방을 열지 않은 화면이라 통화 화면이 없음 → 창이 보여도 알림 */
+function ring(on, shut) {
   if (on === calling) return; calling = on; if (win) win.flashFrame(on && !win.isFocused());
-  if (on && !seen(win)) say('음성 통화가 왔어요 · 눌러서 받기', 'call'); else if (!on && note) { note.close(); note = null; }
+  if (!on) hush('call'); else if (shut || !seen(win)) say('음성 통화가 왔어요 · 눌러서 받기', 'call');
 }
 const auto = () => app.getLoginItemSettings({ args: ['--hidden'] }).openAtLogin;
 function trayMenu() {
@@ -84,7 +93,9 @@ ipcMain.handle('mnm', async (e, f, a, b, c) => {
     if (f === 'key' && KEY.includes(a)) return { v: await keys[a](b, c) };
     if (!main) return { err: 'DENIED' };
     if (f === 'badge') { badge(Number.isInteger(a) && a > 0 ? Math.min(a, 9999) : 0); return {}; }
-    if (f === 'call') { ring(!!a); return {}; }
+    if (f === 'call') { ring(!!a, !!(b && b.shut)); return {}; }
+    if (f === 'caps') { caps = { msg: !!(a && a.msg) }; return {}; }
+    if (f === 'msg') { msg(a); return {}; }
     if (f === 'google') { const r = await signIn(a, u => shell.openExternal(u)); if (r.code) show(); return r.e ? { err: r.e } : { v: r }; }
     return { err: 'DENIED' };
   } catch (x) { return { err: /^[A-Z_]{2,20}$/.test(x.code || '') ? x.code : 'FAIL' }; }
@@ -120,7 +131,7 @@ function create(hidden) {
   guard(wc); watch(win);
   // 구글은 앱 안에 끼운 화면에서의 로그인을 금지함 → 웹용 단추는 숨김. 화면이 데스크탑용 단추를 그리면(class desk) 보임
   wc.on('dom-ready', () => wc.insertCSS('#gGoogle:not(.desk){display:none!important}').catch(() => { }));
-  wc.on('did-start-navigation', e => { if (e.isMainFrame && !e.isSameDocument) ring(false); });
+  wc.on('did-start-navigation', e => { if (e.isMainFrame && !e.isSameDocument) { ring(false); caps = {}; } });
   wc.on('did-fail-load', (e, code, desc, url, main) => { if (main && code !== -3) win.loadURL(OFFLINE).catch(() => { }); });
   wc.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit') load(); });
   if (!hidden || !tray) win.once('ready-to-show', () => win.show());
