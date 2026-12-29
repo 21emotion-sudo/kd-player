@@ -501,11 +501,13 @@ if (NATIVE) init().catch(() => { });     // 가격을 미리 받아 둠
 function vfOpen(url) {
   const m = /[?&]vf=([A-Za-z0-9-]{10,12})(?:[&#]|$)/.exec(String(url || ''));
   if (!m || !/^https:\/\/(www\.)?malnmal\.com\//.test(url)) return false;
-  try { localStorage.setItem('kdp.vf', JSON.stringify({ v: m[1], at: Date.now() })); } catch (e) { }
-  if (new URLSearchParams(location.search).get('vf') === m[1]) return false;
+  const kq = /[?&]kf=([A-Za-z0-9_-]{24})(?:[&#]|$)/.exec(String(url)), kf = kq ? kq[1] : '';   // 12-30 방장 공개 열쇠 지문(비밀 아님) – 있을 때만 함께 넘김
+  try { localStorage.setItem('kdp.vf', JSON.stringify(kf ? { v: m[1], at: Date.now(), k: kf } : { v: m[1], at: Date.now() })); } catch (e) { }
+  const cur = new URLSearchParams(location.search);
+  if (cur.get('vf') === m[1] && (cur.get('kf') || '') === kf) return false;
   // 12-28 통화 중이면 화면을 새로 열지 않음(통화가 끊김) → 적어 둔 kdp.vf 로 다음에 열 때 이어 감
   if (liveCall() || (typeof window.inCall === 'function' && (() => { try { return window.inCall(); } catch (e) { return false; } })())) { try { toast('통화가 끝나면 초대를 이어서 열어요'); } catch (e) { } return false; }
-  location.replace(location.pathname + '?vf=' + m[1]);
+  location.replace(location.pathname + '?vf=' + m[1] + (kf ? '&kf=' + kf : ''));
   return true;
 }
 window.__kdpVfOpen = vfOpen;   // 시험용
