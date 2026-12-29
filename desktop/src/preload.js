@@ -4,7 +4,7 @@ if (/^https?:$/.test(location.protocol)) {
   const on = { fg: null, open: null }, ask = (f, ...a) => ipcRenderer.invoke('mnm', f, ...a);
   for (const k of ['fg', 'open']) ipcRenderer.on('mnm-' + k, (e, v) => { if (on[k]) on[k](v); });
   contextBridge.executeInMainWorld({
-    args: [{ v: '0.2.1', os: process.platform }, ask, (k, f) => { on[k] = f; }],
+    args: [{ v: '0.2.2', os: process.platform }, ask, (k, f) => { on[k] = f; }],
     func: (info, ask, listen) => {
       const call = async (...a) => { const r = await ask(...a); if (r && r.err) throw Object.assign(new Error(r.err), { code: r.err }); return r && r.v; }, run = (...a) => { call(...a).catch(() => { }); };
       let fg = true, fgCb = null, openCb = null, opened = '';
@@ -16,6 +16,8 @@ if (/^https?:$/.test(location.protocol)) {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => !fg && !fgCb ? 'hidden' : vis.call(document) });
       listen('fg', v => { if (fg === !!v) return; fg = !!v; if (fgCb) try { fgCb(fg); } catch (e) { } if (fg || !fgCb) sync(); });
       listen('open', k => { if (openCb) openCb(k); else opened = k; });
+      // 다른 창이 부르는 focus() 는 이 엔진에서 숨거나 내려놓은 창을 꺼내지 못함 → 앱이 꺼내 줌 (대화방 창의 [전화] → 큰 창)
+      window.focus = () => run('focus');
       // 화면이 아이콘에 숫자를 올리면 창 아이콘 · 알림으로
       Object.defineProperty(navigator, 'setAppBadge', { configurable: true, value: async n => { run('badge', n === undefined ? 1 : Math.max(0, Math.min(9999, n | 0))); } });
       Object.defineProperty(navigator, 'clearAppBadge', { configurable: true, value: async () => { run('badge', 0); } });

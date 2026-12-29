@@ -2,7 +2,7 @@
 // 화면 코드는 인터넷에서 오므로, 그 코드에 컴퓨터를 만질 힘을 주지 않습니다 (sandbox · contextIsolation · nodeIntegration 끔).
 const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, nativeTheme, powerMonitor, safeStorage, session, shell } = require('electron');
 const path = require('path'), fs = require('fs');
-const { appUrl, isApp, outside, allowed } = require('./rules'), { signIn } = require('./google'), makeKeys = require('./keys');
+const { appUrl, isApp, isRoom, outside, allowed } = require('./rules'), { signIn } = require('./google'), makeKeys = require('./keys');
 
 const DEV = !app.isPackaged;
 const HOME = appUrl(DEV ? process.env.MNM_URL : '');   // 다른 주소는 개발할 때만 (설치판은 언제나 공개판)
@@ -91,6 +91,7 @@ ipcMain.handle('mnm', async (e, f, a, b, c) => {
   try {
     if (f === 'ready') { tellFg(w); return {}; }
     if (f === 'key' && KEY.includes(a)) return { v: await keys[a](b, c) };
+    if (f === 'focus') { if (w.isMinimized()) w.restore(); w.show(); w.focus(); return {}; }
     if (!main) return { err: 'DENIED' };
     if (f === 'badge') { badge(Number.isInteger(a) && a > 0 ? Math.min(a, 9999) : 0); return {}; }
     if (f === 'call') { ring(!!a, !!(b && b.shut)); return {}; }
@@ -103,9 +104,12 @@ ipcMain.handle('mnm', async (e, f, a, b, c) => {
 
 function guard(wc) {
   wc.setWindowOpenHandler(({ url }) => {
+    // 대화방 창은 화면이 연 창 그대로 돌려줌: 화면이 그 창을 기억했다가 다시 누르면 앞으로 가져오고, 글도 서로 주고받음
+    if (isRoom(url, HOME)) return { action: 'allow', overrideBrowserWindowOptions: { width: 420, height: 760, minWidth: 320, minHeight: 480, backgroundColor: BG, autoHideMenuBar: true, title: '말앤말', webPreferences: prefs() } };
     if (isApp(url, HOME)) { setImmediate(() => child(url)); return { action: 'deny' }; }   // 설명서 · 약관
     openOutside(url); return { action: 'deny' };
   });
+  wc.on('did-create-window', w => { watch(w); guard(w.webContents); });
   const stop = (e, url) => { if (!isApp(url, HOME)) { e.preventDefault(); openOutside(url); } };
   wc.on('will-navigate', e => stop(e, e.url));
   wc.on('will-redirect', e => { if (e.isMainFrame) stop(e, e.url); });
