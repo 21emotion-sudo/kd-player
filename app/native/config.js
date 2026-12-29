@@ -31,7 +31,7 @@ export const STORE = {
     { id: 'ad_tip_big', cups: 3, name: '🎁 크게 응원', fallback: '11,000원' },
   ],
 
-  // 말통 공유하기 (플레이어 2.4.13 #u2Sh): 앱에서는 웹앱 주소·웹 가입 혜택 대신 스토어 주소를 보냄 (애플 3.1.1/3.1.3 – 앱 밖 결제·혜택으로 이끌지 않기)
+  // 말앤말 공유하기 (플레이어 2.4.13 #u2Sh): 앱에서는 웹앱 주소·웹 가입 혜택 대신 스토어 주소를 보냄 (애플 3.1.1/3.1.3 – 앱 밖 결제·혜택으로 이끌지 않기)
   // App Store Connect 에 앱을 만든 뒤 appStoreUrl 에 https://apps.apple.com/kr/app/id숫자 를 넣음. 비어 있으면 아이폰은 개발자 사이트 주소를 보냄
   share: {
     playUrl: 'https://play.google.com/store/apps/details?id=com.airportdiaries.app',

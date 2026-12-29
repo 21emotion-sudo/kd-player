@@ -1,4 +1,4 @@
-// 말앤말(옛 말N말 · 말통) 스토어 앱 전용: 멤버십(월간·연간 구독) · 일시 후원 · ☕ 커피 N잔 응원 · 보상형 광고(무료 회원) · 계정 삭제
+// 말앤말 스토어 앱 전용: 멤버십(월간·연간 구독) · 일시 후원 · ☕ 커피 N잔 응원 · 보상형 광고(무료 회원) · 계정 삭제
 // 웹판(index.html)의 전역 함수·변수(AUTH, LIB, API_FN, gs, toast, sync, purgeAll, showGate, $)를 그대로 씁니다.
 // 이 파일은 스토어 앱 빌드(app/scripts/build-www.mjs)에만 들어가고 GitHub Pages 웹판에는 들어가지 않습니다.
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
@@ -211,7 +211,7 @@ function adBox(me) {
 }
 
 /* ------------------------------------------------------------ 화면 */
-const APP_NAME = '말앤말';   // 2.9.43 말통 → 말N말 · 2026-12-25 오너 '전부 말앤말로' (영문 Mal N Mal)
+const APP_NAME = '말앤말';   // 2026-12-25 오너 '전부 말앤말로' (영문 Mal N Mal)
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function planLine(me) {
   if (!AUTH.t) return '로그인하면 구독·후원을 할 수 있습니다.';
@@ -293,7 +293,7 @@ function mount() {
 #memSet .mad{font-size:13px;color:#2d6a3e;background:#eaf6ee;border-radius:10px;padding:6px 10px;margin:6px 0}
 #memSet .mlinks{font-size:13px;margin-top:10px}#memSet .mlinks a{color:var(--accent)}
 .mcele{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:28px;background:#fff;padding:18px 26px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:9999;animation:mcele 2.2s ease forwards}
-/* 2.4.0 어두운 화면 (html.dark) – 말통의 자동 변환은 이 스타일을 모르므로 직접 */
+/* 2.4.0 어두운 화면 (html.dark) – 말앤말 웹의 자동 변환은 이 스타일을 모르므로 직접 */
 html.dark #memSet .mcup{color:#f3c98b;background:#3a2b1d;border-color:#6b4f2a}
 html.dark #memSet .mper button{background:#241d19}
 html.dark #memSet .mbtn{background:#241d19;color:#ece4dc}
@@ -405,7 +405,7 @@ function aiAgree(fn0) { return function (...a) {
 if (NATIVE && typeof openAsk0 === 'function') window.openAsk = aiAgree(openAsk0);
 const openTalk0 = window.openTalk;   // 1.27.0 AI 회화 연습 (말한 내용이 Gemini 로 감)
 if (NATIVE && typeof openTalk0 === 'function') { window.openTalk = aiAgree(openTalk0); const b = document.getElementById('akTalk'); if (b) b.onclick = () => window.openTalk(); }
-/* 2.4.13 말통 공유하기 (#u2Sh → appShare): 웹판은 웹앱 주소 + 추천 코드 + '웹 가입 시 무료' 안내를 보냄.
+/* 2.4.13 말앤말 공유하기 (#u2Sh → appShare): 웹판은 웹앱 주소 + 추천 코드 + '웹 가입 시 무료' 안내를 보냄.
    앱에서는 스토어 주소와 기능 소개만 보냄 – 앱 밖 가입·결제로 이끄는 글은 스토어 심사에서 문제가 됨. 추천 코드(ref)는 앱 설치로는 이어지지 않아 넣지 않음 */
 async function appShareApp() {
   const C = STORE.share || {}, url = IOS ? (C.appStoreUrl || C.siteUrl) : C.playUrl;
@@ -453,7 +453,7 @@ function endBar() {
 setInterval(endBar, 1500);
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
-/* ------------------------------------------------------------ 2.3.7 마이크 도움 창: 앱 안에서는 브라우저(Chrome·Safari) 대신 말통 앱 권한 안내 */
+/* ------------------------------------------------------------ 2.3.7 마이크 도움 창: 앱 안에서는 브라우저(Chrome·Safari) 대신 말앤말 앱 권한 안내 */
 function micHelpApp(nm) {
   nm = esc(nm || APP_NAME);
   const ios = document.querySelector('#micHelp section[data-os="ios"] ol'), and = document.querySelector('#micHelp section[data-os="and"] ol');
@@ -464,7 +464,7 @@ function micHelpApp(nm) {
     + '<li>또는 <b>설정</b> → <b>애플리케이션</b> → <b>' + nm + '</b> → <b>권한</b> → <b>마이크</b></li>'
     + '<li>말을 받아쓰지 못하면: Play 스토어에서 <b>Google</b> 앱을 업데이트하세요.</li>';
 }
-if (NATIVE) { micHelpApp(); App.getInfo().then(i => i && i.name && micHelpApp(i.name)).catch(() => {}); }   // 휴대폰 홈 화면의 실제 앱 이름 (1.0.1 = 말통, 1.0.2~1.0.10 = 말N말, 1.0.11~ = 말앤말)
+if (NATIVE) { micHelpApp(); App.getInfo().then(i => i && i.name && micHelpApp(i.name)).catch(() => {}); }   // 휴대폰 홈 화면의 실제 앱 이름 (말앤말 / Mal N Mal)
 /** 2.8.7 '내 등급' 줄: 스토어 자동 갱신 구독이면 만료일을 '○○까지'로 쓰지 않음 (갱신일은 설정 › 멤버십 줄이 '다음 갱신'으로 보여 줌) */
 window.kdpStoreSub = me => !!(cust && (cust.activeSubscriptions || []).length && tierOf(me));
 
