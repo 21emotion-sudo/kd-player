@@ -7,14 +7,18 @@
   var C = window.Capacitor;
   window.KDP_VKEY = null;
   if (!C || !C.isNativePlatform || !C.isNativePlatform() || !C.isPluginAvailable || !C.isPluginAvailable('VaultKey')) return;
-  var P = C.registerPlugin('VaultKey');
+  /* 12-31 이 파일은 head 에서 돌아 그때의 window.Capacitor 는 브리지(native-bridge.js)가 만든 것 → registerPlugin 이 없음(@capacitor/core 는 body 끝 store.js 에서야 들어옴).
+     1.0.7~1.0.19 는 여기서 TypeError 로 멈춰 KDP_VKEY 가 늘 null 이었음. 브리지가 이미 만들어 둔 C.Plugins.X(안드로이드 · 아이폰 JSExport 같은 모양)를 씀.
+     ⚠ 되돌리기 금지: 이 고침 뒤에는 방 열쇠가 칩으로 옮겨지므로 옛 줄로 돌아가면 대화방이 '열쇠를 꺼내지 못했어요'로 안 열림 */
+  var P = C.registerPlugin ? C.registerPlugin('VaultKey') : C.Plugins && C.Plugins.VaultKey;
+  if (!P) return;
   /* 1.0.8 바이오인증(지문 · 얼굴)이 있어야만 풀리는 열쇠 – KDP_VKEY.bio (옛 앱이면 undefined) · 1.0.19 enroll() = 등록 화면 바로가기(안드로이드)
      available() → {ok, why: '' | NONE_ENROLLED | NO_HARDWARE | LOCKED | OTHER} · make(id) → {existed}  (id = 'mnb' + 16진수 32자)
      wrap(id, b64_32, {title}) → 잠긴 b64 (안드로이드는 이때도 지문 창) · unwrap(id, 잠긴, {title}) → b64_32 (부를 때마다 창)
      drop(id) · list() → [id] (창 없음) · 오류 code: CANCELED · BIO_FAILED · BIO_LOCKED · NO_KEY(새 지문·얼굴 등록으로 무효 포함) · BAD_ID · BAD_DATA · NONE_ENROLLED · NO_HARDWARE · MAKE_FAILED */
   var bio;
   if (C.isPluginAvailable('VaultBio')) {
-    var B = C.registerPlugin('VaultBio');
+    var B = C.registerPlugin ? C.registerPlugin('VaultBio') : C.Plugins && C.Plugins.VaultBio;
     bio = {
       available: function () { return B.available().then(function (r) { return { ok: !!(r && r.ok), why: (r && r.why) || '' }; }, function () { return { ok: false, why: 'OTHER' }; }); },
       make: function (id) { return B.make({ id: id }).then(function (r) { return { existed: !!(r && r.existed) }; }); },
