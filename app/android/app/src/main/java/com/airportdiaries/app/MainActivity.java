@@ -40,6 +40,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GoogleLoginPlugin.class);   // 1.0.19 구글로 로그인 (안드로이드만 · 웹이 isPluginAvailable 로 단추를 보임)
         registerPlugin(VaultBioPlugin.class);   // 비밀 자료함: 지문·얼굴이 있어야 풀리는 열쇠 (KDP_VKEY.bio) – 1.0.8
         super.onCreate(savedInstanceState);
+        /* 1.0.20 마이크 허락 창이 떠 있는 동안 두 번째 요청 · 빈 결과를 허락으로 세던 것 (Capacitor 8.7.1) → MnmChrome · PermGate */
+        try { final MnmChrome[] ch = new MnmChrome[1];
+            androidx.activity.result.ActivityResultLauncher<String[]> ask = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(), m -> { if (ch[0] != null) ch[0].gate.done(); });
+            ch[0] = new MnmChrome(bridge, ask); bridge.getWebView().setWebChromeClient(ch[0]); } catch (Exception e) { }
         if (wake(getIntent())) CallPlugin.pendingCall = true;   // 꺼진 앱을 벨로 켬 → 웹이 push() 로 알아감
         if (msgTap(getIntent())) CallPlugin.pendingMsg = true;   // 새 글 알림을 눌러 켬 → push() 답 msg:1
         BellCheck.shortcut(this); BellCheck.maybe(this, getIntent());   // 앱 아이콘 길게 누르기 → '벨 점검'
@@ -116,11 +120,22 @@ public class MainActivity extends BridgeActivity {
     private boolean msgTap(Intent i) { if (i == null || i.getIntExtra("mnmMsg", 0) != 1) return false; if (!RingService.keyOk(this, i)) { i.removeExtra("mnmMsg"); return false; } i.removeExtra("mnmMsg"); RingService.msgClear(this); return true; }
 
     @Override
-    public void onResume() { super.onResume();
+    public void onResume() { super.onResume(); top = this;
         if (!lockCall && Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false); }   // [받기] 로 연 때가 아니면 잠금 화면 위에 뜨지 않음
-        if (!lockCall && locked()) return;   // 잠긴 채 잠깐 깨어난 것(받기 화면 뒤): 앱을 보고 있는 것으로 치지 않음
-        RingService.front = true; unreadOpen(); RingService.msgClear(this); CallPlugin p = CallPlugin.inst; if (p != null) p.fgSet(true); }
+        if (!countsAsFront(lockCall, locked())) return;   // 잠긴 채 잠깐 깨어난 것(받기 화면 뒤): 앱을 보고 있는 것으로 치지 않음 (잠금이 풀리면 unlockCheck 가 되살림)
+        frontOn(); }
+    private void frontOn() { RingService.front = true; unreadOpen(); RingService.msgClear(this); CallPlugin p = CallPlugin.inst; if (p != null) p.fgSet(true); }
+
+    /* 1.0.20 (삼성 제보: 앱을 보고 있는데 상대에게 '8분 전 접속'): 잠긴 채 onResume 이 먼저 오고 잠금이 나중에 풀리면
+       front 가 false 로 남고, 잠금 풀림 알림(USER_PRESENT)도 front 일 때만 앞으로 쳐서 hidden 흉내가 영영 안 풀렸음
+       → 이 화면이 정말 앞(resumed)이고 잠금이 풀렸으면 그때 앞으로 침. 잠긴 채 잠깐 깬 것은 지금처럼 앞으로 치지 않음 */
+    static volatile MainActivity top;   // 지금 resumed 인 화면 (onPause 에서 지움)
+    void unlockCheck() { if (revive(top == this, isFinishing(), RingService.front, locked())) frontOn(); }
+    static boolean revive(boolean isTop, boolean finishing, boolean front, boolean locked) { return isTop && !finishing && !front && !locked; }
+    static boolean countsAsFront(boolean lockCall, boolean locked) { return lockCall || !locked; }   // onResume 에서 앞으로 칠지
+    static void unlocked() { MainActivity a = top; if (a != null) a.unlockCheck(); }
+    @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has) unlockCheck(); }   // 얼굴·지문으로 풀 때 USER_PRESENT 가 늦는 기기 대비
 
     @Override
-    public void onPause() { RingService.front = false; CallPlugin p = CallPlugin.inst; if (p != null) p.fgSet(false); super.onPause(); }
+    public void onPause() { if (top == this) top = null; RingService.front = false; CallPlugin p = CallPlugin.inst; if (p != null) p.fgSet(false); super.onPause(); }
 }

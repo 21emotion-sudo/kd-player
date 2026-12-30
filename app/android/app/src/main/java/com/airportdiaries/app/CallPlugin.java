@@ -41,7 +41,7 @@ public class CallPlugin extends Plugin {
         try { getBridge().addWebViewListener(new com.getcapacitor.WebViewListener() { @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { try { endAny(getContext()); } catch (Exception e) { } return false; } }); } catch (Exception e) { }
         // 화면 꺼짐·켜짐도 앞/뒤 신호로 (onPause 가 늦거나 안 오는 기기 대비)
         try {
-            scr = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) fgSet(false); else if (Intent.ACTION_USER_PRESENT.equals(i.getAction()) && RingService.front) fgSet(true); } };
+            scr = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) fgSet(false); else if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) { MainActivity.unlocked(); if (RingService.front) fgSet(true); } } };   // 1.0.20 잠금 풀림: 화면이 앞이면 front 도 되살림
             IntentFilter f = new IntentFilter(); f.addAction(Intent.ACTION_SCREEN_OFF); f.addAction(Intent.ACTION_USER_PRESENT);
             getContext().registerReceiver(scr, f);
         } catch (Exception e) { }
