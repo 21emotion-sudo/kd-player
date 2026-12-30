@@ -43,8 +43,10 @@
 	<string>공부방에서 다른 기기를 연결할 때 QR 코드를 읽고, 나만의 드라마 참고 파일로 올릴 사진을 찍을 때 카메라를 씁니다. 카메라 화면은 서버로 보내지 않으며, 찍은 사진은 내가 올릴 때만 보냅니다.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>나만의 드라마 참고 파일로 올릴 사진을 고를 때 사진 보관함을 씁니다. 고른 사진만 올립니다.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>대화방에서 [위치]를 눌러 지금 있는 곳을 친구에게 보낼 때만 위치를 씁니다.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>AI 질문·AI 대화에서 말로 묻고 답할 때, 공부방에서 받아쓰기·음성 메시지를 쓸 때, 통역에서 상대 말을 글로 옮길 때 마이크를 씁니다. 녹음은 처리한 뒤 저장하지 않습니다.</string>
+	<string>AI 질문·AI 대화에서 말로 묻고 답할 때, 공부방에서 받아쓰기·음성 메시지를 쓸 때, 통역에서 상대 말을 글로 옮길 때, 친구와 음성 통화할 때 마이크를 씁니다. 말한 소리는 처리한 뒤 저장하지 않고, 통화는 녹음하지 않습니다. 음성 메시지는 내가 보낼 때만 보냅니다.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
