@@ -193,5 +193,6 @@ public class RingService extends FirebaseMessagingService {
             .addAction(new Notification.Action.Builder(null, "받기", pi).build()).addAction(new Notification.Action.Builder(null, "닫기", px).build());
         b.setOnlyAlertOnce(true); ringEnd = System.currentTimeMillis() + ms; if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(ms);
         try { nm.notify(ID, b.build()); } catch (SecurityException e) { }
+        IncomingActivity.busyPut(c, lastId);   // 1.0.19 건 사람에게 '통화 중' 알림 (PUT · 같은 id 한 번 · 실패해도 알림은 그대로)
     }
 }

@@ -80,7 +80,17 @@ public class IncomingActivity extends Activity {
     private void decline() { RingService.quietUntil = System.currentTimeMillis() + 12000;   /* 1.0.19 거절 뒤 다시 걸면 울리게 (45초 → 12초 · 늦게 온 같은 신호는 막음) */ rejPost(this, getIntent().getStringExtra("id"), null); RingService.cancel(this); finish(); }
 
     /* 거절을 서버에 알림 (웹이 맡겨 둔 rej 주소 · 기기 열쇠) — 받기 화면 [거절] · 알림 줄 [닫기] 공통. done 은 끝나면 부름 (없어도 됨) */
-    static void rejPost(android.content.Context cx, final String id, final Runnable done) {
+    static void rejPost(android.content.Context cx, final String id, final Runnable done) { rejSend(cx, id, "POST", done); }
+
+    /* 1.0.19 다른 통화 중(휴대폰 일반 전화 등)에 벨이 오면 같은 rej 주소로 PUT 한 번 → 건 사람 화면에 '통화 중' (POST 는 거절이라 쓰지 않음).
+       같은 id 는 한 번만 · 실패(404·끊김)해도 조용히 넘김 · 주소·열쇠는 기록에 안 남김 */
+    private static volatile String busyId = "";
+    static void busyPut(android.content.Context cx, final String id) {
+        if (id == null || id.isEmpty() || id.equals(busyId)) return;
+        busyId = id; rejSend(cx, id, "PUT", null);
+    }
+
+    private static void rejSend(android.content.Context cx, final String id, final String method, final Runnable done) {
         android.content.SharedPreferences sp = cx.getSharedPreferences("mnm_call", MODE_PRIVATE);
         final String u = sp.getString("rejUrl", ""), t = sp.getString("picTok", "");
         if (id == null || !id.matches("[A-Za-z0-9_-]{4,64}") || u.isEmpty() || t.isEmpty()) { if (done != null) done.run(); return; }
@@ -88,7 +98,7 @@ public class IncomingActivity extends Activity {
             java.net.HttpURLConnection c = null;
             try {
                 c = (java.net.HttpURLConnection) new java.net.URL(u.replace("{id}", id)).openConnection();
-                c.setConnectTimeout(4000); c.setReadTimeout(4000); c.setRequestMethod("POST"); c.setDoOutput(true); c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(4000); c.setReadTimeout(4000); c.setRequestMethod(method); c.setDoOutput(true); c.setInstanceFollowRedirects(false);
                 c.setRequestProperty("Authorization", "Bearer " + t); c.setRequestProperty("Content-Type", "application/json");
                 c.getOutputStream().write(("{\"id\":\"" + id + "\"}").getBytes("UTF-8")); c.getResponseCode();
             } catch (Exception e) { } finally { if (c != null) c.disconnect(); if (done != null) done.run(); }
