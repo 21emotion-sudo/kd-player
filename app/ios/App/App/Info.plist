@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSFaceIDUsageDescription</key>
-	<string>비밀 자료함을 얼굴 인식으로 열 때 사용합니다.</string>
+	<string>비밀 자료함을 바이오인증(얼굴 인식)으로 열 때 사용합니다.</string>
 	<key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>

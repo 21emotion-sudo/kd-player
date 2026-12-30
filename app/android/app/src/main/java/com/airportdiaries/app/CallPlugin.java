@@ -41,7 +41,7 @@ public class CallPlugin extends Plugin {
         try { getBridge().addWebViewListener(new com.getcapacitor.WebViewListener() { @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { try { endAny(getContext()); } catch (Exception e) { } return false; } }); } catch (Exception e) { }
         // 화면 꺼짐·켜짐도 앞/뒤 신호로 (onPause 가 늦거나 안 오는 기기 대비)
         try {
-            scr = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) fgSet(false); else if (Intent.ACTION_USER_PRESENT.equals(i.getAction()) && RingService.front) fgSet(true); } };
+            scr = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) fgSet(false); else if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) { MainActivity.unlocked(); if (RingService.front) fgSet(true); } } };   // 1.0.20 잠금 풀림: 화면이 앞이면 front 도 되살림
             IntentFilter f = new IntentFilter(); f.addAction(Intent.ACTION_SCREEN_OFF); f.addAction(Intent.ACTION_USER_PRESENT);
             getContext().registerReceiver(scr, f);
         } catch (Exception e) { }
@@ -130,7 +130,7 @@ public class CallPlugin extends Plugin {
     void ringTapped() { pendingCall = false; notifyListeners("ring", new JSObject().put("at", System.currentTimeMillis())); }
 
     private PowerManager.WakeLock near;
-    private boolean spk;
+    private boolean spk, picked;   // picked: 이번 통화에서 사용자가 스피커 단추로 길을 골랐는지 (1.0.20)
 
     /* 1.0.19 AudioManager 는 앱 전체에서 하나(앱 Context)만 씀: 안드로이드 12+ 는 통화 기기(setCommunicationDevice)·스피커·통화 모드 요청을
        AudioManager 개체마다 따로 기억해서, 화면(Activity)이 바뀐 뒤 다른 개체로 clearCommunicationDevice 를 부르면 옛 요청이 안 풀림
@@ -204,9 +204,17 @@ public class CallPlugin extends Plugin {
     @PluginMethod
     public void speaker(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", !spk));
-        spk = route(on) ? on : spk;
+        picked = true; spk = route(on, true) ? on : spk;
         if (spk) nearOff(); else nearOn();
-        call.resolve(new JSObject().put("on", spk));
+        call.resolve(sound(new JSObject().put("on", spk)));
+    }
+
+    /* 1.0.20 마이크를 다시 연 뒤(웹뷰가 다른 AudioManager 로 스피커를 골라 둘 수 있음) 사용자가 고른 길로 다시 맞춤.
+       사용자가 아직 고르지 않았으면 아무것도 바꾸지 않음(처음 길은 그대로) · 지금 실제 길을 돌려줌 */
+    @PluginMethod
+    public void reroute(PluginCall call) {
+        if (inCall && owner == this && picked) route(spk, true);
+        call.resolve(sound(new JSObject().put("on", spk)));
     }
 
     @PluginMethod
@@ -215,8 +223,10 @@ public class CallPlugin extends Plugin {
     /* 통화 소리 설정: 통화 모드 · 소리 차례 · 다른 통화 점검 시작 · 수화기 · 귀에 대면 화면 끄기 */
     void startAudio() {
         synchronized (MODE) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } }
-        owner = this; inCall = true; focusOn(); holdWatch(true);
-        spk = false; route(false); nearOn();
+        owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
+        focusOn(); holdWatch(true);
+        spk = false; picked = false; route(false, false); nearOn();   // 처음 길은 예전 그대로(안드로이드·웹뷰에 맡김) – 사용자가 고르면 그때부터 직접 고름
+        devWatch(true);
     }
 
     /* 통화 뒷정리 — end() 와, 1.0.19 통화 중에 웹 화면이 새로 열렸을 때(MainActivity) 공통 */
@@ -230,8 +240,9 @@ public class CallPlugin extends Plugin {
         if (mine) try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
         hh.removeCallbacks(holdTick); if (!dying) holdWatch(false); else held = false;
         focusOff(); nearOff();
-        if (mine) { route(false); synchronized (MODE) { try { if (!inCall) am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { } modeMine = false; } }
-        spk = false;
+        devWatch(false);
+        if (mine) { route(false, false); synchronized (MODE) { try { if (!inCall) am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { } modeMine = false; } }
+        spk = false; picked = false;
     }
 
     /* 1.0.19 통화 주인: 통화를 시작한 화면의 플러그인. 화면이 새로 생겨도 옛 화면이 새 통화를 끊지 않게 */
@@ -267,18 +278,66 @@ public class CallPlugin extends Plugin {
         } catch (Exception e) { }
     }
 
-    /* 소리 나갈 곳: 안드로이드 12+ 는 통화 기기를 직접 고르고, 그 전은 스피커폰 켜기/끄기 */
-    private boolean route(boolean on) {
+    /* 소리 나갈 곳: 안드로이드 12+ 는 통화 기기를 직접 고르고, 그 전은 스피커폰 켜기/끄기
+       1.0.20 hard=true(사용자가 고름): 스피커를 끌 때 clearCommunicationDevice 는 내 AudioManager 의 요청만 지워
+       웹뷰가 다른 AudioManager 로 골라 둔 스피커가 남을 수 있음 → 유선·블루투스 이어폰이 있으면 그것, 없으면 수화기를 직접 고름.
+       hard=false(통화 시작·끝): 예전처럼 내 요청만 지움 */
+    private boolean route(boolean on, boolean hard) {
         AudioManager a = am();
         try {
             if (Build.VERSION.SDK_INT >= 31) {
-                if (!on) { a.clearCommunicationDevice(); return true; }
-                for (AudioDeviceInfo d : a.getAvailableCommunicationDevices()) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return a.setCommunicationDevice(d);
-                return false;
+                if (on) { for (AudioDeviceInfo d : a.getAvailableCommunicationDevices()) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return a.setCommunicationDevice(d); return false; }
+                if (!hard) { a.clearCommunicationDevice(); return true; }
+                AudioDeviceInfo d = earPick(a.getAvailableCommunicationDevices());
+                if (d != null) return a.setCommunicationDevice(d);
+                a.clearCommunicationDevice(); return true;
             }
             a.setSpeakerphoneOn(on); return true;
         } catch (Exception e) { return false; }
     }
+    /* 스피커가 아닐 때 고를 기기: 유선 이어폰 → 블루투스 → 보청기 → 수화기 */
+    static AudioDeviceInfo earPick(java.util.List<AudioDeviceInfo> l) {
+        int[] order = { AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO, 26 /* TYPE_BLE_HEADSET */, AudioDeviceInfo.TYPE_HEARING_AID, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE };
+        if (l == null) return null;
+        for (int t : order) for (AudioDeviceInfo d : l) if (d.getType() == t) return d;
+        return null;
+    }
+    /* 지금 실제로 소리가 나가는 길 · 통화 음량 (작게 들린다는 제보를 가르는 데) */
+    JSObject sound(JSObject o) {
+        AudioManager a = am(); String r = "?";
+        try {
+            if (Build.VERSION.SDK_INT >= 31) { AudioDeviceInfo d = a.getCommunicationDevice(); r = d == null ? "none" : kind(d.getType()); }
+            else r = a.isSpeakerphoneOn() ? "speaker" : (a.isWiredHeadsetOn() ? "wired" : a.isBluetoothScoOn() ? "bt" : "earpiece");
+            o.put("vol", a.getStreamVolume(AudioManager.STREAM_VOICE_CALL)).put("volMax", a.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL));
+        } catch (Exception e) { }
+        return o.put("route", r).put("picked", picked);
+    }
+    static String kind(int t) {
+        switch (t) {
+            case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER: return "speaker";
+            case AudioDeviceInfo.TYPE_BUILTIN_EARPIECE: return "earpiece";
+            case AudioDeviceInfo.TYPE_WIRED_HEADSET: case AudioDeviceInfo.TYPE_WIRED_HEADPHONES: case AudioDeviceInfo.TYPE_USB_HEADSET: return "wired";
+            case AudioDeviceInfo.TYPE_BLUETOOTH_SCO: case 26: return "bt";
+            case AudioDeviceInfo.TYPE_HEARING_AID: return "hearing";
+            default: return "other";
+        }
+    }
+    /* 통화 중 이어폰을 꽂거나 빼면: 사용자가 수화기 쪽을 골라 둔 때만 다시 고름 (스피커를 골랐으면 그대로) */
+    private android.media.AudioDeviceCallback devCb;
+    private void devWatch(boolean on) {
+        try {
+            if (Build.VERSION.SDK_INT < 31) return;
+            if (devCb != null) { am().unregisterAudioDeviceCallback(devCb); devCb = null; }
+            if (!on) return;
+            devCb = new android.media.AudioDeviceCallback() {
+                @Override public void onAudioDevicesAdded(AudioDeviceInfo[] a) { hh.postDelayed(CallPlugin.this::devRe, 300); }
+                @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] a) { hh.postDelayed(CallPlugin.this::devRe, 300); }
+            };
+            am().registerAudioDeviceCallback(devCb, hh);
+        } catch (Exception e) { }
+    }
+    private void devRe() { if (inCall && owner == this && picked && !spk) route(false, true); }
 
     /* 수화기로 들을 때 귀에 대면 화면을 꺼서 볼이 단추를 누르지 않게 */
     private void nearOn() {
@@ -328,11 +387,26 @@ public class CallPlugin extends Plugin {
     private void holdWatch(boolean on) { hh.removeCallbacks(holdTick); if (on) { held = false; hh.postDelayed(holdTick, 1500); } else if (held) { held = false; notifyListeners("hold", new JSObject().put("on", false)); } }
     private void holdCheck() {
         if (!inCall || owner != this) return; int m; try { m = am().getMode(); } catch (Exception e) { return; }
-        boolean h = m == AudioManager.MODE_IN_CALL || (lostFocus && m != AudioManager.MODE_RINGTONE);   // 다른 전화 벨만 울리는 동안은 멈추지 않음(받았을 때부터)
+        boolean h = holdBy(m, lostFocus, micTaken());
         if (h == held) return; held = h;
         if (!h) { synchronized (MODE) { if (!inCall || owner != this) { held = false; return; } try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } } focusOn(); }   // 다른 통화가 끝남 → 통화 소리 다시 (우리 통화가 이미 끝났으면 다시 잡지 않음)
         notifyListeners("hold", new JSObject().put("on", h));
     }
+    /* 1.0.20 hold 판단: 소리 차례를 잃은 것만으로는 멈추지 않음 – 웹뷰가 상대 목소리를 <audio> 로 내며 소리 차례를 따로 받아도
+       같은 앱인데 LOSS 가 와서 '다른 전화'로 오인 → 내 마이크가 꺼져 상대가 못 들었음.
+       멈춤 = 휴대폰 전화(MODE_IN_CALL) · 통화 선별(4) · 또는 소리 차례를 잃었고 다른 앱이 마이크를 가져가 내 녹음이 막힘(카톡 통화 등).
+       다른 전화 벨만 울리는 동안(RINGTONE)은 멈추지 않음 */
+    static boolean holdBy(int mode, boolean lostFocus, boolean micTaken) {
+        if (mode == AudioManager.MODE_IN_CALL || mode == 4 /* MODE_CALL_SCREENING */) return true;
+        if (mode == AudioManager.MODE_RINGTONE) return false;
+        return lostFocus && micTaken;
+    }
+    /* 내 앱의 녹음(웹뷰 마이크)이 다른 앱 때문에 막혔는지 (안드로이드 10+) */
+    boolean micTaken() {
+        if (Build.VERSION.SDK_INT < 29) return false;
+        try { for (android.media.AudioRecordingConfiguration r : am().getActiveRecordingConfigurations()) if (r.isClientSilenced()) return true; } catch (Exception e) { }
+        return false;
+    }
     @PluginMethod
-    public void state(PluginCall call) { call.resolve(new JSObject().put("other", RingService.otherCall(getContext())).put("hold", held)); }
+    public void state(PluginCall call) { call.resolve(sound(new JSObject().put("other", RingService.otherCall(getContext())).put("hold", held).put("spk", spk))); }
 }

@@ -330,12 +330,13 @@ html.dark #memEnd{background:#3a2f12!important;border-color:#6b5a24!important;co
 }
 /* ------------------------------------------------------------ 1.0.15 휴대폰 백업 (안드로이드 · 기본 꺼짐 – 오너 12-27 "기본으로 꺼 주세요, 옵션으로 두세요, 안내해 주세요")
    네이티브 MnmBackup(get/set) + MnmBackupAgent: 꺼져 있으면 구글 백업·새 폰으로 옮기기에 이 앱 자료가 하나도 안 실림.
-   켜도 통화 흔적과 자료함 열쇠(휴대폰 보안 칩)는 늘 빠짐 */
+   켜도 통화 흔적은 늘 빠짐. 칩 안의 열쇠는 백업에 안 실림 – 12-31 고침 전까지 칩이 쓰인 적 없어 방 열쇠는 웹 저장소(백업 대상)에 있었음 → 안내 문장 사실대로 고침 */
 const BAK = NATIVE && !IOS && Capacitor.isPluginAvailable('MnmBackup') ? Capacitor.registerPlugin('MnmBackup') : null;
 const BAK_INFO = '휴대폰 백업 안내\n\n' +
   '• 기본은 꺼짐: 로그인 정보와 이 앱의 자료가 구글 백업이나 \'새 휴대폰으로 옮기기\'에 실리지 않아요. 휴대폰을 바꾸거나 앱을 다시 깔면 로그인부터 새로 해요.\n' +
   '• 켜면: 새 휴대폰에서 로그인과 앱 설정이 이어질 수 있어요. 백업은 내 구글 계정에 저장돼요.\n' +
-  '• 어느 쪽이든: 비밀 자료함 열쇠는 이 휴대폰의 보안 칩 밖으로 나가지 않아, 새 휴대폰에서는 자료함 기기 연결(QR)을 다시 해야 해요. 통화 기록(벨이 온 때 등)은 백업에 넣지 않아요.\n' +
+  '• 어느 쪽이든: 통화 기록(벨이 온 때 등)은 백업에 넣지 않아요.\n' +
+  '• 대화방 · 자료함 열쇠: 앱 1.0.20부터 휴대폰 보안 칩에 옮겨 두고, 칩 안의 열쇠는 백업에 실리지 않아요. 그 전에는 이 앱의 저장소에 있어서, 백업을 켜면 앱 자료와 함께 백업에 실릴 수 있어요. 새 휴대폰에서는 자료함 기기 연결(QR)을 다시 해 주세요.\n' +
   '• 끄기 전에 이미 올라간 예전 백업은 휴대폰 설정 › Google › 백업에서 지울 수 있어요.';
 function bakMount(acct) {
   if (!BAK || document.getElementById('bakSet')) return;
@@ -346,7 +347,7 @@ function bakMount(acct) {
   const tg = w.querySelector('#bakTg'), note = w.querySelector('#bakNote');
   const show = on => {
     tg.textContent = on ? '켜짐 – 끄기' : '꺼짐 – 켜기'; tg.dataset.on = on ? '1' : '';
-    note.textContent = on ? '이 앱의 자료가 구글 백업·새 휴대폰 옮기기에 실려요 (자료함 열쇠·통화 기록은 빼고).' : '이 앱의 자료는 구글 백업·새 휴대폰 옮기기에 실리지 않아요 (기본).';
+    note.textContent = on ? '이 앱의 자료가 구글 백업·새 휴대폰 옮기기에 실려요 (통화 기록은 빼고 · 자세한 것은 \'무엇인가요?\').' : '이 앱의 자료는 구글 백업·새 휴대폰 옮기기에 실리지 않아요 (기본).';
   };
   BAK.get().then(r => show(!!(r && r.on))).catch(() => show(false));
   w.querySelector('#bakQ').onclick = e => { e.preventDefault(); alert(BAK_INFO); };

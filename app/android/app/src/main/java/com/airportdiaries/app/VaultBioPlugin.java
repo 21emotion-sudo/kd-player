@@ -27,7 +27,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /**
- * 비밀 자료함 – 지문·얼굴이 있어야만 풀리는 보안 칩 열쇠 (1.0.8 · 자료함 다음 판)
+ * 비밀 자료함 – 바이오인증(지문 · 얼굴)이 있어야만 풀리는 보안 칩 열쇠 (1.0.8 · 자료함 다음 판) · 1.0.19 enroll(등록 화면 바로가기)
  * - Keystore AES-256-GCM · setUserAuthenticationRequired(true) · 매번 확인(시간 0, 생체 강한 등급만)
  *   → 열쇠 자체가 지문·얼굴 확인 없이는 쓰이지 않음 ('맞음/틀림'만 받는 방식 아님 – BiometricPrompt 의 CryptoObject 로 암·복호화)
  * - 화면 잠금 번호·패턴으로는 대신 안 풀림 (BIOMETRIC_STRONG 만, 기기 자격 증명 허용 안 함)
@@ -116,7 +116,7 @@ public class VaultBioPlugin extends Plugin {
         final FragmentActivity act = getActivity();
         act.runOnUiThread(() -> {
             BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
-                .setTitle(title == null || title.isEmpty() ? "지문·얼굴로 확인" : title)
+                .setTitle(title == null || title.isEmpty() ? "바이오인증" : title)   // 1.0.19 오너 12-30 '바이오인증이라는 용어가 낫겠다'
                 .setNegativeButtonText("취소")
                 .setAllowedAuthenticators(AUTH)
                 .setConfirmationRequired(false)
@@ -207,6 +207,23 @@ public class VaultBioPlugin extends Plugin {
     private static String title(PluginCall call) {
         JSObject o = call.getObject("opts");
         return o != null ? o.getString("title") : null;
+    }
+
+    /* 1.0.19 바이오인증 등록 바로가기 (오너 12-30): 휴대폰의 지문·얼굴 등록 화면을 엶. 받는 값 없음(웹이 화면 이름을 정하지 못함).
+       열었으면 resolve · 어느 것도 못 열면 NO_SCREEN. 등록 결과는 돌려주지 않음 → 웹이 돌아온 뒤 available() 을 다시 물음.
+       AUTH(BIOMETRIC_STRONG) · setInvalidatedByBiometricEnrollment(true) 는 그대로 (새로 등록하면 옛 바이오인증 열쇠는 무효) */
+    @PluginMethod
+    public void enroll(PluginCall call) {
+        android.app.Activity a = getActivity();
+        if (a == null) { call.reject("no screen", "NO_SCREEN"); return; }
+        java.util.List<android.content.Intent> tries = new java.util.ArrayList<>();
+        if (Build.VERSION.SDK_INT >= 30) tries.add(new android.content.Intent(android.provider.Settings.ACTION_BIOMETRIC_ENROLL).putExtra(android.provider.Settings.EXTRA_BIOMETRIC_AUTHENTICATORS_ALLOWED, AUTH));
+        if (Build.VERSION.SDK_INT >= 28) tries.add(new android.content.Intent(android.provider.Settings.ACTION_FINGERPRINT_ENROLL));
+        tries.add(new android.content.Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS));
+        for (android.content.Intent i : tries) {
+            try { a.startActivity(i); call.resolve(); return; } catch (android.content.ActivityNotFoundException | SecurityException e) { /* 다음 화면 */ }
+        }
+        call.reject("no screen", "NO_SCREEN");
     }
 
     @PluginMethod

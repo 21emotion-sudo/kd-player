@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, statSync, cpSync } from 'node
 import { join, relative } from 'node:path'
 
 // 빌드 번호 (설정 화면에 보임)
-const BUILD = new Date().toISOString().replace(/[-:]/g, '').slice(0, 13) // 20261206T1530
+const BUILD = new Date(Date.now() + 9 * 3600e3).toISOString().replace(/[-:]/g, '').slice(0, 13) // 20261206T1530 (한국 시각) → 설정 화면에 '판 2026.12.06'
 
 // 인터넷 없이 쓰기: 빌드가 끝나면 dist 의 파일 전부를 미리 저장하는 sw.js 를 만듦
 // (파일이 바뀌면 캐시 이름이 바뀌어 새 버전이 받아짐)
@@ -21,6 +21,7 @@ const offline = (ja: boolean): Plugin => {
         // 일본어 단어장: public/ 의 영어 소리(audio)는 빼고 아이콘만, 앱 이름·범위가 다른 manifest
         cpSync('public/icons', join(outDir, 'icons'), { recursive: true })
         cpSync('public/maltong.webp', join(outDir, 'maltong.webp'))   // 2026-12-17 맨 위 말통 로고
+        cpSync('public/maltong-dark.webp', join(outDir, 'maltong-dark.webp'))   // 어두운 화면용 로고 (CSS 가 씀)
         writeFileSync(join(outDir, 'manifest.webmanifest'), JSON.stringify(JA_MANIFEST, null, 2) + '\n')
       }
       const files: string[] = []
@@ -58,7 +59,7 @@ const offline = (ja: boolean): Plugin => {
 
 /* ---------------- 일본어 단어장 (vite build --mode ja → dist-ja/ → ../ja/voc/) ---------------- */
 const JA_MANIFEST = {
-  name: '말N말 일본어 단어장',
+  name: '말앤말 일본어 단어장',
   short_name: '일본어 단어장',
   description: '자주 쓰는 일본어 단어 + 드라마 표현 단어장 (일본어→한국어). 인터넷 없이도 동작',
   lang: 'ko',
@@ -76,14 +77,14 @@ const JA_MANIFEST = {
 }
 /** index.html 의 영어 단어장 글 → 일본어 단어장 글 [원래, 바꿀 것, 개수] (원래 글이 바뀌면 빌드가 멈춤 — 고쳐 맞출 것) */
 const JA_HTML: [string, string, number][] = [
-  ['<title>말N말 영어 단어장</title>', '<title>말N말 일본어 단어장</title>', 1],
+  ['<title>말앤말 영어 단어장</title>', '<title>말앤말 일본어 단어장</title>', 1],
   ['content="일상 영어 + 건축·공사·회의 영어 단어장 — 간격 반복으로 외우기"', 'content="자주 쓰는 일본어 단어 + 드라마 표현 단어장 — 간격 반복으로 외우기"', 1],
   ['<meta name="apple-mobile-web-app-title" content="단어장" />', '<meta name="apple-mobile-web-app-title" content="일본어 단어장" />', 1],
   ['<html lang="ko">', '<html lang="ko" class="ja">', 1],
   ['<button data-v="en">영어 → 한글</button>', '<button data-v="en">일본어 → 한글</button>', 2],
   ['<button data-v="ko">한글 → 영어</button>', '<button data-v="ko">한글 → 일본어</button>', 2],
   ['‘가리기 영어·뜻’', '‘가리기 일본어·뜻’', 1],
-  ['영어→한글 / 한글→영어로 확인해요', '일본어→한글 / 한글→일본어로 확인해요', 1],
+  ['<span class="nw">영어→한글</span> / <span class="nw">한글→영어</span>로 확인해요', '<span class="nw">일본어→한글</span> / <span class="nw">한글→일본어</span>로 확인해요', 1],
   ['placeholder="영어·한글 검색"', 'placeholder="일본어·한글 검색"', 1],
   ['>일상 영어<', '>자주 쓰는 단어<', 2],
   ['>드라마 다이어리</button>', '>하루의 성지 여행</button>', 1],
