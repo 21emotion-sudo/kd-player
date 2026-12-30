@@ -36,6 +36,7 @@ public class CallPlugin extends Plugin {
     public void load() {
         RingService.forgetOld(getContext());   // 예전 판이 앱 저장소에 남긴 벨 점검 기록 지움
         inst = this;
+        modeFix(getContext());   // 1.0.19 통화가 없는데 내가 잡은 통화 모드가 남아 있으면 되돌림
         // 화면 꺼짐·켜짐도 앞/뒤 신호로 (onPause 가 늦거나 안 오는 기기 대비)
         try {
             scr = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) fgSet(false); else if (Intent.ACTION_USER_PRESENT.equals(i.getAction()) && RingService.front) fgSet(true); } };
@@ -134,6 +135,7 @@ public class CallPlugin extends Plugin {
     @PluginMethod
     public void begin(PluginCall call) {
         Context c = getContext();
+        CallPlugin old = owner; if (old != null && old != this) old.cleanup(true);   // 1.0.19 없어진 화면이 남긴 통화 뒷정리 (알림 서비스를 다시 띄우기 전에)
         String name = call.getString("name", "");
         /* 안드로이드 13+: '통화 중' 알림이 보이려면 알림 허락이 필요 → 처음 한 번만 물음 (거절해도 통화는 됨) */
         try {
@@ -146,9 +148,8 @@ public class CallPlugin extends Plugin {
             Intent i = new Intent(c, CallService.class).putExtra("name", name == null ? "" : name.length() > 40 ? name.substring(0, 40) : name);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
         } catch (Exception e) { /* 알림을 못 띄워도 통화는 계속 */ }
-        try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); } catch (Exception e) { }
-        focusOn(); holdWatch(true);
-        RingService.cancel(c); spk = false; route(false); nearOn(); inCall = true; MainActivity.callBegin();
+        startAudio();
+        RingService.cancel(c); MainActivity.callBegin();
         call.resolve(new JSObject().put("ok", true));
     }
 
@@ -205,15 +206,44 @@ public class CallPlugin extends Plugin {
     @PluginMethod
     public void end(PluginCall call) { cleanup(); call.resolve(new JSObject().put("ok", true)); }
 
+    /* 통화 소리 설정: 통화 모드 · 소리 차례 · 다른 통화 점검 시작 · 수화기 · 귀에 대면 화면 끄기 */
+    void startAudio() {
+        synchronized (MODE) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } }
+        owner = this; inCall = true; focusOn(); holdWatch(true);
+        spk = false; route(false); nearOn();
+    }
+
     /* 통화 뒷정리 — end() 와, 1.0.19 통화 중에 웹 화면이 새로 열렸을 때(MainActivity) 공통 */
-    void cleanup() {
+    void cleanup() { cleanup(false); }
+    /* dying = 화면이 없어지는 중(handleOnDestroy · 최근 앱에서 밀어 닫기): 없어지는 화면·웹·이벤트는 건드리지 않고 소리 설정만 확실히 돌려줌 */
+    void cleanup(boolean dying) {
         RingService.quietUntil = Math.min(RingService.quietUntil, System.currentTimeMillis() + 2000);   // 1.0.19 끊고 바로 다시 걸면 울리게 (예전: 받은 뒤 45초 조용)
-        inCall = false; MainActivity.callEnd(); if (!fgOn) { fgOn = true; fgSet(false); }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
-        try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
-        holdWatch(false); focusOff();
-        route(false); nearOff();
-        try { am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { }
+        boolean mine = owner == null || owner == this;
+        if (mine) { inCall = false; owner = null; }
+        if (!dying && mine) { try { MainActivity.callEnd(); } catch (Exception e) { } if (!fgOn) { fgOn = true; fgSet(false); } }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
+        if (mine) try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
+        hh.removeCallbacks(holdTick); if (!dying) holdWatch(false); else held = false;
+        focusOff(); nearOff();
+        if (mine) { route(false); synchronized (MODE) { try { if (!inCall) am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { } modeMine = false; } }
         spk = false;
+    }
+
+    /* 1.0.19 통화 주인: 통화를 시작한 화면의 플러그인. 화면이 새로 생겨도 옛 화면이 새 통화를 끊지 않게 */
+    static volatile CallPlugin owner;
+    static final Object MODE = new Object();
+    static volatile boolean modeMine;   // 이 프로세스가 MODE_IN_COMMUNICATION 을 잡았음 (프로세스가 죽으면 안드로이드가 모드를 되돌림)
+    /* 통화 주인이 있으면 그 뒷정리 · 없으면 내가 잡은 모드·통화 기기만 되돌림 (다른 앱의 통화 모드는 안 건드림) — CallService.onTaskRemoved · MainActivity */
+    static void endAny(Context c) {
+        CallPlugin p = owner;
+        if (p != null) { p.cleanup(true); return; }
+        inCall = false; modeFix(c);
+    }
+    static void modeFix(Context c) {
+        if (inCall || !modeMine) return;
+        try {
+            AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            synchronized (MODE) { if (!inCall && a.getMode() == AudioManager.MODE_IN_COMMUNICATION) a.setMode(AudioManager.MODE_NORMAL); if (Build.VERSION.SDK_INT >= 31) a.clearCommunicationDevice(); else a.setSpeakerphoneOn(false); modeMine = false; }
+        } catch (Exception e) { }
     }
 
     /* 소리 나갈 곳: 안드로이드 12+ 는 통화 기기를 직접 고르고, 그 전은 스피커폰 켜기/끄기 */
@@ -243,7 +273,15 @@ public class CallPlugin extends Plugin {
     private void nearOff() { try { if (near != null && near.isHeld()) near.release(); } catch (Exception e) { } }
 
     @Override
-    protected void handleOnDestroy() { try { if (scr != null) getContext().unregisterReceiver(scr); } catch (Exception e) { } nearOff(); try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { } }
+    protected void handleOnDestroy() {
+        try { if (scr != null) getContext().unregisterReceiver(scr); } catch (Exception e) { }
+        if (inst == this) inst = null;
+        /* 1.0.19 통화 중에 화면이 없어짐(뒤로 가기·밀어 닫기) → 프로세스가 남아도 통화 모드·소리 차례·통화 기기·주기 점검이 남지 않게.
+           새 화면이 이미 새 통화를 하고 있으면(owner 가 다른 플러그인) 그 통화는 건드리지 않음 */
+        CallPlugin o = owner;
+        if (o == this) cleanup(true);
+        else { hh.removeCallbacks(holdTick); focusOff(); nearOff(); if (o == null) { try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { } modeFix(getContext()); } }
+    }
 
     /* 12-27 다른 앱과 소리 나눠 쓰기:
        · 통화를 시작하면 음악·동영상 앱(유튜브·멜론 등)이 잠깐 멈추도록 소리 차례(오디오 포커스)를 받음, 끝나면 돌려줌
@@ -265,13 +303,13 @@ public class CallPlugin extends Plugin {
         try { if (Build.VERSION.SDK_INT >= 26 && focusReq != null) am().abandonAudioFocusRequest((android.media.AudioFocusRequest) focusReq); else am().abandonAudioFocus(focusL); } catch (Exception e) { }
         focusReq = null; lostFocus = false;
     }
-    private final Runnable holdTick = new Runnable() { @Override public void run() { if (!inCall) return; holdCheck(); hh.postDelayed(this, 1500); } };
+    private final Runnable holdTick = new Runnable() { @Override public void run() { if (!inCall || owner != CallPlugin.this) return; holdCheck(); hh.postDelayed(this, 1500); } };
     private void holdWatch(boolean on) { hh.removeCallbacks(holdTick); if (on) { held = false; hh.postDelayed(holdTick, 1500); } else if (held) { held = false; notifyListeners("hold", new JSObject().put("on", false)); } }
     private void holdCheck() {
-        if (!inCall) return; int m; try { m = am().getMode(); } catch (Exception e) { return; }
+        if (!inCall || owner != this) return; int m; try { m = am().getMode(); } catch (Exception e) { return; }
         boolean h = m == AudioManager.MODE_IN_CALL || (lostFocus && m != AudioManager.MODE_RINGTONE);   // 다른 전화 벨만 울리는 동안은 멈추지 않음(받았을 때부터)
         if (h == held) return; held = h;
-        if (!h) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); } catch (Exception e) { } focusOn(); }   // 다른 통화가 끝남 → 통화 소리 다시
+        if (!h) { synchronized (MODE) { if (!inCall || owner != this) { held = false; return; } try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } } focusOn(); }   // 다른 통화가 끝남 → 통화 소리 다시 (우리 통화가 이미 끝났으면 다시 잡지 않음)
         notifyListeners("hold", new JSObject().put("on", h));
     }
     @PluginMethod

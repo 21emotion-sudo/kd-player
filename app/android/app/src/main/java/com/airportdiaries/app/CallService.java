@@ -36,6 +36,14 @@ public class CallService extends Service {
         return START_NOT_STICKY;
     }
 
+    /* 1.0.19 최근 앱에서 밀어 닫음 → 통화 화면이 없어졌으니 통화 모드·소리 차례·통화 기기를 돌려주고 알림도 내림 (휴대폰 전화 소리가 안 들리던 것 대비) */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        try { CallPlugin.endAny(getApplicationContext()); } catch (Exception e) { }
+        stopSelf();
+        super.onTaskRemoved(rootIntent);
+    }
+
     @Override
     public IBinder onBind(Intent intent) { return null; }
 }
