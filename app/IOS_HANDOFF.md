@@ -92,3 +92,8 @@
 | 스토어 앱 (이 문서를 쓴 곳) | 안드로이드 앱·Play 출시 · 1.0.19 |
 | 자료함 (오너 컴퓨터) | 대화 서버 · 자료함 – 클라우드 대화방에서 직접 메시지가 안 갈 수 있음(관리 대화방 거쳐서) |
 | 전화 | lib/vault-call.js · MnmCall |
+
+## 12-31 추가: 실시간 갱신 – 아이폰 출시 전 반드시 (관리 검토)
+- 앱 판(빌드)이 바뀌어도 받아 둔 live 판을 치우지 않아 옛 파일과 새 파일이 섞일 수 있음 → 안드로이드 LiveLayer.prepare 처럼 판이 바뀌면 지우기.
+- 켤 때 서명(.m.json/.m.sig) · 파일 sha256 · minNative 확인이 없음(안드로이드만 있음) → 안드로이드 LiveLayer.verify · fileFor 와 같게.
+- 참고: 안드로이드는 12-31 'Missing parent directory'(Filesystem.copy 가 상위 폴더 안 만듦) 고침 · 폴더 표지 live-stamp.txt · live/seen 보존이 들어감 (STORE_GUIDE 12-31).
