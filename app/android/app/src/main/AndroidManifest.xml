@@ -57,6 +57,7 @@
             <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
         </service>
         <receiver android:name=".RingOff" android:exported="false" />
+        <receiver android:name=".CallHang" android:exported="false" />
         <activity android:name=".IncomingActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:taskAffinity="com.airportdiaries.app.incoming" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <service android:name=".CallService" android:exported="false" android:foregroundServiceType="microphone" />
     </application>

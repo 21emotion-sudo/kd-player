@@ -29,6 +29,9 @@ public class CallService extends Service {
         // 12-27 보안 점검: 상대 이름은 알림에 넣지 않음 (잠금 화면·안드로이드 알림 기록에 남지 않게)
         b.setSmallIcon(android.R.drawable.sym_action_call).setContentTitle("음성 통화 중").setContentText("눌러서 통화 화면으로").setOngoing(true).setCategory(Notification.CATEGORY_CALL);
         if (pi != null) b.setContentIntent(pi);
+        /* 1.0.19 [끊기]: 잠금 화면에서도 보이고 눌리게 (알림에 이름이 없으니 공개해도 됨) · 웹이 멈췄을 때도 통화를 끝낼 수 있게 */
+        PendingIntent ph = PendingIntent.getBroadcast(this, 7103, new Intent(this, CallHang.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        b.setVisibility(Notification.VISIBILITY_PUBLIC).addAction(new Notification.Action.Builder(null, "끊기", ph).build());
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(7101, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             else startForeground(7101, b.build());

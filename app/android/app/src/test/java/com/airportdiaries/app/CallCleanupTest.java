@@ -93,6 +93,30 @@ public class CallCleanupTest {
         assertEquals(AudioManager.MODE_NORMAL, am.getMode()); assertFalse(CallPlugin.inCall); assertNull(CallPlugin.owner);
         phoneCallComesAndGoes(); assertEquals(AudioManager.MODE_NORMAL, am.getMode());
     }
+    @Test public void hang_webEndsItself() {   // 알림 [끊기] → 웹이 'hang' 을 받고 스스로 end()
+        P p = new P(); p.load(); p.startAudio();
+        CallPlugin.hang(c); assertTrue(p.ev.contains("hang{}")); assertTrue(CallPlugin.inCall);   // 웹에 먼저 맡김
+        idle(500); p.cleanup(); idle(3000);
+        assertEquals(AudioManager.MODE_NORMAL, am.getMode()); assertFalse(CallPlugin.inCall);
+    }
+    @Test public void hang_webSilent_appCleansIn2s() {   // 웹이 멈춰 end() 가 안 옴 → 2초 뒤 앱이 뒷정리
+        P p = new P(); p.load(); p.startAudio();
+        CallPlugin.hang(c); idle(1500); assertTrue(CallPlugin.inCall);
+        idle(1000); assertFalse(CallPlugin.inCall); assertNull(CallPlugin.owner); assertEquals(AudioManager.MODE_NORMAL, am.getMode()); assertTrue(focusGiven());
+        phoneCallComesAndGoes(); assertEquals(AudioManager.MODE_NORMAL, am.getMode());
+    }
+    @Test public void hang_noPlugin() {   // 화면이 없는데 알림만 남음 → 바로 뒷정리
+        am.setMode(AudioManager.MODE_IN_COMMUNICATION); CallPlugin.modeMine = true; CallPlugin.inCall = true;
+        CallPlugin.hang(c); assertFalse(CallPlugin.inCall); assertEquals(AudioManager.MODE_NORMAL, am.getMode());
+    }
+    @Test public void callNotification_hasHangAction_public_noName() {
+        CallService s = Robolectric.buildService(CallService.class, new android.content.Intent().putExtra("name", "홍길동")).create().startCommand(0, 1).get();
+        android.app.Notification n = Shadows.shadowOf(s).getLastForegroundNotification();
+        assertEquals(android.app.Notification.VISIBILITY_PUBLIC, n.visibility);
+        assertEquals(1, n.actions.length); assertEquals("끊기", n.actions[0].title.toString());
+        String all = n.extras.toString(); System.out.println("notif=" + n.extras.getCharSequence("android.title") + " / " + n.extras.getCharSequence("android.text"));
+        assertFalse(all.contains("홍길동"));
+    }
     @Test public void startup_fixesOwnLeftoverOnly() {
         am.setMode(AudioManager.MODE_IN_COMMUNICATION); CallPlugin.modeMine = true;
         new P().load(); assertEquals(AudioManager.MODE_NORMAL, am.getMode());

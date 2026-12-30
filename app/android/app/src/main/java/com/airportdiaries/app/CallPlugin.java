@@ -244,6 +244,21 @@ public class CallPlugin extends Plugin {
         if (p != null) { p.cleanup(true); return; }
         inCall = false; modeFix(c);
     }
+    /* 1.0.19 알림 [끊기]: 먼저 웹에 'hang' 이벤트 → 웹이 스스로 끊음(상대에게도 끊김이 감, 웹이 end() 를 부름).
+       2초 안에 end() 가 안 오면(웹이 멈춤 등) 앱이 뒷정리 + 웹 화면을 새로 열어 웹 마이크·연결도 멈춤 (웹 JS 가 멈춰도 마이크는 계속 보낼 수 있어서) */
+    static volatile long hangAt;
+    static volatile long hangWaitMs = 2000;
+    static void hang(final Context c) {
+        final CallPlugin p = owner; final long at = System.currentTimeMillis(); hangAt = at;
+        if (p == null || !inCall) { endAny(c); try { c.stopService(new Intent(c, CallService.class)); } catch (Exception e) { } return; }
+        try { p.notifyListeners("hang", new JSObject()); } catch (Exception e) { }
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (hangAt != at || !inCall || owner != p) return;   // 웹이 끊었음 (end → cleanup)
+            p.cleanup(true);
+            try { com.getcapacitor.Bridge br = p.getBridge(); if (br != null && br.getWebView() != null) br.getWebView().reload(); } catch (Exception e) { }
+        }, hangWaitMs);
+    }
+
     static void modeFix(Context c) {
         if (inCall || !modeMine) return;
         try {
