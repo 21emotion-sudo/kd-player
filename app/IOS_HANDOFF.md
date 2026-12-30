@@ -7,7 +7,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 앱 | 말앤말 (영어 Mal N Mal) · 사업자 에이디(AD)소프트, 대표 이정옥 |
+| 앱 | 말앤말 (영어 Mal N Mal) · 사업자 정보는 드라이브 문서 참고 |
 | 번들 ID | `com.airportdiaries.app` (안드로이드와 같음 · **바꾸지 않음**) |
 | 저장소 · 브랜치 | `21emotion-sudo/kd-player`(**공개**) · 작업 브랜치 `claude/store-app` |
 | 앱 폴더 | `app/` (Capacitor 8.7.1 · iOS 는 SPM `app/ios/App/CapApp-SPM`) |
@@ -26,9 +26,10 @@
 - APNs .p8 키는 **오너가 Firebase 콘솔에 직접** 올림. In-App Purchase Key(.p8)는 오너가 RevenueCat 에 직접.
 - `capacitor.config.json` 의 scheme/hostname 은 바꾸지 않음(자료함 열쇠가 사라짐).
 - 심사용 6자리 코드는 오너만 입력 – 채팅·파일·커밋에 절대 적지 않음.
-- 보안 점검 결과는 공개 kd-player 가 아니라 **비공개 `21emotion-sudo/maltong-builds`** 에.
-- 빌드 결과(IPA)는 공개 저장소에 올리지 않음 → maltong-builds 또는 드라이브 `AD_Airport_Diaries` 폴더.
+- 보안 점검 결과는 공개 kd-player 가 아니라 **비공개 빌드 저장소**(이름은 드라이브 문서 참고)에.
+- 빌드 결과(IPA)는 공개 저장소에 올리지 않음 → 비공개 빌드 저장소 또는 오너 드라이브 폴더(드라이브 문서 참고).
 - 관리 대화방과 정한 열쇠 방식: **GitHub environment(오너가 [Approve]를 눌러야 돎) + workflow_dispatch(손으로만) + 아이폰용·맥 데스크탑용 열쇠 분리**. 정해지기 전에는 저장소에 비밀 칸을 만들지 않음.
+  - 주의: 저장소가 나중에 비공개가 되면 지금 요금제에서는 environment 승인(필수 검토자)이 걸리지 않으므로 그때는 다른 승인 방법이 필요함.
 
 ## 3. 지금 iOS 프로젝트 상태 (claude/store-app 기준)
 
@@ -87,7 +88,7 @@
 
 | 대화방 | 맡은 일 |
 |---|---|
-| 관리 (session_01GmKrrVLLZQDjNPC7kdoTio) | 웹·서버·전체 조율 · 열쇠 방식 결정 |
+| 관리 (대화방 번호는 드라이브 문서 참고) | 웹·서버·전체 조율 · 열쇠 방식 결정 |
 | 스토어 앱 (이 문서를 쓴 곳) | 안드로이드 앱·Play 출시 · 1.0.19 |
 | 자료함 (오너 컴퓨터) | 대화 서버 · 자료함 – 클라우드 대화방에서 직접 메시지가 안 갈 수 있음(관리 대화방 거쳐서) |
 | 전화 | lib/vault-call.js · MnmCall |
