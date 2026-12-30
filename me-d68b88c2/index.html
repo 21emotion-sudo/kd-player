@@ -1963,6 +1963,19 @@ html body #lyrIn .say .bdd.onav.up .bddM{top:auto;bottom:calc(100% + 6px)}
 /* 2.8.3 (오너: "연결부 색이 이상해"): 재생 막대 둥근 위 모서리 뒤로 다이어리 배경이 보이게 – 막대를 모서리 크기만큼 위로 겹침 */
 html body #lyr+#selbar:not(.show)+#ctl{position:relative;margin-top:-22px}
 /* 2.9.4 (오너: "설명글들때문에 너무 어려워보여 아이콘 하나만 남겨놓고 그걸누르면 설명이 있겠구나라고 인식하게만하고 접어줘 설정 모든항목에 대해서"): 설정의 설명 글은 접고 ⓘ 를 누르면 펼침 */
+html body #setQ{flex:none;display:flex;align-items:center;gap:8px;margin:10px 16px 6px;padding:0 6px 0 12px;height:44px;border:2px solid #fbe6d9;border-radius:14px;background:#fff;color:var(--cocoa);box-sizing:border-box}
+html body #setQ:focus-within{border-color:#ff8a6b}
+html body #setQ svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;opacity:.7}
+html body #setQ input{flex:1;min-width:0;height:100%;border:0;outline:0;padding:0;margin:0;background:transparent;color:inherit;font:500 16px var(--sans)}
+html body #setQ input::placeholder{color:var(--mute);opacity:1}
+html body #setQx{flex:none;width:36px;height:36px;border:0;border-radius:50%;padding:0;background:transparent;color:inherit;font:600 15px var(--sans)}html body #setQx[hidden]{display:none}
+html.dark body #setQ{background:#2a2522;border-color:#4a403a;color:#f1e7dd}
+html body #sheetSet.sqOn{height:88%}
+html body #sheetSet .sqNo{display:none!important}
+html body #setQn{font-size:calc(var(--b2)*var(--tm,1));color:var(--mute);margin:6px 2px 10px;line-height:1.5}
+html body #setQn button{display:block;width:100%;box-sizing:border-box;text-align:left;margin:8px 0 0;padding:11px 14px;border:1.5px solid #fbe6d9;border-radius:14px;background:#fff;color:var(--cocoa);font:700 calc(var(--b2)*var(--tm,1)) var(--sans)}
+html body #setQn button small{display:block;font-weight:400;font-size:calc(var(--s1)*var(--tm,1));color:var(--mute);margin-top:2px}
+html.dark body #setQn button{background:#2a2522;border-color:#4a403a;color:#f1e7dd}
 html body #sheetSet .inf:not(.show){display:none!important}
 html body #sheetSet .infB{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;margin:0 0 0 6px;padding:0;border:1.5px solid var(--mute);border-radius:50%;background:transparent;color:var(--mute);font:italic 700 13px/1 Georgia,serif;vertical-align:middle;cursor:pointer;box-shadow:none;min-height:0}
 html body #sheetSet .infB.on{background:var(--mute);color:#fff}
@@ -3277,7 +3290,10 @@ html.boot.dark{background-color:#1d1a18}
 <div id="meEd" role="dialog" aria-modal="true" aria-label="내 정보 수정" hidden></div>
 <div class="sheet" id="sheetSet">
   <div class="hd"><b>설정 <small id="setVer"></small></b><!-- admin:start --><button id="admDash" type="button" style="display:none" title="요금 · 이용자 관리 (회원 명단 · 등급 · 승인 · API 요금)"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="2"/><rect x="10" y="8" width="4" height="12" rx="2"/><rect x="16" y="4" width="4" height="16" rx="2"/></svg></i><span>요금·이용자 관리</span></button><!-- admin:end --><button class="btn g" data-close>닫기</button></div>
+  <!-- 2.19.1 (오너: "설정 에서 맨위나 맨 아래에 검색이 떠있으면 좋겠어") -->
+  <div id="setQ" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="setQi" type="text" inputmode="search" enterkeyhint="search" maxlength="30" placeholder="설정 찾기 (예: 글자 크기, 알림)" aria-label="설정 찾기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="setQx" aria-label="찾기 지우기" hidden>✕</button></div>
   <div class="bd">
+    <div id="setQn" role="status" hidden></div>
     <button type="button" id="meCard" hidden><i class="meF" aria-hidden="true"></i><span class="meTx"><b id="meCN"></b><small id="meCB"></small></span><em>내 정보 수정 ›</em></button>
     <!-- 2.8.5 (오너: "설정에 홈화면에추가 메뉴를 만들어서 자동으로 해주면안돼? 브라우져를 인식해서"): 맨 위 · 이미 홈 화면 앱이면 안 보임 -->
     <!-- 2.8.8 (오너: "사용자별 월별및총누계이용시간 … 각자의 사용자에게도 설정 맨 윗줄에 넣어줘") -->
@@ -5917,7 +5933,32 @@ function useUI() {
 setInterval(useTick, 15000);
 setInterval(useFlush, 5 * 60000);
 document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
-function openSet() { useTick(); useUI(); setTimeout(() => { try { msPrep(); } catch (e) { } }, 700);   /* 2.10.26 속도: 알림음 미리 듣기 소리는 설정 창이 열린 뒤에 만듦 */
+/* 2.19.1 설정 찾기: 이름과 아래 낱말(같은 뜻의 말)로 거르고, 없으면 설명 글에서 한 번 더. 숨겨 둔 설정은 그대로 숨어 있음.
+   [대화방] → [내정보]에 있는 것은 자리를 알려 주고 그리로 감 */
+const SQ_KW = { meCard: '내 정보 이름 사진 얼굴 프로필 별명 소개', useLine: '이용 시간', gemSet: '요금 사용량 잔액', a2Link: '설치 바로가기 앱', heroSet: '주인공 이름', jaTrk: '일본어 이야기 역할', trkSet: '분야 직업 트랙 역할 채널', myRoleSet: '나만의 드라마 맞춤형 직접 역할 파일', thSet: '어두운 화면 밤 검은 테마 밝기 색', walkSet: '걷는 움직이는 그림', vtAiSet: '번역 오타 맞춤법 도우미 인공지능', guideLink: '도움말 사용법 안내', bTut: '도움말 안내', bHTut: '도움말 안내', bWhy: '소개 안내', u2Set: '예전 화면 옛 화면', paceBox: '진도 따라잡기 처음부터', msSet: '소리 효과음 종소리', txsSet: '글씨 폰트 크게 작게 확대', fe: '글씨 폰트 크게 작게 자막', fk: '글씨 폰트 크게 작게 자막', ko: '한국어 해석 자막', sv: '문법', gl: '뜻풀이', ph: '얼굴', wake: '꺼짐 자동 잠금 배터리', office: '회사 조용히 음소거', gx: '쉐도잉 섀도잉 쉬는 시간 간격', rate: '빠르게 느리게 배속', akKeyBox: '열쇠 인공지능', acctSet: '로그인 로그아웃 탈퇴 회원 메일 이메일 요금 결제 다른 기기', bWipe: '용량 지우기 삭제 정리 캐시 파일' };
+const SQ_ME = [['알림 설정', '알림 설정', '소리 벨 진동 방해금지 조용한 방 푸시'], ['자료함 비밀번호 바꾸기', '비밀번호 변경', '암호 비번 잠금'], ['지문 · 얼굴로 자료함 열기', '자료함 보안 설정', '생체 지문 얼굴 인식 로그인 잠금', 1], ['지문 · 얼굴로 대화방 잠그기', '자료함 보안 설정', '생체 지문 얼굴 인식 잠금', 1], ['복구 번호', '자료함 보안 설정', '비밀번호 잊었을 때 분실'], ['다른 기기 연동', '다른 기기 연동', '컴퓨터 PC 피씨 태블릿 아이패드 연결 QR'], ['코드로 친구 연결', '코드로 친구 연결', '친구 추가 등록'], ['읽음 · 접속 표시', '읽음 · 접속 표시', '온라인 오프라인 촌수 입력 중 숨기기'], ['사용량 보기', '사용량 보기', '통화 전화 한도 무료 남은 횟수'], ['언어 / 표시 설정', '언어 / 표시 설정', '엔터 키 새 창']];
+function setFind(v) {
+  const sh = $('#sheetSet'), bd = sh.querySelector('.bd'), n = $('#setQn'), nm = s => String(s || '').toLowerCase().replace(/[\s·]+/g, ''), W = String(v || '').split(/\s+/).map(nm).filter(Boolean);
+  bd.querySelectorAll('.sqNo').forEach(e => e.classList.remove('sqNo')); $('#setQx').hidden = !v; sh.classList.toggle('sqOn', !!W.length); n.hidden = true; n.textContent = ''; if (!W.length) return;
+  const kw = e => [e, ...e.querySelectorAll('[id]')].map(x => SQ_KW[x.id] || '').join(' '), hit = s => { const T = String(s || '').split(/\s+/).map(nm).filter(Boolean), P = T.map((x, i) => T.slice(i, i + 6).join('')); return W.every(w => T.some(x => x.includes(w)) || P.some(x => x.startsWith(w))); }   /* 띄어 쓴 말은 낱말 첫머리부터 이어서만 ('전화'가 '예전 화면'에 안 걸리게) */, K = [...bd.children].filter(e => e !== n);
+  const tx = (e, all) => { let s = ''; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const p = w.currentNode.parentElement; if (all || !p.closest('.inf, .infB, [style*="color:var(--mute)"]')) s += w.currentNode.data + ' '; } return s; };
+  let hid = 0; const run = all => { let c = 0; K.forEach(e => {
+    const L = [...e.querySelectorAll('label.sw')].filter(x => x.style.display !== 'none'); let ok;
+    if (e.matches('.setfoot')) ok = hit('이용약관 개인정보처리방침 오픈소스 라이선스 문의 메일 도움말 조작 반복 버튼 단축키 PC') || (all && hit(tx(e, 1)));
+    else if (L.length > 1) {   /* 스위치가 여럿인 묶음: 묶음 이름이 맞으면 모두, 아니면 맞는 스위치만 */
+      const lb = e.querySelector(':scope > .lb'), h = (lb ? tx(lb, 1) : '') + ' ' + (SQ_KW[e.id] || ''); ok = !!lb && hit(h);
+      if (!ok) { const go = x => { let on = false; [...x.children].forEach(y => { if (y === lb) return; if (y.matches('label.sw')) { on = hit(h + ' ' + tx(y, 1) + ' ' + kw(y)); ok = (on && y.style.display !== 'none') || ok; y.classList.toggle('sqNo', !on); } else if (y.querySelector('label.sw')) go(y); else y.classList.toggle('sqNo', !on); }); }; go(e); }
+    } else ok = hit(tx(e, all) + ' ' + kw(e));
+    e.classList.toggle('sqNo', !ok); if (ok && L.length > 1 && !L.some(x => x.getClientRects().length)) { e.classList.add('sqNo'); hid++; } else if (ok) { if (e.getClientRects().length) c++; else hid++; } }); return c; };
+  const vo = vltOk(), me0 = SQ_ME.filter(x => hit(x.slice(0, 3).join(' '))), me = me0.filter(x => vo && (!x[3] || (window.KDP_VKEY && window.KDP_VKEY.bio))); let c = run(0); if (!c && !me.length) c = run(1);
+  if (!c && !me.length) { n.textContent = me0.length && !vo ? '[대화방] → [내정보]에 있는 설정이에요. 대화방을 쓸 수 있게 되면 볼 수 있어요.' : me0.length ? '지문 · 얼굴로 열기는 플레이스토어에서 받은 안드로이드 앱에서 쓸 수 있어요.' : hid ? '지금 고른 언어나 등급에서는 쓰지 않는 설정이에요.' : '찾는 설정이 없어요. 다른 말로 찾아보세요.'; n.hidden = false; }
+  else if (me.length) { if (!c) n.textContent = ''; me.forEach(x => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.textContent = x[0]; s.textContent = '[내정보] → [' + x[1] + ']에 있어요 · 누르면 [내정보]로 가요'; b.appendChild(s); b.onclick = () => { closeAll(); vltOpen('me'); }; n.appendChild(b); }); n.hidden = false; }
+  bd.scrollTop = 0;
+}
+$('#setQi').oninput = e => setFind(e.target.value);
+$('#setQi').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); else if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); e.target.value = ''; setFind(''); } };
+$('#setQx').onclick = () => { const i = $('#setQi'); i.value = ''; setFind(''); i.focus(); };
+function openSet() { $('#setQi').value = ''; setFind(''); useTick(); useUI(); setTimeout(() => { try { msPrep(); } catch (e) { } }, 700);   /* 2.10.26 속도: 알림음 미리 듣기 소리는 설정 창이 열린 뒤에 만듦 */
   tipOnce('set', '설정: 글자 크기 · 채널 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); meCardUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const lu = $('#lvUp'); if (lu) lu.classList.remove('on'); const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
@@ -9571,6 +9612,9 @@ function vltPq() {   /* 2.10.25 (오너: "공부방과 자료함 처음 띄울 �
   if (window.VaultPQ || document.getElementById('vltPq')) return;
   const s = document.createElement('script'); s.id = 'vltPq'; s.src = (location.pathname.includes('/me-') ? '../' : '') + 'lib/vault-pq.js'; s.onerror = () => s.remove(); document.head.appendChild(s);
 }
+function vltVc() {   /* 2.19.1 (오너: "연결중입니다가 오래동안 3초정도? 유지가 될때가 있고"): 전화 파일을 켤 때 받아만 둠 (실행은 걸거나 받을 때 vault.js 가) · 데이터 절약을 켠 분은 빼고 */
+  try { const n = navigator.connection; if (!window.RTCPeerConnection || window.VaultCall || (n && n.saveData)) return; fetch((location.pathname.includes('/me-') ? '../' : '') + 'lib/vault-call.js').then(r => r.ok && r.arrayBuffer()).catch(() => { }); } catch (e) { }
+}
 function vltRefUrl(url) {   /* 2.10.4 (오너: "소개자 넣어줘") 공부방 초대 링크 + 내 추천 코드 → 받은 친구가 가입하면 보낸 사람 +10분 · 공부방 링크(?vf=)에만 붙임 */
   const ref = LIB && LIB.me && LIB.me.ref; url = String(url || '');
   if (!/^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}(&kf=[A-Za-z0-9_-]{24})?$/.test(url) || !(ref && /^[\w-]{4,20}$/.test(ref))) return url;
@@ -9926,12 +9970,12 @@ try { const C = window.Capacitor; if (C && C.Plugins && C.Plugins.App && C.Plugi
 setTimeout(permCheck, 2500);
 /* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
 function pnShow() {
-  let old = 0; try { old = localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || localStorage.getItem('kdp.pn0130') || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
+  let old = 0, ty = 0; try { ty = !localStorage.getItem('kdp.pn0110d') && Date.now() <= Date.UTC(2027, 1, 9) ? 1 : 0; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
   if (document.getElementById('permW') || document.querySelector('#gate.show,#u2Why.on,#ob.on')) { setTimeout(pnShow, 15000); return; }   /* 2.15.4 처음 안내의 [시작하기]를 덮던 것 */
   const w = document.createElement('div'); w.id = 'pnW'; w.setAttribute('role', 'status');
   w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:35;max-width:440px;margin:0 auto;background:#fffaf5;color:#3d2a1e;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
-  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 4 ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#7a6a5c;margin-top:2px">' + (old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림과 친구 촌수 표시에 쓰는 정보' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 표시' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 표시' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수는 1월 10일부터)') + (old === 4 ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#8a7868;padding:4px 2px">✕</button>';
-  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); } catch (e2) { } w.remove(); };
+  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#7a6a5c;margin-top:2px">' + (old === 5 || (old === 4 && ty) ? '2027년 1월 10일 시행 · 대화방 \'입력 중\' 표시에 쓰는 정보' : old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시에 쓰는 정보' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수 · 입력 중 표시는 1월 10일부터)') + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#8a7868;padding:4px 2px">✕</button>';
+  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110d', '1'); } catch (e2) { } w.remove(); };
   document.body.appendChild(w);
 }
 setTimeout(pnShow, 4000);
@@ -9970,7 +10014,7 @@ function vltUI() {
   if (acc === vltAcc) return;
   if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
-  if (acc && vltOk()) vltIcon().then(ic => setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vrWin() && !vrDone) { vrDone = true; vltOpen('ch'); } else if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltIvEnd(); vltOpen('ch'); } }).catch(() => { vltIvEnd(); }), ic || vrWin() || (vltVf && /[?&]vf=/.test(location.search)) ? 0 : 3000));   /* 2.10.65 아이콘에 숫자가 있거나 방금 알림을 눌렀으면 기다리지 않음 */   /* 2.10.34 (자료함 답장 21): 초대 링크로 왔으면 3초 기다리지 않고 바로 */
+  if (acc && vltOk()) vltIcon().then(ic => setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); vltVc(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vrWin() && !vrDone) { vrDone = true; vltOpen('ch'); } else if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltIvEnd(); vltOpen('ch'); } }).catch(() => { vltIvEnd(); }), ic || vrWin() || (vltVf && /[?&]vf=/.test(location.search)) ? 0 : 3000));   /* 2.10.65 아이콘에 숫자가 있거나 방금 알림을 눌렀으면 기다리지 않음 */   /* 2.10.34 (자료함 답장 21): 초대 링크로 왔으면 3초 기다리지 않고 바로 */
 }
 $('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'); $('#bBell').onclick = () => vltOpen('ch');
 /* 2.10.15 첫 화면 아래 메뉴 (자료함 작업 대화방 전달 · 오너 확인: 관리자·준관리자 먼저): 오늘 · 공부방 · 자료함 · 친구 · 내정보 · 공부방 칸에 빨간 숫자 그대로 */
@@ -11159,7 +11203,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.19.0';
+const VER = '2.19.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
