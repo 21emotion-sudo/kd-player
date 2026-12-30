@@ -34,7 +34,7 @@ a.b.off{background:#c9ced4;pointer-events:none}
 <div class="n" id="msg"></div>
 <div class="n ip" id="iph" hidden><b>죄송합니다. 아이폰은 테스터가 될 수 없습니다.</b><br>이번 테스트는 안드로이드 폰만 참여할 수 있어요.<br>마음만 감사히 받을게요!<br><br>아이폰 앱은 따로 준비 중이에요.<br>원하시면 단톡방에 말씀해 주세요.</div>
 <div id="andr">
-<p class="sub">안드로이드 폰에서 <b>파란 단추 하나만</b> 계속 눌러 주세요.<br>메일 주소는 적지 않아도 돼요.</p>
+<p class="sub">안드로이드 폰에서 <b>파란 버튼 하나만</b> 계속 눌러 주세요.<br>메일 주소는 적지 않아도 돼요.</p>
 <div class="bar"><i id="b1"></i><i id="b2"></i></div>
 <p id="how"></p>
 <a class="b" id="go" href="#"></a>
@@ -44,7 +44,7 @@ a.b.off{background:#c9ced4;pointer-events:none}
 <script>
 (function () {
   // PLAY_OPEN: true on the day the Play closed test link opens (the 앱출시 session says so). Until then step 2 shows '준비 중'.
-  var PLAY_OPEN = false;
+  var PLAY_OPEN = true;   // 2026-12-30: Play closed test live
   var PKG = 'com.airportdiaries.app';
   var GROUP = 'https://groups.google.com/g/ad-player-testers';
   var LOGIN = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(GROUP);
