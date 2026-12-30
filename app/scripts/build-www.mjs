@@ -122,15 +122,25 @@ const v = JSON.parse(readFileSync(join(ROOT, 'version.json'), 'utf8')).v;
 //    MIN_NATIVE = 이 www 가 필요로 하는 가장 낮은 앱 빌드 번호(versionCode). 새 네이티브 플러그인을 쓰게 되면 그 AAB 의 versionCode 로 올림
 const MIN_NATIVE = 2;
 const files = {};
+// 12-31 폴더마다 맨 앞에 받을 'live-stamp.txt'(내용 = 나머지 파일 전체의 해시 → 판마다 다르고, 같은 내용이면 같음 · id 가 날마다 바뀌지 않음).
+//   1.0.19 까지의 live.js 는 지난 판에서 그대로 쓰는 파일을 fs.copy 로 새 폴더에 옮기는데, Filesystem.copy 는 상위 폴더를 만들지 않아
+//   'Missing parent directory' 로 실패 → 한 번 실시간 판을 받은 휴대폰은 다음 판을 영영 못 받았음(부인 폰 2.20.1 에서 멈춤, 벨 점검 화면).
+//   각 폴더의 첫 파일을 늘 새로 받게(writeBin recursive) 해 두면 옛 live.js 에서도 폴더가 먼저 생겨 copy 가 성공함.
+const STAMP = 'live-stamp.txt';
 (function walk(d) {
   for (const e of readdirSync(join(OUT, d), { withFileTypes: true })) {
     const p = d ? d + '/' + e.name : e.name;
     if (e.isDirectory()) walk(p);
-    else if (p !== 'live-base.json' && p !== 'manifest.json') files[p] = createHash('sha256').update(readFileSync(join(OUT, p))).digest('hex');
+    else if (p !== 'live-base.json' && p !== 'manifest.json' && e.name !== STAMP) files[p] = createHash('sha256').update(readFileSync(join(OUT, p))).digest('hex');
   }
 })('');
-const sorted = Object.fromEntries(Object.keys(files).sort().map(k => [k, files[k]]));
-const id = v + '-' + createHash('sha256').update(JSON.stringify(sorted)).digest('hex').slice(0, 10);
+const rest = Object.fromEntries(Object.keys(files).sort().map(k => [k, files[k]]));
+const stampTxt = createHash('sha256').update(JSON.stringify(rest)).digest('hex') + '\n', stamps = {};
+for (const d of [...new Set(Object.keys(rest).map(p => p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : ''))].sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b))) {
+  const sp = d ? d + '/' + STAMP : STAMP; writeFileSync(join(OUT, sp), stampTxt); stamps[sp] = createHash('sha256').update(stampTxt).digest('hex');
+}
+const sorted = Object.assign({}, stamps, rest);   // 순서가 뜻이 있음: 폴더 표지가 먼저 (JSON 글자 순서 그대로 서명 · 앱이 이 순서로 받음)
+const id = v + '-' + createHash('sha256').update(JSON.stringify(rest)).digest('hex').slice(0, 10);
 { const h = readFileSync(join(OUT, 'index.html'), 'utf8'), m = h.match(/connect-src ([^;"]*)/);
   if (m && !/(^|\s)(https:\/\/malnmal\.com|https:|\*)(\s|$)/.test(m[1])) { console.error('✗ index.html CSP connect-src 가 https://malnmal.com 을 막음 → 실시간 갱신 안 됨'); process.exit(1); } }
 writeFileSync(join(OUT, 'live-base.json'), JSON.stringify({ id, v, minNative: MIN_NATIVE, at: Date.now(), files: sorted }));   // at: 12-27 앱이 이보다 먼저 서명된 판은 받지 않음
