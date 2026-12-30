@@ -34,9 +34,21 @@
     if (hasEnroll && C.getPlatform && C.getPlatform() === 'android') bio.enroll = function () { return B.enroll().then(function () {}, function () { var x = new Error('NO_SCREEN'); x.code = 'NO_SCREEN'; throw x; }); };
     bio = Object.freeze(bio);
   }
+  var MIN_BUILD = 21, gate = null;
+  function buildOk() {
+    if (!(C.getPlatform && C.getPlatform() === 'android')) return Promise.resolve(true);
+    if (!gate) gate = Promise.resolve().then(function () {
+      var A = C.Plugins && C.Plugins.App; if (!A || typeof A.getInfo !== 'function') return false;
+      return A.getInfo().then(function (i) { var n = parseInt(i && i.build, 10); return n >= MIN_BUILD; });
+    }).catch(function () { return false; });
+    return gate;
+  }
   window.KDP_VKEY = Object.freeze({
     bio: bio,
-    available: function () { return P.available().then(function (r) { return !!(r && r.value); }, function () { return false; }); },
+    /* 12-31 방 열쇠가 칩으로 옮겨지는 것(vault.js rotate · newBk 가 available() 이 참일 때만)을 안드로이드 앱 빌드 21(1.0.20)부터로 미룸.
+       1.0.19 이하 AAB 안의 vaultkey.js 는 고침 전이라(KDP_VKEY=null) 앱 판이 바뀌어 받은 웹 판이 버려지거나 bad 로 되돌아가면 옮겨진 방 열쇠를 못 꺼냄.
+       unwrap · drop · list · bio 는 그대로. 빌드를 못 읽으면 false(옮기지 않음 = 지금 자리 그대로) */
+    available: function () { return buildOk().then(function (ok) { return ok ? P.available().then(function (r) { return !!(r && r.value); }, function () { return false; }) : false; }); },
     make: function (id) { return P.make({ id: id }); },
     wrap: function (id, b64) { return P.wrap({ id: id, data: b64 }).then(function (r) { return r.value; }); },
     unwrap: function (id, b64) { return P.unwrap({ id: id, data: b64 }).then(function (r) { return r.value; }); },
