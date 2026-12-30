@@ -8829,6 +8829,12 @@ function natInsetGuess() {
 }
 natInsetGuess(); window.addEventListener('resize', natInsetGuess);
 function ivNat() { try { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); } catch (e) { return false; } }
+/* 2.20.3 안드로이드 앱이 '뒤로 갔다'는 표시(document.hidden 흉내)를 단 채 앞으로 돌아오는 일이 있음 → 나는 온라인인데 친구에게는 '몇 분 전 접속'.
+   손가락이 정말 닿았으면 앞에 있는 것이므로 표시를 풀고 알림 */
+['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, e => {
+  if (!e.isTrusted || !ivNat() || !Object.prototype.hasOwnProperty.call(document, 'hidden') || !document.hidden) return;
+  try { delete document.hidden; delete document.visibilityState; if (!document.hidden) document.dispatchEvent(new Event('visibilitychange')); } catch (x) { }
+}, true));
 /* 2.9.67 (스토어 앱 대화방 알림): 안드로이드 앱 1.0.5 이하는 카톡이 안 열림 → 앱 안에서는 IntentLink 플러그인 (1.0.6+) 이 있을 때만 */
 function ivCan() { if (ivNat()) { try { if (!window.Capacitor.isPluginAvailable('IntentLink')) return false; } catch (e) { return false; } } return !!(AUTH.t && ivKey() && verGE(AUTH.v, '5.19.1')); }
 function ivMe() { return (LIB && LIB.me && LIB.me.iv) || null; }
