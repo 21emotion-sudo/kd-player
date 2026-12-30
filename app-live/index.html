@@ -2238,10 +2238,10 @@ html.ui2 body #homeMain .u2DRow .u2Play{flex:none;height:auto;min-height:46px;pa
 html.ui2 body #homeMain .u2DRow .u2Play svg{width:15px;height:15px}
 html.ui2 body #homeMain .u2TodayS+.u2Gl{margin-top:10px}
 /* 2.9.36 처음 화면 옆으로 밀기: 새 화면이 미는 쪽에서 들어옴 */
-html body .swpL{animation:swpIn .3s cubic-bezier(.2,.8,.3,1) both}
-html body .swpR{animation:swpIn .3s cubic-bezier(.2,.8,.3,1) both;--swpX:-36px}
-@keyframes swpIn{from{transform:translateX(var(--swpX,36px));opacity:.35}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion: reduce){html body .swpL,html body .swpR{animation:none}}
+/* 2.20.2 (오너: "메인 화면에서 화면전환시 화면이 약간의 지연이 있어"): 버튼으로 옮기면 흐릿하게 밀려 들어오던 0.3초를 없애고 바로 보임 · 누르는 순간 표시 · 두 번 두드림을 기다리지 않음 */
+:where(button,a,label,summary,[role=button],[role=tab]){touch-action:manipulation}
+html:not(.dark) body #u2Tabs button:active:not(.on){background:#f9ede8;border-color:#e8c3b7;color:#b5472f}
+html.dark body #u2Tabs button:active:not(.on){background:#34445b;color:#fff}
 /* 2.9.36 지금 나오는 말풍선 테두리 = 네온 (오너: "말풍선 테두리를 색은 유지하고 채도를 높이고 두께를 키우고 네온느낌으로") – 같은 산호색 계열, 채도 ↑ · 4px · 빛 번짐 */
 html body #lyrIn:is(.dim,:not(.dim)) .b.on .bub,html body #lyrIn:is(.dim,:not(.dim)) .b.on.narr .en,html body #lyrIn:is(.dim,:not(.dim)) .b.on.title .en,html body #lyrIn:is(.dim,:not(.dim)) .b.on.expr .en,html body #lyrIn:is(.dim,:not(.dim)) .b.on.exhead .en{box-shadow:0 0 0 4px #bd4e35,0 0 10px 3px rgba(189,78,53,.7),0 0 26px 8px rgba(189,78,53,.35),inset 0 0 12px rgba(189,78,53,.25);animation:neonB 2.6s ease-in-out infinite}
 /* 어두운 화면: 자동 변환(dkCol)은 밝기 60% 넘는 그림자 색을 검게 바꿈 → 네온 색은 밝기 58% 이하만 써서 그대로 남게 */
@@ -3858,7 +3858,7 @@ function walkTileAdd(w, land) {
   return true;
 }
 function walkTileLoop(w) {
-  clearTimeout(w.t); if (!w.alive || !w.el.isConnected) return; const tile = w.el.parentElement, sp = walkTileSpot(tile); w.y = sp.y; w.x = Math.max(sp.x0, Math.min(sp.x1, w.x));
+  clearTimeout(w.t); if (!w.alive) return; if (!w.el.isConnected) { w.z = 1; return; } w.z = 0; const tile = w.el.parentElement, sp = walkTileSpot(tile); w.y = sp.y; w.x = Math.max(sp.x0, Math.min(sp.x1, w.x));
   const at = `translate(${w.x}px,${w.y}px)`, r = Math.random(); let a;
   if (r < 0.62) {   // 콩콩콩
     a = w.el.animate([0, -9, 0, -9, 0, -9, 0].map(d => ({ transform: `translate(${w.x}px,${w.y + d}px)` })), { duration: 720, easing: 'ease-in-out', fill: 'forwards' });
@@ -3885,7 +3885,7 @@ function walkFly() {   // 휙 밀면 모두 날아감
     H0.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (!t || !st) return; const d = Math.hypot(t.clientX - sx, t.clientY - sy), dt = Date.now() - st; st = 0; const ax = Math.abs(t.clientX - sx);
       if (ax >= 70 && ax >= Math.abs(t.clientY - sy) * 1.8 && swpCur() >= 0) return;
       if (d >= 50 && dt <= 450) walkFly(); }, { passive: true });
-    new MutationObserver(() => { WALK_G.forEach(w => { if (w.alive && w.tile && !w.el.isConnected && !w.moving) walkTileAdd(w, false); });
+    new MutationObserver(() => { WALK_G.forEach(w => { if (w.alive && w.tile && !w.el.isConnected && !w.moving) walkTileAdd(w, false); else if (w.alive && w.tile && w.z && w.el.isConnected) walkTileLoop(w); });   /* 2.20.2 간직한 화면과 함께 돌아온 캐릭터는 이어서 움직임 */
       if (WALK_L && WALK_L.parentNode !== H0 && WALK_G.some(w => w.alive && w.edge)) { H0.appendChild(WALK_L); WALK_G.forEach(w => { if (w.alive && w.edge && !w.moving) walkEdgeLoop(w); }); } }).observe(H0, { childList: true }); } }
 function walkDown(pic, hi, x0) {
   if (!walkOk()) return; const g = walkGBox(); if (!g) return;
@@ -6453,7 +6453,7 @@ function openTalk() {
   if (ndT) $('#tkPre').insertAdjacentHTML('beforeend', '<button type="button" class="tkOwnT"><i class="tkIc" aria-hidden="true">＋</i><b>직접 상황 만들기</b></button>');
   $('#tkPre').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => tkPick(+b.dataset.i, true));
   if (ndT) $('#tkPre .tkOwnT').onclick = () => { const o = $('#tkOwn'); o.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#tkSit').focus(), 350); };
-  $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; tkDice(); tkWordsUI(); tkMicUI(); $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('label').style.display = TK_SR ? '' : 'none'; tkMuteUI();
+  $('#tkSit').value = ''; $('#tkAiR').value = ''; $('#tkMeR').value = ''; tkDice(); if (!(TK.wd && TK.wd.length >= 3) || TK.wdU || TK.wdK !== tkWdK()) tkWordsUI(); TK.wdU = 1; tkMicUI(); $('#tkHands').checked = tkHandsOn(); $('#tkHands').closest('label').style.display = TK_SR ? '' : 'none'; tkMuteUI();
   const hero = LIB.me.hero || null;
   tkSeg('tkMeG', P.mg || (hero && hero.g) || ''); tkSeg('tkAiG', P.ag || ''); tkSeg('tkLv', P.lv || 'mid');
   $('#tkLv [data-v=top]').style.display = tkTopOk() ? '' : 'none';   // 최상급 = 맞춤형 연간 (나중에) · 지금은 관리자 시험용
@@ -6646,10 +6646,13 @@ async function tkWordsGet() {
   if (out.size < 3) (S.xp || []).slice(0, 12).forEach(x => add(x.en, x.ko));
   return [...out.values()];
 }
+function tkWdK() { return (localStorage.getItem('kdp.last') || '') + '|' + (cur && cur.f && cur.f.id || '') + '|' + (S.xp || []).length; }
+function tkWordsPre() { if (TK.wd && !TK.wdU && TK.wdK === tkWdK()) return; TK.wdU = 0; tkWordsUI().catch(() => { }); }   /* 2.20.2 처음 화면에 머무는 동안 미리 골라 둠 → AI대화를 열 때 이 칸이 늦게 끼어들어 아래가 밀리지 않게 */
 function tkWordsUI() {
-  const b = $('#tkWords'); return TK.wdP = tkWordsGet().then(L => {
+  TK.wdK = tkWdK(); const b = $('#tkWords'); return TK.wdP = tkWordsGet().then(L => {
     const pick = L.sort(() => Math.random() - .5).slice(0, 5); TK.wd = pick;
     b.style.display = pick.length >= 3 ? '' : 'none'; $('#tkWdL').textContent = pick.map(x => x[0]).join(' · ');
+    const s = SWS[2] && SWS[2].c, l = s && s.querySelector('#tkWdL'); if (l) { l.textContent = $('#tkWdL').textContent; s.querySelector('#tkWords').style.display = b.style.display; }   /* 2.20.2 넘길 때 보이는 그림도 같은 낱말로 (넘긴 뒤 글이 바뀌던 것) */
   });
 }
 $('#tkWords').onclick = () => {
@@ -9006,7 +9009,17 @@ function ivPop(v, bd) {   /* 게임처럼: 자물쇠가 풀리는 작은 창 */
 }
 /* 2.10.29 (오너: "아이콘들이 왜 깜박거리지?"): 켤 때 목록·진도가 오며 첫 화면을 6번쯤 새로 그려 그림·아이콘이 잠깐 사라졌다 나타남
    → 그릴 내용이 같고 화면도 그대로면 건너뜀 (단추 연결은 그대로 다시 함) */
-function hSet(el, h) { if (!el) return 0; if (el._h === h && el._n && el._n === el.firstElementChild) return 0; el.innerHTML = h; el._h = h; el._n = el.firstElementChild; return 1; }
+/* 2.20.2 홈 · 드라마 · 단어 화면을 오갈 때마다 처음부터 다시 그리던 것 → 떼어 둔 화면을 그대로 붙임 (내용이 바뀐 때만 새로 그림) · 안쪽에서 굴린 자리도 되돌림 */
+function scrPos(e) { const L = []; e.querySelectorAll('*').forEach((x, i) => { if (x.scrollTop || x.scrollLeft) L.push([i, x.scrollTop, x.scrollLeft]); }); return L; }
+function scrPut(e, L) { if (!L || !L.length) return; const A = e.querySelectorAll('*'); L.forEach(([i, y, x]) => { const n = A[i]; if (!n) return; const b = n.style.scrollBehavior; n.style.scrollBehavior = 'auto'; n.scrollTop = y; n.scrollLeft = x; n.style.scrollBehavior = b; }); }
+function hTouched(all) { const H = $('#homeMain'); if (!H) return; H._x = 1; if (all) H._p = {}; }   /* 그린 뒤 손으로 바꾼 칸(채널 다이얼 · 말풍선 음소거)이 있는 화면은 간직하지 않고 새로 그림 */
+function hPane(el) {
+  const k = flSel() + '|' + U2SUB; if (el._k === k) return; const P = el._p = el._p || {};
+  if (el._k && !el._x && el._n && el._n === el.firstElementChild && !el.querySelector('[aria-expanded="true"],details[open]')) { const p = { h: el._h, n: el._n, s: el._s || [], f: document.createDocumentFragment() }; while (el.firstChild) p.f.appendChild(el.firstChild); P[el._k] = p; }
+  el._x = 0; el._k = k; el.textContent = ''; el._h = el._n = null; const q = P[k]; if (q) { delete P[k]; el.appendChild(q.f); el._h = q.h; el._n = q.n; el._s = q.s; const s = q.s.filter(x => x[0].isConnected && (x[1] || x[2]) && !x[0].matches('.ndDays')); if (s.length) s.forEach(([n, y, x]) => { const b = n.style.scrollBehavior; n.style.scrollBehavior = 'auto'; n.scrollTop = y; n.scrollLeft = x; n.style.scrollBehavior = b; }); } else el._s = [];
+}
+document.getElementById('homeMain').addEventListener('scroll', e => { const x = e.target, H = e.currentTarget; if (x === H || !H._s) return; const o = H._s.find(y => y[0] === x), v = [x, x.scrollTop, x.scrollLeft]; if (o) { o[1] = v[1]; o[2] = v[2]; } else H._s.push(v); }, { capture: true, passive: true });
+function hSet(el, h) { if (!el) return 0; if (el.id === 'homeMain') hPane(el); if (el._h === h && el._n && el._n === el.firstElementChild) return 0; el.innerHTML = h; el._h = h; el._n = el.firstElementChild; el._x = 0; if (el._s) el._s = []; return 1; }
 function u2Render() {
   const fja = flSel() === 'ja', H = $('#homeMain'), itB = itOn();
   if (fja && !JIDX) jaIdx().then(x => { if (x && MODE === 'home' && flSel() === 'ja') homeRender(); });
@@ -9150,7 +9163,7 @@ function u2Drama() {
   if ($('#u2ChMy')) $('#u2ChMy').onclick = () => chToSet('my');
   $('#u2D').onclick = p.go;
   H.querySelectorAll('.ndDays button[data-id]').forEach(b => b.onclick = () => { const f = fileById(b.dataset.id); if (f) homeOpen(f, true); });
-  { const dl = H.querySelector('.ndDays'), on = dl && dl.querySelector('.on'); if (on) dl.scrollTop = Math.max(0, on.offsetTop - (on.previousElementSibling ? on.previousElementSibling.offsetHeight : 0) - 4); }
+  { const dl = H.querySelector('.ndDays'), on = dl && dl.querySelector('.on'), f = () => { dl.scrollTop = Math.max(0, on.offsetTop - (on.previousElementSibling ? on.previousElementSibling.offsetHeight : 0) - 4); }; if (on) { if (SWP0) f(); else requestAnimationFrame(f); } }   /* 2.20.2 화면을 그리기 바로 앞에 한 번만 재기 */
   $('#u2L').onclick = () => fja ? (S.jtab = key, saveS(), jaList(true)) : homeList(key);
   $('#u2W').onclick = () => fja ? openJa('words') : $('#bVoc').click();
   if ($('#u2Me')) $('#u2Me').onclick = hmRoleGo;
@@ -9230,14 +9243,12 @@ function swpBusy(i) {
   if (i === 3) return !!(IT.on || IT.mr || (typeof LV !== 'undefined' && (LV.on || LV.ss)));
   return false;
 }
-function swpGo(j, d, q) {
+function swpGo(j) {
   const k = SWP[j], cur = swpCur(); if (!k) return;
   if (cur === 3 && k !== 'it') itClose();
   if (k === 'talk') { U2SUB = ''; openTalk(); if (MODE !== 'talk') return; $('#tkBd').scrollTop = 0; }
   else if (k === 'it') { if (!itOn()) { toast('통역은 이 휴대폰(브라우저)에서는 아직 쓸 수 없어요', 3000); return; } itOpen(); if (!$('#itp').classList.contains('on')) return; }
   else { U2SUB = k === 'home' ? '' : k; if (MODE !== 'home') setMode('home'); else homeRender(); const h = $('#homeMain'); if (h) h.scrollTop = 0; }
-  const el = k === 'talk' ? $('#talkMain') : k === 'it' ? $('#itp') : $('#homeMain');
-  if (el && !q) { el.classList.remove('swpL', 'swpR'); void el.offsetWidth; el.classList.add(d > 0 ? 'swpL' : 'swpR'); setTimeout(() => el.classList.remove('swpL', 'swpR'), 400); }
 }
 /* 2.9.42 (오너: "화면을 스와이프 해보니 각 화면타이틀이 공통점이 없는게 눈에 확띠네" → 시안 2 "그대로 앱에 넣어줘"):
    다섯 화면 모두 같은 윗줄(로고 · 언어 · 설정) · 그 아래 제목 줄(큰 제목 + 한 줄 설명 · 오른쪽 동그란 단추)은 내용과 함께 올라가며 사라짐
@@ -9249,20 +9260,22 @@ function scrInfo(i) {
 }
 function scrT(i, sub) { const t = scrInfo(i); return `<div class="scrT" data-scr="${i}"><div class="scrTx"><h2 class="u2H">${i === 0 ? '<svg class="u2HIc" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>' : ''}${t[0]}</h2><p class="u2Hs">${sub || t[1]}</p></div></div>`; }
 function hdUp() { const it = $('#itp').classList.contains('on'); document.body.classList.toggle('itOn', it && ui2()); document.body.classList.toggle('hdH', MODE === 'home' || it && ui2() || (MODE === 'talk' && ui2())); }
+function tabOn(i) { document.querySelectorAll('#u2Tabs button').forEach((b, j) => { const on = j === i; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }   /* 2.20.2 */
+var HDH = "", SWD = 0;   /* SWD = 손가락으로 넘기는 중 (2.20.2: body 표시는 통역 화면을 끌 때만 · 붙일 때마다 온 화면을 다시 셈했음) */
 function scrUp() {
   hdUp(); const i = swpCur(), D = $('#swDots'); if (!D) return;
   const run = (i === 2 && document.body.classList.contains('tkc')) || (i === 3 && $('#itp').classList.contains('itRun'));
   document.body.classList.toggle('swOn', ui2() && i >= 0 && !run);
   if (!D.children.length) { D.innerHTML = SWP.map((k, j) => `<button type="button" data-j="${j}" aria-label="${scrInfo(j)[0]}"><i aria-hidden="true"></i></button>`).join('');
-    D.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const c = swpCur(), j = +b.dataset.j; if (c < 0 || j === c) return; if (swpBusy(c)) { toast('지금 하던 것을 마친 뒤에 넘길 수 있어요'); return; } swpGo(j, j > c ? 1 : -1); }); }
+    D.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const c = swpCur(), j = +b.dataset.j; if (c < 0 || j === c) return; if (swpBusy(c)) { toast('지금 하던 것을 마친 뒤에 넘길 수 있어요'); return; } swpGo(j); }); }
   D.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-current', j === i ? 'true' : 'false'); });
   { const T = $('#u2Tabs'); if (T) { if (!T.children.length) { T.innerHTML = ['홈', '드라마', 'AI대화', '통역', '단어'].map((n, j) => `<button type="button" data-j="${j}">${n}</button>`).join('');
-      T.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const c = swpCur(), j = +b.dataset.j; if (c < 0 || j === c) return; if (swpBusy(c)) { toast('지금 하던 것을 마친 뒤에 넘길 수 있어요'); return; } swpGo(j, j > c ? 1 : -1); }); }
-    T.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); } }
+      T.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const c = swpCur(), j = +b.dataset.j; if (c < 0 || j === c) return; if (swpBusy(c)) { toast('지금 하던 것을 마친 뒤에 넘길 수 있어요'); return; } swpGo(j); }); }
+    if (!SWD) tabOn(i); } }
   { const h = $('#ndNav [data-g="home"]'); if (h) { h.classList.toggle('on', i === 0); if (i === 0) h.setAttribute('aria-current', 'page'); else h.removeAttribute('aria-current'); } }
   const f = scrInfo(2)[1], g = scrInfo(3)[1], a = $('.scrT[data-scr="2"] p'), b = $('.scrT[data-scr="3"] p');
   if (a && a.textContent !== f) a.textContent = f; if (b && b.textContent !== g) b.textContent = g;
-  const h = $('#top'), tb = $('#u2Tabs'); if (h && h.offsetHeight) document.documentElement.style.setProperty('--hdH', h.offsetHeight + (tb ? tb.offsetHeight : 0) + 'px');
+  const h = $('#top'), tb = $('#u2Tabs'); const hh = h ? h.offsetHeight : 0; if (hh) { const v = hh + (tb ? tb.offsetHeight : 0) + 'px'; if (v !== HDH) { HDH = v; document.documentElement.style.setProperty('--hdH', v); } }   /* 2.20.2 같은 값이면 다시 적지 않음 (온 화면을 한 번 더 셈하던 것) */
 }
 { let q = 0; const go = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; scrUp(); }); };
   new MutationObserver(go).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -9273,52 +9286,55 @@ $('#side').addEventListener('click', e => { if ($('#itp').classList.contains('on
 function swpEl(i) { return i === 2 ? $('#talkMain') : i === 3 ? $('#itp') : $('#homeMain'); }
 /* 2.9.87 (오너: "화면 스와이프 할때 화면 넘어간뒤에 내용들이 뒤에 채워지는 느낌 · 버벅이는느낌"): 넘기는 동안 옆 화면 자리에 빈 상자 대신
    그 화면의 실제 모습(마지막으로 본 모습을 복사해 둔 것)을 보여 줌 · 처음 화면에 머물면 드라마 다이어리 · 단어 화면도 미리 한 번 그려 둠 */
-const SWS = {};
+const SWS = {}; var SWP0 = 0;
 function swSnap(i) {
-  if (i == null) i = swpCur(); if (i < 0 || document.body.classList.contains('swDrag')) return; const e = swpEl(i); if (!e) return;
+  if (i == null) i = swpCur(); if (i < 0 || SWD) return; const e = swpEl(i); if (!e) return;
   const d = getComputedStyle(e).display; if (d === 'none') return;
-  const c = e.cloneNode(true); c.classList.remove('swpL', 'swpR'); c.style.transform = c.style.transition = c.style.willChange = '';
-  SWS[i] = { c, d, fl: flSel(), st: e.scrollTop };
+  const c = e.cloneNode(true); c.style.transform = c.style.transition = c.style.willChange = '';
+  SWS[i] = { c, d, fl: flSel(), s: scrPos(e).filter(x => !e.querySelectorAll('*')[x[0]].matches('#tkBd')) };
 }
 function swPre() {
-  if (!ui2() || MODE !== 'home' || U2SUB || swpCur() !== 0 || document.body.classList.contains('swDrag') || Date.now() - (useTouch || 0) < 1500) return;
+  if (!ui2() || MODE !== 'home' || U2SUB || swpCur() !== 0 || SWD || Date.now() - (useTouch || 0) < 1500) return;
   if (document.querySelector('.sheet.open, #side.open, #homeMain [aria-expanded="true"]')) return;
   const fl = flSel(); if ([1, 4].every(i => SWS[i] && SWS[i].fl === fl)) return;
   const h = $('#homeMain'), top = h.scrollTop;
-  /* 2.10.29 (오너: "아이콘들이 왜 깜박거리지?"): 지금 보이는 첫 화면은 떼어 두었다가 그대로 돌려놓음 (새로 그리면 그림이 잠깐 사라짐) */
-  const keep = document.createDocumentFragment(), kh = h._h, kn = h._n; while (h.firstChild) keep.appendChild(h.firstChild);
-  try { [['drama', 1], ['words', 4]].forEach(([k, i]) => { U2SUB = k; u2Render(); swSnap(i); }); }
-  catch (e) { } finally { U2SUB = ''; h.textContent = ''; h.appendChild(keep); h._h = kh; h._n = kn; try { u2Render(); } catch (e) { } h.scrollTop = top; }
+  /* 2.10.29 (오너: "아이콘들이 왜 깜박거리지?"): 지금 보이는 첫 화면은 떼어 두었다가 그대로 돌려놓음 (2.20.2 부터 hPane 이 함) */
+  SWP0 = 1; try { [['drama', 1], ['words', 4]].forEach(([k, i]) => { U2SUB = k; u2Render(); swSnap(i); }); }
+  catch (e) { } finally { SWP0 = 0; U2SUB = ''; try { u2Render(); } catch (e) { } h.scrollTop = top; }
 }
-{ let tm = 0; const sch = () => { clearTimeout(tm); tm = setTimeout(() => { swSnap(); const r = window.requestIdleCallback || (f => setTimeout(f, 300)); r(swPre); }, 900); };
+{ let tm = 0; const sch = () => { clearTimeout(tm); tm = setTimeout(() => { swSnap(); if (MODE === 'home') try { tkWordsPre(); } catch (e) { } const r = window.requestIdleCallback || (f => setTimeout(f, 300)); r(swPre); }, 900); };
   new MutationObserver(sch).observe(document.body, { attributes: true, attributeFilter: ['class'] }); ['#homeMain', '#talkMain', '#itp'].forEach(q => { const e = $(q); if (e) new MutationObserver(sch).observe(e, { childList: true, subtree: true }); }); sch(); }
 (function () {
   let x0 = null, y0 = 0, t0 = 0, lk = 0, i = -1, el = null, gh = null, W = 0, dx = 0, gj = -1, hs = [], fing = 0;
   const ghFor = j => {
     if (gh && gj === j) return; if (!gh) { gh = document.createElement('div'); gh.id = 'swGh'; gh.setAttribute('aria-hidden', 'true'); document.body.appendChild(gh); }
+    { const w = $('#pnW'), H = [0, 1, 4]; gh.style.zIndex = w && H.includes(i) && H.includes(j) ? (+getComputedStyle(w).zIndex || 1) - 1 : ''; }   /* 2.20.2 홈 · 드라마 · 단어 사이에서는 알림 띠가 가려졌다 다시 나오지 않게 */
     gj = j; const h = $('#homeMain'), cs = h && getComputedStyle(h); if (cs) { gh.style.backgroundColor = cs.backgroundColor; gh.style.backgroundImage = cs.backgroundImage; gh.style.backgroundSize = cs.backgroundSize; }
     { const tb = $('#u2Tabs'); gh.style.top = Math.round(Math.max($('#top').getBoundingClientRect().bottom, tb && tb.offsetHeight ? tb.getBoundingClientRect().bottom : 0)) + 'px'; }
     const sn = j >= 0 && SWS[j] && SWS[j].fl === flSel() ? SWS[j] : null; gh.classList.toggle('snap', !!sn); gh.dataset.j = j;
-    if (sn) { gh.innerHTML = ''; const c = sn.c.cloneNode(true); c.style.setProperty('display', sn.d, 'important'); c.style.setProperty('position', 'absolute', 'important'); c.style.setProperty('inset', '0', 'important'); c.style.setProperty('overflow', 'hidden', 'important'); c.setAttribute('aria-hidden', 'true'); c.inert = true; gh.appendChild(c); }
+    if (sn) { gh.innerHTML = ''; const c = sn.c.cloneNode(true); c.style.setProperty('display', sn.d, 'important'); c.style.setProperty('position', 'absolute', 'important'); c.style.setProperty('inset', '0', 'important'); c.style.setProperty('overflow', 'hidden', 'important'); c.setAttribute('aria-hidden', 'true'); c.inert = true; gh.appendChild(c); scrPut(c, sn.s); }
     else gh.innerHTML = j < 0 ? '' : scrT(j) + '<div class="gk"></div><div class="gk"></div>';
   };
+  const swV = v => ['#walk', '#moreHint'].forEach(q => { const n = $(q); if (n) n.style.visibility = v; });   /* 넘기는 동안 위쪽을 걷는 캐릭터 · '아래에 더 있어요' 는 숨김 */
+  const ghOff = () => { if (gh) { gh.remove(); gh = null; gj = -1; } };
   const put = d => {
     dx = d; const dir = d < 0 ? 1 : -1, j = i + dir, end = j < 0 || j >= SWP.length;
     const x = end ? d * 0.25 : d; el.style.transform = `translateX(${x}px)`;
     if (end) { if (gh) gh.style.transform = `translateX(${dir * W * 1.2}px)`; return; }
     ghFor(j); gh.style.transform = `translateX(${x + dir * W}px)`;
   };
-  const clean = () => { if (el) { el.style.transition = el.style.transform = el.style.willChange = ''; } document.body.classList.remove('swDrag'); };
-  const fin = (ok, dir) => {
+  const clean = () => { if (el) { el.style.transition = el.style.transform = el.style.willChange = ''; } SWD = 0; swV(''); document.body.classList.remove('swDrag'); };
+  const fin = (ok, dir, v) => {
     const e = el, g = gh, j = i + dir; gh = null; gj = -1; fing = 1;
-    const T = 'transform .2s cubic-bezier(.2,.8,.3,1)'; e.style.transition = T; if (g) g.style.transition = T;
+    const ms = Math.round(Math.max(90, Math.min(170, (ok ? W - Math.abs(dx) : Math.abs(dx)) / Math.max(1.4, Math.abs(v || 0))))), T = `transform ${ms}ms cubic-bezier(.2,.8,.3,1)`; if (ok) tabOn(j);   /* 2.20.2 손을 떼면 위쪽 빨간 표시가 바로 (전에는 다 넘어온 뒤 0.15초쯤 늦게) */
+    e.style.transition = T; if (g) g.style.transition = T;
     if (ok) { e.style.transform = `translateX(${-dir * W}px)`; if (g) g.style.transform = 'translateX(0)'; }
     else { e.style.transform = 'translateX(0)'; if (g) g.style.transform = `translateX(${dir * W * 1.2}px)`; }
     setTimeout(() => {
       if (g) g.classList.add('ld'); clean(); el = null; fing = 0;
-      if (ok) { try { swpGo(j, dir, 1); } catch (er) { } requestAnimationFrame(moreChk); }
+      if (ok) { try { swpGo(j); } catch (er) { } if (swpCur() !== j) tabOn(swpCur()); requestAnimationFrame(moreChk); }
       if (g) { requestAnimationFrame(() => requestAnimationFrame(() => g.remove())); }   /* 2.10.32: 미리 찍어 둔 그림이 0.14초 동안 흐려지며 진짜 화면과 겹쳐 제목이 두 겹으로 보이던 것 → 진짜 화면이 그려지면 바로 치움 */
-    }, 210);
+    }, ms + 10);
   };
   /* 2.9.64 (오너: "이렇게 멈추는경우도있네?" – 화면이 반쯤 넘어간 채 멈춤): 끄는 중에 두 번째 손가락이 닿거나 손 뗀 신호를 못 받으면
      끌던 화면이 그대로 남고 다음 넘기기도 막혔음 → 그때는 제자리로 돌려놓음 (화면 전환 · 앱 나갔다 옴도 같음) */
@@ -9326,7 +9342,7 @@ function swPre() {
   ['blur', 'pagehide'].forEach(n => addEventListener(n, stuck)); document.addEventListener('visibilitychange', stuck);
   document.addEventListener('touchstart', e => {
     if (el) { stuck(); return; }
-    x0 = null; lk = 0; if (e.touches.length !== 1) return; const t = e.touches[0]; i = swpCur();
+    x0 = null; lk = 0; ghOff(); if (e.touches.length !== 1) return; const t = e.touches[0]; i = swpCur();
     if (i < 0 || t.clientX < 18 || t.clientX > innerWidth - 18) return;
     if (e.target.closest && e.target.closest('input, textarea, select, .u2Tun, .tunWheel, .u2Seg, #itSens, .pBand, [data-noswipe], #swDots, #u2Tabs, #top')) return;
     for (let n = e.target; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return; }
@@ -9335,18 +9351,19 @@ function swPre() {
   document.addEventListener('touchmove', e => {
     if (x0 === null) return; const t = e.touches[0], ddx = t.clientX - x0, ddy = t.clientY - y0;
     if (!lk) {
+      if (Math.abs(ddx) >= 5 && Math.abs(ddx) > Math.abs(ddy) * 1.5 && !gh) { const j = i + (ddx < 0 ? 1 : -1); if (j >= 0 && j < SWP.length) { W = innerWidth; ghFor(j); gh.style.transform = `translateX(${(ddx < 0 ? 1 : -1) * W * 1.2}px)`; } }   /* 2.20.2 끌기 시작할 때 멈칫하지 않게 옆 화면을 미리 */
       if (Math.abs(ddx) < 12 && Math.abs(ddy) < 10) return;
-      if (Math.abs(ddx) >= 12 && Math.abs(ddx) > Math.abs(ddy) * 1.2) { el = swpEl(i); if (!el) { x0 = null; return; } lk = 1; hs = [[t0, 0]]; W = innerWidth; el.style.transition = 'none'; el.style.willChange = 'transform'; document.body.classList.add('swDrag'); }
-      else { x0 = null; return; }
+      if (Math.abs(ddx) >= 12 && Math.abs(ddx) > Math.abs(ddy) * 1.2) { el = swpEl(i); if (!el) { x0 = null; ghOff(); return; } lk = 1; hs = [[t0, 0]]; W = innerWidth; el.style.transition = 'none'; el.style.willChange = 'transform'; SWD = 1; swV('hidden'); if (i === 3) document.body.classList.add('swDrag'); }
+      else { x0 = null; ghOff(); return; }
     }
     if (e.cancelable) e.preventDefault();
     put(t.clientX - x0); const now = Date.now(); hs.push([now, dx]); while (hs.length > 2 && now - hs[0][0] > 120) hs.shift();
   }, { passive: false });
   const end = e => {
-    if (x0 === null) return; x0 = null; if (lk !== 1 || !el) { lk = 0; return; } lk = 0;
+    if (x0 === null) return; x0 = null; if (lk !== 1 || !el) { lk = 0; ghOff(); return; } lk = 0;
     const dir = dx < 0 ? 1 : -1, j = i + dir, h0 = hs[0] || [t0, 0], h1 = hs[hs.length - 1] || [Date.now(), dx], v = Date.now() - h1[0] > 150 ? 0 : (dx - h0[1]) / Math.max(16, h1[0] - h0[0]);
     const ok = e.type === 'touchend' && j >= 0 && j < SWP.length && (Math.abs(dx) > W / 3 || (Math.abs(dx) >= 50 && v * -dir >= 0.35)) && !swpBusy(i);
-    fin(ok, dir);
+    fin(ok, dir, v);
   };
   document.addEventListener('touchend', end, { passive: true });
   document.addEventListener('touchcancel', end, { passive: true });
@@ -10232,8 +10249,7 @@ async function vltOpen(tab) { try { if (DOC) DOC.shut(1); } catch (e) { }   /* 2
   if (!vltOk()) { vltLocked(); return; }
   if ($('#itp').classList.contains('itRun')) { itStopAll(); toast('통역을 멈췄어요'); setTimeout(() => { if (!IT.on && !LV.on && !LV.ss) micRelease(); }, 400); }   /* 2.15.7 대화방을 보는 동안 뒤에서 계속 듣지 않게 */
   npAsk(); permCheck();
-  try { ivPrep(); } catch (e) { }   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 */
-  try { edgeWarm(); } catch (e) { }
+  setTimeout(() => { try { ivPrep(); } catch (e) { } try { edgeWarm(); } catch (e) { } }, 350);   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 · 2.20.2 화면이 뜬 뒤에 (여는 순간을 늦추지 않게) */
   try { await vltLoad(); if (!!Vault._tr !== (S.vtTr !== false && verGE(AUTH.v, '5.19.16')) || !!Vault._fx !== (S.vtFix !== false && verGE(AUTH.v, '5.19.16'))) vltReinit(); Vault.open(tab === 'vt' || tab === 'fr' || vltHas(tab) || /^me:[a-z]+$/.test(tab || '') ? tab : 'ch'); vltMe(); vltKb();   /* 2.10.15 'fr' 친구부터 (vault.js 1.5.1) */ try { localStorage.removeItem('kdp.vf'); } catch (e) { } if (document.getElementById('vaultHost') && !(history.state && history.state.vlt)) history.pushState({ vlt: 1 }, ''); }
   catch (e) { toast(e.message); }
 }
@@ -10466,7 +10482,7 @@ const LV_K = [['continuous', 'B1'], ['adv', 'B2'], ['c1', 'C1']];
    체크 켬(기본) = 말풍선을 누르면 그 문장부터 읽음 · 끔 = 그 문장으로 위치만 옮기고 소리는 멈춤 */
 function bubRdHTML() { return `<label class="bubRdL"><input type="checkbox" class="bubRd"${S.bubRead === false ? ' checked' : ''}><span>말풍선<br>음소거</span></label>`; }   // 2.9.50 체크 = 음소거 (S.bubRead = 체크 반대)
 document.addEventListener('change', e => { const c = e.target.closest && e.target.closest('.bubRd'); if (!c) return; S.bubRead = !c.checked; saveS();
-  document.querySelectorAll('.bubRd').forEach(x => { x.checked = c.checked; }); toast(c.checked ? '말풍선 음소거 · 눌러도 소리 없이 위치만 옮겨요' : '말풍선을 누르면 그 문장을 들려줘요 (재생 중이면 그 문장부터 이어서)'); });
+  document.querySelectorAll('.bubRd').forEach(x => { x.checked = c.checked; }); hTouched(1); toast(c.checked ? '말풍선 음소거 · 눌러도 소리 없이 위치만 옮겨요' : '말풍선을 누르면 그 문장을 들려줘요 (재생 중이면 그 문장부터 이어서)'); });
 function lvPickHTML(key) {
   if (flSel() !== 'ja' && (key === 'my' || CH_MY0 || (S.tab === 'my' && myChOk()))) return '';   /* 2.10.43 일본어도 B1 · B2 · C1 튜닝 */
   const cur = u2Key();
@@ -10545,6 +10561,7 @@ function chTunSet(ce, i, L, live) {
   }
 }
 function chBarBind(ce) {
+  if (!ce || ce._bd) return; ce._bd = 1;   /* 2.20.2 간직한 화면을 다시 붙일 때 두 번 묶이지 않게 */
   if (!ce) return;
   ['pointerdown', 'keydown'].forEach(t => ce.addEventListener(t, () => { CH_SRC = ce.id; }, true));   // 2.9.32 어느 튜너에서 넘겼는지
   /* 2.9.40 (오너: "1은 목록 아이콘(동그란), 2는 설정아이콘(동그란)"): 튜닝 단추 왼쪽 ‹ → 동그란 목록 단추 · 오른쪽 › → 동그란 채널 설정 단추 (채널은 휠·눈금판을 밀어서 바꿈) */
@@ -10666,13 +10683,13 @@ function chFlip(d) {
 function chGo(k) {
   if (String(k).indexOf('ja:') === 0) {   /* 2.10.43 일본어 채널 = 이야기 바꾸기 (설정의 '내 역할'과 같음) · 다이어리 화면이면 그 이야기의 이어 들을 Day */
     const L = chFields(), j = chIdx(L, k), dia = MODE === 'diary', was = !au.paused;
-    document.querySelectorAll('.u2Tun').forEach(ce => chTunSet(ce, j, L)); clearTimeout(CH_T);
+    document.querySelectorAll('.u2Tun').forEach(ce => chTunSet(ce, j, L)); hTouched(); clearTimeout(CH_T);
     CH_T = setTimeout(() => { Promise.resolve(jaSerSet(k.slice(3))).then(() => { try { renderTabs(); } catch (e) { } if (dia) { if (u2Key() === 'continuous') jaOpen(jaNext().n, was); else chDiary(); } }); }, 600);
     return;
   }
   const L = chFields(), j = chIdx(L, k);
   CH_TGT = k; CH_BUSY = 1; SYNC_STOP = 1; CH_MY0 = 0; CH_PL = MODE === 'diary' && CH_SRC === 'pChB' ? 1 : 0;   // 2.9.30 받던 것 멈춤 · 2.9.32 다이어리 화면 튜너면 그 채널 편을 불러옴
-  document.querySelectorAll('.u2Tun').forEach(ce => { ce.classList.add('busy'); chTunSet(ce, j, L); });
+  document.querySelectorAll('.u2Tun').forEach(ce => { ce.classList.add('busy'); chTunSet(ce, j, L); }); hTouched();
   chWait(1); clearTimeout(CH_T); CH_T = setTimeout(() => { const t = CH_TGT; CH_TGT = null; chView(t); }, 1500);   // 2.9.13 (오너: "채널 돌리는거 멈추고 조금 기다렸다가 불러와 한1~2초?"): 1.5초
 }
 function chWait(on) { document.body.classList.toggle('chWait', !!on); }   // 넘기는 동안 아래 칸은 흐리게 (아직 전 채널 내용)
@@ -11464,7 +11481,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.1';
+const VER = '2.20.2';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
@@ -11599,7 +11616,7 @@ function moreBox() {
 }
 function moreChk() {
   const h = $('#moreHint'); if (!h) return; const e = moreBox();
-  const on = !!e && e.scrollHeight - e.clientHeight - e.scrollTop > 90 && e.scrollTop < 40;
+  const nw = $('#pnW'), on = !!e && e.scrollHeight - e.clientHeight - e.scrollTop > 90 && e.scrollTop < 40 && !(nw && nw.getClientRects().length);   /* 2.20.2 알림 띠가 떠 있으면 그 위를 덮지 않게 */
   if (on) { const g = Math.round(innerHeight - e.getBoundingClientRect().bottom), f = g > 8; const R = e.getBoundingClientRect(); h.style.left = Math.max(0, Math.round(R.left)) + 'px'; h.style.right = Math.max(0, Math.round(innerWidth - R.right)) + 'px'; h.style.bottom = f ? g + 'px' : ''; h.style.height = f ? '72px' : ''; h.style.paddingBottom = f ? '8px' : ''; }   /* 2.15.7 굴리는 칸의 아래 끝에 맞춤 (아래 단추를 가리지 않게) */
   h.classList.toggle('on', on); h._e = on ? e : null;
 }
