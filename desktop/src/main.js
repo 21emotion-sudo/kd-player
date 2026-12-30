@@ -6,7 +6,7 @@ const { appUrl, isApp, isRoom, outside, allowed } = require('./rules'), { signIn
 
 const DEV = !app.isPackaged, MAC = process.platform === 'darwin';
 const HOME = appUrl(DEV ? process.env.MNM_URL : '');   // 다른 주소는 개발할 때만 (설치판은 언제나 공개판)
-const BG = '#fae6d9';
+const bg = () => nativeTheme.shouldUseDarkColors ? '#111D2D' : '#F6F7F9';   // 화면이 그려지기 전의 바탕
 // 설치판은 file: 주소로 앱 안 파일을 열지 못하게 잠가 두었으므로(electronFuses) 글로 읽어서 띄움
 const OFFLINE = 'data:text/html;charset=utf-8,' + encodeURIComponent(fs.readFileSync(path.join(__dirname, 'offline.html'), 'utf8'));
 const pic = (n, scaleFactor) => nativeImage.createFromBuffer(fs.readFileSync(path.join(__dirname, n)), { scaleFactor });
@@ -106,7 +106,7 @@ ipcMain.handle('mnm', async (e, f, a, b, c) => {
 function guard(wc) {
   wc.setWindowOpenHandler(({ url }) => {
     // 대화방 창은 화면이 연 창 그대로 돌려줌: 화면이 그 창을 기억했다가 다시 누르면 앞으로 가져오고, 글도 서로 주고받음
-    if (isRoom(url, HOME)) return { action: 'allow', overrideBrowserWindowOptions: { width: 420, height: 760, minWidth: 320, minHeight: 480, backgroundColor: BG, autoHideMenuBar: true, title: '말앤말', webPreferences: prefs() } };
+    if (isRoom(url, HOME)) return { action: 'allow', overrideBrowserWindowOptions: { width: 420, height: 760, minWidth: 320, minHeight: 480, backgroundColor: bg(), autoHideMenuBar: true, title: '말앤말', webPreferences: prefs() } };
     if (isApp(url, HOME)) { setImmediate(() => child(url)); return { action: 'deny' }; }   // 설명서 · 약관
     openOutside(url); return { action: 'deny' };
   });
@@ -126,12 +126,12 @@ const prefs = () => ({ preload: path.join(__dirname, 'preload.js'), sandbox: tru
 
 const watch = w => { for (const k of ['show', 'hide', 'minimize', 'restore']) w.on(k, () => tellFg(w)); };
 function child(url) {
-  const w = new BrowserWindow({ width: 900, height: 860, backgroundColor: BG, autoHideMenuBar: true, title: '말앤말', webPreferences: prefs() });
+  const w = new BrowserWindow({ width: 900, height: 860, backgroundColor: bg(), autoHideMenuBar: true, title: '말앤말', webPreferences: prefs() });
   watch(w); guard(w.webContents); w.loadURL(url).catch(() => { });
 }
 
 function create(hidden) {
-  win = new BrowserWindow({ ...readState(), minWidth: 360, minHeight: 560, backgroundColor: BG, autoHideMenuBar: true, title: '말앤말', show: false, webPreferences: prefs() });
+  win = new BrowserWindow({ ...readState(), minWidth: 360, minHeight: 560, backgroundColor: bg(), autoHideMenuBar: true, title: '말앤말', show: false, webPreferences: prefs() });
   const wc = win.webContents;
   guard(wc); watch(win);
   // 구글은 앱 안에 끼운 화면에서의 로그인을 금지함 → 웹용 단추는 숨김. 화면이 데스크탑용 단추를 그리면(class desk) 보임

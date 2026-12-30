@@ -52,7 +52,7 @@ appx:
   publisherDisplayName: MalNMal
   applicationId: MalNMal
   displayName: 말앤말
-  backgroundColor: '#FAE6D9'
+  backgroundColor: '#F6F7F9'
   languages: [ko-KR]
   minVersion: 10.0.17763.0
   maxVersionTested: 10.0.26100.0

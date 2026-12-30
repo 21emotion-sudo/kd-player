@@ -5,7 +5,7 @@ const AUTH = 'https://accounts.google.com/o/oauth2/v2/auth', WAIT = 5 * 60000;
 const okId = v => typeof v === 'string' && /^[\w-]{6,100}\.apps\.googleusercontent\.com$/.test(v);
 const rnd = () => crypto.randomBytes(32).toString('base64url');
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
-const page = t => `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>말앤말</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#fae6d9;color:#4a332c;font:18px/1.6 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;text-align:center"><p>${t}</p></body></html>`;
+const page = t => `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>말앤말</title><style>body{background:#F6F7F9;color:#172B43}@media(prefers-color-scheme:dark){body{background:#111D2D;color:#EEF2F7}}</style><body style="margin:0;min-height:100vh;display:grid;place-items:center;font:18px/1.6 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;text-align:center"><p>${t}</p></body></html>`;
 let stop = null;
 /** → { code, ver, nonce, ru } 또는 { e: 'cancel' | 'fail' }. 다시 누르면 앞의 것은 cancel */
 function signIn(clientId, open, wait = WAIT) {
