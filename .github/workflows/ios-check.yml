@@ -39,6 +39,10 @@ jobs:
           npx cap sync ios
           mkdir -p "$RUNNER_TEMP/out"
           xcodebuild -version | tee "$RUNNER_TEMP/out/xcode.txt"
+      - name: 실시간 갱신 시험 (진짜 서명 파일)
+        run: |
+          swiftc -swift-version 5 app/ios/App/App/LiveLayer.swift app/ios/tests/LiveLayerTest.swift -o "$RUNNER_TEMP/livetest"
+          "$RUNNER_TEMP/livetest" app-live
       - name: 부품 받기 (SPM)
         working-directory: app/ios/App
         run: |
