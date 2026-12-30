@@ -2037,6 +2037,8 @@ html body .u2Ch .u2ChSw{display:inline-block;font-style:normal;animation:u2Sw 1.
 @media (prefers-reduced-motion: reduce){html body .u2Ch .u2ChSw{animation:none}}
 html body.swDrag #walk,html body:not(.mhome) #walk{visibility:hidden}   /* 2.10.32 (오너: "AI와 대화 위에 뭐가 떴다 사라져"): 위쪽을 걷는 캐릭터가 다른 화면으로 넘길 때 따라오던 것 → 넘기기 시작하면 바로 숨김 */
 html body #walk{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:-1}
+html.ui2 body #walk{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent)}
+#ivPc .ivPc1:disabled{opacity:.5}
 html body :is(#walk,#walkG,#walkL) .wk{position:absolute;left:0;bottom:1px;width:44px;height:58px;will-change:transform}
 html body :is(#walk,#walkG,#walkL) .wk i{display:block;width:100%;height:100%;background:center bottom/contain no-repeat;transform-origin:50% 100%;animation:wkBob .46s ease-in-out infinite alternate}
 html body :is(#walk,#walkG,#walkL) .wk.rest i{animation:wkWave 1.1s ease-in-out 2}
@@ -3970,7 +3972,7 @@ function walkGo() {
   let pk = WALK[WALK_N++ % WALK.length]; for (let k = 0; k < WALK.length && WALK_G.some(w => w.alive && w.pic === pk[0]); k++) pk = WALK[WALK_N++ % WALK.length];   // 아래에 있는 캐릭터와 겹치지 않게
   const tr = top.getBoundingClientRect(), lgB = $('#u2Lang');
   /* 2.9.94 (오너: 캐릭터가 단추 뒤로 지나가며 글자를 가림): 새 화면에서는 오른쪽 단추들 왼쪽까지만 걷게 잘라 둠 → 단추 뒤에서 나와 걷는 모습 */
-  let clipR = 0; if (ui2() && lgB && lgB.offsetWidth) { const lr0 = lgB.getBoundingClientRect().right, xs = [...top.children].filter(c => c !== box && c.offsetWidth && getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().left >= lr0 - 1).map(c => c.getBoundingClientRect().left); if (xs.length) clipR = Math.max(0, Math.round(tr.right - Math.min(...xs) + 2)); }
+  let clipR = 0; if (ui2() && lgB && lgB.offsetWidth) { const lr0 = lgB.getBoundingClientRect().right, xs = [...top.children].filter(c => c !== box && c.offsetWidth && getComputedStyle(c).display !== 'none' && (c === lgB || c.getBoundingClientRect().left >= lr0 - 1)).map(c => c.getBoundingClientRect().left); if (xs.length) clipR = Math.max(0, Math.round(tr.right - Math.min(...xs) + 2)); }
   box.style.right = clipR + 'px';
   const [pic, hi] = pk, W = top.clientWidth - clipR, ltr = WALK_N % 2 === 0;
   const el = document.createElement('div'); el.className = 'wk'; el.innerHTML = `<i style="background-image:url(img/ui/${pic}.webp)"></i><b>${esc(hi)}</b>`; box.appendChild(el);
@@ -8811,7 +8813,6 @@ function ivkGo() {
 async function ivkAsk() {
   for (const x of ivkL()) {
     let r; try { r = await gsPost('inviteState', { t: x.t }); } catch (e) { return; } if (!r) continue; if (r.iv && LIB && LIB.me) LIB.me.iv = r.iv;
-    if (r.r || (r.c && ((r.c.h || []).length || r.c.g))) KK_OK = x.t;
     if (r.r && x.t === IV_T) { IV_T = ''; ivDone(r.r, r.iv || {}); }
     const c = r.c, n = c ? (c.h || []).length + (c.g ? 100 : 0) : 0; if (!n) { if (r.x) ivkS(ivkL().filter(y => y.t !== x.t)); continue; }
     let ok = false; try { ok = !!(window.Vault && Vault.sent && Vault.sent(x.c, c)); } catch (e) { }
@@ -8821,11 +8822,19 @@ async function ivkAsk() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && AUTH.t && ivkL().length) { IVK_K = 0; ivkGo(); ivkAsk().catch(() => { }); } });   /* 카톡에서 돌아오면 바로 한 번 */
 setTimeout(() => { if (AUTH.t && !IVK_T && ivkL().length) ivkGo(); }, 4000);
-function ivPrep() {   /* 2.9.84 처음 화면에 초대 카드가 보이면 카카오 도구와 초대 표를 미리 받아 둠 (표 = 서버에 2시간 · 여기서는 1시간만 씀) */
+/* 초대 표: 서버에 2시간 · 여기서는 1시간만 씀. 2.20.1 휴대폰에도 적어 둠 (아이폰은 다른 앱에 갔다 오면 앱을 새로 켜서 다시 받느라 늦었음) · 계정이 바뀌면 안 씀 */
+const ivTkWho = () => String(AUTH.t || '').slice(-8), ivTkOk = p => !!(p && p.r && p.r.t && p.at <= Date.now() && Date.now() - p.at < 3600000);
+function ivTkHas() {   /* s = 휴대폰에 적어 둔 표 · 다른 창이 먼저 썼으면(적은 것이 없어짐) 안 씀 */
+  let p = null; try { p = JSON.parse(localStorage.getItem('kdp.ivtk') || 'null'); } catch (e) { } if (!ivTkOk(p) || p.w !== ivTkWho()) p = null;
+  if (!ivTkOk(IV_PRE) || (IV_PRE.s && !(p && p.r.t === IV_PRE.r.t))) IV_PRE = p; return !!IV_PRE;
+}
+function ivTk() { const t = ivTkHas() ? IV_PRE.r.t : ''; IV_PRE = null; try { localStorage.removeItem('kdp.ivtk'); } catch (e) { } return t; }   /* 한 번 쓰면 지움 */
+function ivTkGet() { return IV_PRE_P || (IV_PRE_P = gsPost('inviteTok', {}).then(r => { if (r && r.t) { IV_PRE = { r: { t: r.t }, at: Date.now(), w: ivTkWho() }; try { localStorage.setItem('kdp.ivtk', JSON.stringify({ ...IV_PRE, s: 1 })); IV_PRE.s = 1; } catch (e) { } } }).finally(() => { IV_PRE_P = null; })); }
+async function ivTkNew() { let e1 = null, n = 0; for (let i = 0; i < 5 && n < 2; i++) { try { await ivTkGet(); const t = ivTk(); if (t) return t; } catch (e) { e1 = e; n++; } } throw e1 || new Error('카톡 초대를 열지 못했어요'); }   /* 미리 받던 것이 실패했거나 다른 누름이 먼저 가져갔으면 새로 받음 */
+function ivPrep() {   /* 2.9.84 처음 화면에 초대 카드가 보이면 카카오 도구와 초대 표를 미리 받아 둠 */
   if (!ivCan() || !navigator.onLine || document.hidden) return;
-  ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); if (kkIos() && kkVia()) return kkTool(); }).catch(() => { });
-  if (IV_PRE_P || (IV_PRE && Date.now() - IV_PRE.at < 3600000)) return;
-  IV_PRE_P = gsPost('inviteTok', {}).then(r => { if (r && r.t) IV_PRE = { r, at: Date.now() }; }).catch(() => { }).finally(() => { IV_PRE_P = null; });
+  if (kkIos()) kkPrep(); else ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); }).catch(() => { });
+  if (!ivTkHas()) ivTkGet().catch(() => { });
 }
 function ivSdk() {
   if (window.Kakao && window.Kakao.Share) return Promise.resolve();
@@ -8848,84 +8857,123 @@ async function ivCopy(text, url) {
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('초대 주소를 복사했어요 · PC 카카오톡 대화창에 붙여 넣어 보내세요', 4000); }
   catch (e) { window.prompt('이 주소를 복사해서 보내 주세요', url); }
 }
-/* 2.20.0 (오너: "카톡 최신버전인데 왜이러지?"): 아이폰은 카카오 주소(talk-apps.kakao.com)를 앱 대신 웹으로 열 때가 있음 (누른 지 오래됐거나, 그 주소를 웹으로 열도록 기억한 휴대폰)
-   → ① 준비가 늦으면 새로 한 번 눌러 열게 함 ② 앱이 안 열렸으면 kakaolink:// 로 바로 여는 버튼을 보여 줌 ③ 그 길로 열린 휴대폰은 다음부터 그 길로 */
+/* 2.20.1 (오너: "초대링크 띄우는게 너무 오래걸리고 그러다가 앱열기 화면이 떠"): 아이폰은 누른 바로 그때 열어야 카톡이 열림 (서버에 다녀오면 늦어서 막히거나 카카오 웹 화면이 나옴)
+   → ① 초대장을 미리 만들어 휴대폰에 적어 두고 (주소 · 표 자리만 비움) ② 누르면 그 자리만 채워 kakaolink:// 로 바로 엶 ③ 준비가 안 됐거나 안 열렸을 때만 창 하나
+   예전 카카오 도구는 5초 동안 안 열리면 앱스토어로 보냈음 → 도구는 초대장을 만드는 데만 쓰고, 화면 옮기기는 모두 여기서 함 */
 const kkIos = () => { try { return !ivNat() && (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)); } catch (e) { return false; } };
-let KK_TAP = 0, KK_S = null, KK_HOOK = null, KK_T = 0, KK_N = 0;
+let KK_TAP = 0, KK_S = null, KK_HOOK = null, KK_T = 0, KK_N = 0, KK_Q = Promise.resolve(), KK_AT = 0, KK_ID = 0;
+const kkBusy = () => Date.now() - KK_AT < 1500;   /* 방금 열었으면 두 번째 누름은 못 본 척 (두 번 열리고 표가 헛되이 쓰임) */
 document.addEventListener('click', () => { KK_TAP = Date.now(); }, true);
 const kkLate = () => Date.now() - KK_TAP > 2500 || !!(navigator.userActivation && !navigator.userActivation.isActive);
-const kkVia = v => { try { if (v === undefined) return localStorage.getItem('kdp.ivko') === 's'; if (v) localStorage.setItem('kdp.ivko', 's'); else localStorage.removeItem('kdp.ivko'); } catch (e) { } return false; };
-/* 카카오 도구(아파치 2.0)를 한 벌 더 받아, 화면을 옮기는 대신 만든 주소를 돌려주게 함 · 파일 확인값은 원본과 같음 */
+/* 카카오 도구(아파치 2.0)를 받아, 앱을 여는 대신 만든 주소를 돌려주게 함 · 파일 확인값은 원본과 같음 */
 async function kkTool() {
-  if (KK_S) return KK_S;
-  let c = await (await fetch(KAKAO_SDK, { integrity: KAKAO_SRI, mode: 'cors', credentials: 'omit' })).text();
-  for (const [a, b] of [['!Jt()&&{universalLink', '!1&&{universalLink'], ['{window.top.location.href=e}(i)', '{window.KDP_KKO(e)}(i)'], ['location.href="".concat(cn.sharerDomain,"/picker/failed', 'window.KDP_KKO("".concat(cn.sharerDomain,"/picker/failed'], ['.replace(/=/g,"")))}))}}', '.replace(/=/g,""))))}))}}']]) { if (c.split(a).length !== 2) throw new Error('kakao'); c = c.replace(a, () => b); }
-  window.KDP_KKO = u => { const f = KK_HOOK; KK_HOOK = null; if (f) f(String(u)); };
+  const key = ivKey(); if (!key) throw new Error('카카오톡 연결을 준비하고 있어요 · 잠시 뒤 다시 눌러 주세요');
+  if (KK_S) { if (KK_S.k !== key) { KK_S.cleanup(); KK_S.init(key); KK_S.k = key; } return KK_S; }
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000); let c; try { c = await (await fetch(KAKAO_SDK, { integrity: KAKAO_SRI, mode: 'cors', credentials: 'omit', signal: ac.signal })).text(); } finally { clearTimeout(tm); }
+  for (const [a, b] of [['try{to(n)}catch(e){}}var oo=', 'window.KDP_KKO(e)}var oo='], ['location.href="".concat(cn.sharerDomain,"/picker/failed', 'window.KDP_KKO("".concat(cn.sharerDomain,"/picker/failed'], ['.replace(/=/g,"")))}))}}', '.replace(/=/g,""))))}))}}']]) { if (c.split(a).length !== 2) throw new Error('kakao'); c = c.replace(a, () => b); }
+  window.KDP_KKO = u => { if (KK_HOOK) KK_HOOK(String(u)); };
   const old = window.Kakao, s = document.createElement('script'); window.Kakao = undefined; s.textContent = c; document.head.appendChild(s); s.remove(); const k = window.Kakao; window.Kakao = old;
-  if (!k || !k.init) throw new Error('kakao'); if (!k.isInitialized()) k.init(ivKey()); return KK_S = k;
+  if (!k || !k.init) throw new Error('kakao'); if (!k.isInitialized()) k.init(key); k.k = key; return KK_S = k;
 }
-async function kkLink(o) {
-  const k = await kkTool();
-  return new Promise((ok, no) => { const t = setTimeout(() => { KK_HOOK = null; no(new Error('카카오톡 연결이 늦어요 · 다시 눌러 주세요')); }, 9000); KK_HOOK = u => { clearTimeout(t); /^kakaolink:\/\/send\?/.test(u) ? ok(u) : no(new Error('카카오톡 초대를 만들지 못했어요')); }; try { k.Share.sendDefault(o); } catch (e) { clearTimeout(t); KK_HOOK = null; no(e); } });
+function kkLink(o) {   /* 한 번에 하나씩 · 번호(표 자리)를 넣어, 앞의 늦은 답을 이번 것으로 잘못 알지 않게 */
+  const id = 'mk' + (++KK_ID) + 'z'; o.serverCallbackArgs = { t: id };
+  const p = KK_Q.then(async () => {
+    const k = await kkTool();
+    return new Promise((ok, no) => { const t = setTimeout(() => { KK_HOOK = null; no(new Error('카카오톡 연결이 늦어요 · 다시 눌러 주세요')); }, 9000); KK_HOOK = u => { if (/^kakaolink/.test(u) && !u.includes(id)) return; KK_HOOK = null; clearTimeout(t); /^kakaolink:\/\/send\?/.test(u) ? ok(u) : no(new Error('카카오톡 초대를 만들지 못했어요')); }; try { k.Share.sendDefault(o); } catch (e) { clearTimeout(t); KK_HOOK = null; no(e); } });
+  });
+  KK_Q = p.catch(() => { }); return p;
 }
-/* 창: why 'late' = 눌러서 열기 · 'fail' = 안 열렸을 때. 열면 true, 닫으면 false */
-function kkAsk(o, why) {
+/* 미리 만든 초대장: 'kdp.ivlk' = { 종류: { l 카카오 주소, at 만든 때, us 쓴 때 } } · 하루까지 씀 · 쓴 뒤나 6시간이 지나면 뒤에서 새로 만듦 */
+const KK_U = 'https://malnmal.com/?vf=AAAAbbbb0001&kf=KKKKKKKKKKKKKKKKKKKKKKKK', KK_DAY = 86400000;
+const kkAll = () => { try { const v = JSON.parse(localStorage.getItem('kdp.ivlk') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+const kkSet = (k, v) => { try { const a = kkAll(), n = {}; for (const x of Object.keys(a)) if (a[x] && Date.now() - a[x].at < KK_DAY) n[x] = a[x]; if (v) n[k] = v; localStorage.setItem('kdp.ivlk', JSON.stringify(n)); } catch (e) { } };
+const kkKey = o => [ivKey().slice(0, 6), KAKAO_SDK.slice(-22, -13), o.content.imageUrl.slice(-22), o.buttons[0].title].join('|');
+const kkGet = o => { const x = kkAll()[kkKey(o)]; return x && typeof x.l === 'string' && /^kakaolink:\/\/send\?/.test(x.l) && x.at <= Date.now() && Date.now() - x.at < KK_DAY ? x : null; };
+function kkFill(o, l0) {   /* 빈자리(주소 · 표)를 채움 · 조금이라도 이상하면 '' → 새로 만듦 */
+  try {
+    const x = l0 || (kkGet(o) || {}).l; if (!x) return '';
+    const u = o.buttons[0].link.mobileWebUrl, q = x.slice(17).split('&').map(p => { const i = p.indexOf('='); return [decodeURIComponent(p.slice(0, i)), decodeURIComponent(p.slice(i + 1))]; }); let n = 0;
+    for (const p of q) {
+      if (p[0] === 'extras') { const e = JSON.parse(p[1]); if (o.serverCallbackArgs) e.lcba = JSON.stringify(o.serverCallbackArgs); else delete e.lcba; p[1] = JSON.stringify(e); }
+      else if (/^template_/.test(p[0])) { const s = p[1].split(KK_U); n += s.length - 1; p[1] = s.join(u); }
+      if (/AAAAbbbb0001|KKKKKKKKKKKK/.test(p[1])) return '';
+    }
+    return n ? 'kakaolink://send?' + q.map(p => encodeURIComponent(p[0]) + '=' + encodeURIComponent(p[1])).join('&') : '';
+  } catch (e) { return ''; }
+}
+async function kkMake(o) {   /* 초대장 하나 만들어 적어 둠 */
+  const c = JSON.parse(JSON.stringify(o)), L = { mobileWebUrl: KK_U, webUrl: KK_U }; c.content.link = { ...L }; c.buttons[0].link = { ...L };
+  const l = await kkLink(c); if (kkFill(ivCardO(SHARE_URL, 0), l)) kkSet(kkKey(o), { l, at: Date.now() }); else throw new Error('kakao'); return l;
+}
+let KK_PR = 0;
+async function kkPrep() {   /* 뒤에서 미리: 없는 것부터, 그다음 쓴 것 · 오래된 것 */
+  if (KK_PR || !kkIos() || !ivCan() || !navigator.onLine) return; KK_PR = 1;
+  try { const L = [ivCardO(SHARE_URL, 0), ivCardO(KK_U, 1), vltCardO(KK_U)].map(o => [o, kkGet(o)]).filter(([, g]) => !g || g.us || Date.now() - g.at > 21600000).sort((a, b) => (a[1] ? 1 : 0) - (b[1] ? 1 : 0)); for (const [o] of L) { if (document.getElementById('ivPc')) break; await kkMake(o); } } catch (e) { } finally { KK_PR = 0; }
+}
+/* 창: why 'late' = 준비되면 누르기 · 'fail' = 안 열렸을 때. need = 초대 표를 받는 중이면 그 약속 */
+function kkAsk(o, why, need) {
   return new Promise(ok => {
     const was = document.getElementById('ivPc'); if (was) was.remove();
-    const v = document.createElement('div'), url = o.buttons[0].link.mobileWebUrl, no = ++KK_N; v.id = 'ivPc'; v.dataset.kk = why;
-    v.innerHTML = `<div class="ivPcB" role="dialog" aria-modal="true" aria-labelledby="ivPcT"><b id="ivPcT">${why === 'fail' ? '카카오톡이 안 열렸나요?' : '초대장이 준비됐어요'}</b><p>${why === 'fail' ? '아래 버튼으로 카카오톡을 바로 열 수 있어요. 이미 보냈다면 닫아 주세요.' : '아래 버튼을 누르면 카카오톡이 열려요.'}</p><button type="button" class="ivPc1" data-k="go" disabled>준비하는 중…</button><button type="button" class="ivPc2" data-k="copy">초대 주소 복사하기<small>카카오톡 대화창에 붙여 넣으세요</small></button><button type="button" class="ivPc3" data-k="">닫기</button></div>`;
-    const go = v.querySelector('.ivPc1'); let link = '';
-    const esc = e => { if (e.key === 'Escape') done(false); }, done = r => { v.remove(); document.removeEventListener('keydown', esc); ok(r); };
-    const make = () => { go.disabled = true; go.textContent = '준비하는 중…'; kkLink(o).then(u => { link = u; go.textContent = '카카오톡 열기'; }, () => { link = ''; go.textContent = '다시 준비하기'; }).finally(() => { go.disabled = false; }); };
-    v.onclick = async e => {
-      const b = e.target.closest('button'); if (!b) { if (e.target === v) done(false); return; } if (b.dataset.k === '') return done(false);
-      if (b.dataset.k === 'copy') { try { await navigator.clipboard.writeText(url); toast('초대 주소를 복사했어요 · 카카오톡에 붙여 넣어 보내세요', 4000); } catch (x) { window.prompt('이 주소를 복사해서 보내 주세요', url); } return done(true); }
-      if (!link) return make(); const s = why === 'fail' || kkVia(); kkGo(link, s); done(true); kkWatch(o, s);
+    const v = document.createElement('div'), url = o.buttons[0].link.mobileWebUrl, F = why === 'fail', auto = KK_TAP; v.id = 'ivPc'; v.dataset.kk = why; ++KK_N;
+    v.innerHTML = `<div class="ivPcB" role="dialog" aria-modal="true" aria-labelledby="ivPcT"><b id="ivPcT">${F ? '카카오톡이 안 열렸나요?' : '카카오톡 초대장'}</b><p>${F ? '아래 버튼으로 다시 열 수 있어요. 이미 보냈다면 닫아 주세요.' : '초대장을 준비하고 있어요. 잠시만 기다려 주세요.'}</p><button type="button" class="ivPc1" data-k="go" disabled>준비하는 중…</button><button type="button" class="ivPc2" data-k="copy">초대 주소 복사하기<small>카카오톡 대화창에 붙여 넣으세요</small></button><button type="button" class="ivPc3" data-k="">닫기</button></div>`;
+    const go = v.querySelector('.ivPc1'), tx = v.querySelector('p'); let link = '', end = 0;
+    const esc = e => { if (e.key === 'Escape') done(false); }, hid = () => { if (document.hidden) done(true); }, at0 = Date.now(), done = r => { if (end) return; end = 1; v.remove(); document.removeEventListener('keydown', esc); document.removeEventListener('visibilitychange', hid); ok(r); };
+    const open = () => { kkUse(o); kkGo(link, !F); done(true); if (!F) kkWatch(o); };   /* 안 열렸던 길 대신 카카오 주소로 */
+    const ready = l => { if (end) return; link = l; go.disabled = false; go.textContent = '카카오톡 열기'; if (!F) { tx.textContent = '초대장이 준비됐어요. 아래 버튼을 누르면 카카오톡이 열려요.'; if (auto === KK_TAP && !kkLate() && !document.hidden) open(); } };
+    const make = async () => {
+      go.disabled = true; go.textContent = '준비하는 중…';
+      try { if (need) { const t = await need; need = null; if (t) o.serverCallbackArgs = { ...(o.serverCallbackArgs || {}), t }; } if (!kkGet(o)) await KK_Q; ready(kkFill(o) || kkFill(o, await kkMake(o))); }
+      catch (e) { if (!end) { link = ''; go.disabled = false; go.textContent = '다시 준비하기'; if (!F) tx.textContent = '초대장을 준비하지 못했어요. 다시 준비하거나 주소를 복사해 주세요.'; } }
     };
-    document.addEventListener('keydown', esc); document.body.appendChild(v); make(); v.querySelector('.ivPc3').focus({ preventScroll: true });
+    v.onclick = async e => {
+      const b = e.target.closest('button'); if (!b) { if (e.target === v && Date.now() - at0 > 700) done(false); return; } if (b.dataset.k === '') return done(false);
+      if (b.dataset.k === 'copy') { try { await navigator.clipboard.writeText(url); toast('초대 주소를 복사했어요 · 카카오톡에 붙여 넣어 보내세요', 4000); } catch (x) { window.prompt('이 주소를 복사해서 보내 주세요', url); } return done(true); }
+      if (!link) return make(); open();
+    };
+    document.addEventListener('keydown', esc); document.addEventListener('visibilitychange', hid); document.body.appendChild(v); make(); v.querySelector('.ivPc3').focus({ preventScroll: true });
   });
 }
-function kkGo(link, s) { const a = document.createElement('a'); a.href = s ? link : 'https://talk-apps.kakao.com/scheme/' + encodeURIComponent(link); a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); }
-/* 앱이 열리면 이 화면이 가려짐. 안 가려졌거나, 금방 돌아왔는데 카카오가 '보냈어요'를 알리지 않으면 두 번째 길을 보여 줌 */
-function kkWatch(o, s) {
-  const no = ++KK_N, t = (o.serverCallbackArgs || {}).t || '', at = Date.now(); let hid = 0; clearTimeout(KK_T);
-  const end = () => { document.removeEventListener('visibilitychange', vis); clearTimeout(KK_T); };
-  const sent = () => !!t && (KK_OK === t || ivkL().some(x => x.t === t && x.n));
-  const show = () => { end(); if (no !== KK_N || document.hidden || sent() || inCall()) return; if (s) kkVia(0); kkAsk(o, 'fail'); };
-  const vis = () => {
-    if (no !== KK_N) return end();
-    if (document.hidden) { hid = hid || Date.now(); clearTimeout(KK_T); return; }
-    if (s) { kkVia(1); return end(); }
-    const w = Date.now() - hid; if (w > (t ? 90000 : 6000)) return end(); KK_T = setTimeout(show, w < 6000 ? 3500 : 6000);
-  };
-  document.addEventListener('visibilitychange', vis); KK_T = setTimeout(show, 5000);
+function kkGo(link, s) { KK_AT = Date.now(); const a = document.createElement('a'); a.href = s ? link : 'https://talk-apps.kakao.com/scheme/' + encodeURIComponent(link); a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); }
+function kkUse(o) { const k = kkKey(o), g = kkGet(o); if (g) kkSet(k, { ...g, us: Date.now() }); setTimeout(kkPrep, 4000); }
+/* 카톡이 열리면 이 화면이 가려짐 → 그러면 끝 (돌아와도 창을 띄우지 않음). 3초가 지나도 안 가려지면 한 번만 창 · 휴대폰이 '열겠습니까?'를 묻는 동안에는 기다림 */
+function kkWatch(o) {
+  const no = ++KK_N; let w = 0; clearTimeout(KK_T);
+  const end = () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('pagehide', end); clearTimeout(KK_T); };
+  const vis = () => { if (document.hidden) KK_AT = 0; if (document.hidden || no !== KK_N) end(); };
+  const show = () => { if (no !== KK_N || document.hidden || inCall()) return end(); if (!document.hasFocus() && ++w < 6) { KK_T = setTimeout(show, 1000); return; } end(); kkAsk(o, 'fail'); };
+  document.addEventListener('visibilitychange', vis); window.addEventListener('pagehide', end); KK_T = setTimeout(show, 3000);
 }
-let KK_OK = '';
-async function kkShare(o) {   /* 카카오톡 공유는 모두 여기로 · 아이폰 웹앱이 아니면 예전 그대로 */
-  if (!kkIos()) { window.Kakao.Share.sendDefault(o); return true; }
-  const s = kkVia(), l = s ? await kkLink(o).catch(() => '') : '';
-  if (kkLate()) return kkAsk(o, 'late');
-  if (l) kkGo(l, 1); else window.Kakao.Share.sendDefault(o);
-  kkWatch(o, !!l); return true;
+function kkOpen(o, need) {   /* 아이폰: 준비돼 있으면 누른 그 자리에서 바로 */
+  const l = need ? '' : kkFill(o); if (!l || kkLate()) return kkAsk(o, 'late', need);
+  kkUse(o); kkGo(l, 1); kkWatch(o); return Promise.resolve(true);
 }
 const ivVf = vu => typeof vu === 'string' && /^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}(&kf=[A-Za-z0-9_-]{24})?$/.test(vu);
 function ivUrl(vu) { const ref = LIB && LIB.me && LIB.me.ref; return ivVf(vu) ? vltRefUrl(vu) : SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : ''); }
+const ivCardO = (url, vf, args) => ({ objectType: 'feed',
+  content: { imageUrl: SHARE_URL + 'img/invite-card.png?v=2', imageWidth: 800, imageHeight: 500,   /* 2.10.54 (오너: "말앤말 초대도 아이콘을 좀 줄여주고" · 회화 실력 · 보안): 공부방 카드처럼 로고를 줄이고 제목·설명을 그림 안 가운데에 넣음 (tools/share-cards.cjs 로 만듦) · 카드 글은 뺌 */
+    link: { mobileWebUrl: url, webUrl: url } },
+  buttons: [{ title: vf ? '대화방 열기' : '말앤말 열기', link: { mobileWebUrl: url, webUrl: url } }], ...(args ? { serverCallbackArgs: args } : {}) });
+const vltCardO = (u, args) => ({ objectType: 'feed',
+  content: { imageUrl: SHARE_URL + 'img/study-card.png?v=3', imageWidth: 800, imageHeight: 500,   /* 2.9.94 (오너: "이모티콘 사이즈를 1/3로" · "글자는 가운데정렬"): 카톡 카드는 글 정렬 설정이 없어 제목·설명을 그림 안 가운데에 넣고 카드 글은 뺌 · 그림 주소를 바꿔(?v=2) 카톡이 기억한 예전 그림을 안 씀 */
+    link: { mobileWebUrl: u, webUrl: u } },
+  buttons: [{ title: '대화방 열기', link: { mobileWebUrl: u, webUrl: u } }], ...(args ? { serverCallbackArgs: args } : {}) });
 async function ivSend(vu) {   /* 2.10.78 (오너: "이것도 대화방으로 초대가 되어야할것같고"): 자료함이 대화방 초대 주소(?vf=)를 주면 그 주소로 · 초대 보상 표는 그대로 */
   if (!ivCan()) { appShare(); return; }
   if (!navigator.onLine) { toast('인터넷 연결이 필요해요'); return; }
   if (ivPC()) { const k = await ivPcPick(ivVf(vu) ? '대화방 초대하기' : '말앤말 초대하기'); if (!k) return; if (k === 'copy') { await ivCopy(ivVf(vu) ? '말앤말 대화방에 초대해요.' : '말앤말 – 드라마로 배우는 영어 · 일본어 회화. 같이 해요!', ivUrl(vu)); return; } }
   try {
     /* 2.9.84 미리 받아 둔 초대 표 · 카카오 도구를 쓰면 누르자마자 카톡이 열림 (예전: 서버 답 약 2초 기다림) */
-    const pre = IV_PRE && Date.now() - IV_PRE.at < 3600000 ? IV_PRE.r : null; IV_PRE = null;
-    const both = await Promise.all([pre || (IV_PRE_P ? IV_PRE_P.then(() => (IV_PRE && IV_PRE.r) || gsPost('inviteTok', {})) : gsPost('inviteTok', {})), ivSdk()]), r = both[0]; IV_PRE = null;   /* 2.14.7 미리 받는 중이면 그것을 기다림 (새로 또 묻지 않음) */
+    const vf = ivVf(vu), url = ivUrl(vu), after = t => { IV_T = t; if (vf && ivkOn()) ivkAdd(t, vu); else ivPoll(0); };
+    if (kkIos() && kkBusy()) return;
+    if (kkIos()) {   /* 2.20.1 기다리지 않고 바로 · 표가 아직 없으면 창을 먼저 띄우고 6초까지만 기다림 (그래도 없으면 보상 표 없이 초대만) */
+      const t = ivTk(); setTimeout(ivPrep, 1500);
+      const need = t ? null : Promise.race([ivTkNew(), new Promise(r => setTimeout(r, 6000, ''))]).catch(() => '').then(x => { if (x) after(x); return x; });
+      kkOpen(ivCardO(url, vf, t ? { t } : null), need).catch(e => toast((e && e.message) || '카톡 초대를 열지 못했어요', 3500)); if (t) after(t); return;
+    }
+    const pre = ivTk(), both = await Promise.all([pre || ivTkNew(), ivSdk()]), t = both[0];   /* 2.14.7 미리 받는 중이면 그것을 기다림 (새로 또 묻지 않음) */
     setTimeout(ivPrep, 1500);
     if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
-    const vf = ivVf(vu), url = ivUrl(vu);
-    const sh = kkShare({ objectType: 'feed',
-      content: { imageUrl: SHARE_URL + 'img/invite-card.png?v=2', imageWidth: 800, imageHeight: 500,   /* 2.10.54 (오너: "말앤말 초대도 아이콘을 좀 줄여주고" · 회화 실력 · 보안): 공부방 카드처럼 로고를 줄이고 제목·설명을 그림 안 가운데에 넣음 (tools/share-cards.cjs 로 만듦) · 카드 글은 뺌 */
-        link: { mobileWebUrl: url, webUrl: url } },
-      buttons: [{ title: vf ? '대화방 열기' : '말앤말 열기', link: { mobileWebUrl: url, webUrl: url } }], serverCallbackArgs: { t: r.t } });
-    IV_T = r.t; sh.catch(e => toast((e && e.message) || '카톡 초대를 열지 못했어요', 3500)); if (vf && ivkOn()) ivkAdd(r.t, vu); else ivPoll(0);
+    window.Kakao.Share.sendDefault(ivCardO(url, vf, { t })); after(t);
   } catch (e) { toast((e && e.message) || '카톡 초대를 열지 못했어요', 3500); }
 }
 function ivPoll(k) {
@@ -8935,7 +8983,7 @@ function ivPoll(k) {
     let r; try { r = await gsPost('inviteState', { t: IV_T }); } catch (e) { ivPoll(k + 1); return; }
     if (r && r.iv && LIB && LIB.me) LIB.me.iv = r.iv;
     if (!r || !r.r) { ivPoll(k + 1); return; }
-    KK_OK = IV_T; IV_T = ''; ivDone(r.r, r.iv || {});
+    IV_T = ''; ivDone(r.r, r.iv || {});
   }, 3000);
 }
 function ivDone(res, v) {
@@ -9813,14 +9861,10 @@ async function vltInvite(o) {   /* 2.9.91 공부방 친구 초대를 카톡으�
   if (!o || !/^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}(&kf=[A-Za-z0-9_-]{24})?$/.test(o.url) || !ivCan() || !navigator.onLine) return false;
   try {
     if (ivPC()) { const k = await ivPcPick('대화방 초대하기'); if (!k) return true; if (k === 'copy') { await ivCopy('말앤말 대화방에 초대해요.', vltRefUrl(o.url)); return true; } }   /* 2.10.78 PC: 로그인 없는 주소 복사가 먼저 */
-    await ivSdk(); if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
-    const tk = ivkOn() && IV_PRE && Date.now() - IV_PRE.at < 3600000 ? IV_PRE.r.t : ''; if (tk) { IV_PRE = null; setTimeout(ivPrep, 1500); }   /* 2.19.0 간 곳의 수만 셈 (x: 보상 없음 · 미리 받은 표가 없으면 기다리지 않고 그냥 엶) */
-    const u = vltRefUrl(o.url);   /* 2.10.4 (오너: "소개자 넣어줘") 공부방 초대 링크에도 내 추천 코드 → 받은 친구가 가입하면 보낸 사람 +10분 (처음 화면 카톡 초대와 같은 방식) */
-    const sh = kkShare({ objectType: 'feed',
-      content: { imageUrl: SHARE_URL + 'img/study-card.png?v=3', imageWidth: 800, imageHeight: 500,   /* 2.9.94 (오너: "이모티콘 사이즈를 1/3로" · "글자는 가운데정렬"): 카톡 카드는 글 정렬 설정이 없어 제목·설명을 그림 안 가운데에 넣고 카드 글은 뺌 · 그림 주소를 바꿔(?v=2) 카톡이 기억한 예전 그림을 안 씀 */
-        link: { mobileWebUrl: u, webUrl: u } },
-      buttons: [{ title: '대화방 열기', link: { mobileWebUrl: u, webUrl: u } }], ...(tk ? { serverCallbackArgs: { t: tk, x: '1' } } : {}) });
-    if (tk) ivkAdd(tk, o.url); await sh; return true;
+    const ios = kkIos(); if (ios && kkBusy()) return true; if (!ios) { await ivSdk(); if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); }
+    const tk = ivkOn() ? ivTk() : ''; if (tk || ios) setTimeout(ivPrep, 1500);   /* 2.19.0 간 곳의 수만 셈 (x: 보상 없음 · 미리 받은 표가 없으면 기다리지 않고 그냥 엶) */
+    const u = vltRefUrl(o.url), c = vltCardO(u, tk ? { t: tk, x: '1' } : null);   /* 2.10.4 (오너: "소개자 넣어줘") 공부방 초대 링크에도 내 추천 코드 → 받은 친구가 가입하면 보낸 사람 +10분 (처음 화면 카톡 초대와 같은 방식) */
+    if (tk) ivkAdd(tk, o.url); if (ios) await kkOpen(c); else window.Kakao.Share.sendDefault(c); return true;
   } catch (e) { return false; }
 }
 function vltHas(t) { try { return !!(window.Vault && Array.isArray(Vault.tabs) && Vault.tabs.indexOf(t) >= 0); } catch (e) { return false; } }   /* 2.10.37 vault.js 가 아는 화면 (예: ['lg','fr','ch','vt','me']) */
@@ -11417,7 +11461,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.0';
+const VER = '2.20.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
