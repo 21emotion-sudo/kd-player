@@ -82,26 +82,39 @@ public class IncomingActivity extends Activity {
     /* 거절을 서버에 알림 (웹이 맡겨 둔 rej 주소 · 기기 열쇠) — 받기 화면 [거절] · 알림 줄 [닫기] 공통. done 은 끝나면 부름 (없어도 됨) */
     static void rejPost(android.content.Context cx, final String id, final Runnable done) { rejSend(cx, id, "POST", done); }
 
-    /* 1.0.19 다른 통화 중(휴대폰 일반 전화 등)에 벨이 오면 같은 rej 주소로 PUT 한 번 → 건 사람 화면에 '통화 중' (POST 는 거절이라 쓰지 않음).
-       같은 id 는 한 번만 · 실패(404·끊김)해도 조용히 넘김 · 주소·열쇠는 기록에 안 남김 */
+    /* 1.0.19 다른 통화 중(휴대폰 일반 전화 등)에 벨이 오면 같은 rej 주소로 PUT → 건 사람 화면에 '통화 중' (POST 는 거절이라 쓰지 않음).
+       같은 id 최대 2번: 첫 PUT 이 2xx(204) 이거나 인터넷 오류였고, 5초 뒤에도 그 전화의 벨이 살아 있고(끊김·거절·시간 지남 아님)
+       여전히 다른 통화 중일 때만 한 번 더 (건 쪽 연결이 잠깐 끊겼을 때 대비 · 관리 12-30). 404 등은 다시 안 부름.
+       실패해도 조용히 넘김 · 알림은 그대로 · 주소·열쇠는 기록에 안 남김 */
     private static volatile String busyId = "";
-    static void busyPut(android.content.Context cx, final String id) {
+    static volatile long busyGapMs = 5000;
+    static void busyPut(final android.content.Context cx, final String id) {
         if (id == null || id.isEmpty() || id.equals(busyId)) return;
-        busyId = id; rejSend(cx, id, "PUT", null);
+        busyId = id;
+        final android.content.Context ac = cx.getApplicationContext() != null ? cx.getApplicationContext() : cx;
+        rejSend(ac, id, "PUT", null, code -> {
+            if (!(code < 0 || (code >= 200 && code < 300))) return;
+            try { Thread.sleep(busyGapMs); } catch (InterruptedException e) { return; }
+            if (id.equals(RingService.lastId) && System.currentTimeMillis() < RingService.ringEnd && RingService.otherCall(ac)) rejSend(ac, id, "PUT", null, null);
+        });
     }
 
-    private static void rejSend(android.content.Context cx, final String id, final String method, final Runnable done) {
+    interface Code { void got(int code); }   // 응답 번호 (-1 = 인터넷 오류) · 뒤쪽 스레드에서 부름
+    private static void rejSend(android.content.Context cx, final String id, final String method, final Runnable done) { rejSend(cx, id, method, done, null); }
+    private static void rejSend(android.content.Context cx, final String id, final String method, final Runnable done, final Code then) {
         android.content.SharedPreferences sp = cx.getSharedPreferences("mnm_call", MODE_PRIVATE);
         final String u = sp.getString("rejUrl", ""), t = sp.getString("picTok", "");
         if (id == null || !id.matches("[A-Za-z0-9_-]{4,64}") || u.isEmpty() || t.isEmpty()) { if (done != null) done.run(); return; }
         new Thread(() -> {
-            java.net.HttpURLConnection c = null;
+            java.net.HttpURLConnection c = null; int code = -1;
             try {
                 c = (java.net.HttpURLConnection) new java.net.URL(u.replace("{id}", id)).openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(4000); c.setRequestMethod(method); c.setDoOutput(true); c.setInstanceFollowRedirects(false);
                 c.setRequestProperty("Authorization", "Bearer " + t); c.setRequestProperty("Content-Type", "application/json");
-                c.getOutputStream().write(("{\"id\":\"" + id + "\"}").getBytes("UTF-8")); c.getResponseCode();
-            } catch (Exception e) { } finally { if (c != null) c.disconnect(); if (done != null) done.run(); }
+                byte[] body = ("{\"id\":\"" + id + "\"}").getBytes("UTF-8"); c.setFixedLengthStreamingMode(body.length);   // 끊겨도 몰래 다시 보내지 않게 (보낸 횟수를 정확히)
+                c.getOutputStream().write(body); code = c.getResponseCode();
+            } catch (Exception e) { code = -1; } finally { if (c != null) c.disconnect(); if (done != null) done.run(); }
+            if (then != null) try { then.got(code); } catch (Exception e) { }
         }).start();
     }
 
