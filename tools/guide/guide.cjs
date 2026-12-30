@@ -128,7 +128,7 @@ const SECTIONS = [
   { id: 'days', h: '여러 날 이어 듣기 방식', how: '목록에서 날짜를 2개 이상 체크하고 <span class="k">▶ 선택 날짜 재생</span>. 날짜를 차례로 이어 듣고, 아래 <b>반복</b> 단추로 날짜 단위 반복을 고릅니다.',
     shots: [{ name: '06_days', prep: 'days', clip: 'ctl', wide: true, items: [
       { s: '#bLoop', p: 'tl', pad: 3, t: '<b>1day</b>: 한 날짜를 반복 횟수만큼 돌고 다음 날짜로. (Day 1 ×N → Day 2 ×N)<br><b>Aday</b>: 고른 날 전체를 처음부터 끝까지 반복 횟수만큼. (Day 1 → Day 2 → Day 1 → Day 2)' }] }] },
-  { id: 'set', h: '설정', how: '오른쪽 위 <span class="k">{L:#bSet}</span> 단추. 맨 위 노란 단추가 바로 이 설명서입니다. 아래로 밀면 더 있습니다.',
+  { id: 'set', h: '설정', how: '오른쪽 위 <span class="k">{L:#bSet}</span> 단추. 맨 위 <b>설정 찾기</b> 칸에 <b>글자</b>, <b>알림</b>처럼 적으면 그 설정만 보여 줍니다. 맨 위 노란 단추가 바로 이 설명서입니다. 아래로 밀면 더 있습니다.',
     shots: [{ name: '07_set', prep: 'set', scroll: '#sheetSet .bd', items: [
       { s: '#sheetSet .set:has(#fe)', t: '<b>영어 글자 크기</b>' },
       { s: '#sheetSet .set:has(#fk)', t: '<b>한글 번역 글자 크기</b>' },

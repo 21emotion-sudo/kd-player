@@ -19,23 +19,30 @@
      - 서버 연결이 조용히 죽은 때(와이파이 ↔ 데이터 · 앱이 쉬다 깸)를 바로 확인: api.alive(ms) → Promise<true|false> (자료함이 주면). 없으면 예전 자료함의 '화면이 다시 보임' 확인을 부름
      - 늦게 찾은 길(후보)을 뒤따라 보냄('ice') · 이어지지 않으면 새 길로 다시(ICE restart) · 받은 신호('ans')를 상대가 못 들었으면 다시 보냄
      - 신호 덧붙임(예전 판은 모르는 것을 그냥 넘김): off.tr · ans.tr = 뒤따라 보내기를 앎 · rv.c / ice.c = 길 목록 · bye.w = 끊은 까닭 */
+/* 0.8.0 (오너 2026-12-30: 연결 빨리 · 무료/유료 권고안):
+     - 받는 쪽이 벨이 울리는 동안 연결을 미리 준비(pre): 상대 설명서에서 길(a=candidate)을 빼고 넣어, 받기 전에는 건 쪽으로 아무것도 안 나감. [받기] 뒤 상대 길을 넣고 바로 답함
+       마이크가 이미 허용된 기기는 마이크를 여는 것과 답을 동시에 (실패하면 상대에게 bye.w='mic' · 내 화면은 도움말)
+     - 한 통화 시간: 건 쪽만 api.max(k)(분)와 출입증 max 중 작은 값 · 30분 이하면 1분 전 알림 · off.mx 로 받는 쪽도 앎
+     - 보안 전화: start(k, { sec: 1 }) · off.p=1 · 모든 신호 api.send(…, { sec: 1 }) · 받은 쪽은 ans.p=1 로 답함(옛 판은 p 가 없어 건 쪽이 바로 끊음) · 대화방에 줄을 남기지 않음 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.7.2', RING = 45000, RING_OUT = 52000 /* 건 쪽은 7초 더 기다림: 끝날 무렵 받아서 앱이 켜지는 중인 상대를 놓치지 않게 */, ICE_FAST = 2000, GONE = 26000, RE_EVERY = 4500, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.8.12', RING = 45000, RING_OUT = 52000 /* 건 쪽은 7초 더 기다림: 끝날 무렵 받아서 앱이 켜지는 중인 상대를 놓치지 않게 */, ICE_FAST = 2000, GONE = 26000, RE_EVERY = 4500, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
   const te = new TextEncoder(), hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
   const now = () => (api && api.now ? api.now() : Date.now()), nameOf = k => (api && api.name && api.name(k)) || '상대';
-  const okId = v => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v), okSdp = v => typeof v === 'string' && v.length > 20 && v.length < SDP_MAX && /^v=0\r?\n/.test(v);
+  const okId = v => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v), okSdp = v => typeof v === 'string' && v.length > 20 && v.length < SDP_MAX && /^v=0\r?\n/.test(v) && (v.match(/^m=/gm) || []).length === 1 && /^m=audio /m.test(v) && !!fpOf(v);   /* 0.8.2 검토 11 · 7: 소리 줄 하나 · 잠금 지문이 온전해야 */
+  /* 0.8.2 검토 7: 잠금 지문 줄을 모두 봄 · 모두 같고 sha-256 + 32쌍일 때만 그 값, 아니면 '' (지문 줄이 둘이면 번호는 같은데 다른 열쇠로 이어질 수 있던 것) */
+  function fpOf(s) { const L = String(s || '').match(/^a=fingerprint:[^\r\n]*/gm) || []; if (!L.length) return ''; let v = ''; for (const l of L) { const m = /^a=fingerprint:sha-256 ((?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2})\s*$/.exec(l); if (!m) return ''; const x = m[1].toUpperCase(); if (v && v !== x) return ''; v = x; } return v; }
   const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
   /* ---------- 소리: 울림 · 거는 소리 (화면을 한 번 누른 뒤부터 낼 수 있음 · 아이폰 규칙) ---------- */
-  const unlock = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { } };
+  const unlock = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running' && ac.state !== 'closed') return ac.resume().catch(() => { }); } catch (e) { } return Promise.resolve(); };   /* 0.8.11 'interrupted'(전화 · 화면 잠금 뒤)도 깨움 · 깨우기 약속을 돌려줌 */
   ['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, unlock, { capture: true, passive: true }));
   function tone(kind) {
-    let on = 1, t = 0; const beep = () => {
-      if (!on) return; try { unlock(); if (ac && ac.state === 'running') { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime, f = kind === 'in' ? [880, 660] : [440, 440];
+    let on = 1, t = 0, first = 1; const beep = async () => {
+      if (!on) return; if (first) { first = 0; await Promise.race([unlock(), nap(400)]); if (!on) return; }   /* 0.8.11 쉬던 소리 장치가 깨어난 뒤 첫 소리 (첫 벨이 2초 빠지던 것) */ try { unlock(); if (ac && ac.state === 'running') { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime, f = kind === 'in' ? [880, 660] : [440, 440];
         o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(0, s);
         for (let i = 0; i < 2; i++) { o.frequency.setValueAtTime(f[i], s + i * 0.45); g.gain.linearRampToValueAtTime(kind === 'in' ? 0.25 : 0.12, s + i * 0.45 + 0.02); g.gain.linearRampToValueAtTime(0, s + i * 0.45 + 0.4); }
         o.start(s); o.stop(s + 1); } } catch (e) { }
@@ -49,9 +56,11 @@
   const SVG = {
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     tel: '<path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/>',
+    go: '<path d="M5 12h13M13 6l6 6-6 6"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
     micX: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/>',
     spk: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    up: '<path d="M6 15l6-6 6 6"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2" fill="#f5b83d" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="#f5b83d"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
   }, ico = (n, cls) => `<svg class="${cls || 'ic'}" viewBox="0 0 24 24" aria-hidden="true">${SVG[n]}</svg>`;
@@ -68,35 +77,111 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
 .mnc button{width:78px;height:78px;border-radius:50%;border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}.mnc button svg{width:34px;height:34px}.mnc button:active{transform:scale(.95)}
 .mnc .no{background:#ef4444;box-shadow:0 6px 18px rgba(239,68,68,.4)}.mnc .yes{background:#22c55e;box-shadow:0 6px 18px rgba(34,197,94,.4)}.mnc .yes svg{width:36px;height:36px}.mnc .mu{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.mnc .mu[aria-pressed=true]{background:#fff;color:#14408f}
 .mnc .tip{font-size:13px;opacity:.85;margin-top:22px;display:flex;gap:8px;align-items:flex-start;justify-content:center;text-align:left;word-break:keep-all}.mnc .tip svg{width:18px;height:18px;flex:none;margin-top:2px}.mnc .help{margin-top:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.6;text-align:left;word-break:keep-all;width:100%;box-sizing:border-box}.mnc .help .cd{display:block;margin-top:6px;font-size:11px;opacity:.65}.mnc .say{display:block;text-align:center;font-size:13px;margin-top:14px;min-height:1.3em;opacity:.9}
+/* 0.8.1 밀어서 받기 · 거절 (주머니에서 잘못 눌림 막기) */
+.mnc .sl{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}.mnc .sl.dr{transition:none}.mnc .sl:active{transform:none}
+.mnc .bt.in label{position:relative}.mnc .ar{display:flex;flex-direction:column;align-items:center;height:22px;margin-bottom:-4px;opacity:.85}.mnc .ar svg{width:20px;height:20px;animation:mncup 1.4s ease-in-out infinite}
+@keyframes mncup{0%,100%{transform:translateY(4px);opacity:.35}50%{transform:translateY(-4px);opacity:1}}@media (prefers-reduced-motion:reduce){.mnc .ar svg{animation:none}.mnc .sl{transition:none}}
+.mnc{overscroll-behavior:contain}.mnc .bt.in{touch-action:none}
 @media (max-height:800px){.mnc .fc{width:96px;height:96px}.mnc .who{font-size:30px;margin-top:12px}.mnc .bx{margin-top:14px;padding:10px 14px;font-size:13px;line-height:1.5}.mnc .bx b{font-size:17px}.mnc .bars{margin-top:12px;height:40px}.mnc .tip{margin-top:12px}.mnc .lk1{margin-top:12px}}
+@media (orientation:landscape) and (max-height:520px){.mnc{flex-direction:row;justify-content:space-evenly;align-items:center;padding:max(12px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}.mnc .top{max-width:52%;overflow:hidden}.mnc .bot{max-width:44%}.mnc .fc{width:60px;height:60px;border-width:3px}.mnc .who{font-size:22px;margin-top:6px}.mnc .lk1{font-size:13px;margin-top:6px}.mnc .pv{font-size:12px;margin-top:2px}.mnc .bx{margin-top:8px;padding:8px 12px;font-size:12px;line-height:1.45}.mnc .bx b{font-size:14px}.mnc .bars{margin-top:6px;height:28px}.mnc .help{margin-top:8px;padding:8px 12px;font-size:13px}.mnc .tip{margin-top:10px;font-size:12px}.mnc button{width:62px;height:62px}.mnc .bt label{min-width:76px;gap:6px;font-size:14px}.mnc .say{margin-top:8px}}   /* 0.8.1 가로 화면: 왼쪽 글 · 오른쪽 단추 (잘리던 것) */
+/* 0.8.9 통화 화면 잠금 (휴대폰 웹 · 홈 화면 앱): 귀 · 볼에 눌려도 아무것도 안 눌림 */
+.mnl{position:fixed;inset:0;z-index:2147483001;background:#02040a;color:#c9d3e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;font:16px/1.5 'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;padding:24px;box-sizing:border-box;text-align:center}
+.mnl .t{font-size:40px;font-weight:300;opacity:.55;font-variant-numeric:tabular-nums;line-height:1.25;word-break:keep-all}.mnl .s{font-size:14px;opacity:.6;word-break:keep-all;max-width:420px}.mnl .q{font-size:13px;opacity:.45;font-variant-numeric:tabular-nums;min-height:1.2em}.mnl .tr{position:relative;box-sizing:border-box;margin-top:36px;width:min(280px,80vw);height:60px;border-radius:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+.mnl .tr>span{font-size:15px;opacity:.6;padding-left:44px}.mnl .kn{position:absolute;box-sizing:border-box;margin:0;min-width:0;min-height:0;max-height:none;left:4px;top:calc(50% - 25px);width:50px;height:50px;border-radius:25px;border:0;padding:0;background:rgba(255,255,255,.85);color:#0b1630;display:flex;align-items:center;justify-content:center;touch-action:none;transition:transform .2s ease}.mnl .kn.dr{transition:none}.mnl .kn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.mnl .kn{transition:none}}
 @media (max-height:640px){.mnc .fc{width:84px;height:84px}.mnc .who{font-size:28px;margin-top:10px}.mnc .bx{margin-top:14px}.mnc .bars{margin-top:12px;height:44px}.mnc button{width:66px;height:66px}}`;
   function ui() {
     if (!document.getElementById('mnc-css')) { const s = document.createElement('style'); s.id = 'mnc-css'; s.textContent = CSS; document.head.appendChild(s); }
     const d = document.createElement('div'); d.className = 'mnc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '음성 통화');
     if (BASE) d.style.setProperty('--mncbg', `url("${BASE}img/ui/home-sky.webp")`);
-    d.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) act(b.dataset.c); }); document.body.appendChild(d); return d;
+    d.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; if (b.classList.contains('sl')) { if (Date.now() - slDone < 600) return; if (e.detail !== 0 && slPt !== 'mouse') { slHint(b); return; } } act(b.dataset.c); });   /* 0.8.1 벨 단추: 손가락은 밀어야 · 마우스 · 글쇠판 · 화면 읽어 주기(detail 0)는 바로 */
+    d.addEventListener('pointerdown', e => { const c = cur; if (c && e.isPrimary && e.target.closest && e.target.closest('button') && !(e.width > 70 || e.height > 70)) c.touchAt = Date.now(); }, { capture: true, passive: true });   /* 0.8.12 단추를 손가락 끝으로 누른 것만 '쓰는 중'으로 셈 (빈 곳에 닿는 귀 · 볼이 잠금을 계속 미루던 것) */
+    d.addEventListener('keydown', () => { if (cur) cur.touchAt = Date.now(); }, { capture: true, passive: true });
+    slide(d); document.body.appendChild(d); return d;
+  }
+  /* 0.8.1 밀어서 받기 · 거절: 단추에서 시작한 손가락 하나로 위로 SL px 넘게 밀고 떼야 실행 · 옆으로 크게 벗어남 · 두 손가락 · 취소면 제자리 */
+  let slPt = '', slDone = 0;
+  const slDist = () => (window.innerHeight || 700) < 640 ? 64 : 90;
+  function slHint(b) { const c = cur; if (!c || c.st !== 'in') return; c.say = c.sayOth = b.dataset.c === 'no' ? '위로 밀어서 거절해 주세요' : '위로 밀어서 받아 주세요'; paint(); }
+  function slide(d) {
+    let g = null; const P = new Set();
+    const back = () => { if (!g) return; const b = g.b; g = null; b.classList.remove('dr'); b.style.transform = ''; };
+    d.addEventListener('pointerdown', e => {
+      slPt = e.pointerType || ''; if (e.isPrimary) { back(); P.clear(); } P.add(e.pointerId); if (P.size > 1) { back(); return; }   /* 0.8.4 손 뗌 신호를 잃어도 다음 누름은 새로 셈 */ const b = e.target.closest('button.sl'); if (!b || e.pointerType === 'mouse') return;
+      unlock(); g = { b, id: e.pointerId, x: e.clientX, y: e.clientY, dy: 0, w: innerWidth, h: innerHeight }; b.classList.add('dr'); try { b.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault();   /* 손을 댄 때 소리길을 미리 엶 (아이폰) */
+    });
+    d.addEventListener('pointermove', e => {
+      if (!g || e.pointerId !== g.id) return; if (!g.b.isConnected || g.w !== innerWidth || g.h !== innerHeight) { back(); return; }   /* 0.8.4 누른 채 화면이 돌면 취소 */ const dx = e.clientX - g.x, dy = g.y - e.clientY;
+      if (Math.abs(dx) > 70 || dy < -40) { back(); return; } g.dy = Math.max(0, dy); g.b.style.transform = `translateY(${-Math.min(g.dy, slDist() + 24)}px)`; e.preventDefault();
+    }, { passive: false });
+    const up = e => {
+      P.delete(e.pointerId); if (!g || e.pointerId !== g.id) return; const b = g.b, ok = e.type === 'pointerup' && g.dy >= slDist() && b.isConnected && g.w === innerWidth && g.h === innerHeight; back();
+      if (ok) { slDone = Date.now(); unlock(); act(b.dataset.c); } else if (e.type === 'pointerup') { slDone = Date.now(); slHint(b); }
+    };
+    d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up); d.addEventListener('lostpointercapture', e => { if (g && e.pointerId === g.id) { P.delete(e.pointerId); back(); } });
+    d.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('.bt.in')) e.preventDefault(); }, { passive: false });   /* 뒤 화면 스크롤 · 당겨서 새로고침 막기 */
   }
   /* 얼굴: 자료함이 주는 그림 주소만 (https · 같은 곳 · data:image) · 글자로 넣지 않고 style 로만 */
   const faceOf = k => { try { const u = api && api.face ? String(api.face(k) || '') : ''; return /^(https?:|data:image\/(png|jpe?g|webp|gif);)/.test(u) && !/["\\\n]/.test(u) ? u : ''; } catch (e) { return ''; } };
   const esc = t => String(t).replace(/[<>&"]/g, x => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[x]));
-  const stOf = c => ({ err: c.why, out: c.slow ? '전화를 거는 중이에요 · 인터넷이 느려 조금 더 걸려요' : '전화를 거는 중이에요…', in: c.help ? c.why : '음성 통화가 왔어요', conn: c.slow ? '연결하는 중이에요 · 조금 더 걸리고 있어요' : '연결하는 중이에요…', talk: clock(c.sec || 0) + (c.re ? ' · 연결을 다시 잇는 중…' : c.warn ? ' · 5분 뒤 끊겨요' : ''), end: c.why || '통화가 끝났어요' }[c.st]);
+  const stOf = c => ({ err: c.why, out: c.slow ? '전화를 거는 중이에요 · 인터넷이 느려 조금 더 걸려요' : '전화를 거는 중이에요…', in: c.help ? c.why : '음성 통화가 왔어요', conn: c.slow ? '연결하는 중이에요 · 조금 더 걸리고 있어요' : '연결하는 중이에요…', talk: clock(c.sec || 0) + (c.re ? ' · 연결을 다시 잇는 중…' : c.warn ? ` · ${c.wN || 5}분 뒤 끊겨요` : ''), end: c.why || '통화가 끝났어요' }[c.st]);
   function paint(c = cur) {
-    if (!c || !c.ui) return; if ((c.st === 'err' || c.st === 'end') && c.say) c.say = '';   /* 0.7.1 '화면을 켜 두세요' 같은 말이 끝난 화면에 남지 않게 */ const talk = c.st === 'talk' || c.st === 'conn', shape = [c.st === 'talk' ? 'talk' : c.st, c.mute, c.spk, c.sas, c.say, c.help].join('|');
-    if (c.shape === shape) { const e = c.ui.querySelector('.st'); if (e) e.textContent = stOf(c); return; } c.shape = shape;
+    if (!c || !c.ui) return; if ((c.st === 'err' || c.st === 'end') && c.say) c.say = ''; if (c.sayOth && c.st !== 'out' && c.st !== 'in') { if (c.say === c.sayOth) c.say = ''; c.sayOth = ''; }   /* 0.8.7 '다른 통화 중' 안내는 벨 · 거는 중에만 (받은 뒤 남던 것) */   /* 0.7.1 '화면을 켜 두세요' 같은 말이 끝난 화면에 남지 않게 */ const talk = c.st === 'talk' || c.st === 'conn', shape = [c.st === 'talk' ? 'talk' : c.st, c.mute, c.spk, c.sas, c.say, c.help, c.micX].join('|');
+    if (c.shape === shape) { stSet(c); lockSync(c); return; } c.shape = shape;
     const btn = (k, cls, ic, t, pr) => `<label><button data-c="${k}" class="${cls}" aria-label="${t}"${pr != null ? ` aria-pressed="${pr}"` : ''}>${ico(ic)}</button>${t}</label>`;
-    const bt = c.st === 'in' ? btn('no', 'no', 'x', '거절') + btn('yes', 'yes', 'tel', c.help ? '다시 받기' : '받기') : c.st === 'err' || (c.st === 'end' && c.again) ? btn('close', 'mu', 'x', '닫기') + btn('retry', 'yes', 'tel', '다시 걸기') : c.st === 'end' ? '' : (c.mute ? btn('mute', 'mu', 'micX', '내 소리 켜기') : btn('mute', 'mu', 'mic', '내 소리 끄기')) + btn('spk', 'mu', 'spk', '스피커', !!c.spk) + btn('bye', 'no', 'x', '끊기');
+    const sb = (k, cls, ic, t) => `<label><span class="ar" aria-hidden="true">${ico('up')}</span><button data-c="${k}" class="${cls} sl" aria-label="${t}">${ico(ic)}</button>${t}</label>`;   /* 0.8.1 밀어 올리는 단추 */
+    const bt = c.st === 'in' ? sb('no', 'no', 'x', '거절') + sb('yes', 'yes', 'tel', c.help ? '다시 받기' : '받기') : c.st === 'err' || (c.st === 'end' && c.again) ? btn('close', 'mu', 'x', '닫기') + (c.noRe || (c.dir === 'in' && c.priv) ? '' : btn('retry', 'yes', 'tel', '다시 걸기'))   /* 0.8.2 검토 4: 받은 보안 전화는 다시 걸기 없음 (거는 화면에 이름이 보이므로) */ : c.st === 'end' ? '' : (c.mute ? btn('mute', 'mu', 'micX', '내 소리 켜기') : btn('mute', 'mu', 'mic', '내 소리 끄기')) + (c.micX === 2 ? btn('micre', 'yes', 'mic', '마이크 다시 켜기') : btn('spk', 'mu', 'spk', '스피커', !!c.spk)) + btn('bye', 'no', 'x', '끊기');
     const lock = talk || (c.st === 'end' && c.t0) ? `<div class="bx">${'<b>' + ico('lock') + '두 사람만 들을 수 있게 잠근 통화</b>'}<span class="g">말앤말 서버는 녹음 · 저장하지 않아요</span>${c.priv ? `<small class="pv">${PRIV}</small>` : ''}${c.sas ? `<span class="sas">확인 번호 ${c.sas} · 상대 화면과 같으면 안전해요</span>` : ''}</div>` : `<div class="lk1">${ico('lock')}두 사람만 들을 수 있게 잠근 통화</div><div class="lk1 g">말앤말 서버는 녹음 · 저장하지 않아요</div>${c.priv ? `<small class="pv">${PRIV}</small>` : ''}`;
-    c.ui.innerHTML = `<div class="top">${hideOf(c) ? `<div class="fc lk" aria-hidden="true">${ico('lock')}</div>` : '<div class="fc"></div>'}<div class="who">${esc(whoOf(c))}</div><div class="st" aria-live="polite">${esc(stOf(c))}</div>${lock}${c.help ? `<div class="help" role="alert">${esc(helpOf(c.help))}<small class="cd">확인용 코드: ${esc(c.code || '?')}</small></div>` : ''}${c.st === 'talk' ? '<div class="bars" aria-hidden="true">' + '<i></i>'.repeat(7) + '</div>' : ''}</div>
-<div class="bot"><div class="bt">${bt}</div>${c.say ? `<div class="say" role="status">${esc(c.say)}</div>` : ''}${talk ? `<div class="tip">${ico('info')}<span>${nat() ? '다른 앱을 써도 통화는 이어져요.<br>위 알림을 누르면 이 화면으로 돌아와요.' : '통화 중에는 이 화면을 켜 두세요.<br>다른 앱으로 가면 소리가 끊길 수 있어요.'}</span></div>` : ''}</div>`;
+    c.ui.innerHTML = `<div class="top">${hideOf(c) ? `<div class="fc lk" aria-hidden="true">${ico('lock')}</div>` : '<div class="fc"></div>'}<div class="who">${esc(whoOf(c))}</div><div class="st">${c.st === 'talk' ? '<span></span><span aria-live="polite"></span>' : `<span aria-live="polite">${esc(stOf(c))}</span>`}</div>${lock}${c.help ? `<div class="help" role="alert">${esc(helpOf(c.help))}<small class="cd">확인용 코드: ${esc(c.code || '?')}</small></div>` : ''}${c.st === 'talk' ? '<div class="bars" aria-hidden="true">' + '<i></i>'.repeat(7) + '</div>' : ''}</div>
+<div class="bot"><div class="bt${c.st === 'in' ? ' in' : ''}">${bt}</div>${c.say ? `<div class="say" role="status">${esc(c.say)}</div>` : ''}${talk ? `<div class="tip">${ico('info')}<span>${nat() ? '다른 앱을 써도 통화는 이어져요.<br>위 알림을 누르면 이 화면으로 돌아와요.' : '통화 중에는 이 화면을 켜 두세요.<br>다른 앱으로 가면 소리가 끊길 수 있어요.' + (IOS ? '<br>\'오디오 녹음\' 창이 뜨면 [취소]를 눌러 주세요.' : '')}</span></div>` : ''}</div>`;
     const f = hideOf(c) ? '' : faceOf(c.k), fc = c.ui.querySelector('.fc'); if (f && fc) fc.style.backgroundImage = `url("${f}")`;
     if (c.st === 'talk') bars(c);
+    stSet(c); lockSync(c);
   }
   /* 소리 막대: 상대 소리와 내 소리 중 큰 쪽 · 화면에만 (아무 데도 보내지 않음) */
+  /* 0.8.9 통화가 끝나면 소리 막대의 마이크 · 상대 소리 연결을 끊고, 잠시 뒤 소리 장치를 쉬게 함 (닫지 않음: 다음 벨은 unlock() 이 다시 깨움)
+     · 아이폰 소리 쓰임새(audioSession)가 'auto' 가 아니면 되돌림 · 끊은 뒤 휴대폰 일반 전화에서 내 소리가 안 들린다는 제보 */
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  /* 0.8.9 통화 화면 잠금: 휴대폰 웹 · 홈 화면 앱에서만 (스토어 앱은 귀에 대면 화면이 꺼지고 PC 는 필요 없음)
+     통화가 이어지고 5초 동안 손가락으로 안 누르면 검은 덮개 · 덮개가 모든 누름을 받음 · 손잡이를 옆으로 끝까지 밀어야 열림 (두 손가락 · 넓은 접촉 · 짧은 누름은 무시)
+     안내(say) · 1분 전 알림 · 다시 잇는 중 · 마이크 문제일 때는 잠그지 않음 · 화면 읽어 주기 · 글쇠판은 손잡이를 눌러 열 수 있음 */
+  const lockable = () => { try { return !nat() && !window.KDP_DESKTOP && navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+  const LOCK_MS = 5000;
+  function stSet(c) { if (!c.ui) return; const L = c.ui.querySelectorAll('.st>span'), t = stOf(c), i = c.st === 'talk' ? t.indexOf(' · ') : 0, v = c.st !== 'talk' ? [t] : i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i)]; L.forEach((e, j) => { const x = v[j] || ''; if (e.textContent !== x) e.textContent = x; }); }   /* 0.8.12 시계는 읽어 주는 칸 밖 · 안내만 읽음 */
+  function lockSync(c) {
+    if (!c) return; if (c.lkEnd) { lockText(c); return; }   /* 0.8.12 잠긴 채 끊기면 끝난 글을 덮개에 두고 밀어야 열림 ([다시 걸기]가 귀에 눌리지 않게) */ const want = cur === c && c.st === 'talk' && !c.micX && (!!c.lk || (!c.say && !c.re && !c.help && lockable()));   /* 0.8.11 안내는 새로 잠그는 것만 막음 · 잠긴 채 안내가 오면 덮개 안에 보임 · 마이크 문제만 풂 */
+    if (!want) { lockOff(c); c.touchAt = 0; return; } if (!c.touchAt) c.touchAt = Date.now();
+    if (!c.lk && Date.now() - c.touchAt >= LOCK_MS) lockOn(c); if (c.lk) lockText(c);
+    if (!c.lkT) c.lkT = setInterval(() => { if (cur !== c) { clearInterval(c.lkT); c.lkT = 0; return; } lockSync(c); }, 1000);
+  }
+  const LK0 = '통화 중 · 귀에 눌려도 아무것도 눌리지 않게 잠갔어요';
+  function lockText(c) { const d = c.lk; if (!d) return; const set = (q, v) => { const e = d.querySelector(q); if (e && e.textContent !== v) e.textContent = v; }; set('.t', clock(c.sec || 0)); set('.s', c.st === 'end' ? (c.why || '') : c.say || (c.re ? '연결을 다시 잇는 중이에요…' : c.warn ? `${c.wN || 5}분 뒤 통화가 끝나요` : LK0)); set('.q', c.sas ? `확인 번호 ${c.sas}` : ''); }   /* 0.8.11 시간 · 안내 · 확인 번호 (글자로만) */
+  function lockOff(c) { if (c && c.lk) { c.lk.remove(); c.lk = null; } if (c && c.st === 'end' && c.lkT) { clearInterval(c.lkT); c.lkT = 0; } }
+  function lockOn(c) {
+    const d = document.createElement('div'); d.className = 'mnl'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '잠긴 통화 화면');
+    d.innerHTML = `<div class="t" aria-hidden="true"></div><div class="s" role="status"></div><div class="q"></div><div class="tr"><button class="kn" aria-label="통화 화면 열기">${ico('go')}</button><span aria-hidden="true">밀어서 열기</span></div>`;
+    const kn = d.querySelector('.kn'), tr = d.querySelector('.tr'); let g = null, touch = 0; const P = new Set();
+    const open = () => { if (c.lk !== d) return; c.touchAt = Date.now(); lockOff(c); };
+    const back = () => { if (!g) return; g = null; kn.classList.remove('dr'); kn.style.transform = ''; };
+    d.addEventListener('pointerdown', e => { if (e.isPrimary) { back(); P.clear(); } P.add(e.pointerId); if (e.pointerType !== 'mouse') touch = Date.now(); if (P.size > 1 || !e.isPrimary || e.target !== kn && !kn.contains(e.target)) { back(); e.preventDefault(); return; }
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, w: innerWidth, h: innerHeight, dx: 0 }; kn.classList.add('dr'); try { kn.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); }, { passive: false });
+    d.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; if (P.size > 1 || g.w !== innerWidth || g.h !== innerHeight || Math.abs(e.clientY - g.y) > 60) { back(); return; } g.dx = Math.max(0, e.clientX - g.x); kn.style.transform = `translateX(${Math.min(g.dx, tr.clientWidth - 58)}px)`; e.preventDefault(); }, { passive: false });
+    const up = e => { P.delete(e.pointerId); if (!g || e.pointerId !== g.id) return; const ok = e.type === 'pointerup' && Math.abs(e.clientY - g.y) <= 60 && g.dx >= (tr.clientWidth - 58) * 0.85 && g.w === innerWidth && g.h === innerHeight; back(); if (ok) open(); };
+    d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up); d.addEventListener('lostpointercapture', e => { if (g && e.pointerId === g.id) { P.delete(e.pointerId); back(); } });
+    ['touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'contextmenu', 'wheel'].forEach(t => d.addEventListener(t, e => { e.stopPropagation(); if (e.cancelable && t !== 'touchstart') e.preventDefault(); }, { passive: false }));
+    d.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if ((e.target === kn || kn.contains(e.target)) && Date.now() - touch > 700) open(); });   /* 글쇠판 · 화면 읽어 주기(손가락 누름 없이 온 누름)만 바로 엶 */
+    d.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); kn.focus(); } });
+    document.body.appendChild(d); c.lk = d; lockText(c); try { kn.focus({ preventScroll: true }); } catch (e) { }
+    if (c.ui) c.ui.setAttribute('aria-hidden', 'true'); const ob = new MutationObserver(() => { if (!d.isConnected) { if (c.ui) c.ui.removeAttribute('aria-hidden'); ob.disconnect(); } }); ob.observe(document.body, { childList: true });
+  }
+  function meterOff(c) { const L = c.mt || []; c.mt = []; L.forEach(n => { try { n.disconnect(); } catch (e) { } }); }
+  function audioRest() { setTimeout(() => { if (cur) return; try { if (ac && ac.state === 'running') ac.suspend().catch(() => { }); } catch (e) { } try { const a = navigator.audioSession; if (a && a.type && a.type !== 'auto') a.type = 'auto'; } catch (e) { } }, 1500); }
   function bars(c) {
-    if (c.anim) return; const meter = s => { try { if (!ac || !s || !s.getAudioTracks().length) return null; const a = ac.createAnalyser(); a.fftSize = 256; ac.createMediaStreamSource(s).connect(a); return a; } catch (e) { return null; } };
+    if (c.anim) return; const meter = s => { try { if (!ac || !s || !s.getAudioTracks().length) return null; const a = ac.createAnalyser(); a.fftSize = 256; const n = ac.createMediaStreamSource(s); n.connect(a); (c.mt = c.mt || []).push(n, a); return a; } catch (e) { return null; } };   /* 0.8.9 끝날 때 끊을 수 있게 모아 둠 */
     c.anim = 1; let A = null, B = null, d = null; const W = [0.55, 0.8, 0.65, 1, 0.65, 0.8, 0.55];
     const step = () => {
-      if (cur !== c || c.st !== 'talk') { c.anim = 0; return; } const L = c.ui && c.ui.querySelectorAll('.bars i'); if (!L || !L.length) { c.anim = 0; return; }
+      if (cur !== c || c.st !== 'talk') { c.anim = 0; meterOff(c); return; } const L = c.ui && c.ui.querySelectorAll('.bars i'); if (!L || !L.length) { c.anim = 0; return; }
+      if (c.mReset) { c.mReset = 0; A = B = null; }   /* 0.8.9 마이크를 바꿔 끼움 */
       if (!A && c.au && c.au.srcObject) A = meter(c.au.srcObject); if (!B && c.ms && !c.mute) B = meter(c.ms);
       let v = 0; for (const a of [A, B]) { if (!a || (a === B && c.mute)) continue; d = d || new Uint8Array(a.fftSize); a.getByteTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x - 128)); v = Math.max(v, m / 128); }
       const t = Date.now() / 160; L.forEach((e, i) => { e.style.height = Math.round(12 + Math.min(1, v * 2.2) * 48 * W[i] * (0.75 + 0.25 * Math.sin(t + i))) + 'px'; });
@@ -108,8 +193,17 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   const nat = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('MnmCall') ? C.Plugins.MnmCall : null; } catch (e) { return null; } };
   /* 0.4.3 휴대폰 통화 도우미는 걸기·받기를 누른 순간(앱이 앞에 있을 때) 시작 — 상대가 받을 때 내가 다른 앱에 가 있어도 안 막힘 */
   /* 0.5.8 보안 대화방: 휴대폰 '통화 중' 알림에는 이름 대신 '보안 대화방 통화' · 휴대폰 받기 화면에서 받은(잠긴 화면일 수 있는) 통화는 웹 통화 화면도 이름·얼굴을 가림 */
-  const hideOf = c => !!(c && c.priv && c.auto), whoOf = c => hideOf(c) ? '보안 대화방' : nameOf(c.k);
-  function natBegin(c) { const N = nat(); if (!N || c.nb) return; c.nb = 1; holdHook(); N.begin({ name: '' })   /* 0.6.2 오너: '통화 중' 알림에는 어느 대화방이든 상대 이름을 넣지 않음 (잠금 화면·알림 기록) */.catch(() => { }); }
+  const hideOf = c => !!(c && c.priv && (c.auto || c.dir === 'in')),   /* 0.8.0 자료함 부탁: 받는 쪽은 보안 전화(보안 대화방 포함)면 벨부터 끝까지 이름 · 얼굴 대신 '비공개 전화' */ whoOf = c => hideOf(c) ? '비공개 전화' : nameOf(c.k);
+  function natBegin(c) { const N = nat(); if (!N || c.nb) return; c.nb = 1; holdHook(); try { localStorage.setItem(NBK, String(Date.now())); } catch (e) { } c.nbP = N.begin({ name: '' })   /* 0.6.2 오너: '통화 중' 알림에는 어느 대화방이든 상대 이름을 넣지 않음 (잠금 화면·알림 기록) */.catch(() => { }); }
+  /* 0.8.9 휴대폰 통화 도우미 되돌리기: begin 이 끝난 뒤에 end · 실패하면 두 번 더 · 성공하면 표시(시각만)를 지움
+     앱 1.0.18 은 통화 중 화면이 없어지면 소리 설정을 되돌리지 않음 → 다음에 켜질 때 표시가 남아 있으면 한 번 되돌림 (아래 natLeft) */
+  const NBK = 'mnm-call-nb';
+  function natEnd(c) { const N = nat(); if (!N) return; const P = Promise.race([(c && c.nbP) || Promise.resolve(), nap(1000)]); if (c) { c.nb = 0; c.nbP = null; } P.then(async () => {   /* 0.8.11 begin 이 답하지 않아도 1초 뒤 end */ for (let i = 0; i < 3; i++) { if (cur && cur.nb) return; try { await N.end(); if (!(cur && cur.nb)) try { localStorage.removeItem(NBK); } catch (e) { } return; } catch (e) { await nap(700); } } }); }
+  /* 0.8.9 스토어 앱 1.0.19 '음성 통화 중' 알림의 [끊기] → 'hang': [끊기] · [거절]과 똑같이 끝냄 (상대에게 끊김 신호 + 바로 N.end · 앱은 2초 안에 end 가 없으면 스스로 정리) */
+  let hangHooked = 0;
+  function hangHook() { if (hangHooked) return; const N = nat(); if (!N || !N.addListener) return; hangHooked = 1; try { N.addListener('hang', () => { const c = cur; if (!c) { natEnd(null); return; } act(c.st === 'in' ? 'no' : c.st === 'err' || c.st === 'end' ? 'close' : 'bye'); }); } catch (e) { } }
+  function natLeft() { hangHook(); natLeft1(); }
+  function natLeft1() { setTimeout(async () => { try { const N = nat(); if (!N || !localStorage.getItem(NBK)) return; if (cur || document.hidden || await micOther() || cur) { natLeft1(); return; } await N.end(); if (!cur) localStorage.removeItem(NBK); } catch (e) { } }, 20000); }   /* 0.8.11 통화 중 · 화면이 가려짐 · 휴대폰이 다른 통화 중이면 20초 뒤 다시 봄 (늦은 신호 하나로 건너뛰지 않음) */
   async function speaker(c) {
     const au = c.au, say = t => { c.say = t; paint(c); clearTimeout(c.sayT); c.sayT = setTimeout(() => { if (c.say === t) { c.say = ''; paint(c); } }, 6000); };
     const N = nat(); if (N) { try { const r = await N.speaker({ on: !c.spk }); c.spk = r && r.on ? 1 : 0; paint(c); } catch (e) { say('스피커로 바꾸지 못했어요'); } return; }
@@ -126,39 +220,64 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
 
   /* ---------- 통화 ---------- */
   const iceOk = L => Array.isArray(L) && L.length && L.length < 10 && L.every(x => x && (typeof x.urls === 'string' || Array.isArray(x.urls)) && [].concat(x.urls).every(u => /^(stun|turns?):/.test(u)));
-  async function iceUrl() {
+  /* 0.8.8 출입증을 이 기기에 보관: 앱을 새로 열어도 다시 씀 · 회원(MNM_CALL.who, 없으면 로그인 이메일)의 해시로 묶어 회원이 바뀌거나 로그아웃(token 빔)이면 쓰지 않고 지움
+     · 남은 시간이 이 통화의 최대 시간 + 1분보다 길 때만 씀 (통화 중에 표가 끝나 중계가 끊기지 않게) · 같은 때 여러 번 받으러 가지 않음 */
+  const TKS = 'mnm-call-tk';
+  const iceDrop = () => { iceC = null; try { localStorage.removeItem(TKS); } catch (e) { } };
+  async function tkOwner(c) { let w = ''; try { w = typeof c.who === 'function' ? String(c.who() || '') : String(localStorage.getItem('kdp.em') || ''); } catch (e) { } w = w.trim().toLowerCase(); return w ? (await shaHex('mnm-call-tk|' + w)).slice(0, 24) : ''; }
+  let iceF = null;
+  async function iceUrl(need) {
     const c = window.MNM_CALL; if (!c || typeof c.iceUrl !== 'string' || !(/^https:\/\//.test(c.iceUrl) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(c.iceUrl) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname))) return null;
-    if (iceC && iceC.u === c.iceUrl && iceC.x > Date.now()) { limNow = iceC.lim; return iceC.L; }
+    const tok = typeof c.token === 'function' ? String(c.token() || '') : '', o = tok ? await tkOwner(c) : '';
+    if (!tok || !o) { if (iceC && iceC.o) iceDrop(); else try { localStorage.removeItem(TKS); } catch (e) { } }   /* 로그아웃 · 회원을 모름: 보관한 표를 쓰지 않음 */
+    if (!iceC && o) { try { const z = JSON.parse(localStorage.getItem(TKS) || 'null'); if (z && z.o === o && z.u === c.iceUrl && z.x > Date.now() && (iceOk(z.L) ? hasRelay(z.L) && z.e > Date.now() : z.L === null && (z.lim === 'day' || z.lim === 'all'))) { iceC = z; if (z.mx >= 10 && z.mx <= 600) MAX_CALL = Math.round(z.mx) * 60000; } else if (z) localStorage.removeItem(TKS); } catch (e) { } }
+    if (iceC && iceC.o && iceC.o !== o) iceDrop();   /* 다른 계정 */
+    const ok = z => z && z.u === c.iceUrl && z.x > Date.now() && (!z.L || !z.e || z.e - Date.now() >= (need || 0) + 60000);
+    if (ok(iceC)) { limNow = iceC.lim; return iceC.L; }
+    if (iceF) { const L = await iceF; if (ok(iceC)) { limNow = iceC.lim; return iceC.L; } return L; }   /* 받으러 간 것이 있으면 그것을 기다림 */
+    iceF = iceGet(c, tok, o); try { return await iceF; } finally { iceF = null; }
+  }
+  async function iceGet(c, tok, o) {
     const ab = new AbortController(), t = setTimeout(() => ab.abort(), 8000);
     try {
-      const r = await fetch(c.iceUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: typeof c.token === 'function' ? String(c.token() || '') : '' }), signal: ab.signal });
+      const r = await fetch(c.iceUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok }), signal: ab.signal });
       const j = await r.json(); if (!j || !j.ok || !j.r) { limNow = 'http' + r.status + (j && j.e ? ':' + String(j.e).slice(0, 20) : ''); return null; } limNow = String(j.r.lim || 'ok').slice(0, 12); const L = iceOk(j.r.ice) ? j.r.ice : null;
       const mx = +j.r.max; if (mx >= 10 && mx <= 600) MAX_CALL = Math.round(mx) * 60000;
       const ttl = +j.r.ttl || 0, mid = new Date(); mid.setHours(24, 0, 0, 0);   /* 출입증이 없으면 오늘 밤 12시까지 다시 묻지 않음 */
       const day = j.r.lim === 'day' || j.r.lim === 'all';   /* 하루 횟수가 찬 날만 자정까지 · 'off'(열쇠 아직 없음) · 'err'(잠깐 오류)는 ttl 뒤 다시 */
-      iceC = { u: c.iceUrl, L, lim: limNow, x: !day && ttl >= 120 ? Date.now() + (Math.min(86400, ttl) - 60) * 1000 : mid.getTime() }; return L;
+      iceC = { o, u: c.iceUrl, L, lim: limNow, x: !day && ttl >= 120 ? Date.now() + (Math.min(86400, ttl) - 60) * 1000 : mid.getTime(), e: ttl >= 120 ? Date.now() + Math.min(86400, ttl) * 1000 : 0, mx: mx >= 10 && mx <= 600 ? Math.round(mx) : 0 };
+      if (o && (L ? hasRelay(L) && iceC.e : day)) try { localStorage.setItem(TKS, JSON.stringify(iceC)); } catch (e) { }   /* 중계가 든 표와 '오늘 횟수 끝'만 보관 (잠깐 오류는 앱을 새로 열면 다시 받음) */
+      return L;
     } catch (e) { limNow = ab.signal.aborted ? 'slow' : 'net'; return null; } finally { clearTimeout(t); }
   }
-  let limNow = '';
+  let limNow = '', prepP = null, prepN = 0, prepT = 0;
+  function prepGo(k) {
+    if (prepP) return prepP; if (Date.now() < prepT || (api && api.ice)) return Promise.resolve(false);
+    prepP = (async () => { const need = typeof k === 'string' && k ? capOf({ dir: 'out', k }) : MAX_CALL, L = await iceUrl(need), ok = iceOk(L) && hasRelay(L); if (ok) prepN = 0; else if (limNow !== 'day' && limNow !== 'all') { prepN++; prepT = Date.now() + Math.min(600000, 30000 * 2 ** (prepN - 1)); } return ok; })().catch(() => false).finally(() => { prepP = null; });
+    return prepP;
+  }
   /* 연결 도우미를 못 받아도 통화는 시도함 (같은 망 · 집 와이파이는 대개 직접 이어짐) */
-  async function iceList() { limNow = ''; try { const L = api && api.ice ? await api.ice() : await iceUrl(); return iceOk(L) ? L : ICE0; } catch (e) { return ICE0; } }
+  async function iceList(need) { limNow = ''; try { const L = api && api.ice ? await api.ice() : await iceUrl(need); return iceOk(L) ? L : ICE0; } catch (e) { return ICE0; } }
+  const needOf = c => c.dir === 'in' ? (c.mx ? Math.min(MAX_CALL, c.mx) : MAX_CALL) : capOf(c);   /* 0.8.8 이 통화에 필요한 표 길이 */
   const hasRelay = L => L.some(x => [].concat(x.urls).some(u => /^turns?:/.test(u)));
   /* 연결 실패 말: 까닭을 아는 대로 알려 줌 · 통화 도우미가 없었으면 그 까닭을 확인용으로 붙임 */
   const failT = c => c.relay && !c.tErr ? '연결하지 못했어요 · 인터넷 연결을 확인해 주세요' : limNow === 'day' ? '오늘 통화 도우미를 쓸 수 있는 횟수가 끝났어요 · 둘 다 와이파이에서 다시 걸어 주세요' : limNow === 'all' ? '오늘은 통화가 많아 연결하지 못했어요 · 둘 다 와이파이에서 다시 걸어 주세요' : `연결하지 못했어요 · 통화 도우미를 받지 못했어요 (확인용 코드: ${c.tErr ? 'T4' : tCode(limNow)})`;
-  const BLK = '이 인터넷에서는 전화가 막혀 있어요 · 다른 와이파이나 데이터로 바꿔 주세요', WHY = { blk: '상대 쪽 인터넷에서 전화가 막혀 있어요 · 상대가 인터넷을 바꾼 뒤 다시 걸어 주세요', net: '연결하지 못했어요 · 인터넷이 불안정해요' };
+  const BLK = '이 인터넷에서는 전화가 막혀 있어요 · 다른 와이파이나 데이터로 바꿔 주세요', WHY = { max: '통화 시간 한도가 다 되어 통화가 끝났어요', mic: '상대 휴대폰에서 마이크가 열리지 않았어요 · 잠시 뒤 다시 걸어 주세요', blk: '상대 쪽 인터넷에서 전화가 막혀 있어요 · 상대가 인터넷을 바꾼 뒤 다시 걸어 주세요', net: '연결하지 못했어요 · 인터넷이 불안정해요', relay: '상대 쪽에서 통화 도우미에 닿지 못해 비공개 전화를 잇지 못했어요 · 잠시 뒤 다시 걸어 주세요' };
   /* 0.5.3 연결 빨리: 후보를 다 모을 때까지(길면 3초) 기다리던 것 → 중계(relay) 후보가 하나 생기면(중계가 없으면 바깥 주소 후보) 0.25초 뒤 바로 보냄 · 그래도 최대 2초
      0.7.0 fast(상대가 뒤따라 보내기를 앎): 하나 생기면 바로 · 나머지는 'ice' 로 뒤따라 보냄. 모르면: 2초가 지나도 바깥에서 닿을 길이 하나도 없으면(느린 망) 2.5초 더 */
   const gathered = (pc, fast) => new Promise(ok => {
     if (pc.iceGatheringState === 'complete') return ok(); let done = 0, q = 0, any = 0, t = 0; const end = () => { if (done) return; done = 1; clearTimeout(t); clearTimeout(q); ok(); };
-    const want = pc._relay ? 'relay' : 'srflx', see = x => { if (/ typ (relay|srflx)/.test(x)) any = 1; if (!q && (x.includes(' typ ' + want) || (want === 'srflx' && x.includes(' typ relay')))) q = setTimeout(end, fast ? 0 : 250); };
+    const want = pc._relay ? 'relay' : 'srflx', see = x => { if (/ typ (relay|srflx)/.test(x)) any = 1; if (!q && (x.includes(' typ ' + want) || (want === 'srflx' && x.includes(' typ relay')))) q = setTimeout(end, fast || pc._prv ? 0 : 250); };   /* 0.8.8 비공개: 중계 길 하나면 바로 (중계만 쓰므로 더 기다려도 나을 길이 없음) */
     t = setTimeout(() => { if (any || fast) end(); else t = setTimeout(end, 2500); }, fast ? 900 : ICE_FAST);
     pc.addEventListener('icecandidate', e => { const x = e.candidate && e.candidate.candidate; if (!x) return end(); see(x); });
     pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') end(); });
   });
   /* 0.7.0 뒤따라 보내기: 설명서(SDP)를 보낸 뒤에 찾은 길. sdpOf 로 읽는 순간까지 찾은 길은 설명서 안에 들어 있음 */
-  const sdpOf = c => { c.lc = []; return tune(c.pc.localDescription.sdp); };
+  const sdpOf = c => { c.lc = []; const t = tune(c.pc.localDescription.sdp); return c.priv ? t.split('\r\n').filter(l => !/^a=candidate:/.test(l) || / typ relay( |$)/.test(l)).join('\r\n') : t; };   /* 0.8.2 검토 2: 보안은 중계 길만 내보냄 */
   function iceOut(c) { if (!c.tr || c.icT || !c.lc.length) return; c.icT = setTimeout(() => { c.icT = 0; if (cur !== c || live(c.pc) || !c.lc.length) return; send(c, 'ice', { n: (c.icN = (c.icN || 0) + 1), c: c.lc.splice(0, 12) }).catch(() => { }); }, 150); }
-  function iceIn(c, L) { if (Array.isArray(L)) L.slice(0, 20).forEach(x => { if (typeof x === 'string' && x.length < 400 && /^candidate:/.test(x) && c.rc.length < 60) { c.rc.push(x); if (/ typ relay/.test(x)) c.rcR = 1; } }); const pc = c.pc; if (!pc || !pc.remoteDescription) return; c.rc.splice(0).forEach(x => pc.addIceCandidate({ candidate: x, sdpMLineIndex: 0, sdpMid: '0' }).catch(() => { })); }
+  function iceIn(c, L) { if (Array.isArray(L)) L.slice(0, 20).forEach(x => { if (typeof x === 'string' && x.length < 400 && /^candidate:/.test(x) && c.rc.length < 60) { c.rc.push(x); if (/ typ relay/.test(x)) c.rcR = 1; } }); const pc = c.pc; if (!pc || !pc.remoteDescription || c.st === 'in') return;   /* 0.8.0 벨이 울리는 동안(미리 준비)은 쌓아만 둠 */ c.rc.splice(0).forEach(x => pc.addIceCandidate({ candidate: x, sdpMLineIndex: 0, sdpMid: '0' }).catch(() => { })); }
+  /* 0.7.3 윈도우 앱 '전화가 왔어요' 알림: 알림을 끈 방이면 띄우지 않음 (vault.js 1.20.0~ 이 quiet 를 줌 · 없으면 예전처럼) · 지우기(call(0))는 늘 함 */
+  function deskRing(k) { try { if (!window.KDP_DESKTOP || !KDP_DESKTOP.call) return; if (api && api.quiet && api.quiet(k)) return; KDP_DESKTOP.call(1); } catch (e) { } }
   let micOk = 0;
   /* 0.7.1 회원 화면에는 영어 오류 이름 대신 짧은 코드:
      M1 허용 꺼짐(NotAllowedError · SecurityError) · M2 다른 앱이 씀(NotReadableError · AbortError) · M3 마이크 없음(NotFoundError · OverconstrainedError) · M4 답 없음(MicLate) · M9 그 밖
@@ -166,6 +285,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   const MCODE = { NotAllowedError: 'M1', SecurityError: 'M1', NotReadableError: 'M2', AbortError: 'M2', NotFoundError: 'M3', OverconstrainedError: 'M3', MicLate: 'M4' };
   const tCode = x => ({ none: 'T0', '': 'T0', off: 'T1', err: 'T2' }[x || ''] || 'T3');
   /* 0.7.1 서버 연결이 바로 끊기면 'Failed to fetch' 같은 영어가 그대로 보이던 것 → 한글이 없는 말은 바꿈 */
+  const noRe = e => !!(e && (e.no || /업데이트|새로 받|구독 회원 전용|오늘 걸 수 있는|번을 다 썼|옛 판/.test(String(e.message || ''))));
   const korOf = (e, d) => { const m = String((e && e.message) || ''); return !m ? d : /[가-힣]/.test(m) ? m : '서버에 닿지 않아요 · 인터넷을 확인하고 다시 걸어 주세요'; };
   async function mic() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection) throw new Error('이 브라우저에서는 통화할 수 없어요');
@@ -184,14 +304,49 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     }
   }
   /* 0.7.0 통화 중 마이크가 끊기면(이어폰을 뽑음 · 다른 앱이 가져감) 다시 켬: 그대로 두면 상대에게 내 소리가 안 감 */
-  function micKeep(c) {
-    const k = c.ms && c.ms.getAudioTracks()[0]; if (!k) return; k.addEventListener('ended', async () => {
-      const on = () => cur === c && (c.st === 'talk' || c.st === 'conn'), T = '마이크가 끊겨 다시 켜는 중이에요';
-      for (let i = 0; i < 6 && on(); i++) {
-        await nap(i ? 3000 : 500); if (!on()) return; let m = null; try { m = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); } catch (e) { c.say = T; paint(c); continue; } const n = m.getAudioTracks()[0]; if (!on()) { n.stop(); return; }
-        const sd = c.pc && c.pc.getSenders().find(x => !x.track || x.track.kind === 'audio'); try { if (sd) await sd.replaceTrack(n); } catch (e) { } c.ms = m; micSet(c); micKeep(c); if (c.say === T) { c.say = ''; } paint(c); return;
+  /* 0.8.9 통화 중 마이크가 멈춤: 'ended' 이거나 'mute' 가 4초 넘게 안 풀림 (아이폰 '오디오 녹음 중단' [확인] 등)
+     → 화면에 알리고 다시 켜 봄 · 안 되면 [마이크 다시 켜기] 단추 · 화면이 가려져 있거나(다른 전화) 휴대폰이 다른 통화 · 보류 중이면 기다렸다가 봄 */
+  const MIC1 = '마이크가 멈췄어요 · 다시 켜는 중이에요', MIC2 = '마이크가 멈췄어요 · 아래 [마이크 다시 켜기]를 눌러 주세요';
+  const micOn = c => cur === c && (c.st === 'talk' || c.st === 'conn');
+  const micBad = c => { const k = c.ms && c.ms.getAudioTracks()[0]; return !k || k.readyState === 'ended' || k.muted; };
+  const micGone = c => { const k = c.ms && c.ms.getAudioTracks()[0]; return !k || k.readyState === 'ended'; };
+  async function micOther() { const N = nat(); if (!N || !N.state) return false; try { const v = await Promise.race([N.state(), nap(500)]); return !!(v && (v.other || v.hold)); } catch (e) { return false; } }
+  /* 0.8.11 마이크 받기에 한도 (저절로 8초 · 누른 때 20초: 허락 창) · 늦게 온 것은 끔 */
+  async function gum(ms) { let late = 0; const P = navigator.mediaDevices.getUserMedia({ audio: true, video: false }); P.then(m => { if (late) m.getTracks().forEach(t => { try { t.stop(); } catch (e) { } }); }, () => { }); return Promise.race([P.then(m => m, () => null), nap(ms).then(() => { late = 1; return null; })]); }
+  /* 새 마이크를 받아 바꿔 끼움 · 그 사이 통화가 끝났거나 다른 길이 이미 바꿨으면 새 것을 끄고 지금 상태로 답함 · 받은 트랙은 끼우기 전에 msOld 에 넣어 끝날 때 꼭 꺼짐 */
+  async function micNew(c, hand) {
+    const was = c.ms, m = await gum(hand ? 20000 : 8000); if (!m) return false; const n = m.getAudioTracks()[0], drop = () => m.getTracks().forEach(t => { try { t.stop(); } catch (e) { } }), now = () => micOn(c) && !micBad(c);
+    if (!n || !micOn(c) || c.ms !== was) { drop(); return now(); } (c.msOld = c.msOld || []).push(n); n.enabled = !c.mute && !c.held;
+    const sd = c.pc && c.pc.getSenders().find(x => !x.track || x.track.kind === 'audio'); try { if (sd) await sd.replaceTrack(n); } catch (e) { drop(); return false; }
+    if (!micOn(c) || c.ms !== was) { drop(); return now(); }
+    c.ms = m; if (was) was.getTracks().forEach(t => { try { t.stop(); } catch (e) { } }); meterOff(c); c.mReset = 1; micSet(c); micKeep(c); await nap(800); if (!micOn(c) || c.ms !== m) return now(); return !(n.muted || n.readyState === 'ended');
+  }
+  async function micFix(c, hand) {
+    if (!micOn(c) || c.micBusy || !c.ms) return; c.micBusy = 1;
+    try {
+      if (!hand) {
+        if (c.held || (document.hidden && !micGone(c))) { c.micWait = 1; return; }
+        if (await micOther()) { c.micWait = 1; clearTimeout(c.mwT); c.mwT = setTimeout(() => { if (cur === c && c.micWait) micFix(c); }, 3000); return; }
+        if (!micBad(c)) { micClear(c); return; }
       }
-    });
+      c.micWait = 0;
+      if (!c.micX) { c.micX = 1; c.say = MIC1; paint(c); }
+      const N = hand ? 1 : 3;
+      for (let i = 0; i < N && micOn(c); i++) { if (!hand && !micBad(c)) { micClear(c); return; } const t0 = Date.now(); if (await micNew(c, hand)) { micClear(c); return; } if (Date.now() - t0 > 7000) break; if (!hand && i < N - 1) await nap(1500); }   /* 받기가 답하지 않았으면 더 기다리지 않고 단추 */
+      if (micOn(c) && !micBad(c)) { micClear(c); return; }   /* 그 사이 원래 마이크가 돌아옴 */
+      if (micOn(c)) { clearTimeout(c.muT); if (document.hidden) c.micWait = 1; c.micX = 2; c.say = MIC2; paint(c); }
+    } finally { c.micBusy = 0; }
+  }
+  function micClear(c) { c.micWait = 0; if (!c.micX) return; c.micX = 0; if (c.say === MIC1 || c.say === MIC2) c.say = ''; paint(c); }
+  document.addEventListener('visibilitychange', () => { const c = cur; if (!document.hidden && c && c.micWait) setTimeout(() => { if (cur === c && micBad(c)) micFix(c); else if (cur === c) c.micWait = 0; }, 1500); });
+  /* 0.8.11 'ended' 도 같은 길(micFix) 하나로: 따로 돌던 되풀이가 단추와 겹쳐 마이크를 하나 더 열고 남기던 것 */
+  function micKeep(c) {
+    const k = c.ms && c.ms.getAudioTracks()[0]; if (!k) return; const mine = () => cur === c && !!c.ms && c.ms.getAudioTracks()[0] === k;
+    const muted = () => { clearTimeout(c.muT); c.muT = setTimeout(() => { if (mine() && k.muted) micFix(c); }, 4000); };
+    k.addEventListener('mute', muted);
+    k.addEventListener('unmute', () => { clearTimeout(c.muT); if (mine() && c.micX) micClear(c); });
+    k.addEventListener('ended', () => { if (mine()) setTimeout(() => { if (mine()) micFix(c); }, 500); });
+    if (k.muted) muted();   /* 처음부터 꺼진 채 온 트랙 */
   }
   /* 0.3.1 마이크를 못 쓸 때: 기기마다 '한 번만 바꾸면 다음부터 묻지 않는' 곳을 알려 줌 (웹은 권한을 스스로 켤 수 없음) */
   function helpOf(kind) {
@@ -226,7 +381,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   /* 새 길로 다시: 건 쪽이 제안하고, 받은 쪽은 부탁만 함 */
   function again(c) { if (c.dir === 'out') reOffer(c); else send(c, 'rsq', { n: (c.rqN = Math.max(c.rqN || 0, c.n || 0) + 1) }).catch(() => { }); }
   /* 0.7.0 다시 이을 때는 지금 쓸 수 있는 출입증으로 (늦게 왔거나, 틀렸다고(401) 한 것은 버리고 새로 받음) */
-  async function fresh(c, ms) { if (c.tErr) { iceC = null; c.tErr = 0; } const L = await Promise.race([iceList(), nap(ms)]), pc = c.pc; if (cur !== c || !pc || !iceOk(L) || !hasRelay(L)) return; c.relay = pc._relay = true; try { pc.setConfiguration(cfgOf(c, L)); } catch (e) { } }
+  async function fresh(c, ms) { if (c.tErr) { iceDrop(); c.tErr = 0; } const L = await Promise.race([iceList(needOf(c)), nap(ms)]), pc = c.pc; if (cur !== c || !pc || !iceOk(L) || !hasRelay(L)) return; c.relay = pc._relay = true; try { pc.setConfiguration(cfgOf(c, L)); } catch (e) { } }
   /* 0.7.0 앞 제안에 답이 안 온 채(have-local-offer)면 그 뒤로는 영영 다시 못 하던 것 → 되돌리고(rollback) 새로 · 되돌리지 못하는 기기는 같은 제안을 새 번호로 다시 보냄 · 보내기는 끝을 기다리지 않음(죽은 연결에 매달리지 않게) */
   async function reOffer(c) {
     const pc = c.pc; if (!pc || c.reBusy || pc.signalingState === 'closed') return; c.reBusy = Date.now();
@@ -241,7 +396,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   let ncT = 0;
   function netChange() {
     const c = cur; if (!c || c.st === 'err') return; clearTimeout(ncT); ncT = setTimeout(() => {
-      if (cur !== c) return; c.ncAt = Date.now(); kick(1); if (c.st === 'talk' && c.pc) lost(c); else if (c.st === 'conn' && c.pc && c.pc.remoteDescription) again(c); else c.stale = 1;
+      if (cur !== c) return; c.ncAt = Date.now(); kick(1); if (c.st === 'talk' && c.pc) lost(c); else if (c.st === 'conn' && c.pc && c.pc.remoteDescription && (c.dir === 'out' || c.sdpOut)) again(c); else if (c.st === 'in' && c.dir === 'in') preRe(c); else c.stale = 1;   /* 0.8.2 검토 12 */
     }, 400);
   }
   window.addEventListener('online', netChange); if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', netChange);
@@ -269,7 +424,7 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     if (c.st === 'err') return;
     if (/^(make|off|conn)$/.test(c.ph) && t - c.ph1 > 60000) { dead(c, failT(c)); return; }
     if (c.ph === 'mic') { if (el > 2500) slow(c); }
-    else if (c.ph === 'make') { if (el > 2500) slow(c); if (el > 14000) dead(c, '통화를 준비하지 못했어요 · 앱을 완전히 닫았다가 다시 열어 주세요'); }
+    else if (c.ph === 'make') { if (el > 2500) slow(c); if (el > (c.priv ? 20000 : 14000)) dead(c, '통화를 준비하지 못했어요 · 앱을 완전히 닫았다가 다시 열어 주세요'); }
     /* 신호 보내기: 서버의 '받았어요'가 없으면 연결을 확인하고, 9초에 한 번 더 보냄(상대는 같은 전화로 알고 넘김) */
     else if (c.ph === 'off') { if (el > 2500) slow(c); if (every(c, el, 1500, 4700)) kick(1); if (el > 9000 && c.offGo) { const f = c.offGo; c.offGo = null; f(); } if (el > 18000) dead(c, '서버에 닿지 않아요 · 인터넷을 확인하고 다시 걸어 주세요'); }
     /* 벨이 울리는 동안: 상대가 받았다는 신호를 놓치지 않게 서버 연결을 자주 확인 · 연결이 12초 넘게 안 살아나면 알리고 끝냄 */
@@ -311,9 +466,10 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     const lp = d > 0 ? Math.max(0, dl) / d * 100 : 0; q.n++; q.loss = Math.max(q.loss, lp); q.rtt = Math.max(q.rtt, rtt * 1000); q.jit = Math.max(q.jit, jit * 1000); q.lossAll = got + lost ? lost / (got + lost) * 100 : 0; q.kbps = c.t0 ? Math.round(kb * 8 / ((Date.now() - c.t0) / 1000) / 1000) : 0;
   }
   /* 0.5.0 보안 대화방 통화는 이 기기에도 품질 기록(mnm-call-q)을 남기지 않음 — 자료함이 api.sec(k) 로 알려 줌 */
+  const secRoom = k => /^g/.test(String(k || ''));   /* 0.8.1 자료함: 보안 대화방은 k 가 g 로 시작 · 그 밖의 보안 전화만 pcall (api.sec 는 걸기 전에 이미 true 라 쓰지 않음) */
   const privOf = (k, m) => { try { return !!((m && m.sec) || (api && api.sec && api.sec(k))); } catch (e) { return true; } };
   /* 0.5.1 보안 대화방 통화에만 작은 안내 (문구: 자료함 회신 12/27 권하는 글) */
-  const PRIV = '보안 대화방 통화<br>말앤말 대화방 서버에 통화 기록을 남기지 않아요';
+  const PRIV = '비공개 전화<br>누구와 언제 몇 분 통화했는지 남기지 않아요';   /* 0.8.3 오너 결정 (관리방 12-30): 이름 '비공개 전화' · 하루 횟수는 서버가 셈(상대는 빼고) */
   function qSave(c) {
     if (c.priv) return;
     const q = c.q; if (!q || !q.n) return; try {
@@ -333,33 +489,66 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   const okR = v => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v), okH = v => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
   const shaHex = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
   async function sas2(a, b, rA, rB) {
-    const fp = s => ((s || '').match(/^a=fingerprint:\S+ (\S+)/m) || [])[1] || ''; const x = [fp(a), fp(b)]; if (!x[0] || !x[1]) return '';
+    const fp = fpOf; const x = [fp(a), fp(b)]; if (!x[0] || !x[1]) return '';
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('mnm-call2|' + x.sort().join('|') + '|' + rA + '|' + rB))); return String(((d[0] << 16) | (d[1] << 8) | d[2]) % 10000).padStart(4, '0');
   }
-  const fpOf = s => ((s || '').match(/^a=fingerprint:\S+ (\S+)/m) || [])[1] || '';
   async function sasOf(a, b) {
-    const fp = s => ((s || '').match(/^a=fingerprint:\S+ (\S+)/m) || [])[1] || ''; const x = [fp(a), fp(b)]; if (!x[0] || !x[1]) return '';
+    const fp = fpOf; const x = [fp(a), fp(b)]; if (!x[0] || !x[1]) return '';
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('mnm-call|' + x.sort().join('|')))); return String(((d[0] << 16) | (d[1] << 8) | d[2]) % 10000).padStart(4, '0');
   }
-  const cfgOf = (c, L) => c.priv && c.relay ? { iceServers: L, iceTransportPolicy: 'relay' } : { iceServers: L };
-  async function pcMake(c) {
+  const cfgOf = (c, L) => c.priv ? { iceServers: L, iceTransportPolicy: 'relay' } : { iceServers: L };   /* 0.8.2 검토 2: 보안은 출입증과 상관없이 늘 중계만 */
+  async function iceFor(c) {
     /* 0.7.0 출입증을 오래 기다리지 않음(건 쪽 4초 · 받은 쪽 2.5초): 늦게 오면 그때 새 길로 다시 이음. 보안 대화방은 주소가 드러나지 않게 끝까지(8초) 기다림 */
-    const P = c.iceP || iceList(); c.iceP = null; let L = await (c.priv ? P : Promise.race([P, nap(c.dir === 'out' ? 4000 : 2500)])); if (cur !== c) throw new Error('끝남');
-    if (!L) { L = ICE0; P.then(z => { if (cur !== c || !c.pc || c.st === 'talk' || !hasRelay(z)) return; c.relay = c.pc._relay = true; try { c.pc.setConfiguration(cfgOf(c, z)); } catch (e) { } if (c.st === 'conn' && c.pc.remoteDescription) again(c); else c.stale = 1; }); }
-    c.relay = hasRelay(L); c.lc = []; c.rc = c.rc || []; const pc = c.pc = new RTCPeerConnection(cfgOf(c, L));   /* 0.5.9 보안 점검: 보안 대화방은 통화 도우미(TURN)만 써서 받기 전에도 상대에게 내 IP 주소가 가지 않게 */ pc._relay = c.relay;
-    pc.addEventListener('icecandidate', e => { const x = e.candidate && e.candidate.candidate; if (x && cur === c) { if (/ typ relay/.test(x)) c.sawR = 1; c.lc.push(x); if (c.sdpOut) iceOut(c); } });
+    const P = c.iceP || c.iceQ || iceList(needOf(c)); c.iceP = null; c.iceQ = P; P.then(z => { if (!c.priv && c.iceQ === P && !(iceOk(z) && hasRelay(z))) c.iceQ = null; }, () => { if (!c.priv && c.iceQ === P) c.iceQ = null; });   /* 0.8.4 중계 없는 출입증은 다시 쓰지 않음 · 0.8.5 일반만 (비공개는 어차피 한 번 더 받으므로 처음부터 다시 기다리지 않게) */   /* 0.8.2 같은 통화 안에서는 받는 중인 출입증을 다시 씀 (미리 준비를 놓고 예전 길로 갈 때 처음부터 다시 기다리지 않게) */ let L = await (c.priv ? P : Promise.race([P, nap(c.dir === 'out' ? 4000 : 2500)])); if (cur !== c) throw new Error('끝남');
+    if (c.priv && !(iceOk(L) && hasRelay(L))) { iceDrop(); L = await iceList(needOf(c)); if (cur !== c) throw new Error('끝남'); if (!(iceOk(L) && hasRelay(L))) { const e = new Error(limNow === 'day' ? '오늘 통화 도우미를 쓸 수 있는 횟수가 끝나 비공개 전화를 이을 수 없어요' : limNow === 'all' ? '오늘은 통화가 많아 비공개 전화를 이을 수 없어요 · 잠시 뒤 다시 걸어 주세요' : '통화 도우미에 닿지 못해 비공개 전화를 이을 수 없어요 · 잠시 뒤 다시 걸어 주세요'); e.relay = 1; throw e; } c.iceQ = Promise.resolve(L); }   /* 0.8.2 검토 2: 보안은 중계 출입증이 없으면 한 번 더 받고, 그래도 없으면 직접 연결로 내려가지 않고 끝냄 */
+    if (!L) { L = ICE0; P.then(z => { if (cur !== c || !c.pc || c.st === 'talk' || !hasRelay(z)) return; if (c.st === 'in' && c.dir === 'in') { c.iceP = Promise.resolve(z); preRe(c); return; } c.relay = c.pc._relay = true; try { c.pc.setConfiguration(cfgOf(c, z)); } catch (e) { } if (c.st === 'conn' && c.pc.remoteDescription && (c.dir === 'out' || c.sdpOut)) again(c); else c.stale = 1; }); }   /* 0.8.2 검토 12: 답을 보내기 전이면 stale · 벨 중이면 다시 준비 */
+    return L;
+  }
+  function pcNew(c, L) {
+    c.relay = hasRelay(L); c.lc = []; c.rc = c.rc || []; const pc = c.pc = new RTCPeerConnection(cfgOf(c, L)); pc._prv = !!c.priv;   /* 0.5.9 보안 점검: 보안 대화방은 통화 도우미(TURN)만 써서 받기 전에도 상대에게 내 IP 주소가 가지 않게 */ pc._relay = c.relay;
+    pc.addEventListener('icecandidate', e => { const x = e.candidate && e.candidate.candidate; if (x && cur === c) { if (/ typ relay/.test(x)) c.sawR = 1; else if (c.priv) return; c.lc.push(x); if (c.sdpOut) iceOut(c); } });
     pc.addEventListener('icecandidateerror', e => { if (cur === c && (e.errorCode === 401 || e.errorCode === 403) && !c.sawR) c.tErr = e.errorCode; });   /* 출입증이 틀리거나 지남 → 다시 이을 때 새로 받음 */
-    c.ms.getTracks().forEach(t => pc.addTrack(t, c.ms));
-    const au = c.au = document.createElement('audio'); au.autoplay = true; au.setAttribute('playsinline', ''); au.hidden = true; document.body.appendChild(au);
-    pc.ontrack = e => { if (cur !== c) return; au.srcObject = e.streams[0] || new MediaStream([e.track]); au.play().catch(() => { }); };
+    const au = c.au = document.createElement('audio'); au.autoplay = true; au.setAttribute('playsinline', ''); au.hidden = true; if (c.st !== 'in') document.body.appendChild(au);   /* 0.8.2 검토 1: 벨 중(미리 준비)에는 소리 요소를 붙이지 않음 · [받기] 뒤 ansGo 에서 붙이고 재생 */
+    pc.ontrack = e => { if (cur !== c) return; au.srcObject = e.streams[0] || new MediaStream([e.track]); if (c.st !== 'in') au.play().catch(() => { }); };
     const look = () => {
       if (cur !== c) return; const s = pc.connectionState || ({ checking: 'connecting', completed: 'connected' }[pc.iceConnectionState] || pc.iceConnectionState);
-      if (s === 'connected') { if (c.st !== 'talk') { c.max = MAX_CALL; setTimeout(() => { if (c.pc && c.pc.connectionState !== 'closed') routeOf(c.pc).then(r => { if (r) c.route = last = r; }); }, 1500); c.st = 'talk'; ph(c, 'talk'); if (c.ring) c.ring(); c.ring = null; clearTimeout(c.to); boost(pc); c.qT = setInterval(() => { if (cur === c) qOf(c).catch(() => { }); }, 5000); c.t0 = c.t0 || Date.now(); c.sec = 0; c.tick = setInterval(() => { if (cur !== c) return; const ms = Date.now() - c.t0; c.sec = Math.round(ms / 1000); if (ms >= c.max) { send(c, 'bye').catch(() => { }); finish(`한 통화는 ${Math.round(MAX_CALL / 60000)}분까지예요 · 다시 걸어 주세요`); return; } if (ms >= c.max - WARN && !c.warn) c.warn = 1; paint(); }, 1000); paint(); } }
+      if (s === 'connected') { if (c.st !== 'talk' && c.dir === 'in' && !c.ms) { c.waitMic = 1; return; }   /* 0.8.0 답을 먼저 보낸 받는 쪽: 마이크가 열려야 '통화'로 (내 소리가 아직 안 가는데 통화처럼 보이지 않게) */ if (c.st !== 'talk') { capSet(c); setTimeout(() => { if (c.pc && c.pc.connectionState !== 'closed') routeOf(c.pc).then(r => { if (r) c.route = last = r; }); }, 1500); c.st = 'talk'; ph(c, 'talk'); setTimeout(() => { if (cur !== c) return; if (micGone(c)) micFix(c); else if (micBad(c)) setTimeout(() => { if (cur === c && micBad(c)) micFix(c); }, 4000); }, 1500);   /* 0.8.11 거는 중에 마이크가 죽었으면 */ if (c.ring) c.ring(); c.ring = null; clearTimeout(c.to); boost(pc); c.qT = setInterval(() => { if (cur === c) qOf(c).catch(() => { }); }, 5000); c.t0 = c.t0 || Date.now(); c.sec = 0; c.tick = setInterval(() => { if (cur !== c) return; const ms = Date.now() - c.t0; c.sec = Math.round(ms / 1000); if (ms >= c.max) { send(c, 'bye', { w: 'max' }).catch(() => { }); finish(`한 통화는 ${Math.round(c.max / 60000)}분까지예요 · 다시 걸어 주세요`); return; } c.wN = Math.max(1, Math.min(Math.round(c.wb / 60000), Math.ceil((c.wmax - ms) / 60000)));   /* 0.8.12 남은 분 */ if (ms >= c.wmax - c.wb && !c.warn) { c.warn = 1; c.say = c.wsay; setTimeout(() => { if (cur === c && c.say === c.wsay) { c.say = ''; paint(c); } }, 10000); }   /* 0.8.11 안내는 10초 · 시간 줄에는 'N분 뒤 끊겨요'가 남음 */  paint(); }, 1000); paint(); } }
       else if ((s === 'failed' || s === 'disconnected') && c.st === 'talk') lost(c);   /* 0.4.0 통화 중 망이 바뀌면(와이파이 ↔ 데이터) 끊지 않고 다시 이음 */
       else if (s === 'failed') c.icF = 1;   /* 0.7.0 바로 끝내지 않고 지키는 눈이 새 길로 다시 해 봄 */
     };
-    pc.onconnectionstatechange = look; pc.oniceconnectionstatechange = look; return pc;
+    pc.onconnectionstatechange = look; pc.oniceconnectionstatechange = look; c.look = look; return pc;
   }
+  async function pcMake(c) { const L = await iceFor(c); const pc = pcNew(c, L); c.ms.getTracks().forEach(t => pc.addTrack(t, c.ms)); return pc; }
+  /* 0.8.0 한 통화 시간: 건 쪽은 출입증 max 와 api.max(k)(회원 등급) 중 작은 값으로 끊음 · 받는 쪽은 자기 등급으로 끊지 않고(출입증 max), 건 쪽이 알려 준 한도(off.mx)로 알림만
+     끝나기 전 알림: 한도가 30분 이하면 1분 전, 아니면 5분 전 */
+  function capOf(c) { let m = MAX_CALL; if (c.dir === 'out' && api && api.max) { try { const x = +api.max(c.k); if (x >= 1 && x <= 600) m = Math.min(m, Math.round(x * 60000)); } catch (e) { } } return m; }
+  function capSet(c) {
+    c.max = capOf(c); c.wmax = c.dir === 'in' && c.mx ? Math.min(c.max, c.mx) : c.max; c.wb = c.wmax <= 1800000 ? 60000 : WARN; c.wN = Math.round(c.wb / 60000);
+    const mn = Math.round(c.wmax / 60000), free = c.dir === 'out' && c.max < MAX_CALL && c.max <= 1800000;
+    c.wsay = `${c.wN}분 뒤 통화가 끝나요 · ` + (free ? `무료 회원은 한 번에 ${mn}분까지예요` : `이 통화는 한 번에 ${mn}분까지예요`);
+  }
+  /* ---------- 0.8.0 받는 쪽 미리 준비 ----------
+     벨이 울리는 동안 연결을 만들어 둠: 상대 설명서에서 길(a=candidate)·주소를 빼고 넣으므로 브라우저가 상대에게 확인 신호를 보내지 않음
+     (받기 전에 내 인터넷 주소와 '벨이 울리는 중'이 상대에게 드러나지 않게). 내 길 모으기(통화 도우미 · 바깥 주소 확인)만 미리 함 */
+  const noCand = sdp => String(sdp).split(/\r?\n/).filter(l => l && !/^a=(candidate|end-of-candidates)/.test(l)).map(l => /^c=IN IP4 /.test(l) ? 'c=IN IP4 0.0.0.0' : /^c=IN IP6 /.test(l) ? 'c=IN IP6 ::' : /^m=audio \d+ /.test(l) ? l.replace(/^m=audio \d+ /, 'm=audio 9 ') : /^a=rtcp:\d+/.test(l) ? 'a=rtcp:9 IN IP4 0.0.0.0' : l).join('\r\n') + '\r\n';
+  const candOf = sdp => (String(sdp).match(/^a=candidate:[^\r\n]+/gm) || []).map(x => x.slice(2)).slice(0, 30);
+  function pre(c) {
+    if (!window.RTCPeerConnection) return null;
+    const P = (async () => {
+      try {
+        const L = await iceFor(c); if (cur !== c || !/^(in|conn)$/.test(c.st) || c.preP !== P) return null;   /* [받기]를 먼저 눌렀어도 이어서 씀 */
+        const pc = pcNew(c, L); c.pc = pc; const want = pc._relay ? 'relay' : 'srflx';
+        pc.addEventListener('icecandidate', e => { const x = e.candidate && e.candidate.candidate; if (x && (x.includes(' typ ' + want) || x.includes(' typ relay'))) c.preGot = 1; });
+        await pc.setRemoteDescription({ type: 'offer', sdp: noCand(c.off) }); c.tx = pc.getTransceivers().find(t => t.receiver && t.receiver.track && t.receiver.track.kind === 'audio'); if (!c.tx) throw new Error('no audio'); c.tx.direction = 'sendrecv'; await pc.setLocalDescription(await pc.createAnswer());   /* 상대 설명서가 만든 소리 줄을 그대로 씀(트랙 없이 sendrecv · 마이크가 열리면 replaceTrack) */
+        if (cur !== c || !/^(in|conn)$/.test(c.st) || c.pc !== pc || c.preP !== P) { try { pc.close(); } catch (z) { } if (c.pc === pc) c.pc = null; return null; } c.preOk = 1; return pc;
+      } catch (e) { if (cur === c && /^(in|conn)$/.test(c.st) && c.preP === P && c.pc) { try { c.pc.close(); } catch (z) { } c.pc = null; if (c.au) { c.au.remove(); c.au = null; } } return null; }
+    })();
+    return P;
+  }
+  /* 벨이 울리는 동안 망이 바뀌면 미리 만든 것은 버리고 다시 */
+  function preRe(c) { if (c.pc) { try { c.pc.close(); } catch (e) { } c.pc = null; } if (c.au) { c.au.remove(); c.au = null; } c.preOk = 0; c.preGot = 0; c.stale = 0; c.iceQ = null; c.iceP = c.iceP || iceList(needOf(c)); c.preP = pre(c); }
+  /* 마이크가 이미 허용된 것을 아는 기기만 마이크와 답을 동시에 */
+  async function micKnown() { if (micOk) return true; try { const p = await Promise.race([navigator.permissions.query({ name: 'microphone' }), nap(300)]); return !!(p && p.state === 'granted'); } catch (e) { return false; } }
   /* 0.2.3 연결 방식만 알아냄: 'direct'(바로) · 'relay'(도우미 거침) · ''(모름). 주소·상대·내용은 보지 않음 */
   async function routeOf(pc) {
     try {
@@ -370,30 +559,31 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
       return !a && !b ? '' : a === 'relay' || b === 'relay' ? 'relay' : 'direct';
     } catch (e) { return ''; }
   }
-  async function wake(c) { try { if (navigator.wakeLock) c.wl = await navigator.wakeLock.request('screen'); } catch (e) { } }
+  async function wake(c) { try { if (!navigator.wakeLock || (c.wl && !c.wl.released)) return; const w = await navigator.wakeLock.request('screen'); if (cur !== c || (c.wl && !c.wl.released)) w.release().catch(() => { }); else c.wl = w; } catch (e) { } }
+  document.addEventListener('visibilitychange', () => { const c = cur; if (!document.hidden && c && c.ms && /^(out|conn|talk)$/.test(c.st)) wake(c); });   /* 0.8.12 다른 앱에 다녀오면 화면 켜 두기를 다시 청함 */
   async function rvIn(c, r) {   /* 받은 쪽: 건 쪽이 처음에 묶어 둔 난수가 맞는지 보고 확인 번호를 냄. 다르면 누가 가로챈 것이므로 끊음 */
     if ((await shaHex('mnm-rv|' + r)) !== c.hA) { send(c, 'bye').catch(() => { }); finish('확인 번호가 맞지 않아 통화를 끊었어요 · 다시 걸어 주세요', 1); return; }
     c.sas = await sas2(c.off, c.pc.localDescription.sdp, r, c.rB); paint();
   }
-  function send(c, t, x, ring) { return api.send(c.k, Object.assign({ v: 1, t, id: c.id }, x || {}), ring === 2 ? 2 : ring ? 1 : 0); }
+  function send(c, t, x, ring) { const r = ring === 2 ? 2 : ring ? 1 : 0, sig = Object.assign({ v: 1, t, id: c.id }, x || {}); return api.send(c.k, sig, r, { sec: c.priv ? 1 : 0 }); }   /* 0.8.4 늘 넷째 값을 줌 (0 이면 일반 · 옛 화면은 넷째 값을 안 봄) */   /* 0.8.0 보안 전화(보안 대화방 포함): 자료함이 서버에 저장하지 않는 길로 */
   /* 0.4.4 받기 전에 끊으면 '벨 멈춤'(ring 2): 자료함이 api.ringStop 을 알릴 때만 (서버가 꺼진 앱의 벨을 멈춤 · 웹 알림은 안 보냄). 예전 자료함은 2를 '새 글 알림'으로 여기므로 보내지 않음 */
   const byeOut = c => send(c, 'bye', null, c.dir === 'out' && c.st === 'out' && api && api.ringStop ? 2 : 0);   /* 0.4.5 응답 없음(45초)으로 끝날 때도 같은 길 */
 
-  async function start(k) {
+  async function start(k, o) {
     if (!api) throw new Error('통화를 준비하지 못했어요'); if (cur && cur.st === 'err') { cur.quiet = 1; finish('', 0, '-'); } if (cur) throw new Error('이미 통화 중이에요'); if (api.ok && !api.ok(k)) throw new Error('이 대화방에서는 아직 전화를 걸 수 없어요');
     /* 0.6.5 거는 쪽 예외: 인터넷이 끊김 · 휴대폰 전화나 다른 앱 통화 중이면 걸기 전에 알려 줌 (걸어도 소리가 엉키거나 이어지지 않음) */
     if (navigator.onLine === false) throw new Error('인터넷이 끊겨 있어요 · 연결한 뒤 걸어 주세요');
     { const N = nat(); if (N && N.state) { let v = null; try { v = await Promise.race([N.state(), nap(800)]); } catch (e) { } if (v && v.other) throw new Error('지금 휴대폰 전화나 다른 앱 통화 중이에요 · 끝낸 뒤 걸어 주세요'); } }
     if (cur) throw new Error('이미 통화 중이에요');
-    unlock(); const c = cur = { id: hex(16), k, dir: 'out', st: 'out', at: now(), priv: privOf(k), rc: [] }; endUi(); c.ui = ui(); ph(c, 'mic'); guard(c); kick(1); c.iceP = iceList();   /* 0.7.0 출입증은 마이크와 함께 받음 · 서버 연결도 지금 확인 */ paint(); quiet1(); if (iosWeb()) { c.say = '상대가 받을 때까지 이 화면을 켜 두세요'; paint(); }   /* 0.6.5 아이폰 웹은 다른 앱으로 가면 앱이 멈춰 상대가 받아도 이어지지 않음 */
+    unlock(); const sx = !!(o && o.sec), c = cur = { id: hex(16), k, dir: 'out', st: 'out', at: now(), priv: sx || (secRoom(k) && privOf(k)), pcall: sx && !secRoom(k), rc: [] };   /* 0.8.2 검토 8 · 9: api.sec(k) 는 진짜 보안 대화방(g…)일 때만 */   /* 0.8.0 보안 전화: pcall = 일반 대화방에서 건 보안 전화 */ endUi(); c.ui = ui(); ph(c, 'mic'); guard(c); kick(1); c.iceP = iceList(needOf(c));   /* 0.7.0 출입증은 마이크와 함께 받음 · 서버 연결도 지금 확인 */ paint(); quiet1(); if (iosWeb()) { c.say = c.sayOth = '상대가 받을 때까지 이 화면을 켜 두세요'; paint(); }   /* 0.8.11 이어지면 지움 (남아서 잠금을 막던 것) */   /* 0.6.5 아이폰 웹은 다른 앱으로 가면 앱이 멈춰 상대가 받아도 이어지지 않음 */
     try {
-      c.ms = await mic(); if (cur !== c) { c.ms.getTracks().forEach(t => t.stop()); return; } micKeep(c); wake(c); natBegin(c); ph(c, 'make');
+      c.ms = await mic(); if (cur !== c) { c.ms.getTracks().forEach(t => t.stop()); return; } micSet(c); micKeep(c); wake(c); natBegin(c); ph(c, 'make');   /* 0.8.4 마이크가 열리기 전에 누른 '내 소리 끄기'를 따름 */
       const pc = await pcMake(c); await pc.setLocalDescription(await pc.createOffer()); await gathered(pc); if (cur !== c) return;
-      c.rA = hex(16); const h = await shaHex('mnm-rv|' + c.rA); if (cur !== c) return; ph(c, 'off'); c.offX = { sdp: sdpOf(c), a: c.at, h, tr: 1 }; await new Promise((ok, no) => { let n = 0; const go = () => { n++; send(c, 'off', c.offX, 1).then(ok, e => { if (!--n) no(e); }); }; c.offGo = go; go(); }); c.offGo = null; if (cur !== c) { send(c, 'bye', null, api && api.ringStop ? 2 : 0).catch(() => { }); return; }
+      c.rA = hex(16); const h = await shaHex('mnm-rv|' + c.rA); if (cur !== c) return; ph(c, 'off'); c.offX = Object.assign({ sdp: sdpOf(c), a: c.at, h, tr: 1, mx: Math.round(capOf(c) / 60000) }, c.priv ? { p: 1 } : {}); await new Promise((ok, no) => { let n = 0; const go = () => { n++; send(c, 'off', c.offX, 1).then(ok, e => { if (!--n) no(e); }); }; c.offGo = go; go(); }); c.offGo = null; if (cur !== c) { send(c, 'bye', null, api && api.ringStop ? 2 : 0).catch(() => { }); return; }
       if (c.st !== 'out') return;   /* 0.7.0 서버의 '받았어요'보다 상대가 먼저 받은 때: 통화 중에 거는 소리가 계속 나던 것 */
-      ph(c, 'ring'); c.ring = tone('out'); c.to = setTimeout(() => { if (cur === c && c.st === 'out') { byeOut(c).catch(() => { }); finish('받지 않았어요', 0, '📞 응답 없는 음성 통화'); } }, RING_OUT);
+      ph(c, 'ring'); if (!c.oth) c.ring = tone('out'); c.to = setTimeout(() => { if (cur === c && c.st === 'out') { byeOut(c).catch(() => { }); if (c.oth) finish(`${nameOf(k)}님이 다른 통화 중이라 받지 못했어요`, 0, '📞 상대가 다른 통화 중이었어요'); else finish('받지 않았어요', 0, '📞 응답 없는 음성 통화'); } }, RING_OUT);
     } catch (e) {
-      if (cur !== c || c.st !== 'out') return;   /* 0.7.0 이미 상대가 받았으면, 늦게 온 '보내지 못함'이 통화를 끊지 않게 */ if (!e.mic) { finish(korOf(e, '전화를 걸지 못했어요'), 1, null, 1); return; }
+      if (cur !== c || c.st !== 'out') return;   /* 0.7.0 이미 상대가 받았으면, 늦게 온 '보내지 못함'이 통화를 끊지 않게 */ if (!e.mic) { if (noRe(e)) c.noRe = 1; finish(korOf(e, '전화를 걸지 못했어요'), 1, null, 1); return; }   /* 0.8.1 업데이트 · 구독 · 오늘 횟수 때문이면 [다시 걸기] 없음 */
       /* 마이크 때문이면 화면을 남겨 두고 고치는 곳을 알려 줌 · 신호는 아직 안 보냈음 */
       if (c.ms) c.ms.getTracks().forEach(t => t.stop()); c.ms = null; c.st = 'err'; c.why = e.message; c.help = e.mic; c.code = e.code; paint(); c.to = setTimeout(() => { if (cur === c) finish('', 0, '-'); }, 120000);
     }
@@ -421,46 +611,79 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
   function recStop() { recs.forEach(r => { try { r.abort ? r.abort() : r.stop(); } catch (e) { } }); }
   function quiet1() { recStop(); try { if (typeof window.KDP_QUIET === 'function') window.KDP_QUIET('call'); else if (typeof window.pause === 'function' && document.getElementById('au')) window.pause(); } catch (e) { } try { document.querySelectorAll('audio,video').forEach(e => { if (e.closest && e.closest('.mnc')) return; if (cur && e === cur.au) return; if (!e.paused) { try { e.pause(); } catch (x) { } } }); } catch (e) { } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
   /* 0.6.3 통화 중 휴대폰 전화·카톡 통화를 받으면(네이티브 'hold') 내 마이크를 잠깐 끄고 상대에게 알림 · 돌아오면 다시 켬 */
-  function holdHook() { if (holdHooked) return; const N = nat(); if (!N || !N.addListener) return; holdHooked = 1; try { N.addListener('hold', v => { const c = cur; if (!c || (c.st !== 'talk' && c.st !== 'conn')) return; c.held = !!(v && v.on); micSet(c); send(c, 'hold', { on: c.held ? 1 : 0, n: (c.hn = (c.hn || 0) + 1) }).catch(() => { }); c.say = c.held ? '다른 전화를 받는 동안 이 통화는 잠시 멈췄어요 · 끝나면 다시 이어져요' : ''; paint(); }); } catch (e) { } }
+  function holdTx(c) { const n = c.hn = (c.hn || 0) + 1, on = c.held ? 1 : 0, go = i => { if (cur === c && c.hn === n) send(c, 'hold', { on, n }).catch(() => { if (i < 5) setTimeout(() => go(i + 1), 3000); }); }; go(0); }   /* 0.8.12 보내기 실패 때 3초마다 다시 (다섯 번까지) */
+  function holdHook() { if (holdHooked) return; const N = nat(); if (!N || !N.addListener) return; holdHooked = 1; try { N.addListener('hold', v => { const c = cur; if (!c || (c.st !== 'talk' && c.st !== 'conn')) return; c.held = !!(v && v.on); micSet(c); if (!c.held) setTimeout(() => { if (cur === c && micBad(c)) micFix(c); }, 1500); holdTx(c); c.say = c.held ? '다른 전화를 받는 동안 이 통화는 잠시 멈췄어요 · 끝나면 다시 이어져요' : ''; paint(); }); } catch (e) { } }
   function natAns(n) {
     const N = nat(); if (!N || !N.ans) return;
     N.ans().then(v => { if (!v || !v.at || cur !== n || n.st !== 'in') return; if (Date.now() - v.at > 60000) return; if (!v.id || (v.id !== n.id && !(api && api.ringIs && api.ringIs(v.id, n.id)))) return;   /* 0.5.9 보안 점검: 번호표가 없으면 받지 않음 (아무 전화나 받던 것) */   /* 0.4.8 FCM id 는 전화마다 새 번호표: 자료함이 그 전화의 것인지 확인 */ n.auto = 1; whenSeen(() => { if (cur === n && n.st === 'in') answer(); }); }).catch(() => { });
   }
   async function answer() {
-    const c = cur; if (!c || c.st !== 'in') return; c.st = 'conn'; if (c.ring) c.ring(); c.ring = null; if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(0); clearTimeout(c.to); ph(c, 'mic'); if (!c.gT) guard(c); kick(1); paint();
+    const c = cur; if (!c || c.st !== 'in') return; c.st = 'conn'; c.help = ''; if (c.ring) c.ring(); c.ring = null; if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(0); clearTimeout(c.to); ph(c, 'mic'); if (!c.gT) guard(c); kick(1); paint();
+    /* 0.8.0 미리 준비가 끝났고 마이크가 이미 허용된 기기: 답을 먼저 보내고 마이크는 동시에 엶 */
+    let pk = c.preP ? await Promise.race([c.preP, nap(c.priv ? 8000 : 3000)]) : null; if (cur !== c) return;   /* 0.8.2 검토 5: 미리 준비를 끝없이 기다리지 않음 */
+    if (!pk && c.preP) { c.preP = null; c.preOk = 0; if (c.pc) { try { c.pc.close(); } catch (e) { } c.pc = null; } if (c.au) { c.au.remove(); c.au = null; } }
+    let oth = 0; { const N = nat(); if (N && N.state) { try { const v = await Promise.race([N.state(), nap(300)]); oth = !!(v && v.other); } catch (e) { } } } if (cur !== c) return;   /* 0.8.2 검토 6: 휴대폰이 다른 통화 중이면 빠른 길을 쓰지 않음 */
+    const fast = !!(pk && !oth && c.preOk && c.pc === pk && await micKnown()); if (cur !== c) return;
+    if (pk && !(c.preOk && c.pc === pk)) { try { pk.close(); } catch (e) { } }
+    if (fast) {
+      const mp = (async () => { try { return await mic(); } catch (e) { if (!c.auto || c.micTry) throw e; c.micTry = 1; await nap(800); return await mic(); } })();
+      try { natBegin(c); wake(c); await ansGo(c, pk); } catch (e) { mp.then(v => v.getTracks().forEach(t => t.stop()), () => { }); if (cur !== c) return; (e.relay ? send(c, 'bye', { w: 'relay' }) : send(c, 'rej')).catch(() => { }); finish(korOf(e, '받지 못했어요'), 1); return; }
+      let ms = null; try { ms = await mp; } catch (e) {
+        if (cur !== c) return; send(c, 'bye', { w: 'mic' }).catch(() => { }); c.ansX = null; c.sdpOut = 0; if (api && api.note && !c.pcall) api.note(c.k, '📞 못 받은 음성 통화', c.priv ? { sec: 1 } : undefined).catch(() => { });   /* 0.8.2 검토 6 · 13 */
+        /* 상대에게는 까닭을 알리고 끝냄 · 내 화면에는 고치는 곳(도움말)을 남김 */
+        try { c.pc.close(); } catch (z) { } c.pc = null; if (c.au) { c.au.remove(); c.au = null; } if (c.nb) natEnd(c);
+        c.st = 'err'; ph(c, 'err'); c.why = e.message || '마이크가 열리지 않아요'; c.help = e.mic || 'perm'; c.code = e.code || 'M9'; paint(); c.to = setTimeout(() => { if (cur === c) finish('', 0, '-'); }, 120000); return;
+      }
+      if (cur !== c) { ms.getTracks().forEach(t => t.stop()); return; } c.ms = ms; micSet(c); micKeep(c); try { await c.tx.sender.replaceTrack(ms.getAudioTracks()[0]); } catch (e) { } if (c.waitMic && cur === c) { c.waitMic = 0; c.look(); } return;
+    }
     try {
       try { c.ms = await mic(); } catch (e) { if (!c.auto || c.micTry) throw e; c.micTry = 1; await new Promise(r => setTimeout(r, 800)); c.ms = await mic(); }   /* 0.5.7 바로 받기는 마이크 한 번 더 */
-      if (cur !== c) { c.ms.getTracks().forEach(t => t.stop()); return; } micKeep(c); wake(c); natBegin(c); ph(c, 'make');
-      const pc = await pcMake(c); c.off2 = c.off; await pc.setRemoteDescription({ type: 'offer', sdp: c.off }); iceIn(c); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc, c.tr); if (cur !== c) return;
-      if (c.hA) { c.rB = hex(16); c.sas = ''; if (c.rv) await rvIn(c, c.rv); } else c.sas = await sasOf(pc.localDescription.sdp, c.off); paint(); ph(c, 'conn'); c.ansAt = Date.now(); c.ansX = Object.assign({ sdp: sdpOf(c), tr: 1 }, c.rB ? { r: c.rB } : {}); c.sdpOut = 1; send(c, 'ans', c.ansX).catch(() => { }); iceOut(c);   /* 0.7.0 보내기가 끝나길 기다리지 않음: 안 닿았으면 지키는 눈이 다시 보냄 */
-      if (c.stale) { c.stale = 0; again(c); }
+      if (cur !== c) { c.ms.getTracks().forEach(t => t.stop()); return; } micSet(c); micKeep(c); wake(c); natBegin(c); ph(c, 'make');   /* 0.8.4 마이크가 열리기 전에 누른 '내 소리 끄기'를 따름 */
+      if (pk && c.preOk && c.pc === pk) { try { await c.tx.sender.replaceTrack(c.ms.getAudioTracks()[0]); } catch (e) { } await ansGo(c, pk); }   /* 0.8.0 미리 준비한 것에 마이크만 넣음 */
+      else {
+        if (c.pc) { try { c.pc.close(); } catch (z) { } c.pc = null; } if (c.au) { c.au.remove(); c.au = null; }
+        const pc = await pcMake(c); c.off2 = c.off; await pc.setRemoteDescription({ type: 'offer', sdp: c.off }); iceIn(c); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc, c.tr); if (cur !== c) return;
+        await ansSend(c, pc);
+      }
     } catch (e) {
-      if (cur !== c) return; if (!e.mic) { send(c, 'rej').catch(() => { }); finish(korOf(e, '받지 못했어요'), 1); return; }
+      if (cur !== c) return; if (!e.mic) { (e.relay ? send(c, 'bye', { w: 'relay' }) : send(c, 'rej')).catch(() => { }); finish(korOf(e, '받지 못했어요'), 1); return; }
       /* 마이크 때문이면 아직 울리는 중으로 되돌림: 고친 뒤 '받기'를 다시 누르면 됨 */
-      if (c.ms) c.ms.getTracks().forEach(t => t.stop()); c.ms = null; if (c.pc) { try { c.pc.close(); } catch (z) { } c.pc = null; } if (c.au) { c.au.remove(); c.au = null; }
-      c.st = 'in'; ph(c, 'in'); if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(1); c.why = e.message; c.help = e.mic; c.code = e.code; paint(); c.to = setTimeout(() => { if (cur === c && c.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - c.at)));
+      if (c.ms) c.ms.getTracks().forEach(t => t.stop()); c.ms = null; if (c.pc) { try { c.pc.close(); } catch (z) { } c.pc = null; } if (c.au) { c.au.remove(); c.au = null; } c.preOk = 0; c.preP = null;
+      c.st = 'in'; ph(c, 'in'); deskRing(c.k); c.why = e.message; c.help = e.mic; c.code = e.code; paint(); c.to = setTimeout(() => { if (cur === c && c.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - c.at)));
     }
+  }
+  /* 0.8.0 미리 준비한 연결로 답하기: 빼 두었던 상대 길을 넣고, 길이 하나라도 모였으면 기다리지 않고 바로 보냄 */
+  async function ansGo(c, pc) {
+    c.off2 = c.off; c.rc = candOf(c.off).concat(c.rc || []); iceIn(c); if (c.au) { if (!c.au.isConnected) document.body.appendChild(c.au); c.au.play().catch(() => { }); }
+    if (!c.preGot && pc.iceGatheringState !== 'complete') await gathered(pc, c.tr); if (cur !== c) throw new Error('끝남');
+    await ansSend(c, pc);
+  }
+  async function ansSend(c, pc) {
+    if (c.hA) { c.rB = hex(16); c.sas = ''; if (c.rv) await rvIn(c, c.rv); } else c.sas = await sasOf(pc.localDescription.sdp, c.off); if (cur !== c) return; paint(); ph(c, 'conn'); c.ansAt = Date.now();
+    c.ansX = Object.assign({ sdp: sdpOf(c), tr: 1 }, c.rB ? { r: c.rB } : {}, c.pAsk ? { p: 1 } : {}); c.sdpOut = 1; send(c, 'ans', c.ansX).catch(() => { }); iceOut(c);   /* 0.7.0 보내기가 끝나길 기다리지 않음: 안 닿았으면 지키는 눈이 다시 보냄 · 0.8.0 p = 보안 전화를 앎 */
+    if (c.stale) { c.stale = 0; again(c); }
   }
   function act(a) {
     const c = cur; if (!c) return; unlock();
     if (a === 'yes') answer();
     else if (a === 'no') { send(c, 'rej').catch(() => { }); finish('거절했어요', 0, '📞 거절한 음성 통화'); }
     else if (a === 'bye') { byeOut(c).catch(() => { }); finish('통화를 끊었어요'); }
-    else if (a === 'mute' && c.ms) { c.mute = !c.mute; micSet(c); paint(); }
+    else if (a === 'mute') { c.mute = !c.mute; if (c.ms) micSet(c); paint(); }   /* 0.8.2 검토 14: 마이크가 열리기 전에 눌러도 열릴 때 따름 */
     else if (a === 'spk') speaker(c);
+    else if (a === 'micre') micFix(c, 1);   /* 0.8.9 누른 손길로 다시 켬 (허락 창이 떠도 됨) */
     else if (a === 'close') { c.quiet = 1; finish('', 0, '-'); }
-    else if (a === 'retry') { const k = c.k; c.quiet = 1; finish('', 0, '-'); start(k); }
+    else if (a === 'retry') { const k = c.k, o = c.pcall ? { sec: 1 } : undefined; c.quiet = 1; finish('', 0, '-'); start(k, o).catch(() => { }); }
   }
   /* 끝내기: why = 화면에 잠깐 보일 말 · line = 대화방에 남길 한 줄 (없으면 통화 시간으로) */
   /* 0.7.0 건 쪽이 인터넷 때문에 못 이었으면 화면을 20초 남겨 [다시 걸기] 를 바로 누를 수 있게 (통화는 이미 끝났으므로 그 사이 온 전화도 받을 수 있음) */
   let inEnd = 0, endU = null; function endUi() { if (endU) { endU.remove(); endU = null; } }
   function finish(why, err, line, redo) {
-    const c = cur; if (!c) return; cur = null; c.st = 'end'; c.why = why; if (c.ring) c.ring(); clearTimeout(c.to); clearTimeout(c.gone); clearInterval(c.tick); clearInterval(c.reT); clearInterval(c.qT); clearInterval(c.gT); clearTimeout(c.icT); qSave(c); if (c.nb || c.dir === 'in') { const N = nat(); if (N) N.end().catch(() => { }); } if (c.dir === 'in') { inEnd = Date.now(); if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(0); }
-    if (c.ms) c.ms.getTracks().forEach(t => t.stop()); if (c.pc) try { c.pc.close(); } catch (e) { } if (c.au) { c.au.srcObject = null; c.au.remove(); } if (c.wl) c.wl.release().catch(() => { });
+    const c = cur; if (!c) return; cur = null; c.st = 'end'; c.why = why; if (c.ring) c.ring(); clearTimeout(c.to); clearTimeout(c.gone); clearInterval(c.tick); clearInterval(c.reT); clearInterval(c.qT); clearInterval(c.gT); clearTimeout(c.icT); qSave(c); if (c.nb || c.dir === 'in') natEnd(c); if (c.dir === 'in') { inEnd = Date.now(); if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(0); }
+    if (c.ms) c.ms.getTracks().forEach(t => t.stop()); (c.msOld || []).forEach(t => { try { t.stop(); } catch (e) { } }); if (c.pc) try { c.pc.close(); } catch (e) { } if (c.au) { c.au.srcObject = null; c.au.remove(); } if (c.wl) c.wl.release().catch(() => { }); meterOff(c); c.lkEnd = !!(redo && c.lk && !c.quiet); if (!c.lkEnd) lockOff(c); audioRest();
     const sec = c.t0 ? Math.round((Date.now() - c.t0) / 1000) : 0, L = line === '-' ? '' : line || (sec ? `📞 음성 통화 ${clock(sec)}` : '');
-    if (L && api && api.note) api.note(c.k, L).catch(() => { });
+    if (L && api && api.note && !c.pcall) api.note(c.k, L, c.priv ? { sec: 1 } : undefined).catch(() => { });   /* 0.8.0 보안 전화는 대화방에 줄을 남기지 않음 (보안 대화방은 예전처럼 자료함이 가림) */
     if (c.ui) { const u = c.ui; if (c.quiet) { u.remove(); return; } if (redo) c.again = 1; paint(c); if (!redo) { setTimeout(() => u.remove(), err ? 3600 : 1400); return; }
-      endUi(); endU = u; const off = () => { if (endU === u) endU = null; u.remove(); }; setTimeout(off, 20000); u.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; off(); if (b.dataset.c === 'retry') start(c.k).catch(() => { }); }); }
+      endUi(); const h = { remove() { u.remove(); lockOff(c); } }, off = () => { if (endU === h) endU = null; h.remove(); }; endU = h;   /* 새 전화가 오면 덮개도 함께 사라짐 */ setTimeout(off, 20000); u.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; off(); if (b.dataset.c === 'retry') start(c.k, c.pcall ? { sec: 1 } : undefined).catch(() => { }); }); }
   }
 
   /* ---------- 받은 신호 ---------- */
@@ -474,30 +697,33 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     }
     if (s.t === 'off') {
       /* 0.5.9 보안 점검: 신선도는 서버 시각(m.at)만이 아니라 암호 안 시각(s.a)으로도 봄 · 본 전화 번호는 잠깐(2분) 이 창 저장소에도 둠 · 받을 수 없는 방이면 부재중도 안 적음 */
-      if (!okSdp(s.sdp) || seenOff(s.id)) return; const sa = +s.a || 0, at = sa || m.at || 0, late = now() - (m.at || at) > RING + (s.tr ? 5000 : 0) || (sa && (now() - sa > RING + 5000 + SKEW || sa - now() > SKEW));
+      if (!okSdp(s.sdp) || seenOff(s.id)) return; if (s.p === 1 && !okH(s.h)) return;   /* 0.8.2 검토 10: 보안 전화인데 확인 번호 묶음이 없으면 받지 않음 */ const sa = +s.a || 0, at = sa || m.at || 0, late = now() - (m.at || at) > RING + (s.tr ? 5000 : 0) || (sa && (now() - sa > RING + 5000 + SKEW || sa - now() > SKEW));
       if (api.ok && !api.ok(k)) return;
       if (seen.has(s.id + '|ans|0|1') || seen.has(s.id + '|rej|0|1')) return;   /* 0.7.0 차례가 뒤바뀌어 옴: 이미 다른 기기에서 받음 */
-      if (late || seen.has(s.id + '|bye|0|0')) { if (api.note) api.note(k, '📞 못 받은 음성 통화').catch(() => { }); return; }
+      if (late || seen.has(s.id + '|bye|0|0')) { if (api.note && s.p !== 1) api.note(k, '📞 못 받은 음성 통화').catch(() => { }); return; }
       /* 0.6.3 둘이 동시에 서로 걸었을 때: 둘 다 '통화 중'으로 끝나던 것 → 번호가 작은 쪽이 자기 걸기를 거두고 상대 전화를 바로 받음 */
-      if (c && c.dir === 'out' && c.st === 'out' && c.k === k && !mine && s.id < c.id && (!api.ok || api.ok(k))) { const old = c; old.quiet = 1; send(old, 'bye').catch(() => { }); finish('', 0, '-'); if (cur === old) return; glare = s.id; }
+      const inSec = s.p === 1 || !!m.sec || (secRoom(k) && privOf(k)), gy = c && (!!c.priv === inSec ? s.id < c.id : inSec);   /* 옛 판은 p 를 안 보내므로 보안방이면 방으로도 봄 */   /* 0.8.2 검토 3: 동시에 걸면 보안 여부가 먼저 · 같은 종류일 때만 번호로 */
+      if (c && c.dir === 'out' && c.st === 'out' && c.k === k && !mine && gy && (!api.ok || api.ok(k))) { const old = c; old.quiet = 1; send(old, 'bye').catch(() => { }); finish('', 0, '-'); if (cur === old) return; glare = s.id; }
       else if (c && c.dir === 'out' && c.st === 'out' && c.k === k && !mine) return;   /* 번호가 큰 쪽이 거두고 내 전화를 받음 → 여기선 기다림 */
       else if (c && c.st === 'err') { c.quiet = 1; finish('', 0, '-'); }   /* 0.7.0 마이크 안내만 떠 있을 때 온 전화는 받음 ('통화 중'으로 돌려보내던 것) */
-      else if (c) { if (!mine) api.send(k, { v: 1, t: 'busy', id: s.id }, 0).catch(() => { }); return; }
+      else if (c) { if (!mine) api.send(k, { v: 1, t: 'busy', id: s.id }, 0, { sec: s.p === 1 || m.sec ? 1 : 0 }).catch(() => { }); return; }
       const inEnd0 = inEnd;   /* 0.7.0 앱(1.0.18까지)은 [받기]·[거절] 뒤 45초 동안 새 전화에도 벨을 안 울림 → 그동안은 여기 벨을 끄지 않음 */
-      const n = cur = { id: s.id, k, dir: 'in', st: 'in', off: s.sdp, at: m.at || at, priv: privOf(k, m), hA: okH(s.h) ? s.h : '', tr: s.tr ? 1 : 0, rc: [] }; endUi(); n.ui = ui(); paint(); n.ring = tone('in');
+      const rp = !!m.sec || (secRoom(k) && privOf(k)), n = cur = { id: s.id, k, dir: 'in', st: 'in', off: s.sdp, at: m.at || at, priv: rp || s.p === 1, pcall: (s.p === 1 || !!m.sec) && !secRoom(k), pAsk: s.p === 1, mx: +s.mx >= 1 && +s.mx <= 600 ? Math.round(+s.mx) * 60000 : 0, hA: okH(s.h) ? s.h : '', tr: s.tr ? 1 : 0, rc: [] }; endUi(); n.ui = ui(); paint(); n.ring = tone('in');
       n.to = setTimeout(() => { if (cur === n && n.st === 'in') finish('받지 못한 전화', 0, '📞 못 받은 음성 통화'); }, Math.max(5000, RING - (now() - n.at)));
-      if (window.KDP_DESKTOP && KDP_DESKTOP.call) KDP_DESKTOP.call(1);   /* 0.7.2 윈도우 앱: 이름 없는 '전화가 왔어요' 알림 */
-      n.iceP = iceList();
+      deskRing(k);   /* 0.7.2 윈도우 앱: 이름 없는 '전화가 왔어요' 알림 */
+      n.iceP = iceList(needOf(n)); n.preP = pre(n);   /* 0.8.0 벨이 울리는 동안 미리 준비 */
       /* 0.5.5 안드로이드 앱: 화면이 꺼졌거나 앱이 뒤에 있으면 휴대폰(네이티브)이 벨을 울리므로 여기 '띵동' 은 멈춤 (두 소리가 겹치던 것) */
       { const N = nat(); if (N && N.fg) N.fg().then(v => { if (v && v.on === false && cur === n && n.st === 'in' && n.ring && Date.now() - inEnd0 > 50000) { n.ring(); n.ring = null; } }).catch(() => { }); }   // 0.5.3 벨이 울리는 동안 통화 도우미 출입증을 미리 받아 둠 ([받기] 뒤 기다림 줄임)
       quiet1();   /* 0.6.3 앱 안에서 듣던 드라마·영어 소리를 멈춤 */
-      { const N = nat(); if (N && N.state) N.state().then(v => { if (v && v.other && cur === n && n.st === 'in') { if (n.ring) { n.ring(); n.ring = null; } n.say = '지금 다른 통화 중이에요 · 끝내고 받을 수 있어요'; paint(); } }).catch(() => { }); }   /* 0.6.3 휴대폰 전화·카톡 통화 중이면 앱 벨을 울리지 않음 */
+      { const N = nat(); if (N && N.state) N.state().then(v => { if (v && v.other && cur === n && n.st === 'in') { if (n.ring) { n.ring(); n.ring = null; } n.say = n.sayOth = '지금 다른 통화 중이에요 · 끝내고 받을 수 있어요'; paint(); if (!n.auto && !n.othX) { n.othX = 1; api.send(k, { v: 1, t: 'oth', id: n.id }, 0, { sec: s.p === 1 || m.sec ? 1 : 0 }).catch(() => { }); } } }).catch(() => { }); }   /* 0.8.6 건 쪽에도 '다른 통화 중'을 알림 (끊지 않음 · 바로 이어 받는 때는 안 보냄) */   /* 0.6.3 휴대폰 전화·카톡 통화 중이면 앱 벨을 울리지 않음 */
       if (glare === s.id) { glare = ''; n.auto = 1; answer(); return; }
       natHook(); natAns(n);
       return;
     }
     if (!mine) return;
     if (s.t === 'ans' && c.dir === 'out' && c.st === 'out' && okSdp(s.sdp)) {
+      if (s.p === 1 && !okR(s.r)) { send(c, 'bye').catch(() => { }); finish('확인 번호를 만들 수 없어 통화를 끊었어요 · 다시 걸어 주세요', 1); return; }   /* 0.8.2 검토 10 */
+      if (c.pcall && s.p !== 1) { send(c, 'bye', { w: 'old' }).catch(() => { }); finish('상대 앱이 아직 옛 판이라 비공개 전화를 받을 수 없어요 · 상대가 앱을 새로 받은 뒤 걸어 주세요', 1); return; }   /* 0.8.0 옛 판은 보안 전화를 모름 */
       if (c.ring) c.ring(); c.ring = null; clearTimeout(c.to); c.st = 'conn'; ph(c, 'conn'); c.tr = s.tr ? 1 : 0; c.off2 = s.sdp; paint();
       try {
         const rv = c.rA && okR(s.r) ? Object.assign({ r: c.rA }, c.tr && c.lc.length ? { c: c.lc.splice(0, 12) } : {}) : null; if (rv) { c.rvX = { r: c.rA }; send(c, 'rv', rv).catch(() => { }); } c.sdpOut = 1; c.fp = fpOf(s.sdp);
@@ -507,22 +733,24 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
       catch (e) { if (cur !== c) return; send(c, 'bye', { w: 'net' }).catch(() => { }); finish('연결하지 못했어요 · 다시 걸어 주세요', 1, null, 1); }
     }
     else if (s.t === 'rej' && c.dir === 'out') finish(`${nameOf(k)}님이 지금은 받을 수 없어요`, 0, '📞 상대가 받을 수 없었던 음성 통화');
+    else if (s.t === 'oth' && c.dir === 'out' && c.st === 'out') { if (c.oth) return; c.oth = 1; if (c.ring) { c.ring(); c.ring = null; } c.say = c.sayOth = `${nameOf(k)}님이 다른 통화 중이에요 · 통화를 마치면 받을 수 있어요`; paint(); }   /* 0.8.6 상대가 휴대폰 전화 등 다른 통화 중: 신호음만 멈추고 기다림 */
     else if (s.t === 'busy' && c.dir === 'out') { send(c, 'bye').catch(() => { }); finish(`${nameOf(k)}님이 통화 중이에요`, 0, '📞 상대가 통화 중이었어요'); }
     else if (s.t === 'ice') iceIn(c, s.c);
     else if (s.t === 'rsq' && c.dir === 'out' && (c.st === 'talk' || c.st === 'conn')) { if (Date.now() - (c.roAt || 0) < 1500) return;   /* 방금 새 제안을 보냄: 밀려 있던 부탁이 한꺼번에 와도 한 번만 */ if (c.st === 'talk' && !c.re) lost(c); else { c.reAt = Date.now(); reOffer(c); } }
     /* 0.7.0 다시 이을 때 잠금 지문이 바뀌면 따르지 않음: 확인 번호를 맞춰 본 뒤에 바꿔치기하지 못하게 */
-    else if (s.t === 'rst' && c.dir === 'in' && c.pc && okSdp(s.sdp) && +s.n > (c.rn || 0) && fpOf(s.sdp) === fpOf(c.off)) {
+    else if (s.t === 'rst' && c.dir === 'in' && c.st !== 'in' && c.sdpOut && c.pc && okSdp(s.sdp) && +s.n > (c.rn || 0) && fpOf(s.sdp) === fpOf(c.off)) {
       c.rn = +s.n; const pc = c.pc; c.off2 = s.sdp; c.rvd = c.rvd || 2;
       try { await fresh(c, 1200); if (cur !== c || c.rn !== +s.n) return; if (pc.signalingState !== 'stable') await pc.setLocalDescription({ type: 'rollback' }); await pc.setRemoteDescription({ type: 'offer', sdp: s.sdp }); iceIn(c); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc, c.tr); if (cur === c && c.rn === +s.n) { send(c, 'rsa', { sdp: sdpOf(c), n: c.rn }).catch(() => { }); iceOut(c); } setTimeout(() => reDone(c), 2500); } catch (e) { }
     }
     else if (s.t === 'rsa' && c.dir === 'out' && c.pc && okSdp(s.sdp) && +s.n === c.n && c.pc.signalingState === 'have-local-offer' && (!c.fp || fpOf(s.sdp) === c.fp)) { try { c.off2 = s.sdp; await c.pc.setRemoteDescription({ type: 'answer', sdp: s.sdp }); iceIn(c); iceOut(c); setTimeout(() => reDone(c), 1500); } catch (e) { } }
-    else if (s.t === 'hold' && (c.st === 'talk' || c.st === 'conn')) { c.peerHold = !!s.on; c.say = c.peerHold ? '상대가 잠시 다른 전화를 받고 있어요 · 끊지 말고 기다려 주세요' : ''; paint(); }
+    else if (s.t === 'hold' && (c.st === 'talk' || c.st === 'conn')) { if (+s.n <= (c.phN || 0)) return; c.phN = +s.n || 0; c.peerHold = !!s.on;   /* 0.8.12 늦게 온 옛 순서는 무시 */ c.say = c.peerHold ? '상대가 잠시 다른 전화를 받고 있어요 · 끊지 말고 기다려 주세요' : ''; paint(); }
     else if (s.t === 'rv' && c.dir === 'in') { if (c.rvd !== 1) c.rvAt = Date.now(); c.rvd = 1; if (s.c) iceIn(c, s.c); if (!c.hA || !okR(s.r) || c.sas) return; if (c.rB && c.pc && c.pc.localDescription) await rvIn(c, s.r); else c.rv = s.r; }
-    else if (s.t === 'bye') { const w = c.st !== 'in' && WHY[s.w]; finish(c.st === 'in' ? '받지 못한 전화' : w || '상대가 통화를 끊었어요', w ? 1 : 0, c.st === 'in' ? '📞 못 받은 음성 통화' : '', w && c.dir === 'out'); }
+    else if (s.t === 'bye') { const w = c.st !== 'in' && typeof s.w === 'string' && Object.prototype.hasOwnProperty.call(WHY, s.w) && WHY[s.w]; finish(c.st === 'in' ? '받지 못한 전화' : w || '상대가 통화를 끊었어요', w ? 1 : 0, c.st === 'in' ? '📞 못 받은 음성 통화' : '', w && c.dir === 'out'); }
   }
 
   window.VaultCall = {
-    ver: VER,
+    ver: VER, st: () => (cur ? cur.st : ''),   /* 0.8.1 자료함: 지금 상태 */
+    cur: () => (cur ? { k: cur.k, id: cur.id, st: cur.st, dir: cur.dir, sec: cur.priv ? 1 : 0 } : null),   /* 0.8.3 지금 화면에 있는 통화 (없으면 null) */
     /* 최근 통화 상태 기록 (이 기기에만 · 최대 20개) */
     q: () => { try { return JSON.parse(localStorage.getItem('mnm-call-q') || '[]'); } catch (e) { return []; } },
     attach(a) { api = a; },
@@ -530,11 +758,15 @@ background:linear-gradient(180deg,#0b2b6f 0%,#123a86 30%,#14408f 44%,rgba(20,64,
     srvRej(id) { const c = cur; if (c && id && c.id === id && c.dir === 'out' && c.st === 'out') { send(c, 'bye').catch(() => { }); finish(`${nameOf(c.k)}님이 지금은 받을 수 없어요`, 0, '📞 상대가 받을 수 없었던 음성 통화'); } },
     /* 이 기기에서 통화할 수 있는지 (단추를 보일지 정할 때) */
     able: () => !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
-    start,
+    start,   /* start(k, { sec: 1 }) = 보안 전화 */
     signal,
     busy: () => !!cur,
-    limit: () => Math.round(MAX_CALL / 60000),   /* 한 통화 최대 분 */
+    /* 0.8.8 prep(k): 쓸 수 있는 출입증이 없을 때만 미리 받아 둠 (보안방을 열 때 · 앱을 열 때 불러도 됨). 여러 번 불러도 한 번만 · 마이크와 연결은 건드리지 않음
+       · 실패하면 30초 · 1분 · 2분 … 최대 10분 쉼 (하루 횟수를 헛되이 쓰지 않게) · 답: true(준비됨) / false */
+    prep: k => prepGo(k),
+    limit: k => { const c = { dir: 'out', k }; return Math.round(capOf(c) / 60000); },   /* 한 통화 최대 분 */
     route: () => (cur && cur.route) || last,   /* 지금(또는 마지막) 통화의 연결 방식: 'direct' | 'relay' | '' · 횟수 세기용 */
     end() { const c = cur; if (!c) return; send(c, c.st === 'in' ? 'rej' : 'bye').catch(() => { }); finish('통화를 끊었어요'); }
   };
+  natLeft();
 })();
