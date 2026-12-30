@@ -82,6 +82,17 @@ public class CallCleanupTest {
         assertEquals(AudioManager.MODE_NORMAL, am.getMode()); assertFalse(CallPlugin.inCall); assertNull(CallPlugin.owner); assertTrue(focusGiven());
         phoneCallComesAndGoes(); assertEquals(AudioManager.MODE_NORMAL, am.getMode());
     }
+    @Test public void oneAudioManagerAcrossScreens() {   // 화면(Activity)마다 AudioManager 가 달라도 통화 설정은 늘 같은 개체로 잡고 풂
+        android.app.Activity a1 = Robolectric.buildActivity(android.app.Activity.class).setup().get(), a2 = Robolectric.buildActivity(android.app.Activity.class).setup().get();
+        System.out.println("activity AMs differ=" + (a1.getSystemService(Context.AUDIO_SERVICE) != a2.getSystemService(Context.AUDIO_SERVICE)));
+        assertSame(CallPlugin.AM(a1), CallPlugin.AM(a2)); assertSame(CallPlugin.AM(a1), CallPlugin.AM(c));
+    }
+    @Test public void webRendererGone() {   // 웹 화면 프로세스가 죽었을 때 부르는 길
+        P p = new P(); p.load(); p.startAudio();
+        CallPlugin.endAny(c);
+        assertEquals(AudioManager.MODE_NORMAL, am.getMode()); assertFalse(CallPlugin.inCall); assertNull(CallPlugin.owner);
+        phoneCallComesAndGoes(); assertEquals(AudioManager.MODE_NORMAL, am.getMode());
+    }
     @Test public void startup_fixesOwnLeftoverOnly() {
         am.setMode(AudioManager.MODE_IN_COMMUNICATION); CallPlugin.modeMine = true;
         new P().load(); assertEquals(AudioManager.MODE_NORMAL, am.getMode());

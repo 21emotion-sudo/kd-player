@@ -37,6 +37,8 @@ public class CallPlugin extends Plugin {
         RingService.forgetOld(getContext());   // 예전 판이 앱 저장소에 남긴 벨 점검 기록 지움
         inst = this;
         modeFix(getContext());   // 1.0.19 통화가 없는데 내가 잡은 통화 모드가 남아 있으면 되돌림
+        /* 1.0.19 웹 화면 프로세스가 죽음 → 통화 화면이 없어졌으니 소리 설정부터 돌려줌 (앱이 그대로 꺼지는 기존 동작은 그대로: false) */
+        try { getBridge().addWebViewListener(new com.getcapacitor.WebViewListener() { @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { try { endAny(getContext()); } catch (Exception e) { } return false; } }); } catch (Exception e) { }
         // 화면 꺼짐·켜짐도 앞/뒤 신호로 (onPause 가 늦거나 안 오는 기기 대비)
         try {
             scr = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) fgSet(false); else if (Intent.ACTION_USER_PRESENT.equals(i.getAction()) && RingService.front) fgSet(true); } };
@@ -130,7 +132,11 @@ public class CallPlugin extends Plugin {
     private PowerManager.WakeLock near;
     private boolean spk;
 
-    private AudioManager am() { return (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE); }
+    /* 1.0.19 AudioManager 는 앱 전체에서 하나(앱 Context)만 씀: 안드로이드 12+ 는 통화 기기(setCommunicationDevice)·스피커·통화 모드 요청을
+       AudioManager 개체마다 따로 기억해서, 화면(Activity)이 바뀐 뒤 다른 개체로 clearCommunicationDevice 를 부르면 옛 요청이 안 풀림
+       (프로세스가 죽거나 재부팅해야 풀림 → 통화 뒤 휴대폰 일반 전화 소리가 안 들리던 것의 유력한 원인) */
+    static AudioManager AM(Context c) { Context a = c.getApplicationContext(); return (AudioManager) (a != null ? a : c).getSystemService(Context.AUDIO_SERVICE); }
+    private AudioManager am() { return AM(getContext()); }
 
     @PluginMethod
     public void begin(PluginCall call) {
@@ -241,7 +247,7 @@ public class CallPlugin extends Plugin {
     static void modeFix(Context c) {
         if (inCall || !modeMine) return;
         try {
-            AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            AudioManager a = AM(c);
             synchronized (MODE) { if (!inCall && a.getMode() == AudioManager.MODE_IN_COMMUNICATION) a.setMode(AudioManager.MODE_NORMAL); if (Build.VERSION.SDK_INT >= 31) a.clearCommunicationDevice(); else a.setSpeakerphoneOn(false); modeMine = false; }
         } catch (Exception e) { }
     }

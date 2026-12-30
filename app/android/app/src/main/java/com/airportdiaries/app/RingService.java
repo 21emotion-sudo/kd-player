@@ -169,7 +169,7 @@ public class RingService extends FirebaseMessagingService {
 
     /* 12-27 다른 통화 중인지: 휴대폰 전화(IN_CALL) · 다른 앱 인터넷 전화(IN_COMMUNICATION, 우리 통화가 아닐 때) · 전화 벨이 울리는 중(RINGTONE) · 걸러 받기(CALL_SCREENING). 권한 필요 없음 */
     static boolean otherCall(Context c) {
-        try { android.media.AudioManager a = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE); if (a == null) return false; int m = a.getMode();
+        try { android.media.AudioManager a = CallPlugin.AM(c); if (a == null) return false; int m = a.getMode();
             return m == android.media.AudioManager.MODE_IN_CALL || m == android.media.AudioManager.MODE_RINGTONE || (m == android.media.AudioManager.MODE_IN_COMMUNICATION && !CallPlugin.inCall) || (Build.VERSION.SDK_INT >= 30 && m == 4 /* MODE_CALL_SCREENING */);
         } catch (Exception e) { return false; }
     }
