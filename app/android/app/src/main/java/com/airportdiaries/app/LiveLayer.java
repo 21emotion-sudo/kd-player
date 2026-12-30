@@ -34,7 +34,9 @@ public final class LiveLayer {
 
     public static synchronized File prepare(File filesDir) {
         File root = new File(filesDir, "live");
-        if (!root.isDirectory()) return null;
+        /* 1.0.20 (관리 검토): 새로 깐 휴대폰은 live 폴더가 없어 'native' 표시 없이 끝났고, 첫 갱신을 받은 뒤 켤 때 표시가 없어 '앱 판이 바뀜'으로 보고
+           받은 판을 지워 버렸음(두 번째 갱신에야 바뀜) → 폴더를 만들고 표시를 먼저 써 둠 */
+        if (!root.isDirectory()) { if (!build.isEmpty()) { root.mkdirs(); write(new File(root, "native"), build); } return null; }
         /* 1.0.17 앱(스토어 판)이 바뀌면 받아 둔 웹 판을 모두 버리고 앱에 든 판으로 시작 – 잘못된(또는 나쁜) 받은 판이 스토어 업데이트 뒤까지 남지 않게 */
         File nat = new File(root, "native");
         String vc = build;

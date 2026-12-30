@@ -550,8 +550,20 @@ function liveOffer() {
   const u = document.getElementById('upd'); if (u) u.classList.add('show');
   try { toast('새 판을 받았어요 · 위의 [업데이트 ↻] 를 누르면 바로 바뀌어요', 4000); } catch (e) { }
 }
+/* 1.0.20 벨 점검 화면 '마지막 통화 소리' – 웹 전화(vault-call)가 남긴 마지막 보통 전화 기록(localStorage mnm-call-lg · 비공개 전화는 없음)을
+   요약해 diag/call 에 씀(BellCheck.java 가 읽음). 받은 소리 세기 rx(5초마다)의 가운데 · 가장 큰 값 → 넉넉한데 작게 들리면 이 휴대폰 소리길, 0 가까우면 상대 마이크 */
+function callDiag(fs) {
+  try {
+    const j = JSON.parse(localStorage.getItem('mnm-call-lg') || 'null'); if (!j || !Array.isArray(j.lg)) return;
+    const o = j.lg.map(x => x && x[1]).filter(x => x && typeof x === 'object'), rx = o.map(x => +x.rx).filter(n => isFinite(n) && n >= 0).sort((a, b) => a - b);
+    const last = k => { for (let i = o.length - 1; i >= 0; i--) if (o[i][k] != null && o[i][k] !== '') return o[i][k]; return '-'; };
+    const t = `${j.day || '?'} ${j.dir || '?'} · 전화 ${j.v || '?'} · 받은 소리 가운데 ${rx.length ? rx[rx.length >> 1] : '-'} / 최대 ${rx.length ? rx[rx.length - 1] : '-'} · 음량 ${last('vol')} · 소리길 ${last('rt')} · 멈춤 ${o.some(x => x.held) ? '있음' : '없음'}`;
+    fs.write('diag/call', t.slice(0, 300)).catch(() => { });
+  } catch (e) { }
+}
 if (NATIVE) {
   const fs = capFs(Filesystem, Directory, Capacitor.getPlatform());
+  setTimeout(() => callDiag(fs), 3000); App.addListener('resume', () => callDiag(fs)).catch(() => { });
   // 화면이 제대로 떴으면 '시험 중' 표시를 지움 (새 판이 깨졌으면 여기까지 오지 못해 네이티브가 되돌림)
   // 1.0.16: 4초 기다리지 않고 첫 화면이 준비되는 대로 (짧게 켰다 끄면 멀쩡한 판이 '되돌림'으로 남던 것) – 0.5초마다 15초까지
   let lcN = 0; const lc = setInterval(() => { if (typeof window.openSet === 'function' && document.querySelector('#sheetSet')) { clearInterval(lc); liveConfirm(fs).catch(() => { }); setTimeout(() => liveRun(fs), 1500); } else if (++lcN > 30) clearInterval(lc); }, 500);

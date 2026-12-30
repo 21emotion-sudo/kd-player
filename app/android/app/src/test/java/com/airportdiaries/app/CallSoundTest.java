@@ -53,6 +53,14 @@ public class CallSoundTest {
         assertTrue("통화 선별", CallPlugin.holdBy(4, false, false));
         assertFalse("다른 전화 벨만 울림", CallPlugin.holdBy(AudioManager.MODE_RINGTONE, true, true));
     }
+    @Test public void micTakenOnlyOurCall() {   // 1.0.20: 녹음기 앱을 켠 채 통화 – 그 앱의 녹음(MIC)이 막힌 것은 내 마이크가 아님
+        int VC = android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, MIC = android.media.MediaRecorder.AudioSource.MIC;
+        assertFalse("녹음기(MIC)만 막힘", CallPlugin.oursSilenced(new int[]{ VC, MIC }, new boolean[]{ false, true }));
+        assertTrue("내 통화(VOICE_COMMUNICATION)가 막힘", CallPlugin.oursSilenced(new int[]{ MIC, VC }, new boolean[]{ false, true }));
+        assertFalse("아무것도 안 막힘", CallPlugin.oursSilenced(new int[]{ VC }, new boolean[]{ false }));
+        assertFalse("녹음 없음", CallPlugin.oursSilenced(new int[0], new boolean[0]));
+        assertFalse("녹음기 켠 채 통화 + 소리 차례 잃음 → 멈추지 않음", CallPlugin.holdBy(AudioManager.MODE_IN_COMMUNICATION, true, CallPlugin.oursSilenced(new int[]{ VC, MIC }, new boolean[]{ false, true })));
+    }
     @Test public void webviewTakesFocus_noHold() {   // 제보된 경우: 상대 목소리 <audio> 가 소리 차례를 가져가도 내 마이크를 끄지 않음
         P p = new P(); p.load(); p.startAudio();
         loseFocus(); idle(3000);

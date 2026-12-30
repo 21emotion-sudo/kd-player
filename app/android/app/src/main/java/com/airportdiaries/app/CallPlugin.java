@@ -401,10 +401,21 @@ public class CallPlugin extends Plugin {
         if (mode == AudioManager.MODE_RINGTONE) return false;
         return lostFocus && micTaken;
     }
-    /* 내 앱의 녹음(웹뷰 마이크)이 다른 앱 때문에 막혔는지 (안드로이드 10+) */
+    /* 내 앱의 녹음(웹뷰 마이크)이 다른 앱 때문에 막혔는지 (안드로이드 10+)
+       1.0.20 (관리 검토 12-31): getActiveRecordingConfigurations 는 기기 전체 녹음이라, 뒤에서 녹음기를 켠 다른 앱이 막힌 것까지 '내 마이크가 막힘'으로
+       보면 hold 가 켜져 내 마이크를 끔 → 상대가 못 들음. 웹뷰 통화(WebRTC)의 녹음 소스는 VOICE_COMMUNICATION 이므로 그 녹음이 막힌 것만 셈 */
     boolean micTaken() {
         if (Build.VERSION.SDK_INT < 29) return false;
-        try { for (android.media.AudioRecordingConfiguration r : am().getActiveRecordingConfigurations()) if (r.isClientSilenced()) return true; } catch (Exception e) { }
+        try {
+            java.util.List<android.media.AudioRecordingConfiguration> L = am().getActiveRecordingConfigurations();
+            int[] src = new int[L.size()]; boolean[] sil = new boolean[L.size()];
+            for (int i = 0; i < L.size(); i++) { src[i] = L.get(i).getClientAudioSource(); sil[i] = L.get(i).isClientSilenced(); }
+            return oursSilenced(src, sil);
+        } catch (Exception e) { }
+        return false;
+    }
+    static boolean oursSilenced(int[] src, boolean[] sil) {
+        for (int i = 0; i < src.length && i < sil.length; i++) if (sil[i] && src[i] == android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION) return true;
         return false;
     }
     @PluginMethod

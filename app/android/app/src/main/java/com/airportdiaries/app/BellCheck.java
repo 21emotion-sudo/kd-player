@@ -89,6 +89,7 @@ final class BellCheck {
             String ls = rd(new java.io.File(L, "last"));   // 1.0.16 store.js 가 남긴 마지막 확인 결과 (시각 · ok/skip/err)
             b.append("\n   마지막 새 판 확인: ").append(ls.isEmpty() ? "없음" : ls.replace('\n', ' '));
         } catch (Throwable e) { }
+        try { String cl = rd(new java.io.File(a.getFilesDir(), "diag/call")); b.append("\n마지막 통화 소리: ").append(cl.isEmpty() ? "없음" : cl.replace('\n', ' ')); } catch (Throwable e) { }   // 1.0.20 store.js callDiag
         if (ct != null && !ct.isEmpty() && !"null".equals(ct)) { String t = ct.length() > 900 ? ct.substring(0, 900) + "…" : ct; b.append("\n받기까지 단계별 때: ").append(t); }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
         new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())
