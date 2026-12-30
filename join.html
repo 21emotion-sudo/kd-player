@@ -20,6 +20,7 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.6px;margin:0 0 8px}
 .sub{margin:0 0 22px;color:#5a6a7d}
 .st{border:1px solid #dfe5ec;border-radius:16px;padding:18px 16px;margin:0 0 14px;text-align:left;background:#fff}.st.now{border-color:#2f5b93;box-shadow:0 0 0 1px #2f5b93}
 .st h2{font-size:18px;font-weight:800;margin:0 0 6px;display:flex;align-items:center;gap:8px}.st h2 i{flex:none;width:28px;height:28px;border-radius:50%;background:#e8eff7;color:#2f5b93;font-style:normal;text-align:center;line-height:28px;font-size:15px}
+.st p.nm{font-size:20px;line-height:1.45;font-weight:800;letter-spacing:-.5px;text-align:center;color:#172b43;margin:14px 0 16px}.nm span{display:block}.st ol{margin:8px 0 0;padding:0 0 0 22px;font-size:15px;color:#5a6a7d}.st li{margin:0 0 10px}.st li b{color:#172b43}.nb{display:none}@media (max-width:340px){.nb{display:inline}}
 .st p{font-size:15px;color:#5a6a7d;margin:0 0 12px}.st p.t{margin:12px 0 0}.st p b{color:#172b43}
 a.b{display:block;text-align:center;background:#2f5b93;color:#fff;text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.5px;padding:18px;border-radius:14px}
 a.b small{display:block;font-size:14px;font-weight:600;letter-spacing:-.2px;margin-top:2px}
@@ -27,7 +28,7 @@ a.b.off{background:#cfd6de;pointer-events:none}
 .n{background:#fbf4e3;border:1px solid #e3cf9a;border-radius:12px;padding:12px 14px;font-size:15px;color:#172b43;margin:0 0 16px;text-align:left}
 .ip{background:#f9ede8;border:1px solid #f0d5cb;color:#7a1f1f;font-size:17px;text-align:center;padding:22px 16px}
 #msg:empty{display:none}
-@media (prefers-color-scheme:dark){body{background:#111d2d;color:#eef2f7}.sub{color:#b6c2d0}.st{background:#203247;border-color:#34445b}.st.now{border-color:#8fbbee;box-shadow:0 0 0 1px #8fbbee}.st h2 i{background:#2b405a;color:#8fbbee}.st p{color:#b6c2d0}.st p b{color:#eef2f7}.n{background:#3a321b;border-color:#6b5a26;color:#f3e7c4}.ip{background:#3a1f1f;border-color:#7a3a3a;color:#f6d4d4}a.b.off{background:#34445b}}
+@media (prefers-color-scheme:dark){body{background:#111d2d;color:#eef2f7}.sub{color:#b6c2d0}.st{background:#203247;border-color:#34445b}.st.now{border-color:#8fbbee;box-shadow:0 0 0 1px #8fbbee}.st h2 i{background:#2b405a;color:#8fbbee}.st p{color:#b6c2d0}.st p b,.st li b,.st p.nm{color:#eef2f7}.st ol{color:#b6c2d0}.n{background:#3a321b;border-color:#6b5a26;color:#f3e7c4}.ip{background:#3a1f1f;border-color:#7a3a3a;color:#f6d4d4}a.b.off{background:#34445b}}
 </style></head>
 <body><main>
 <img src="img/ui/maltong.webp" alt="말앤말" width="120" height="101" style="display:block;margin:0 auto 4px">
@@ -40,13 +41,21 @@ a.b.off{background:#cfd6de;pointer-events:none}
 <h2><i>1</i><span>그룹 가입</span></h2>
 <p>계정을 고르라고 나오면 <b>플레이스토어에 로그인된 계정</b>을 고르고 【그룹 가입】을 눌러 주세요.</p>
 <a class="b" id="go" target="_blank" rel="noopener" href="#">그룹 가입하기<small>(가입했는지 잘 모르겠으면 클릭)</small></a>
-<p class="t"><b>【그룹 가입】이 안 보이면 이미 가입된 거예요.</b> 확인했으면 그 창을 닫거나 휴대폰의 뒤로 버튼을 눌러 <b>이 화면으로 돌아와 2번</b>을 눌러 주세요.</p>
+<p class="t"><b>【그룹 가입】이 안 보이면 이미 가입된 거예요.</b></p>
+<p class="t">확인했으면 그 창을 닫거나 휴대폰의 뒤로 버튼을 눌러 <b>이 화면으로 돌아와 2번</b>을 눌러 주세요.</p>
 </section>
 <section class="st" id="s2">
 <h2><i>2</i><span>테스터 되기 + 설치</span></h2>
-<p>1번과 <b>같은 계정</b>인지 확인하고 【테스터 되기】 → 【Google Play에서 다운로드】 → 【설치】를 차례로 눌러 주세요.</p>
-<a class="b" id="go2" target="_blank" rel="noopener" href="#">테스터 되고 설치하기</a>
-<p class="t">'찾을 수 없음'이나 '참여할 수 없음'이 나오면 1번에서 가입한 계정이 맞는지 봐 주세요. 방금 가입했다면 몇 분 뒤에 다시 눌러 주세요.<br>설치한 뒤 <b>14일 동안 지우지만 말아 주세요.</b></p>
+<p class="nm">말앤말 – <br class="nb">드라마로 배우는 영어 회화<span>&amp;</span>대화방</p>
+<a class="b" id="go2" target="_blank" rel="noopener" href="#">Become a tester<small>테스터 되고 설치하기</small></a>
+<p class="t">누르면 <b>구글 화면</b>이 열려요. 영어로 나와도 괜찮아요. 거기서 이렇게 해 주세요.</p>
+<ol>
+<li>오른쪽 위 동그라미가 <b>1번과 같은 계정</b>인지 봐 주세요.</li>
+<li><b>맨 아래까지 내려</b> 파란 버튼 <b>【Become a tester】</b>를 눌러 주세요. 한국어로는 【테스터 되기】예요.</li>
+<li>다음 화면에서 <b>【Google Play에서 다운로드】</b>(영어로는 download it on Google Play)를 누르고 <b>【설치】</b>해 주세요.</li>
+</ol>
+<p class="t">'찾을 수 없음'이나 '참여할 수 없음'이 나오면 1번에서 가입한 계정이 맞는지 봐 주세요. 방금 가입했다면 몇 분 뒤에 다시 눌러 주세요.</p>
+<p class="t">설치한 뒤 <b>14일 동안 지우지만 말아 주세요.</b></p>
 </section>
 </div>
 </main>
