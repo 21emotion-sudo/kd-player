@@ -215,7 +215,8 @@ public class CallPlugin extends Plugin {
     /* 통화 소리 설정: 통화 모드 · 소리 차례 · 다른 통화 점검 시작 · 수화기 · 귀에 대면 화면 끄기 */
     void startAudio() {
         synchronized (MODE) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } }
-        owner = this; inCall = true; focusOn(); holdWatch(true);
+        owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
+        focusOn(); holdWatch(true);
         spk = false; route(false); nearOn();
     }
 

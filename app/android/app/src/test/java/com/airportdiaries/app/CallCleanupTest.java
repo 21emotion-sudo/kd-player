@@ -105,6 +105,16 @@ public class CallCleanupTest {
         idle(1000); assertFalse(CallPlugin.inCall); assertNull(CallPlugin.owner); assertEquals(AudioManager.MODE_NORMAL, am.getMode()); assertTrue(focusGiven());
         phoneCallComesAndGoes(); assertEquals(AudioManager.MODE_NORMAL, am.getMode());
     }
+    @Test public void hang_thenNewCallWithin2s_survives() {   // [끊기] → 웹이 끊음 → 2초 안에 다시 걸기/받기 → 새 통화는 살아 있어야 함
+        for (int ms : new int[]{ 500, 900, 1900 }) {
+            P p = new P(); p.load(); p.startAudio();
+            CallPlugin.hang(c); idle(100); p.cleanup();
+            idle(ms - 100); p.startAudio();
+            idle(3000);
+            assertTrue("새 통화 " + ms + "ms", CallPlugin.inCall); assertSame(p, CallPlugin.owner); assertEquals(AudioManager.MODE_IN_COMMUNICATION, am.getMode());
+            p.cleanup();
+        }
+    }
     @Test public void hang_noPlugin() {   // 화면이 없는데 알림만 남음 → 바로 뒷정리
         am.setMode(AudioManager.MODE_IN_COMMUNICATION); CallPlugin.modeMine = true; CallPlugin.inCall = true;
         CallPlugin.hang(c); assertFalse(CallPlugin.inCall); assertEquals(AudioManager.MODE_NORMAL, am.getMode());
