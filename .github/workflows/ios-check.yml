@@ -1,0 +1,75 @@
+# 말앤말 아이폰 앱이 맥에서 컴파일되고 켜지는지만 확인. 스토어·TestFlight 에 올리지 않음.
+# 비밀 값 없음 · 서명 없음 · 앱 파일(.app/.ipa)은 남기지 않음 (저장소가 공개라서). 기록·첫 화면 그림·부품 판 번호만 artifact(7일).
+# 서명해서 TestFlight 로 보내는 작업은 열쇠 방식(environment 승인)이 정해진 뒤 따로 만듦.
+name: 아이폰 컴파일 확인
+on:
+  push:
+    branches: [claude/store-app-ios]
+    paths: ['app/ios/**', 'app/native-plugins/**', 'app/native/**', 'app/scripts/**', 'app/package-lock.json', 'app/capacitor.config.json', '.github/workflows/ios-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26   # Xcode 26 이상 (애플 업로드 조건)
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 앱 코드 가져오기 (이 커밋의 app/)
+        run: |
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout FETCH_HEAD -- app
+      - name: 앱용 웹 만들기 · iOS 동기화
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run -s www
+          npx cap sync ios
+          mkdir -p "$RUNNER_TEMP/out"
+          xcodebuild -version | tee "$RUNNER_TEMP/out/xcode.txt"
+      - name: 부품 받기 (SPM)
+        working-directory: app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out/resolve.log" | tail -40
+          find . "$RUNNER_TEMP/dd" -name Package.resolved -path '*swiftpm*' -print -quit | xargs -I{} cp {} "$RUNNER_TEMP/out/Package.resolved"
+      - name: 아이폰용 컴파일 (Release · 서명 없음)
+        working-directory: app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee "$RUNNER_TEMP/out/device.log" | grep -E 'error:|\*\* BUILD' || true
+          grep -q '\*\* BUILD SUCCEEDED \*\*' "$RUNNER_TEMP/out/device.log"
+          test -f "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app/PrivacyInfo.xcprivacy"
+      - name: 모의 아이폰에서 켜 보기
+        working-directory: app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee "$RUNNER_TEMP/out/simulator.log" | grep -E 'error:|\*\* BUILD' || true
+          grep -q '\*\* BUILD SUCCEEDED \*\*' "$RUNNER_TEMP/out/simulator.log"
+          ID=$(xcrun simctl list devices available -j | node -e "const d=Object.values(JSON.parse(require('fs').readFileSync(0,'utf8')).devices).flat().filter(x=>/^iPhone/.test(x.name));console.log((d.find(x=>/Pro Max/.test(x.name))||d[0]).udid)")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          PID=$(xcrun simctl launch "$ID" com.airportdiaries.app | awk '{print $NF}')
+          sleep 25
+          xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/out/first-screen.png"
+          kill -0 "$PID"   # 25초 뒤에도 앱이 살아 있어야 통과
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-check
+          path: ${{ runner.temp }}/out
+          retention-days: 7
