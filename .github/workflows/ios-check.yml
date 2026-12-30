@@ -45,14 +45,13 @@ jobs:
           set -o pipefail
           xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out/resolve.log" | tail -40
           find . "$RUNNER_TEMP/dd" -name Package.resolved -path '*swiftpm*' -print -quit | xargs -I{} cp {} "$RUNNER_TEMP/out/Package.resolved"
-      - name: 아이폰용 컴파일 (Release · 서명 없음)
-        working-directory: app/ios/App
+      - name: 아이폰용 보관판 연습 (Release · 애플 열쇠 없음)
+        working-directory: app
         run: |
-          set -o pipefail
-          xcodebuild build -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee "$RUNNER_TEMP/out/device.log" | grep -E 'error:|\*\* BUILD' || true
-          grep -q '\*\* BUILD SUCCEEDED \*\*' "$RUNNER_TEMP/out/device.log"
-          test -f "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app/PrivacyInfo.xcprivacy"
+          bash scripts/ios-archive.sh "$RUNNER_TEMP/arc"
+      - name: 보관판 기록 옮기기
+        if: always()
+        run: cp "$RUNNER_TEMP/arc/archive.log" "$RUNNER_TEMP/out/device.log" || true
       - name: 모의 아이폰에서 켜 보기
         working-directory: app/ios/App
         run: |
