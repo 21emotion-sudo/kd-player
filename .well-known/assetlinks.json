@@ -8,7 +8,9 @@
       "package_name": "com.airportdiaries.app",
       "sha256_cert_fingerprints": [
         "7B:BC:74:C8:FA:99:BE:13:0A:BD:24:C8:C2:FD:AF:A1:EE:37:0D:A7:D8:88:0A:04:8B:4C:D3:7F:EA:EB:2F:C1",
-        "81:AA:2B:2D:A5:F7:20:A0:34:29:F8:D6:5C:05:CF:6D:63:6F:D4:B5:1F:61:64:50:6C:AA:A6:F1:DD:14:8D:6A"
+        "81:AA:2B:2D:A5:F7:20:A0:34:29:F8:D6:5C:05:CF:6D:63:6F:D4:B5:1F:61:64:50:6C:AA:A6:F1:DD:14:8D:6A",
+        "11:4C:82:45:6B:60:58:41:A8:2A:72:86:18:0C:04:08:6B:0B:FA:E2:90:6B:3A:A0:AA:8D:94:44:02:5C:75:3B",
+        "1B:7C:99:8D:61:9E:AF:4E:BE:32:53:E2:0D:A1:15:AE:6A:13:E1:48:03:75:E3:D9:3E:1B:93:43:DE:FD:05:B6"
       ]
     }
   }
