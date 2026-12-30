@@ -527,7 +527,7 @@ try {
 
   // ================= 설정 =================
   await page.click('.tabs button[data-view="settings"]')
-  check('빌드 번호 보임', /^빌드 \d{8}T\d{4}$/.test(await txt('#ver')), await txt('#ver'))
+  check('판 번호 보임', /^판 \d{4}\.\d{2}\.\d{2}$/.test(await txt('#ver')), await txt('#ver'))
   await page.click('#set-rate button[data-v="0.8"]')
   check('천천히 → 0.8배로 틀기', (await page.evaluate(() => window.__played.at(-1).rate)) === 0.8)
   await page.click('#set-rate button[data-v="1"]')

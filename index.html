@@ -446,6 +446,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .trkrow button{margin-left:6px;padding:3px 9px;border-radius:12px;border:1px solid #9bb8de;background:#fff;font-size:var(--s1);color:#1f4f8f}
 #mailTo{flex:1;min-width:0;padding:8px 10px;border:1.5px solid #c5cdd4;border-radius:10px;font-size:var(--b2)}
 .lockrow{padding:12px 14px;margin:8px 10px;border-radius:12px;background:#fff7e0;color:#6b5200;font-size:var(--b2);line-height:1.5;border:1px solid #f0dc9c}
+#docW{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:#fff;color:#1d2733;outline:none}html.docOn body{overflow:hidden}
+#docW .dT{flex:none;padding:calc(6px + var(--safe-t)) 8px 6px;border-bottom:1px solid #e6e0da;background:#fffaf5}#docW .dB{min-height:44px;padding:0 12px;border:0;background:none;color:#b4532a;font:700 calc(var(--b1)*var(--tm,1)) var(--sans);cursor:pointer}
+#docW .dZ{position:absolute;inset:0;overflow:auto;background:rgba(20,16,14,.94);display:flex;padding:calc(12px + var(--safe-t)) 8px calc(12px + var(--safe-b))}#docW .dZ img{margin:auto;max-width:100%;height:auto;touch-action:pinch-zoom}
+#docW .dM{outline:none;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#docW .dM.fr{overflow:hidden}#docW iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+#docW .dN{padding:48px 20px;text-align:center;font:400 calc(var(--b2)*var(--tm,1))/1.6 var(--sans)}#docW .dN p{margin:0 0 14px;white-space:pre-line}#docW .dN button{min-height:44px;padding:0 18px;border:1px solid #d9c7b8;border-radius:12px;background:#fff;color:#7a4a2e;font:700 calc(var(--b2)*var(--tm,1)) var(--sans)}
+html.dark #docW{background:#1f1b18;color:#eee3d8}html.dark #docW .dT{background:#2a2420;border-color:#443a33}html.dark #docW .dB{color:#ffb48f}html.dark #docW .dN button{background:#332c27;border-color:#5a4c42;color:#ffd9c2}
 #toast{position:fixed;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:var(--b2);z-index:650;display:none;max-width:90%;text-align:center}   /* 2.10.49 99 → 650: 공부방 화면(z 500) 위에서도 안내 글이 보이게 */
 #nosleep{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
 @media (max-width:899px){
@@ -1045,6 +1051,7 @@ html body #itOpt input[type=text]{flex:1 1 160px;min-height:38px;border:2px soli
 html body #itOpt label{display:flex;align-items:center;gap:4px;white-space:nowrap}
 html body .ptip{background:#fff6df;border:2px solid #f6e2b8;border-radius:18px;padding:12px 14px;margin:10px 0;font-size:var(--s1);line-height:1.5;color:var(--cocoa)}
 html body .ptip b{font-size:var(--b2)}html body .ptip small{display:block;color:var(--mute);margin-top:4px}
+html body .telT{width:100%;border-collapse:separate;border-spacing:0;margin:12px 0 0;font-size:var(--s1);line-height:1.45;color:var(--cocoa);table-layout:fixed;word-break:keep-all}html body .telT caption{text-align:left;font-weight:700;padding:0 0 6px}html body .telT th,html body .telT td{padding:7px 6px;border-top:1px solid rgba(120,95,70,.18);text-align:center;font-weight:400}html body .telT th[scope=row]{text-align:left;width:26%}html body .telT .on{font-weight:700;background:rgba(246,226,184,.38)}html body .telS{display:block;font-size:var(--s1);line-height:1.5;color:var(--mute);margin:6px 0 10px}
 html body .ptip .ptX{float:right;border:0;background:none;font-size:18px;color:var(--mute);cursor:pointer;padding:0 0 4px 8px}
 @media (min-width:900px){html body #itp{padding-left:max(12px,calc(50vw - 380px));padding-right:max(12px,calc(50vw - 380px))}}
 /* 1.46.0 통역 큰 메뉴 · 귀여운 통역 단추 · 내 쪽 영어 (오너 12-16) */
@@ -1307,7 +1314,7 @@ html body #gate{background:linear-gradient(180deg,#ffd9c7 0%,#ffeadf 45%,#fff7f0
 html body #gate .gbox{border-radius:22px;box-shadow:0 4px 0 #f1d6c6,0 18px 40px -16px rgba(160,90,60,.45)}
 html body #gate h2{font-family:var(--sans);font-weight:800;color:var(--cocoa)}
 html body #gate .gfield input{border:1.5px solid #ecd9c8;border-radius:12px;background:#fffdf9}
-/* 1.57.0 (오너: "말통라는 단어도 다꾸스타일로 바꿔줘"): 말앤말 = 글자마다 스티커 (흰 칼선 · 색 다름 · 살짝 기울어짐 · 마스킹 테이프 한 조각) */
+/* 1.57.0 (오너: "말앤말이라는 단어도 다꾸스타일로 바꿔줘"): 말앤말 = 글자마다 스티커 (흰 칼선 · 색 다름 · 살짝 기울어짐 · 마스킹 테이프 한 조각) */
 html body .mk{position:relative;display:inline-flex;gap:.12em;vertical-align:middle;margin:0 .1em;line-height:1;font-size:inherit}
 html body .mk i{display:inline-grid;place-items:center;width:1.32em;height:1.32em;box-sizing:border-box;border:.12em solid #fff;border-radius:.36em;font-style:normal;
   font-family:var(--sans);font-weight:800;letter-spacing:0;box-shadow:0 .08em 0 rgba(160,90,60,.2),0 .2em .35em -.15em rgba(160,90,60,.55)}
@@ -1365,7 +1372,7 @@ html body #ctl#ctl #bFlip .fc b{min-width:0;padding:2px 4px;font-size:var(--s2);
    아이폰 아래 홈 막대 자리(약 34px)를 통째로 비우던 것을 줄임 – 막대가 있는 맨 아래 약 16px만 비우고(쓸어 올릴 때 단추가 눌리지 않게) 나머지는 화면으로 */
 html body #ctl#ctl{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
 html body.tkc #tkFoot#tkFoot{padding-bottom:calc(4px + max(0px, var(--safe-b) - 16px))}
-/* 1.59.7~1.59.9 처음 화면 맨 위 (오너: "목록 말통 우측이 비어 있는데 목록을 좀 더 키우면…" · "말통가 맨 왼쪽, 목록이 그다음으로 가서 조금 더 커지면 되겠네" ·
+/* 1.59.7~1.59.9 처음 화면 맨 위 (오너: "목록 말앤말 우측이 비어 있는데 목록을 좀 더 키우면…" · "말앤말이 맨 왼쪽, 목록이 그다음으로 가서 조금 더 커지면 되겠네" ·
    "목록 가로로 더 넓게" · "목록을 아이콘만 길게만 할 게 아니라 목록이 보여야지"):
    [말앤말(크게)] [☰ 목록 / 중급 3 · 상급 30 (가로로 넓은 단추)] [단어 복습][AI 강사][설정]. 일기 화면은 제목 자리가 좁아 그대로 */
 #top #bList .bls{display:none}
@@ -1786,7 +1793,7 @@ html body #itStop:active{transform:translateY(2px);box-shadow:0 1px 0 #ecd6d2}
 html body #itStop[hidden]{display:none}
 html body #itMid:has(#itStop:not([hidden])) #itMic{flex-basis:calc(50% - 32px)}
 @media (prefers-reduced-motion:reduce){html body #itMic.rec.rdy .itE,html body #itMic.rec.rdy .itT{animation:none}}
-/* 2.3.9 (오너: "말통 바탕화면 이모티콘도 반영해줘" · "기존 말통은 없어지는거야 새로운 이모티콘 밑에 말통이라고써"): 로고 = 아이콘 속 두 친구(지구·태극 공 악수) + 말앤말 글자 */
+/* 2.3.9 (오너: "말앤말 바탕화면 이모티콘도 반영해줘" · "기존 말앤말은 없어지는거야 새로운 이모티콘 밑에 말앤말이라고써"): 로고 = 아이콘 속 두 친구(지구·태극 공 악수) + 말앤말 글자 */
 html body .mtl{display:inline-flex;align-items:center;gap:.18em;vertical-align:middle;line-height:1;margin:0 .12em;white-space:nowrap}
 html body .mtl i{display:block;flex:none;width:1.6em;height:1.46em;background:url(img/ui/maltong.webp) center/contain no-repeat;font-style:normal}
 html body .mtl b{font-family:var(--sans);font-weight:800;color:#25306a;letter-spacing:.03em;text-shadow:0 1px 0 #fff,0 0 2px #fff}
@@ -1885,7 +1892,7 @@ html.dark body #myRoleSet #myRefL .rf1{background:#332e29}
 html.dark body #myRoleSet .myLv button:not(.on){background:#332e29;border-color:#4a423a;color:#f1e7dc}
 html body #myRoleSet.free #myRoleSave{display:none}
 html body #vocWrap .wrapTop{display:none}
-/* 2.3.19 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말통우측옆에 하나 만들어줘"): 말앤말 로고 오른쪽 ‹ 이전 (두 단계 이상 들어온 화면에서만) */
+/* 2.3.19 (오너: "페이지가 여러번 거쳐야 되는거면 이전화면 아이콘도 말앤말우측옆에 하나 만들어줘"): 말앤말 로고 오른쪽 ‹ 이전 (두 단계 이상 들어온 화면에서만) */
 html body #top #u2Prev{display:none}
 html.ui2 body:not(.hdH) #top #u2Prev.on{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:30px;min-width:30px;height:54px;padding:0;margin:0 -2px 0 -2px;border:0;border-radius:12px;background:none;color:var(--u2m);font:700 var(--s2) var(--sans);white-space:nowrap}
 html.ui2 body:not(.hdH) #top #u2Prev.on b{color:var(--u2p);font-size:34px;line-height:.8;font-weight:700}
@@ -1944,6 +1951,19 @@ html body #lyrIn .say .bdd.onav.up .bddM{top:auto;bottom:calc(100% + 6px)}
 /* 2.8.3 (오너: "연결부 색이 이상해"): 재생 막대 둥근 위 모서리 뒤로 다이어리 배경이 보이게 – 막대를 모서리 크기만큼 위로 겹침 */
 html body #lyr+#selbar:not(.show)+#ctl{position:relative;margin-top:-22px}
 /* 2.9.4 (오너: "설명글들때문에 너무 어려워보여 아이콘 하나만 남겨놓고 그걸누르면 설명이 있겠구나라고 인식하게만하고 접어줘 설정 모든항목에 대해서"): 설정의 설명 글은 접고 ⓘ 를 누르면 펼침 */
+html body #setQ{flex:none;display:flex;align-items:center;gap:8px;margin:10px 16px 6px;padding:0 6px 0 12px;height:44px;border:2px solid #fbe6d9;border-radius:14px;background:#fff;color:var(--cocoa);box-sizing:border-box}
+html body #setQ:focus-within{border-color:#ff8a6b}
+html body #setQ svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;opacity:.7}
+html body #setQ input{flex:1;min-width:0;height:100%;border:0;outline:0;padding:0;margin:0;background:transparent;color:inherit;font:500 16px var(--sans)}
+html body #setQ input::placeholder{color:var(--mute);opacity:1}
+html body #setQx{flex:none;width:36px;height:36px;border:0;border-radius:50%;padding:0;background:transparent;color:inherit;font:600 15px var(--sans)}html body #setQx[hidden]{display:none}
+html.dark body #setQ{background:#2a2522;border-color:#4a403a;color:#f1e7dd}
+html body #sheetSet.sqOn{height:88%}
+html body #sheetSet .sqNo{display:none!important}
+html body #setQn{font-size:calc(var(--b2)*var(--tm,1));color:var(--mute);margin:6px 2px 10px;line-height:1.5}
+html body #setQn button{display:block;width:100%;box-sizing:border-box;text-align:left;margin:8px 0 0;padding:11px 14px;border:1.5px solid #fbe6d9;border-radius:14px;background:#fff;color:var(--cocoa);font:700 calc(var(--b2)*var(--tm,1)) var(--sans)}
+html body #setQn button small{display:block;font-weight:400;font-size:calc(var(--s1)*var(--tm,1));color:var(--mute);margin-top:2px}
+html.dark body #setQn button{background:#2a2522;border-color:#4a403a;color:#f1e7dd}
 html body #sheetSet .inf:not(.show){display:none!important}
 html body #sheetSet .infB{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;margin:0 0 0 6px;padding:0;border:1.5px solid var(--mute);border-radius:50%;background:transparent;color:var(--mute);font:italic 700 13px/1 Georgia,serif;vertical-align:middle;cursor:pointer;box-shadow:none;min-height:0}
 html body #sheetSet .infB.on{background:var(--mute);color:#fff}
@@ -3088,19 +3108,19 @@ html.boot.dark{background-color:#1d1a18}
         <button class="btn g" id="bPickClr">선택 해제</button>
       </div>
       <div class="l sync"><span id="syncInfo" style="flex:1">동기화 전</span><button class="btn g" id="bSyncNow"><svg class="i s"><use href="#i-sync"/></svg> 동기화</button></div>
-      <div class="tagline"><!-- 2.12.5 (오너: "맨 밑 글은 빼고 로고만") 글 뺌 · 로고만 --><span id="tagL0" hidden>영어</span><span id="tagL" hidden>영어</span><span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div>
+      <div class="tagline"><!-- 2.12.5 (오너: "맨 밑 글은 빼고 로고만") 글 뺌 · 로고만 --><span id="tagL0" hidden>영어</span><span id="tagL" hidden>영어</span><span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말앤말</b></span></div>
     </div>
   </aside>
-  <div id="vocWrap"><div class="wrapTop"><button type="button" class="lgHome" id="vocHome" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button><b id="vocTt">단어장</b></div><iframe id="vocFrame" title="단어장"></iframe></div>
+  <div id="vocWrap"><div class="wrapTop"><button type="button" class="lgHome" id="vocHome" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말앤말</small></button><b id="vocTt">단어장</b></div><iframe id="vocFrame" title="단어장"></iframe></div>
   <div id="jaWrap"><iframe id="jaFrame" title="일본어 드라마"></iframe></div>
   <div id="topTint" aria-hidden="true"></div>
   <div id="u2Why" role="dialog" aria-label="왜 말앤말?"></div>
   <main id="main">
     <header id="top">
-      <button class="ic lgHome" id="u2Back" type="button" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button>
+      <button class="ic lgHome" id="u2Back" type="button" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말앤말</small></button>
       <button class="ic" id="u2Prev" type="button" title="이전 화면" aria-label="이전 화면"><b aria-hidden="true">‹</b><small>이전</small></button>
       <button class="ic" id="bList" title="재생목록"><svg class="i"><use href="#i-plist"/></svg><span>목록</span></button>
-      <div id="tt"><div id="tTitle"><span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
+      <div id="tt"><div id="tTitle"><span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말앤말</b></span></div><div id="tSub">재생목록에서 날짜를 고르세요</div></div><div id="syncBar"></div><div id="tStat" aria-live="polite"></div>
       <button id="upd" title="새 버전">업데이트 ↻</button><span id="syncChip"></span>
       
       <button class="ic" id="bVoc" title="단어 복습 (드라마에 나온 단어 카드)"><svg class="i"><use href="#i-voc2"/></svg><span>단어 복습</span></button>
@@ -3117,7 +3137,7 @@ html.boot.dark{background-color:#1d1a18}
     <div id="modeBar" role="tablist"><button data-m="home">처음으로</button><button data-m="diary" class="on">다이어리</button><button data-m="talk">AI와 대화</button><button data-m="it" style="display:none">통역</button></div>
     <button id="bFocusOut" title="원래대로"><svg class="i"><use href="#i-min"/></svg></button>
 <div id="homeMain"></div>
-<nav id="ndNav" aria-label="아래 메뉴"><button type="button" data-g="lg"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>라운지</span></button><button type="button" data-g="fr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg><span>친구</span></button><button type="button" data-g="ch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>대화방</span><i id="ndNavN" hidden></i></button><button type="button" data-g="vt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><rect x="9.25" y="12.25" width="5.5" height="4.5" rx="1"/><path d="M10.5 12.25v-1.25a1.5 1.5 0 0 1 3 0v1.25"/></svg><span>자료함</span></button><button type="button" data-g="me"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/></svg><span>내정보</span></button></nav>
+<nav id="ndNav" aria-label="아래 메뉴"><button type="button" data-g="lg"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>라운지로</span></button><button type="button" data-g="fr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg><span>친구</span></button><button type="button" data-g="ch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>대화방</span><i id="ndNavN" hidden></i></button><button type="button" data-g="vt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><rect x="9.25" y="12.25" width="5.5" height="4.5" rx="1"/><path d="M10.5 12.25v-1.25a1.5 1.5 0 0 1 3 0v1.25"/></svg><span>자료함</span></button><button type="button" data-g="me"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/></svg><span>내정보</span></button></nav>
 <div id="moreHint" aria-hidden="true"><button type="button" tabindex="-1">아래에 더 있어요 <i>⌄</i></button></div>
 <div id="talkMain">
   <div class="tkbar"><b>AI와 대화</b><button type="button" class="flChip" id="tkLang" aria-haspopup="true" aria-expanded="false"></button><span id="tkBarS"></span><button class="btn g" id="tkMine">📒 지난 대화 다시 보기</button></div>
@@ -3159,7 +3179,7 @@ html.boot.dark{background-color:#1d1a18}
   </div>
 </div>
 <div id="itp" role="dialog" aria-modal="true" aria-label="통역">
-  <div id="itTop"><button id="itBack" class="lgHome" type="button" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말<span class="nN">N</span>말</small></button><b class="itTt">통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
+  <div id="itTop"><button id="itBack" class="lgHome" type="button" title="말앤말 처음 화면으로" aria-label="말앤말 처음 화면으로"><i aria-hidden="true"></i><small>말앤말</small></button><b class="itTt">통역</b><button type="button" class="flChip" id="itLang" aria-haspopup="true" aria-expanded="false"></button></div>
   <div class="scrT" data-scr="3"><div class="scrTx"><h2 class="u2H">통역</h2><p class="u2Hs">마주 앉은 사람과 한국어 ↔ 영어</p></div></div>
   <div class="itSide you"><div class="itL"><span id="itYouL">English · for you</span><span id="itYouS"></span></div><div id="itLogY"></div><div class="itFixH" id="itFixHY" lang="en"></div><div class="itBig" id="itEn" lang="en">Hi! Speak in English. I will show it in Korean.</div></div>
   <div id="itGrip" role="separator" aria-orientation="horizontal" aria-label="위아래 대화 칸 크기 조절 · 끌어서 바꾸고 두 번 누르면 처음대로" title="끌어서 위아래 칸 크기 조절"><i></i></div>
@@ -3255,7 +3275,10 @@ html.boot.dark{background-color:#1d1a18}
 <div id="meEd" role="dialog" aria-modal="true" aria-label="내 정보 수정" hidden></div>
 <div class="sheet" id="sheetSet">
   <div class="hd"><b>설정 <small id="setVer"></small></b><button class="btn g" data-close>닫기</button></div>
+  <!-- 2.19.1 (오너: "설정 에서 맨위나 맨 아래에 검색이 떠있으면 좋겠어") -->
+  <div id="setQ" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="setQi" type="text" inputmode="search" enterkeyhint="search" maxlength="30" placeholder="설정 찾기 (예: 글자 크기, 알림)" aria-label="설정 찾기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="setQx" aria-label="찾기 지우기" hidden>✕</button></div>
   <div class="bd">
+    <div id="setQn" role="status" hidden></div>
     <button type="button" id="meCard" hidden><i class="meF" aria-hidden="true"></i><span class="meTx"><b id="meCN"></b><small id="meCB"></small></span><em>내 정보 수정 ›</em></button>
     <!-- 2.8.5 (오너: "설정에 홈화면에추가 메뉴를 만들어서 자동으로 해주면안돼? 브라우져를 인식해서"): 맨 위 · 이미 홈 화면 앱이면 안 보임 -->
     <!-- 2.8.8 (오너: "사용자별 월별및총누계이용시간 … 각자의 사용자에게도 설정 맨 윗줄에 넣어줘") -->
@@ -3342,7 +3365,7 @@ html.boot.dark{background-color:#1d1a18}
       <div class="aknote">키는 이 휴대폰 안에만 저장되고, 질문할 때 Google Gemini로만 보냅니다. 키 만들기: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> → Create API key → 복사</div>
     </div>
     <div class="set" id="acctSet" style="display:none"><div class="lb">구독 계정</div>
-      <div style="display:flex;align-items:center;gap:10px"><span id="acctV" style="flex:1;font-size:calc(var(--b2)*var(--tm,1));word-break:break-all"></span><button class="btn g" id="bLogout">로그아웃</button></div>
+      <div style="display:flex;align-items:center;gap:10px"><span id="acctV" style="flex:1;font-size:calc(var(--b2)*var(--tm,1));word-break:break-all"></span><button class="btn g" id="bLogout">로그아웃</button></div><div id="telSet"></div>
       <div style="font-size:calc(var(--s1)*var(--tm,1));color:var(--mute);margin-top:6px">로그아웃하면 이 기기에 받은 다이어리 파일도 지워져요.</div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="bOutAll">다른 기기 모두 로그아웃</button><span id="delAcctBox"><button class="btn g" id="bDelAcct" style="color:#c0392b">계정 삭제</button></span></div>
       <div style="font-size:calc(var(--s1)*var(--tm,1));color:var(--mute);margin-top:6px">휴대폰을 잃어버렸거나 다른 기기에 로그인해 둔 것이 걱정되면 [다른 기기 모두 로그아웃]을 누르세요. 이 기기만 남아요.</div>
@@ -3353,7 +3376,7 @@ html.boot.dark{background-color:#1d1a18}
     <div class="set"><div class="lb">저장 공간 <span id="useV"></span></div>
       <button class="btn g" id="bWipe">기기에 받은 파일 모두 지우기</button>
     </div>
-    <div class="setfoot"><div><span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span> (Mal N Mal) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
+    <div class="setfoot"><div><span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말앤말</b></span> (Mal N Mal) · <a href="guide/" class="guideL" target="_blank" rel="noopener">사용 설명서</a></div>
       <div class="ctc">문의 메일: <a href="mailto:help@malnmal.com">help@malnmal.com</a></div>
       <div class="ctc lgl"><a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="https://malnmal.com/legal/oss.html" target="_blank" rel="noopener">오픈소스 라이선스</a></div>
       <div class="h">조작</div><ul><li>말풍선 탭 = 소리 듣기 (멈춰 있으면 그 문장 하나만 · 재생 중이면 그 문장부터 이어서 · 튜닝 옆 '말풍선 음소거'를 체크하면 위치만 옮김)</li><li>길게 누르기 = 메뉴 (AI 강사 · 이 문장 반복 · 여러 문장 고르기)</li><li>⏪ ⏩ 이전/다음 말풍선 (누르고 있으면 계속)</li><li>⏮ 그날 처음으로 (한 번 더 = 이전 날) · ⏭ 다음 날</li></ul>
@@ -3366,7 +3389,7 @@ html.boot.dark{background-color:#1d1a18}
   <div class="gbox">
     <img src="img/intro.jpg" alt="" class="gintro">
     <img src="icon-192.png" alt="" class="glogo">
-    <h2><span class="mtl big" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span>에 오신 걸 환영해요</h2>
+    <h2><span class="mtl big" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말앤말</b></span>에 오신 걸 환영해요</h2>
     <div class="gsub">드라마로 듣고, AI와 영어로 말해요</div>
     <div id="gA2" class="a2" style="display:none"></div>
     <div id="gMsg"></div>
@@ -3405,9 +3428,9 @@ html.boot.dark{background-color:#1d1a18}
 <script>
 'use strict';
 /* =========================================================
-   말앤말 (Mal N Mal · 옛 이름 말N말 · 말통 (Maltong), 옛 이름 Airport Diaries Player) – client
+   말앤말 (Mal N Mal) – client
    ========================================================= */
-var MK_HTML = '<span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말<span class="nN">N</span>말</b></span>';   // 1.57.0 글자 스티커 → 2.3.9 (오너: "기존 말통은 없어지는거야 새로운 이모티콘 밑에 말통이라고써"): 이모티콘 + 말앤말
+var MK_HTML = '<span class="mtl" role="img" aria-label="말앤말"><i aria-hidden="true"></i><b>말앤말</b></span>';   // 1.57.0 글자 스티커 → 2.3.9 (오너: "기존 말앤말은 없어지는거야 새로운 이모티콘 밑에 말앤말이라고써"): 이모티콘 + 말앤말
 const $ = s => document.querySelector(s);
 const au = $('#au');
 /* 1.63.0 (오너: "위 흐린 건 똑같아 · 난 사파리 아니고 크롬"): iOS 26 브라우저는 상태 표시줄 아래 약 40pt까지 흐리게 덮음 → iPhone·iPad 브라우저에서만
@@ -3549,7 +3572,7 @@ function thUI() { const t = S.theme || 'auto'; document.querySelectorAll('#thSeg
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#thSeg button'); if (!b) return; S.theme = b.dataset.t; saveS(); themeApply(); thUI(); });
 /* 2.8.8 (오너: "다크모드 자동이 우선으로 해주고 설정에서 끌수있게 해줘"): 기본 = 자동 · 끄기 = 늘 밝게 · 지금 어떤 화면인지 */
 function thNow() { const e = $('#thNow'); if (e) e.textContent = (S.theme || 'auto') === 'auto' ? '지금: ' + (DK_ON ? '어두운 화면' : '밝은 화면') + ' (휴대폰 설정 따라)' : (S.theme === 'light' ? '꺼짐' : '늘 켜짐'); }
-/* 2.9.13 (오너: "말통 메인화면 배경에는 귀여운 애니 캐릭터가 가끔 움직이며 돌아다니는 여행하듯이 모션이 있으면 좋을것 같은데"):
+/* 2.9.13 (오너: "말앤말 메인화면 배경에는 귀여운 애니 캐릭터가 가끔 움직이며 돌아다니는 여행하듯이 모션이 있으면 좋을것 같은데"):
    처음 화면 맨 위 띠에서 가끔 (30~60초마다) 캐릭터 하나가 여행 가방을 끌고 지나감 · 가운데쯤 멈춰 인사 · 로고·단추 뒤로 지나가서 화면을 가리지 않음
    설정에서 끌 수 있음 · 휴대폰의 '움직임 줄이기'가 켜져 있으면 안 나옴 */
 /* 2.9.16 (오너: "캐릭터 지나가고나서 일이초후에 다음 캐릭터가 나오고 이전 캐릭터는 아래로 내려와서 움직이게 해줘봐 메뉴들은 가리지 말고 뒤로"):
@@ -3786,7 +3809,7 @@ function walkGo() {
   const [pic, hi] = pk, W = top.clientWidth - clipR, ltr = WALK_N % 2 === 0;
   const el = document.createElement('div'); el.className = 'wk'; el.innerHTML = `<i style="background-image:url(img/ui/${pic}.webp)"></i><b>${esc(hi)}</b>`; box.appendChild(el);
   const lg = walkLogo();
-  if (lg) {   // 2.9.16 (오너: "내려오는 자리는 말통 로고타고 내려오는 느낌"): 오른쪽에서 걸어와 로고 옆에서 인사 → 로고에 폴짝 올라타 미끄러져 아래 화면으로
+  if (lg) {   // 2.9.16 (오너: "내려오는 자리는 말앤말 로고타고 내려오는 느낌"): 오른쪽에서 걸어와 로고 옆에서 인사 → 로고에 폴짝 올라타 미끄러져 아래 화면으로
     const lr = lg.getBoundingClientRect(), s0 = Math.round(lr.right - tr.left + 2), a = W + 6, wt = Math.max(3000, (a - s0) * 34), dur = wt + 1800;
     WALK_ON = 1;
     const an = el.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${s0}px)`, offset: wt / dur }, { transform: `translateX(${s0}px)` }], { duration: dur, easing: 'linear', fill: 'forwards' });
@@ -3912,7 +3935,7 @@ addEventListener('resize', tzLater); document.addEventListener('visibilitychange
 
 /* ---------- server bridge: Apps Script JSON API (or google.script.run inside Apps Script) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbzMlKBwzCpurXVkelyCOqehYEasSj-Ks_ulijYesPGcEVwKRQm9NqRdNucFWEevro49vw/exec';
-const API_FN = { jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myProg: a => ({ fn: 'myProg', d: a[0] }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '', lv: a[3] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), viewChan: a => ({ fn: 'viewChan', k: a[0] || '' }), setChan: a => ({ fn: 'setChan', to: a[0], from: a[1] || '' }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => Object.assign({ fn: 'code', email: a[0] }, a[1] || {}), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
+const API_FN = { gcode: a => ({ fn: 'gcode', code: a[0].code, ver: a[0].ver, nonce: a[0].nonce, ru: a[0].ru }), jaProg: a => ({ fn: 'jaProg', n: a[0], s: a[1] || '' }), dayProg: a => ({ fn: 'dayProg', d: a[0], trk: a[1] || '' }), myProg: a => ({ fn: 'myProg', d: a[0] }), myRole: a => ({ fn: 'myRole', op: a[0], rt: a[1] || '', fl: a[2] || '', lv: a[3] || '' }), setTrack: a => ({ fn: 'track', role: a[0], disc: a[1] }), viewChan: a => ({ fn: 'viewChan', k: a[0] || '' }), setChan: a => ({ fn: 'setChan', to: a[0], from: a[1] || '' }), setHero: a => ({ fn: 'hero', first: a[0], last: a[1], g: a[2] }), cfg: a => ({ fn: 'cfg' }), login: a => Object.assign({ fn: 'login' }, a[0]), sendCode: a => Object.assign({ fn: 'code', email: a[0] }, a[1] || {}), ask: a => ({ fn: 'ask', q: a[0], ctx: a[1] }), listLibrary: a => ({ fn: 'lib', disc: S.vdisc || '', fresh: a[0] ? 1 : '' }), mailTo: a => ({ fn: 'mailto', addr: a[0] }), catchup: a => ({ fn: 'catchup' }), startAt: a => ({ fn: 'startAt', at: a[0] }), getChunk: a => ({ fn: 'chunk', id: a[0], s: a[1], n: a[2] }), getText: a => ({ fn: 'text', id: a[0] }),  };
 async function gs(fn, ...args) { return gs1(fn, ...args); }
 async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
@@ -3934,7 +3957,7 @@ async function gs1(fn, ...args) {
 }
 
 /* ---------- subscription: the player is free, the diary DB goes only to people on the owner's roster ---------- */
-const OPEN_FN = { cfg: 1, login: 1, sendCode: 1 };
+const OPEN_FN = { cfg: 1, login: 1, sendCode: 1, gcode: 1 };
 const SRV_BUSY = '서버가 잠깐 바빠요 · 잠시 뒤 다시 해 주세요';   /* 2.15.4 회원에게 '서버 500' · 개발자용 말이 보이던 것 */
 const NET_NO = '인터넷 연결이 없어요 · 연결을 확인하고 다시 눌러 주세요', NET_SLOW = '인터넷이 약해서 서버 답이 오지 않았어요 · 다시 눌러 주세요';
 /* 2.15.4 서버에 부탁할 때마다 기다리는 한도: 연결은 됐는데 답이 안 오는 곳(엘리베이터 · 지하 · 약한 신호)에서 끝없이 기다리던 것.
@@ -4010,10 +4033,10 @@ function a2Daily() {
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-a2]'); if (!b) return;
-  const vf = /[?&]vf=([A-Za-z0-9-]{10,12})/.exec(location.search), u = location.origin + location.pathname + (vf ? '?vf=' + vf[1] : ''), k = b.dataset.a2;   /* 2.9.91 친구 초대 코드는 바깥 브라우저로 넘김 */
+  const vf = /[?&]vf=([A-Za-z0-9-]{10,12})/.exec(location.search), kf = vf && /[?&]kf=([A-Za-z0-9_-]{24})(?![A-Za-z0-9_-])/.exec(location.search), vq = vf ? '?vf=' + vf[1] + (kf ? '&kf=' + kf[1] : '') : '', u = location.origin + location.pathname + vq, k = b.dataset.a2;   /* 2.19.0 kf = 방장 열쇠 지문도 함께 */   /* 2.9.91 친구 초대 코드는 바깥 브라우저로 넘김 */
   if (k === 'inst' && a2Evt) { const ev = a2Evt; a2Evt = null; try { await ev.prompt(); await ev.userChoice; } catch (x) { } a2Fill(); }
   else if (k === 'ext') location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u);   // 1.59.5
-  else if (k === 'chrome') location.href = 'intent://' + location.host + location.pathname + (vf ? '?vf=' + vf[1] : '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
+  else if (k === 'chrome') location.href = 'intent://' + location.host + location.pathname + vq + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
   else if (k === 'copy') { try { await navigator.clipboard.writeText(u); toast('주소를 복사했습니다\nSafari(안드로이드는 Chrome) 주소창에 붙여 넣으세요', 4000); } catch (x) { prompt('이 주소를 복사해 Safari(안드로이드는 Chrome)에서 여세요', u); } }
 });
 /* 2.14.7 (오너: "카톡으로 친구 초대를 하면 앱이 깔려 있는데도 도메인 주소로 가는데?"): 안드로이드 브라우저(카톡 안 · 삼성 인터넷 · 크롬)에서
@@ -4024,8 +4047,9 @@ document.addEventListener('click', async e => {
     const vf = /[?&]vf=([A-Za-z0-9-]{10,12})/.exec(location.search);
     if (!vf || /[?&]na=1/.test(location.search) || !/Android/i.test(navigator.userAgent)) return;
     if (window.Capacitor || matchMedia('(display-mode: standalone)').matches) return;
-    const back = location.origin + location.pathname + '?vf=' + vf[1] + '&na=1';
-    const go = () => { location.href = 'intent://' + location.host + '/?vf=' + vf[1] + '#Intent;scheme=https;package=com.airportdiaries.app;S.browser_fallback_url=' + encodeURIComponent(back) + ';end'; };
+    const kf0 = /[?&]kf=([A-Za-z0-9_-]{24})(?![A-Za-z0-9_-])/.exec(location.search), vq = '?vf=' + vf[1] + (kf0 ? '&kf=' + kf0[1] : '');
+    const back = location.origin + location.pathname + vq + '&na=1';
+    const go = () => { location.href = 'intent://' + location.host + '/' + vq + '#Intent;scheme=https;package=com.airportdiaries.app;S.browser_fallback_url=' + encodeURIComponent(back) + ';end'; };
     const bar = document.createElement('div'); bar.id = 'appOpen'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '앱으로 열기');
     bar.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99999;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#fff;color:#1d2a44;box-shadow:0 6px 24px rgba(0,0,0,.18);font:600 15px/1.35 var(--sans)';
     bar.innerHTML = '<span style="flex:1;word-break:keep-all">앱이 깔려 있으면<br>앱에서 열 수 있어요</span><button type="button" id="appOpenGo" style="white-space:nowrap;border:0;border-radius:12px;padding:10px 14px;background:#2f7ee8;color:#fff;font:700 15px var(--sans)">앱으로 열기</button><button type="button" id="appOpenX" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#7a869a;padding:4px 6px">✕</button>';
@@ -4168,7 +4192,20 @@ function loadGIS() {
   }));
 }
 /* 2.16.0 스토어 앱의 구글 로그인 부품 (GoogleLogin.signIn({clientId}) → {idToken, name} · 거절 code: cancel 닫음 · none 휴대폰에 구글 계정 없음) – 부품이 없는 앱에서는 전처럼 메일 코드만 */
-function gNat() { try { const C = window.Capacitor; return !!(C && ivNat() && C.getPlatform() === 'android' && C.isPluginAvailable('GoogleLogin')); } catch (e) { return false; } }
+/* 2.16.2 윈도우용 앱(KDP_DESKTOP): PC 브라우저에서 구글 로그인 → 한 번 쓰는 code 를 서버(gcode)가 구글 증표로 바꿔 줌. 서버에 데스크탑용 번호(gidD)가 있을 때만 단추가 보임 */
+const gDesk = () => !!(AUTH.gidD && window.KDP_DESKTOP && KDP_DESKTOP.google);
+let gDn = 0;
+async function gDeskGo() {
+  if ($('#gate').classList.contains('busy')) return; const n = ++gDn, on = () => n === gDn && $('#gate').classList.contains('show');   /* 다시 누르면 새로 시작 (앞의 것은 앱이 버림) */
+  gateMsg('브라우저에서 구글 로그인을 마쳐 주세요.\n끝나면 이 창으로 돌아와요.');
+  try {
+    const g = await KDP_DESKTOP.google(AUTH.gidD); if (!on()) return;
+    gateBusy(true); gateMsg('확인 중…'); let x; try { x = await gs('gcode', g); } finally { gateBusy(false); }
+    if (x.name && !$('#gName').value) $('#gName').value = String(x.name).slice(0, 40);
+    doLogin({ type: 'google', cred: x.cred, ref: localStorage.getItem('kdp.ref') || '' });
+  } catch (e) { if (on()) gateMsg(e && e.code === 'cancel' ? '구글 로그인을 마치지 않았어요. 다시 누르거나 메일 인증코드로 로그인해 주세요.' : /인증코드로/.test((e && e.message) || '') ? e.message : '구글 로그인을 하지 못했어요. 다시 누르거나 메일 인증코드로 로그인해 주세요.', !(e && e.code === 'cancel')); }
+}
+function gNat() { if (gDesk()) return true; try { const C = window.Capacitor; return !!(C && ivNat() && C.getPlatform() === 'android' && C.isPluginAvailable('GoogleLogin')); } catch (e) { return false; } }
 let gNatOn = 0;
 async function gNatGo() {
   if (gNatOn || $('#gate').classList.contains('busy')) return; gNatOn = 1; let r = null;
@@ -4180,13 +4217,13 @@ async function gNatGo() {
   doLogin({ type: 'google', cred: r.idToken, ref: localStorage.getItem('kdp.ref') || '' });
 }
 async function renderGoogle() {
-  const box = $('#gGoogle');
+  const box = $('#gGoogle'); box.classList.toggle('desk', gDesk());
   /* 2.9.49 스토어 앱(Capacitor 웹뷰) 안에서는 구글이 로그인 창을 막으므로 구글 단추를 숨기고 이메일 인증코드만 */
-  if (AUTH.gid && gNat()) {   /* 2.16.0 안드로이드 스토어 앱(1.0.19~): 휴대폰의 구글 계정으로 바로 (휴대폰이 띄우는 계정 고르기 창 · 웹뷰 안 로그인 창이 아님) */
-    if (!$('#gNatBtn')) { $('#gGBtn').innerHTML = '<button type="button" id="gNatBtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google 계정으로 로그인</span></button>'; $('#gNatBtn').onclick = gNatGo; }
+  if ((AUTH.gid || gDesk()) && gNat()) {   /* 2.16.0 안드로이드 스토어 앱(1.0.19~): 휴대폰의 구글 계정으로 바로 (휴대폰이 띄우는 계정 고르기 창 · 웹뷰 안 로그인 창이 아님) */
+    if (!$('#gNatBtn')) { $('#gGBtn').innerHTML = '<button type="button" id="gNatBtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google 계정으로 로그인</span></button>'; $('#gNatBtn').onclick = () => gDesk() ? gDeskGo() : gNatGo(); }
     box.style.display = ''; return;
   }
-  if (!AUTH.gid || typeof window.Capacitor !== 'undefined') { box.style.display = 'none'; return; }
+  if (!AUTH.gid || typeof window.Capacitor !== 'undefined' || window.KDP_DESKTOP) { box.style.display = 'none'; return; }
   try {
     await loadGIS();
     google.accounts.id.initialize({ client_id: AUTH.gid, callback: r => doLogin({ type: 'google', cred: r.credential, ref: localStorage.getItem('kdp.ref') || '' }), auto_select: false, cancel_on_tap_outside: true });
@@ -4296,7 +4333,7 @@ $('#bLogout').onclick = async () => {
 async function authBoot() {
   try {
     const c = await gs('cfg');
-    AUTH.req = !!c.auth; AUTH.gid = c.gid || ''; AUTH.v = String(c.v || ''); localStorage.setItem('kdp.sv', AUTH.v);
+    AUTH.req = !!c.auth; AUTH.gid = c.gid || ''; AUTH.gidD = c.gidD || ''; AUTH.v = String(c.v || ''); localStorage.setItem('kdp.sv', AUTH.v);
     AUTH.kk = String(c.kk || ''); localStorage.setItem('kdp.ivkey', AUTH.kk);   /* 2.9.65 카카오 JavaScript 키 (공개용 · 서버 5.19.1 cfg) */
     if (c.ai) { AUTH.ai = String(c.ai); localStorage.setItem('kdp.ai', AUTH.ai); } aiNoteSet();   // 1.47.0: 실제로 답하는 AI 모델 (서버 v5.9.3+)   // 1.42.0: 서버 버전
     localStorage.setItem('kdp.areq', AUTH.req ? '1' : '0'); localStorage.setItem('kdp.gid', AUTH.gid);
@@ -5857,7 +5894,32 @@ function useUI() {
 setInterval(useTick, 15000);
 setInterval(useFlush, 5 * 60000);
 document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
-function openSet() { useTick(); useUI(); setTimeout(() => { try { msPrep(); } catch (e) { } }, 700);   /* 2.10.26 속도: 알림음 미리 듣기 소리는 설정 창이 열린 뒤에 만듦 */
+/* 2.19.1 설정 찾기: 이름과 아래 낱말(같은 뜻의 말)로 거르고, 없으면 설명 글에서 한 번 더. 숨겨 둔 설정은 그대로 숨어 있음.
+   [대화방] → [내정보]에 있는 것은 자리를 알려 주고 그리로 감 */
+const SQ_KW = { meCard: '내 정보 이름 사진 얼굴 프로필 별명 소개', useLine: '이용 시간', gemSet: '요금 사용량 잔액', a2Link: '설치 바로가기 앱', heroSet: '주인공 이름', jaTrk: '일본어 이야기 역할', trkSet: '분야 직업 트랙 역할 채널', myRoleSet: '나만의 드라마 맞춤형 직접 역할 파일', thSet: '어두운 화면 밤 검은 테마 밝기 색', walkSet: '걷는 움직이는 그림', vtAiSet: '번역 오타 맞춤법 도우미 인공지능', guideLink: '도움말 사용법 안내', bTut: '도움말 안내', bHTut: '도움말 안내', bWhy: '소개 안내', u2Set: '예전 화면 옛 화면', paceBox: '진도 따라잡기 처음부터', msSet: '소리 효과음 종소리', txsSet: '글씨 폰트 크게 작게 확대', fe: '글씨 폰트 크게 작게 자막', fk: '글씨 폰트 크게 작게 자막', ko: '한국어 해석 자막', sv: '문법', gl: '뜻풀이', ph: '얼굴', wake: '꺼짐 자동 잠금 배터리', office: '회사 조용히 음소거', gx: '쉐도잉 섀도잉 쉬는 시간 간격', rate: '빠르게 느리게 배속', akKeyBox: '열쇠 인공지능', acctSet: '로그인 로그아웃 탈퇴 회원 메일 이메일 요금 결제 다른 기기', bWipe: '용량 지우기 삭제 정리 캐시 파일' };
+const SQ_ME = [['알림 설정', '알림 설정', '소리 벨 진동 방해금지 조용한 방 푸시'], ['자료함 비밀번호 바꾸기', '비밀번호 변경', '암호 비번 잠금'], ['지문 · 얼굴로 자료함 열기', '자료함 보안 설정', '생체 지문 얼굴 인식 로그인 잠금', 1], ['지문 · 얼굴로 대화방 잠그기', '자료함 보안 설정', '생체 지문 얼굴 인식 잠금', 1], ['복구 번호', '자료함 보안 설정', '비밀번호 잊었을 때 분실'], ['다른 기기 연동', '다른 기기 연동', '컴퓨터 PC 피씨 태블릿 아이패드 연결 QR'], ['코드로 친구 연결', '코드로 친구 연결', '친구 추가 등록'], ['읽음 · 접속 표시', '읽음 · 접속 표시', '온라인 오프라인 촌수 입력 중 숨기기'], ['사용량 보기', '사용량 보기', '통화 전화 한도 무료 남은 횟수'], ['언어 / 표시 설정', '언어 / 표시 설정', '엔터 키 새 창']];
+function setFind(v) {
+  const sh = $('#sheetSet'), bd = sh.querySelector('.bd'), n = $('#setQn'), nm = s => String(s || '').toLowerCase().replace(/[\s·]+/g, ''), W = String(v || '').split(/\s+/).map(nm).filter(Boolean);
+  bd.querySelectorAll('.sqNo').forEach(e => e.classList.remove('sqNo')); $('#setQx').hidden = !v; sh.classList.toggle('sqOn', !!W.length); n.hidden = true; n.textContent = ''; if (!W.length) return;
+  const kw = e => [e, ...e.querySelectorAll('[id]')].map(x => SQ_KW[x.id] || '').join(' '), hit = s => { const T = String(s || '').split(/\s+/).map(nm).filter(Boolean), P = T.map((x, i) => T.slice(i, i + 6).join('')); return W.every(w => T.some(x => x.includes(w)) || P.some(x => x.startsWith(w))); }   /* 띄어 쓴 말은 낱말 첫머리부터 이어서만 ('전화'가 '예전 화면'에 안 걸리게) */, K = [...bd.children].filter(e => e !== n);
+  const tx = (e, all) => { let s = ''; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const p = w.currentNode.parentElement; if (all || !p.closest('.inf, .infB, [style*="color:var(--mute)"]')) s += w.currentNode.data + ' '; } return s; };
+  let hid = 0; const run = all => { let c = 0; K.forEach(e => {
+    const L = [...e.querySelectorAll('label.sw')].filter(x => x.style.display !== 'none'); let ok;
+    if (e.matches('.setfoot')) ok = hit('이용약관 개인정보처리방침 오픈소스 라이선스 문의 메일 도움말 조작 반복 버튼 단축키 PC') || (all && hit(tx(e, 1)));
+    else if (L.length > 1) {   /* 스위치가 여럿인 묶음: 묶음 이름이 맞으면 모두, 아니면 맞는 스위치만 */
+      const lb = e.querySelector(':scope > .lb'), h = (lb ? tx(lb, 1) : '') + ' ' + (SQ_KW[e.id] || ''); ok = !!lb && hit(h);
+      if (!ok) { const go = x => { let on = false; [...x.children].forEach(y => { if (y === lb) return; if (y.matches('label.sw')) { on = hit(h + ' ' + tx(y, 1) + ' ' + kw(y)); ok = (on && y.style.display !== 'none') || ok; y.classList.toggle('sqNo', !on); } else if (y.querySelector('label.sw')) go(y); else y.classList.toggle('sqNo', !on); }); }; go(e); }
+    } else ok = hit(tx(e, all) + ' ' + kw(e));
+    e.classList.toggle('sqNo', !ok); if (ok && L.length > 1 && !L.some(x => x.getClientRects().length)) { e.classList.add('sqNo'); hid++; } else if (ok) { if (e.getClientRects().length) c++; else hid++; } }); return c; };
+  const vo = vltOk(), me0 = SQ_ME.filter(x => hit(x.slice(0, 3).join(' '))), me = me0.filter(x => vo && (!x[3] || (window.KDP_VKEY && window.KDP_VKEY.bio))); let c = run(0); if (!c && !me.length) c = run(1);
+  if (!c && !me.length) { n.textContent = me0.length && !vo ? '[대화방] → [내정보]에 있는 설정이에요. 대화방을 쓸 수 있게 되면 볼 수 있어요.' : me0.length ? '지문 · 얼굴로 열기는 플레이스토어에서 받은 안드로이드 앱에서 쓸 수 있어요.' : hid ? '지금 고른 언어나 등급에서는 쓰지 않는 설정이에요.' : '찾는 설정이 없어요. 다른 말로 찾아보세요.'; n.hidden = false; }
+  else if (me.length) { if (!c) n.textContent = ''; me.forEach(x => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.textContent = x[0]; s.textContent = '[내정보] → [' + x[1] + ']에 있어요 · 누르면 [내정보]로 가요'; b.appendChild(s); b.onclick = () => { closeAll(); vltOpen('me'); }; n.appendChild(b); }); n.hidden = false; }
+  bd.scrollTop = 0;
+}
+$('#setQi').oninput = e => setFind(e.target.value);
+$('#setQi').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); else if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); e.target.value = ''; setFind(''); } };
+$('#setQx').onclick = () => { const i = $('#setQi'); i.value = ''; setFind(''); i.focus(); };
+function openSet() { $('#setQi').value = ''; setFind(''); useTick(); useUI(); setTimeout(() => { try { msPrep(); } catch (e) { } }, 700);   /* 2.10.26 속도: 알림음 미리 듣기 소리는 설정 창이 열린 뒤에 만듦 */
   tipOnce('set', '설정: 글자 크기 · 채널 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); meCardUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
 function closeAll() { const lu = $('#lvUp'); if (lu) lu.classList.remove('on'); const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
@@ -5869,8 +5931,8 @@ function listShut() {
   if (k && was && MODE === 'diary') { U2SUB = k.slice(1); setMode('home'); const h = $('#homeMain'); if (h) h.scrollTop = 0; }
 }
 $('#bListClose').onclick = listShut;   // 1.62.4 (오너: "둘 다 닫기가 안 눌러져"): 1.62.0에서 이 줄이 위 줄의 // 설명 안으로 들어가 꺼져 있었음
-/* 1.59.10 (오너: "말통를 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말앤말 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
-/* 2.3.18 (오너: "처음으로 버튼 없애주고 말통 버튼으로 처음으로 가게해줘"): 드라마 다이어리·단어·표현 안의 ‹ 처음으로 단추를 없애고, 왼쪽 위 말앤말 로고가 처음 화면으로 */
+/* 1.59.10 (오너: "말앤말을 눌러도 처음 화면으로 가게 해 줘"): 제목 자리에 말앤말 로고가 있으면 처음 화면으로 (처음 화면이면 맨 위로), Day 제목이면 예전처럼 목록 */
+/* 2.3.18 (오너: "처음으로 버튼 없애주고 말앤말 버튼으로 처음으로 가게해줘"): 드라마 다이어리·단어·표현 안의 ‹ 처음으로 단추를 없애고, 왼쪽 위 말앤말 로고가 처음 화면으로 */
 $('#tt').onclick = () => { if ($('#itp').classList.contains('on')) { goHome(); return; } if (!$('#tTitle .mtl')) { openList(); return; } if (MODE !== 'home') { U2SUB = ''; setMode('home'); } else if (U2SUB) { U2SUB = ''; homeRender(); const h = $('#homeMain'); if (h) h.scrollTop = 0; } else { const h = $('#homeMain'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' }); } };
 /* ---------- ask AI about a line ---------- */
 let akI = -1;
@@ -6006,7 +6068,7 @@ $('#akPrev').onclick = () => { if (akI > 0) { akI--; akShow(); } };
 $('#akNext').onclick = () => { if (akI + 1 < cur.bubbles.length) { akI++; akShow(); } };
 /* optional: the user's OWN Gemini key, kept only on this phone; the app asks Gemini directly (without one: the server's daily share, see askAI) */
 const ASK_MODEL = 'gemini-flash-latest';
-const ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 영어 회화 선생님이다. 학습자는 'Airport Diaries'(공항 건설 현장의 PMC 건축가 이야기) 오디오로 영어를 공부한다. [문맥]에 나온 문장에 대한 학습자의 [질문]에 한국어로 답하라.\n- 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있거나 잘못 받아 적혀 있을 수 있다. [문맥]의 영어 문장과 비교해서 학습자가 말하려던 영어 문장을 추측하고, 맨 먼저 \"말씀하신 문장: <영어 문장>\"을 적어라 (영어 문장을 바꿔 묻는 질문이 아니면 이 줄은 생략).\n- 이어서 ① 그렇게 말해도 되는지 결론 한 줄 (⭕ 자연스러움 / 🔺 문법은 맞지만 어색함·뜻이 달라짐 / ❌ 틀림) ② 원래 문장과의 차이(문법·뉘앙스·상황)를 2~4줄 ③ 필요하면 더 자연스러운 영어 표현 1~2개와 한국어 뜻.\n- 다른 종류의 질문(단어 뜻, 발음, 문법 등)이면 그 질문에 맞게 바로 답한다.\n- 전체 12줄 이내. 제목·표·마크다운 기호(**, #) 없이 짧은 줄로. 영어 문장은 영어로 그대로 쓴다.";
+const ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 영어 회화 선생님이다. 학습자는 '말앤말'의 드라마(공항 건설 현장의 PMC 건축가 이야기) 오디오로 영어를 공부한다. [문맥]에 나온 문장에 대한 학습자의 [질문]에 한국어로 답하라.\n- 질문은 음성 입력이라 영어가 한글 소리대로 적혀 있거나 잘못 받아 적혀 있을 수 있다. [문맥]의 영어 문장과 비교해서 학습자가 말하려던 영어 문장을 추측하고, 맨 먼저 \"말씀하신 문장: <영어 문장>\"을 적어라 (영어 문장을 바꿔 묻는 질문이 아니면 이 줄은 생략).\n- 이어서 ① 그렇게 말해도 되는지 결론 한 줄 (⭕ 자연스러움 / 🔺 문법은 맞지만 어색함·뜻이 달라짐 / ❌ 틀림) ② 원래 문장과의 차이(문법·뉘앙스·상황)를 2~4줄 ③ 필요하면 더 자연스러운 영어 표현 1~2개와 한국어 뜻.\n- 다른 종류의 질문(단어 뜻, 발음, 문법 등)이면 그 질문에 맞게 바로 답한다.\n- 전체 12줄 이내. 제목·표·마크다운 기호(**, #) 없이 짧은 줄로. 영어 문장은 영어로 그대로 쓴다.";
 /* 1.63.0 일본어 Day에서 AI 강사 = 일본어 선생님 (서버로 물을 때는 [문맥] 맨 위 줄이 일본어 공부라고 알려 줌) */
 const JA_ASK_SYS = "너는 한국인 성인 학습자를 돕는 친절한 일본어 회화 선생님이다. 학습자는 애니메이션 덕후 '하루'가 온라인 친구를 만나러 가는 일본어 드라마 오디오로 일본어를 공부한다. [문맥]에 나온 일본어 문장에 대한 학습자의 [질문]에 한국어로 답하라.\n- 질문은 음성 입력이라 일본어가 한글 소리대로 적혀 있을 수 있다. [문맥]의 문장과 비교해 학습자가 말하려던 일본어 문장을 추측하고, 바꿔 묻는 질문이면 맨 먼저 \"말씀하신 문장: <일본어 (읽는 법)>\"을 적어라.\n- 이어서 ① 그렇게 말해도 되는지 결론 한 줄 (⭕ 자연스러움 / 🔺 어색함·뜻이 달라짐 / ❌ 틀림) ② 원래 문장과의 차이(문법·존댓말·뉘앙스)를 2~4줄 ③ 필요하면 더 자연스러운 표현 1~2개 (일본어 · 읽는 법 · 뜻).\n- 한자에는 히라가나 읽는 법을 괄호로 붙이고, 짧고 쉽게 답하라. 마크다운 표·제목은 쓰지 마라.";
 /* v1.15: subscribers ask through the server (the owner's key stays on the server): 유료 30 / 무료 3 a day; an own key is used first */
@@ -7504,7 +7566,7 @@ $('#itFlip').onchange = () => $('#itp').classList.toggle('flip', $('#itFlip').ch
    연결이 안 되면 예전 문장 통역(fn interp)으로. 통역 화면 [실시간] 칸을 끄면 예전 방식. */
 const LV_WS = ['v1beta.GenerativeService.BidiGenerateContentConstrained', 'v1alpha.GenerativeService.BidiGenerateContentConstrained', 'v1beta.GenerativeService.BidiGenerateContent'];
 const LV = { on: false, bad: 0, ss: null, cap: null, sec: 0, t0: 0, talk: 0, id: '', iv: 0, lastV: 0, lastSend: 0, renew: false };
-/* 2.3.12 (오너: "리플라이코치(귀뜸)의 문장인식력과 말통의 문장인식력이 차이가 너무 많이나"): 48k·44.1k → 16k 바꾸기를 귀뜸과 같게.
+/* 2.3.12 (오너: "리플라이코치(귀뜸)의 문장인식력과 말앤말의 문장인식력이 차이가 너무 많이나"): 48k·44.1k → 16k 바꾸기를 귀뜸과 같게.
    7.2 kHz 위를 거르는 필터(63탭) 뒤에 뽑음. 예전 = 샘플 몇 개 평균이라 8 kHz 위 소리(s·sh·ts·ch 같은 자음)가 낮은 소리로 접혀 들어와 받아쓰기가 흐려짐 */
 function lvMkRs(rate, emit) {
   const N = 63, fc = 7200 / rate, h = new Float32Array(N); let sum = 0;
@@ -8010,7 +8072,7 @@ function useLog(k, v) {
   try { localStorage.setItem('kdp.ulog', JSON.stringify(U)); } catch (e) { }
 }
 const PT_B = '기본 구독 (월 9,900원 · 연 99,000원)', PT_A = '상급 구독 (월 13,900원 · 연 139,000원)', PT_C = '맞춤형 (연 349,000원)';   /* 2.9.73 (오너: "맞춤형 가격도 보여줘") */
-const PT_BG = '다이어리 중급(B1·B2) 전체 · 단어장 · AI 하루 20번 · AI 대화 원어민 목소리 하루 40문장 · 통역 하루 50문장', PT_AG = '상급(C1) 에피소드 전체 · AI 하루 30번 · AI 대화 원어민 목소리 하루 120문장 · 통역 하루 100문장';
+const PT_BG = '다이어리 중급(B1·B2) 전체 · 단어장 · AI 하루 20번 · AI 대화 원어민 목소리 하루 40문장 · 통역 하루 50문장 · 전화 하루 20번 · 비공개 전화', PT_AG = '상급(C1) 에피소드 전체 · AI 하루 30번 · AI 대화 원어민 목소리 하루 120문장 · 통역 하루 100문장 · 전화 하루 20번 · 비공개 전화';
 function planTip() {
   const me = LIB && LIB.me; if (!me || me.plan === 'owner' || me.plan === 'max' || me.plan === 'comp' || me.cus || me.ended) return null;
   const U = uLog();
@@ -8030,6 +8092,12 @@ function planTipHTML(home) {
   const t = planTip(); if (!t) return '';
   if (home) { const x = localStorage.getItem('kdp.ptX') || ''; if (x.split('|')[0] === t.to && Date.now() - +(x.split('|')[1] || 0) < 7 * 864e5) return ''; }
   return `<div class="ptip">${home ? '<button class="ptX" aria-label="닫기">×</button>' : ''}💡 <b>${t.up ? '이 요금제가 더 나아요' : '이 요금제로도 충분해요'}: ${esc(t.to)}</b><br>${esc(t.why)}<small>${esc(t.get)}<br>바꾸기: 구독한 곳(스토어 앱의 구독 관리)에서 바꿀 수 있어요.</small></div>`;
+}
+/* 2.19.0 (오너 12-30 "무료/유료는 권고안 대로"): 무료 · 구독 회원의 전화 차이 */
+const telPaid = me => !!(me && me.plan && me.plan !== 'free' && !me.ended && !me.lite);
+function telHTML(me) {
+  if (!me || !me.plan) return ''; const p = telPaid(me), o = me.plan === 'owner', td = (h, on) => `<td${on ? ' class="on"' : ''}>${h}</td>`, tr = (n, a, b) => `<tr><th scope="row">${n}</th>${td(a, !p)}${td(b, p)}</tr>`;
+  return `<table class="telT"><caption>전화</caption><thead><tr><th></th><th scope="col"${p ? '' : ' class="on"'}>무료 회원${p ? '' : ' (나)'}</th><th scope="col"${p ? ' class="on"' : ''}>구독 회원${p ? ' (나)' : ''}</th></tr></thead><tbody>${tr('걸기', '하루 5번<br>한 번에 10분', '하루 20번<br>한 번에 180분')}${tr('받기', '제한 없음', '제한 없음')}${tr('비공개 전화', '받기만', '걸기 · 받기')}</tbody></table><small class="telS">${o ? '관리자는 하루 횟수를 세지 않아요. ' : ''}비공개 전화: 상대 화면에 내 이름이 뜨지 않고, 누구와 언제 몇 분 통화했는지 남지 않아요. 상대의 녹음이나 휴대폰 해킹까지 막지는 못해요.</small>`;
 }
 function planTipBind(root) { const b = root && root.querySelector('.ptip .ptX'); if (b) b.onclick = () => { const t = planTip(); localStorage.setItem('kdp.ptX', (t ? t.to : '') + '|' + Date.now()); b.closest('.ptip').remove(); }; }
 /* speaking: 상급 = 서버 드라마 목소리 (24 kHz PCM → WAV, 이 휴대폰에 기억), 그 밖 = 휴대폰 음성 */
@@ -8521,7 +8589,7 @@ function u2Common(f) {
     return d <= 5 ? `🎬 Day ${n - 1}까지는 모두 같이 듣는 첫 이야기(${who}) · 내 역할(${trkName(my)}) 이야기는 Day ${n}부터` : `🎬 이 편은 예전 역할(${who}) 이야기 · 내 역할(${trkName(my)}) 이야기는 Day ${n}부터`;
   } catch (e) { return ''; }
 }
-/* 2.4.13 (오너: "말통웹앱공유링크를 홈화면에 있는 말통에 만들어줘 iKON도 공유 하는 아이콘과 말통 아이콘을 합성 해서 만들어 줘"): 처음 화면 '말앤말 공유하기' – 공개판 주소만 보냄 */
+/* 2.4.13 (오너: "말앤말웹앱공유링크를 홈화면에 있는 말앤말에 만들어줘 iKON도 공유 하는 아이콘과 말앤말 아이콘을 합성 해서 만들어 줘"): 처음 화면 '말앤말 공유하기' – 공개판 주소만 보냄 */
 const SHARE_URL = 'https://malnmal.com/';
 async function appShare() {
   const ref = LIB && LIB.me && LIB.me.ref, url = SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : '');   // 서버 5.13.7: me.ref (내 추천 코드) → 받은 사람은 바로 가입
@@ -8563,6 +8631,28 @@ function ivCardHTML() {
   return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b><svg class="ivIc" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C7 4 3 7.3 3 11.4c0 2.2 1.1 4.1 2.9 5.5L5.2 20.5l4-1.9c.9.2 1.8.3 2.8.3 5 0 9-3.3 9-7.5S17 4 12 4z"/><path d="M8.3 11.5h.01M12 11.5h.01M15.7 11.5h.01" stroke-width="3"/></svg>카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b ? `<span class="ivBn">⚡ 빠른 대화 보너스 ${v.b}분 (친구 가입 보상)</span>` : ''}<i>›</i></button>`;
 }
 let IV_PRE = null, IV_PRE_P = null;
+/* 2.19.0 (오너: "이름을 알수없으면 카카오톡 친구 n명을 기다리는 중"): 카카오가 서버에 '보냈어요'를 채팅방마다 알려 줌 → 간 곳의 수를 자료함(Vault.sent)에 넘김.
+   카톡에서 돌아오며 앱이 새로 열려도 이어지게 2시간 적어 둠 · 서버에는 화면이 보일 때만, 처음 3분 동안 띄엄띄엄 물음 */
+const IVK_AT = [3, 6, 10, 16, 26, 45, 80, 130, 180]; let IVK_T = 0, IVK_K = 0;
+const ivkOn = () => verGE(AUTH.v, '5.19.24'), ivkL = () => { try { return JSON.parse(localStorage.getItem('kdp.ivk') || '[]').filter(x => x && x.t && x.c && Date.now() - x.at < 7200000).slice(-6); } catch (e) { return []; } };
+const ivkS = L => { try { if (L.length) localStorage.setItem('kdp.ivk', JSON.stringify(L)); else localStorage.removeItem('kdp.ivk'); } catch (e) { } };
+function ivkAdd(t, url) { const c = (/[?&]vf=([A-Za-z0-9-]{10,12})/.exec(url) || [])[1]; if (!t || !c) return; ivkS([...ivkL().filter(x => x.t !== t), { t, c, at: Date.now() }]); IVK_K = 0; ivkGo(); }
+function ivkGo() {
+  clearTimeout(IVK_T); if (IVK_K >= IVK_AT.length || !ivkL().length) return;
+  IVK_T = setTimeout(async () => { if (document.hidden) return; IVK_K++; await ivkAsk(); ivkGo(); }, (IVK_AT[IVK_K] - (IVK_K ? IVK_AT[IVK_K - 1] : 0)) * 1000);
+}
+async function ivkAsk() {
+  for (const x of ivkL()) {
+    let r; try { r = await gsPost('inviteState', { t: x.t }); } catch (e) { return; } if (!r) continue; if (r.iv && LIB && LIB.me) LIB.me.iv = r.iv;
+    if (r.r && x.t === IV_T) { IV_T = ''; ivDone(r.r, r.iv || {}); }
+    const c = r.c, n = c ? (c.h || []).length + (c.g ? 100 : 0) : 0; if (!n) { if (r.x) ivkS(ivkL().filter(y => y.t !== x.t)); continue; }
+    let ok = false; try { ok = !!(window.Vault && Vault.sent && Vault.sent(x.c, c)); } catch (e) { }
+    /* 더 간 곳이 있을 수 있어 1분은 더 물어보고 끝냄 */
+    ivkS(ivkL().flatMap(y => y.t !== x.t ? [y] : ok && y.n === n && Date.now() - y.at > 60000 ? [] : [{ ...y, n }]));
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && AUTH.t && ivkL().length) { IVK_K = 0; ivkGo(); ivkAsk().catch(() => { }); } });   /* 카톡에서 돌아오면 바로 한 번 */
+setTimeout(() => { if (AUTH.t && !IVK_T && ivkL().length) ivkGo(); }, 4000);
 function ivPrep() {   /* 2.9.84 처음 화면에 초대 카드가 보이면 카카오 도구와 초대 표를 미리 받아 둠 (표 = 서버에 2시간 · 여기서는 1시간만 씀) */
   if (!ivCan() || !navigator.onLine || document.hidden) return;
   ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); }).catch(() => { });
@@ -8590,7 +8680,7 @@ async function ivCopy(text, url) {
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('초대 주소를 복사했어요 · PC 카카오톡 대화창에 붙여 넣어 보내세요', 4000); }
   catch (e) { window.prompt('이 주소를 복사해서 보내 주세요', url); }
 }
-const ivVf = vu => typeof vu === 'string' && /^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}$/.test(vu);
+const ivVf = vu => typeof vu === 'string' && /^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}(&kf=[A-Za-z0-9_-]{24})?$/.test(vu);
 function ivUrl(vu) { const ref = LIB && LIB.me && LIB.me.ref; return ivVf(vu) ? vltRefUrl(vu) : SHARE_URL + (ref && /^[\w-]{4,20}$/.test(ref) ? '?ref=' + ref : ''); }
 async function ivSend(vu) {   /* 2.10.78 (오너: "이것도 대화방으로 초대가 되어야할것같고"): 자료함이 대화방 초대 주소(?vf=)를 주면 그 주소로 · 초대 보상 표는 그대로 */
   if (!ivCan()) { appShare(); return; }
@@ -8607,7 +8697,7 @@ async function ivSend(vu) {   /* 2.10.78 (오너: "이것도 대화방으로 초
       content: { imageUrl: SHARE_URL + 'img/invite-card.png?v=2', imageWidth: 800, imageHeight: 500,   /* 2.10.54 (오너: "말앤말 초대도 아이콘을 좀 줄여주고" · 회화 실력 · 보안): 공부방 카드처럼 로고를 줄이고 제목·설명을 그림 안 가운데에 넣음 (tools/share-cards.cjs 로 만듦) · 카드 글은 뺌 */
         link: { mobileWebUrl: url, webUrl: url } },
       buttons: [{ title: vf ? '대화방 열기' : '말앤말 열기', link: { mobileWebUrl: url, webUrl: url } }], serverCallbackArgs: { t: r.t } });
-    IV_T = r.t; ivPoll(0);
+    IV_T = r.t; if (vf && ivkOn()) ivkAdd(r.t, vu); else ivPoll(0);
   } catch (e) { toast((e && e.message) || '카톡 초대를 열지 못했어요', 3500); }
 }
 function ivPoll(k) {
@@ -8796,7 +8886,7 @@ function u2Words() {
       <button class="u2Row" id="u2X" type="button">${U2I.st}<span>저장한 표현 복습${nx ? ' · ' + nx + '개' : ''}<small>AI와 대화를 끝내면 고친 표현이 저장돼요</small></span><i>›</i></button>
       <button class="u2Row" id="u2Wd" type="button">${U2I.t}<span>드라마에서 배운 단어로 대화<small>들은 Day의 단어를 AI와 써 봐요</small></span><i>›</i></button>
     </div>
-    ${(() => { const L = S.xp || []; if (!ndOn() || fja || !L.length) return ''; const x = L[Math.floor((Date.now() + 324e5) / 864e5) % L.length];   /* 2.10.1 시안 ⑤ '오늘의 표현': 저장한 표현 중 하루 하나 */
+    ${(() => { const L = (S.xp || []).filter(x => x && exprSents(x.en).length < 2); if (!ndOn() || fja || !L.length) return ''; const x = L[Math.floor((Date.now() + 324e5) / 864e5) % L.length];   /* 2.10.1 시안 ⑤ '오늘의 표현': 저장한 표현 중 하루 하나 */
       return `<button class="ndXp" id="u2Xd" type="button"><span class="ndXpK">💬 오늘의 표현</span><b lang="en">${esc(x.en)}</b><span>${esc(x.ko || '')}</span></button>`; })()}
   </div>`);
   if ($('#u2Xd')) $('#u2Xd').onclick = xrOpen;
@@ -8844,7 +8934,7 @@ document.querySelectorAll('.flChip').forEach(b => b.onclick = e => { e.stopPropa
 document.addEventListener('click', e => { const P = $('#flPop'); if (P && P.classList.contains('on') && !e.target.closest('#flPop')) flPopClose(); });
 addEventListener('resize', () => flPopClose());
 flChipUI();
-/* 2.3.11 (오너: "말통아이콘은 모든 페이지마다 다 있어야되고 누르면 맨 초기화면으로 이동"): 어느 화면이든 왼쪽 위 말앤말 로고 = 처음 화면 (통역·단어장·일본어 드라마·창 모두 닫음) */
+/* 2.3.11 (오너: "말앤말아이콘은 모든 페이지마다 다 있어야되고 누르면 맨 초기화면으로 이동"): 어느 화면이든 왼쪽 위 말앤말 로고 = 처음 화면 (통역·단어장·일본어 드라마·창 모두 닫음) */
 /* 2.9.36 (오너: "홈화면에서 가로로 스와이프하면 차례로 드라마 다이어리 · AI와 대화 · 통역 · 단어표현 이렇게 나오게 해줘"):
    처음 화면 ↔ 드라마 다이어리 ↔ AI와 대화 ↔ 통역 ↔ 단어·표현 – 손가락을 왼쪽으로 밀면 다음, 오른쪽으로 밀면 앞 (안드로이드·아이폰 같은 터치)
    안 넘기는 때: 튜너·입력 칸·밀대 위에서 시작 · 화면 양 끝 18px (브라우저 뒤로 가기 몸짓) · 창·목록이 열림 · AI와 대화 중 · 통역 중 */
@@ -9368,7 +9458,7 @@ async function prtBuild(ids) {
   const ds = m.ids.map(id => { const f = fileById(id), r = f && (f.ja ? [f.ja] : dayRange(f.name)); return r ? r[0] : 0; }).filter(Boolean);
   const adv = m.ids.reduce((x, id) => { const f = fileById(id); return Math.max(x, f ? isAdv(f.name) : 0); }, 0), ja = m.ids.some(id => /^ja[AC]?:/.test(id));
   const p3 = n => String(n).padStart(ja ? 2 : 3, '0');
-  const name = (ja ? 'Japanese_Drama' : 'Airport_Diaries') + (adv === 3 ? '_MyDrama' : adv === 2 ? '_C1' : adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
+  const name = (ja ? 'MalNMal_Japanese' : 'MalNMal') + (adv === 3 ? '_MyDrama' : adv === 2 ? '_C1' : adv ? '_ADV' : '') + (ds.length ? '_Day' + p3(Math.min(...ds)) + (ds.length > 1 ? '-' + p3(Math.max(...ds)) : '') : '') + '.pdf';
   return { ids, html, name, blob: null };
 }
 function printDays(ids) {
@@ -9446,13 +9536,15 @@ function vltOk() { const me = LIB && LIB.me; return !!(me && AUTH.t && me.plan);
 function vltSee() { const me = LIB && LIB.me; return !!(me && AUTH.t && verGE(AUTH.v, '5.19.5') && (VLT_ALL || me.plan === 'owner' || me.plan === 'max')); }
 let vltP = null, vltAcc = '', vltVf = /[?&]vf=/.test(location.search);
 /* 2.9.91 친구 초대 링크(?vf=코드)를 하루 동안 기억: 로그인·가입을 거치거나 메일 링크로 다시 열어도 공부방 친구 요청이 이어짐 */
-(() => { try { if (vrWin()) return; const m = /[?&]vf=([A-Za-z0-9-]{10,12})/.exec(location.search); if (m) localStorage.setItem('kdp.vf', JSON.stringify({ v: m[1], at: Date.now() }));
-  else { const o = JSON.parse(localStorage.getItem('kdp.vf') || 'null'); if (o && Date.now() - o.at < 86400000 && /^[A-Za-z0-9-]{10,12}$/.test(o.v)) { const u = new URL(location.href); u.searchParams.set('vf', o.v); history.replaceState(history.state, '', u); vltVf = true; } else localStorage.removeItem('kdp.vf'); } } catch (e) { } })();
+(() => { try { if (vrWin()) return; const m = /[?&]vf=([A-Za-z0-9-]{10,12})/.exec(location.search); const kq = /[?&]kf=([A-Za-z0-9_-]{24})(?![A-Za-z0-9_-])/.exec(location.search); let p0 = null; try { p0 = JSON.parse(localStorage.getItem('kdp.vf') || 'null'); } catch (e) { } const kk = kq ? kq[1] : m && p0 && p0.v === m[1] && p0.k || ''; if (m) localStorage.setItem('kdp.vf', JSON.stringify({ v: m[1], at: Date.now(), ...(kk ? { k: kk } : {}) }));   /* 2.19.0 k = 방장 열쇠 지문 */
+  if (m && kk && !kq) { const u = new URL(location.href); u.searchParams.set('kf', kk); history.replaceState(history.state, '', u); }
+  if (!m) { const o = JSON.parse(localStorage.getItem('kdp.vf') || 'null'); if (o && Date.now() - o.at < 86400000 && /^[A-Za-z0-9-]{10,12}$/.test(o.v)) { const u = new URL(location.href); u.searchParams.set('vf', o.v); if (/^[A-Za-z0-9_-]{24}$/.test(o.k || '')) u.searchParams.set('kf', o.k); history.replaceState(history.state, '', u); vltVf = true; } else localStorage.removeItem('kdp.vf'); } } catch (e) { } })();
 setTimeout(() => { try { vltIvStart(); } catch (e) { } }, 300);   /* 2.10.34 초대 링크로 켜지면 바로 '초대 확인 중…' */
 function vltLocked() { toast('🔒 자료함은 구독 회원 전용입니다 · 친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요' + (LIB && LIB.me && LIB.me.price ? ' · ' + LIB.me.price : ''), 6000); }
 function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번역 · 오타 고치기를 바꾸면 Vault.init 다시) */
   const a = { call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
-    callOk: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan && me.plan !== 'free' && !me.ended && !me.lite); },   /* 2.10.88 전화 걸기는 구독 회원만 (오너 결정) · 받기는 누구나 · 2.15.4 구독 기간이 끝난 분(lite)도 걸리던 것 */
+    /* 2.19.0 전화는 누구나 걸 수 있음 (오너 12-30): 무료 한 번 10분 · 하루 5번 / 구독 180분 · 20번 + 비공개 전화. 횟수와 등급은 서버가 다시 봄 */
+    callOk: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan); }, callSec: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan && me.plan !== 'free' && !me.ended && !me.lite); }, callMax: () => { const me = LIB && LIB.me; return me && me.plan && me.plan !== 'free' && !me.ended && !me.lite ? 180 : 10; },
     say: o => { const t = String(o && o.text || '').slice(0, 300), l = String(o && o.lang || 'en-US'); if (!t || callNo()) return; exprStop(); exprSess(); const me = exprTk; exprSay(t, l, () => me === exprTk, () => { if (me === exprTk) exprFree(); }); },   /* 2.10.87 자료함 1.17.1 공부 카드 듣기 = 가장 좋은 기기 목소리 */
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
@@ -9481,22 +9573,26 @@ function vltPq() {   /* 2.10.25 (오너: "공부방과 자료함 처음 띄울 �
   if (window.VaultPQ || document.getElementById('vltPq')) return;
   const s = document.createElement('script'); s.id = 'vltPq'; s.src = (location.pathname.includes('/me-') ? '../' : '') + 'lib/vault-pq.js'; s.onerror = () => s.remove(); document.head.appendChild(s);
 }
+function vltVc() {   /* 2.19.1 (오너: "연결중입니다가 오래동안 3초정도? 유지가 될때가 있고"): 전화 파일을 켤 때 받아만 둠 (실행은 걸거나 받을 때 vault.js 가) · 데이터 절약을 켠 분은 빼고 */
+  try { const n = navigator.connection; if (!window.RTCPeerConnection || window.VaultCall || (n && n.saveData)) return; fetch((location.pathname.includes('/me-') ? '../' : '') + 'lib/vault-call.js').then(r => r.ok && r.arrayBuffer()).catch(() => { }); } catch (e) { }
+}
 function vltRefUrl(url) {   /* 2.10.4 (오너: "소개자 넣어줘") 공부방 초대 링크 + 내 추천 코드 → 받은 친구가 가입하면 보낸 사람 +10분 · 공부방 링크(?vf=)에만 붙임 */
   const ref = LIB && LIB.me && LIB.me.ref; url = String(url || '');
-  if (!/^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}$/.test(url) || !(ref && /^[\w-]{4,20}$/.test(ref))) return url;
+  if (!/^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}(&kf=[A-Za-z0-9_-]{24})?$/.test(url) || !(ref && /^[\w-]{4,20}$/.test(ref))) return url;
   return url + '&ref=' + ref;
 }
 async function vltInvite(o) {   /* 2.9.91 공부방 친구 초대를 카톡으로 (보상용 표는 붙이지 않음) · 못 열면 false → vault.js 가 공유 창·링크 복사로 */
-  if (!o || !/^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}$/.test(o.url) || !ivCan() || !navigator.onLine) return false;
+  if (!o || !/^https:\/\/malnmal\.com\/\?vf=[A-Za-z0-9-]{10,12}(&kf=[A-Za-z0-9_-]{24})?$/.test(o.url) || !ivCan() || !navigator.onLine) return false;
   try {
     if (ivPC()) { const k = await ivPcPick('대화방 초대하기'); if (!k) return true; if (k === 'copy') { await ivCopy('말앤말 대화방에 초대해요.', vltRefUrl(o.url)); return true; } }   /* 2.10.78 PC: 로그인 없는 주소 복사가 먼저 */
     await ivSdk(); if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey());
+    const tk = ivkOn() && IV_PRE && Date.now() - IV_PRE.at < 3600000 ? IV_PRE.r.t : ''; if (tk) { IV_PRE = null; setTimeout(ivPrep, 1500); }   /* 2.19.0 간 곳의 수만 셈 (x: 보상 없음 · 미리 받은 표가 없으면 기다리지 않고 그냥 엶) */
     const u = vltRefUrl(o.url);   /* 2.10.4 (오너: "소개자 넣어줘") 공부방 초대 링크에도 내 추천 코드 → 받은 친구가 가입하면 보낸 사람 +10분 (처음 화면 카톡 초대와 같은 방식) */
     window.Kakao.Share.sendDefault({ objectType: 'feed',
       content: { imageUrl: SHARE_URL + 'img/study-card.png?v=3', imageWidth: 800, imageHeight: 500,   /* 2.9.94 (오너: "이모티콘 사이즈를 1/3로" · "글자는 가운데정렬"): 카톡 카드는 글 정렬 설정이 없어 제목·설명을 그림 안 가운데에 넣고 카드 글은 뺌 · 그림 주소를 바꿔(?v=2) 카톡이 기억한 예전 그림을 안 씀 */
         link: { mobileWebUrl: u, webUrl: u } },
-      buttons: [{ title: '대화방 열기', link: { mobileWebUrl: u, webUrl: u } }] });
-    return true;
+      buttons: [{ title: '대화방 열기', link: { mobileWebUrl: u, webUrl: u } }], ...(tk ? { serverCallbackArgs: { t: tk, x: '1' } } : {}) });
+    if (tk) ivkAdd(tk, o.url); return true;
   } catch (e) { return false; }
 }
 function vltHas(t) { try { return !!(window.Vault && Array.isArray(Vault.tabs) && Vault.tabs.indexOf(t) >= 0); } catch (e) { return false; } }   /* 2.10.37 vault.js 가 아는 화면 (예: ['lg','fr','ch','vt','me']) */
@@ -9652,7 +9748,23 @@ function exprFind(L, sent) {   /* 표현은 두세 문장인데 대본은 한 �
     if (q > best) { best = q; k = j; e = j + m; }
   }
   if (k < 0) return null; const t0 = Math.max(0, +L[k][0]); let n = e + 1; while (n < L.length && +L[n][0] <= t0 + 0.2) n++;
-  return { t0, t1: Math.min(n < L.length ? +L[n][0] : t0 + 15, t0 + 15), end: +L[L.length - 1][0] };
+  return { t0, t1: Math.min(n < L.length ? +L[n][0] : t0 + 15, t0 + 15), end: +L[L.length - 1][0], c: exprPart(L.slice(k, e + 1), want) };
+}
+/* 2.16.2 대사 한 번(두세 문장)에서 이 문장의 자리: [앞 문장들 글자 수, 이 문장, 뒤 문장들] · 혼자면 null */
+function exprPart(L, want) {
+  const A = exprSents(L.map(l => String(l[1] || '').split('\n')[0].replace(/^[^:]{1,30}:\s+/, '').replace(/\([^)]*[^\x00-\x7f][^)]*\)/g, '')).join(' ')).map(exprNorm).filter(Boolean); if (A.length < 2) return null;
+  let i = A.indexOf(want); if (i < 0) { const W = want.split(' '); let b = 0.6; A.forEach((a, j) => { const T = a.split(' '), q = W.filter(w => T.includes(w)).length / Math.max(W.length, T.length); if (q > b) { b = q; i = j; } }); } if (i < 0) return null;
+  const n = X => X.reduce((a, x) => a + x.replace(/ /g, '').length + 2, 0); return [n(A.slice(0, i)), n([A[i]]), n(A.slice(i + 1))];
+}
+/* 소리(16비트 한 줄)에서 그 문장만: 말이 쉬는 곳 가운데 글자 수로 어림한 자리에 가장 가깝고 긴 곳에서 자름. → [처음, 끝] 표본 번호 · 못 찾으면 null */
+function exprGap(x, sr, c) {
+  const f = Math.round(sr / 100), N = Math.floor(x.length / f), E = new Float32Array(N); let pk = 0;
+  for (let i = 0; i < N; i++) { let q = 0; for (let j = i * f; j < i * f + f; j++) q += x[j] * x[j]; E[i] = Math.sqrt(q / f); if (E[i] > pk) pk = E[i]; }
+  const th = pk * 0.035, loud = i => E[i] > th; let a = 0, z = N - 1; while (a < N && !loud(a)) a++; while (z > a && !loud(z)) z--; if (z - a < 40) return null;
+  const G = []; let v = 0; for (let i = a; i <= z;) { if (loud(i)) { v++; i++; continue; } let j = i; while (j <= z && !loud(j)) j++; if (j - i >= 9) G.push({ i, j, v }); else v += j - i; i = j; }
+  const T = c[0] + c[1] + c[2], pick = want => { let g = null, b = -9; for (const q of G) { const d = Math.abs(q.v / v - want); if (d > 0.22 || q.j - q.i < 13) continue; const s = Math.min(q.j - q.i, 60) / 60 - d * 5; if (s > b) { b = s; g = q; } } return g; };
+  const g0 = c[0] ? pick(c[0] / T) : null, g1 = c[2] ? pick((c[0] + c[1]) / T) : null; if ((c[0] && !g0) || (c[2] && !g1) || (g0 && g1 && g1.i - g0.j < 25)) return null;
+  return [(g0 ? Math.max(g0.i, g0.j - 8) : 0) * f, g1 ? Math.min(g1.j, g1.i + 15) * f : x.length];
 }
 const exprId3 = u => u.length > 10 && u[0] === 73 && u[1] === 68 && u[2] === 51 ? 10 + ((u[6] & 127) << 21 | (u[7] & 127) << 14 | (u[8] & 127) << 7 | (u[9] & 127)) : 0;
 /* mp3 앞부분 u 에서 t0~t1 초 조각만 잘라 냄 · 0 = 아직 덜 받음 · null = mp3 아님 */
@@ -9671,8 +9783,13 @@ function exprCutMp3(u, t0, t1) {
 }
 /* 조각 → 바로 틀 수 있는 소리 주소. WAV 로 풀어 두면 어느 기기에서나 처음부터 정확히 남 · 풀지 못하면 mp3 그대로 */
 async function exprUrl(mp3) {
+  if (mp3[0] === 82 && mp3[1] === 73) return URL.createObjectURL(new Blob([mp3], { type: 'audio/wav' }));   /* 이미 한 문장만 잘라 둔 것 */
   try { const w = await toWav(mp3.slice().buffer), x = new Int16Array(await w.arrayBuffer(), 44); let pk = 0; for (let i = 0; i < x.length; i += 7) { const y = Math.abs(x[i]); if (y > pk) pk = y; } if (x.length > 4800 && pk > 200) return URL.createObjectURL(w); if (x.length > 4800) return ''; } catch (e) { }
   return URL.createObjectURL(new Blob([mp3], { type: 'audio/mpeg' }));
+}
+async function exprCutWav(u) {   /* mp3 대사 조각 → 그 문장만 든 WAV · 자를 곳을 못 찾으면 null */
+  const b = await (await toWav(u.slice().buffer)).arrayBuffer(), sr = new DataView(b).getUint32(24, true), x = new Int16Array(b, 44), g = exprGap(x, sr, u.c); if (!g) return null;
+  const y = x.slice(g[0], g[1]), o = new Uint8Array(44 + y.length * 2); exprWavHd(new DataView(o.buffer), sr, y.length); o.set(new Uint8Array(y.buffer), 44); return o;
 }
 /* 안 받은 Day: 앞에서부터 필요한 데까지만 이어 받음 (다음 표현이 같은 Day 면 받은 것을 다시 씀) */
 const exprPre = new Map();
@@ -9685,14 +9802,14 @@ async function exprNet(f, sent) {
   const id = f.bid || f.id, size = f.bsize || f.size || 1e9; let c = await exprMore(id, size, 49152); const h = exprId3(c.u); if (h > c.u.length) c = await exprMore(id, size, h + 8192);
   const m = readMeta(c.u.slice(0, Math.max(h, 10)).buffer), p = exprFind(m.lyr, sent); if (!p) return null;
   let to = size > 9e8 ? CH : h + (p.t1 + 1) / (p.end + 5) * (size - h) * 1.12 + 16384;
-  for (let i = 0; i < 6; i++) { c = await exprMore(id, size, Math.ceil(to)); const x = exprCutMp3(c.u, p.t0, p.t1); if (x) return x; if (x === null) return null; if (c.end) return exprCutEnd(c.u, p); to = Math.max(c.u.length, to) + size * 0.2; }
+  for (let i = 0; i < 6; i++) { c = await exprMore(id, size, Math.ceil(to)); const x = exprCutMp3(c.u, p.t0, p.t1); if (x) { x.c = p.c; return x; } if (x === null) return null; if (c.end) return exprCutEnd(c.u, p); to = Math.max(c.u.length, to) + size * 0.2; }
   return null;
 }
 async function exprLocal(f, sent) {
   const m = await DB.get('kv', 'lyr:' + f.id), p = m && exprFind(m.lyr, sent); if (!p) return null; const rec = await DB.get('files', f.id); if (!rec || !rec.buf) return null;
   return exprCutEnd(new Uint8Array(rec.buf), p);
 }
-function exprCutEnd(u, p) { for (let t = p.t1; t > p.t0 + 0.4; t -= 0.5) { const x = exprCutMp3(u, p.t0, t); if (x) return x; if (x === null) return null; } return null; }   /* 다 받은 파일: 마지막 줄은 끝이 모자라면 조금씩 앞당김 */
+function exprCutEnd(u, p) { for (let t = p.t1; t > p.t0 + 0.4; t -= 0.5) { const x = exprCutMp3(u, p.t0, t); if (x) { x.c = p.c; return x; } if (x === null) return null; } return null; }   /* 다 받은 파일: 마지막 줄은 끝이 모자라면 조금씩 앞당김 */
 async function exprFiles(day, trk) {
   for (let i = 0; i < 40 && !(LIB && LIB.folders); i++) await new Promise(r => setTimeout(r, 250));   /* 앱을 켠 바로 뒤 = 목록을 읽는 중 */
   const own = trk || 'pmc_arch', out = [], seen = {}, add = L => { try { allFiles(L).filter(f => !f.ja && isAdv(f.name) !== 3 && (r => r && r[0] <= day && day <= r[1])(dayRange(f.name || ''))).sort((a, b) => isAdv(a.name) - isAdv(b.name)).forEach(f => { if (!seen[f.id]) { seen[f.id] = 1; out.push(f); } }); } catch (e) { } };
@@ -9709,9 +9826,11 @@ function exprGet(k, make) {
   r.p = (async () => { try { let x = await exprKeep(k), had = !!x; if (!x) { x = await make(); if (x === 0) r.hard = 1; } if (x) { r.url = await exprUrl(x); if (r.url && !had) exprKeep(k, x); } } catch (e) { console.warn('expr', e && e.message); } if (!r.url) r.no = Date.now(); return r.url; })();
   return r;
 }
-const exprEn = (day, sent, trk) => exprGet('en:' + day + ':' + (trk || '') + ':' + exprNorm(sent), async () => {
-  const fs = await exprFiles(day, trk); for (const f of fs) { try { const x = await exprLocal(f, sent); if (x) return x; } catch (e) { } }
-  if (navigator.onLine === false || !AUTH.t) return null; let n = 0, soft = 0; for (const f of fs) { if (++n > 6) break; try { const x = await exprNet(f, sent); if (x) return x; } catch (e) { const m = String(e && e.message); if (m === NET_NO || m === NET_SLOW || m.startsWith(SRV_BUSY)) soft = 1; console.warn('expr', m); } } return soft || !fs.length ? null : 0;
+const exprEn = (day, sent, trk) => exprGet('e1:' + day + ':' + (trk || '') + ':' + exprNorm(sent), async () => {
+  /* 두세 문장을 이어 말한 대사: 그 문장만 잘라지는 목소리(중급 B1 · B2 · 상급)를 먼저 씀 · 어느 것도 안 잘라지면 대사째로 */
+  const fs = await exprFiles(day, trk); let keep = null; const use = async x => { if (!x || !x.c) return x; try { const y = await exprCutWav(x); if (y) return y; } catch (e) { } keep = keep || x; return null; };
+  for (const f of fs) { try { const x = await use(await exprLocal(f, sent)); if (x) return x; } catch (e) { } }
+  if (navigator.onLine === false || !AUTH.t) return keep; let n = 0, soft = 0, m0 = 0; for (const f of fs) { if (++n > 6 || (keep && ++m0 > 2)) break; try { const x = await use(await exprNet(f, sent)); if (x) return x; } catch (e) { const m = String(e && e.message); if (m === NET_NO || m === NET_SLOW || m.startsWith(SRV_BUSY)) soft = 1; console.warn('expr', m); } } return keep || (soft || !fs.length ? null : 0);
 });
 const exprJa = (src, t0, t1) => exprGet('ja:' + src.split('/').pop() + ':' + t0, async () => { const r = await fetch(src, AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : {}); if (!r.ok) return null; return exprCutMp3(new Uint8Array(await r.arrayBuffer()), t0 + 0.1, t1) || null; });
 /* 2.10.98 대화방 '공부 카드 보내기' (자료함 H.card): 오늘의 표현 먼저 + 영어는 최근 다이어리 단어 · 일본어는 오늘의 표현 다음 문장들. 단어장 앱의 저장소에는 쓰지 않음 */
@@ -9725,10 +9844,26 @@ async function vltCards() {
     const data = await new Promise(ok => { try { const q = db.transaction('kv').objectStore('kv').get('data'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (x) { ok(null); } });
     try { db.close(); } catch (x) { }
     const last = +localStorage.getItem('kdp.lastDay') || 0, days = ((data && data.kd && data.kd.days) || []).filter(d => d && d.items && d.items.length && (!last || d.day <= last)).slice(-3).reverse(), cl = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
-    for (const d of days) for (const i of d.items) if (i && i.en) put(cl(i.en), cl(i.ko), cl(i.ex) || ('다이어리 Day ' + d.day), L);
+    for (const d of days) for (const i of d.items) if (i && i.en) put(cl(i.en), cl(i.ko), (exprOne(cl(i.ex), cl(i.exKo), cl(i.en)) || {}).t || ('다이어리 Day ' + d.day), L);
   } catch (x) { }
   return out;
 }
+/* 2.16.2 (오너: "문장이 두개가 나올 경우를 만들지 마. 한 개의 문장만") 오늘의 표현은 늘 한 문장
+   영어 예문은 대사 한 번이라 두세 문장이 많음 → 그 표현이 든 문장 하나와 그 뜻만. 영어와 우리말의 문장 수가 달라 짝을 알 수 없는 것은 쓰지 않음 */
+function exprSents(t) {
+  const o = []; let c = ''; t = String(t || '').replace(/\s+/g, ' ').trim();
+  for (const w of t.split(' ')) { c += (c ? ' ' : '') + w; if (/[.!?…。！？]["'”’」』)]*$/.test(w) && !/^["'“‘(]*(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|approx|Inc|Ltd|Co|Jr|Sr|(?:[A-Za-z]\.)+[A-Za-z])\.["'”’)]*$/.test(w)) { o.push(c); c = ''; } }
+  if (c) o.push(c); return o;
+}
+function exprOne(ex, ko, key) {
+  const A = exprSents(ex), B = exprSents(ko); if (!A.length || A.length !== B.length) return null;
+  const K = exprNorm(key).split(' ').filter(w => w.length > 2), W = A.map(a => ' ' + exprNorm(a)), hit = W.map(w => (exprNorm(key) && (w + ' ').includes(' ' + exprNorm(key) + ' ') ? 9 : 0) + K.filter(k => w.includes(' ' + k.slice(0, Math.max(3, k.length - 2)))).length / Math.max(1, K.length));
+  let k = 0; if (A.length > 1) { hit.forEach((h, i) => { if (h > hit[k]) k = i; }); if (hit[k] < 0.5) return null; }
+  const t = A[k], q = B[k], odd = x => ((x.match(/["“”]/g) || []).length & 1) || /^\(|\)$/.test(x);
+  if (t.length > 90 || W[k].trim().split(' ').length < 3 || odd(t) || odd(q) || /^\d[\d:]*\s?[ap]\.m\./i.test(t)) return null;   /* 너무 짧은 대답 · 따옴표가 잘린 것 · 때와 곳만 적은 장면 줄은 뺌 */
+  return { t, ko: q };
+}
+const exprOneJa = t => (String(t || '').match(/[。！？!?…]+(?=[^。！？!?…」』）)\s])/g) || []).length === 0;
 async function vltExpr(off, pre) {   /* pre = 화면에 보이는 카드 → 소리 미리 준비 */
   off = Math.max(0, +off || 0);
   const n = exprDayN();
@@ -9737,7 +9872,7 @@ async function vltExpr(off, pre) {   /* pre = 화면에 보이는 카드 → 소
       const ix = await (await fetch(JA_URL + 'data/index.json', { cache: 'force-cache' })).json(), eps = (ix.eps || []).filter(e => e && e.n);
       if (!eps.length) return null;
       const e = eps[n % eps.length], nn = String(e.n).padStart(2, '0'), d = await (await fetch(JA_URL + 'data/ep' + nn + '.json', { cache: 'force-cache' })).json();
-      const L = (d.lines || []).filter(x => x.s !== 'T' && x.ja && x.ko && x.ja.length >= 6 && x.ja.length <= 28 && x.t1 > x.t0); if (!L.length) return null;
+      const L = (d.lines || []).filter(x => x.s !== 'T' && x.ja && x.ko && x.ja.length >= 6 && x.ja.length <= 28 && x.t1 > x.t0 && exprOneJa(x.ja)); if (!L.length) return null;
       const kj = (n * 7 + off) % L.length, x = L[kj], src = JA_URL + 'data/' + (d.audio || 'ep' + nn + '.mp3'), snd = () => exprJa(src, x.t0, x.t1); if (pre) snd();
       return { t: x.ja, ko: x.ko, kana: x.kana || '', lang: 'ja', tag: '일본어 · ' + (e.ko || ('Day ' + e.n)), n: kj + 1, of: L.length, day: +e.n,
         next: () => { exprStop(); return vltExpr(off + 1, 1); }, open: () => { exprStop(); exprOpenDay(+e.n, 'ja'); },
@@ -9747,13 +9882,15 @@ async function vltExpr(off, pre) {   /* pre = 화면에 보이는 카드 → 소
     const data = await new Promise(ok => { try { const q = db.transaction('kv').objectStore('kv').get('data'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } });
     try { db.close(); } catch (e) { }
     const days = ((data && data.kd && data.kd.days) || []).filter(d => d && d.items && d.items.length); if (!days.length) return null;
-    const last = +localStorage.getItem('kdp.lastDay') || 0, pick = days.filter(d => !last || d.day <= last), dd = (pick.length ? pick : days).slice(-3);
-    const all = [].concat(...dd.map(d => d.items.filter(i => i && i.ex && i.exKo && i.ex.length <= 90).map(i => ({ i, day: d.day, trk: d.trk })))); if (!all.length) return null;
-    const k = (n * 7 + off) % all.length, { i, day, trk } = all[k], clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
-    const snd = () => exprEn(day, clean(i.ex), trk); if (pre) snd();   /* 카드가 보일 때 미리 준비 → 누르면 바로 */
-    return { t: clean(i.ex), ko: clean(i.exKo), w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length, day,
+    const last = +localStorage.getItem('kdp.lastDay') || 0, pick = days.filter(d => !last || d.day <= last), clean = t => String(t || '').replace(/<[^>]*>/g, '').replace(/[*_]/g, '').trim();
+    const all = [], seen = new Set(), src = (pick.length ? pick : days); let used = 0;
+    for (let j = src.length - 1; j >= 0 && used < 3; j--) { const d = src[j], a = []; for (const i of d.items) { const o = i && exprOne(clean(i.ex), clean(i.exKo), clean(i.en)); if (o && !seen.has(o.t)) { seen.add(o.t); a.push({ i, o, day: d.day, trk: d.trk }); } } if (a.length) { used++; all.unshift(...a); } }   /* 가까운 Day 셋 · 같은 문장은 한 번만 */
+    if (!all.length) return null;
+    const k = (n * 7 + off) % all.length, { i, o, day, trk } = all[k];
+    const snd = () => exprEn(day, o.t, trk); if (pre) snd();   /* 카드가 보일 때 미리 준비 → 누르면 바로 */
+    return { t: o.t, ko: o.ko, w: i.en || '', wKo: i.ko || '', lang: 'en', tag: '영어 · 다이어리 Day ' + day, n: k + 1, of: all.length, day,
       next: () => { exprStop(); return vltExpr(off + 1, 1); }, open: () => { exprStop(); exprOpenDay(day, 'en'); },
-      play: () => exprPlay({ t: clean(i.ex), lang: 'en', get: snd }) };
+      play: () => exprPlay({ t: o.t, lang: 'en', get: snd }) };
   } catch (e) { return null; }
 }
 /* 2.10.82 (오너: "알림받기를 기본설정으로 해줘") 라운지 · 친구 · 대화방 · 자료함을 처음 누르는 그 누름으로 기기 알림 허락을 바로 물음
@@ -9794,12 +9931,12 @@ try { const C = window.Capacitor; if (C && C.Plugins && C.Plugins.App && C.Plugi
 setTimeout(permCheck, 2500);
 /* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
 function pnShow() {
-  let old = 0; try { old = localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || localStorage.getItem('kdp.pn0110b') || Date.now() > Date.UTC(2027, 1, 9) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
+  let old = 0, ty = 0; try { ty = !localStorage.getItem('kdp.pn0110d') && Date.now() <= Date.UTC(2027, 1, 9) ? 1 : 0; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
   if (document.getElementById('permW') || document.querySelector('#gate.show,#u2Why.on,#ob.on')) { setTimeout(pnShow, 15000); return; }   /* 2.15.4 처음 안내의 [시작하기]를 덮던 것 */
   const w = document.createElement('div'); w.id = 'pnW'; w.setAttribute('role', 'status');
   w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:35;max-width:440px;margin:0 auto;background:#fffaf5;color:#3d2a1e;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
-  w.innerHTML = '<div style="flex:1;min-width:0"><b>개인정보 처리방침이 바뀌어요</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#7a6a5c;margin-top:2px">' + (old === 2 ? '2027년 1월 10일 시행 · 탈퇴한 날짜를 다시 가입할 때 무료 체험 확인에도 씀' : old ? '2027년 1월 10일 시행 · 경고 · 이용 제한 기록과 탈퇴 날짜의 보관 기간 · 쓰는 곳' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜는 1월 10일부터)') + '</div></div><a href="https://malnmal.com/legal/privacy.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#8a7868;padding:4px 2px">✕</button>';
-  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k) return; try { localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); } catch (e2) { } w.remove(); };
+  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#7a6a5c;margin-top:2px">' + (old === 5 || (old === 4 && ty) ? '2027년 1월 10일 시행 · 대화방 \'입력 중\' 표시에 쓰는 정보' : old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시에 쓰는 정보' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수 · 입력 중 표시는 1월 10일부터)') + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#8a7868;padding:4px 2px">✕</button>';
+  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110d', '1'); } catch (e2) { } w.remove(); };
   document.body.appendChild(w);
 }
 setTimeout(pnShow, 4000);
@@ -9815,7 +9952,8 @@ function vltMe() {   /* 2.15.1 대화방 '내정보' 맨 위 칸(내 얼굴 · �
     const t = nmT(b); meEdOpen({ vm: 1, nm: t && t.nodeValue !== '이름 없음' ? t.nodeValue : '', back: put });
   }, true);
 }
-async function vltOpen(tab) {   /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
+async function vltOpen(tab) { try { if (DOC) DOC.shut(1); } catch (e) { }   /* 2.18.2 약관을 보다가 알림 · 전화로 대화방을 열면 뒤에 가려지지 않게 */
+    /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
   if ($('#itp').classList.contains('itRun')) { itStopAll(); toast('통역을 멈췄어요'); setTimeout(() => { if (!IT.on && !LV.on && !LV.ss) micRelease(); }, 400); }   /* 2.15.7 대화방을 보는 동안 뒤에서 계속 듣지 않게 */
   npAsk(); permCheck();
@@ -9837,7 +9975,7 @@ function vltUI() {
   if (acc === vltAcc) return;
   if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
-  if (acc && vltOk()) vltIcon().then(ic => setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vrWin() && !vrDone) { vrDone = true; vltOpen('ch'); } else if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltIvEnd(); vltOpen('ch'); } }).catch(() => { vltIvEnd(); }), ic || vrWin() || (vltVf && /[?&]vf=/.test(location.search)) ? 0 : 3000));   /* 2.10.65 아이콘에 숫자가 있거나 방금 알림을 눌렀으면 기다리지 않음 */   /* 2.10.34 (자료함 답장 21): 초대 링크로 왔으면 3초 기다리지 않고 바로 */
+  if (acc && vltOk()) vltIcon().then(ic => setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); vltVc(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vrWin() && !vrDone) { vrDone = true; vltOpen('ch'); } else if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltIvEnd(); vltOpen('ch'); } }).catch(() => { vltIvEnd(); }), ic || vrWin() || (vltVf && /[?&]vf=/.test(location.search)) ? 0 : 3000));   /* 2.10.65 아이콘에 숫자가 있거나 방금 알림을 눌렀으면 기다리지 않음 */   /* 2.10.34 (자료함 답장 21): 초대 링크로 왔으면 3초 기다리지 않고 바로 */
 }
 $('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'); $('#bBell').onclick = () => vltOpen('ch');
 /* 2.10.15 첫 화면 아래 메뉴 (자료함 작업 대화방 전달 · 오너 확인: 관리자·준관리자 먼저): 오늘 · 공부방 · 자료함 · 친구 · 내정보 · 공부방 칸에 빨간 숫자 그대로 */
@@ -9850,6 +9988,48 @@ try { new MutationObserver(() => { const s = $('#vltN'), d = $('#ndNavN'), e = $
    appBack = 공부방 쪽(라운지 · 친구 · 공부방 · 자료함)이 열려 있으면 그 안에서 한 단계 뒤로 하고 true · 아니면 false (그때는 지금처럼 navBack) */
 window.isRootScreen = () => { try { return MODE === 'home' && !U2SUB && !document.getElementById('vaultHost'); } catch (e) { return false; } };
 window.appBack = () => { try { if (meEdX) { meEdX(); return true; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (!document.getElementById('vaultHost') && history.state && history.state.vlt) history.replaceState(null, ''); return true; } } catch (e) { } return false; };
+/* 2.18.2 (오너: "말앤말앱에서 정책안내에서 상단에 말앤말로 돌아가기 누르면 저 화면이 나와 앱이 깔려있는 상태인데"): 약관 · 처리방침 · 라이선스 · 사용 설명서가 앱 밖 인터넷 창에 열려,
+   거기서 '돌아가기'를 누르면 앱이 아니라 누리집의 로그인 화면이 나왔음 → 앱 안에 그대로 띄우고, 닫으면 보던 자리로. 스토어 앱 멤버십 칸의 링크(data-url)도 여기서 받음 */
+const DOC_B = 'https://malnmal.com/', DOC_RE = /^https:\/\/malnmal\.com\/(legal\/[\w-]+\.html|(?:fonts|lib)\/[\w./-]+(?:\.txt|\/LICENSE))$/; let DOC = null, docSkip = 0;
+function docOpen(url, name) {
+  if (DOC) return; const w = document.createElement('div'), foc = document.activeElement; w.id = 'docW'; w.dataset.noswipe = '1'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', name);
+  w.innerHTML = '<div class="dT"><button type="button" class="dB">‹ 말앤말로 돌아가기</button></div><div class="dM"></div>';
+  const m = w.querySelector('.dM'), b = w.querySelector('.dB'), st = []; m.tabIndex = -1; let n = 0;
+  const msg = (t, u) => { m.innerHTML = '<div class="dN" role="status"><p></p></div>'; m.querySelector('p').textContent = t; if (!u) return;
+    const r = document.createElement('button'); r.type = 'button'; r.textContent = '다시 열기'; r.onclick = () => load(u); m.firstChild.appendChild(r); };
+  const load = async (u, top) => { const k = ++n; msg('여는 중이에요…'); let t, ok;
+    try { const c = new AbortController(), x = setTimeout(() => c.abort(), 12000); const r = await fetch(u, { signal: c.signal, credentials: 'omit' }); t = await r.text(); clearTimeout(x); ok = r.ok; } catch (e) { }
+    if (k !== n || !DOC) return; if (!ok) { msg('열지 못했어요\n인터넷 연결을 확인해 주세요', u); return; }
+    const h = document.createElement('div'), R = h.attachShadow({ mode: 'open' }), css = document.createElement('style'), bd = document.createElement('div'); bd.className = document.documentElement.classList.contains('dark') ? 'b dk' : 'b';
+    css.textContent = DOC_CSS; if (/\.html$/.test(u)) { const D = new DOMParser().parseFromString(t, 'text/html'); D.querySelectorAll('script,style,link,iframe').forEach(e => e.remove());
+      D.querySelectorAll('a[href="../"]').forEach(e => { const p = e.closest('p'); (p || e).remove(); });
+      for (const e of D.body.querySelectorAll('*')) for (const y of [...e.attributes]) if (/^on/i.test(y.name)) e.removeAttribute(y.name);
+      for (const e of D.querySelectorAll('a[href]')) { try { const h = new URL(e.getAttribute('href'), u); if (/^(https?|mailto|tel):$/.test(h.protocol)) e.href = h.href; else e.removeAttribute('href'); } catch (x) { e.removeAttribute('href'); } }
+      bd.append(...D.body.childNodes); } else { const p = document.createElement('pre'); p.textContent = t; bd.appendChild(p); }
+    R.append(css, bd); m.replaceChildren(h); m.scrollTop = top || 0;
+    R.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; if (DOC_RE.test(a.href)) { e.preventDefault(); st.push([u, m.scrollTop]); load(a.href); } else if (/^https?:/.test(a.href)) { a.target = '_blank'; a.rel = 'noopener'; } }); };
+  const zoom = u => { const z = document.createElement('div'), g = document.createElement('img'); z.className = 'dZ'; g.src = u; g.alt = '크게 본 그림 (누르면 닫힘)'; z.appendChild(g); z.onclick = () => z.remove(); w.appendChild(z); };   /* 설명서 그림: 새 창 대신 여기서 크게 */
+  const back = () => { const z = w.querySelector('.dZ'); if (z) { z.remove(); return true; } const p = st.pop(); if (!p) return false; load(p[0], p[1]); return true; };
+  const shut = pop => { if (!DOC) return; DOC = null; n++; w.remove(); document.documentElement.classList.remove('docOn'); try { if (foc && foc.focus) foc.focus({ preventScroll: true }); } catch (e) { }
+    if (!pop && history.state && history.state.doc) { clearTimeout(docSkip); docSkip = setTimeout(() => { docSkip = 0; }, 1200); history.back(); } };
+  DOC = { back, shut }; b.onclick = () => shut(); document.body.appendChild(w); document.documentElement.classList.add('docOn'); history.pushState({ doc: 1 }, ''); m.focus({ preventScroll: true });
+  if (DOC_RE.test(url)) load(url); else {   /* 사용 설명서: 앱과 함께 있는 파일이라 그대로 띄움 */
+    const i = document.createElement('iframe'); i.title = name; i.src = url; m.classList.add('fr'); m.appendChild(i);
+    /* 글꼴 · 그림을 다 받기 전에 눌러도 앱 안에서 처리 (느린 인터넷) */
+    const tick = () => { if (!DOC || !i.isConnected) return; try { const D = i.contentDocument; if (D && D.URL !== 'about:blank') { if (!D.__doc) { D.__doc = 1;
+        D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const q = a.getAttribute('href'); if (q === '../') { e.preventDefault(); shut(); return; }
+          if (q[0] === '#' && q.length > 1) { e.preventDefault(); const g = D.getElementById(decodeURIComponent(q.slice(1))); if (g) g.scrollIntoView(); return; }
+          if (/\.(jpe?g|png|webp)([?#]|$)/i.test(q)) { e.preventDefault(); zoom(a.href); } }, true);
+        D.addEventListener('keydown', e => { if (e.key === 'Escape' && !back()) shut(); }); }
+      if (D.readyState !== 'loading') { D.querySelectorAll('a[href="../"]').forEach(e => { if (!e.closest('footer')) e.remove(); }); return; } } } catch (e) { } setTimeout(tick, 40); }; tick(); }
+}
+const DOC_CSS = ':host{display:block}.b{font:400 calc(15px*var(--tm,1))/1.7 var(--sans);max-width:760px;margin:0 auto;padding:18px 18px calc(28px + var(--safe-b,0px));color:#1d2733;word-break:keep-all;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}h1{font-size:calc(22px*var(--tm,1));font-weight:800;letter-spacing:-.6px;margin:0 0 12px}h2{font-size:calc(17px*var(--tm,1));font-weight:700;letter-spacing:-.4px;margin:28px 0 8px}li{margin:6px 0}a{color:#1f5fbf}table{border-collapse:collapse;width:100%;font-size:calc(15px*var(--tm,1));table-layout:fixed}td,th{border:1px solid #d5dbe1;padding:6px 8px;vertical-align:top;text-align:left}th{background:#f2f5f8}@media (max-width:520px){table{font-size:calc(14px*var(--tm,1))}td,th{padding:5px 4px}}pre{white-space:pre-wrap;font:inherit;font-size:calc(14px*var(--tm,1))}.dk{color:#eee3d8}.dk a{color:#8fbcff}.dk td,.dk th{border-color:#4a413a}.dk th{background:#332c27}';
+document.addEventListener('click', e => { if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !e.target.closest) return; const a = e.target.closest('a'); if (!a) return; const d = a.dataset.url || '';
+  if (DOC_RE.test(d)) { e.preventDefault(); e.stopPropagation(); docOpen(d, a.textContent.trim()); } else if (DOC_RE.test(a.href) || a.matches('#guideLink,.guideL')) { e.preventDefault(); docOpen(a.href, a.matches('#guideLink,.guideL') ? '사용 설명서' : /privacy/.test(a.href) ? '개인정보처리방침' : a.textContent.trim()); } }, true);
+document.addEventListener('focusin', e => { if (!DOC) return; const w = document.getElementById('docW'), t = e.target; if (w && !w.contains(t) && t.closest('#app,.sheet,#side,#ndNav') && !t.closest('.mnc,#vaultHost,[role="alertdialog"]')) w.querySelector('.dB').focus({ preventScroll: true }); });   /* Tab 이 뒤 화면으로 새지 않게 (걸려 온 전화 창은 그대로) */
+document.addEventListener('keydown', e => { if (DOC && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!DOC.back()) DOC.shut(); } }, true);
+{ const ab = window.appBack; window.appBack = () => { if (DOC) { if (!DOC.back()) DOC.shut(); return true; } return ab(); }; }
+addEventListener('popstate', e => { if (docSkip) { clearTimeout(docSkip); docSkip = 0; e.stopImmediatePropagation(); return; } if (!DOC) return; e.stopImmediatePropagation(); if (DOC.back()) history.pushState({ doc: 1 }, ''); else DOC.shut(1); }, true);
 addEventListener('popstate', () => { if (meEdX && document.getElementById('vaultHost')) { meEdX(); history.pushState({ vlt: 1 }, ''); return; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
 setInterval(vltUI, 4000); setTimeout(vltUI, 800);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
@@ -9875,6 +10055,7 @@ function trkUI() {
     : me.lite ? nl(me.endText || '') + '\n\n' + nl(me.liteText || '')
     : '무료 체험' + (me.trial && me.trial.end ? ' · ' + mdK(me.trial.end) + '까지' : '') + (me.price ? '\n요금: ' + me.price : '') + (me.pay ? ' (' + me.pay + ')' : '') + '\n기본 트랙: 발주자대리인(PMC) · 건축';
   $('#ptipSet').innerHTML = planTipHTML(0);   // 1.44.0
+  $('#telSet').innerHTML = telHTML(me);
   if (me.trial && me.trial.on && me.plan === 'free') $('#trkPlan').textContent = trialText(me) + '\n모든 기능 · 다이어리 3단계(중급 B1·B2 · 상급 C1)·단어장 전체\n' + (me.price ? '이후 요금: ' + me.price + (/맞춤형/.test(me.price) ? ' ' : ' · 맞춤형 연 349,000원 (직접 적는 역할) ') : '') + '(관리자에게 문의)';
   const fl = () => FLD.find(f => f[0] === trk.fld) || FLD[0];
   const soon = () => { if (trk.fld === 'con') $('#trkDisc').querySelectorAll('button').forEach(b => b.classList.toggle('soon', !TRK_LAUNCH.includes(trk.role + '_' + b.dataset.d))); };
@@ -10950,6 +11131,7 @@ let seeking = false;
 $('#seek').addEventListener('input', e => { seeking = true; if (au.duration) $('#tCur').textContent = fmt(e.target.value / 1000 * au.duration); });
 $('#seek').addEventListener('change', e => { seeking = false; if (au.duration) { if (loop) stopLoop(); au.currentTime = e.target.value / 1000 * au.duration; tick(true, true); } });
 document.addEventListener('keydown', e => {
+  if (DOC) return;   // 2.18.2 약관 · 설명서를 보는 동안 재생 단축키 안 씀
   if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName) || e.target.isContentEditable || e.isComposing) return;   // 2.6.7 (오너: "띄어쓰기하려고 스페이스바를 누르면 드라마가 재생됨") 글 쓰는 칸에서는 단축키 안 씀
   if (e.code === 'Space') { e.preventDefault(); if (au.paused && !gw) play(true); else pause(); }
   else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
@@ -10960,7 +11142,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.16.0';
+const VER = '2.19.1';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드

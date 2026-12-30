@@ -1,0 +1,123 @@
+# 말앤말 아이폰 앱을 서명해서 TestFlight 로 보냄. 심사 제출·스토어 공개는 하지 않음.
+#   1) 손으로만 시작 (workflow_dispatch · 기본 가지 main 에 이 파일이 있어야 단추가 보임)
+#   2) prepare: 비밀 없음. 어떤 커밋을 만들지 정해서 보여 줌
+#   3) testflight: **오너가 [Review deployments → Approve] 를 눌러야** 돎 (환경 'ios-testflight' 의 Required reviewers)
+#      환경이 없으면 GitHub 이 승인 없이 새로 만들어 버리므로, 비밀 칸이 비어 있으면 바로 멈춤.
+# 환경 비밀 (오너가 직접 넣음 · 맥 데스크탑용과 따로):
+#   ASC_KEY_P8     App Store Connect API 키 파일(.p8) 내용 전체
+#   ASC_KEY_ID     Key ID
+#   ASC_ISSUER_ID  Issuer ID
+#   GOOGLE_SERVICE_INFO_PLIST  (선택) Firebase 아이폰 앱 설정 파일 내용. 없으면 꺼진 앱 전화 벨만 안 됨
+# 저장소가 공개라 앱 파일(.ipa)은 어디에도 남기지 않음 (artifact 없음).
+name: 아이폰 TestFlight 보내기
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '앱 코드 가지 또는 커밋'
+        default: 'claude/store-app-ios'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.pick.outputs.app }}
+      web: ${{ steps.pick.outputs.web }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with:
+          ref: main
+          persist-credentials: false
+      - id: pick
+        name: 만들 커밋 정하기
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          [[ "$REF" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || { echo "::error::가지 이름이 이상함"; exit 1; }
+          git fetch -q --depth 1 origin "$REF"
+          APP=$(git rev-parse FETCH_HEAD); WEB=$(git rev-parse HEAD)
+          echo "app=$APP" >> "$GITHUB_OUTPUT"; echo "web=$WEB" >> "$GITHUB_OUTPUT"
+          P=$(git show "$APP:app/ios/App/App.xcodeproj/project.pbxproj")
+          V=$(grep -m1 -oE 'MARKETING_VERSION = [0-9.]+' <<<"$P" | grep -oE '[0-9.]+$'); B=$(grep -m1 -oE 'CURRENT_PROJECT_VERSION = [0-9]+' <<<"$P" | grep -oE '[0-9]+$')
+          { echo "## TestFlight 로 보낼 판"; echo "| 항목 | 값 |"; echo "|---|---|"; echo "| 버전 | $V ($B) |"; echo "| 앱 코드 | $APP |"; echo "| 웹 화면(main) | $WEB |"; echo; echo "맞으면 오너가 **Review deployments → Approve** 를 누릅니다."; } >> "$GITHUB_STEP_SUMMARY"
+
+  testflight:
+    needs: prepare
+    runs-on: macos-26   # Xcode 26 이상 (애플 업로드 조건)
+    timeout-minutes: 60
+    environment: ios-testflight
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: 비밀 칸 확인
+        env:
+          HAS: ${{ secrets.ASC_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
+        run: |
+          [ "$HAS" = true ] || { echo "::error::환경 ios-testflight 의 비밀 칸이 비어 있음"; exit 1; }
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with:
+          ref: ${{ needs.prepare.outputs.web }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38   # v6.5.0
+        with:
+          node-version: 22
+      - name: 앱 코드 가져오기 (승인한 그 커밋)
+        env:
+          APP: ${{ needs.prepare.outputs.app }}
+        run: |
+          git fetch -q --depth 1 origin "$APP"
+          git checkout "$APP" -- app
+      - name: 앱용 웹 만들기 · iOS 동기화
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run -s www
+          npx cap sync ios
+      - name: 보관판 만들기
+        working-directory: app
+        env:
+          GPLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          F=''
+          if [ -n "$GPLIST" ]; then F="$RUNNER_TEMP/GoogleService-Info.plist"; printf '%s' "$GPLIST" > "$F"; unset GPLIST; else echo "::warning::Firebase 설정 없음 – 꺼진 앱 전화 벨은 안 됨"; fi
+          bash scripts/ios-archive.sh "$RUNNER_TEMP/arc" "$F"
+      - name: 서명 · 확인 · TestFlight 보내기
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          K="$RUNNER_TEMP/asc.p8"; trap 'rm -f "$K"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$K"; unset ASC_KEY_P8
+          exp() {   # $1 = export(파일로) | upload(애플로)
+            local o="$RUNNER_TEMP/$1.plist"
+            plutil -create xml1 "$o"
+            plutil -insert method -string app-store-connect "$o"
+            plutil -insert destination -string "$1" "$o"
+            plutil -insert signingStyle -string automatic "$o"
+            plutil -insert teamID -string 9W8X87GYFW "$o"   # 비밀 아님 (모든 앱 파일에 들어가는 공개 값)
+            plutil -insert manageAppVersionAndBuildNumber -bool NO "$o"
+            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/arc/App.xcarchive" -exportOptionsPlist "$o" -exportPath "$RUNNER_TEMP/$1" \
+              -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          }
+          exp export
+          mkdir "$RUNNER_TEMP/ipa"; unzip -q "$RUNNER_TEMP"/export/*.ipa -d "$RUNNER_TEMP/ipa"
+          A="$RUNNER_TEMP/ipa/Payload/App.app"
+          codesign --verify --deep --strict "$A"
+          codesign -d --entitlements - --xml "$A" 2>/dev/null > "$RUNNER_TEMP/e.plist"
+          g() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/e.plist"; }
+          [ "$(g application-identifier)" = 9W8X87GYFW.com.airportdiaries.app ] || { echo "::error::앱 ID 가 다름"; exit 1; }
+          [ "$(g aps-environment)" = production ] || { echo "::error::알림이 배포용이 아님"; exit 1; }
+          [ "$(g com.apple.developer.usernotifications.time-sensitive)" = true ] || { echo "::error::중요 알림 권한이 빠짐"; exit 1; }
+          [ "$(g get-task-allow 2>/dev/null || echo false)" = false ] || { echo "::error::개발용 서명임"; exit 1; }
+          exp upload
+          echo "✅ 애플에 보냄. App Store Connect → TestFlight 에서 처리가 끝나면 보임. 심사 제출은 하지 않았음." >> "$GITHUB_STEP_SUMMARY"

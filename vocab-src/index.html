@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>말N말 영어 단어장</title>
+    <title>말앤말 영어 단어장</title>
     <meta name="description" content="일상 영어 + 건축·공사·회의 영어 단어장 — 간격 반복으로 외우기" />
     <meta name="theme-color" content="#FFF4EB" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -47,8 +47,8 @@
               <div class="chips segctl scope" id="p-scope" role="radiogroup" aria-label="복습 대상">
                 <button data-v="today">오늘<b id="h-today-n">0</b></button>
                 <button data-v="yest"><span id="h-yest-l">어제</span><b id="h-yest-n">0</b></button>
-                <button data-v="week">금주<b id="h-week-n">0</b></button>
-                <button data-v="month">금월<b id="h-month-n">0</b></button>
+                <button data-v="week">이번 주<b id="h-week-n">0</b></button>
+                <button data-v="month">이번 달<b id="h-month-n">0</b></button>
                 <button data-v="all">전체<b id="h-all-n">0</b></button>
               </div>
             </div>
@@ -88,7 +88,7 @@
             <ol>
               <li><b>단어장 → 오늘의 단어</b>에서 하루 목표만큼 외워요 (줄을 누르면 예문, 🔊 로 소리, ‘가리기 영어·뜻’으로 스스로 확인).</li>
               <li>외웠다고 생각하면 줄 끝의 <b>○ 체크</b>. 여러 개는 동그라미를 누른 채 손가락으로 위아래로 쭉 끌면 지나간 줄이 모두 체크돼요 (체크된 줄에서 시작하면 풀기).</li>
-              <li><b>복습</b>에서 대상(오늘 · 어제 · 금주 · 금월 · 전체 — 외웠다고 체크한 날 기준, 무작위 순서)을 골라 영어→한글 / 한글→영어로 확인해요.</li>
+              <li><b>복습</b>에서 대상(오늘 · 어제 · 이번 주 · 이번 달 · 전체 — 외웠다고 체크한 날 기준, 무작위 순서)을 골라 <span class="nw">영어→한글</span> / <span class="nw">한글→영어</span>로 확인해요.</li>
             </ol>
             <p>카드를 보고 먼저 <b>속으로 답을 떠올린 뒤</b> 눌러서 확인하고 솔직하게 고르세요. <b>모름</b>은 몇 장 뒤에 다시 나와요.
               고른 답은 기록되어 ‘잊을 때쯤 복습’과 ‘자주 틀린 것’에 쓰여요.</p>
@@ -217,7 +217,7 @@
                 <option value="x">표현</option>
               </select>
             </label>
-            <p class="note">자주 쓰는 순으로 평일마다 목표만큼 끊어요 (1일차 1~20위, 2일차 21~40위 …). 토·일요일은 새 단어 없이 복습만. 바꾸면 오늘부터 바뀌고, 지난 날의 단어는 그대로예요.</p>
+            <p class="note">자주 쓰는 순으로 평일마다 목표만큼 나눠요 (1일차 1~20위, 2일차 21~40위 …). 토·일요일은 새 단어 없이 복습만. 바꾸면 오늘부터 바뀌고, 지난 날의 단어는 그대로예요.</p>
           </details>
           <button id="w-shuf" class="shuf" aria-pressed="false" aria-label="순서 섞기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>섞기</span></button>
           <p class="count" id="count" aria-live="polite"></p>
