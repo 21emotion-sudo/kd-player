@@ -4,10 +4,10 @@ if (location.protocol === 'http:' && /(^|\.)malnmal\.com$/.test(location.hostnam
 </script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말앤말 테스터 가입</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="안드로이드 폰으로 1분이면 끝나요 · 파란 단추만 차례로 눌러 주세요">
+<meta name="description" content="안드로이드 폰으로 1분이면 끝나요 · 파란 버튼 두 개만 차례로 눌러 주세요">
 <meta property="og:type" content="website">
 <meta property="og:title" content="말앤말 테스터 모집">
-<meta property="og:description" content="안드로이드 폰으로 1분이면 끝나요 · 파란 단추만 차례로 눌러 주세요">
+<meta property="og:description" content="안드로이드 폰으로 1분이면 끝나요 · 파란 버튼 두 개만 차례로 눌러 주세요">
 <meta property="og:image" content="https://malnmal.com/img/join-og.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://malnmal.com/join.html">
@@ -18,15 +18,16 @@ body{margin:0;font:16px/1.6 'Pretendard Variable',Pretendard,-apple-system,Blink
 main{max-width:460px;margin:0 auto;padding:40px 20px 48px;text-align:center}
 h1{font-size:22px;font-weight:800;letter-spacing:-.6px;margin:0 0 8px}
 .sub{margin:0 0 22px;color:#5a6a7d}
-.bar{display:flex;gap:6px;margin:0 0 14px}.bar i{flex:1;height:6px;border-radius:3px;background:#dfe5ec}.bar i.on{background:#bd4e35}
-#how{font-size:15px;color:#5a6a7d;margin:0 0 14px;min-height:48px}
-a.b{display:block;background:#bd4e35;color:#fff;text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.5px;padding:18px;border-radius:14px}
+.st{border:1px solid #dfe5ec;border-radius:16px;padding:18px 16px;margin:0 0 14px;text-align:left;background:#fff}.st.now{border-color:#2f5b93;box-shadow:0 0 0 1px #2f5b93}
+.st h2{font-size:18px;font-weight:800;margin:0 0 6px;display:flex;align-items:center;gap:8px}.st h2 i{flex:none;width:28px;height:28px;border-radius:50%;background:#e8eff7;color:#2f5b93;font-style:normal;text-align:center;line-height:28px;font-size:15px}
+.st p{font-size:15px;color:#5a6a7d;margin:0 0 12px}.st p.t{margin:12px 0 0}.st p b{color:#172b43}
+a.b{display:block;text-align:center;background:#2f5b93;color:#fff;text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.5px;padding:18px;border-radius:14px}
+a.b small{display:block;font-size:14px;font-weight:600;letter-spacing:-.2px;margin-top:2px}
 a.b.off{background:#cfd6de;pointer-events:none}
-.sm{margin:14px 0 0;font-size:15px}.sm a{color:#2f5b93}
 .n{background:#fbf4e3;border:1px solid #e3cf9a;border-radius:12px;padding:12px 14px;font-size:15px;color:#172b43;margin:0 0 16px;text-align:left}
 .ip{background:#f9ede8;border:1px solid #f0d5cb;color:#7a1f1f;font-size:17px;text-align:center;padding:22px 16px}
 #msg:empty{display:none}
-@media (prefers-color-scheme:dark){.sm a{color:#8fbbee}body{background:#111d2d;color:#eef2f7}.sub,#how{color:#b6c2d0}.bar i{background:#34445b}.n{background:#3a321b;border-color:#6b5a26;color:#f3e7c4}.ip{background:#3a1f1f;border-color:#7a3a3a;color:#f6d4d4}a.b.off{background:#34445b}}
+@media (prefers-color-scheme:dark){body{background:#111d2d;color:#eef2f7}.sub{color:#b6c2d0}.st{background:#203247;border-color:#34445b}.st.now{border-color:#8fbbee;box-shadow:0 0 0 1px #8fbbee}.st h2 i{background:#2b405a;color:#8fbbee}.st p{color:#b6c2d0}.st p b{color:#eef2f7}.n{background:#3a321b;border-color:#6b5a26;color:#f3e7c4}.ip{background:#3a1f1f;border-color:#7a3a3a;color:#f6d4d4}a.b.off{background:#34445b}}
 </style></head>
 <body><main>
 <img src="img/ui/maltong.webp" alt="말앤말" width="120" height="101" style="display:block;margin:0 auto 4px">
@@ -34,11 +35,19 @@ a.b.off{background:#cfd6de;pointer-events:none}
 <div class="n" id="msg"></div>
 <div class="n ip" id="iph" hidden><b>죄송합니다. 아이폰은 테스터가 될 수 없습니다.</b><br>이번 테스트는 안드로이드 폰만 참여할 수 있어요.<br>마음만 감사히 받을게요!<br><br>아이폰 앱은 따로 준비 중이에요.<br>원하시면 단톡방에 말씀해 주세요.</div>
 <div id="andr">
-<p class="sub">안드로이드 폰에서 <b>파란 버튼 하나만</b> 계속 눌러 주세요.<br>메일 주소는 적지 않아도 돼요.</p>
-<div class="bar"><i id="b1"></i><i id="b2"></i></div>
-<p id="how"></p>
-<a class="b" id="go" href="#"></a>
-<p class="sm" id="redo"></p>
+<p class="sub">아래 <b>파란 버튼 두 개</b>를 차례로 눌러 주세요.<br>메일 주소는 적지 않아도 돼요.</p>
+<section class="st" id="s1">
+<h2><i>1</i><span>그룹 가입</span></h2>
+<p>계정을 고르라고 나오면 <b>플레이스토어에 로그인된 계정</b>을 고르고 【그룹 가입】을 눌러 주세요.</p>
+<a class="b" id="go" target="_blank" rel="noopener" href="#">그룹 가입하기<small>(가입했는지 잘 모르겠으면 클릭)</small></a>
+<p class="t"><b>【그룹 가입】이 안 보이면 이미 가입된 거예요.</b> 확인했으면 그 창을 닫거나 휴대폰의 뒤로 버튼을 눌러 <b>이 화면으로 돌아와 2번</b>을 눌러 주세요.</p>
+</section>
+<section class="st" id="s2">
+<h2><i>2</i><span>테스터 되기 + 설치</span></h2>
+<p>1번과 <b>같은 계정</b>인지 확인하고 【테스터 되기】 → 【Google Play에서 다운로드】 → 【설치】를 차례로 눌러 주세요.</p>
+<a class="b" id="go2" target="_blank" rel="noopener" href="#">테스터 되고 설치하기</a>
+<p class="t">'찾을 수 없음'이나 '참여할 수 없음'이 나오면 1번에서 가입한 계정이 맞는지 봐 주세요. 방금 가입했다면 몇 분 뒤에 다시 눌러 주세요.<br>설치한 뒤 <b>14일 동안 지우지만 말아 주세요.</b></p>
+</section>
 </div>
 </main>
 <script>
@@ -57,30 +66,20 @@ a.b.off{background:#cfd6de;pointer-events:none}
   } else if (/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua)) {
     msg.textContent = '이 앱 안에서는 구글 로그인이 막힐 수 있어요. 메뉴(⋮)에서 "다른 브라우저로 열기"(크롬)를 눌러 주세요.';
   }
-  var K = 'mt_join_step', step = +(localStorage.getItem(K) || 1), left = false;
-  function show() {
-    var go = $('go');
-    $('b1').className = 'on'; $('b2').className = step >= 2 ? 'on' : '';
-    if (step < 2) {
-      $('how').innerHTML = '<b>1 / 2 · 그룹 가입</b><br>계정을 고르라고 나오면 <b>플레이스토어에 로그인된 계정</b>을 고르고 【그룹 가입】을 누른 뒤, 이 화면으로 돌아오세요.';
-      go.className = 'b'; go.href = LOGIN; go.textContent = '그룹 가입하기';
-      $('redo').innerHTML = '이미 가입했다면 <a href="#" id="skip">다음 단계로</a>';
-    } else {
-      $('how').innerHTML = '<b>2 / 2 · 테스터 되기 + 설치</b><br>오른쪽 위 동그라미(계정)가 1단계와 같은지 확인하고 【테스터 되기】 → 【Google Play에서 다운로드】 → 【설치】. \'찾을 수 없음\'이 나오면 몇 분 뒤 다시 눌러 주세요. 설치한 뒤 <b>14일 동안 지우지만 말아 주세요.</b>';
-      if (PLAY_OPEN) { go.className = 'b'; go.href = OPTIN; go.textContent = '테스터 되고 설치하기'; }
-      else { go.className = 'b off'; go.removeAttribute('href'); go.textContent = '준비 중 – 열리면 카톡으로 알려 드려요'; }
-      $('redo').innerHTML = '그룹 가입을 다시 하려면 <a href="#" id="back">1단계로</a>';
-    }
-    var s = $('skip'), b = $('back');
-    if (s) s.onclick = function (e) { e.preventDefault(); set(2); };
-    if (b) b.onclick = function (e) { e.preventDefault(); set(1); };
+  // 2026-12-30: 두 단계를 늘 함께 보임. 그룹 · 플레이 화면은 새 창으로 열어 이 화면이 사라지지 않게 함 (join.html#2 = 2단계로 바로)
+  var K = 'mt_join_step', left = false, step = 1; try { step = location.hash === '#2' ? 2 : +(localStorage.getItem(K) || 1); } catch (e) { }
+  $('go').href = LOGIN;
+  if (PLAY_OPEN) $('go2').href = OPTIN; else { $('go2').className = 'b off'; $('go2').removeAttribute('href'); $('go2').textContent = '준비 중 – 열리면 카톡으로 알려 드려요'; }
+  function show(move) {
+    $('s1').className = step < 2 ? 'st now' : 'st'; $('s2').className = step >= 2 ? 'st now' : 'st';
+    if (move && step >= 2) $('s2').scrollIntoView({ block: 'center' });
   }
-  function set(n) { step = n; localStorage.setItem(K, n); show(); }
-  // going to the group page counts as step 1 done: back here (new load, bfcache or tab switch) shows step 2 by itself
-  $('go').addEventListener('click', function () { if (step < 2) { left = true; localStorage.setItem(K, 2); } });
-  function back() { if (left) { left = false; step = 2; show(); } }
+  $('go').addEventListener('click', function () { left = true; step = 2; try { localStorage.setItem(K, 2); } catch (e) { } });
+  function back() { if (left) { left = false; show(true); } }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) back(); });
+  window.addEventListener('focus', back);
   window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });
-  show();
+  window.addEventListener('hashchange', function () { if (location.hash === '#2') { step = 2; show(true); } });
+  show(step >= 2);
 })();
 </script></body></html>
