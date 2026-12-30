@@ -1989,6 +1989,8 @@ html body #setQx{flex:none;width:36px;height:36px;border:0;border-radius:50%;pad
 html.dark body #setQ{background:#203247;border-color:#34445b;color:#eef2f7}
 html body #sheetSet.sqOn{height:88%}
 html body #sheetSet .sqNo{display:none!important}
+html body #sheetSet .sqHi{outline:3px solid #bd4e35;outline-offset:2px;border-radius:14px}
+html.dark body #sheetSet .sqHi{outline-color:#eb9a84}
 html body #setQn{font-size:calc(var(--b2)*var(--tm,1));color:var(--mute);margin:6px 2px 10px;line-height:1.5}
 html body #setQn button{display:block;width:100%;box-sizing:border-box;text-align:left;margin:8px 0 0;padding:11px 14px;border:1.5px solid #dfe5ec;border-radius:14px;background:#fff;color:var(--cocoa);font:700 calc(var(--b2)*var(--tm,1)) var(--sans)}
 html body #setQn button small{display:block;font-weight:400;font-size:calc(var(--s1)*var(--tm,1));color:var(--mute);margin-top:2px}
@@ -6103,12 +6105,12 @@ setInterval(useFlush, 5 * 60000);
 document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
 /* 2.19.1 설정 찾기: 이름과 아래 낱말(같은 뜻의 말)로 거르고, 없으면 설명 글에서 한 번 더. 숨겨 둔 설정은 그대로 숨어 있음.
    [대화방] → [내정보]에 있는 것은 자리를 알려 주고 그리로 감 */
-const SQ_KW = { meCard: '내 정보 이름 사진 얼굴 프로필 별명 소개', useLine: '이용 시간', gemSet: '요금 사용량 잔액', a2Link: '설치 바로가기 앱', heroSet: '주인공 이름', jaTrk: '일본어 이야기 역할', trkSet: '분야 직업 트랙 역할 채널', myRoleSet: '나만의 드라마 맞춤형 직접 역할 파일', thSet: '어두운 화면 밤 검은 테마 밝기 색', walkSet: '걷는 움직이는 그림', vtAiSet: '번역 오타 맞춤법 도우미 인공지능', guideLink: '도움말 사용법 안내', bTut: '도움말 안내', bHTut: '도움말 안내', bWhy: '소개 안내', u2Set: '예전 화면 옛 화면', paceBox: '진도 따라잡기 처음부터', msSet: '소리 효과음 종소리', txsSet: '글씨 폰트 크게 작게 확대', fe: '글씨 폰트 크게 작게 자막', fk: '글씨 폰트 크게 작게 자막', ko: '한국어 해석 자막', sv: '문법', gl: '뜻풀이', ph: '얼굴', wake: '꺼짐 자동 잠금 배터리', office: '회사 조용히 음소거', gx: '쉐도잉 섀도잉 쉬는 시간 간격', rate: '빠르게 느리게 배속', akKeyBox: '열쇠 인공지능', acctSet: '로그인 로그아웃 탈퇴 회원 메일 이메일 요금 결제 다른 기기', bWipe: '용량 지우기 삭제 정리 캐시 파일' };
+const SQ_KW = { meCard: '내 정보 이름 사진 얼굴 프로필 별명 소개', useLine: '이용 시간', gemSet: '요금 사용량 잔액', a2Link: '설치 바로가기 앱', heroSet: '주인공 이름', jaTrk: '일본어 이야기 역할', trkSet: '분야 직업 트랙 역할 채널', myRoleSet: '나만의 드라마 맞춤형 직접 역할 파일', thSet: '어두운 화면 밤 검은 테마 밝기 색', walkSet: '걷는 움직이는 그림', vtAiSet: '번역 오타 맞춤법 도우미 인공지능', guideLink: '도움말 사용법 안내', bTut: '도움말 안내', bHTut: '도움말 안내', bWhy: '소개 안내', u2Set: '예전 화면 옛 화면', paceBox: '진도 따라잡기 처음부터', msSet: '소리 효과음 종소리', txsSet: '글씨 폰트 크게 작게 확대', fe: '글씨 폰트 크게 작게 자막', fk: '글씨 폰트 크게 작게 자막', ko: '한국어 해석 자막', sv: '문법', gl: '뜻풀이', ph: '얼굴', wake: '꺼짐 자동 잠금 배터리', office: '회사 조용히 음소거', gx: '쉐도잉 섀도잉 쉬는 시간 간격', rate: '빠르게 느리게 배속', akKeyBox: '열쇠 인공지능', bDelAcct: '탈퇴 회원', bOutAll: '분실 잃어버렸을 때', acctSet: '로그인 로그아웃 탈퇴 회원 메일 이메일 요금 결제 다른 기기', bWipe: '용량 지우기 삭제 정리 캐시 파일' };
 const SQ_GO = { '알림 설정': 'bell', '비밀번호 변경': 'pw', '자료함 보안 설정': 'sec', '다른 기기 연동': 'dev', '코드로 친구 연결': 'code', '읽음 · 접속 표시': 'seen', '사용량 보기': 'use', '언어 / 표시 설정': 'lang' };   /* 2.20.0 자료함 1.23.0: 그 자리를 바로 엶 */
 const SQ_ME = [['알림 설정', '알림 설정', '소리 벨 진동 방해금지 조용한 방 푸시'], ['자료함 비밀번호 바꾸기', '비밀번호 변경', '암호 비번 잠금'], ['바이오인증으로 자료함 열기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 로그인 잠금 등록', 1], ['바이오인증으로 대화방 잠그기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 잠금 등록', 1], ['복구 번호', '자료함 보안 설정', '비밀번호 잊었을 때 분실'], ['다른 기기 연동', '다른 기기 연동', '컴퓨터 PC 피씨 태블릿 아이패드 연결 QR'], ['코드로 친구 연결', '코드로 친구 연결', '친구 추가 등록'], ['읽음 · 접속 표시', '읽음 · 접속 표시', '온라인 오프라인 촌수 입력 중 숨기기'], ['사용량 보기', '사용량 보기', '통화 전화 한도 무료 남은 횟수'], ['언어 / 표시 설정', '언어 / 표시 설정', '엔터 키 새 창']];
 function setFind(v) {
   const sh = $('#sheetSet'), bd = sh.querySelector('.bd'), n = $('#setQn'), nm = s => String(s || '').toLowerCase().replace(/[\s·]+/g, ''), W = String(v || '').split(/\s+/).map(nm).filter(Boolean);
-  bd.querySelectorAll('.sqNo').forEach(e => e.classList.remove('sqNo')); $('#setQx').hidden = !v; sh.classList.toggle('sqOn', !!W.length); n.hidden = true; n.textContent = ''; if (!W.length) return;
+  bd.querySelectorAll('.sqNo').forEach(e => e.classList.remove('sqNo')); $('#setQx').hidden = !v; sh.classList.toggle('sqOn', !!W.length); n.hidden = true; n.textContent = ''; if (!W.length) return null;
   const kw = e => [e, ...e.querySelectorAll('[id]')].map(x => SQ_KW[x.id] || '').join(' '), hit = s => { const T = String(s || '').split(/\s+/).map(nm).filter(Boolean), P = T.map((x, i) => T.slice(i, i + 6).join('')); return W.every(w => T.some(x => x.includes(w)) || P.some(x => x.startsWith(w))); }   /* 띄어 쓴 말은 낱말 첫머리부터 이어서만 ('전화'가 '예전 화면'에 안 걸리게) */, K = [...bd.children].filter(e => e !== n);
   const tx = (e, all) => { let s = ''; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const p = w.currentNode.parentElement; if (all || !p.closest('.inf, .infB, [style*="color:var(--mute)"]')) s += w.currentNode.data + ' '; } return s; };
   let hid = 0; const run = all => { let c = 0; K.forEach(e => {
@@ -6122,14 +6124,38 @@ function setFind(v) {
   const vo = vltOk(), me0 = SQ_ME.filter(x => hit(x.slice(0, 3).join(' '))), me = me0.filter(x => vo && (!x[3] || (window.KDP_VKEY && window.KDP_VKEY.bio))); let c = run(0); if (!c && !me.length) c = run(1);
   if (!c && !me.length) { n.textContent = me0.length && !vo ? '[대화방] → [내정보]에 있는 설정이에요. 대화방을 쓸 수 있게 되면 볼 수 있어요.' : me0.length ? '바이오인증은 플레이스토어에서 받은 안드로이드 앱에서 쓸 수 있어요.' : hid ? '지금 고른 언어나 등급에서는 쓰지 않는 설정이에요.' : '찾는 설정이 없어요. 다른 말로 찾아보세요.'; n.hidden = false; }
   else if (me.length) { if (!c) n.textContent = ''; me.forEach(x => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.textContent = x[0]; s.textContent = '[내정보] → [' + x[1] + ']에 있어요 · 누르면 바로 가요'; b.appendChild(s); b.onclick = () => { closeAll(); vltOpen(SQ_GO[x[1]] ? 'me:' + SQ_GO[x[1]] : 'me'); }; n.appendChild(b); }); n.hidden = false; }
-  bd.scrollTop = 0;
+  bd.scrollTop = 0; return { me, V: c ? K.filter(e => !e.classList.contains('sqNo') && e.getClientRects().length) : [], hit };
 }
+/* 2.20.3 (오너 12-31: "내정보 쪽도 찾기를 넣어줘"): 대화방 [내정보]의 찾기 칸(vault.js)이 부름. 설정 창과 같은 낱말 · 같은 규칙으로 찾아
+   { L: [{ t: 이름, s: 있는 곳, me: 'sec' (내정보 안의 화면 · 'me' = 맨 위 내 정보 칸) } 또는 { t, s, go: 설정을 열고 그 자리로 }], n: 못 찾았을 때의 말 } 을 돌려줌 */
+var setQt = 0, setBk = 0;
+function setRows(v) {
+  v = String(v || '').slice(0, 30); const no = { L: [], n: '' }; if (!v.trim() || $('#sheetSet').classList.contains('open')) return no; if (!/[\p{L}\p{N}]/u.test(v)) return { L: [], n: '찾는 설정이 없어요. 다른 말로 찾아보세요.' };
+  if (Date.now() - setQt > 20000) { setQt = Date.now(); try { loadSetUI(); a2Fill(); } catch (e) { } }
+  const R = setFind(v), out = []; if (!R) return no; const n = R.V.length || R.me.length ? '' : $('#setQn').textContent;
+  const nmOf = e => { const c = e.cloneNode(true); c.querySelectorAll('em, small, button, input, .myGrade, .myPerm, .inf, .infB, [style*="--mute"], [id$="V"]').forEach(x => x.remove()); return c.textContent.replace('관리자만 보임', '').replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+/u, '').trim(); };
+  const vis = x => x.getClientRects().length > 0, add = (e, t, box) => { if (t && !out.some(x => x.t === t && !x.me)) out.push({ t, s: '설정' + (box && box !== t ? ' → ' + box : ''), go: () => setGo(e) }); };
+  if (R.hit('내 정보 수정 ' + SQ_KW.meCard)) out.push({ t: '내 정보 수정', s: '내정보 → 맨 위 칸', me: 'me' });
+  R.me.forEach(x => out.push({ t: x[0], s: '내정보 → ' + x[1], me: SQ_GO[x[1]] }));
+  R.V.forEach(e => {
+    if (e.id === 'meCard') return; if (e.matches('.setfoot')) { add(e, '약관 · 도움말 · 문의', ''); return; } if (e.matches('button, a')) { add(e, nmOf(e), ''); return; }
+    const lb = e.querySelector(':scope > .lb'), box = lb ? nmOf(lb) : '', B = [...e.querySelectorAll('button.btn, a.btn')].filter(x => vis(x) && R.hit(x.textContent + ' ' + (SQ_KW[x.id] || ''))), L = [...e.querySelectorAll('label.sw')].filter(vis);
+    if (B.length && !(lb && R.hit(box))) B.forEach(x => add(x, nmOf2(x), box)); else if (L.length && !(lb && R.hit(box))) L.forEach(x => add(x, nmOf(x), box)); else add(e, box || (L[0] ? nmOf(L[0]) : nmOf(e).slice(0, 24)), '');
+  });
+  setFind(''); return { L: out.slice(0, 20), n: out.length ? '' : n || '찾는 설정이 없어요. 다른 말로 찾아보세요.' };
+}
+const nmOf2 = b => b.textContent.replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+function setGo(e) {   /* 부르기 전에 vault.js 가 대화방 화면을 닫음 */
+  if (history.state && history.state.vlt) { try { history.back(); } catch (x) { } }
+  closeAll(); openSet(); setBk = 1; setTimeout(() => { if (!e.isConnected || !$('#sheetSet').classList.contains('open')) return; document.querySelectorAll('.sqHi').forEach(x => x.classList.remove('sqHi')); e.scrollIntoView({ block: 'center' }); e.classList.add('sqHi'); setTimeout(() => e.classList.remove('sqHi'), 2200); }, 320);
+}
+function setShut() { const b = setBk; closeAll(); if (b && vltOk()) vltOpen('me'); }   /* [내정보]에서 찾아왔으면 닫을 때 [내정보]로 */
 $('#setQi').oninput = e => setFind(e.target.value);
 $('#setQi').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); else if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); e.target.value = ''; setFind(''); } };
 $('#setQx').onclick = () => { const i = $('#setQi'); i.value = ''; setFind(''); i.focus(); };
 function openSet() { $('#setQi').value = ''; setFind(''); useTick(); useUI(); setTimeout(() => { try { msPrep(); } catch (e) { } }, 700);   /* 2.10.26 속도: 알림음 미리 듣기 소리는 설정 창이 열린 뒤에 만듦 */
   tipOnce('set', '설정: 글자 크기 · 채널 · 진도 · 메일 주소를 바꿀 수 있어요'); fillSpeakers(); loadSetUI(); a2Fill(); meCardUI(); $('#sheetSet').classList.add('open'); $('#veil').classList.add('show'); }
-function closeAll() { const lu = $('#lvUp'); if (lu) lu.classList.remove('on'); const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
+function closeAll() { setBk = 0; const lu = $('#lvUp'); if (lu) lu.classList.remove('on'); const wasAsk = $('#sheetAsk').classList.contains('open'); micRelease(); $('#side').classList.remove('open'); $('#sheetSet').classList.remove('open'); $('#sheetAsk').classList.remove('open'); $('#sheetPrt').classList.remove('open'); $('#sheetA2').classList.remove('open'); $('#veil').classList.remove('show');  if (wasAsk) try { tutOn('close'); } catch (e) { } }
 $('#bList').onclick = () => { if (flSel() === 'ja') jaList(); else openList(); };   // 1.61.0 일본어면 일본어 Day 목록 · 1.62.0 영어와 같은 목록 화면
 /* 2.4.15 (오너: "목록에서 그냥 닫기를 누르면 드라마 다이어리로 가야 되는데 플레이어가 돼"): 처음 화면의 '모든 Day 목록'으로 연 목록을
    Day를 고르지 않고 닫으면(닫기 · 바깥 누르기) 목록을 연 처음 화면(드라마 다이어리 등)으로 돌아감 */
@@ -9867,7 +9893,7 @@ $('#bFlip').onclick = () => {
 };
 flipUI();
 if (!$('#bLoop').innerHTML) try { status(); } catch (e) {}
-$('#bSet').onclick = openSet; $('#veil').onclick = listShut;
+$('#bSet').onclick = openSet; $('#veil').onclick = () => { if (setBk) setShut(); else listShut(); };
 /* 2.9.75 자료함 연결: 화면·암호는 lib/vault.js, 서버는 Vault.gs (자료함 작업 대화방이 만듦) */
 const VLT_ALL = true; /* 2.10.16 (오너: "응 모든 회원에게 열어줘"): 로그인한 모든 회원에게 공부방·자료함·친구 (전화·영상 통화만 구독 회원 전용) */
 function vltOk() { const me = LIB && LIB.me; return !!(me && AUTH.t && me.plan); }   /* 2.9.78 무료 회원도 모두 씀 (전화·영상 통화만 구독 회원 전용, 아직 없음) */
@@ -9887,6 +9913,7 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: o => ivSend(o && o.url),   /* 2.10.78 o.url = 대화방 초대 주소 (자료함 1.17 부터) · 없으면 예전처럼 앱 초대 */   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
+      find: setRows,   /* 2.20.3 [내정보]의 찾기 칸 */
       go: t => vltOpen(t),   /* 2.10.65 공부방 1.15.0: 아이콘 숫자 · 알림을 눌러 켰을 때 그 공부방을 엶 */
       me: () => meEdOpen({ vm: 1, back: () => vltOpen('me') }),   /* 2.15.1 '내정보' 맨 위 칸 (보통은 아래 vltMe 가 먼저 받음) */
       home: vltHome, expr: () => vltExpr(0, 1), exprStop, card: vltCards, drama: () => { if (vltHome() === false) return; setTimeout(() => { const b = $('#u2D') || $('#hmGo'); if (b) b.click(); }, 120); } };   /* 2.10.37 라운지 (새 시안): home = 맨 위 말앤말 그림 · expr = 오늘의 표현 {t, ko, tag, play} · drama = 추천 학습 (오늘의 한 편) */   /* 2.10.27 lang: 공부방 1.6.0 이 '지금 고른 외국어' 이름으로 씀 */
@@ -10365,7 +10392,7 @@ document.addEventListener('keydown', e => { if (DOC && e.key === 'Escape') { e.p
 addEventListener('popstate', e => { if (docSkip) { clearTimeout(docSkip); docSkip = 0; e.stopImmediatePropagation(); return; } if (!DOC) return; e.stopImmediatePropagation(); if (DOC.back()) history.pushState({ doc: 1 }, ''); else DOC.shut(1); }, true);
 addEventListener('popstate', () => { if (meEdX && document.getElementById('vaultHost')) { meEdX(); history.pushState({ vlt: 1 }, ''); return; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (document.getElementById('vaultHost')) history.pushState({ vlt: 1 }, ''); } });
 setInterval(vltUI, 4000); setTimeout(vltUI, 800);
-document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = b.closest('#sheetSet') ? setShut : closeAll);
 function setFocus(on) { document.body.classList.toggle('focus', on); $('#bFocus').innerHTML = ICON(on ? 'min' : 'max') + `<span>${on ? '원래대로' : '크게'}</span>`; $('#bFocus').title = on ? '원래대로' : '가사 크게'; }
 $('#bFocus').onclick = () => setFocus(!document.body.classList.contains('focus'));
 $('#bFocusOut').onclick = () => setFocus(false);
