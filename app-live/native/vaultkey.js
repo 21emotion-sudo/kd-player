@@ -8,21 +8,27 @@
   window.KDP_VKEY = null;
   if (!C || !C.isNativePlatform || !C.isNativePlatform() || !C.isPluginAvailable || !C.isPluginAvailable('VaultKey')) return;
   var P = C.registerPlugin('VaultKey');
-  /* 1.0.8 지문·얼굴이 있어야만 풀리는 열쇠 – KDP_VKEY.bio (옛 앱이면 undefined)
+  /* 1.0.8 바이오인증(지문 · 얼굴)이 있어야만 풀리는 열쇠 – KDP_VKEY.bio (옛 앱이면 undefined) · 1.0.19 enroll() = 등록 화면 바로가기(안드로이드)
      available() → {ok, why: '' | NONE_ENROLLED | NO_HARDWARE | LOCKED | OTHER} · make(id) → {existed}  (id = 'mnb' + 16진수 32자)
      wrap(id, b64_32, {title}) → 잠긴 b64 (안드로이드는 이때도 지문 창) · unwrap(id, 잠긴, {title}) → b64_32 (부를 때마다 창)
      drop(id) · list() → [id] (창 없음) · 오류 code: CANCELED · BIO_FAILED · BIO_LOCKED · NO_KEY(새 지문·얼굴 등록으로 무효 포함) · BAD_ID · BAD_DATA · NONE_ENROLLED · NO_HARDWARE · MAKE_FAILED */
   var bio;
   if (C.isPluginAvailable('VaultBio')) {
     var B = C.registerPlugin('VaultBio');
-    bio = Object.freeze({
+    bio = {
       available: function () { return B.available().then(function (r) { return { ok: !!(r && r.ok), why: (r && r.why) || '' }; }, function () { return { ok: false, why: 'OTHER' }; }); },
       make: function (id) { return B.make({ id: id }).then(function (r) { return { existed: !!(r && r.existed) }; }); },
       wrap: function (id, b64, o) { return B.wrap({ id: id, data: b64, opts: { title: (o && o.title) || '' } }).then(function (r) { return r.value; }); },
       unwrap: function (id, b64, o) { return B.unwrap({ id: id, data: b64, opts: { title: (o && o.title) || '' } }).then(function (r) { return r.value; }); },
       drop: function (id) { return B.drop({ id: id }).then(function () {}); },
       list: function () { return B.list().then(function (r) { return (r && r.ids) || []; }); }
-    });
+    };
+    /* 1.0.19 바이오인증 등록 화면 바로가기 (안드로이드만 · 받는 값 없음) → 열면 resolve · 못 열면 code NO_SCREEN.
+       옛 앱·아이폰에는 enroll 이 아예 없음('enroll' in bio === false) → 웹은 단추 대신 안내 글 */
+    var hasEnroll = false;
+    try { (C.PluginHeaders || []).forEach(function (h) { if (h && h.name === 'VaultBio') (h.methods || []).forEach(function (m) { if (m && m.name === 'enroll') hasEnroll = true; }); }); } catch (e) { }   // 실시간 갱신으로 옛 앱(1.0.18 이하)이 이 파일을 받아도 단추가 안 나오게: 네이티브에 enroll 이 실제로 있을 때만
+    if (hasEnroll && C.getPlatform && C.getPlatform() === 'android') bio.enroll = function () { return B.enroll().then(function () {}, function () { var x = new Error('NO_SCREEN'); x.code = 'NO_SCREEN'; throw x; }); };
+    bio = Object.freeze(bio);
   }
   window.KDP_VKEY = Object.freeze({
     bio: bio,
