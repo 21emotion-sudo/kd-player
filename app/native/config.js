@@ -35,7 +35,7 @@ export const STORE = {
   // App Store Connect 에 앱을 만든 뒤 appStoreUrl 에 https://apps.apple.com/kr/app/id숫자 를 넣음. 비어 있으면 아이폰은 개발자 사이트 주소를 보냄
   share: {
     playUrl: 'https://play.google.com/store/apps/details?id=com.airportdiaries.app',
-    appStoreUrl: '',
+    appStoreUrl: 'https://apps.apple.com/kr/app/id6854028393',
     siteUrl: 'https://malnmal.com/',
     text: '말앤말 – 내 일터가 무대인 영어·일본어 드라마를 매일 듣고 AI와 말해 봐요.',
   },
