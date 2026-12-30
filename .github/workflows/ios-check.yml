@@ -1,6 +1,6 @@
 # 말앤말 아이폰 앱이 맥에서 컴파일되고 켜지는지만 확인. 스토어·TestFlight 에 올리지 않음.
 # 비밀 값 없음 · 서명 없음 · 앱 파일(.app/.ipa)은 남기지 않음 (저장소가 공개라서). 기록·첫 화면 그림·부품 판 번호만 artifact(7일).
-# 서명해서 TestFlight 로 보내는 작업은 열쇠 방식(environment 승인)이 정해진 뒤 따로 만듦.
+# 서명해서 TestFlight 로 보내는 작업은 ios-testflight.yml (손으로 시작 · 오너 승인).
 name: 아이폰 컴파일 확인
 on:
   push:
