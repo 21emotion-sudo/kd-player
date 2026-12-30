@@ -43,7 +43,8 @@ final class BellCheck {
             // 자료함 1.18.3: 받기까지 단계별 때 (Vault.callT() · 시각 · 단계 이름만, 개인 정보 없음)
             try {
                 android.webkit.WebView w = a instanceof com.getcapacitor.BridgeActivity && ((com.getcapacitor.BridgeActivity) a).getBridge() != null ? ((com.getcapacitor.BridgeActivity) a).getBridge().getWebView() : null;
-                if (w != null) { w.evaluateJavascript("(function(){try{return window.Vault&&Vault.callT?Vault.callT():null}catch(e){return null}})()", v -> show(a, v)); return; }
+                /* 1.0.20 '마지막 통화 소리': 웹 전화가 남긴 마지막 보통 전화 기록(localStorage mnm-call-lg · 비공개 전화 없음)을 열 때 바로 읽어 요약 – 파일로 남기지 않음 */
+                if (w != null) { w.evaluateJavascript("(function(){var o={};try{o.t=window.Vault&&Vault.callT?Vault.callT():null}catch(e){}try{var j=JSON.parse(localStorage.getItem('mnm-call-lg')||'null');if(j&&j.lg){var a=j.lg.map(function(x){return x&&x[1]}).filter(function(x){return x&&typeof x==='object'}),rx=a.map(function(x){return +x.rx}).filter(function(n){return isFinite(n)&&n>=0}).sort(function(p,q){return p-q});var L=function(k){for(var i=a.length-1;i>=0;i--)if(a[i][k]!=null&&a[i][k]!=='')return a[i][k];return '-'};o.c=(j.day||'?')+' '+(j.dir||'?')+' · 전화 '+(j.v||'?')+' · 받은 소리 가운데 '+(rx.length?rx[rx.length>>1]:'-')+' / 최대 '+(rx.length?rx[rx.length-1]:'-')+' · 음량 '+L('vol')+' · 소리길 '+L('rt')+' · 멈춤 '+(a.some(function(x){return x.held})?'있음':'없음')}}catch(e){}return JSON.stringify(o)})()", v -> { String ct = null, cl = null; try { String js = v == null ? null : new org.json.JSONTokener(v).nextValue().toString(); org.json.JSONObject o = new org.json.JSONObject(js); ct = o.has("t") && !o.isNull("t") ? String.valueOf(o.get("t")) : null; cl = o.optString("c", null); } catch (Throwable e) { } show(a, ct, cl); }); return; }
             } catch (Throwable e) { }
             show(a, null);
         });
@@ -53,8 +54,9 @@ final class BellCheck {
     private static String rd(java.io.File f) { try { return f.isFile() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8").trim() : ""; } catch (Throwable e) { return ""; } }
     private static String ok(boolean b) { return b ? "✔" : "✖"; }
 
-    static void show(Activity a) { show(a, null); }
-    static void show(Activity a, String ct) {
+    static void show(Activity a) { show(a, null, null); }
+    static void show(Activity a, String ct) { show(a, ct, null); }
+    static void show(Activity a, String ct, String cl) {
         SharedPreferences sp = a.getSharedPreferences("mnm_call", Context.MODE_PRIVATE);
         NotificationManager nm = a.getSystemService(NotificationManager.class);
         boolean perm = Build.VERSION.SDK_INT < 33 || a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
@@ -89,8 +91,7 @@ final class BellCheck {
             String ls = rd(new java.io.File(L, "last"));   // 1.0.16 store.js 가 남긴 마지막 확인 결과 (시각 · ok/skip/err)
             b.append("\n   마지막 새 판 확인: ").append(ls.isEmpty() ? "없음" : ls.replace('\n', ' '));
         } catch (Throwable e) { }
-        if (!CallPlugin.snapStart.isEmpty() || !CallPlugin.snapEnd.isEmpty()) b.append("\n통화 소리길 (시작 → 끝): ").append(CallPlugin.snapStart.isEmpty() ? "-" : CallPlugin.snapStart).append(" → ").append(CallPlugin.snapEnd.isEmpty() ? "-" : CallPlugin.snapEnd);   // 1.0.20
-        try { String cl = rd(new java.io.File(a.getFilesDir(), "diag/call")); b.append("\n마지막 통화 소리: ").append(cl.isEmpty() ? "없음" : cl.replace('\n', ' ')); } catch (Throwable e) { }   // 1.0.20 store.js callDiag
+        b.append("\n마지막 통화 소리: ").append(cl == null || cl.isEmpty() ? "없음" : cl);   // 1.0.20
         if (ct != null && !ct.isEmpty() && !"null".equals(ct)) { String t = ct.length() > 900 ? ct.substring(0, 900) + "…" : ct; b.append("\n받기까지 단계별 때: ").append(t); }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
         new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())

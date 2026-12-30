@@ -44,6 +44,7 @@ public class MainActivity extends BridgeActivity {
         try { final MnmChrome[] ch = new MnmChrome[1];
             androidx.activity.result.ActivityResultLauncher<String[]> ask = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(), m -> { if (ch[0] != null) ch[0].gate.done(); });
             ch[0] = new MnmChrome(bridge, ask); bridge.getWebView().setWebChromeClient(ch[0]); } catch (Exception e) { }
+        try { bridge.getWebView().setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.splash_bg)); } catch (Exception e) { }   // 1.0.20 다크 모드에서 시작 화면과 웹 화면 사이 밝은 번쩍임 막기 (밝게 #F6F7F9 / 어둡게 #111D2D)
         if (wake(getIntent())) CallPlugin.pendingCall = true;   // 꺼진 앱을 벨로 켬 → 웹이 push() 로 알아감
         if (msgTap(getIntent())) CallPlugin.pendingMsg = true;   // 새 글 알림을 눌러 켬 → push() 답 msg:1
         BellCheck.shortcut(this); BellCheck.maybe(this, getIntent());   // 앱 아이콘 길게 누르기 → '벨 점검'

@@ -41,6 +41,7 @@ export async function liveUpdate({ fs, net, base, build, log = () => { } }) {
   if (sig != null && !(await liveVerify(mText, sig))) return { skip: 'bad sig ' + m.id };
   if (sig == null && (+build || 0) >= SIG_FROM) return { skip: 'no sig ' + m.id };   // 서명 안 된 판(오너 승인 전) → 이 앱은 쓰지 않음
   if ((+build || 0) < (+m.minNative || 0)) return { skip: 'native ' + build + ' < ' + m.minNative };
+  if (+base.at && +m.at && +m.at < +base.at) return { skip: 'older ' + m.id };   // 12-31 앱에 묶인 판보다 먼저 서명된 공개판은 받지 않음 (받아도 네이티브가 버림 · [업데이트]만 헛되이 뜸)
   const active = ((await fs.read('live/active')) || '').trim();
   const next = ((await fs.read('live/next')) || '').trim();
   const bad = ((await fs.read('live/bad')) || '').split('\n').map(s => s.trim()).filter(Boolean);

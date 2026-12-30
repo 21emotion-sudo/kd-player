@@ -226,15 +226,12 @@ public class CallPlugin extends Plugin {
         owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
         focusOn(); holdWatch(true);
         spk = false; picked = false; route(false, false); nearOn();   // 처음 길은 예전 그대로(안드로이드·웹뷰에 맡김) – 사용자가 고르면 그때부터 직접 고름
-        devWatch(true); volKeys(true); snapStart = snap();
+        devWatch(true); volKeys(true);
     }
     /* 1.0.20 거는 중 · 연결 중 · 통화 중 모두 음량 버튼이 '통화 음량'을 바꾸게 (휴대폰 설정값을 앱이 바꾸지는 않음 · 끝나면 되돌림) */
     void volKeys(boolean on) {
         try { android.app.Activity a = getActivity(); if (a != null) a.runOnUiThread(() -> { try { a.setVolumeControlStream(on ? AudioManager.STREAM_VOICE_CALL : AudioManager.USE_DEFAULT_STREAM_TYPE); } catch (Exception e) { } }); } catch (Exception e) { }
     }
-    /* 1.0.20 벨 점검 '통화 소리길'용: 시작 · 끝 때의 소리길과 통화 음량 (앱이 켜져 있는 동안 기억에만) */
-    static volatile String snapStart = "", snapEnd = "";
-    String snap() { try { JSObject o = sound(new JSObject()); return o.optString("route", "?") + " " + o.optInt("vol", -1) + "/" + o.optInt("volMax", -1); } catch (Exception e) { return "?"; } }
 
     /* 통화 뒷정리 — end() 와, 1.0.19 통화 중에 웹 화면이 새로 열렸을 때(MainActivity) 공통 */
     void cleanup() { cleanup(false); }
@@ -248,7 +245,7 @@ public class CallPlugin extends Plugin {
         hh.removeCallbacks(holdTick); if (!dying) holdWatch(false); else held = false;
         focusOff(); nearOff();
         devWatch(false);
-        if (mine) { snapEnd = snap(); if (!dying) volKeys(false); }
+        if (mine && !dying) volKeys(false);
         if (mine) { route(false, false); synchronized (MODE) { try { if (!inCall) am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { } modeMine = false; } }
         spk = false; picked = false;
     }
@@ -273,7 +270,7 @@ public class CallPlugin extends Plugin {
         try { p.notifyListeners("hang", new JSObject()); } catch (Exception e) { }
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             if (hangAt != at || !inCall || owner != p) return;   // 웹이 끊었음 (end → cleanup)
-            p.cleanup(true);
+            p.cleanup(true); p.volKeys(false); try { MainActivity.callEnd(); } catch (Exception e) { }   // 1.0.20 2초 대비 길도 음량 버튼 · 잠금 위 표시를 되돌림
             try { com.getcapacitor.Bridge br = p.getBridge(); if (br != null && br.getWebView() != null) br.getWebView().reload(); } catch (Exception e) { }
         }, hangWaitMs);
     }

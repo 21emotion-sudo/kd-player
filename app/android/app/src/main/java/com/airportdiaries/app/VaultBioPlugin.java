@@ -154,7 +154,9 @@ public class VaultBioPlugin extends Plugin {
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
             if (iv == null) c.init(mode, k); else c.init(mode, k, new GCMParameterSpec(128, iv));
             return c;
-        } catch (KeyPermanentlyInvalidatedException | java.security.UnrecoverableEntryException e) {   // 1.0.20: 일부 휴대폰(삼성 등)은 지문 새로 등록 뒤 꺼낼 때 UnrecoverableKey(Entry)Exception 으로 알림 → 같은 무효로 봄 (바이오 열쇠만 · 자료함/대화방은 비밀번호로 열림)
+        } catch (java.security.UnrecoverableEntryException e) {   // 1.0.20 (관리 대조): 잠깐의 고장도 이렇게 올 수 있어 지우지는 않고 NO_KEY 만 → 웹은 비밀번호로 열고 새 바이오 열쇠를 만들 때 옛것을 정리
+            call.reject("key unrecoverable", "NO_KEY");
+        } catch (KeyPermanentlyInvalidatedException e) {   // 1.0.20: 일부 휴대폰(삼성 등)은 지문 새로 등록 뒤 꺼낼 때 UnrecoverableKey(Entry)Exception 으로 알림 → 같은 무효로 봄 (바이오 열쇠만 · 자료함/대화방은 비밀번호로 열림)
             try { ks().deleteEntry(a); } catch (Exception ignored) {}
             call.reject("key invalidated", "NO_KEY");
         } catch (Exception e) {

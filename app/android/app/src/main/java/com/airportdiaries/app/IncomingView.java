@@ -80,7 +80,7 @@ final class IncomingView extends View {
             float bxL = L + 0.06f * w, bxR = R - 0.06f * w, bh = 0.11f * u;
             lockBox(c, new RectF(bxL, T + 0.31f * h, bxR, T + 0.31f * h + bh), u);
             greenBox(c, new RectF(bxL, T + 0.31f * h + bh + 0.03f * u, bxR, T + 0.31f * h + 2 * bh + 0.03f * u), u);
-            float sTop = T + 0.31f * h + 2 * bh + 0.07f * u;
+            float sTop = T + 0.31f * h + 2 * bh + 0.07f * u + (priv ? 0.08f * u : 0);   // 1.0.20 보안 대화방 전화: 상자 아래 두 줄 설명이 그림에 덮이지 않게
             br = 0.115f * u; by = B - br - 0.11f * u;
             airport(c, L, sTop, R, by - br - 0.04f * u, u);
             bx1 = L + 0.27f * w; bx2 = R - 0.27f * w;
@@ -92,7 +92,7 @@ final class IncomingView extends View {
             p.setColor(LINE); c.drawRect(colR + 0.03f * w, T + 0.08f * h, colR + 0.03f * w + Math.max(1, 0.003f * u), T + 0.5f * h, p);
             br = 0.10f * u; by = T + 0.34f * h;   /* 1.0.19 밀어 올릴 자리 (0.24 → 0.34) */ bx1 = colR + 0.03f * w + (R - colR - 0.03f * w) * 0.3f; bx2 = colR + 0.03f * w + (R - colR - 0.03f * w) * 0.72f;
             greenBox(c, new RectF(L + 0.05f * w, T + 0.55f * h, R - 0.05f * w, T + 0.55f * h + 0.1f * u), u);
-            airport(c, L, T + 0.55f * h + 0.14f * u, R, B, u);
+            airport(c, L, T + 0.55f * h + 0.14f * u + (priv ? 0.08f * u : 0), R, B, u);
         }
         if (conn) {   // 받은 뒤: 단추 대신 '연결하는 중' + 점 세 개
             t.setTypeface(Typeface.DEFAULT); t.setTextAlign(Paint.Align.CENTER); t.setTextSize(0.05f * u); t.setColor(TXT);
