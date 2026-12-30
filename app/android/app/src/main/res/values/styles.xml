@@ -18,6 +18,6 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>   <!-- 안드로이드 12+ 시작 화면: 아이콘 배경과 같은 크림색 -->
+        <item name="windowSplashScreenBackground">@color/splash_bg</item>   <!-- 1.0.20 안드로이드 12+ 시작 화면: 밝게 #F6F7F9 / 어둡게 #111D2D (웹 바탕과 같음) · 로고 그대로 -->
     </style>
 </resources>

@@ -97,7 +97,7 @@ public class RingService extends FirebaseMessagingService {
         Intent no = new Intent(c, RingOff.class).putExtra("id", lastId);
         PendingIntent px = PendingIntent.getBroadcast(c, 2, no, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
-        b.setSmallIcon(android.R.drawable.sym_call_incoming)
+        b.setColor(0xFF2F5B93).setSmallIcon(android.R.drawable.sym_call_incoming)
             .setContentTitle(from.isEmpty() ? "음성 통화가 왔어요" : from + "님의 음성 통화")
             .setContentText("눌러서 말앤말에서 받기")
             .setCategory(Notification.CATEGORY_CALL)
@@ -136,7 +136,7 @@ public class RingService extends FirebaseMessagingService {
         Intent open = new Intent(c, MainActivity.class).putExtra("mnmMsg", 1).putExtra("mnmK", key(c)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHM) : new Notification.Builder(c);
-        b.setSmallIcon(android.R.drawable.stat_notify_chat)
+        b.setColor(0xFF2F5B93).setSmallIcon(android.R.drawable.stat_notify_chat)
             .setContentTitle("말앤말 · 새 글이 왔어요")
             .setContentText(n > 1 ? "새 글 " + n + "개 · 눌러서 대화방 열기" : "눌러서 대화방 열기")
             .setNumber(n)
@@ -188,7 +188,7 @@ public class RingService extends FirebaseMessagingService {
         PendingIntent pf = PendingIntent.getActivity(c, 4, inc, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent px = PendingIntent.getBroadcast(c, 2, new Intent(c, RingOff.class).putExtra("id", lastId), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHW) : new Notification.Builder(c);
-        b.setSmallIcon(android.R.drawable.sym_call_incoming).setContentTitle("다른 통화 중에 음성 통화가 왔어요").setContentText("지금 통화를 끝내고 받거나, 닫아 주세요")
+        b.setColor(0xFF2F5B93).setSmallIcon(android.R.drawable.sym_call_incoming).setContentTitle("다른 통화 중에 음성 통화가 왔어요").setContentText("지금 통화를 끝내고 받거나, 닫아 주세요")
             .setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(pf)
             .addAction(new Notification.Action.Builder(null, "받기", pi).build()).addAction(new Notification.Action.Builder(null, "닫기", px).build());
         b.setOnlyAlertOnce(true); ringEnd = System.currentTimeMillis() + ms; if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(ms);
