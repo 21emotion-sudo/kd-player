@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>말앤말 통화 시험</title>
+<style>
+body{margin:0;padding:max(16px,env(safe-area-inset-top)) 16px 40px;font:16px/1.55 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#f6f7f9;color:#111;max-width:640px;margin:auto}
+h1{font-size:22px}h2{font-size:18px;margin:28px 0 8px}section{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+button{font:inherit;padding:10px 16px;border-radius:10px;border:0;background:#2563eb;color:#fff;margin:4px 4px 4px 0;cursor:pointer}button.g{background:#e5e7eb;color:#111}
+textarea{width:100%;box-sizing:border-box;height:90px;font:12px/1.4 ui-monospace,monospace;border-radius:8px;border:1px solid #ccc;padding:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}td{padding:5px 4px;border-bottom:1px solid #eee;vertical-align:top}td:first-child{width:44%;color:#555}
+.ok{color:#15803d;font-weight:600}.no{color:#b91c1c;font-weight:600}.mt{height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden}.mt i{display:block;height:100%;width:0;background:#30a46c;transition:width .1s}
+body.code .mnc{bottom:auto;padding:10px 12px;flex-direction:row;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.4);background:#14408f}body.code .mnc .fc,body.code .mnc .bx,body.code .mnc .lk1,body.code .mnc .tip,body.code .mnc .bars{display:none}body.code .mnc .who{margin:0;font-size:18px}body.code .mnc .st{font-size:14px;margin:0}body.code .mnc .bt label{font-size:11px;min-width:56px;gap:4px}body.code .mnc button{width:46px;height:46px}body.code .mnc button svg{width:22px;height:22px}body.code{padding-top:150px}
+small{color:#666}#log{font-size:13px;color:#444;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>말앤말 음성 통화 시험</h1>
+<p><small>본 앱과 따로 떨어진 시험 페이지예요. 대화방·자료함의 글과 열쇠는 쓰지 않아요. 이 페이지에서는 연결 정보를 잠그지 않고 그대로 주고받으니, 시험할 때만 써 주세요.</small></p>
+
+<h2>1. 이 기기 점검</h2>
+<section>
+  <button id="chk">점검 시작</button> <small>마이크 허용을 물으면 '허용'을 눌러 주세요</small>
+  <table id="res"></table>
+  <div style="margin-top:10px"><small>마이크 소리 크기 (말해 보세요)</small><div class="mt"><i id="lv"></i></div></div>
+  <p><button class="g" id="copyR">점검 결과 복사</button> <small>복사해서 작업 대화방에 붙여 주시면 돼요</small></p>
+</section>
+
+<h2>2. 한 기기에서 창 두 개로 통화</h2>
+<section>
+  <p><small>이 페이지를 같은 브라우저에서 한 번 더 열고(새 탭), 한쪽에서 '걸기'를 누르세요. 다른 탭에 '받기' 화면이 떠요.</small></p>
+  <button id="bcCall">걸기 (다른 탭으로)</button>
+</section>
+
+<h2>3. 기기 두 대로 통화 (글자 주고받기)</h2>
+<section>
+  <ol style="padding-left:20px;font-size:14px">
+    <li>기기 A: '걸기 코드 만들기' → 아래 칸에 생긴 코드를 복사해서 B에 보내기 (카톡 등)</li>
+    <li>기기 B: 받은 코드를 아래 칸에 붙이고 '코드 넣기' → 받기 화면에서 '받기' → 새로 생긴 답 코드를 A에 보내기</li>
+    <li>기기 A: 답 코드를 붙이고 '코드 넣기' → 연결</li>
+  </ol>
+  <p><small>코드는 45초 안에 주고받아야 해요. 늦으면 다시 해 주세요.</small></p>
+  <button id="cdCall">걸기 코드 만들기</button>
+  <textarea id="code" placeholder="여기에 코드가 생기거나, 받은 코드를 붙여요"></textarea>
+  <button id="cdIn">코드 넣기</button> <button class="g" id="cdCopy">코드 복사</button>
+</section>
+
+<h2>기록</h2>
+<section><div id="log"></div></section>
+
+<script src="../lib/vault-call.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), log = t => { $('#log').textContent = new Date().toLocaleTimeString() + '  ' + t + '\n' + $('#log').textContent; };
+  const FACE = 'biz_f', me = Math.random().toString(16).slice(2), bc = 'BroadcastChannel' in window ? new BroadcastChannel('mnm-call-test') : null;
+  let mode = 'bc'; const setMode = m => { mode = m; document.body.classList.toggle('code', m === 'code'); };
+  /* ---------- 글자 코드: 줄여서 base64 ---------- */
+  const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s.replace(/\s+/g, '')), c => c.charCodeAt(0));
+  async function pack(o) { const d = new TextEncoder().encode(JSON.stringify(o)); if (!window.CompressionStream) return 'P' + b64(d); const z = new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); return 'Z' + b64(z); }
+  async function unpack(t) { t = t.trim(); const d = unb64(t.slice(1)); const u = t[0] === 'Z' ? new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : d; return JSON.parse(new TextDecoder().decode(u)); }
+
+  VaultCall.attach({
+    name: () => '둘이방', ok: () => true, ringStop: 1, sec: () => /[?&]sec=1/.test(location.search), face: () => new URL('../img/ui/role/' + FACE + '.webp', location.href).href, now: () => Date.now(),
+    note: async (k, t) => log('대화방에 남을 줄: ' + t),
+    async send(k, sig, ring) {
+      log('보냄: ' + sig.t + (ring ? ' (ring ' + ring + ')' : ''));
+      if (mode === 'bc') { if (!bc) throw new Error('이 브라우저는 창끼리 주고받기를 못 해요'); bc.postMessage({ from: me, sig, at: Date.now() }); return; }
+      if (sig.t === 'off' || sig.t === 'ans' || sig.t === 'rv') { const c = await pack({ sig, at: Date.now() }); $('#code').value = c; log((sig.t === 'off' ? '걸기' : sig.t === 'rv' ? '확인 번호' : '답') + ' 코드가 생겼어요 · 복사해서 상대 기기에 보내 주세요 (' + c.length + '자)'); }
+    }
+  });
+  if (bc) bc.onmessage = e => { const m = e.data; if (!m || m.from === me) return; setMode('bc'); log('받음: ' + (m.sig && m.sig.t)); VaultCall.signal({ k: 't', from: 'peer', me: 0, at: m.at, sig: m.sig }); };
+
+  $('#bcCall').onclick = () => { setMode('bc'); VaultCall.start('t').catch(e => log('오류: ' + e.message)); };
+  $('#cdCall').onclick = () => { setMode('code'); $('#code').value = ''; VaultCall.start('t').catch(e => log('오류: ' + e.message)); };
+  $('#cdIn').onclick = async () => { setMode('code'); try { const m = await unpack($('#code').value); $('#code').value = ''; log('코드 넣음: ' + m.sig.t); VaultCall.signal({ k: 't', from: 'peer', me: 0, at: m.at, sig: m.sig }); } catch (e) { log('코드가 맞지 않아요'); } };
+  $('#cdCopy').onclick = () => { const t = $('#code').value; if (!t) return; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => log('복사했어요'), () => { $('#code').select(); document.execCommand('copy'); log('복사했어요'); }); };
+
+  /* ---------- 기기 점검 ---------- */
+  const R = [], row = (k, v, ok) => { R.push(k + ': ' + v); $('#res').insertAdjacentHTML('beforeend', `<tr><td>${k}</td><td class="${ok == null ? '' : ok ? 'ok' : 'no'}">${v}</td></tr>`); };
+  $('#chk').onclick = async () => {
+    $('#res').innerHTML = ''; R.length = 0; const ua = navigator.userAgent;
+    const env = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? '스토어 앱(앱 안 브라우저)' : matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '홈 화면 앱 / 설치한 앱' : '브라우저';
+    row('어디서 열었나', env); row('기기 정보', ua.replace(/[<>]/g, ''));
+    row('통화 기술(WebRTC)', window.RTCPeerConnection ? '있음' : '없음', !!window.RTCPeerConnection);
+    row('마이크 사용 기능', navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? '있음' : '없음', !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+    row('알림(웹 푸시)', 'PushManager' in window && 'serviceWorker' in navigator ? '있음' : '없음 (앱이 닫혀 있으면 전화를 알 수 없어요)', 'PushManager' in window);
+    row('화면 켜 두기', 'wakeLock' in navigator ? '있음' : '없음', 'wakeLock' in navigator);
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true }); row('마이크 허용', '됨', true);
+      try { const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(), d = new Uint8Array(an.fftSize); ac.createMediaStreamSource(s).connect(an); let n = 0; const t = setInterval(() => { an.getByteTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x - 128)); $('#lv').style.width = Math.min(100, m * 1.6) + '%'; if (++n > 150) { clearInterval(t); s.getTracks().forEach(x => x.stop()); ac.close(); $('#lv').style.width = 0; } }, 66); } catch (e) { }
+    } catch (e) { row('마이크 허용', '안 됨 · ' + (e.name || ''), false); }
+    if (window.RTCPeerConnection) {
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] }), T = new Set(); pc.createDataChannel('x');
+      pc.onicecandidate = e => { if (e.candidate) { const m = / typ (\w+)/.exec(e.candidate.candidate); if (m) T.add(m[1]); } };
+      await pc.setLocalDescription(await pc.createOffer()); await new Promise(ok => { const t = setTimeout(ok, 4000); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }; }); pc.close();
+      row('바깥 주소 찾기(STUN)', T.has('srflx') ? '됨' : '안 됨 · 이 망에서는 연결 도우미(TURN)가 필요할 수 있어요', T.has('srflx'));
+      row('찾은 연결 방식', [...T].join(', ') || '없음');
+    }
+    log('점검 끝');
+  };
+  $('#copyR').onclick = () => { const t = R.join('\n'); if (!t) return; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => log('점검 결과를 복사했어요'), () => log('복사하지 못했어요 · 화면을 찍어 보내 주세요')); };
+  log('준비됐어요 · 통화 모듈 ' + VaultCall.ver);
+})();
+</script>
+</body>
+</html>
