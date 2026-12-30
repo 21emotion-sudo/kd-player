@@ -6131,7 +6131,7 @@ function setFind(v) {
 var setQt = 0, setBk = 0;
 function setRows(v) {
   v = String(v || '').slice(0, 30); const no = { L: [], n: '' }; if (!v.trim() || $('#sheetSet').classList.contains('open')) return no; if (!/[\p{L}\p{N}]/u.test(v)) return { L: [], n: '찾는 설정이 없어요. 다른 말로 찾아보세요.' };
-  if (Date.now() - setQt > 20000) { setQt = Date.now(); try { loadSetUI(); a2Fill(); } catch (e) { } }
+  if (Date.now() - setQt > 20000) { setQt = Date.now(); try { loadSetUI(); a2Fill(); useUI(); } catch (e) { } }
   const R = setFind(v), out = []; if (!R) return no; const n = R.V.length || R.me.length ? '' : $('#setQn').textContent;
   const nmOf = e => { const c = e.cloneNode(true); c.querySelectorAll('em, small, button, input, .myGrade, .myPerm, .inf, .infB, [style*="--mute"], [id$="V"]').forEach(x => x.remove()); return c.textContent.replace('관리자만 보임', '').replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+/u, '').trim(); };
   const vis = x => x.getClientRects().length > 0, add = (e, t, box) => { if (t && !out.some(x => x.t === t && !x.me)) out.push({ t, s: '설정' + (box && box !== t ? ' → ' + box : ''), go: () => setGo(e) }); };
@@ -6145,7 +6145,8 @@ function setRows(v) {
   setFind(''); return { L: out.slice(0, 20), n: out.length ? '' : n || '찾는 설정이 없어요. 다른 말로 찾아보세요.' };
 }
 const nmOf2 = b => b.textContent.replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+/u, '').trim();
-function setGo(e) {   /* 부르기 전에 vault.js 가 대화방 화면을 닫음 */
+function setGo(e) {   /* 부르기 전에 vault.js 가 대화방 화면을 닫음 · 보내는 중이라 닫히지 않았으면 안내만 뜨고 그대로 */
+  if (document.getElementById('vaultHost')) return;
   if (history.state && history.state.vlt) { try { history.back(); } catch (x) { } }
   closeAll(); openSet(); setBk = 1; setTimeout(() => { if (!e.isConnected || !$('#sheetSet').classList.contains('open')) return; document.querySelectorAll('.sqHi').forEach(x => x.classList.remove('sqHi')); e.scrollIntoView({ block: 'center' }); e.classList.add('sqHi'); setTimeout(() => e.classList.remove('sqHi'), 2200); }, 320);
 }
@@ -8334,7 +8335,7 @@ function planTipHTML(home) {
 const telPaid = me => !!(me && me.plan && me.plan !== 'free' && !me.ended && !me.lite);
 function telHTML(me) {
   if (!me || !me.plan) return ''; const p = telPaid(me), o = me.plan === 'owner', td = (h, on) => `<td${on ? ' class="on"' : ''}>${h}</td>`, tr = (n, a, b) => `<tr><th scope="row">${n}</th>${td(a, !p)}${td(b, p)}</tr>`;
-  return `<table class="telT"><caption>전화</caption><thead><tr><th></th><th scope="col"${p ? '' : ' class="on"'}>무료 회원${p ? '' : ' (나)'}</th><th scope="col"${p ? ' class="on"' : ''}>구독 회원${p ? ' (나)' : ''}</th></tr></thead><tbody>${tr('걸기', '하루 5번<br>한 번에 10분', '하루 20번<br>한 번에 180분')}${tr('받기', '제한 없음', '제한 없음')}${tr('비공개 전화', '받기만', '걸기 · 받기')}</tbody></table><small class="telS">${o ? '관리자는 하루 횟수를 세지 않아요. ' : ''}비공개 전화: 상대 화면에 내 이름이 뜨지 않고, 누구와 언제 몇 분 통화했는지 남지 않아요. 상대의 녹음이나 휴대폰 해킹까지 막지는 못해요.</small>`;
+  return `<table class="telT"><caption>전화</caption><thead><tr><th></th><th scope="col"${p ? '' : ' class="on"'}>무료 회원${p ? '' : ' (나)'}</th><th scope="col"${p ? ' class="on"' : ''}>구독 회원${p ? ' (나)' : ''}</th></tr></thead><tbody>${tr('걸기', '하루 5번<br>한 번에 10분', '하루 20번<br>한 번에 180분')}${tr('받기', '제한 없음', '제한 없음')}${tr('비공개 전화', '받기만', '걸기 · 받기')}</tbody></table><small class="telS">${o ? '관리자는 하루 횟수를 세지 않아요. ' : ''}안 받은 전화도 한 번으로 세요. 비공개 전화: 상대 화면에 내 이름이 뜨지 않고, 말앤말은 누구와 언제 몇 분 통화했는지 남기지 않아요(그날 건 횟수만 세요). 보안 대화방 전화도 구독 회원만 걸 수 있고, 받기는 누구나 돼요. 상대의 녹음이나 휴대폰 해킹까지 막지는 못해요.</small>`;
 }
 function planTipBind(root) { const b = root && root.querySelector('.ptip .ptX'); if (b) b.onclick = () => { const t = planTip(); localStorage.setItem('kdp.ptX', (t ? t.to : '') + '|' + Date.now()); b.closest('.ptip').remove(); }; }
 /* speaking: 상급 = 서버 드라마 목소리 (24 kHz PCM → WAV, 이 휴대폰에 기억), 그 밖 = 휴대폰 음성 */
@@ -9087,7 +9088,7 @@ function hPane(el) {
   el._x = 0; el._k = k; el.textContent = ''; el._h = el._n = null; const q = P[k]; if (q) { delete P[k]; el.appendChild(q.f); el._h = q.h; el._n = q.n; el._s = q.s; const s = q.s.filter(x => x[0].isConnected && (x[1] || x[2]) && !x[0].matches('.ndDays')); if (s.length) s.forEach(([n, y, x]) => { const b = n.style.scrollBehavior; n.style.scrollBehavior = 'auto'; n.scrollTop = y; n.scrollLeft = x; n.style.scrollBehavior = b; }); } else el._s = [];
 }
 document.getElementById('homeMain').addEventListener('scroll', e => { const x = e.target, H = e.currentTarget; if (x === H || !H._s) return; const o = H._s.find(y => y[0] === x), v = [x, x.scrollTop, x.scrollLeft]; if (o) { o[1] = v[1]; o[2] = v[2]; } else H._s.push(v); }, { capture: true, passive: true });
-function hSet(el, h) { if (!el) return 0; if (el.id === 'homeMain') hPane(el); if (el._h === h && el._n && el._n === el.firstElementChild) return 0; el.innerHTML = h; el._h = h; el._n = el.firstElementChild; el._x = 0; if (el._s) el._s = []; return 1; }
+function hSet(el, h) { if (!el) return 0; if (el.id === 'homeMain') hPane(el); if (el._h === h && el._n && el._n === el.firstElementChild) return 0; el.innerHTML = h; el._h = h; el._n = el.firstElementChild; el._x = 0; if (el._s) el._s = []; if (el.id === 'homeMain' && !U2SUB) SWOLD = 1; return 1; }   /* 2.20.3 배너 자리는 글에 넣지 않음(넘어갈 때마다 통째로 다시 그리던 것) · 처음 화면 내용이 바뀌면 넘길 때 보일 그림도 새로 찍게 */
 function u2Render() {
   const fja = flSel() === 'ja', H = $('#homeMain'), itB = itOn();
   if (fja && !JIDX) jaIdx().then(x => { if (x && MODE === 'home' && flSel() === 'ja') homeRender(); });
@@ -9180,7 +9181,7 @@ const NDI = {
   w: `<svg viewBox="0 0 32 32" aria-hidden="true">${NDG('gNw', '#a483ff', '#6a3fd6')}<path d="M3.5 7.5c4.1-1.6 8.3-1.3 12.5 1.1v18.2c-4.2-2.4-8.4-2.7-12.5-1.1z" fill="#f5f0ff" stroke="url(#gNw)" stroke-width="2.4" stroke-linejoin="round"/><path d="M28.5 7.5c-4.1-1.6-8.3-1.3-12.5 1.1v18.2c4.2-2.4 8.4-2.7 12.5-1.1z" fill="#f5f0ff" stroke="url(#gNw)" stroke-width="2.4" stroke-linejoin="round"/><rect x="18.6" y="11" width="8.2" height="7.2" rx="1.7" fill="url(#gNw)" stroke="none"/><text x="22.7" y="16.5" font-size="5.6" font-weight="800" text-anchor="middle" fill="#fff" stroke="none" font-family="system-ui,sans-serif">Aa</text></svg>`
 };
 function hbHTML() {
-  return `<div class="hbW" role="region" aria-roledescription="carousel" aria-label="기능 소개"><div class="hbCar" id="hbCar">${HB.map((b, i) => `<button class="hb hb-${b.k}" type="button" data-go="${b.go}" aria-label="${b.n} · ${b.s1} ${b.s2} (${i + 1}/${HB.length})"><span class="hbTx"><span class="hbN">${U2I[b.ic]}${b.n}</span><b class="hbS">${b.s1}<br><em>${b.s2}</em></b></span><span class="hbImg" style="background-image:url(img/ui/hb/hb-${b.k}.webp?3)" aria-hidden="true"></span></button>`).join('')}</div><button class="hbAr hbPv" id="hbPv" type="button" aria-label="이전 배너"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="hbAr hbNx" id="hbNx" type="button" aria-label="다음 배너"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="hbDots" aria-hidden="true">${HB.map((b, i) => `<i${i === HBS.i ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
+  return `<div class="hbW" role="region" aria-roledescription="carousel" aria-label="기능 소개"><div class="hbCar" id="hbCar">${HB.map((b, i) => `<button class="hb hb-${b.k}" type="button" data-go="${b.go}" aria-label="${b.n} · ${b.s1} ${b.s2} (${i + 1}/${HB.length})"><span class="hbTx"><span class="hbN">${U2I[b.ic]}${b.n}</span><b class="hbS">${b.s1}<br><em>${b.s2}</em></b></span><span class="hbImg" style="background-image:url(img/ui/hb/hb-${b.k}.webp?3)" aria-hidden="true"></span></button>`).join('')}</div><button class="hbAr hbPv" id="hbPv" type="button" aria-label="이전 배너"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="hbAr hbNx" id="hbNx" type="button" aria-label="다음 배너"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="hbDots" aria-hidden="true">${HB.map((b, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>`;
 }
 function hbAt(c) { const k = c.children; if (!k.length) return 0; const st = k.length > 1 ? k[1].offsetLeft - k[0].offsetLeft : 1; if (!st) return HBS.i || 0; return Math.max(0, Math.min(k.length - 1, Math.round(c.scrollLeft / st))); }
 function hbDots(c) { const i = hbAt(c); HBS.i = i; const d = c.parentNode.querySelectorAll('.hbDots i'); d.forEach((x, j) => x.classList.toggle('on', j === i)); }
@@ -9354,7 +9355,7 @@ $('#side').addEventListener('click', e => { if ($('#itp').classList.contains('on
 function swpEl(i) { return i === 2 ? $('#talkMain') : i === 3 ? $('#itp') : $('#homeMain'); }
 /* 2.9.87 (오너: "화면 스와이프 할때 화면 넘어간뒤에 내용들이 뒤에 채워지는 느낌 · 버벅이는느낌"): 넘기는 동안 옆 화면 자리에 빈 상자 대신
    그 화면의 실제 모습(마지막으로 본 모습을 복사해 둔 것)을 보여 줌 · 처음 화면에 머물면 드라마 다이어리 · 단어 화면도 미리 한 번 그려 둠 */
-const SWS = {}; var SWP0 = 0;
+const SWS = {}; var SWP0 = 0, SWOLD;
 function swSnap(i) {
   if (i == null) i = swpCur(); if (i < 0 || SWD) return; const e = swpEl(i); if (!e) return;
   const d = getComputedStyle(e).display; if (d === 'none') return;
@@ -9364,16 +9365,17 @@ function swSnap(i) {
 function swPre() {
   if (!ui2() || MODE !== 'home' || U2SUB || swpCur() !== 0 || SWD || Date.now() - (useTouch || 0) < 1500) return;
   if (document.querySelector('.sheet.open, #side.open, #homeMain [aria-expanded="true"]')) return;
-  const fl = flSel(); if ([1, 4].every(i => SWS[i] && SWS[i].fl === fl)) return;
+  const fl = flSel(); if (!SWOLD && [1, 4].every(i => SWS[i] && SWS[i].fl === fl)) return;
   const h = $('#homeMain'), top = h.scrollTop;
   /* 2.10.29 (오너: "아이콘들이 왜 깜박거리지?"): 지금 보이는 첫 화면은 떼어 두었다가 그대로 돌려놓음 (2.20.2 부터 hPane 이 함) */
   SWP0 = 1; try { [['drama', 1], ['words', 4]].forEach(([k, i]) => { U2SUB = k; u2Render(); swSnap(i); }); }
-  catch (e) { } finally { SWP0 = 0; U2SUB = ''; try { u2Render(); } catch (e) { } h.scrollTop = top; }
+  catch (e) { } finally { SWP0 = 0; U2SUB = ''; try { u2Render(); } catch (e) { } h.scrollTop = top; SWOLD = 0; }
 }
 { let tm = 0; const sch = () => { clearTimeout(tm); tm = setTimeout(() => { swSnap(); if (MODE === 'home') try { tkWordsPre(); } catch (e) { } const r = window.requestIdleCallback || (f => setTimeout(f, 300)); r(swPre); }, 900); };
   new MutationObserver(sch).observe(document.body, { attributes: true, attributeFilter: ['class'] }); ['#homeMain', '#talkMain', '#itp'].forEach(q => { const e = $(q); if (e) new MutationObserver(sch).observe(e, { childList: true, subtree: true }); }); sch(); }
 (function () {
   let x0 = null, y0 = 0, t0 = 0, lk = 0, i = -1, el = null, gh = null, W = 0, dx = 0, gj = -1, hs = [], fing = 0;
+  const nx = d => { let j = i + d; if (!ui2()) while (j === 1 || j === 4) j += d; return j; };   /* 2.20.3 예전 화면에는 드라마 · 단어 화면이 따로 없음 */
   const ghFor = j => {
     if (gh && gj === j) return; if (!gh) { gh = document.createElement('div'); gh.id = 'swGh'; gh.setAttribute('aria-hidden', 'true'); document.body.appendChild(gh); }
     { const w = $('#pnW'), H = [0, 1, 4]; gh.style.zIndex = w && H.includes(i) && H.includes(j) ? (+getComputedStyle(w).zIndex || 1) - 1 : ''; }   /* 2.20.2 홈 · 드라마 · 단어 사이에서는 알림 띠가 가려졌다 다시 나오지 않게 */
@@ -9386,14 +9388,14 @@ function swPre() {
   const swV = v => ['#walk', '#moreHint'].forEach(q => { const n = $(q); if (n) n.style.visibility = v; });   /* 넘기는 동안 위쪽을 걷는 캐릭터 · '아래에 더 있어요' 는 숨김 */
   const ghOff = () => { if (gh) { gh.remove(); gh = null; gj = -1; } };
   const put = d => {
-    dx = d; const dir = d < 0 ? 1 : -1, j = i + dir, end = j < 0 || j >= SWP.length;
+    dx = d; const dir = d < 0 ? 1 : -1, j = nx(dir), end = j < 0 || j >= SWP.length;
     const x = end ? d * 0.25 : d; el.style.transform = `translateX(${x}px)`;
     if (end) { if (gh) gh.style.transform = `translateX(${dir * W * 1.2}px)`; return; }
     ghFor(j); gh.style.transform = `translateX(${x + dir * W}px)`;
   };
   const clean = () => { if (el) { el.style.transition = el.style.transform = el.style.willChange = ''; } SWD = 0; swV(''); document.body.classList.remove('swDrag'); };
   const fin = (ok, dir, v) => {
-    const e = el, g = gh, j = i + dir; gh = null; gj = -1; fing = 1;
+    const e = el, g = gh, j = nx(dir); gh = null; gj = -1; fing = 1;
     const ms = Math.round(Math.max(90, Math.min(170, (ok ? W - Math.abs(dx) : Math.abs(dx)) / Math.max(1.4, Math.abs(v || 0))))), T = `transform ${ms}ms cubic-bezier(.2,.8,.3,1)`; if (ok) tabOn(j);   /* 2.20.2 손을 떼면 위쪽 빨간 표시가 바로 (전에는 다 넘어온 뒤 0.15초쯤 늦게) */
     e.style.transition = T; if (g) g.style.transition = T;
     if (ok) { e.style.transform = `translateX(${-dir * W}px)`; if (g) g.style.transform = 'translateX(0)'; }
@@ -9419,7 +9421,7 @@ function swPre() {
   document.addEventListener('touchmove', e => {
     if (x0 === null) return; const t = e.touches[0], ddx = t.clientX - x0, ddy = t.clientY - y0;
     if (!lk) {
-      if (Math.abs(ddx) >= 5 && Math.abs(ddx) > Math.abs(ddy) * 1.5 && !gh) { const j = i + (ddx < 0 ? 1 : -1); if (j >= 0 && j < SWP.length) { W = innerWidth; ghFor(j); gh.style.transform = `translateX(${(ddx < 0 ? 1 : -1) * W * 1.2}px)`; } }   /* 2.20.2 끌기 시작할 때 멈칫하지 않게 옆 화면을 미리 */
+      if (Math.abs(ddx) >= 5 && Math.abs(ddx) > Math.abs(ddy) * 1.5 && !gh) { const j = nx(ddx < 0 ? 1 : -1); if (j >= 0 && j < SWP.length) { W = innerWidth; ghFor(j); gh.style.transform = `translateX(${(ddx < 0 ? 1 : -1) * W * 1.2}px)`; } }   /* 2.20.2 끌기 시작할 때 멈칫하지 않게 옆 화면을 미리 */
       if (Math.abs(ddx) < 12 && Math.abs(ddy) < 10) return;
       if (Math.abs(ddx) >= 12 && Math.abs(ddx) > Math.abs(ddy) * 1.2) { el = swpEl(i); if (!el) { x0 = null; ghOff(); return; } lk = 1; hs = [[t0, 0]]; W = innerWidth; el.style.transition = 'none'; el.style.willChange = 'transform'; SWD = 1; swV('hidden'); if (i === 3) document.body.classList.add('swDrag'); }
       else { x0 = null; ghOff(); return; }
@@ -9429,7 +9431,7 @@ function swPre() {
   }, { passive: false });
   const end = e => {
     if (x0 === null) return; x0 = null; if (lk !== 1 || !el) { lk = 0; ghOff(); return; } lk = 0;
-    const dir = dx < 0 ? 1 : -1, j = i + dir, h0 = hs[0] || [t0, 0], h1 = hs[hs.length - 1] || [Date.now(), dx], v = Date.now() - h1[0] > 150 ? 0 : (dx - h0[1]) / Math.max(16, h1[0] - h0[0]);
+    const dir = dx < 0 ? 1 : -1, j = nx(dir), h0 = hs[0] || [t0, 0], h1 = hs[hs.length - 1] || [Date.now(), dx], v = Date.now() - h1[0] > 150 ? 0 : (dx - h0[1]) / Math.max(16, h1[0] - h0[0]);
     const ok = e.type === 'touchend' && j >= 0 && j < SWP.length && (Math.abs(dx) > W / 3 || (Math.abs(dx) >= 50 && v * -dir >= 0.35)) && !swpBusy(i);
     fin(ok, dir, v);
   };
@@ -10316,6 +10318,7 @@ function vltMe() {   /* 2.15.1 대화방 '내정보' 맨 위 칸(내 얼굴 · �
 async function vltOpen(tab) { try { if (DOC) DOC.shut(1); } catch (e) { }   /* 2.18.2 약관을 보다가 알림 · 전화로 대화방을 열면 뒤에 가려지지 않게 */
     /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
+  if ($('#sheetSet').classList.contains('open')) { setBk = 0; $('#sheetSet').classList.remove('open'); $('#veil').classList.remove('show'); }   /* 2.20.3 설정 창이 뒤에 열린 채 남지 않게 (알림 · 전화로 대화방이 열릴 때) */
   if ($('#itp').classList.contains('itRun')) { itStopAll(); toast('통역을 멈췄어요'); setTimeout(() => { if (!IT.on && !LV.on && !LV.ss) micRelease(); }, 400); }   /* 2.15.7 대화방을 보는 동안 뒤에서 계속 듣지 않게 */
   npAsk(); permCheck();
   setTimeout(() => { try { ivPrep(); } catch (e) { } try { edgeWarm(); } catch (e) { } }, 350);   /* 2.10.49 라운지 카톡 초대를 누르자마자 열리게 미리 받아 둠 · 2.20.2 화면이 뜬 뒤에 (여는 순간을 늦추지 않게) */
@@ -10347,7 +10350,7 @@ try { new MutationObserver(() => { const s = $('#vltN'), d = $('#ndNavN'), e = $
 /* 2.10.38 스토어 앱 '뒤로' 단추용 (스토어 작업 대화방 요청): isRootScreen = 학습 홈 맨 처음 (공부방 쪽 화면 · 홈 안 메뉴가 열려 있지 않음) → 앱을 내림
    appBack = 공부방 쪽(라운지 · 친구 · 공부방 · 자료함)이 열려 있으면 그 안에서 한 단계 뒤로 하고 true · 아니면 false (그때는 지금처럼 navBack) */
 window.isRootScreen = () => { try { return MODE === 'home' && !U2SUB && !document.getElementById('vaultHost'); } catch (e) { return false; } };
-window.appBack = () => { try { if (meEdX) { meEdX(); return true; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (!document.getElementById('vaultHost') && history.state && history.state.vlt) history.replaceState(null, ''); return true; } } catch (e) { } return false; };
+window.appBack = () => { try { if (meEdX) { meEdX(); return true; } if (setBk && $('#sheetSet').classList.contains('open')) { setShut(); return true; } if (document.getElementById('vaultHost') && window.Vault) { Vault.back(); if (!document.getElementById('vaultHost') && history.state && history.state.vlt) history.replaceState(null, ''); return true; } } catch (e) { } return false; };
 /* 2.18.2 (오너: "말앤말앱에서 정책안내에서 상단에 말앤말로 돌아가기 누르면 저 화면이 나와 앱이 깔려있는 상태인데"): 약관 · 처리방침 · 라이선스 · 사용 설명서가 앱 밖 인터넷 창에 열려,
    거기서 '돌아가기'를 누르면 앱이 아니라 누리집의 로그인 화면이 나왔음 → 앱 안에 그대로 띄우고, 닫으면 보던 자리로. 스토어 앱 멤버십 칸의 링크(data-url)도 여기서 받음 */
 const DOC_B = 'https://malnmal.com/', DOC_RE = /^https:\/\/malnmal\.com\/(legal\/[\w-]+\.html|(?:fonts|lib)\/[\w./-]+(?:\.txt|\/LICENSE))$/; let DOC = null, docSkip = 0;
@@ -10783,7 +10786,7 @@ async function chView(k) {
     if (CH_TGT) return;
     sync(2);   // 목록만 먼저 오면 바로 그림 (소리 파일은 들을 때 받음)
     for (let n = 0; n < 150 && syncing && !(LIB && LIB.track && LIB.track.view === k); n++) await new Promise(ok => setTimeout(ok, 100));
-  } catch (e) { toast('채널을 열지 못했어요: ' + (e.message || e), 3500); chResume(); }
+  } catch (e) { toast('채널을 열지 못했어요: ' + (e.message || e), 3500); chResume(); const h = $('#homeMain'); if (h) h._h = null; }   /* 2.20.3 돌려 둔 다이얼이 새 채널에 남지 않게 다시 그림 */
   finally { if (!CH_TGT) { CH_BUSY = 0; chRender(); } }
 }
 function chToSet(k) {
@@ -11621,6 +11624,13 @@ async function newPage(v) {
     return true;
   } catch (e) { return false; }
 }
+/* 2.20.3 저절로 다시 열어도 되는 때인지: 소리 · 글쓰기 · 통화에 더해 통역 · 끝내지 않은 AI 대화 · 보내는 중도 봄 (전에는 대화가 사라지거나 통역이 끊길 수 있었음) */
+function reFree() {
+  if (!au.paused || gw || typing() || inCall()) return false;
+  try { if (tkRec || TK.busy || (TK.turns.length && !TK.sum) || IT.on || IT.mr || LV.on || LV.ss) return false; } catch (e) { }
+  try { if (window.Vault && Vault.busy && Vault.busy()) return false; } catch (e) { }
+  return true;
+}
 async function reNew() { if (newV) await newPage(newV); location.reload(); }
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol) || (window.google && google.script)) return;
@@ -11628,7 +11638,7 @@ async function checkUpdate() {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json();
     if (!j.v || j.v === VER || newVer) return; newVer = true; newV = j.v; if (!await newPage(j.v)) { newVer = false; return; }
     let n = 0; try { const o = JSON.parse(sessionStorage.getItem('kdp.rlv') || '{}'); n = o.v === j.v && Date.now() - o.at < 60000 ? o.n : 0; if (n < 3) sessionStorage.setItem('kdp.rlv', JSON.stringify({ v: j.v, at: Date.now(), n: n + 1 })); } catch (e) { }   /* 끝없이 다시 열지 않게 */
-    if (n < 3 && au.paused && !gw && !typing() && !inCall()) location.reload(); else $('#upd').classList.add('show');
+    if (n < 3 && reFree()) location.reload(); else $('#upd').classList.add('show');
   } catch (e) { }
 }
 $('#upd').onclick = () => { if (inCall() && !confirm('새 판으로 다시 열면 통화가 끊어져요. 지금 다시 열까요?')) return; reNew(); };
@@ -11638,14 +11648,14 @@ $('#upd').onclick = () => { if (inCall() && !confirm('새 판으로 다시 열�
 function typing() { try { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return !!(a && ((/^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) || a.isContentEditable)); } catch (e) { return false; } }
 const verBC = (() => { try { return 'BroadcastChannel' in window ? new BroadcastChannel('mnm-ver') : null; } catch (e) { return null; } })();
 if (verBC) {
-  verBC.onmessage = e => { const v = e && e.data && e.data.v; if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v) || v === VER || !verGE(v, VER)) return; newVer = true; newV = v; if (au.paused && !gw && !typing() && !inCall()) reNew(); else $('#upd').classList.add('show'); };
+  verBC.onmessage = e => { const v = e && e.data && e.data.v; if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v) || v === VER || !verGE(v, VER)) return; newVer = true; newV = v; if (reFree()) reNew(); else $('#upd').classList.add('show'); };
   try { verBC.postMessage({ v: VER }); } catch (e) { }
 }
 window.addEventListener('focus', () => { if (!newVer) checkUpdate(); });
 /* 2.10.80 자료함 1.17.0 '대화방은 한 창에서만' · 2.10.78 이전 화면 창이 함께 떠 있으면 새 규칙을 몰라 덮어쓸 수 있음 → PC 에서 한 번만 안내 (로그인해 쓰던 사람만) */
 setTimeout(() => { try { if (localStorage.getItem('kdp.oneWin') || !localStorage.getItem('kdp.tok') || !ivPC()) return; localStorage.setItem('kdp.oneWin', '1'); toast('새 판으로 바뀌었어요 · 다른 말앤말 창(크롬 탭 · 설치한 앱)이 열려 있으면 모두 닫았다가 다시 열어 주세요', 10000); } catch (e) { } }, 3000);
 setInterval(() => { if (!document.hidden && !newVer) checkUpdate(); }, 600000);
-au.addEventListener('pause', () => { if (newVer && !gw) setTimeout(() => { if (au.paused && !gw && !inCall()) reNew(); }, 400); });
+au.addEventListener('pause', () => { if (newVer && !gw) setTimeout(() => { if (reFree()) reNew(); }, 400); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 /* 2.13.1 스토어 앱(안드로이드 · 아이폰) 안에서는 sw.js 를 쓰지 않음: 앱은 파일을 기기에 갖고 있고 새 판은 네이티브 실시간 갱신(LiveLayer)이 바꿔 줌 ·
    sw 가 앱 안 요청을 가로채 담아 둔 판을 주면 새 판이 안 보일 수 있음 → 이미 깔린 sw 는 지우고 그 상자도 비움 (앱 밖 웹 · PC 설치 앱은 그대로) */
