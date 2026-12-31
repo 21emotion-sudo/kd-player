@@ -3515,6 +3515,7 @@ html.boot.dark{background-color:#111d2d}
     <div class="set" id="vtAiSet"><div class="lb">대화방 도우미 <span style="font-weight:400;font-size:calc(var(--s1)*var(--tm,1));color:var(--mute)">AI가 글을 옮기거나 고쳐 줘요 · 보안 대화방에서는 쓰지 않아요</span></div><label class="sw">말풍선 번역 · 보내기 전 번역 <input type="checkbox" id="vtTrOn"></label><label class="sw">보내기 전 오타 고치기 <input type="checkbox" id="vtFixOn"></label></div>   <!-- 2.10.56 오너: "번역 켜고, 오타수정 둘 다 선택사항으로" -->
     <a class="btn" id="guideLink" href="guide/" target="_blank" rel="noopener">📖 그림 사용 설명서 · 메뉴와 설정 한눈에 보기</a>
     <button class="btn g" id="bTut">👆 처음 사용법 다시 보기 (2분)</button><button class="btn g" id="bHTut">🏠 처음 화면 둘러보기 (30초)</button><button class="btn g" id="bWhy">💡 왜 말앤말? 다시 보기</button>
+    <button class="btn g" id="bCallLg" onclick="callLgShow()">📞 마지막 통화 소리 보기</button>
     <div class="set" id="u2Set"><label class="sw">새 화면 (2.0) 쓰기 <input type="checkbox" id="u2O"></label><div style="font-size:calc(var(--s1)*var(--tm,1));color:var(--mute);margin:-2px 0 6px">끄면 예전 화면(1.64)으로 돌아가요 · 언제든 다시 켤 수 있어요</div></div>
     <div class="set" id="paceBox" style="display:none"><div class="lb">내 진도</div>
       <div class="pl" id="paceL"></div>
@@ -6105,7 +6106,7 @@ setInterval(useFlush, 5 * 60000);
 document.addEventListener('visibilitychange', () => { useTick(); if (document.hidden) useFlush(); else useLast = Date.now(); });
 /* 2.19.1 설정 찾기: 이름과 아래 낱말(같은 뜻의 말)로 거르고, 없으면 설명 글에서 한 번 더. 숨겨 둔 설정은 그대로 숨어 있음.
    [대화방] → [내정보]에 있는 것은 자리를 알려 주고 그리로 감 */
-const SQ_KW = { meCard: '내 정보 이름 사진 얼굴 프로필 별명 소개', useLine: '이용 시간', gemSet: '요금 사용량 잔액', a2Link: '설치 바로가기 앱', heroSet: '주인공 이름', jaTrk: '일본어 이야기 역할', trkSet: '분야 직업 트랙 역할 채널', myRoleSet: '나만의 드라마 맞춤형 직접 역할 파일', thSet: '어두운 화면 밤 검은 테마 밝기 색', walkSet: '걷는 움직이는 그림', vtAiSet: '번역 오타 맞춤법 도우미 인공지능', guideLink: '도움말 사용법 안내', bTut: '도움말 안내', bHTut: '도움말 안내', bWhy: '소개 안내', u2Set: '예전 화면 옛 화면', paceBox: '진도 따라잡기 처음부터', msSet: '소리 효과음 종소리', txsSet: '글씨 폰트 크게 작게 확대', fe: '글씨 폰트 크게 작게 자막', fk: '글씨 폰트 크게 작게 자막', ko: '한국어 해석 자막', sv: '문법', gl: '뜻풀이', ph: '얼굴', wake: '꺼짐 자동 잠금 배터리', office: '회사 조용히 음소거', gx: '쉐도잉 섀도잉 쉬는 시간 간격', rate: '빠르게 느리게 배속', akKeyBox: '열쇠 인공지능', bDelAcct: '탈퇴 회원', bOutAll: '분실 잃어버렸을 때', acctSet: '로그인 로그아웃 탈퇴 회원 메일 이메일 요금 결제 다른 기기', bWipe: '용량 지우기 삭제 정리 캐시 파일' };
+const SQ_KW = { meCard: '내 정보 이름 사진 얼굴 프로필 별명 소개', useLine: '이용 시간', gemSet: '요금 사용량 잔액', a2Link: '설치 바로가기 앱', heroSet: '주인공 이름', jaTrk: '일본어 이야기 역할', trkSet: '분야 직업 트랙 역할 채널', myRoleSet: '나만의 드라마 맞춤형 직접 역할 파일', thSet: '어두운 화면 밤 검은 테마 밝기 색', walkSet: '걷는 움직이는 그림', vtAiSet: '번역 오타 맞춤법 도우미 인공지능', guideLink: '도움말 사용법 안내', bTut: '도움말 안내', bHTut: '도움말 안내', bWhy: '소개 안내', bCallLg: '전화 목소리 작아요 안 들려요 음량 마이크 점검', u2Set: '예전 화면 옛 화면', paceBox: '진도 따라잡기 처음부터', msSet: '소리 효과음 종소리', txsSet: '글씨 폰트 크게 작게 확대', fe: '글씨 폰트 크게 작게 자막', fk: '글씨 폰트 크게 작게 자막', ko: '한국어 해석 자막', sv: '문법', gl: '뜻풀이', ph: '얼굴', wake: '꺼짐 자동 잠금 배터리', office: '회사 조용히 음소거', gx: '쉐도잉 섀도잉 쉬는 시간 간격', rate: '빠르게 느리게 배속', akKeyBox: '열쇠 인공지능', bDelAcct: '탈퇴 회원', bOutAll: '분실 잃어버렸을 때', acctSet: '로그인 로그아웃 탈퇴 회원 메일 이메일 요금 결제 다른 기기', bWipe: '용량 지우기 삭제 정리 캐시 파일' };
 const SQ_GO = { '알림 설정': 'bell', '비밀번호 변경': 'pw', '자료함 보안 설정': 'sec', '다른 기기 연동': 'dev', '코드로 친구 연결': 'code', '읽음 · 접속 표시': 'seen', '사용량 보기': 'use', '언어 / 표시 설정': 'lang' };   /* 2.20.0 자료함 1.23.0: 그 자리를 바로 엶 */
 const SQ_ME = [['알림 설정', '알림 설정', '소리 벨 진동 방해금지 조용한 방 푸시'], ['자료함 비밀번호 바꾸기', '비밀번호 변경', '암호 비번 잠금'], ['바이오인증으로 자료함 열기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 로그인 잠금 등록', 1], ['바이오인증으로 대화방 잠그기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 잠금 등록', 1], ['복구 번호', '자료함 보안 설정', '비밀번호 잊었을 때 분실'], ['다른 기기 연동', '다른 기기 연동', '컴퓨터 PC 피씨 태블릿 아이패드 연결 QR'], ['코드로 친구 연결', '코드로 친구 연결', '친구 추가 등록'], ['읽음 · 접속 표시', '읽음 · 접속 표시', '온라인 오프라인 촌수 입력 중 숨기기'], ['사용량 보기', '사용량 보기', '통화 전화 한도 무료 남은 횟수'], ['언어 / 표시 설정', '언어 / 표시 설정', '엔터 키 새 창']];
 function setFind(v) {
@@ -10292,6 +10293,24 @@ function permShow(r) {
 }
 try { const C = window.Capacitor; if (C && C.Plugins && C.Plugins.App && C.Plugins.App.addListener) C.Plugins.App.addListener('resume', () => setTimeout(permCheck, 400)); } catch (e) { }
 setTimeout(permCheck, 2500);
+/* 2.20.6 (오너 12-31: 아이폰 → 안드로이드 목소리가 거의 안 들림) 마지막 통화 소리: 전화가 이 기기에만 남긴 기록(mnm-call-lg · 비공개 전화 없음)을 쉬운 말로. 어디로도 보내지 않음
+   세기 = 5초마다 잰 소리 힘의 제곱근 · 0~1 을 0~100 으로 · 2.20.7 첫 줄은 벨 울린 시간이 섞여 기준으로만 씀 · 가장 클 때와 가운데 값 · '잠시 멈춤'(ph · held)도 보임 */
+function callLgSum(j) {
+  if (!j || !Array.isArray(j.lg)) return null; const A = j.lg.filter(x => Array.isArray(x) && x[1] && typeof x[1] === 'object').map(x => Object.assign({ t: +x[0] || 0 }, x[1]));
+  const lvl = k => { let t0 = -1, L = []; A.forEach(r => { if (!(k in r) || r[k] === '') return; const v = r[k], dt = t0 < 0 ? 0 : r.t - t0; t0 = r.t; if (typeof v === 'string') { const n = parseFloat(v.replace(/^L/, '')); if (isFinite(n)) L.push(n * 100); } else if (isFinite(+v) && dt > 0) L.push(Math.sqrt(Math.max(0, +v) / dt) * 100); }); if (!L.length) return null; L.sort((a, b) => a - b); const q = x => Math.round(x * 10) / 10; return [q(L[L.length - 1]), q(L[L.length >> 1]), L.length]; };
+  const last = k => { for (let i = A.length - 1; i >= 0; i--) if (A[i][k] != null && A[i][k] !== '') return A[i][k]; return ''; }, yn = v => v === 1 ? '켜짐' : v === 0 ? '꺼짐' : '모름', w = n => n == null ? '재지 못함' : (n[0] < 0.5 ? '거의 없음' : n[0] < 2 ? '작음' : '있음') + ' · 가장 클 때 ' + n[0] + ' · 보통 ' + n[1];
+  const RT = { speaker: '스피커', earpiece: '수화기(귀에 대는 곳)', bt: '블루투스', wired: '이어폰', hearing: '보청기' }, day = /^\d{4}-\d\d-\d\d$/.test(j.day) ? j.day : '', vol = /^\d+\/\d+$/.test(last('vol')) ? last('vol') : '';
+  return [['통화', (day ? day + ' · ' : '') + (j.dir === 'in' ? '받은 전화' : '건 전화') + ' · ' + (A.length ? A[A.length - 1].t : 0) + '초'], ['기기', (j.app ? '설치한 앱' : j.ios ? '아이폰 웹앱' : '웹') + ' · 전화 판 ' + (String(j.v || '').replace(/[^\d.]/g, '') || '모름')],
+    ['보낸 내 목소리', w(lvl('tx'))], ['받은 상대 목소리', w(lvl('rx'))], ['마이크', A.some(r => r.mu === 1) ? '중간에 멈춘 적 있음' : A.some(r => r.mu === 0) ? '멈춘 적 없음' : '기록 없음'], ['잠시 멈춤', A.some(r => r.ph === 1) ? '상대 쪽이 멈춘 적 있음' : A.some(r => r.held === 1 || r.hev === 1) ? '내 쪽이 멈춘 적 있음' : A.some(r => 'ph' in r) ? '없음' : '기록 없음'], ['마이크 자동 조절', yn(last('agc'))]].concat(vol ? [['통화 음량', vol]] : [], /^\d+\/\d+$/.test(last('mv')) ? [['미디어 음량', last('mv')]] : [], A.some(r => typeof r.pk === 'number') ? [['받은 소리 조각', A.reduce((n, r) => n + (r.pk > 0 ? +r.pk : 0), 0) + '개' + (A.some(r => r.rx0 === 1) ? ' · 조각은 왔지만 소리가 없던 때 있음' : '')]] : [], A.some(r => r.am === 0 || r.am === 1) ? [['상대 소리 켠 때', last('am') === 1 ? '마이크를 연 뒤' : '마이크를 열기 전']] : [], A.some(r => typeof r.uv === 'number') ? [['소리 종류', A.some(r => r.uv > 0) ? '통화 소리' : '통화 소리로 안 잡힘']] : [], RT[last('rt')] ? [['소리 나온 곳', RT[last('rt')]]] : []);
+}
+function callLgShow() {
+  let j = null; try { j = JSON.parse(localStorage.getItem('mnm-call-lg') || 'null'); } catch (e) { } let R = null; try { R = callLgSum(j); } catch (e) { }
+  const o = document.getElementById('clgW'); if (o) o.remove(); const f0 = document.activeElement, w = document.createElement('div'); w.id = 'clgW'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '마지막 통화 소리');
+  w.style.cssText = 'position:fixed;inset:0;z-index:900;background:rgba(23,43,67,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+  const row = r => `<div style="display:flex;gap:12px;padding:9px 0;border-top:1px solid #dfe5ec;font-size:calc(var(--b2)*var(--tm,1))"><span style="flex:none;width:8.2em;color:#5a6a7d">${r[0]}</span><b style="flex:1;min-width:0">${r[1]}</b></div>`;
+  w.innerHTML = `<div style="width:100%;max-width:420px;max-height:100%;overflow:auto;background:#ffffff;color:#172b43;border-radius:20px;padding:18px"><div style="font-size:calc(var(--t3)*var(--tm,1));font-weight:800;margin-bottom:8px">마지막 통화 소리</div>${R ? R.map(row).join('') : '<div style="padding:10px 0;font-size:calc(var(--b2)*var(--tm,1))">아직 기록이 없어요. 통화를 한 번 한 뒤 다시 열어 주세요.</div>'}<div style="font-size:calc(var(--s1)*var(--tm,1));color:#5a6a7d;margin-top:10px">이 기기에만 있는 기록이에요. 말한 내용은 없고, 비공개 전화는 남기지 않아요. 소리가 작게 들렸다면 두 사람 모두 이 화면을 찍어 문의에 보내 주세요.</div><button type="button" style="display:block;width:100%;margin-top:12px;border:0;border-radius:12px;background:#2f5b93;color:#ffffff;font-weight:700;font-size:calc(var(--b2)*var(--tm,1));padding:12px">닫기</button></div>`;
+  const x = () => { w.remove(); document.removeEventListener('keydown', k, true); try { if (f0 && f0.focus) f0.focus({ preventScroll: true }); } catch (e) { } }, k = e => { if (e.key === 'Escape') { e.stopPropagation(); x(); } }; w.onclick = e => { if (e.target === w || e.target.closest('button')) x(); }; document.addEventListener('keydown', k, true); document.body.appendChild(w); w.querySelector('button').focus({ preventScroll: true });
+}
 /* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
 function pnShow() {
   let old = 0, ty = 0; try { ty = !localStorage.getItem('kdp.pn0110e') && Date.now() <= Date.UTC(2027, 1, 9) ? 1 : 0; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 · 2.20.4 전화 연결 설명을 바로잡아 한 번 더 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
@@ -11575,7 +11594,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.4';
+const VER = '2.20.8';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
