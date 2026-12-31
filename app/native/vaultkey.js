@@ -36,7 +36,7 @@
   }
   /* 12-31 관리 대조: rotate() 는 옛 열쇠 지우기와 칩 열쇠 적기가 한 저장이라, 다시 켠 뒤 칩이 못 내주면 되돌아갈 길이 없음 → 자료함이 '한 번은 옛 열쇠를 남기는' 고침을 넣을 때까지
      1.0.20(21)에서도 옮기지 않음(22). 그 고침 뒤에는 실시간 갱신으로 이 값만 21 로 낮추면 됨(unwrap 은 문을 안 봄 → 묶인 판으로 돌아가도 열림) */
-  var MIN_BUILD = 22, gate = null;
+  var MIN_BUILD = 23, gate = null;   /* 12-31 1.0.21 = 빌드 22 → 문을 23 으로 (1.0.21 에서도 옮기지 않음) */
   function buildOk() {
     if (!(C.getPlatform && C.getPlatform() === 'android')) return Promise.resolve(true);
     if (!gate) gate = Promise.resolve().then(function () {

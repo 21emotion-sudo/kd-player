@@ -207,7 +207,7 @@ public class CallPlugin extends Plugin {
     public void speaker(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", !spk));
         picked = true; pickedAt = System.currentTimeMillis(); spk = route(on, true) ? on : spk;
-        if (spk) nearOff(); else nearOn();
+        nearSync();
         call.resolve(sound(new JSObject().put("on", spk)));
     }
 
@@ -215,7 +215,7 @@ public class CallPlugin extends Plugin {
        사용자가 아직 고르지 않았으면 아무것도 바꾸지 않음(처음 길은 그대로) · 지금 실제 길을 돌려줌 */
     @PluginMethod
     public void reroute(PluginCall call) {
-        if (inCall && owner == this && picked) route(spk, true);
+        if (inCall && owner == this) { if (picked) { route(spk, true); nearSync(); } else autoRoute(0); }
         call.resolve(sound(new JSObject().put("on", spk)));
     }
 
@@ -228,8 +228,8 @@ public class CallPlugin extends Plugin {
         owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
         focusOn(); holdWatch(true);
         /* 1.0.21 (관리): 거는 중 · 받기 전에 이미 스피커를 골랐으면(2분 안) 그 길을 다시 적용 · 고른 적이 없으면 처음 길은 예전 그대로(안드로이드·웹뷰에 맡김) */
-        if (keepPick(picked, pickedAt, System.currentTimeMillis())) { route(spk, true); if (spk) nearOff(); else nearOn(); }
-        else { spk = false; picked = false; route(false, false); nearOn(); }
+        if (keepPick(picked, pickedAt, System.currentTimeMillis())) { route(spk, true); nearSync(); }
+        else { spk = false; picked = false; route(false, false); nearOn(); autoRoute(0); }
         devWatch(true); volKeys(true);
     }
     static boolean keepPick(boolean picked, long at, long now) { return picked && at > 0 && now - at >= 0 && now - at < PICK_KEEP_MS; }
@@ -252,7 +252,7 @@ public class CallPlugin extends Plugin {
         devWatch(false);
         if (mine && !dying) volKeys(false);
         if (mine) { route(false, false); synchronized (MODE) { try { if (!inCall) am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { } modeMine = false; } }
-        spk = false; picked = false; pickedAt = 0;
+        spk = false; picked = false; pickedAt = 0; autoExt = false;
     }
 
     /* 1.0.19 통화 주인: 통화를 시작한 화면의 플러그인. 화면이 새로 생겨도 옛 화면이 새 통화를 끊지 않게 */
@@ -359,7 +359,53 @@ public class CallPlugin extends Plugin {
             am().registerAudioDeviceCallback(devCb, hh);
         } catch (Exception e) { }
     }
-    private void devRe() { if (inCall && owner == this && picked && !spk) route(false, true); }
+    private void devRe() {
+        if (!inCall || owner != this) return;
+        if (picked) { if (!spk) { route(false, true); nearSync(); } }   // 사용자가 수화기 쪽을 골라 둠: 이어폰 → 블루투스 → 보청기 → 수화기 (스피커를 골랐으면 그대로)
+        else autoRoute(0);
+    }
+    /* 1.0.21 (관리 · 오너 12-31 '버즈로 벨은 울리는데 통화는 폰으로만'): 사용자가 아직 고르지 않았어도 유선 · 블루투스 · 보청기가 있으면 앱이 그것을 고름.
+       없으면 처음 길은 그대로(안드로이드·웹뷰에 맡김). 앱이 골랐던 기기가 빠지면 내 요청을 지워 처음 길로. 고른 뒤 2초 안에 실제 길이 안 바뀌면 한 번만 다시 – 그래도 안 되면 지금 길 그대로.
+       안드로이드 12 아래는 웹뷰(크로미움)가 고르는 대로 둠 */
+    static final int[] EXT = { AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO, 26 /* TYPE_BLE_HEADSET */, AudioDeviceInfo.TYPE_HEARING_AID };
+    static boolean extType(int t) { for (int x : EXT) if (x == t) return true; return false; }
+    static AudioDeviceInfo extPick(java.util.List<AudioDeviceInfo> l) {
+        if (l == null) return null;
+        for (int t : EXT) for (AudioDeviceInfo d : l) if (d.getType() == t) return d;
+        return null;
+    }
+    private boolean autoExt;   // 이번 통화에서 앱이 스스로 바깥 기기를 골랐음
+    static volatile String lastDevs = "", lastPick = "";   // 벨 점검: 지난 통화에서 고를 수 있던 기기 종류 · 앱이 고른 것 (이름 없음)
+    private void autoRoute(final int tries) {
+        if (!inCall || owner != this || picked || Build.VERSION.SDK_INT < 31) return;
+        try {
+            AudioManager a = am(); java.util.List<AudioDeviceInfo> l = a.getAvailableCommunicationDevices();
+            lastDevs = kinds(l);
+            AudioDeviceInfo d = extPick(l);
+            if (d != null) {
+                final boolean ok = a.setCommunicationDevice(d); final int want = d.getType(); autoExt = true; nearOff();
+                lastPick = kind(want) + (ok ? "" : " (거절됨)");
+                if (tries < 1) hh.postDelayed(() -> {
+                    if (!inCall || owner != this || picked) return;
+                    AudioDeviceInfo cur = null; try { cur = am().getCommunicationDevice(); } catch (Exception e) { }
+                    if (!ok || cur == null || cur.getType() != want) autoRoute(tries + 1);
+                }, 2000);
+                else { AudioDeviceInfo cur = null; try { cur = a.getCommunicationDevice(); } catch (Exception e) { } if (cur == null || cur.getType() != want) lastPick = kind(want) + " (안 바뀜 · 지금 길 그대로)"; }
+            } else if (autoExt) { autoExt = false; a.clearCommunicationDevice(); lastPick = "빠짐 → 처음 길"; nearOn(); }
+            else lastPick = "없음 (처음 길 그대로)";
+        } catch (Exception e) { }
+    }
+    static String kinds(java.util.List<AudioDeviceInfo> l) {
+        java.util.LinkedHashSet<String> k = new java.util.LinkedHashSet<>(); if (l != null) for (AudioDeviceInfo d : l) k.add(kind(d.getType()));
+        return android.text.TextUtils.join(" ", k);
+    }
+    /* 지금 길이 바깥 기기(이어폰 · 블루투스 · 보청기)면 귀에 대도 화면을 끄지 않음 */
+    private boolean extNow() {
+        if (Build.VERSION.SDK_INT < 31) return false;
+        try { AudioDeviceInfo d = am().getCommunicationDevice(); return d != null && extType(d.getType()); } catch (Exception e) { return false; }
+    }
+    private void nearSync() { if (spk || extNow()) nearOff(); else nearOn(); }
 
     /* 수화기로 들을 때 귀에 대면 화면을 꺼서 볼이 단추를 누르지 않게 */
     private void nearOn() {

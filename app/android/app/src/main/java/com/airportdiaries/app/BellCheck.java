@@ -107,6 +107,11 @@ final class BellCheck {
             b.append("\n   마지막 새 판 확인: ").append(ls.isEmpty() ? "없음" : ls.replace('\n', ' '));
         } catch (Throwable e) { }
         b.append("\n마지막 통화 소리: ").append(cl == null || cl.isEmpty() ? "없음" : cl);   // 1.0.20
+        try {   // 1.0.21 통화 기기 (종류만 · 이름 없음): 지금 고를 수 있는 것 · 지난 통화에서 앱이 고른 것
+            if (Build.VERSION.SDK_INT >= 31) { android.media.AudioManager am = (android.media.AudioManager) a.getApplicationContext().getSystemService(android.content.Context.AUDIO_SERVICE);
+                b.append("\n통화 기기 (지금): ").append(CallPlugin.kinds(am.getAvailableCommunicationDevices())); }
+            if (!CallPlugin.lastPick.isEmpty()) b.append("\n지난 통화 기기: ").append(CallPlugin.lastDevs).append(" → ").append(CallPlugin.lastPick);
+        } catch (Throwable e) { }
         if (ct != null && !ct.isEmpty() && !"null".equals(ct)) { String t = ct.length() > 900 ? ct.substring(0, 900) + "…" : ct; b.append("\n받기까지 단계별 때: ").append(t); }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
         new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())

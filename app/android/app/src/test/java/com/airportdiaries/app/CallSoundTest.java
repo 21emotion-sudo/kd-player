@@ -82,6 +82,35 @@ public class CallSoundTest {
         P p = new P(); p.load(); p.startAudio();
         assertNull(am.getCommunicationDevice());
     }
+    /* 1.0.21 버즈 · 이어폰이 있으면 고르지 않아도 그것으로 · 없으면 처음 길 그대로 · 빠지면 처음 길로 · 스피커를 고른 동안은 그대로 */
+    @Test public void startPicksBudsWhenPresent() {
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear, bt)));
+        P p = new P(); p.load(); p.startAudio();
+        assertEquals(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, am.getCommunicationDevice().getType());
+        assertEquals("bt", CallPlugin.lastPick);
+    }
+    @Test public void startPrefersWiredOverBuds() {
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear, bt, wired)));
+        P p = new P(); p.load(); p.startAudio();
+        assertEquals(AudioDeviceInfo.TYPE_WIRED_HEADSET, am.getCommunicationDevice().getType());
+    }
+    @Test public void budsRemovedGoesBackToDefault() throws Exception {
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear, bt)));
+        P p = new P(); p.load(); p.startAudio();
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear)));
+        java.lang.reflect.Method m = CallPlugin.class.getDeclaredMethod("devRe"); m.setAccessible(true); m.invoke(p);
+        assertNull(am.getCommunicationDevice());
+    }
+    @Test public void speakerChoiceNotOverriddenByBuds() throws Exception {
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear)));
+        P p = new P(); p.load(); p.startAudio();
+        java.lang.reflect.Field f = CallPlugin.class.getDeclaredField("picked"); f.setAccessible(true); f.set(p, true);
+        java.lang.reflect.Field g = CallPlugin.class.getDeclaredField("spk"); g.setAccessible(true); g.set(p, true);
+        invokeRoute(p, true);
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear, bt)));
+        java.lang.reflect.Method m = CallPlugin.class.getDeclaredMethod("devRe"); m.setAccessible(true); m.invoke(p);
+        assertEquals(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, am.getCommunicationDevice().getType());
+    }
     @Test public void speakerOffPicksEarpiece() {
         P p = new P(); p.load(); p.startAudio();
         assertTrue(invokeRoute(p, true)); assertEquals(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, am.getCommunicationDevice().getType());
