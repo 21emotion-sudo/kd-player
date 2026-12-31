@@ -27,12 +27,12 @@ import static org.junit.Assert.*;
 @Config(sdk = 35, application = android.app.Application.class)
 public class CallRouteTest {
     static class P extends CallPlugin {
-        int sets, clears, refuse;   // refuse: 앞에서 몇 번의 고르기를 '받아들였지만 길은 안 바뀜'으로 흉내
+        int sets, clears, refuse; AudioDeviceInfo swap;   // swap: SCO 를 고르면 실제로는 이 기기(BLE)가 됨   // refuse: 앞에서 몇 번의 고르기를 '받아들였지만 길은 안 바뀜'으로 흉내
         final List<String> log = new ArrayList<>();
         @Override public Context getContext() { return ApplicationProvider.getApplicationContext(); }
         @Override protected void notifyListeners(String n, JSObject d) { }
         @Override boolean micTaken() { return false; }
-        @Override boolean devSet(AudioDeviceInfo d) { sets++; log.add("set " + d.getType()); if (refuse > 0) { refuse--; return true; } return super.devSet(d); }
+        @Override boolean devSet(AudioDeviceInfo d) { sets++; log.add("set " + d.getType()); if (refuse > 0) { refuse--; return true; } if (swap != null && d.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) return super.devSet(swap); return super.devSet(d); }
         @Override void devClear() { clears++; log.add("clear"); super.devClear(); }
     }
     Context c; AudioManager am; ShadowAudioManager sam;
@@ -115,5 +115,27 @@ public class CallRouteTest {
         p.cleanup(); int s = p.sets, k = p.clears;
         idle(12000); assertEquals(s, p.sets); assertEquals(k, p.clears); assertFalse(p.chkOn());
         p.comChanged(ear); assertEquals(s, p.sets);
+    }
+    @Test public void scoAskedBleCame_countsAsRight() {   // 관리: 같은 버즈가 BLE 로 돌아와도 맞음 · 지우지 않음
+        AudioDeviceInfo ble = dev(26);
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear, bt, ble)));
+        P p = new P(); p.swap = ble; p.load(); p.startAudio();
+        assertEquals(26, cur());
+        idle(11000); assertEquals(0, p.clears); assertEquals(1, p.sets); assertFalse(p.chkOn());
+        assertFalse(CallPlugin.lastPick, CallPlugin.lastPick.contains("안 바뀜"));
+        p.comChanged(ble); assertEquals(1, p.sets);
+    }
+    @Test public void phoneCall_noTouchThenRealignOnce() {   // 관리: 일반 전화 중에는 고르거나 지우지 않음 · 끝나면 한 번 다시
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear, bt)));
+        P p = new P(); p.refuse = 1; p.load(); p.startAudio();   // 일정이 도는 중
+        am.setMode(AudioManager.MODE_IN_CALL);
+        int s = p.sets, k = p.clears;
+        p.comChanged(ear); idle(11000);
+        assertEquals(s, p.sets); assertEquals(k, p.clears); assertFalse(p.chkOn());
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear)));
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear, bt)));
+        idle(400); assertEquals(s, p.sets);
+        am.setMode(AudioManager.MODE_NORMAL); idle(1600);   // holdTick 이 끝난 것을 봄 → 한 번 다시 맞춤
+        assertEquals(s + 1, p.sets); assertEquals(k, p.clears); assertEquals(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, cur());
     }
 }

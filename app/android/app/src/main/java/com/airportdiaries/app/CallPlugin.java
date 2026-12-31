@@ -412,6 +412,7 @@ public class CallPlugin extends Plugin {
     }
     private void devRe() {
         if (!inCall || owner != this) return;
+        if (otherCall()) { stage("기기 바뀜 · 일반 전화 중 → 나중에"); return; }   // 1.0.23 (관리) 일반 전화가 끝나면 holdCheck 가 한 번 다시 맞춤
         if (picked) { if (!spk) userRoute(); }   // 사용자가 수화기 쪽을 골라 둠: 이어폰 → 블루투스 → 보청기 → 수화기 (스피커를 골랐으면 그대로) · 1.0.23 같은 확인 일정
         else autoRoute(1);   // 1 = 기기 변화: 같은 기기를 이미 고른 중이면(확인 중이거나 맞음) 다시 고르지 않음 (등록 직후 '지금 있는 기기' 알림 포함)
     }
@@ -435,7 +436,7 @@ public class CallPlugin extends Plugin {
             lastDevs = kinds(l);
             AudioDeviceInfo d = extPick(l); final boolean ext = d != null;
             if (d == null) d = earOnly(l);   // 1.0.22 오너 12-31 '귀에 대는 게 기본': 바깥 기기가 없으면 수화기를 콕 집어 고름 · 수화기 없는 태블릿은 그대로
-            if (d != null && tries == 1 && d.getType() == reqType) { AudioDeviceInfo cur = curDev(); if (chkOn() || (cur != null && cur.getType() == reqType)) return; }
+            if (d != null && tries == 1 && same(d.getType(), reqType)) { AudioDeviceInfo cur = curDev(); if (chkOn() || (cur != null && same(cur.getType(), reqType))) return; }
             if (d != null) {
                 final boolean ok = setDev(d); final int want = d.getType(); autoExt = ext;
                 if (ext) nearOff(); else nearOn();
@@ -449,7 +450,7 @@ public class CallPlugin extends Plugin {
     private void userRoute() {
         route(false, true); nearSync();
         if (Build.VERSION.SDK_INT < 31) return;
-        try { AudioDeviceInfo d = earPick(am().getAvailableCommunicationDevices()); if (d != null) { stage("고름(사용자) " + kind(d.getType())); chkStart(d.getType(), true); } else chkStop(); } catch (Exception e) { }
+        try { AudioDeviceInfo d = earPick(am().getAvailableCommunicationDevices()); if (d != null) { lastPick = kind(d.getType()) + " (사용자)"; stage("고름(사용자) " + kind(d.getType())); chkStart(d.getType(), true); } else chkStop(); } catch (Exception e) { }
     }
     private boolean hasPick() {
         try { java.util.List<AudioDeviceInfo> l = am().getAvailableCommunicationDevices(); return extPick(l) != null || earOnly(l) != null; } catch (Exception e) { return false; }
@@ -461,6 +462,15 @@ public class CallPlugin extends Plugin {
     boolean devSet(AudioDeviceInfo d) { try { return am().setCommunicationDevice(d); } catch (Exception e) { return false; } }
     void devClear() { try { am().clearCommunicationDevice(); } catch (Exception e) { } }
     AudioDeviceInfo curDev() { try { return am().getCommunicationDevice(); } catch (Exception e) { return null; } }
+    /* 1.0.23 (관리) 같은 기기인지는 종류로: 같은 버즈가 블루투스 SCO(7) 로 고르고 BLE(26) 로 돌아올 수 있음 */
+    static boolean same(int a, int b) { return a >= 0 && b >= 0 && kind(a).equals(kind(b)); }
+    /* 1.0.23 (관리) 휴대폰 일반 전화 중(보류 · MODE_IN_CALL · 통화 선별 4)에는 고르거나 지우지 않음 */
+    boolean otherCall() { if (held) return true; try { int m = am().getMode(); return m == AudioManager.MODE_IN_CALL || m == 4; } catch (Exception e) { return false; } }
+    private void realign() {
+        if (!inCall || owner != this) return;
+        stage("일반 전화 끝 → 다시 맞춤");
+        if (picked) { if (spk) { route(true, true); nearSync(); } else userRoute(); } else autoRoute(0);
+    }
 
     /* 1.0.23 (관리): 고른 뒤 실제 길 확인 – 마지막 기기 변화 뒤 1 · 2.5 · 5 · 10초. 맞으면 멈춤.
        2.5초에 틀리면 지우지 않고 한 번 더 고름 · 5초에도 틀리면 한 번만 지우고 0.6초 뒤 다시 고름 · 10초에도 틀리면 '(안 바뀜)'.
@@ -479,8 +489,9 @@ public class CallPlugin extends Plugin {
     private void chkRun() {
         if (chkWant < 0) return;
         if (!chkLive()) { chkStop(); return; }
+        if (otherCall()) { stage("일반 전화 중 → 확인 멈춤"); chkStop(); return; }
         AudioDeviceInfo cur = curDev();
-        if (cur != null && cur.getType() == chkWant) { stage("실제 " + kind(chkWant) + " 맞음"); nearSync(); chkWant = -1; return; }
+        if (cur != null && same(cur.getType(), chkWant)) { stage("실제 " + kind(chkWant) + " 맞음"); nearSync(); chkWant = -1; return; }
         long at = CHK_MS[chkStep++];
         stage("실제 " + (cur == null ? "없음" : kind(cur.getType())));
         if (at == 2500) { AudioDeviceInfo d = devOf(chkWant); if (d != null) { boolean ok = setDev(d); stage("다시 고름" + (ok ? "" : " 거절")); } }
@@ -489,11 +500,11 @@ public class CallPlugin extends Plugin {
         else { lastPick = lastPick.replace(" (안 바뀜 · 지금 길 그대로)", "") + " (안 바뀜 · 지금 길 그대로)"; stage("안 바뀜"); nearSync(); chkWant = -1; }
     }
     private void chkReSet() {
-        if (chkWant < 0 || !chkLive()) return;
+        if (chkWant < 0 || !chkLive() || otherCall()) return;
         AudioDeviceInfo d = devOf(chkWant); if (d != null) { boolean ok = setDev(d); stage("다시 고름" + (ok ? "" : " 거절")); }
     }
     private AudioDeviceInfo devOf(int type) {
-        try { for (AudioDeviceInfo d : am().getAvailableCommunicationDevices()) if (d.getType() == type) return d; } catch (Exception e) { }
+        try { java.util.List<AudioDeviceInfo> l = am().getAvailableCommunicationDevices(); for (AudioDeviceInfo d : l) if (d.getType() == type) return d; for (AudioDeviceInfo d : l) if (same(d.getType(), type)) return d; } catch (Exception e) { }
         return null;
     }
     /* 1.0.23 (관리): 실제 길이 바뀔 때마다 기록 · 화면 끄기 맞춤. 맞던 바깥 기기 길을 잃으면(목록엔 아직 있음) 일정을 새로 – 통화당 3번까지 */
@@ -512,10 +523,11 @@ public class CallPlugin extends Plugin {
         if (!inCall || owner != this) return;
         stage("길 " + (d == null ? "없음" : kind(d.getType())));
         nearSync();
+        if (otherCall()) { chkStop(); return; }   // 일반 전화가 길을 바꾼 것 – 끝난 뒤 holdCheck 가 다시 맞춤
         if (chkOn() || spk || lostN >= 3) return;   // 확인 일정이 도는 중이면 그것에 맡김
         AudioDeviceInfo want = null;
         try { java.util.List<AudioDeviceInfo> l = am().getAvailableCommunicationDevices(); want = picked ? earPick(l) : extPick(l); } catch (Exception e) { }
-        if (want == null || !extType(want.getType()) || (d != null && d.getType() == want.getType())) return;
+        if (want == null || !extType(want.getType()) || (d != null && same(d.getType(), want.getType()))) return;
         lostN++; stage("길 잃음 → 다시 (" + lostN + ")");
         if (picked) userRoute(); else autoRoute(0);
     }
@@ -588,7 +600,7 @@ public class CallPlugin extends Plugin {
         if (!inCall || owner != this) return; int m; try { m = am().getMode(); } catch (Exception e) { return; }
         boolean h = holdBy(m, lostFocus, micTaken());
         if (h == held) return; held = h;
-        if (!h) { synchronized (MODE) { if (!inCall || owner != this) { held = false; return; } try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } } focusOn(); }   // 다른 통화가 끝남 → 통화 소리 다시 (우리 통화가 이미 끝났으면 다시 잡지 않음)
+        if (!h) { synchronized (MODE) { if (!inCall || owner != this) { held = false; return; } try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } } focusOn(); realign(); }   // 다른 통화가 끝남 → 통화 소리 다시 (우리 통화가 이미 끝났으면 다시 잡지 않음)
         notifyListeners("hold", new JSObject().put("on", h));
     }
     /* 1.0.20 hold 판단: 소리 차례를 잃은 것만으로는 멈추지 않음 – 웹뷰가 상대 목소리를 <audio> 로 내며 소리 차례를 따로 받아도
