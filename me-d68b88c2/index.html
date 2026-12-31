@@ -10294,14 +10294,14 @@ function permShow(r) {
 try { const C = window.Capacitor; if (C && C.Plugins && C.Plugins.App && C.Plugins.App.addListener) C.Plugins.App.addListener('resume', () => setTimeout(permCheck, 400)); } catch (e) { }
 setTimeout(permCheck, 2500);
 /* 2.20.6 (오너 12-31: 아이폰 → 안드로이드 목소리가 거의 안 들림) 마지막 통화 소리: 전화가 이 기기에만 남긴 기록(mnm-call-lg · 비공개 전화 없음)을 쉬운 말로. 어디로도 보내지 않음
-   세기 = 5초마다 잰 소리 힘의 제곱근 가운데 가장 큰 것(말하고 있던 때) · 0~1 을 0~100 으로 */
+   세기 = 5초마다 잰 소리 힘의 제곱근 · 0~1 을 0~100 으로 · 2.20.7 첫 줄은 벨 울린 시간이 섞여 기준으로만 씀 · 가장 클 때와 가운데 값 · '잠시 멈춤'(ph · held)도 보임 */
 function callLgSum(j) {
   if (!j || !Array.isArray(j.lg)) return null; const A = j.lg.filter(x => Array.isArray(x) && x[1] && typeof x[1] === 'object').map(x => Object.assign({ t: +x[0] || 0 }, x[1]));
-  const lvl = k => { let t0 = 0, L = []; A.forEach(r => { if (!(k in r) || r[k] === '') return; const v = r[k], dt = r.t - t0; t0 = r.t; if (typeof v === 'string') { const n = parseFloat(v.replace(/^L/, '')); if (isFinite(n)) L.push(n * 100); } else if (isFinite(+v) && dt > 0) L.push(Math.sqrt(Math.max(0, +v) / dt) * 100); }); return L.length ? Math.round(Math.max(...L) * 10) / 10 : null; };
-  const last = k => { for (let i = A.length - 1; i >= 0; i--) if (A[i][k] != null && A[i][k] !== '') return A[i][k]; return ''; }, yn = v => v === 1 ? '켜짐' : v === 0 ? '꺼짐' : '모름', w = n => n == null ? '기록 없음' : n + (n < 0.5 ? ' · 거의 없음' : n < 2 ? ' · 작음' : ' · 있음');
+  const lvl = k => { let t0 = -1, L = []; A.forEach(r => { if (!(k in r) || r[k] === '') return; const v = r[k], dt = t0 < 0 ? 0 : r.t - t0; t0 = r.t; if (typeof v === 'string') { const n = parseFloat(v.replace(/^L/, '')); if (isFinite(n)) L.push(n * 100); } else if (isFinite(+v) && dt > 0) L.push(Math.sqrt(Math.max(0, +v) / dt) * 100); }); if (!L.length) return null; L.sort((a, b) => a - b); const q = x => Math.round(x * 10) / 10; return [q(L[L.length - 1]), q(L[L.length >> 1]), L.length]; };
+  const last = k => { for (let i = A.length - 1; i >= 0; i--) if (A[i][k] != null && A[i][k] !== '') return A[i][k]; return ''; }, yn = v => v === 1 ? '켜짐' : v === 0 ? '꺼짐' : '모름', w = n => n == null ? '재지 못함' : (n[0] < 0.5 ? '거의 없음' : n[0] < 2 ? '작음' : '있음') + ' · 가장 클 때 ' + n[0] + ' · 보통 ' + n[1];
   const RT = { speaker: '스피커', earpiece: '수화기(귀에 대는 곳)', bt: '블루투스', wired: '이어폰', hearing: '보청기' }, day = /^\d{4}-\d\d-\d\d$/.test(j.day) ? j.day : '', vol = /^\d+\/\d+$/.test(last('vol')) ? last('vol') : '';
   return [['통화', (day ? day + ' · ' : '') + (j.dir === 'in' ? '받은 전화' : '건 전화') + ' · ' + (A.length ? A[A.length - 1].t : 0) + '초'], ['기기', (j.app ? '설치한 앱' : j.ios ? '아이폰 웹앱' : '웹') + ' · 전화 판 ' + (String(j.v || '').replace(/[^\d.]/g, '') || '모름')],
-    ['보낸 내 목소리', w(lvl('tx'))], ['받은 상대 목소리', w(lvl('rx'))], ['마이크', A.some(r => r.mu === 1) ? '중간에 멈춘 적 있음' : A.some(r => r.mu === 0) ? '멈춘 적 없음' : '기록 없음'], ['마이크 자동 조절', yn(last('agc'))]].concat(vol ? [['통화 음량', vol]] : [], RT[last('rt')] ? [['소리 나온 곳', RT[last('rt')]]] : []);
+    ['보낸 내 목소리', w(lvl('tx'))], ['받은 상대 목소리', w(lvl('rx'))], ['마이크', A.some(r => r.mu === 1) ? '중간에 멈춘 적 있음' : A.some(r => r.mu === 0) ? '멈춘 적 없음' : '기록 없음'], ['잠시 멈춤', A.some(r => r.ph === 1) ? '상대 쪽이 멈춘 적 있음' : A.some(r => r.held === 1 || r.hev === 1) ? '내 쪽이 멈춘 적 있음' : A.some(r => 'ph' in r) ? '없음' : '기록 없음'], ['마이크 자동 조절', yn(last('agc'))]].concat(vol ? [['통화 음량', vol]] : [], /^\d+\/\d+$/.test(last('mv')) ? [['미디어 음량', last('mv')]] : [], A.some(r => typeof r.uv === 'number') ? [['소리 종류', A.some(r => r.uv > 0) ? '통화 소리' : '통화 소리로 안 잡힘']] : [], RT[last('rt')] ? [['소리 나온 곳', RT[last('rt')]]] : []);
 }
 function callLgShow() {
   let j = null; try { j = JSON.parse(localStorage.getItem('mnm-call-lg') || 'null'); } catch (e) { } let R = null; try { R = callLgSum(j); } catch (e) { }
@@ -11594,7 +11594,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.6';
+const VER = '2.20.7';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
