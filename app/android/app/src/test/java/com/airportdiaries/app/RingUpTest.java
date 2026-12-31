@@ -55,6 +55,13 @@ public class RingUpTest {
         RingService.lastId = "callU003"; RingService.ring(c, "", 20000); Thread.sleep(800);
         assertEquals(0, n()); s.close();
     }
+    @Test public void channelOffNoSend() throws Exception {   // 알림 종류 '걸려 온 전화'만 끔 → 벨이 안 울리니 안 보냄
+        ServerSocket s = srv(204); setUp(s);
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        android.app.NotificationChannel k = new android.app.NotificationChannel(RingService.CH, "걸려 온 전화", NotificationManager.IMPORTANCE_NONE); nm.createNotificationChannel(k);
+        RingService.lastId = "callU005"; RingService.ring(c, "", 20000); Thread.sleep(800);
+        assertEquals(0, n()); s.close();
+    }
     @Test public void serverErrorIgnored() throws Exception {
         ServerSocket s = srv(500); setUp(s);
         RingService.lastId = "callU004"; RingService.ringSoft(c, 20000); Thread.sleep(1000);

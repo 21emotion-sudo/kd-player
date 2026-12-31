@@ -85,11 +85,12 @@ public class RingService extends FirebaseMessagingService {
     /* 1.0.23 (관리 · 서버 1.11.0 · 2027-01-10 부터): 벨 알림을 실제로 올린 뒤 서버에 '울렸음' PUT 한 번 → 건 쪽이 상대 휴대폰이 꺼졌는지 알 수 있게.
        주소 · 열쇠는 웹이 ringPic 으로 맡긴 upUrl · picTok. 알림이 막혀 있으면(notify 가 SecurityException 이거나 알림 꺼짐) 보내지 않음. 같은 id 한 번 · 뒤쪽 스레드 · 4초 · 답이 무엇이든 조용히 무시 */
     static volatile String upId = ""; static volatile boolean upHttpTest;   // upHttpTest: 단위 시험의 작은 로컬 서버만
-    static void ringUp(Context c, final String id) {
+    static void ringUp(Context c, final String id, String ch) {
         try {
             if (id == null || !id.matches("[A-Za-z0-9_-]{4,64}") || id.equals(upId)) return;
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             if (nm != null && Build.VERSION.SDK_INT >= 24 && !nm.areNotificationsEnabled()) return;
+            if (nm != null && Build.VERSION.SDK_INT >= 26) { NotificationChannel k = nm.getNotificationChannel(ch); if (k == null || k.getImportance() == NotificationManager.IMPORTANCE_NONE) return; }   // 관리: '걸려 온 전화' 알림 종류만 꺼 두면 notify 는 조용히 지나감 → 안 보냄
             android.content.SharedPreferences sp = c.getSharedPreferences("mnm_call", Context.MODE_PRIVATE);
             final String u = sp.getString("upUrl", ""), t = sp.getString("picTok", "");
             if (!(u.startsWith("https://") || (upHttpTest && u.startsWith("http://127.0.0.1"))) || t.isEmpty()) return;
@@ -138,7 +139,7 @@ public class RingService extends FirebaseMessagingService {
         if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(ms);
         else b.setSound(tone, AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setPriority(Notification.PRIORITY_MAX).setVibrate(new long[]{ 0, 800, 600, 800, 600 });
         Notification n = b.build(); n.flags |= Notification.FLAG_INSISTENT;   // 받거나 시간이 지날 때까지 벨을 계속
-        try { nm.notify(ID, n); ringUp(c, lastId); } catch (SecurityException e) { }
+        try { nm.notify(ID, n); ringUp(c, lastId, CH); } catch (SecurityException e) { }
     }
 
     /* 1.0.12 새 글 알림 (t='msg' · 이름·내용 없음): '새 글이 왔어요' 하나를 덮어쓰며 개수만 셈 · 조용한 기본 알림음 · 누르면 대화방 */
@@ -220,7 +221,7 @@ public class RingService extends FirebaseMessagingService {
             .setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(pf)
             .addAction(new Notification.Action.Builder(null, "받기", pi).build()).addAction(new Notification.Action.Builder(null, "닫기", px).build());
         b.setOnlyAlertOnce(true); ringEnd = System.currentTimeMillis() + ms; if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(ms);
-        try { nm.notify(ID, b.build()); ringUp(c, lastId); } catch (SecurityException e) { }
+        try { nm.notify(ID, b.build()); ringUp(c, lastId, CHW); } catch (SecurityException e) { }
         IncomingActivity.busyPut(c, lastId);   // 1.0.19 건 사람에게 '통화 중' 알림 (PUT · 같은 id 한 번 · 실패해도 알림은 그대로)
     }
 }
