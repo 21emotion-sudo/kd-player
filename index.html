@@ -4512,16 +4512,25 @@ async function eraseTalk(em) {
   try { localStorage.removeItem('mnm-ask'); sessionStorage.removeItem('mnm-ask'); } catch (e) { }   /* 자료함 1.25.0: 기다리던 물음의 번호 */
   return ok;
 }
+/* 2.20.11 이 창 말고 대화방을 연 창이 있는지 (vault.js 의 창 잠금 'mnm-w:1'). 그 창이 지운 글을 다시 적으므로 계정을 지우기 전에 봄. 알 수 없으면 없는 것으로 */
+async function vltOther() {
+  if (!navigator.locks || !navigator.locks.query) return false; const n = 'kdp-me:' + Math.random();
+  try { return await Promise.race([navigator.locks.request(n, async () => { const L = await navigator.locks.query(), A = [...L.held, ...L.pending], me = (A.find(x => x.name === n) || {}).clientId; return A.some(x => x.name === 'mnm-w:1' && x.clientId !== me); }), new Promise(r => setTimeout(() => r(false), 1500))]); } catch (e) { return false; }
+}
+let delOth = 0;
 $('#bDelAcct').onclick = async () => {
   if (inCall()) { if (!confirm('통화 중이에요. 통화를 끝내고 계정 삭제를 이어 갈까요?')) return; try { VaultCall.end(); } catch (e) { } }
   try { if (LIB && LIB.me && LIB.me.plan === 'owner') { toast('관리자 계정은 지울 수 없어요'); return; } } catch (e) { }
   if (!confirm('계정을 삭제할까요?\n\n' + AUTH.email + ' 의 회원 정보 · 이용 기록 · 내 대화 기록이 지워지고, 이 기기에 받은 파일도 지워집니다.\n대화방 · 자료함의 글과 자료는 이 기기에서 지워지고 다시 열 수 없습니다.')) return;
   if (!confirm('정말 삭제합니다. 되돌릴 수 없습니다.\n\n※ 앱스토어 · 구글 플레이 구독은 계정 삭제와 별개로 계속 청구됩니다. 구독 중이면 먼저 스토어에서 해지해 주세요.\n※ 1년 안에 다시 가입하면 무료 체험은 다시 드리지 않아요.')) return;
   const b = $('#bDelAcct'); b.disabled = true;
+  const oth = await vltOther();   /* 첫 번에는 아무것도 지우지 않고 알려 줌 · 창을 닫을 수 없는 분도 있어 다음에는 물어보고 이어 감 */
+  if (oth && !delOth) { delOth = 1; b.disabled = false; toast('다른 창에서 대화방이 열려 있어요. 그 창을 닫고 다시 눌러 주세요', 6000); return; }
+  if (oth && !confirm('아직 다른 창에서 대화방이 열려 있어요. 그대로 삭제하면 이 기기에 대화방 글이 남을 수 있어요. 그래도 삭제할까요?')) { b.disabled = false; return; }
   try { await gsPost('delAcct', {}); }
   catch (e) { b.disabled = false; toast('삭제하지 못했어요: ' + (e && e.message || e)); return; }
   AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.gk'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
-  await purgeAll(); const gone = await eraseTalk(AUTH.email); showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.' + (gone ? '' : '\n\n이 기기에 대화방 · 자료함 글이 남아 있을 수 있어요. 휴대폰이나 브라우저 설정에서 말앤말의 저장 공간을 지워 주세요.'), !gone);
+  await purgeAll(); const gone = await eraseTalk(AUTH.email); showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.' + (gone && !oth ? '' : '\n\n이 기기에 대화방 · 자료함 글이 남아 있을 수 있어요. 휴대폰이나 브라우저 설정에서 말앤말의 저장 공간을 지워 주세요.'), !gone || oth);
 };
 $('#bLogout').onclick = async () => {
   const ic = inCall(); if (!confirm((ic ? '통화 중이에요. 통화를 끝내고 로그아웃할까요?\n' : '로그아웃할까요? ') + '이 기기에 받은 다이어리 파일도 지워집니다.')) return; if (ic) try { VaultCall.end(); } catch (e) { }
@@ -6098,7 +6107,7 @@ document.addEventListener('visibilitychange', () => { useTick(); if (document.hi
    [대화방] → [내정보]에 있는 것은 자리를 알려 주고 그리로 감 */
 const SQ_KW = { meCard: '내 정보 이름 사진 얼굴 프로필 별명 소개', useLine: '이용 시간', gemSet: '요금 사용량 잔액', a2Link: '설치 바로가기 앱', heroSet: '주인공 이름', jaTrk: '일본어 이야기 역할', trkSet: '분야 직업 트랙 역할 채널', myRoleSet: '나만의 드라마 맞춤형 직접 역할 파일', thSet: '어두운 화면 밤 검은 테마 밝기 색', walkSet: '걷는 움직이는 그림', vtAiSet: '번역 오타 맞춤법 도우미 인공지능', guideLink: '도움말 사용법 안내', bTut: '도움말 안내', bHTut: '도움말 안내', bWhy: '소개 안내', bCallLg: '전화 목소리 작아요 안 들려요 음량 마이크 점검', u2Set: '예전 화면 옛 화면', paceBox: '진도 따라잡기 처음부터', msSet: '소리 효과음 종소리', txsSet: '글씨 폰트 크게 작게 확대', fe: '글씨 폰트 크게 작게 자막', fk: '글씨 폰트 크게 작게 자막', ko: '한국어 해석 자막', sv: '문법', gl: '뜻풀이', ph: '얼굴', wake: '꺼짐 자동 잠금 배터리', office: '회사 조용히 음소거', gx: '쉐도잉 섀도잉 쉬는 시간 간격', rate: '빠르게 느리게 배속', akKeyBox: '열쇠 인공지능', bDelAcct: '탈퇴 회원', bOutAll: '분실 잃어버렸을 때', acctSet: '로그인 로그아웃 탈퇴 회원 메일 이메일 요금 결제 다른 기기', bWipe: '용량 지우기 삭제 정리 캐시 파일' };
 const SQ_GO = { '알림 설정': 'bell', '비밀번호 변경': 'pw', '자료함 보안 설정': 'sec', '다른 기기 연동': 'dev', '코드로 친구 연결': 'code', '읽음 · 접속 표시': 'seen', '사용량 보기': 'use', '언어 / 표시 설정': 'lang' };   /* 2.20.0 자료함 1.23.0: 그 자리를 바로 엶 */
-const SQ_ME = [['알림 설정', '알림 설정', '소리 벨 진동 방해금지 조용한 방 푸시'], ['자료함 비밀번호 바꾸기', '비밀번호 변경', '암호 비번 잠금'], ['바이오인증으로 자료함 열기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 로그인 잠금 등록', 1], ['바이오인증으로 대화방 잠그기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 잠금 등록', 1], ['복구 번호', '자료함 보안 설정', '비밀번호 잊었을 때 분실'], ['다른 기기 연동', '다른 기기 연동', '컴퓨터 PC 피씨 태블릿 아이패드 연결 QR'], ['코드로 친구 연결', '코드로 친구 연결', '친구 추가 등록'], ['읽음 · 접속 표시', '읽음 · 접속 표시', '온라인 오프라인 촌수 입력 중 숨기기'], ['사용량 보기', '사용량 보기', '통화 전화 한도 무료 남은 횟수'], ['언어 / 표시 설정', '언어 / 표시 설정', '엔터 키 새 창']];
+const SQ_ME = [['알림 설정', '알림 설정', '소리 벨 진동 방해금지 조용한 방 푸시'], ['자료함 비밀번호 바꾸기', '비밀번호 변경', '암호 비번 잠금'], ['바이오인증으로 자료함 열기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 로그인 잠금 등록', 1], ['바이오인증으로 대화방 잠그기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 잠금 등록', 1], ['복구 번호', '자료함 보안 설정', '비밀번호 잊었을 때 분실'], ['다른 기기 연동', '다른 기기 연동', '컴퓨터 PC 피씨 태블릿 아이패드 연결 QR'], ['코드로 친구 연결', '코드로 친구 연결', '친구 추가 등록'], ['읽음 · 접속 표시', '읽음 · 접속 표시', '온라인 오프라인 촌수 입력 중 숨기기' + (Date.now() >= 1799506800000 ? ' 같은 대화방 바로 친구 추가' : '')], ['사용량 보기', '사용량 보기', '통화 전화 한도 무료 남은 횟수'], ['언어 / 표시 설정', '언어 / 표시 설정', '엔터 키 새 창']];
 function setFind(v) {
   const sh = $('#sheetSet'), bd = sh.querySelector('.bd'), n = $('#setQn'), nm = s => String(s || '').toLowerCase().replace(/[\s·]+/g, ''), W = String(v || '').split(/\s+/).map(nm).filter(Boolean);
   bd.querySelectorAll('.sqNo').forEach(e => e.classList.remove('sqNo')); $('#setQx').hidden = !v; sh.classList.toggle('sqOn', !!W.length); n.hidden = true; n.textContent = ''; if (!W.length) return null;
@@ -11583,7 +11592,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.10';
+const VER = '2.20.11';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
