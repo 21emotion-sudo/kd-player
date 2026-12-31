@@ -4548,6 +4548,7 @@ async function eraseTalk(em) {
     } finally { d.close(); } else ok = 1;
   } catch (e) { console.warn('erase', e && e.name); ok = 0; }
   try { const p = await T(open('mnm-push'), 4000); if (p) { if (p.objectStoreNames.contains('k')) { const t = p.transaction('k', 'readwrite'); t.objectStore('k').clear(); await T(end(t), 4000); } p.close(); } } catch (e) { }
+  try { localStorage.removeItem('mnm-ask'); sessionStorage.removeItem('mnm-ask'); } catch (e) { }   /* 자료함 1.25.0: 기다리던 물음의 번호 */
   return ok;
 }
 $('#bDelAcct').onclick = async () => {
@@ -7445,7 +7446,9 @@ function sndAc() {   // 이미 돌고 있는 소리 장치를 씀 (아이폰은 
   try { const AC = window.AudioContext || window.webkitAudioContext; if (!SND_AC || SND_AC.state === 'closed') SND_AC = new AC(); SND_AC.resume(); return SND_AC; } catch (e) { return null; }
 }
 /** 마이크 알림음: on = 켜짐 · 끝나는 데 걸리는 ms 를 돌려줌 (끔이면 0) */
-function micSnd(on, k) { k = k || S.micSnd || 'd'; if (k === 'off') return 0; try { const ac = sndAc(); if (!ac) return 0; return micTone(ac, k, on, ac.currentTime + .02) + 20; } catch (e) { return 0; } }
+/* 2.20.10 (오너 12-31: "항상통화가 끝난뒤 대화방에 들어가면 띵동 소리가남"): 전화가 오면 이 소리를 내지 않음 (micHush) · 화면을 누르기 전이라 소리 장치가 잠들어 있으면 밀려 있다가 나중에 누를 때 나오므로, 0.6초 안에 안 깨어나면 버림 */
+let micHush = 0;
+function micSnd(on, k) { k = k || S.micSnd || 'd'; if (k === 'off' || (!on && Date.now() < micHush)) return 0; try { const ac = sndAc(); if (!ac) return 0; if (ac === SND_AC && ac.state !== 'running') setTimeout(() => { if (ac.state !== 'running' && ac.state !== 'closed') { if (SND_AC === ac) SND_AC = null; ac.close().catch(() => { }); } }, 600); return micTone(ac, k, on, ac.currentTime + .02) + 20; } catch (e) { return 0; } }
 function micSndWait(on) { const ms = micSnd(on); return ms ? new Promise(r => setTimeout(r, ms + 40)) : Promise.resolve(); }
 function msUI() { const k = S.micSnd || 'd'; document.querySelectorAll('#msSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
 /* 2.8.9 (오너: "누르면 들어볼수 있게해야지"): 아이폰은 무음 모드(옆 스위치)면 Web Audio 소리가 안 남 → 미리 듣기는 켜짐+꺼짐 소리를 wav로 만들어
@@ -7817,10 +7820,11 @@ $('#itLv').onchange = () => { S.itLv = $('#itLv').checked; saveS(); if (!S.itLv 
 $('#itStop').onclick = itStopAll;
 function itStopAll() {   // 2.3.9 옆 [멈춤]: 실시간 통역 · 문장 통역 · 읽기 모두 멈춤
   if (LV.on || LV.ss) { lvStop(); return; }
+  const was = !!(IT.on || IT.mr || IT.say); if (!was && !IT.busy) return;   /* 2.20.10 켜져 있지 않으면 알림음도 글도 없이 */
   IT.on = false;
   if (IT.say) { try { speechSynthesis.cancel(); } catch (e) { } IT.say(); }
   if (IT.mr) { IT.mr._cancel = true; try { IT.mr.stop(); } catch (e) { } IT.mr = null; clearInterval(IT.iv); }
-  itBtn(IT.busy ? 'busy' : 'idle'); itSt('멈췄어요 · 다시 누르면 들어요'); micSnd(false);   // 2.4.3
+  itBtn(IT.busy ? 'busy' : 'idle'); itSt('멈췄어요 · 다시 누르면 들어요'); if (was) micSnd(false);   // 2.4.3
 }
 $('#itNav').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; const g = b.dataset.g; if (g === 'it') return;   /* 2.10.11 통역 아래 바로가기 (오너: "하단에는 바로가기를 넣어줘") */
   goHome(); if (g === 'talk') openTalk(); else if (g !== 'home') { U2SUB = g; homeRender(); } try { scrUp(); } catch (x) { } };
@@ -9956,6 +9960,9 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
 function vltReinit() { try { if (window.Vault && Vault.init && vltP) Vault.init(vltArgs(location.pathname.includes('/me-') ? '../' : '')); } catch (e) { } }
 /* 2.10.65 공부방 1.15.0 (자료함 작업 대화방 전달 그대로): 기기에 적힌 아이콘 숫자나 방금 누른 알림이 있으면 true */
 const vltIcon = () => new Promise(ok => { try { const q = indexedDB.open('mnm-push', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = () => ok(false); q.onsuccess = () => { const d = q.result, s = d.transaction('k').objectStore('k'), a = s.get('n'), b = s.get('go'); s.transaction.oncomplete = () => { d.close(); ok(!!(a.result && a.result.n > 0) || !!(b.result && Date.now() - b.result.at < 120000)); }; s.transaction.onerror = () => { d.close(); ok(false); }; }; } catch (e) { ok(false); } });
+const vltBell = () => { try { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('MnmCall')); } catch (e) { return false; } };   /* 2.20.10 전화 벨이 있는 스토어 앱인지 */
+/* 2.20.10 휴대폰 알림이나 받기 화면에서 [받기]를 누른 때: 통화 화면을 아직 안 불러왔어도 여기서 적어 둠 (전화 0.8.29 가 씀 · 위쪽 알림의 [받기]는 앱이 번호표를 안 주어 20초 동안 '연결하는 중'만 보이던 것) */
+window.KDP_RING = { r: 0, u: 0, get at() { let a = this.r; try { if (window.Vault && Vault.callT && Vault.callT().some(x => x[1] === '받기로 켜짐')) a = Math.max(a, Math.round(performance.timeOrigin)); } catch (e) { } return a > this.u ? a : 0; }, set at(v) { if (v) this.r = v; else this.u = Math.max(this.u, this.at); } };   /* 2.20.10 휴대폰에서 [받기]를 누른 때 (꺼진 앱이 그것으로 켜졌으면 화면이 열린 때 · 0 을 쓰면 '씀') */ try { if (vltBell()) window.Capacitor.Plugins.MnmCall.addListener('ring', () => { window.KDP_RING.at = Date.now(); }); } catch (e) { }
 function vltLoad() {
   return vltP || (vltP = new Promise((ok, no) => {
     const base = location.pathname.includes('/me-') ? '../' : '', s = document.createElement('script');
@@ -9995,6 +10002,7 @@ const exprDayN = () => { const d = new Date(Date.now() + 9 * 3600e3); return Mat
 /* 2.14.1 (오너: 드라마를 보다가 전화를 걸었는데 드라마가 계속 나옴 · 전화 작업 대화방 부탁): 전화 벨 · 걸기 때 vault-call 이 부름 →
    앱 안 모든 소리 멈춤 (드라마 · 단어 소리 · 표현 · AI 대화 · 빠른 대화 · 통역 · 읽어 주기 · 연습 녹음 · 일본어 · 단어장 창). 통화가 끝나도 저절로 다시 틀지 않음 */
 window.KDP_QUIET = why => {
+  if (why === 'call') micHush = Date.now() + 1500;
   const t = f => { try { f(); } catch (e) { } };
   t(() => pause()); t(() => { if (msAu) msAu.pause(); }); t(() => exprStop()); t(() => tkStop()); t(() => tlStop()); t(() => itStopAll()); t(() => micStop()); t(() => tkRecOff()); t(() => { if (tkRec) tkRec.abort(); });
   t(() => window.speechSynthesis && speechSynthesis.cancel());
@@ -10047,7 +10055,7 @@ function exprFree() { clearTimeout(exprSessT); try { const as = navigator.audioS
 /* '재생' 길로 둔 채 마이크를 켜면 아이폰이 거절함 → 어디서든 마이크나 받아쓰기를 켜기 바로 앞에 되돌리고, 켜진 마이크를 기억함 (녹음 · 전화 · 말로 쓰기 중에는 길을 바꾸지 않음) */
 try {
   const md = navigator.mediaDevices, g0 = md && md.getUserMedia && md.getUserMedia.bind(md);
-  if (g0) md.getUserMedia = c => { if (!c || !c.audio) return g0(c); exprFree(); return g0(c).then(s => { exprMs = exprMs.filter(t => t.readyState === 'live').concat(s.getAudioTracks()); return s; }); };
+  if (g0) md.getUserMedia = c => { if (!c || !c.audio) return g0(c); exprFree(); cmk('마이크 여는 중'); return g0(c).then(s => { cmk('마이크 열림'); exprMs = exprMs.filter(t => t.readyState === 'live').concat(s.getAudioTracks()); return s; }); };
   const R = window.SpeechRecognition || window.webkitSpeechRecognition, s0 = R && R.prototype && R.prototype.start;
   if (s0) R.prototype.start = function () { exprFree(); exprDic = Date.now(); try { this.addEventListener('end', () => { exprDic = 0; }); } catch (x) { } return s0.apply(this, arguments); };
 } catch (x) { }
@@ -10331,8 +10339,22 @@ function callLgSum(j) {
   return [['통화', (day ? day + ' · ' : '') + (j.dir === 'in' ? '받은 전화' : '건 전화') + ' · ' + (A.length ? A[A.length - 1].t : 0) + '초'], ['기기', (j.app ? '설치한 앱' : j.ios ? '아이폰 웹앱' : '웹') + ' · 전화 판 ' + (String(j.v || '').replace(/[^\d.]/g, '') || '모름')],
     ['보낸 내 목소리', w(lvl('tx'))], ['받은 상대 목소리', w(lvl('rx'))], ['마이크', A.some(r => r.mu === 1) ? '중간에 멈춘 적 있음' : A.some(r => r.mu === 0) ? '멈춘 적 없음' : '기록 없음'], ['잠시 멈춤', A.some(r => r.ph === 1) ? '상대 쪽이 멈춘 적 있음' : A.some(r => r.held === 1 || r.hev === 1) ? '내 쪽이 멈춘 적 있음' : A.some(r => 'ph' in r) ? '없음' : '기록 없음'], ['마이크 자동 조절', yn(last('agc'))]].concat(vol ? [['통화 음량', vol]] : [], /^\d+\/\d+$/.test(last('mv')) ? [['미디어 음량', last('mv')]] : [], A.some(r => typeof r.pk === 'number') ? [['받은 소리 조각', A.reduce((n, r) => n + (r.pk > 0 ? +r.pk : 0), 0) + '개' + (A.some(r => r.rx0 === 1) ? ' · 조각은 왔지만 소리가 없던 때 있음' : '')]] : [], A.some(r => r.am === 0 || r.am === 1) ? [['상대 소리 켠 때', last('am') === 1 ? '마이크를 연 뒤' : '마이크를 열기 전']] : [], A.some(r => typeof r.uv === 'number') ? [['소리 종류', A.some(r => r.uv > 0) ? '통화 소리' : '통화 소리로 안 잡힘']] : [], RT[last('rt')] ? [['소리 나온 곳', RT[last('rt')]]] : []);
 }
+/* 2.20.10 (오너 12-31: "전화연결중이 약 12초간 지속되다 연결됨"): 어디서 오래 걸렸는지 보이게 단계별 때를 함께 보임. Vault.callT() = [때, 단계 이름] (기억에만 있음 · 비공개 전화는 없음) · 받은 적이 없는 전화면 안 보임 */
+/* 안드로이드 스토어 앱에서만: 통화 중 마이크가 열린 때와 길이 이어진 때 (기억에만 · 받은 전화의 단계별 시간에 함께 보임 · 통화 동작은 그대로) */
+const CMK = []; function cmk(n) { try { if (!vltBell() || !(window.VaultCall && VaultCall.busy && VaultCall.busy())) return; CMK.push([Date.now(), n]); if (CMK.length > 40) CMK.shift(); } catch (e) { } }
+(function () {
+  try {
+    if (!vltBell() || !window.RTCPeerConnection) return; const P = window.RTCPeerConnection, NM = { checking: '길 찾는 중', connected: '길 이어짐', failed: '길 찾기 실패' };
+    window.RTCPeerConnection = class extends P { constructor(...a) { super(...a); try { this.addEventListener('iceconnectionstatechange', () => { const n = NM[this.iceConnectionState]; if (n) cmk(n); }); } catch (e) { } } };
+  } catch (e) { }
+})();
+function callStep(T, M) {
+  if (!Array.isArray(T)) return ''; let i = T.length - 1; while (i >= 0 && !/^off /.test(T[i][1])) i--; if (i < 0) return ''; while (i > 0 && T[i][0] - T[i - 1][0] < 60000 && !/^ans /.test(T[i - 1][1])) i--;
+  const NM = { '받기로 켜짐': '받아서 앱이 켜짐', '받기 누름': '받기 누름', '대화방 열기': '대화방 여는 중', '대화방 열림': '대화방 열림', 'off 받음': '전화 신호 옴', 'off 보내기 시작': '전화 걸기', 'off 보냄': '전화 신호 보냄', 'ans 보내기 시작': '받았다고 알리는 중', 'ans 보냄': '받았다고 알림', 'ans 보냄 (빠른 길)': '받았다고 알림', 'ans 받음': '상대가 받음' }, L = T.slice(i), t0 = L[0][0], seen = new Set();
+  if (!L.some(x => /^ans /.test(x[1]))) return ''; const ot = L[L.length - 1][0]; return L.filter(x => NM[x[1]] && !seen.has(x[1]) && seen.add(x[1])).map(x => [x[0], NM[x[1]]]).concat((M || []).filter(x => x[0] >= t0 && x[0] <= ot + 30000).slice(0, 14)).sort((a, b) => a[0] - b[0]).map(x => x[1] + ' ' + ((x[0] - t0) / 1000).toFixed(1) + '초').join('<br>');
+}
 function callLgShow() {
-  let j = null; try { j = JSON.parse(localStorage.getItem('mnm-call-lg') || 'null'); } catch (e) { } let R = null; try { R = callLgSum(j); } catch (e) { }
+  let j = null; try { j = JSON.parse(localStorage.getItem('mnm-call-lg') || 'null'); } catch (e) { } let R = null; try { R = callLgSum(j); } catch (e) { } if (R) try { const b0 = j.lg.find(x => Array.isArray(x) && x[1] && x[1].b0 === 1), s = callStep(window.Vault && Vault.callT ? Vault.callT() : null, CMK); if (b0 && +b0[0] >= 0) R.push(['말소리 시작', '전화를 건 지 ' + Math.round(+b0[0]) + '초 뒤 (벨 울린 시간 포함)']); if (s) R.push(['단계별 시간', s]); } catch (e) { }
   const o = document.getElementById('clgW'); if (o) o.remove(); const f0 = document.activeElement, w = document.createElement('div'); w.id = 'clgW'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '마지막 통화 소리');
   w.style.cssText = 'position:fixed;inset:0;z-index:900;background:rgba(23,43,67,.5);display:flex;align-items:center;justify-content:center;padding:16px';
   const row = r => `<div style="display:flex;gap:12px;padding:9px 0;border-top:1px solid #dfe5ec;font-size:calc(var(--b2)*var(--tm,1))"><span style="flex:none;width:8.2em;color:#5a6a7d">${r[0]}</span><b style="flex:1;min-width:0">${r[1]}</b></div>`;
@@ -10341,12 +10363,12 @@ function callLgShow() {
 }
 /* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
 function pnShow() {
-  let old = 0, ty = 0; try { ty = !localStorage.getItem('kdp.pn0110e') && Date.now() <= Date.UTC(2027, 1, 9) ? 1 : 0; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 · 2.20.4 전화 연결 설명을 바로잡아 한 번 더 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
+  let old = 0, ty = 0; try { ty = Date.now() > Date.UTC(2027, 1, 9) || localStorage.getItem('kdp.pn0110f') ? 0 : localStorage.getItem('kdp.pn0110e') ? 2 : 1; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 · 2.20.4 전화 연결 설명을 바로잡아 한 번 더 · 2.20.10 바로 친구 추가 · 전화 벨 표시(1월 10일)를 더함: 앞의 것을 닫은 분(ty 2)께는 그것만 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
   if (document.getElementById('permW') || document.querySelector('#gate.show,#u2Why.on,#ob.on')) { setTimeout(pnShow, 15000); return; }   /* 2.15.4 처음 안내의 [시작하기]를 덮던 것 */
   const w = document.createElement('div'); w.id = 'pnW'; w.setAttribute('role', 'status');
   w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:35;max-width:440px;margin:0 auto;background:#ffffff;color:#172b43;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
-  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#5a6a7d;margin-top:2px">' + (old === 5 || (old === 4 && ty) ? '2027년 1월 10일 시행 · 대화방 \'입력 중\' 표시에 쓰는 정보 · 전화 연결 설명을 바로잡음' : old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시에 쓰는 정보 · 전화 연결 설명' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 전화 연결 설명' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 전화 연결 설명' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수 · 입력 중 표시 · 전화 연결 설명은 1월 10일부터)') + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#5a6a7d;padding:4px 2px">✕</button>';
-  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110e', '1'); } catch (e2) { } w.remove(); };
+  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#5a6a7d;margin-top:2px">' + (ty === 2 ? '2027년 1월 10일 시행 · 같은 대화방 사람을 바로 친구로 추가하기 · 상대 휴대폰에 전화 벨이 울렸는지 알리기' : old === 5 || (old === 4 && ty) ? '2027년 1월 10일 시행 · 대화방 \'입력 중\' 표시 · 바로 친구 추가 · 전화 벨 표시에 쓰는 정보 · 전화 연결 설명을 바로잡음' : old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시에 쓰는 정보 · 전화 연결 설명' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 전화 연결 설명' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 전화 연결 설명' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 전화 연결 설명은 1월 10일부터)') + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#5a6a7d;padding:4px 2px">✕</button>';
+  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110e', '1'); localStorage.setItem('kdp.pn0110f', '1'); } catch (e2) { } w.remove(); };
   document.body.appendChild(w);
 }
 setTimeout(pnShow, 4000);
@@ -10385,7 +10407,7 @@ function vltUI() {
   if (acc === vltAcc) return;
   if (vltAcc && window.Vault) Vault.close(true);
   vltAcc = acc; $('#vltN').hidden = true;
-  if (acc && vltOk()) vltIcon().then(ic => setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); vltVc(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vrWin() && !vrDone) { vrDone = true; vltOpen('ch'); } else if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltIvEnd(); vltOpen('ch'); } }).catch(() => { vltIvEnd(); }), ic || vrWin() || (vltVf && /[?&]vf=/.test(location.search)) ? 0 : 3000));   /* 2.10.65 아이콘에 숫자가 있거나 방금 알림을 눌렀으면 기다리지 않음 */   /* 2.10.34 (자료함 답장 21): 초대 링크로 왔으면 3초 기다리지 않고 바로 */
+  if (acc && vltOk()) vltIcon().then(ic => setTimeout(() => vltLoad().then(() => { Vault.badge(true); vltPq(); vltVc(); try { if (Vault.warm) Vault.warm(); } catch (e) { } /* 2.10.27 공부방 1.6.0: 서버 답을 미리 받아 열면 바로 */ if (vrWin() && !vrDone) { vrDone = true; vltOpen('ch'); } else if (vltVf && /[?&]vf=/.test(location.search)) { vltVf = false; vltIvEnd(); vltOpen('ch'); } }).catch(() => { vltIvEnd(); }), ic || vrWin() || vltBell() || (vltVf && /[?&]vf=/.test(location.search)) ? 0 : 3000));   /* 2.20.10 (오너 12-31: "음성통화가왔어요 연결하는중으로 약5초가 흐름"): 안드로이드 앱은 꺼진 채 전화를 받아 켜졌을 수 있는데, 받기는 vault.js 가 실려야 이어지므로 기다리지 않음 */   /* 2.10.65 아이콘에 숫자가 있거나 방금 알림을 눌렀으면 기다리지 않음 */   /* 2.10.34 (자료함 답장 21): 초대 링크로 왔으면 3초 기다리지 않고 바로 */
 }
 $('#bVlt').onclick = () => vltOpen('vt'); $('#bCh').onclick = () => vltOpen('ch'); $('#bBell').onclick = () => vltOpen('ch');
 /* 2.10.15 첫 화면 아래 메뉴 (자료함 작업 대화방 전달 · 오너 확인: 관리자·준관리자 먼저): 오늘 · 공부방 · 자료함 · 친구 · 내정보 · 공부방 칸에 빨간 숫자 그대로 */
@@ -11622,7 +11644,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.9';
+const VER = '2.20.10';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
