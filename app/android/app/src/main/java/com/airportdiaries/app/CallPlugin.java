@@ -228,7 +228,7 @@ public class CallPlugin extends Plugin {
                 String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
                 RingService.pushAt = System.currentTimeMillis(); RingService.pushOk = tk != null && !tk.isEmpty();
                 if (tk != null && !tk.isEmpty()) getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putString("fcm", tk).apply(); else RingService.pushErr = t.getException() == null ? "빈 주소" : t.getException().getClass().getSimpleName();
-                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl).put("msg", ms).put("up", 1));   // 1.0.23 up: 이 앱은 벨을 띄운 뒤 '울렸음'을 알릴 줄 앎 (웹이 벨 주소 등록 때 서버에 표시)
+                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl).put("msg", ms).put("up", true));   // 1.0.23 up(true · 자료함 1.25.0 약속): 이 앱은 벨을 띄운 뒤 '울렸음'을 알릴 줄 앎 (웹이 벨 주소 등록 때 서버에 표시)
             });
         } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm").put("perm", perm).put("call", cl)); }
     }
