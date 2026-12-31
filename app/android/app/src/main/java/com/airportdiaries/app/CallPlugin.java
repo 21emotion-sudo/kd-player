@@ -143,8 +143,10 @@ public class CallPlugin extends Plugin {
             } catch (Exception e) { return; }
         }
         final Context ac = c.getApplicationContext();
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> preRelease(ac), PRE_MS);
+        PRE_H.removeCallbacksAndMessages(PRE);   // 다음 판 (관리): 앞 전화의 25초 예약이 새 전화의 것을 일찍 놓지 않게
+        PRE_H.postAtTime(() -> preRelease(ac), PRE, android.os.SystemClock.uptimeMillis() + PRE_MS);
     }
+    static final android.os.Handler PRE_H = new android.os.Handler(android.os.Looper.getMainLooper());
     static void preRelease(Context c) {
         synchronized (PRE) {
             if (preReq == null) return;
