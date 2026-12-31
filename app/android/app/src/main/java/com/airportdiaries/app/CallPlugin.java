@@ -250,8 +250,8 @@ public class CallPlugin extends Plugin {
     @PluginMethod
     public void speaker(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", !spk));
-        picked = true; pickedAt = System.currentTimeMillis(); spk = route(on, true) ? on : spk;
-        nearSync();
+        picked = true; pickedAt = System.currentTimeMillis(); chkStop();   // 1.0.23 스피커 버튼은 앞 확인 일정을 취소
+        if (on) { spk = route(true, true) || spk; nearSync(); } else { spk = false; userRoute(); }
         call.resolve(sound(new JSObject().put("on", spk)));
     }
 
@@ -259,7 +259,7 @@ public class CallPlugin extends Plugin {
        사용자가 아직 고르지 않았으면 아무것도 바꾸지 않음(처음 길은 그대로) · 지금 실제 길을 돌려줌 */
     @PluginMethod
     public void reroute(PluginCall call) {
-        if (inCall && owner == this) { if (picked) { route(spk, true); nearSync(); } else autoRoute(0); }
+        if (inCall && owner == this) { if (picked) { if (spk) { chkStop(); route(true, true); nearSync(); } else userRoute(); } else autoRoute(0); }
         call.resolve(sound(new JSObject().put("on", spk)));
     }
 
@@ -272,8 +272,15 @@ public class CallPlugin extends Plugin {
         owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
         focusOn(); preRelease(getContext()); holdWatch(true);   // 1.0.22 내 소리 차례를 잡은 뒤에 [받기] 때 잡아 둔 것을 놓음
         /* 1.0.21 (관리): 거는 중 · 받기 전에 이미 스피커를 골랐으면(2분 안) 그 길을 다시 적용 · 고른 적이 없으면 autoRoute: 바깥 기기 → 수화기(1.0.22 오너 결정) · 없으면 그대로 */
-        if (keepPick(picked, pickedAt, System.currentTimeMillis())) { route(spk, true); nearSync(); }
-        else { spk = false; picked = false; route(false, false); nearOn(); autoRoute(0); }
+        stageReset(); comWatch(true);
+        if (keepPick(picked, pickedAt, System.currentTimeMillis())) { if (spk) { route(true, true); nearSync(); } else userRoute(); }
+        else {
+            spk = false; picked = false;
+            /* 1.0.23 (관리 · AOSP): 웹뷰와 앱의 기기 요청은 한 프로세스로 묶임 → 여기서 지우면 웹뷰가 방금 연 버즈 연결까지 끊었다 다시 이음.
+               안드로이드 12 이상이고 고를 기기(바깥 기기, 없으면 수화기)가 있으면 지우지 않고 바로 고름 */
+            if (Build.VERSION.SDK_INT >= 31 && hasPick()) autoRoute(0);
+            else { route(false, false); nearOn(); autoRoute(0); }
+        }
         devWatch(true); volKeys(true);
     }
     static boolean keepPick(boolean picked, long at, long now) { return picked && at > 0 && now - at >= 0 && now - at < PICK_KEEP_MS; }
@@ -293,7 +300,7 @@ public class CallPlugin extends Plugin {
         if (mine) try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
         hh.removeCallbacks(holdTick); if (!dying) holdWatch(false); else held = false;
         focusOff(); nearOff(); preRelease(getContext());
-        devWatch(false);
+        devWatch(false); chkStop(); comWatch(false);
         if (mine && !dying) volKeys(false);
         if (mine) { route(false, false); synchronized (MODE) { try { if (!inCall) am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { } modeMine = false; } }
         spk = false; picked = false; pickedAt = 0; autoExt = false;
@@ -340,11 +347,11 @@ public class CallPlugin extends Plugin {
         AudioManager a = am();
         try {
             if (Build.VERSION.SDK_INT >= 31) {
-                if (on) { for (AudioDeviceInfo d : a.getAvailableCommunicationDevices()) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return a.setCommunicationDevice(d); return false; }
-                if (!hard) { a.clearCommunicationDevice(); return true; }
+                if (on) { for (AudioDeviceInfo d : a.getAvailableCommunicationDevices()) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return setDev(d); return false; }
+                if (!hard) { clearDev(); return true; }
                 AudioDeviceInfo d = earPick(a.getAvailableCommunicationDevices());
-                if (d != null) return a.setCommunicationDevice(d);
-                a.clearCommunicationDevice(); return true;
+                if (d != null) return setDev(d);
+                clearDev(); return true;
             }
             a.setSpeakerphoneOn(on); return true;
         } catch (Exception e) { return false; }
@@ -405,8 +412,8 @@ public class CallPlugin extends Plugin {
     }
     private void devRe() {
         if (!inCall || owner != this) return;
-        if (picked) { if (!spk) { route(false, true); nearSync(); } }   // 사용자가 수화기 쪽을 골라 둠: 이어폰 → 블루투스 → 보청기 → 수화기 (스피커를 골랐으면 그대로)
-        else autoRoute(0);
+        if (picked) { if (!spk) userRoute(); }   // 사용자가 수화기 쪽을 골라 둠: 이어폰 → 블루투스 → 보청기 → 수화기 (스피커를 골랐으면 그대로) · 1.0.23 같은 확인 일정
+        else autoRoute(1);   // 1 = 기기 변화: 같은 기기를 이미 고른 중이면(확인 중이거나 맞음) 다시 고르지 않음 (등록 직후 '지금 있는 기기' 알림 포함)
     }
     /* 1.0.21 (관리 · 오너 12-31 '버즈로 벨은 울리는데 통화는 폰으로만'): 사용자가 아직 고르지 않았어도 유선 · 블루투스 · 보청기가 있으면 앱이 그것을 고름.
        없으면 수화기(1.0.22 오너 '귀에 대는 게 기본') · 수화기도 없으면(태블릿) 그대로. 앱이 골랐던 기기가 빠지면 내 요청을 지워 처음 길로. 고른 뒤 2초 안에 실제 길이 안 바뀌면 한 번만 다시 – 그래도 안 되면 지금 길 그대로.
@@ -427,20 +434,97 @@ public class CallPlugin extends Plugin {
             AudioManager a = am(); java.util.List<AudioDeviceInfo> l = a.getAvailableCommunicationDevices();
             lastDevs = kinds(l);
             AudioDeviceInfo d = extPick(l); final boolean ext = d != null;
-            if (d == null) d = earOnly(l);   // 1.0.22 오너 12-31 '귀에 대는 게 기본': 바깥 기기가 없으면 수화기를 콕 집어 고름 (다이어리 듣던 스피커로 통화가 이어 나오지 않게) · 수화기 없는 태블릿은 그대로
+            if (d == null) d = earOnly(l);   // 1.0.22 오너 12-31 '귀에 대는 게 기본': 바깥 기기가 없으면 수화기를 콕 집어 고름 · 수화기 없는 태블릿은 그대로
+            if (d != null && tries == 1 && d.getType() == reqType) { AudioDeviceInfo cur = curDev(); if (chkOn() || (cur != null && cur.getType() == reqType)) return; }
             if (d != null) {
-                final boolean ok = a.setCommunicationDevice(d); final int want = d.getType(); autoExt = ext;
+                final boolean ok = setDev(d); final int want = d.getType(); autoExt = ext;
                 if (ext) nearOff(); else nearOn();
-                lastPick = kind(want) + (ok ? "" : " (거절됨)");
-                if (tries < 1) hh.postDelayed(() -> {
-                    if (!inCall || owner != this || picked) return;
-                    AudioDeviceInfo cur = null; try { cur = am().getCommunicationDevice(); } catch (Exception e) { }
-                    if (!ok || cur == null || cur.getType() != want) autoRoute(tries + 1);
-                }, 2000);
-                else { AudioDeviceInfo cur = null; try { cur = a.getCommunicationDevice(); } catch (Exception e) { } if (cur == null || cur.getType() != want) { lastPick = kind(want) + " (안 바뀜 · 지금 길 그대로)"; nearSync(); } }   // 1.0.22 (관리): 거절돼 다른 길로 남으면 귀 대면 화면 끄기를 맞춤
-            } else if (autoExt) { autoExt = false; a.clearCommunicationDevice(); lastPick = "빠짐 → 처음 길"; nearOn(); }
-            else lastPick = "없음 (처음 길 그대로)";
+                lastPick = kind(want) + (ok ? "" : " (거절됨)"); stage("고름 " + kind(want) + (ok ? "" : " 거절"));
+                chkStart(want, false);
+            } else if (autoExt) { autoExt = false; chkStop(); clearDev(); lastPick = "빠짐 → 처음 길"; stage("빠짐 → 처음 길"); nearOn(); }
+            else { chkStop(); lastPick = "없음 (처음 길 그대로)"; }
         } catch (Exception e) { }
+    }
+    /* 1.0.23 사용자가 '스피커 아님'을 고른 길(이어폰 → 블루투스 → 보청기 → 수화기)도 같은 확인 일정으로 */
+    private void userRoute() {
+        route(false, true); nearSync();
+        if (Build.VERSION.SDK_INT < 31) return;
+        try { AudioDeviceInfo d = earPick(am().getAvailableCommunicationDevices()); if (d != null) { stage("고름(사용자) " + kind(d.getType())); chkStart(d.getType(), true); } else chkStop(); } catch (Exception e) { }
+    }
+    private boolean hasPick() {
+        try { java.util.List<AudioDeviceInfo> l = am().getAvailableCommunicationDevices(); return extPick(l) != null || earOnly(l) != null; } catch (Exception e) { return false; }
+    }
+    /* 기기 요청은 모두 여기로 (시험이 세어 봄) */
+    private int reqType = -1;   // 내가 마지막으로 고른 기기 종류 (지우면 -1)
+    boolean setDev(AudioDeviceInfo d) { boolean ok = devSet(d); reqType = ok ? d.getType() : -1; return ok; }
+    void clearDev() { reqType = -1; devClear(); }
+    boolean devSet(AudioDeviceInfo d) { try { return am().setCommunicationDevice(d); } catch (Exception e) { return false; } }
+    void devClear() { try { am().clearCommunicationDevice(); } catch (Exception e) { } }
+    AudioDeviceInfo curDev() { try { return am().getCommunicationDevice(); } catch (Exception e) { return null; } }
+
+    /* 1.0.23 (관리): 고른 뒤 실제 길 확인 – 마지막 기기 변화 뒤 1 · 2.5 · 5 · 10초. 맞으면 멈춤.
+       2.5초에 틀리면 지우지 않고 한 번 더 고름 · 5초에도 틀리면 한 번만 지우고 0.6초 뒤 다시 고름 · 10초에도 틀리면 '(안 바뀜)'.
+       새 기기 변화 · reroute · 스피커 버튼 · cleanup 이 앞 일정을 취소 */
+    static final long[] CHK_MS = { 1000, 2500, 5000, 10000 };
+    private int chkWant = -1, chkStep; private boolean chkUser, chkCleared; private long chkT0;
+    private final Runnable chkR = this::chkRun, reSetR = this::chkReSet;
+    private void chkStart(int want, boolean user) {
+        hh.removeCallbacks(chkR); hh.removeCallbacks(reSetR);
+        chkWant = want; chkUser = user; chkStep = 0; chkCleared = false; chkT0 = android.os.SystemClock.uptimeMillis();
+        hh.postAtTime(chkR, chkT0 + CHK_MS[0]);
+    }
+    void chkStop() { hh.removeCallbacks(chkR); hh.removeCallbacks(reSetR); chkWant = -1; }
+    boolean chkOn() { return chkWant >= 0; }
+    private boolean chkLive() { return inCall && owner == this && (chkUser ? picked && !spk : !picked); }
+    private void chkRun() {
+        if (chkWant < 0) return;
+        if (!chkLive()) { chkStop(); return; }
+        AudioDeviceInfo cur = curDev();
+        if (cur != null && cur.getType() == chkWant) { stage("실제 " + kind(chkWant) + " 맞음"); nearSync(); chkWant = -1; return; }
+        long at = CHK_MS[chkStep++];
+        stage("실제 " + (cur == null ? "없음" : kind(cur.getType())));
+        if (at == 2500) { AudioDeviceInfo d = devOf(chkWant); if (d != null) { boolean ok = setDev(d); stage("다시 고름" + (ok ? "" : " 거절")); } }
+        else if (at == 5000 && !chkCleared) { chkCleared = true; clearDev(); stage("지움 → 0.6초 뒤 다시"); hh.postDelayed(reSetR, 600); }
+        if (chkStep < CHK_MS.length) hh.postAtTime(chkR, chkT0 + CHK_MS[chkStep]);
+        else { lastPick = lastPick.replace(" (안 바뀜 · 지금 길 그대로)", "") + " (안 바뀜 · 지금 길 그대로)"; stage("안 바뀜"); nearSync(); chkWant = -1; }
+    }
+    private void chkReSet() {
+        if (chkWant < 0 || !chkLive()) return;
+        AudioDeviceInfo d = devOf(chkWant); if (d != null) { boolean ok = setDev(d); stage("다시 고름" + (ok ? "" : " 거절")); }
+    }
+    private AudioDeviceInfo devOf(int type) {
+        try { for (AudioDeviceInfo d : am().getAvailableCommunicationDevices()) if (d.getType() == type) return d; } catch (Exception e) { }
+        return null;
+    }
+    /* 1.0.23 (관리): 실제 길이 바뀔 때마다 기록 · 화면 끄기 맞춤. 맞던 바깥 기기 길을 잃으면(목록엔 아직 있음) 일정을 새로 – 통화당 3번까지 */
+    private Object comCb; private int lostN;
+    private void comWatch(boolean on) {
+        if (Build.VERSION.SDK_INT < 31) return;
+        try {
+            if (comCb != null) { am().removeOnCommunicationDeviceChangedListener((AudioManager.OnCommunicationDeviceChangedListener) comCb); comCb = null; }
+            if (!on) return;
+            lostN = 0;
+            AudioManager.OnCommunicationDeviceChangedListener cb = this::comChanged;
+            am().addOnCommunicationDeviceChangedListener(hh::post, cb); comCb = cb;
+        } catch (Throwable e) { comCb = null; }
+    }
+    void comChanged(AudioDeviceInfo d) {
+        if (!inCall || owner != this) return;
+        stage("길 " + (d == null ? "없음" : kind(d.getType())));
+        nearSync();
+        if (chkOn() || spk || lostN >= 3) return;   // 확인 일정이 도는 중이면 그것에 맡김
+        AudioDeviceInfo want = null;
+        try { java.util.List<AudioDeviceInfo> l = am().getAvailableCommunicationDevices(); want = picked ? earPick(l) : extPick(l); } catch (Exception e) { }
+        if (want == null || !extType(want.getType()) || (d != null && d.getType() == want.getType())) return;
+        lostN++; stage("길 잃음 → 다시 (" + lostN + ")");
+        if (picked) userRoute(); else autoRoute(0);
+    }
+    /* 벨 점검: 지난 통화의 단계 기록 (시각 · 기기 종류 · 결과 · 실제 길 · 이름 없음) */
+    static volatile String stages = ""; private static long stageT0;
+    static void stageReset() { stageT0 = android.os.SystemClock.uptimeMillis(); stages = ""; }
+    static void stage(String w) {
+        String x = stages; if (x.length() > 700) return;
+        stages = x + (x.isEmpty() ? "" : " · ") + String.format(java.util.Locale.ROOT, "%.1f", (android.os.SystemClock.uptimeMillis() - stageT0) / 1000.0) + "s " + w;
     }
     static AudioDeviceInfo earOnly(java.util.List<AudioDeviceInfo> l) { if (l != null) for (AudioDeviceInfo d : l) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) return d; return null; }
     static String kinds(java.util.List<AudioDeviceInfo> l) {

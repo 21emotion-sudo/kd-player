@@ -84,6 +84,7 @@ final class BellCheck {
         String tok = RingService.token(a);
         boolean pushOk = RingService.pushOk;
         StringBuilder b = new StringBuilder();
+        try { android.content.pm.PackageInfo pi = a.getPackageManager().getPackageInfo(a.getPackageName(), 0); b.append("앱 판: ").append(pi.versionName).append(" (").append(Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode).append(")\n"); } catch (Throwable e) { }   // 1.0.23 (관리) 옛 앱인지 바로 보이게
         b.append(ok(perm && all)).append(" 알림 허락\n");
         b.append("   전화 벨 알림 칸: ").append(ch).append('\n');
         b.append(ok(bat)).append(" 절전 예외 ").append(bat ? "" : "(권장: 제한 없음)").append('\n');
@@ -111,6 +112,7 @@ final class BellCheck {
             if (Build.VERSION.SDK_INT >= 31) { android.media.AudioManager am = (android.media.AudioManager) a.getApplicationContext().getSystemService(android.content.Context.AUDIO_SERVICE);
                 b.append("\n통화 기기 (지금): ").append(CallPlugin.kinds(am.getAvailableCommunicationDevices())); }
             if (!CallPlugin.lastPick.isEmpty()) b.append("\n지난 통화 기기: ").append(CallPlugin.lastDevs).append(" → ").append(CallPlugin.lastPick);
+            if (!CallPlugin.stages.isEmpty()) b.append("\n   단계: ").append(CallPlugin.stages);   // 1.0.23
         } catch (Throwable e) { }
         if (ct != null && !ct.isEmpty() && !"null".equals(ct)) { String t = ct.length() > 900 ? ct.substring(0, 900) + "…" : ct; b.append("\n받기까지 단계별 때: ").append(t); }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
