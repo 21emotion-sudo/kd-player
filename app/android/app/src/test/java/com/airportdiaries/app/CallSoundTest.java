@@ -111,6 +111,18 @@ public class CallSoundTest {
         java.lang.reflect.Method m = CallPlugin.class.getDeclaredMethod("devRe"); m.setAccessible(true); m.invoke(p);
         assertEquals(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, am.getCommunicationDevice().getType());
     }
+    /* 1.0.22 [받기] 를 민 순간 소리 차례(유튜브 멈춤) → 통화 시작에서 이어받고 놓음 · 통화가 안 되면 놓음 · 통화 중엔 새로 안 잡음 */
+    @Test public void preFocusOnAnswerHandedToCall() {
+        CallPlugin.preRelease(c);
+        CallPlugin.preFocus(c);
+        assertTrue(CallPlugin.preReq != null);
+        assertEquals(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT, sam.getLastAudioFocusRequest().durationHint);
+        P p = new P(); p.load(); p.startAudio();
+        assertNull(CallPlugin.preReq);
+        CallPlugin.preFocus(c); assertNull(CallPlugin.preReq);   // 통화 중
+        p.cleanup(); CallPlugin.preFocus(c); assertTrue(CallPlugin.preReq != null);
+        CallPlugin.preRelease(c); assertNull(CallPlugin.preReq);
+    }
     @Test public void speakerOffPicksEarpiece() {
         P p = new P(); p.load(); p.startAudio();
         assertTrue(invokeRoute(p, true)); assertEquals(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, am.getCommunicationDevice().getType());

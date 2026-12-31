@@ -17,7 +17,7 @@ public class IncomingActivity extends Activity {
     static volatile IncomingActivity cur;
     private final Handler h = new Handler(Looper.getMainLooper());
 
-    static volatile boolean lastSec; static volatile String lastName = ""; static volatile android.graphics.Bitmap lastPic;   // 이번 전화의 건 사람 (서버 답) · 새 전화가 오면 지움
+    static volatile boolean lastSec; static volatile String lastName = ""; static volatile android.graphics.Bitmap lastPic; static volatile String lastFor = "";   // 1.0.22 lastFor: 위 이름 · 사진이 어느 전화(id) 것인지 – 받기 화면 없이 위쪽 알림에서 받은 때 앞 전화 이름이 나오지 않게   // 이번 전화의 건 사람 (서버 답) · 새 전화가 오면 지움
     static void close() { IncomingActivity a = cur; if (a != null) a.runOnUiThread(a::finish); }
 
     @Override
@@ -39,7 +39,7 @@ public class IncomingActivity extends Activity {
         // 화면 읽기(TalkBack)에서도 받기·닫기
         androidx.core.view.ViewCompat.addAccessibilityAction(v, "받기", (vv, a) -> { answer(); return true; });
         androidx.core.view.ViewCompat.addAccessibilityAction(v, "거절", (vv, a) -> { decline(); return true; });
-        lastName = ""; lastPic = null; lastSec = false;
+        lastName = ""; lastPic = null; lastSec = false; lastFor = "";
         setContentView(v);
         photo(v, getIntent().getStringExtra("id"));
         long ms = getIntent().getLongExtra("ms", 45000);
@@ -48,7 +48,12 @@ public class IncomingActivity extends Activity {
 
     /* 건 사람 사진: 웹이 맡겨 둔 주소·열쇠로 서버에 물음 (받는 본인 · 벨이 울리는 동안만 서버가 답) · 1.5초 넘거나 없으면 사람 그림 그대로 */
     private void photo(IncomingView v, String id) {
-        android.content.SharedPreferences sp = getSharedPreferences("mnm_call", MODE_PRIVATE);
+        fetch(this, id, (b, nm40, sec1) -> { if (isFinishing()) return; if (sec1) v.setPriv(true); if (b != null) v.setPhoto(b); if (!nm40.isEmpty()) v.setName(nm40); });
+    }
+    interface Got { void got(android.graphics.Bitmap b, String nm40, boolean sec); }
+    /* 1.0.22 받기 화면과 '연결하는 중' 덮개(MainActivity)가 함께 씀: 서버에서 건 사람 이름 · 사진을 받아 last* 에 두고, 늦게 와도 덮개에 넣음 */
+    static void fetch(android.content.Context cx, String id, Got g) {
+        android.content.SharedPreferences sp = cx.getSharedPreferences("mnm_call", MODE_PRIVATE);
         final String u = sp.getString("picUrl", ""), t = sp.getString("picTok", "");
         if (id == null || id.isEmpty() || !id.matches("[A-Za-z0-9_-]{4,64}") || u.isEmpty() || t.isEmpty()) return;
         new Thread(() -> {
@@ -71,7 +76,8 @@ public class IncomingActivity extends Activity {
                 final android.graphics.Bitmap b = img == null ? null : android.graphics.BitmapFactory.decodeByteArray(img, 0, img.length);
                 final String fn = nm == null ? "" : nm.replaceAll("[\\p{Cntrl}]", "").trim();
                 final String nm40 = sec && fn.isEmpty() ? "보안 대화방" : fn.length() > 40 ? fn.substring(0, 40) : fn;   /* 1.0.20: sec 이어도 서버가 이름을 주면 그 이름(서버가 비공개 전화를 '비공개 전화'로 줄 때 대비 · 관리 12-31) */   /* 서버 1.9.3: 보안방은 {sec:true, name:"", pic:""} → 이름 자리에 '보안 대화방' · 얼굴 없음 */ final boolean sec1 = sec; lastSec = sec; if (b != null) lastPic = b; if (!nm40.isEmpty()) lastName = nm40;   // 받은 뒤 '연결하는 중' 덮개에도 씀
-                runOnUiThread(() -> { if (isFinishing()) return; if (sec1) v.setPriv(true); if (b != null) v.setPhoto(b); if (!nm40.isEmpty()) v.setName(nm40); });
+                lastFor = id;
+                new Handler(Looper.getMainLooper()).post(() -> { if (g != null) g.got(b, nm40, sec1); MainActivity.coverUpdate(); });
             } catch (Exception e) { } finally { if (c != null) c.disconnect(); }
         }).start();
     }
@@ -120,6 +126,7 @@ public class IncomingActivity extends Activity {
 
     private void answer() {
         RingService.cancel0(this);   // 벨만 끔 (이 화면은 잠금 풀기 뒤에 닫음)
+        CallPlugin.preFocus(this);   // 1.0.22 받기를 민 순간부터 다른 앱 소리(유튜브 등) 멈춤
         RingService.quietUntil = System.currentTimeMillis() + 45000; CallPlugin.ansAt = System.currentTimeMillis(); String aid = getIntent().getStringExtra("id"); CallPlugin.ansId = aid == null ? "" : aid;   // 웹이 다시 묻지 않고 바로 받게
         final Intent open = new Intent(this, MainActivity.class).putExtra("mnmCall", 1).putExtra("mnmK", RingService.key(this)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         /* 잠금을 풀지 않고 바로: 말앤말이 잠금 화면 위에 '연결하는 중' 덮개 → 통화 화면만 띄움. 통화가 끝나면 다시 잠금 화면 뒤로 (MainActivity.lockDone) */

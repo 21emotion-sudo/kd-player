@@ -120,6 +120,39 @@ public class CallPlugin extends Plugin {
     void msgTapped() { pendingMsg = false; notifyListeners("msg", new JSObject().put("at", System.currentTimeMillis())); }
     /* 받기 화면에서 [받기] 를 누른 때 · 통화 id — 웹(vault-call 0.4.7)이 전화 신호를 받으면 ans() 로 한 번 물어 바로 받음 */
     static volatile long ansAt; static volatile String ansId = "";
+    /* 1.0.22 (관리): 전화로 켜졌는지 묻기만 (pendingCall 을 지우지 않음 – push() 의 한 번만 답하는 규칙은 그대로) */
+    @PluginMethod
+    public void peek(PluginCall call) { call.resolve(new JSObject().put("call", pendingCall ? 1 : 0).put("ans", ansAt > 0 ? 1 : 0)); }
+
+    /* 1.0.22 (관리 · 오너 12-31 '유튜브 보다 받았는데 연결 중 화면 동안 유튜브 소리가 안 멈춤'): [받기] 를 민 순간 소리 차례를 잡고,
+       begin() → startAudio 의 focusOn 이 잡은 뒤에 놓음(틈 없음). 통화가 시작 안 되면 25초 뒤 · 덮개 끝 · cleanup 에서 반드시 놓아 유튜브가 다시 이어지게. 벨이 울리는 동안은 잡지 않음(벨 소리와 부딪힘 방지) */
+    static final Object PRE = new Object(); static Object preReq; static final long PRE_MS = 25000;
+    static final AudioManager.OnAudioFocusChangeListener preL = f -> { };
+    static void preFocus(Context c) {
+        if (inCall) return;
+        synchronized (PRE) {
+            if (preReq != null) return;
+            try {
+                AudioManager a = AM(c);
+                if (Build.VERSION.SDK_INT >= 26) {
+                    android.media.AudioFocusRequest r = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                        .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                        .setOnAudioFocusChangeListener(preL).build();
+                    a.requestAudioFocus(r); preReq = r;
+                } else { a.requestAudioFocus(preL, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT); preReq = preL; }
+            } catch (Exception e) { return; }
+        }
+        final Context ac = c.getApplicationContext();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> preRelease(ac), PRE_MS);
+    }
+    static void preRelease(Context c) {
+        synchronized (PRE) {
+            if (preReq == null) return;
+            try { AudioManager a = AM(c); if (Build.VERSION.SDK_INT >= 26 && preReq instanceof android.media.AudioFocusRequest) a.abandonAudioFocusRequest((android.media.AudioFocusRequest) preReq); else a.abandonAudioFocus(preL); } catch (Exception e) { }
+            preReq = null;
+        }
+    }
+
     @PluginMethod
     public void ans(PluginCall call) {
         JSObject r = new JSObject().put("at", ansAt).put("id", ansId == null ? "" : ansId); ansAt = 0; ansId = ""; call.resolve(r);
@@ -226,7 +259,7 @@ public class CallPlugin extends Plugin {
     void startAudio() {
         synchronized (MODE) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } }
         owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
-        focusOn(); holdWatch(true);
+        focusOn(); preRelease(getContext()); holdWatch(true);   // 1.0.22 내 소리 차례를 잡은 뒤에 [받기] 때 잡아 둔 것을 놓음
         /* 1.0.21 (관리): 거는 중 · 받기 전에 이미 스피커를 골랐으면(2분 안) 그 길을 다시 적용 · 고른 적이 없으면 처음 길은 예전 그대로(안드로이드·웹뷰에 맡김) */
         if (keepPick(picked, pickedAt, System.currentTimeMillis())) { route(spk, true); nearSync(); }
         else { spk = false; picked = false; route(false, false); nearOn(); autoRoute(0); }
@@ -248,7 +281,7 @@ public class CallPlugin extends Plugin {
         if (!dying && mine) { try { MainActivity.callEnd(); } catch (Exception e) { } if (!fgOn) { fgOn = true; fgSet(false); } }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
         if (mine) try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
         hh.removeCallbacks(holdTick); if (!dying) holdWatch(false); else held = false;
-        focusOff(); nearOff();
+        focusOff(); nearOff(); preRelease(getContext());
         devWatch(false);
         if (mine && !dying) volKeys(false);
         if (mine) { route(false, false); synchronized (MODE) { try { if (!inCall) am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { } modeMine = false; } }
