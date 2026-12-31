@@ -78,7 +78,13 @@ public class CallSoundTest {
         am.setMode(AudioManager.MODE_IN_CALL); idle(2000);
         assertTrue(p.holdOn());
     }
-    @Test public void start_keepsOldDefault() {   // 처음 길은 예전처럼 직접 고르지 않음 (화면을 보며 통화하는 분 대비 · 오너 결정 전)
+    @Test public void start_picksEarpieceByDefault() {   // 1.0.22 오너 12-31 '귀에 대는 게 기본': 바깥 기기가 없으면 수화기 (스피커로 이어 나오지 않게)
+        P p = new P(); p.load(); p.startAudio();
+        assertEquals(AudioDeviceInfo.TYPE_BUILTIN_EARPIECE, am.getCommunicationDevice().getType());
+        p.cleanup(); assertNull(am.getCommunicationDevice());   // 끝나면 요청 지움
+    }
+    @Test public void start_tabletWithoutEarpieceUnchanged() {   // 수화기 없는 기기는 예전처럼 고르지 않음
+        sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk)));
         P p = new P(); p.load(); p.startAudio();
         assertNull(am.getCommunicationDevice());
     }
@@ -99,7 +105,7 @@ public class CallSoundTest {
         P p = new P(); p.load(); p.startAudio();
         sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear)));
         java.lang.reflect.Method m = CallPlugin.class.getDeclaredMethod("devRe"); m.setAccessible(true); m.invoke(p);
-        assertNull(am.getCommunicationDevice());
+        assertEquals(AudioDeviceInfo.TYPE_BUILTIN_EARPIECE, am.getCommunicationDevice().getType());   // 1.0.22 빠지면 수화기
     }
     @Test public void speakerChoiceNotOverriddenByBuds() throws Exception {
         sam.setAvailableCommunicationDevices(new ArrayList<>(Arrays.asList(spk, ear)));

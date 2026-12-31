@@ -260,7 +260,7 @@ public class CallPlugin extends Plugin {
         synchronized (MODE) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } }
         owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
         focusOn(); preRelease(getContext()); holdWatch(true);   // 1.0.22 내 소리 차례를 잡은 뒤에 [받기] 때 잡아 둔 것을 놓음
-        /* 1.0.21 (관리): 거는 중 · 받기 전에 이미 스피커를 골랐으면(2분 안) 그 길을 다시 적용 · 고른 적이 없으면 처음 길은 예전 그대로(안드로이드·웹뷰에 맡김) */
+        /* 1.0.21 (관리): 거는 중 · 받기 전에 이미 스피커를 골랐으면(2분 안) 그 길을 다시 적용 · 고른 적이 없으면 autoRoute: 바깥 기기 → 수화기(1.0.22 오너 결정) · 없으면 그대로 */
         if (keepPick(picked, pickedAt, System.currentTimeMillis())) { route(spk, true); nearSync(); }
         else { spk = false; picked = false; route(false, false); nearOn(); autoRoute(0); }
         devWatch(true); volKeys(true);
@@ -398,7 +398,7 @@ public class CallPlugin extends Plugin {
         else autoRoute(0);
     }
     /* 1.0.21 (관리 · 오너 12-31 '버즈로 벨은 울리는데 통화는 폰으로만'): 사용자가 아직 고르지 않았어도 유선 · 블루투스 · 보청기가 있으면 앱이 그것을 고름.
-       없으면 처음 길은 그대로(안드로이드·웹뷰에 맡김). 앱이 골랐던 기기가 빠지면 내 요청을 지워 처음 길로. 고른 뒤 2초 안에 실제 길이 안 바뀌면 한 번만 다시 – 그래도 안 되면 지금 길 그대로.
+       없으면 수화기(1.0.22 오너 '귀에 대는 게 기본') · 수화기도 없으면(태블릿) 그대로. 앱이 골랐던 기기가 빠지면 내 요청을 지워 처음 길로. 고른 뒤 2초 안에 실제 길이 안 바뀌면 한 번만 다시 – 그래도 안 되면 지금 길 그대로.
        안드로이드 12 아래는 웹뷰(크로미움)가 고르는 대로 둠 */
     static final int[] EXT = { AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET,
         AudioDeviceInfo.TYPE_BLUETOOTH_SCO, 26 /* TYPE_BLE_HEADSET */, AudioDeviceInfo.TYPE_HEARING_AID };
@@ -415,20 +415,23 @@ public class CallPlugin extends Plugin {
         try {
             AudioManager a = am(); java.util.List<AudioDeviceInfo> l = a.getAvailableCommunicationDevices();
             lastDevs = kinds(l);
-            AudioDeviceInfo d = extPick(l);
+            AudioDeviceInfo d = extPick(l); final boolean ext = d != null;
+            if (d == null) d = earOnly(l);   // 1.0.22 오너 12-31 '귀에 대는 게 기본': 바깥 기기가 없으면 수화기를 콕 집어 고름 (다이어리 듣던 스피커로 통화가 이어 나오지 않게) · 수화기 없는 태블릿은 그대로
             if (d != null) {
-                final boolean ok = a.setCommunicationDevice(d); final int want = d.getType(); autoExt = true; nearOff();
+                final boolean ok = a.setCommunicationDevice(d); final int want = d.getType(); autoExt = ext;
+                if (ext) nearOff(); else nearOn();
                 lastPick = kind(want) + (ok ? "" : " (거절됨)");
                 if (tries < 1) hh.postDelayed(() -> {
                     if (!inCall || owner != this || picked) return;
                     AudioDeviceInfo cur = null; try { cur = am().getCommunicationDevice(); } catch (Exception e) { }
                     if (!ok || cur == null || cur.getType() != want) autoRoute(tries + 1);
                 }, 2000);
-                else { AudioDeviceInfo cur = null; try { cur = a.getCommunicationDevice(); } catch (Exception e) { } if (cur == null || cur.getType() != want) { lastPick = kind(want) + " (안 바뀜 · 지금 길 그대로)"; nearSync(); } }   // 1.0.22 (관리): 거절돼 수화기로 남으면 귀 대면 화면 끄기를 되살림
+                else { AudioDeviceInfo cur = null; try { cur = a.getCommunicationDevice(); } catch (Exception e) { } if (cur == null || cur.getType() != want) { lastPick = kind(want) + " (안 바뀜 · 지금 길 그대로)"; nearSync(); } }   // 1.0.22 (관리): 거절돼 다른 길로 남으면 귀 대면 화면 끄기를 맞춤
             } else if (autoExt) { autoExt = false; a.clearCommunicationDevice(); lastPick = "빠짐 → 처음 길"; nearOn(); }
             else lastPick = "없음 (처음 길 그대로)";
         } catch (Exception e) { }
     }
+    static AudioDeviceInfo earOnly(java.util.List<AudioDeviceInfo> l) { if (l != null) for (AudioDeviceInfo d : l) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) return d; return null; }
     static String kinds(java.util.List<AudioDeviceInfo> l) {
         java.util.LinkedHashSet<String> k = new java.util.LinkedHashSet<>(); if (l != null) for (AudioDeviceInfo d : l) k.add(kind(d.getType()));
         return android.text.TextUtils.join(" ", k);
