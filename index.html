@@ -290,7 +290,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .mtalk #talkMain{display:flex}
 /* 1.28.0 첫 화면 */
 #modeBar button[data-m=home]{flex:.7}
-#homeMain{flex:1;overflow:auto;display:none;padding:14px 14px calc(30px + var(--safe-b));background:var(--bg)}
+#homeMain{flex:1;overflow:hidden auto;display:none;padding:14px 14px calc(30px + var(--safe-b));background:var(--bg)}
 .mhome #homeMain{display:block}
 .mhome #lyr,.mhome #selbar,.mhome #ctl,.mhome #bPrint,.mhome #talkMain{display:none!important}
 .hmHi{font-size:var(--t2);font-weight:800;color:#172b43;margin:2px 4px 12px;letter-spacing:-.6px}
@@ -3923,6 +3923,7 @@ function walkEdges(all) {
   for (const e of H.querySelectorAll('*')) {
     if (e.closest('#walkL, .u2Tile')) continue;
     const r = e.getBoundingClientRect(); if (r.width < hr.width * 0.55 || r.height < 36 || !bg(getComputedStyle(e))) continue;
+    if (r.left < hr.left - 4 || r.right > hr.right + 4) continue;   /* 2.20.9 배너의 화면 밖에 있는 장 위에 서면 홈이 옆으로 넓어져 옆으로 밀리고, 옆으로 넘기기가 안 먹던 것 */
     let top = true; for (let q = e.parentElement; q && q !== H; q = q.parentElement) if (bg(getComputedStyle(q))) { top = false; break; } if (!top) continue;
     if (!all && (r.top < hr.top + 58 || r.top > hr.bottom - 30)) continue;   // 상체가 보일 만큼 화면 안쪽
     out.push({ el: e, y: Math.round(r.top - hr.top + H.scrollTop), x0: Math.round(r.left - hr.left + 16), x1: Math.round(r.right - hr.left - 56) });
@@ -4483,6 +4484,33 @@ $('#bOutAll').onclick = async () => {
   } catch (e) { toast(/unknown fn/i.test(String(e && e.message || e)) ? '서버 업데이트 뒤에 쓸 수 있어요' : '하지 못했어요: ' + (e && e.message || e)); }
   b.disabled = false;
 };
+/* 2.20.9 계정 삭제: 이 기기에 남은 대화방 · 자료함 글까지 지움 (안내한 대로). 저장 이름은 자료함(vault.js)의 accId · DBN 과 같음.
+   같은 기기에서 함께 쓰는 다른 계정의 글은 건드리지 않음. 지운 뒤 다시 세어 하나도 없을 때만 1 */
+async function eraseTalk(em) {
+  const T = (p, ms) => Promise.race([p, new Promise((ok, no) => setTimeout(() => no(new Error('time')), ms || 8000))]);
+  const open = n => new Promise((ok, no) => { const q = indexedDB.open(n); let nw = 0; q.onupgradeneeded = () => { nw = 1; q.transaction.abort(); }; q.onsuccess = () => ok(q.result); q.onerror = e => { if (nw) { e.preventDefault(); ok(null); } else no(q.error); }; });   /* 없던 저장 칸은 만들지 않음 */
+  const end = t => new Promise((ok, no) => { t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error || new Error('abort')); });
+  const V = window.KDP_VKEY, drop = async (o, id) => { try { if (o && id) await T(o.drop(id), 4000); } catch (e) { } };
+  let ok = 0;
+  try {
+    const acc = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mnm:' + String(em || '').trim().toLowerCase())))).map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
+    const d = await T(open('mnm-vault'));
+    if (d) try {
+      const my = IDBKeyRange.bound(acc + ':', acc + ':\uffff'), st = ['a', 'i', 'b'].filter(s => d.objectStoreNames.contains(s));
+      for (let n = 0; n < 3 && !ok; n++) {   /* 닫는 중에 늦게 적힌 것까지 */
+        if (n) await new Promise(r => setTimeout(r, 400));
+        const t = d.transaction(st, 'readwrite'); let was = null;
+        for (const s of st) { const o = t.objectStore(s); if (s === 'a') o.get(acc).onsuccess = e => { was = e.target.result || null; o.delete(acc); }; o.delete(my); if (o.indexNames.contains('a')) o.index('a').openKeyCursor(acc).onsuccess = e => { const c = e.target.result; if (c) { o.delete(c.primaryKey); c.continue(); } }; }
+        await T(end(t)); if (was) { await drop(V, was.cid); await drop(V && V.bio, was.bio && was.bio.id); await drop(V && V.bio, was.rl && was.rl.id); }
+        await new Promise(r => setTimeout(r, 300));
+        const u = d.transaction(st); let left = 0; for (const s of st) { const o = u.objectStore(s), add = e => { left += e.target.result; }; o.count(my).onsuccess = add; if (s === 'a') o.count(acc).onsuccess = add; if (o.indexNames.contains('a')) o.index('a').count(acc).onsuccess = add; }
+        await T(end(u)); ok = left ? 0 : 1;
+      }
+    } finally { d.close(); } else ok = 1;
+  } catch (e) { console.warn('erase', e && e.name); ok = 0; }
+  try { const p = await T(open('mnm-push'), 4000); if (p) { if (p.objectStoreNames.contains('k')) { const t = p.transaction('k', 'readwrite'); t.objectStore('k').clear(); await T(end(t), 4000); } p.close(); } } catch (e) { }
+  return ok;
+}
 $('#bDelAcct').onclick = async () => {
   if (inCall()) { if (!confirm('통화 중이에요. 통화를 끝내고 계정 삭제를 이어 갈까요?')) return; try { VaultCall.end(); } catch (e) { } }
   try { if (LIB && LIB.me && LIB.me.plan === 'owner') { toast('관리자 계정은 지울 수 없어요'); return; } } catch (e) { }
@@ -4492,7 +4520,7 @@ $('#bDelAcct').onclick = async () => {
   try { await gsPost('delAcct', {}); }
   catch (e) { b.disabled = false; toast('삭제하지 못했어요: ' + (e && e.message || e)); return; }
   AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.gk'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
-  await purgeAll(); showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.');
+  await purgeAll(); const gone = await eraseTalk(AUTH.email); showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.' + (gone ? '' : '\n\n이 기기에 대화방 · 자료함 글이 남아 있을 수 있어요. 휴대폰이나 브라우저 설정에서 말앤말의 저장 공간을 지워 주세요.'), !gone);
 };
 $('#bLogout').onclick = async () => {
   const ic = inCall(); if (!confirm((ic ? '통화 중이에요. 통화를 끝내고 로그아웃할까요?\n' : '로그아웃할까요? ') + '이 기기에 받은 다이어리 파일도 지워집니다.')) return; if (ic) try { VaultCall.end(); } catch (e) { }
@@ -11533,7 +11561,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.8';
+const VER = '2.20.9';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
