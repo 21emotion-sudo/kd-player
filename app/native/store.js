@@ -140,30 +140,30 @@ const msg = e => (e && (e.message || e.errorMessage)) || String(e);
 async function delAccount() {
   if (!AUTH.t) return;
   if (liveCall()) { if (!confirm('통화 중이에요. 통화를 끝내고 계정 삭제를 이어 갈까요?')) return; try { VaultCall.end(); } catch (e) { } }   // 웹 2.14.2 와 같게
-  if (!confirm('계정을 삭제할까요?\n\n' + AUTH.email + ' 의 이용 기록(등급·트랙·커피 응원)이 지워지고 이 기기에 받은 파일도 지워집니다.')) return;
-  if (!confirm('정말 삭제합니다. 되돌릴 수 없습니다.\n\n※ 스토어 구독은 계정 삭제와 별개로 계속 청구됩니다. 구독 중이면 먼저 [구독 관리]에서 해지해 주세요.\n※ 1년 안에 다시 가입하면 무료 체험은 다시 드리지 않아요.\n※ 이 휴대폰에 남은 말앤말 자료(대화방 글 · 열쇠 · 설정)도 모두 지워요. 이 휴대폰에서 다른 계정도 쓰셨다면 그 계정의 대화방 글과 열쇠도 함께 지워져요.')) return;   /* 1.0.21 관리 12-31: wipeDevice 는 기기 전체를 지움 → 확인 글에 적음 */   // 1.0.19 오너 12-28 (2027-01-10 부터 지운 계정 · 웹 2.16.0 과 같은 글)
+  if (!confirm('계정을 삭제할까요?\n\n' + AUTH.email + ' 의 이용 기록(등급·트랙·커피 응원)이 지워지고 이 기기에 받은 파일도 지워집니다.\n대화방 · 자료함의 글과 자료는 이 기기에서 지워지고 다시 열 수 없습니다.')) return;
+  if (!confirm('정말 삭제합니다. 되돌릴 수 없습니다.\n\n※ 스토어 구독은 계정 삭제와 별개로 계속 청구됩니다. 구독 중이면 먼저 [구독 관리]에서 해지해 주세요.\n※ 1년 안에 다시 가입하면 무료 체험은 다시 드리지 않아요.')) return;   /* 1.0.22 (관리): 이 계정 것만 지움(eraseTalk) – 같은 휴대폰의 다른 계정 글 · 열쇠는 남음 → 1.0.21 의 '다른 계정도 지워져요' 글 뺌 */   // 1.0.19 오너 12-28 (2027-01-10 부터 지운 계정 · 웹 2.16.0 과 같은 글)
   try {
     await gs('delAcct');
     try { if (NATIVE && ready) await Purchases.logOut(); } catch (e) { }
     rcUser = ''; cust = null; tipsSrv = null;
-    AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.em'); localStorage.removeItem('kdp.gk'); AUTH.email = '';   // 2.10.44: 웹처럼 Gemini 키(kdp.gk)도 지움
-    await purgeAll(); await wipeDevice(); showGate('계정을 삭제했습니다. 이용해 주셔서 감사합니다.');
+    const em = AUTH.email;
+    AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.em'); localStorage.removeItem('kdp.gk'); localStorage.removeItem('kdj.acc'); AUTH.email = '';   // 2.10.44: 웹처럼 Gemini 키(kdp.gk)도 지움
+    try { if (typeof hkDrop === 'function') hkDrop(); if (window.Vault) Vault.close(true); } catch (e) { }
+    await purgeAll(); const gone = await wipeDevice(em);
+    showGate('계정을 삭제했습니다. 이용해 주셔서 감사합니다.' + (gone ? '' : '\n\n이 기기에 대화방 · 자료함 글이 남아 있을 수 있어요. 휴대폰 설정 › 애플리케이션 › 말앤말 › 저장공간에서 지워 주세요.'), !gone);
   } catch (e) { toast('삭제 실패: ' + msg(e), 4000); }
 }
 
-/* 1.0.17 계정 삭제 뒤 이 기기에 남은 것까지 지움 (포렌식 흔적 줄이기): 웹 저장소 전부 · 자료함 DB · 알림 DB · 캐시 ·
-   휴대폰 보안 칩 열쇠(KDP_VKEY · 지문 열쇠) · 전화 벨 설정(MnmCall.off) · 받은 웹 판(live/). 하나가 실패해도 나머지는 계속 */
-async function wipeDevice() {
+/* 1.0.22 (관리 · 웹 2.20.9 와 같게) 계정 삭제 뒤 이 기기에서 **이 계정 것만** 지움: 대화방 · 자료함 글과 그 열쇠(칩 · 지문 열쇠 포함)는 웹의 eraseTalk(메일)
+   – 같은 휴대폰의 다른 계정 글 · 열쇠 · 설정은 남김. 그 밖에 전화 벨 설정(MnmCall.off) · 캐시 · 마지막 통화 기록. 1 = 다 지움, 0 = 남았을 수 있음 */
+async function wipeDevice(em) {
   const T = (p, ms) => Promise.race([Promise.resolve().then(p).catch(() => { }), new Promise(r => setTimeout(r, ms || 4000))]);
   try { const C = window.Capacitor; if (C && C.isPluginAvailable && C.isPluginAvailable('MnmCall')) await T(() => C.Plugins.MnmCall.off()); } catch (e) { }
-  for (const V of [window.KDP_VKEY, window.KDP_VKEY && window.KDP_VKEY.bio]) {
-    if (!V || !V.list) continue;
-    await T(async () => { const ids = await V.list(); for (const id of ids || []) await V.drop(id).catch(() => { }); });
-  }
   await T(async () => { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); });
-  await T(async () => { const L = indexedDB.databases ? await indexedDB.databases() : [{ name: 'mnm-vault' }, { name: 'mnm-push' }, { name: 'kdp' }]; for (const d of L) if (d && d.name) await new Promise(r => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = () => r(); }); });
-  await T(async () => { if (NATIVE) { await Filesystem.rmdir({ path: 'live', directory: IOS ? Directory.Library : Directory.Data, recursive: true }); } });
-  try { localStorage.clear(); sessionStorage.clear(); } catch (e) { }
+  try { localStorage.removeItem('mnm-call-lg'); } catch (e) { }
+  let gone = 0;
+  try { if (typeof window.eraseTalk === 'function') gone = (await Promise.race([window.eraseTalk(em), new Promise(r => setTimeout(() => r(0), 30000))])) ? 1 : 0; } catch (e) { gone = 0; }
+  return gone;
 }
 
 /* ------------------------------------------------------------ 보상형 광고 (무료 회원만, 원할 때만) */
