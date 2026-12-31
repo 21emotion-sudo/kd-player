@@ -7,7 +7,7 @@
    비밀번호·비밀 열쇠·풀린 내용은 이 파일 밖(서버·localStorage·로그)으로 나가지 않음. 하나뿐인 예외 = 받은 사람이 누른 '신고' */
 (() => {
 'use strict';
-const VER = '1.25.1', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
+const VER = '1.25.2', ITER = 600000, DBN = 'mnm-vault', TAG = 'malnmal-vault-v1', IDLE = 120000, TEXT_MAX = 5000, PIN = /^\d{6}$/, DAY = 86400000, LOG_N = 80;
 const te = new TextEncoder(), td = new TextDecoder(), SC = crypto.subtle;
 let H = null, root = null, host = null, K = null, box = null, st = null, items = new Map(), view = { tab: 'ch' }, busy = '', hidAt = 0, lastN = 0, urls = [], rec = null, cut = null, syncing = null, chg = {}, bad = {}, epoch = 0, sending = null, touchAt = 0, pollN = 0, thumbs = new Map(), logKey = '', barMode = '', rdT = 0, lost = [], home = '', VK = null, vids = new Set(), faces = new Map(), profK = '', isReg = 1, lpT = 0, lpF = false, inq = new Map(), gotS = new Set(), doneQ = new Set(), gotL = [], gotT = 0, tailP = Promise.resolve();   /* home: 어느 단추로 열었는지 ch 공부방 · vt 자료함 · VK: 자료함 열쇠 (비밀번호를 넣었을 때만) · vids: 잠긴 자료함에만 있는 자료 번호 */
 const TABS = ['lg', 'fr', 'ch', 'vt', 'me'], first1 = () => ({ tab: home || 'ch' }), title1 = () => ({ lg: '라운지', vt: '자료함', fr: '친구' }[home] || '대화방');
@@ -21,7 +21,7 @@ function unb64(s) { s = atob(s.replace(/-/g, '+').replace(/_/g, '/')); const u =
 function cat(...a) { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; }
 const esc = s => String(s == null ? '' : s).replace(/(\p{M}{4})\p{M}+/gu, '$1').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sha = async (u, a) => new Uint8Array(await SC.digest(a || 'SHA-256', u));
-const wait = ms => new Promise(r => setTimeout(r, ms));
+const wait = ms => new Promise(r => setTimeout(r, ms)), inT = (p, ms) => { let t; return Promise.race([p, new Promise((f, no) => { t = setTimeout(() => no(new Error('late')), ms); })]).finally(() => clearTimeout(t)); };
 const mb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
 const code2 = c => { c = String(c == null ? '' : c).replace(/[^A-Za-z0-9]/g, ''); return c.slice(0, 5) + '-' + c.slice(5); };   /* 1.22.8 코드에 없는 글자는 뺌 */
 function when(t) { const d = new Date(t), n = new Date(), hm = (d.getHours() < 12 ? '오전 ' : '오후 ') + (d.getHours() % 12 || 12) + ':' + d.getMinutes().toString().padStart(2, '0'); return d.toDateString() === n.toDateString() ? '오늘 ' + hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm; }
@@ -62,7 +62,12 @@ async function heardW(m) {
 /* 다른 창이 쓰고 있는지: 창이 닫히면 저절로 풀리는 표시(Web Locks)로 봄 */
 async function usedW() { try { if (navigator.locks) { const L = await navigator.locks.query(); return L.held.some(x => x.name === 'mnm-w:1') && !relW; } } catch (e) { } const r = await tx(['a'], 'readonly', t => t.objectStore('a').get('~w')); return !!r && r.id !== WIN; }
 /* 1.25.1 이 창 말고 대화방을 연 창이 있는지 */
-async function othW() { try { if (navigator.locks) { const L = await navigator.locks.query(), n = 'mnm-w:1'; return L.held.filter(x => x.name === n).length > (relW ? 1 : 0) || L.pending.some(x => x.name === n); } } catch (e) { } return false; }
+async function othW() {
+  try {
+    if (!navigator.locks) return false; const n = 'mnm-w:1', m = 'mnm-me:' + WIN; let me = ''; await inT(navigator.locks.request(m, async () => { const x = (await navigator.locks.query()).held.find(x => x.name === m); me = (x && x.clientId) || ''; }), 2000).catch(() => { });
+    for (let i = 0; ; i++) { const L = await navigator.locks.query(), A = [...L.held, ...L.pending].filter(x => x.name === n), y = me ? A.some(x => x.clientId !== me) : A.length > (relW ? 1 : 0); if (!y || me || i > 4) return y; await wait(100); }   /* 창 번호를 모르는 브라우저에서는 놓을 때까지 잠깐 다시 봄 */
+  } catch (e) { } return false;
+}
 const markW = () => { if (relW || !navigator.locks) return; relW = () => { }; navigator.locks.request('mnm-w:1', { mode: 'shared' }, () => new Promise(f => { relW = f; })).catch(() => { relW = null; }); }, freeW = () => { if (relW) { relW(); relW = null; } };
 async function claim(force) {
   if (!force && !(own && relW) && await usedW()) for (let i = 0; ; i++) {
@@ -154,7 +159,7 @@ const getA = k => tx(['a'], 'readonly', t => t.objectStore('a').get(k));
 const putA = v => tx(['a'], 'readwrite', t => { t.objectStore('a').put(v); });
 /* 읽고 고쳐 쓰기를 한 번에 (비밀번호 틀린 횟수와 방 정보가 서로 덮어쓰지 않게) */
 function updA(acc, fn) { return tx(['a'], 'readwrite', t => { const o = t.objectStore('a'), q = o.get(acc); q.onsuccess = () => { if (q.result) { fn(q.result); o.put(q.result); } }; }); }
-async function wipe(acc) { const old = await getA(acc); await tx(['a', 'i', 'b'], 'readwrite', t => { t.objectStore('a').delete(acc); t.objectStore('a').delete(acc + ':n'); t.objectStore('a').delete(acc + ':f'); t.objectStore('a').delete(acc + ':s'); for (const s of ['i', 'b']) { const q = t.objectStore(s).index('a').openKeyCursor(acc); q.onsuccess = () => { const c = q.result; if (c) { t.objectStore(s).delete(c.primaryKey); c.continue(); } }; } }); if (old) { await dropChip(old.cid); await dropBio(old.bio); await dropBio(old.rl); } }
+async function wipe(acc) { const old = await getA(acc); await tx(['a', 'i', 'b'], 'readwrite', t => { t.objectStore('a').delete(acc); t.objectStore('a').delete(acc + ':n'); t.objectStore('a').delete(acc + ':f'); t.objectStore('a').delete(acc + ':s'); for (const s of ['i', 'b']) { const q = t.objectStore(s).index('a').openKeyCursor(acc); q.onsuccess = () => { const c = q.result; if (c) { t.objectStore(s).delete(c.primaryKey); c.continue(); } }; } }); if (old) await Promise.all([dropChip(old.cid), dropBio(old.bio), dropBio(old.rl)]); }
 
 /* 1.12.0 이 기기의 번호와 표: 서버는 표의 지문만 알고, 부름마다 함께 보내 어느 기기인지 알아봄. lk 1 = 휴대폰에 연결한 기기 */
 let dvT = 0, dvR = null, dvQ = Promise.resolve(), srvV = '';
@@ -260,7 +265,7 @@ async function openBk(a, L) {
   for (let i = 0; !raw; i++) try { raw = unb64(await c.unwrap(a.cid, a.cw)); } catch (e) { if (b2) { a.b2u = 1; return b2; } if (e && e.code === 'NO_KEY' && !i) { await wait(700); continue; }   /* 잠깐 못 찾는 때가 있어 한 번 더 */ throw Object.assign(new Error(chN() + '에서 열쇠를 꺼내지 못했어요 · 다시 해 주세요'), { chip: e && e.code === 'NO_KEY' ? 'lost' : 'fail' }); }
   const k = await aes(raw); raw.fill(0); return k;
 }
-const dropChip = async id => { try { if (id && window.KDP_VKEY) await window.KDP_VKEY.drop(id); } catch (e) { } };
+const dropChip = async id => { try { if (id && window.KDP_VKEY) await inT(window.KDP_VKEY.drop(id), 4000); } catch (e) { } };
 /* 지우다 멈춰 칩에 남은 옛 열쇠 치우기 */
 const chipOn = async () => { try { return !!(window.KDP_VKEY && await window.KDP_VKEY.available()); } catch (e) { return false; } }, NOCHIP = '아직 준비 중이에요 · 앱을 새 판으로 올리면 쓸 수 있어요';
 const sweepChip = () => inQ(async () => { const c = window.KDP_VKEY; if (!c) return; const L = (await c.list()).filter(x => /^mnv/.test(x)); if (!L.length) return; const on = new Set((await tx(['a'], 'readonly', t => t.objectStore('a').getAll())).map(x => x.cid)); for (const id of L) if (!on.has(id)) await dropChip(id); }).catch(() => { });
@@ -433,7 +438,7 @@ const bwNote = () => { const n = q('#bwN'); if (!n) return; const x = K && (K.li
 const bwAsk = () => { if (q('#bwS') || q('#bwN')) bioAv().then(() => { bwUp(1); bwNote(); }); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && root && K) bwAsk(); });
 const bioOk = async () => { try { const c = bioApi(), a = c && await c.available(); return !!(a && a.ok); } catch (e) { return false; } };
-const dropBio = async b => { try { const c = bioApi(); if (b && c) await c.drop(b.id); } catch (e) { } };
+const dropBio = async b => { try { const c = bioApi(); if (b && c) await inT(c.drop(b.id), 4000); } catch (e) { } };
 async function bioOff() { const k = K, b = k && k.bio; if (!k) return; k.bio = null; await updA(k.acc, a => { delete a.bio; }); await dropBio(b); }
 const bioErr = e => ({ CANCELED: '', BIO_LOCKED: '여러 번 틀려서 바이오인증이 잠겼어요 · 비밀번호로 열어 주세요', NO_KEY: '비밀번호로 열어 주세요' }[e && e.code] ?? '바이오인증을 확인하지 못했어요 · 비밀번호로 열어 주세요');
 const bioErrOn = e => ({ CANCELED: '', BIO_LOCKED: '여러 번 틀려서 바이오인증이 잠겼어요 · 휴대폰 잠금을 한 번 푼 뒤 다시 켜 주세요', NONE_ENROLLED: /Android/.test(navigator.userAgent) ? '휴대폰 설정에서 지문을 먼저 등록해 주세요 · 휴대폰에 따라 얼굴 인식은 쓸 수 없어요' : '휴대폰 설정에서 지문이나 얼굴을 먼저 등록해 주세요', NO_HARDWARE: '이 휴대폰에서는 바이오인증을 쓸 수 없어요' }[e && e.code] ?? '바이오인증을 켜지 못했어요 · 조금 뒤 다시 해 주세요');
@@ -451,8 +456,8 @@ async function bioOn(pw) {
 async function bioUnlock() {
   const k = K, b = k.bio; let raw, d;
   try { raw = unb64(await bioApi().unwrap(b.id, b.w, { title: '자료함 열기' })); d = JSON.parse(td.decode(await unseal(await aes(raw), b.e, 'bio|' + b.lid + '|' + b.id))); }
-  catch (e) { let m = bioErr(e); if (e && e.code === 'NO_KEY' && b.nr !== RUN) { const n = (b.nn || 0) + 1; k.bioRe = 1; if (n > 1) { await bioOff(); m = '휴대폰의 지문이나 얼굴이 바뀌었어요 · 비밀번호로 열면 다시 켤 수 있어요'; } else { b.nn = n; b.nr = RUN; await updA(k.acc, a => { if (a.bio && a.bio.id === b.id) Object.assign(a.bio, { nn: n, nr: RUN }); }); } } if (m && e && e.code === 'NO_KEY' && b.nn && k.bio === b) m = '바이오인증으로 열지 못했어요 · 지문이나 얼굴을 새로 등록했다면 비밀번호로 열어 주세요 · 바로 다시 켤 수 있어요'; throw Object.assign(new Error(m), { bio: 1 }); } finally { if (raw) raw.fill(0); }
-  if (b.nn) { delete b.nn; delete b.nr; await updA(k.acc, a => { if (a.bio && a.bio.id === b.id) { delete a.bio.nn; delete a.bio.nr; } }); }
+  catch (e) { let m = bioErr(e); if (e && e.code === 'NO_KEY' && b.nr !== RUN) { const n = (b.nn || 0) + 1; k.bioRe = 1; if (n > 1) { await bioOff(); m = '휴대폰의 지문이나 얼굴이 바뀌었어요 · 비밀번호로 열면 다시 켤 수 있어요'; } else { b.nn = n; b.nr = RUN; await updA(k.acc, a => { if (a.bio && a.bio.id === b.id) Object.assign(a.bio, { nn: n, nr: RUN }); }); } } if (m && e && e.code === 'NO_KEY' && b.nn && k.bio === b) m = '바이오인증으로 열지 못했어요 · 지문이나 얼굴을 새로 등록했다면 비밀번호로 열어 주세요' + (k.bioNo ? '' : ' · 바로 다시 켤 수 있어요'); throw Object.assign(new Error(m), { bio: 1 }); } finally { if (raw) raw.fill(0); }
+  if (b.nn || k.bioNo) { delete b.nn; delete b.nr; k.bioNo = 0; await updA(k.acc, a => { if (a.bio && a.bio.id === b.id) { delete a.bio.nn; delete a.bio.nr; delete a.bioNo; } }); }
   if (K !== k) return; const bits = unb64(d.b); let S;
   try { const p = await pairOf(bits), x = await H.call({ op: 'lk', a: 'open', id: b.lid, s: d.s, au: p.au }); S = await unseal(p.wk, unb64(x.w), 'lk|' + b.lid); }
   catch (e) { const m = /^(salt|pw|wait|off|gone):(.*)$/.exec(e.message); if (!m) throw e; if (m[1] === 'salt' || m[1] === 'pw' || m[1] === 'gone') { await bioOff(); throw new Error('비밀번호가 바뀌었어요 · 새 비밀번호로 열어 주세요'); } throw Object.assign(new Error(m[2]), { lk: m[1] }); }
@@ -3928,16 +3933,17 @@ const V = window.Vault = {
   /* 1.25.0 이 기기에서 지금 로그인한 계정의 대화방 · 자료함 · 알림 기록 · 칩과 바이오인증 열쇠를 지움 (다른 계정은 그대로). 로그아웃하기 전에 부름 → 모두 지워졌으면 true */
   async erase() {
     if (fol || vrK || !H || !String(H.email() || '').trim()) return false; if (await othW()) return false;   /* 다른 창이 대화방을 열어 둠: 그 창이 다시 적으므로 지우지 않음 */
-    erS = { e: erMail(), out: 0, run: 1 }; const y = await V.erase1().catch(() => false); if (!y) erS = null; else if (erS) erS.run = 0; return y;
+    erS = { e: erMail(), out: 0, run: 1 }; const me = erS, y = await inT(V.erase1(() => erS === me && !!me.run), 12000).catch(() => false);
+    if (erS === me) { if (y) { me.run = 0; erOn();   /* 이미 로그아웃한 뒤에 불렀으면 지금 적어 둠 */ } else { erS = null; dvR = null; V.badge(true);   /* 못 지웠으면 숫자와 연결을 되살림 */ } } return y;
   },
-  async erase1() {
+  async erase1(live) {
     try {
-      const acc = await accId(), a = await getA(acc); if (host && host.isConnected) V.close(true); else { fcOff(); dropL(); lForget(); await puDrop(); if (K) lock(); } await boxQ.catch(() => { });
-      await wipe(acc); await tx(['a'], 'readwrite', t => { t.objectStore('a').delete(acc + ':d'); }, 1); dvR = null; dvT = chLost = 0; pre = null; chipF(0); try { sessionStorage.removeItem('mnm-ask'); localStorage.removeItem('mnm-ask'); } catch (e) { } askId = ''; navN = null;
+      const acc = await accId(), a = await getA(acc); if (!live()) return false; if (host && host.isConnected) V.close(true); else { fcOff(); dropL(); lForget(); await inT(puDrop(), 4000).catch(() => { }); if (K) lock(); } await boxQ.catch(() => { }); if (!live()) return false;
+      await wipe(acc); if (!live()) return false; await tx(['a'], 'readwrite', t => { t.objectStore('a').delete(acc + ':d'); }, 1); dvR = null; dvT = chLost = 0; pre = null; chipF(0); try { sessionStorage.removeItem('mnm-ask'); localStorage.removeItem('mnm-ask'); } catch (e) { } askId = ''; navN = null;
       if (puCan()) await pdb(o => { o.delete('go'); return o.delete('n'); }).catch(() => { });
       const left = await tx(['a', 'i', 'b'], 'readonly', t => t.objectStore('a').getAllKeys()), n = (await recs(acc)).length, bl = await tx(['b'], 'readonly', t => t.objectStore('b').index('a').count(acc)); lForget(); try { if (localStorage.getItem(L_KEY)) return false; } catch (e) { }
       if (left.some(k => k === acc || String(k).startsWith(acc + ':')) || n || bl) return false;
-      const has = async (c, L) => { try { const X = c && c.list ? await c.list() : []; return L.some(id => id && X.includes(id)); } catch (e) { return false; } }; return !(a && (await has(window.KDP_VKEY, [a.cid]) || await has(bioApi(), [a.bio && a.bio.id, a.rl && a.rl.id])));
+      const has = async (c, L) => { try { const X = c && c.list && L.some(Boolean) ? await inT(c.list(), 4000) : []; return L.some(id => id && X.includes(id)); } catch (e) { return !!(e && e.message === 'late'); } }; return !(a && (await Promise.all([has(window.KDP_VKEY, [a.cid]), has(bioApi(), [a.bio && a.bio.id, a.rl && a.rl.id])])).some(Boolean));
     } catch (e) { return false; }
   },
   setProfile(p) { if (!H || !H.ok()) return; faceCss(); profK = ''; pushProf(myProf(p), null).then(r => { if (r && K && st && st.prof) { st.prof = r; refresh(); } }).catch(() => { }); }

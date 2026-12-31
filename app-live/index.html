@@ -4530,10 +4530,14 @@ $('#bDelAcct').onclick = async () => {
   const oth = await vltOther();   /* 첫 번에는 아무것도 지우지 않고 알려 줌 · 창을 닫을 수 없는 분도 있어 다음에는 물어보고 이어 감 */
   if (oth && !delOth) { delOth = 1; b.disabled = false; toast('다른 창에서 대화방이 열려 있어요. 그 창을 닫고 다시 눌러 주세요', 6000); return; }
   if (oth && !confirm('아직 다른 창에서 대화방이 열려 있어요. 그대로 삭제하면 이 기기에 대화방 글이 남을 수 있어요. 그래도 삭제할까요?')) { b.disabled = false; return; }
+  const em = AUTH.email;   /* 2.20.12 지우는 동안 다른 메일을 적어도 지울 계정이 바뀌지 않게 */
   try { await gsPost('delAcct', {}); }
   catch (e) { b.disabled = false; toast('삭제하지 못했어요: ' + (e && e.message || e)); return; }
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.gk'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
-  await purgeAll(); const gone = await eraseTalk(AUTH.email); showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.' + (gone && !oth ? '' : '\n\n이 기기에 대화방 · 자료함 글이 남아 있을 수 있어요. 휴대폰이나 브라우저 설정에서 말앤말의 저장 공간을 지워 주세요.'), !gone || oth);
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.gk'); localStorage.removeItem('kdj.acc'); hkDrop();
+  showGate('이 기기의 글과 자료를 지우는 중…'); gateBusy(true); const pg = purgeAll();
+  /* 2.20.12 자료함이 스스로 지움(1.25.2 · 안에서 12초 제한) → 닫음 → eraseTalk 가 남은 것을 한 번 더 지우고 셈. close 를 먼저 부르지 않음 */
+  if (window.Vault) { if (Vault.erase) { try { await Promise.race([Vault.erase(), new Promise(r => setTimeout(r, 15000))]); } catch (e) { } } Vault.close(true); }
+  await pg; const gone = await eraseTalk(em); gateBusy(false); b.disabled = false; delOth = 0; showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.' + (gone && !oth ? '' : '\n\n이 기기에 대화방 · 자료함 글이 남아 있을 수 있어요. 휴대폰이나 브라우저 설정에서 말앤말의 저장 공간을 지워 주세요.'), !gone || oth);
 };
 $('#bLogout').onclick = async () => {
   const ic = inCall(); if (!confirm((ic ? '통화 중이에요. 통화를 끝내고 로그아웃할까요?\n' : '로그아웃할까요? ') + '이 기기에 받은 다이어리 파일도 지워집니다.')) return; if (ic) try { VaultCall.end(); } catch (e) { }
@@ -11595,7 +11599,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.11';
+const VER = '2.20.12';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
