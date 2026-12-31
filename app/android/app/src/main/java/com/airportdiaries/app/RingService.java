@@ -68,7 +68,7 @@ public class RingService extends FirebaseMessagingService {
         if (CallPlugin.inCall || System.currentTimeMillis() < quietUntil) { note(t, "방금 받거나 거절함 · 다시 안 띄움"); return; }   // [받기]/[거절] 뒤 늦게 온 같은 전화 신호가 받기 화면을 다시 띄워 '연결하는 중' 화면이 깜박이던 것
         if (!nid.isEmpty() && nid.equals(lastId) && System.currentTimeMillis() < ringEnd) { note(t, "같은 전화 · 다시 안 띄움"); return; }
         IncomingActivity on = IncomingActivity.cur;   // 받기 화면이 이미 떠 있으면(표가 새로 와도) 다시 띄우지 않고 표만 바꿈 · 깜박임
-        if (on != null && !on.isFinishing() && System.currentTimeMillis() < ringEnd) { if (!nid.isEmpty()) { lastId = nid; on.getIntent().putExtra("id", nid); } note(t, "받기 화면 떠 있음 · 표만 바꿈"); return; }   // 같은 전화 신호가 또 오면 받기 화면을 다시 띄우지 않음 (잠긴 화면 깜박임)
+        if (on != null && !on.isFinishing() && System.currentTimeMillis() < ringEnd) { if (!nid.isEmpty()) { lastId = nid; on.getIntent().putExtra("id", nid); ringUp(this, nid, CH); } note(t, "받기 화면 떠 있음 · 표만 바꿈"); return; }   // 1.0.23 (관리) 벨이 울리는 중에 온 새 번호도 울렸음 알림   // 같은 전화 신호가 또 오면 받기 화면을 다시 띄우지 않음 (잠긴 화면 깜박임)
         if (otherCall(this)) { lastId = nid; note(t, "다른 통화 중 · 조용한 알림"); ringSoft(this, Math.max(15000, Math.min(45000, 45000 - Math.max(0, age)))); return; }   // 12-27 휴대폰 전화·카톡 통화 중이면 큰 벨·전체 화면 대신 조용한 알림
         note(t, "벨 울림");
         lastId = nid;   // 통화 id (있으면 받기 화면이 건 사람 사진을 물을 때 씀 · 이름·사진은 FCM 에 없음)
