@@ -83,6 +83,7 @@ public class MainActivity extends BridgeActivity {
     private boolean wake(Intent i) {
         if (i == null || i.getIntExtra("mnmCall", 0) != 1) return false; if (!RingService.keyOk(this, i)) { i.removeExtra("mnmCall"); return false; }   // 보안 점검: 다른 앱이 보낸 것은 따르지 않음
         i.removeExtra("mnmCall");
+        CallPlugin.ansFrom(i);   // 1.0.22 위쪽 알림 [받기] (keyOk 통과 뒤에만)
         RingService.quietUntil = System.currentTimeMillis() + 45000; RingService.cancel(this);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         CallPlugin.preFocus(this);   // 1.0.22 위쪽 알림 [받기] 도 그 순간부터 다른 앱 소리 멈춤

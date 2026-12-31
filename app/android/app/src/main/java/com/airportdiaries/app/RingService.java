@@ -77,6 +77,11 @@ public class RingService extends FirebaseMessagingService {
 
     static volatile String lastId = ""; static volatile long ringEnd, quietUntil;
     static volatile boolean webAck; static volatile long webAt;   // 1.0.19 웹이 'call' 이벤트에 답할 줄 앎 · 마지막 web({on:true}) 시각
+    /* 1.0.22 (관리 · 받기 10~20초 늦음): 위쪽 알림의 [받기] 는 받기 화면(IncomingActivity.answer)을 거치지 않아 ansAt/ansId 가 비어 웹이 저절로 받지 않았음.
+       단추 Intent 에 '받기 누름'(mnmAns) 과 전화 id 를 넣고, MainActivity.wake 가 keyOk 를 통과한 뒤에만 CallPlugin.ansFrom 으로 적음 */
+    static Intent ansIntent(Context c) {
+        return new Intent(c, MainActivity.class).putExtra("mnmCall", 1).putExtra("mnmAns", 1).putExtra("id", lastId == null ? "" : lastId).putExtra("mnmK", key(c)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
     static void ring(Context c, String from, long ms) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
@@ -89,7 +94,7 @@ public class RingService extends FirebaseMessagingService {
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
-        Intent open = new Intent(c, MainActivity.class).putExtra("mnmCall", 1).putExtra("mnmK", key(c)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent open = ansIntent(c);   // 1.0.22 위쪽 알림 [받기]: 이 전화 id + '받기 누름' → 웹이 다시 묻지 않고 바로 받음
         PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         // 전체 화면(꺼진·잠긴 화면)과 알림 본문은 가벼운 받기 화면으로 · '받기' 단추는 바로 말앤말
         Intent inc = new Intent(c, IncomingActivity.class).putExtra("ms", ms).putExtra("id", lastId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
@@ -182,7 +187,7 @@ public class RingService extends FirebaseMessagingService {
             ch.setDescription("다른 통화 중에 전화가 오면 소리 없이 알려요"); ch.setSound(null, null); ch.enableVibration(true); ch.setVibrationPattern(new long[]{ 0, 250 }); ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
-        Intent open = new Intent(c, MainActivity.class).putExtra("mnmCall", 1).putExtra("mnmK", key(c)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent open = ansIntent(c);   // 1.0.22 위쪽 알림 [받기]: 이 전화 id + '받기 누름' → 웹이 다시 묻지 않고 바로 받음
         PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Intent inc = new Intent(c, IncomingActivity.class).putExtra("ms", ms).putExtra("id", lastId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
         PendingIntent pf = PendingIntent.getActivity(c, 4, inc, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

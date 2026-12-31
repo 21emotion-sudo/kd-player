@@ -153,6 +153,15 @@ public class CallPlugin extends Plugin {
         }
     }
 
+    /* 1.0.22 위쪽 알림 [받기] 로 연 때만(keyOk 뒤 MainActivity.wake 가 부름): ansAt/ansId 를 적음. id 는 지금 울리는 전화(RingService.lastId) 우선 –
+       '표만 바꿈'(받기 화면이 떠 있는 동안 새 id)으로 알림 쪽 id 가 옛것이어도 맞게. id 가 비면 적지 않음(아무 전화나 받지 않게). 받기 화면으로 받은 때는 이 표시가 없어 덮어쓰지 않음 */
+    static boolean ansFrom(Intent i) {
+        if (i == null || i.getIntExtra("mnmAns", 0) != 1) return false;
+        i.removeExtra("mnmAns");
+        String cur = RingService.lastId, id = cur != null && !cur.isEmpty() ? cur : i.getStringExtra("id");
+        if (id == null || id.isEmpty()) return false;
+        ansAt = System.currentTimeMillis(); ansId = id; return true;
+    }
     @PluginMethod
     public void ans(PluginCall call) {
         JSObject r = new JSObject().put("at", ansAt).put("id", ansId == null ? "" : ansId); ansAt = 0; ansId = ""; call.resolve(r);
