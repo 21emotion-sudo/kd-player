@@ -106,9 +106,9 @@ public class CallPlugin extends Plugin {
        주소는 https 만 · 답은 그림(jpeg/png/webp, 256KB 까지) */
     @PluginMethod
     public void ringPic(PluginCall call) {
-        String u = call.getString("url", ""), t = call.getString("tok", ""), r = call.getString("rej", "");
+        String u = call.getString("url", ""), t = call.getString("tok", ""), r = call.getString("rej", ""), up = call.getString("up", "");   // 1.0.23 up: 'https://…/ring/up?id={id}' – 벨을 띄운 뒤 '울렸음' PUT
         SharedPreferences.Editor e = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit();
-        if (u == null || !u.startsWith("https://") || t == null || t.isEmpty()) e.remove("picUrl").remove("picTok").remove("rejUrl"); else { e.putString("picUrl", u).putString("picTok", t); if (r != null && r.startsWith("https://")) e.putString("rejUrl", r); else e.remove("rejUrl"); }
+        if (u == null || !u.startsWith("https://") || t == null || t.isEmpty()) e.remove("picUrl").remove("picTok").remove("rejUrl").remove("upUrl"); else { e.putString("picUrl", u).putString("picTok", t); if (r != null && r.startsWith("https://")) e.putString("rejUrl", r); else e.remove("rejUrl"); if (up != null && up.startsWith("https://") && up.contains("{id}")) e.putString("upUrl", up); else e.remove("upUrl"); }
         e.apply(); call.resolve(new JSObject().put("ok", true));
     }
 
@@ -228,7 +228,7 @@ public class CallPlugin extends Plugin {
                 String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
                 RingService.pushAt = System.currentTimeMillis(); RingService.pushOk = tk != null && !tk.isEmpty();
                 if (tk != null && !tk.isEmpty()) getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putString("fcm", tk).apply(); else RingService.pushErr = t.getException() == null ? "빈 주소" : t.getException().getClass().getSimpleName();
-                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl).put("msg", ms));
+                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl).put("msg", ms).put("up", 1));   // 1.0.23 up: 이 앱은 벨을 띄운 뒤 '울렸음'을 알릴 줄 앎 (웹이 벨 주소 등록 때 서버에 표시)
             });
         } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm").put("perm", perm).put("call", cl)); }
     }
@@ -240,7 +240,7 @@ public class CallPlugin extends Plugin {
     /* 로그아웃: 구글 알림 주소를 지우고 저장한 것도 지움 */
     @PluginMethod
     public void off(PluginCall call) {
-        getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().remove("fcm").remove("picUrl").remove("picTok").remove("rejUrl").apply();
+        getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().remove("fcm").remove("picUrl").remove("picTok").remove("rejUrl").remove("upUrl").apply();
         RingService.web = false; RingService.cancel(getContext());
         try {
             com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken().addOnCompleteListener(t -> call.resolve(new JSObject().put("ok", t.isSuccessful())));
