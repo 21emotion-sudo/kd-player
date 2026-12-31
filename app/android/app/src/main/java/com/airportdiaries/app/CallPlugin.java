@@ -391,7 +391,7 @@ public class CallPlugin extends Plugin {
                     AudioDeviceInfo cur = null; try { cur = am().getCommunicationDevice(); } catch (Exception e) { }
                     if (!ok || cur == null || cur.getType() != want) autoRoute(tries + 1);
                 }, 2000);
-                else { AudioDeviceInfo cur = null; try { cur = a.getCommunicationDevice(); } catch (Exception e) { } if (cur == null || cur.getType() != want) lastPick = kind(want) + " (안 바뀜 · 지금 길 그대로)"; }
+                else { AudioDeviceInfo cur = null; try { cur = a.getCommunicationDevice(); } catch (Exception e) { } if (cur == null || cur.getType() != want) { lastPick = kind(want) + " (안 바뀜 · 지금 길 그대로)"; nearSync(); } }   // 1.0.22 (관리): 거절돼 수화기로 남으면 귀 대면 화면 끄기를 되살림
             } else if (autoExt) { autoExt = false; a.clearCommunicationDevice(); lastPick = "빠짐 → 처음 길"; nearOn(); }
             else lastPick = "없음 (처음 길 그대로)";
         } catch (Exception e) { }
