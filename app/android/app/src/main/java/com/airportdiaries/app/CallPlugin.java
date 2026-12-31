@@ -131,6 +131,8 @@ public class CallPlugin extends Plugin {
 
     private PowerManager.WakeLock near;
     private boolean spk, picked;   // picked: 이번 통화에서 사용자가 스피커 단추로 길을 골랐는지 (1.0.20)
+    private long pickedAt;   // 1.0.21 고른 때 – begin() 전에 고른 길을 이어 쓰되, 오래된 것(끝나지 않은 앞 통화)은 버림
+    static final long PICK_KEEP_MS = 120000;
 
     /* 1.0.19 AudioManager 는 앱 전체에서 하나(앱 Context)만 씀: 안드로이드 12+ 는 통화 기기(setCommunicationDevice)·스피커·통화 모드 요청을
        AudioManager 개체마다 따로 기억해서, 화면(Activity)이 바뀐 뒤 다른 개체로 clearCommunicationDevice 를 부르면 옛 요청이 안 풀림
@@ -204,7 +206,7 @@ public class CallPlugin extends Plugin {
     @PluginMethod
     public void speaker(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", !spk));
-        picked = true; spk = route(on, true) ? on : spk;
+        picked = true; pickedAt = System.currentTimeMillis(); spk = route(on, true) ? on : spk;
         if (spk) nearOff(); else nearOn();
         call.resolve(sound(new JSObject().put("on", spk)));
     }
@@ -225,9 +227,12 @@ public class CallPlugin extends Plugin {
         synchronized (MODE) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } }
         owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
         focusOn(); holdWatch(true);
-        spk = false; picked = false; route(false, false); nearOn();   // 처음 길은 예전 그대로(안드로이드·웹뷰에 맡김) – 사용자가 고르면 그때부터 직접 고름
+        /* 1.0.21 (관리): 거는 중 · 받기 전에 이미 스피커를 골랐으면(2분 안) 그 길을 다시 적용 · 고른 적이 없으면 처음 길은 예전 그대로(안드로이드·웹뷰에 맡김) */
+        if (keepPick(picked, pickedAt, System.currentTimeMillis())) { route(spk, true); if (spk) nearOff(); else nearOn(); }
+        else { spk = false; picked = false; route(false, false); nearOn(); }
         devWatch(true); volKeys(true);
     }
+    static boolean keepPick(boolean picked, long at, long now) { return picked && at > 0 && now - at >= 0 && now - at < PICK_KEEP_MS; }
     /* 1.0.20 거는 중 · 연결 중 · 통화 중 모두 음량 버튼이 '통화 음량'을 바꾸게 (휴대폰 설정값을 앱이 바꾸지는 않음 · 끝나면 되돌림) */
     void volKeys(boolean on) {
         try { android.app.Activity a = getActivity(); if (a != null) a.runOnUiThread(() -> { try { a.setVolumeControlStream(on ? AudioManager.STREAM_VOICE_CALL : AudioManager.USE_DEFAULT_STREAM_TYPE); } catch (Exception e) { } }); } catch (Exception e) { }
@@ -247,7 +252,7 @@ public class CallPlugin extends Plugin {
         devWatch(false);
         if (mine && !dying) volKeys(false);
         if (mine) { route(false, false); synchronized (MODE) { try { if (!inCall) am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { } modeMine = false; } }
-        spk = false; picked = false;
+        spk = false; picked = false; pickedAt = 0;
     }
 
     /* 1.0.19 통화 주인: 통화를 시작한 화면의 플러그인. 화면이 새로 생겨도 옛 화면이 새 통화를 끊지 않게 */
@@ -315,6 +320,18 @@ public class CallPlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= 31) { AudioDeviceInfo d = a.getCommunicationDevice(); r = d == null ? "none" : kind(d.getType()); }
             else r = a.isSpeakerphoneOn() ? "speaker" : (a.isWiredHeadsetOn() ? "wired" : a.isBluetoothScoOn() ? "bt" : "earpiece");
             o.put("vol", a.getStreamVolume(AudioManager.STREAM_VOICE_CALL)).put("volMax", a.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL));
+        } catch (Exception e) { }
+        /* 1.0.21 (관리) 읽기만: 미디어 음량 · 모드 · 지금 나는 소리의 용도별 개수 – 웹뷰가 통화 소리를 '미디어'로 내면 통화 음량 최대여도 작게 들림 → 통화 중 useV 0 이 단서 (useM 은 휴대폰 전체라 참고만) */
+        try {
+            o.put("mvol", a.getStreamVolume(AudioManager.STREAM_MUSIC)).put("mvolMax", a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)).put("mode", a.getMode());
+            if (Build.VERSION.SDK_INT >= 26) {
+                int v = 0, m = 0;
+                for (android.media.AudioPlaybackConfiguration c : a.getActivePlaybackConfigurations()) {
+                    int u = c.getAudioAttributes() == null ? -1 : c.getAudioAttributes().getUsage();
+                    if (u == android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION) v++; else if (u == android.media.AudioAttributes.USAGE_MEDIA) m++;
+                }
+                o.put("useV", v).put("useM", m);
+            }
         } catch (Exception e) { }
         return o.put("route", r).put("picked", picked);
     }

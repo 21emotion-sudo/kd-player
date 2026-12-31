@@ -106,6 +106,15 @@ public class CallSoundTest {
         p.cleanup(); assertNull(am.getCommunicationDevice());
     }
     /* speaker() 는 PluginCall 이 필요해서, 같은 일을 하는 route(on, hard=true) 를 직접 부름 */
+    /* 1.0.21 begin() 전에 고른 스피커: 2분 안이면 이어 쓰고, 고른 적 없거나 오래됐으면(끝나지 않은 앞 통화) 버림 */
+    @Test public void pickBeforeBeginKeptOnlyIfRecent() {
+        long now = 1_000_000L;
+        org.junit.Assert.assertTrue(CallPlugin.keepPick(true, now - 5_000, now));
+        org.junit.Assert.assertFalse(CallPlugin.keepPick(false, now - 5_000, now));
+        org.junit.Assert.assertFalse(CallPlugin.keepPick(true, 0, now));
+        org.junit.Assert.assertFalse(CallPlugin.keepPick(true, now - CallPlugin.PICK_KEEP_MS, now));
+        org.junit.Assert.assertFalse(CallPlugin.keepPick(true, now + 10, now));
+    }
     static boolean invokeRoute(CallPlugin p, boolean on) {
         try { java.lang.reflect.Method m = CallPlugin.class.getDeclaredMethod("route", boolean.class, boolean.class); m.setAccessible(true); return (Boolean) m.invoke(p, on, true); }
         catch (Exception e) { throw new RuntimeException(e); }
