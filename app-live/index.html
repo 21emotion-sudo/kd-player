@@ -3571,7 +3571,6 @@ html.boot.dark{background-color:#111d2d}
         <div class="gsignh" id="gRefN" style="display:none">🎁 친구가 보낸 링크로 오셨어요. 가입하면 <b>바로</b> 쓸 수 있고, <b>정식 출시 전에 가입하면 상급 구독 회원 권한을 기한 없이</b> 무료로 써요.</div>
         <div class="gsignh">처음 오셨네요. <b>실명</b>을 적어 주세요.</div>
         <div class="gfield"><input id="gName" autocomplete="name" maxlength="40" placeholder="실명 (필수)"></div>
-        <div class="gfield"><input id="gVia" maxlength="80" placeholder="소개해 준 분 (선택)"></div>
         <button class="btn" id="gApply" style="display:none">시작하기</button>
       </div>
       <div class="gfield" id="gCodeRow" style="display:none"><input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="600" placeholder="메일로 온 6자리 코드"><button class="btn" id="gOk">확인</button></div>
@@ -4335,15 +4334,15 @@ function showGate(msg, err, stale) {
 const csGet = () => { try { const c = JSON.parse(localStorage.getItem('kdp.cs') || 'null'); return c && c.e && Date.now() - c.t < 590000 && Date.now() >= c.t ? c : null; } catch (e) { return null; } };
 const csPut = c => { try { if (c) localStorage.setItem('kdp.cs', JSON.stringify(c)); else localStorage.removeItem('kdp.cs'); } catch (e) { } };
 function codeRow(isNew) {
-  $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew ? '' : 'none'; $('#gRefN').style.display = isNew && refPre() ? '' : 'none'; $('#gApply').style.display = 'none';
+  $('#gSign').style.display = isNew ? '' : 'none'; $('#gRefN').style.display = isNew && refPre() ? '' : 'none'; $('#gApply').style.display = 'none';
   $('#gOk').textContent = isNew ? '시작' : '확인'; $('#gCodeRow').style.display = '';
 }
 function codeBack() {
   const c = csGet(); if (!c || AUTH.t || NEED) return false; const m = $('#gEmail').value.trim().toLowerCase(); if (m && m !== c.e) return false;   /* 다른 메일을 적는 중이면 그대로 */
-  $('#gEmail').value = c.e; if (c.nm && !$('#gName').value) $('#gName').value = c.nm; if (c.vi && !$('#gVia').value) $('#gVia').value = c.vi; codeRow(c.n);
+  $('#gEmail').value = c.e; if (c.nm && !$('#gName').value) $('#gName').value = c.nm; codeRow(c.n);
   gateMsg(c.e + ' 주소로 보낸 6자리 코드를 넣어 주세요.\n' + (c.n ? '실명도 적고 "신청"을 눌러 주세요. ' : '') + '코드는 ' + Math.max(1, Math.ceil((c.t + 600000 - Date.now()) / 60000)) + '분 더 쓸 수 있어요.'); return true;
 }
-for (const [id, k] of [['#gName', 'nm'], ['#gVia', 'vi']]) $(id).addEventListener('input', () => { const c = csGet(); if (c) { c[k] = $(id).value.slice(0, 80); csPut(c); } });
+for (const [id, k] of [['#gName', 'nm']]) $(id).addEventListener('input', () => { const c = csGet(); if (c) { c[k] = $(id).value.slice(0, 80); csPut(c); } });
 function hideGate() { authFail.out = 0; authFail.why = ''; gateMode = ''; NEED = null; csPut(null); $('#gMailRow').style.display = ''; $('#gate').classList.remove('show'); $('#gCodeRow').style.display = 'none'; $('#gSign').style.display = 'none'; $('#gApply').style.display = 'none'; $('#gOk').textContent = '확인'; $('#gCode').value = ''; acctInfo(); }
 /* 1.22.0 (server 5.5.4): a NEW sign-up needs the real name – the server answers "need:name" and the same login is sent again with it */
 let NEED = null;
@@ -4355,11 +4354,11 @@ function realName() {
 /* 2.4.13: 공유 링크(?ref=)로 온 새 사람 – 서버 5.13.7부터 바로 승인 · 정식 출시 전까지 영구 */
 function refPre() { return false; }   // 앱: 웹 추천 링크 혜택(정식 출시 전 영구 회원) 안내 안 함
 function askName(p) {
-  NEED = p; $('#gSign').style.display = ''; $('#gVia').style.display = ''; $('#gRefN').style.display = refPre() ? '' : 'none';
+  NEED = p; $('#gSign').style.display = ''; $('#gRefN').style.display = refPre() ? '' : 'none';
   $('#gApply').style.display = p.type === 'code' ? 'none' : ''; if (p.type === 'code') $('#gOk').textContent = '시작'; $('#gMailRow').style.display = p.type === 'code' ? '' : 'none'; if (p.type === 'google' && gNat()) { $('#gGoogle').style.display = 'none'; const n = $('#gate .gnote'); n.innerHTML = '<button type="button" class="glnk">다른 계정으로 로그인</button>'; n.firstChild.onclick = () => { if ($('#gate').classList.contains('busy')) return; $('#gName').value = ''; hideGate(); showGate(); }; }   /* 2.15.4 링크 · 구글로 온 분은 메일이 이미 확인됨 */
   gateMsg('처음 오셨네요. 실명을 적고 "' + (p.type === 'code' ? '시작' : '시작하기') + '"을 눌러 주세요.'); $('#gName').focus();
 }
-$('#gApply').onclick = () => { if (!NEED || $('#gate').classList.contains('busy')) return; const n = realName(); if (!n) return; doLogin(Object.assign({}, NEED, { name: n, via: $('#gVia').value.trim() })); };
+$('#gApply').onclick = () => { if (!NEED || $('#gate').classList.contains('busy')) return; const n = realName(); if (!n) return; doLogin(Object.assign({}, NEED, { name: n })); };
 function loadGIS() {
   return gisP || (gisP = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
@@ -4457,12 +4456,12 @@ $('#gSend').onclick = async () => {
       authOk(); hideGate(); toast((r.name || AUTH.email) + ' 님, 환영합니다'); sync(true); return;
     }
     const isNew = r && r.member === false; NEED = null; authFail.why = '';
-    csPut({ e: AUTH.email, t: Date.now(), n: isNew ? 1 : 0, nm: $('#gName').value.slice(0, 40), vi: $('#gVia').value.slice(0, 80) }); $('#gCode').value = '';
+    csPut({ e: AUTH.email, t: Date.now(), n: isNew ? 1 : 0, nm: $('#gName').value.slice(0, 40) }); $('#gCode').value = '';
     codeRow(isNew); gateMsg(em + ' 주소로 인증코드를 보냈습니다.' + (r && r.ml ? '\n메일(스팸함 포함)에서 6자리 코드를 확인해 아래에 입력해 주세요.\n(메일의 [바로 로그인] 단추는 앱이 아니라 웹판을 엽니다)' : '\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.') + (isNew ? (refPre() ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 바로 시작해요 (정식 출시 전 가입 = 상급 구독 회원 권한 · 기한 없음).' : '\n처음 오셨네요. 실명과 코드를 넣고 "시작"을 누르면 바로 무료 체험이 시작됩니다.') : '')); $('#gCode').focus();
   } catch (e) { gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 };
-$('#gOk').onclick = () => { if ($('#gate').classList.contains('busy')) return; const c = $('#gCode').value.replace(/\D/g, ''); if (c.length !== 6) { gateMsg('6자리 코드를 입력해 주세요.', true); return; } const sign = $('#gSign').style.display !== 'none', n = sign ? realName() : ''; if (sign && !n) return; doLogin({ type: 'code', email: $('#gEmail').value.trim(), code: c, rid: RID, name: n, via: sign ? $('#gVia').value.trim() : '', ref: localStorage.getItem('kdp.ref') || '' }); };
+$('#gOk').onclick = () => { if ($('#gate').classList.contains('busy')) return; const c = $('#gCode').value.replace(/\D/g, ''); if (c.length !== 6) { gateMsg('6자리 코드를 입력해 주세요.', true); return; } const sign = $('#gSign').style.display !== 'none', n = sign ? realName() : ''; if (sign && !n) return; doLogin({ type: 'code', email: $('#gEmail').value.trim(), code: c, rid: RID, name: n, ref: localStorage.getItem('kdp.ref') || '' }); };
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
 /* 2.15.4 메일에서 '인증코드: 123456' 줄째, 또는 메일 전체를 붙여 넣어도 여섯 자리만 골라 넣음 */
 $('#gCode').addEventListener('input', () => { const i = $('#gCode'), v = i.value; if (/^\d{0,6}$/.test(v)) return; const m = /(?:^|\D)(\d{3})[ -]?(\d{3})(?!\d)/.exec(v); i.value = m ? m[1] + m[2] : v.replace(/\D/g, '').slice(0, 6); });
@@ -8882,7 +8881,7 @@ function ivCardHTML() {
   const v = ivMe() || {}, left = ivLeft(v), n = v.n || 0;
   const st = left ? `🔓 ${v.on === 'all' ? '지난 Day 모두 열림' : '다음 Day 먼저 열림'} · ${left} 남음` : v.today ? '오늘 보상은 받았어요 · 내일 또 열 수 있어요' : ivGift() ? `친구에게 보내면 🔓 ${ivGift()}` : '친구에게 말앤말을 알려 주세요';
   const bd = IV_BADGE.map(x => `<span class="ivB${n >= x ? ' on' : ''}">${n >= x ? '🎖️' : '🔒'} ${x}명</span>`).join('');
-  return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b><svg class="ivIc" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C7 4 3 7.3 3 11.4c0 2.2 1.1 4.1 2.9 5.5L5.2 20.5l4-1.9c.9.2 1.8.3 2.8.3 5 0 9-3.3 9-7.5S17 4 12 4z"/><path d="M8.3 11.5h.01M12 11.5h.01M15.7 11.5h.01" stroke-width="3"/></svg>카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b ? `<span class="ivBn">⚡ 빠른 대화 보너스 ${v.b}분 (친구 가입 보상)</span>` : ''}<i>›</i></button>`;
+  return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b><svg class="ivIc" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C7 4 3 7.3 3 11.4c0 2.2 1.1 4.1 2.9 5.5L5.2 20.5l4-1.9c.9.2 1.8.3 2.8.3 5 0 9-3.3 9-7.5S17 4 12 4z"/><path d="M8.3 11.5h.01M12 11.5h.01M15.7 11.5h.01" stroke-width="3"/></svg>카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b && !((LIB && LIB.me) || {}).unl ? `<span class="ivBn">🎁 친구 가입 선물 · AI와 대화 ${v.b}분 더</span>` : ''}<i>›</i></button>`;
 }
 let IV_PRE = null, IV_PRE_P = null;
 /* 2.19.0 (오너: "이름을 알수없으면 카카오톡 친구 n명을 기다리는 중"): 카카오가 서버에 '보냈어요'를 채팅방마다 알려 줌 → 간 곳의 수를 자료함(Vault.sent)에 넘김.
@@ -11599,7 +11598,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.12';
+const VER = '2.20.13';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
