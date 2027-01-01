@@ -525,13 +525,13 @@ details.ll td.c-m { display: none; }
           <div class="addf">
             <div><label for="aEmail">메일</label><input id="aEmail" type="email" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
             <div><label for="aName">이름 (선택)</label><input id="aName"></div>
-            <div><label for="aPlan">등급</label><select id="aPlan"><option>무료</option><option>기본</option><option value="영구">상급 · 기한 없음</option><option value="맘껏">준관리자</option></select></div>
+            <div><label for="aPlan">등급</label><select id="aPlan"><option>무료</option><option>기본</option><option>상급</option><option>맞춤형</option><option value="영구">상급 · 기한 없음</option><option value="맘껏">준관리자</option></select></div>
             <div><label for="aStart">시작</label><select id="aStart"><option value="">Day 1부터 (오늘 시작)</option><option value="전체">지금까지 나온 날 전부</option></select></div>
             <div><button class="btn pri" id="aAdd" style="width:100%">추가</button></div>
           </div>
           <p class="note">추가하면 바로 '활성'입니다. 메일은 보내지 않습니다.</p>
         </div>
-        <p class="note" id="plNote">등급 이름 (2026-12-19 정리, 서버 v5.15.0): <b>무료</b> = 시작일부터 30일 <b>무료 체험</b> (모든 기능), 끝나면 <b>무료 회원</b> (중급(B1) 오늘 Day + 매주 월요일 중급(B2) 1편) · <b>기본</b> = <b>기본 구독 회원</b> (중급(B1·B2) 전체 · 예전 값 '유료'도 같음) · <b>상급</b> = <b>상급 구독 회원</b> (상급(C1)까지 모두) · 기본·상급 구독은 만료일 지나면 무료 회원 · <b>상급 · 기한 없음</b> (시트 값 '영구') = 상급 구독과 같은 권한, 관리자가 무료로 줌, 만료 없음 (2026-12-21부터 '영구 회원'이라는 말은 안 씀). <b>상급 · 출시 전까지</b> (시트 값 '영구(출시 전)') = 공유 링크로 바로 들어온 사람: 출시 날 30일 무료 체험으로 바뀜. <b>준관리자</b> (시트 값 '맘껏', 판매 안 함) = 관리자처럼 AI·통역·실시간 통역·원어민 목소리 모두 무제한. <b>맞춤형 회원</b> = 상급 구독 중 '맞춤형' 표시. 나만의 드라마: 맞춤형·준관리자·관리자는 계속, 구독 회원 (기한 없음 포함)은 맛보기 3편, 무료는 잠김. <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
+        <p class="note" id="plNote">등급 이름 (2026-12-19 정리, 서버 v5.15.0): <b>무료</b> = 시작일부터 30일 <b>무료 체험</b> (모든 기능), 끝나면 <b>무료 회원</b> (중급(B1) 오늘 Day + 매주 월요일 중급(B2) 1편) · <b>기본</b> = <b>기본 구독 회원</b> (중급(B1·B2) 전체 · 예전 값 '유료'도 같음) · <b>상급</b> = <b>상급 구독 회원</b> (상급(C1)까지 모두) · <b>맞춤형</b> = <b>맞춤형 회원</b> (상급의 모든 것 + 직접 적는 역할의 드라마 계속 받기 · 채널 7개 · AI 하루 40번, 서버 v5.19.26부터) · 기본·상급·맞춤형은 만료일 지나면 무료 회원, 만료일을 비우면 기한 없음 · <b>상급 · 기한 없음</b> (시트 값 '영구') = 상급 구독과 같은 권한, 관리자가 무료로 줌, 만료 없음 (2026-12-21부터 '영구 회원'이라는 말은 안 씀). <b>상급 · 출시 전까지</b> (시트 값 '영구(출시 전)') = 공유 링크로 바로 들어온 사람: 출시 날 30일 무료 체험으로 바뀜. <b>준관리자</b> (시트 값 '맘껏', 판매 안 함) = 관리자처럼 AI·통역·실시간 통역·원어민 목소리 모두 무제한. <b>맞춤형 회원</b> = 상급 구독 중 '맞춤형' 표시. 나만의 드라마: 맞춤형·준관리자·관리자는 계속, 구독 회원 (기한 없음 포함)은 맛보기 3편, 무료는 잠김. <b>대기 → 활성</b>으로 저장하면 승인 메일이 갑니다. 명단 시트에서 바꿔도 똑같습니다.</p>
       </section>
 
       <!-- ===================== 귀뜸 (회의 통역 앱) 이용요금 ===================== -->
@@ -1155,6 +1155,7 @@ $('#uList').onclick = async e => {
   if (p.mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)) { toast('받을 메일 주소를 확인해 주세요'); return; }
   if (Object.keys(p).length < 2) { toast('바뀐 내용이 없습니다'); return; }
   if (p.st === '활성' && admWait(r) && !confirm(em + ' 님을 승인하고 승인 안내 메일을 보낼까요?')) return;
+  if (p.plan === '맞춤형') { const x = 'exp' in p ? p.exp : r.exp || '', old = x && x < seoulDay(Date.now()); if (!confirm(em + ' 님을 맞춤형 회원(상급의 모든 것 + 직접 적는 역할의 드라마)으로 바꿀까요?\n' + (old ? '만료일이 ' + x + ' 로 이미 지났어요. 그대로 바꾸면 맞춤형이 되지 않아요. 만료일을 먼저 고쳐 주세요.' : x ? '만료일: ' + x : '만료일이 비어 있어 기한 없이 쓰게 돼요. 1년만 드리려면 아래 칸에 만료일을 적어 주세요.') + (x && !old ? '\n만료일이 지나면 ' + (/테스터 그룹/.test(r.via || '') ? '테스터라서 다시 상급 · 기한 없음이 돼요.' : '무료 회원이 돼요.') : ''))) return; }
   if (p.plan === '영구' && !confirm(em + ' 님을 상급 · 기한 없음(상급 구독과 같은 권한, 만료 없음, 무료)으로 바꿀까요?')) return;
   if (p.plan === '맘껏' && !confirm(em + ' 님을 준관리자(AI·통역·실시간 통역·원어민 목소리 모두 무제한, 만료 없음)로 바꿀까요?\n쓴 만큼 API 요금이 나오고, 관리자 요금 화면에 보입니다.')) return;
   b.disabled = true;
@@ -1275,6 +1276,8 @@ $('#aAdd').onclick = async () => {
   const p = { add: 1, email: $('#aEmail').value.trim().toLowerCase(), name: $('#aName').value.trim(), plan: admPlanV($('#aPlan').value), start: $('#aStart').value };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { toast('메일 주소를 확인해 주세요'); return; }
   if (st.users && st.users.rows.some(r => r.email === p.email)) { toast('이미 명단에 있습니다'); return; }
+  if (p.plan === '맞춤형' && st.users && !(st.users.plans || []).includes('맞춤형')) { toast('맞춤형은 서버 5.19.26을 붙여넣은 뒤에 고를 수 있어요'); return; }
+  if (/^(상급|맞춤형)$/.test(p.plan) && !confirm(p.email + ' 님을 ' + p.plan + ' 회원으로 추가할까요?\n만료일은 비어 있어 기한 없이 쓰게 돼요. 추가한 뒤 그 사람 칸에서 만료일을 적을 수 있어요.')) return;
   if (p.plan === '맘껏' && !confirm(p.email + ' 님을 준관리자(모두 무제한, 만료 없음)로 추가할까요?')) return;
   $('#aAdd').disabled = true;
   try { const res = await call('adminSet', p); if (res.list) st.users = res.list; st.uf = ''; renderUsers(); $('#aEmail').value = $('#aName').value = ''; toast(p.email + ' 추가했습니다'); }
