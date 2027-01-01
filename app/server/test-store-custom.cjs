@@ -1,4 +1,4 @@
-// 2027-01-02 Store.gs 맞춤형 · 소개 빼기 시험 (Code.gs 없이 필요한 것만 흉내): node app/server/test-store-custom.cjs app/server/Store.gs
+// 2027-01-02 Store.gs 맞춤형 · 소개 빼기 시험 (Code.gs 없이 필요한 것만 흉내): node app/server/test-store-custom.cjs app/server/Store.gs [Code.gs 경로 – 전역 이름 겹침 확인]
 const fs=require('fs');
 const props={}; const rows=[];
 const head=['이메일','이름','상태','만료일','경로','등록일','접속','메모','추천인','코드','등급','역할','분야','시작일','','','커피','스토어'];
@@ -70,5 +70,22 @@ for (const mode of ['hook','sync']) {
   t(mode+' C "맞춤형 연간" kept', get('cust@x.com').startsWith('맞춤형 연간 | 2027-06-30'));
   reset(); setRow('cust@x.com','custom',''); buy('cust@x.com','ad_basic_monthly','2027-02-02', true);   // D + 만료일 없는 관리자 맞춤형
   t(mode+' D no trial mark for admin custom', get('cust@x.com').startsWith('custom | ') && !props['RCT_cust@x.com']);
+}
+// 관리 01-02 (2): 등급을 안 적는 알림(결제 문제 · 해지 예약 · 연장)이 만료일만 바꿔도 스토어 맞춤형 표시가 따라감
+for (const ty of ['BILLING_ISSUE','CANCELLATION','SUBSCRIPTION_EXTENDED','SUBSCRIPTION_PAUSED']) {
+  reset(); delete props.RC_API_KEY;
+  rcEvent_({id:ty+'a',type:'INITIAL_PURCHASE',app_user_id:'norm@x.com',product_id:'ad_custom_yearly',expiration_at_ms:Date.parse('2028-01-02T03:00:00Z')});
+  rcEvent_({id:ty+'b',type:ty,app_user_id:'norm@x.com',product_id:'ad_custom_yearly',expiration_at_ms:Date.parse('2028-01-18T03:00:00Z')});
+  rcEvent_({id:ty+'c',type:'RENEWAL',app_user_id:'norm@x.com',product_id:'ad_adv_yearly',expiration_at_ms:Date.parse('2029-01-02T03:00:00Z')});
+  t('hook '+ty+' then adv renewal → 상급', get('norm@x.com').startsWith('상급 | 2029-01-02'));
+}
+// 관리자 맞춤형은 그 알림에서도 그대로
+reset(); delete props.RC_API_KEY; rcEvent_({id:'bx',type:'BILLING_ISSUE',app_user_id:'cust@x.com',product_id:'ad_basic_monthly',expiration_at_ms:exp});
+t('hook billing issue keeps admin custom', get('cust@x.com').startsWith('맞춤형 | 2027-06-30'));
+// 두 파일의 전역 이름이 겹치지 않음 (Code.gs 경로를 셋째 인자로 주면)
+if (process.argv[3]) {
+  const names = src => new Set([...src.matchAll(/^(?:function\s+([\w$]+)|var\s+([\w$]+))/gm)].map(m => m[1] || m[2]));
+  const a1 = names(fs.readFileSync(process.argv[2],'utf8')), b1 = names(fs.readFileSync(process.argv[3],'utf8'));
+  const dup = [...a1].filter(n => b1.has(n)); t('no global name clash with Code.gs: ' + (dup.join(',') || 'none'), !dup.length);
 }
 console.log('ok',ok,'bad',bad);

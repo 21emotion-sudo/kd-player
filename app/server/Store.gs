@@ -43,10 +43,10 @@ function planRank_(p) { return PLAN_RANK[String(p || '').trim()] || 0; }
 /** 2027-01-02 관리자가 '맞춤형'으로 정해 둔 사람(만료일이 비었거나 아직 안 지남)은 스토어 맞춤형 구독이 아니면 등급 · 만료일을 그대로 둠.
  *  스토어가 적은 맞춤형은 RCC_<메일> = 스토어가 적은 만료일. 명단 만료일이 그 값과 같으면 스토어 것 → 스토어대로 내릴 수 있음
  *  (관리자가 나중에 새 만료일로 맞춤형을 주면 값이 달라져 다시 관리자 것으로 봄 · 등급 글자는 서버와 같이 /맞춤|custom/) */
-function ymd_(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd') : String(v || '').trim().slice(0, 10); }
+function storeDay_(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd') : String(v || '').trim().slice(0, 10); }
 function keepCustom_(sh, row, plan, email) {
   if (plan === '맞춤형' || !/맞춤|custom/i.test(String(sh.getRange(row, 11).getValue() || ''))) return false;
-  var d = ymd_(sh.getRange(row, 4).getValue());
+  var d = storeDay_(sh.getRange(row, 4).getValue());
   if (d && d < today_()) return false;                       // 관리자 맞춤형이 이미 끝남 → 스토어 결제대로
   var mark = PropertiesService.getScriptProperties().getProperty('RCC_' + norm_(email));
   return !(mark && mark === d);
@@ -190,8 +190,13 @@ function rcEvent_(ev) {
     if (type === 'RENEWAL' && ev.is_trial_conversion) tag = '체험 끝 첫 결제';
 
     if (!comp) {
-      if (exp && !keep) sh.getRange(row, 4).setValue(exp);
-      if (!keep && type !== 'CANCELLATION' && type !== 'BILLING_ISSUE' && type !== 'SUBSCRIPTION_PAUSED') { sh.getRange(row, 11).setValue(plan); storeCustomMark_(email, plan, ymd_(sh.getRange(row, 4).getValue())); }
+      if (exp && !keep) {   // 스토어 맞춤형 표시가 이 만료일을 가리키고 있었으면(또는 이번이 맞춤형) 표시도 새 만료일로 옮김 – 결제 문제 · 해지 예약 · 연장 등 등급을 안 적는 알림에서도
+        var sp0 = PropertiesService.getScriptProperties(), mk = sp0.getProperty('RCC_' + norm_(email));
+        var was = mk !== null && mk === storeDay_(sh.getRange(row, 4).getValue());
+        sh.getRange(row, 4).setValue(exp);
+        if (was || plan === '맞춤형') sp0.setProperty('RCC_' + norm_(email), storeDay_(sh.getRange(row, 4).getValue()));
+      }
+      if (!keep && type !== 'CANCELLATION' && type !== 'BILLING_ISSUE' && type !== 'SUBSCRIPTION_PAUSED') { sh.getRange(row, 11).setValue(plan); storeCustomMark_(email, plan, storeDay_(sh.getRange(row, 4).getValue())); }
       if (/대기|신청/.test(r.st)) { sh.getRange(row, 3).setValue('활성'); sh.getRange(row, 14).setValue(today_()); }
     }
     if (keep) storeTrialSet_(email, '');   // 관리자 맞춤형은 체험 표시를 적지 않음 ('내 이름으로 듣기' 등이 막히지 않게)
@@ -251,6 +256,8 @@ function rcSync_(email) {
     var keep = !comp && keepCustom_(sh, r.row, best, email);   // 2027-01-02 관리자가 정한 맞춤형은 그대로
     if (!comp && !keep && (best || lastX)) {
       var d4 = Utilities.formatDate(new Date(best ? bestX : lastX), 'Asia/Seoul', 'yyyy-MM-dd');
+      var sp1 = PropertiesService.getScriptProperties(), mk1 = sp1.getProperty('RCC_' + email);
+      if (mk1 !== null && mk1 === storeDay_(sh.getRange(r.row, 4).getValue())) sp1.setProperty('RCC_' + email, d4);   // 표시가 옛 만료일을 가리키면 함께 옮김
       sh.getRange(r.row, 4).setValue(d4);
       if (best) { sh.getRange(r.row, 11).setValue(best); storeCustomMark_(email, best, d4); }
       if (/대기|신청/.test(r.st)) { sh.getRange(r.row, 3).setValue('활성'); sh.getRange(r.row, 14).setValue(today_()); }
