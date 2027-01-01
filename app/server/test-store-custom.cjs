@@ -54,4 +54,21 @@ delete props.RC_API_KEY;
 appEnter_('new@x.com',{name:'홍길동',via:'김소개'});
 const nr=rows.find(r=>r[0]==='new@x.com');
 t('no via memo', nr[7]==='' ); t('mail no 소개', mails.length===1 && !/소개/.test(mails[0]));
+// 관리 01-02 A~D · 웹훅(키 없음) · sync(키 있음) 둘 다
+const setRow=(e,k,d)=>{const r=rows.find(x=>x[0]===e); r[10]=k; r[3]=d;};
+for (const mode of ['hook','sync']) {
+  const buy=(e,prod,x,trial)=>{ if(mode==='hook'){ delete props.RC_API_KEY; return rcEvent_({id:mode+prod+e+x+Math.random(),type:'INITIAL_PURCHASE',period_type:trial?'TRIAL':'NORMAL',app_user_id:e,product_id:prod,expiration_at_ms:Date.parse(x+'T03:00:00Z')}); }
+    props.RC_API_KEY='sk'; RC[e]={subscriptions:{[prod]:{expires_date:x+'T03:00:00Z',period_type:trial?'trial':'normal'}}}; const o=rcSync_(e); delete props.RC_API_KEY; return o; };
+  reset(); setRow('cust@x.com','맞춤형','2026-12-01');   // A: 관리자 맞춤형이 끝난 뒤 기본 구매 → 기본
+  buy('cust@x.com','ad_basic_monthly','2027-02-02'); t(mode+' A expired admin custom → 기본', get('cust@x.com').startsWith('기본 | 2027-02-02'));
+  reset(); buy('norm@x.com','ad_custom_yearly','2027-01-10');   // B: 스토어 맞춤형 → 관리자가 새 1년 → 다음 확인이 덮지 않음
+  setRow('norm@x.com','맞춤형','2028-01-01'); buy('norm@x.com','ad_basic_monthly','2027-02-02');
+  t(mode+' B admin renews after store custom → kept', get('norm@x.com').startsWith('맞춤형 | 2028-01-01'));
+  reset(); buy('norm@x.com','ad_custom_yearly','2028-01-02'); buy('norm@x.com','ad_adv_yearly','2028-03-01');   // 스토어 것은 그대로 내려감
+  t(mode+' B store custom → adv goes down', get('norm@x.com').startsWith('상급'));
+  reset(); setRow('cust@x.com','맞춤형 연간','2027-06-30'); buy('cust@x.com','ad_adv_monthly','2027-02-02');   // C
+  t(mode+' C "맞춤형 연간" kept', get('cust@x.com').startsWith('맞춤형 연간 | 2027-06-30'));
+  reset(); setRow('cust@x.com','custom',''); buy('cust@x.com','ad_basic_monthly','2027-02-02', true);   // D + 만료일 없는 관리자 맞춤형
+  t(mode+' D no trial mark for admin custom', get('cust@x.com').startsWith('custom | ') && !props['RCT_cust@x.com']);
+}
 console.log('ok',ok,'bad',bad);
