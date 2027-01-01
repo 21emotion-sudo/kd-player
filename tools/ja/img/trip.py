@@ -18,6 +18,8 @@ F = {'daon': 'Daon from the character sheet (LEFT: young Korean office worker ma
      'tenin': 'a cheerful young izakaya staff man with a navy headband (no letters) and a navy happi coat'}
 EXTRA = {'driver': 'a taxi driver with a grey cap', 'front': 'a hotel front-desk woman', 'uketsuke': 'a company receptionist woman', 'tenin': 'an izakaya staff man with a headband'}
 EXTRA_EP = {6: {'tenin': 'a cheerful morning-market vendor man in a rubber apron and a plain headscarf, behind a stall of dried fish'}}
+# 그 Day 그림에만 더 적는 말
+NOTE = {9: 'Props: Daon (navy suit, black hair) holds a tall glass of BROWN ICED TEA with ice cubes, NOT beer; Hayase (blue work jacket) holds a mug of beer; they clink the two glasses and both smile happily. The izakaya staff man with the navy headband and navy happi coat stands behind with an empty tray. NO blackboard, NO menu board, no paper on the walls; walls are plain wood with lanterns. Other guests are not shown. '}
 def cast():
     gen(STYLE + " Character design sheet on a plain cream background, four characters standing side by side, full body, front view: "
         "LEFT: Daon – exactly like the second reference image (young Korean office worker man, short black hair, navy suit, white shirt, holding a folder). "
@@ -39,7 +41,7 @@ def scene(n):
          "Scene (Korean description): " + nar + " Characters in the scene: " + ', '.join(who) + ". "
          "Setting is a small fictional Japanese seaside city (no famous real landmarks, no Mt. Fuji, no real company logos). "
          "ONE single continuous scene in one frame – NOT a comic page, no panels, no split screen, no collage, no inset pictures, each character appears only ONCE (one moment in time). "
-         "ZERO text anywhere: signs, screens, name cards, menus and boards are blank or show only simple shapes; never write any letters in any language.")
+         + NOTE.get(n, '') + "ZERO text anywhere: signs, screens, name cards, menus and boards are blank or show only simple shapes; never write any letters in any language.")
     r = gen(p, ['ref_scene.png', 'cast_trip.png'], f'/tmp/trip_ep{n:02d}.png'); print(n, r, flush=True)
     if r:
         im = Image.open(r).convert('RGB'); im = im.resize((1100, round(1100 * im.height / im.width)), Image.LANCZOS)
