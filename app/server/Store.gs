@@ -1,6 +1,8 @@
 /**
  * 말앤말 – 스토어 앱 추가 기능 (Store.gs)
  *
+ * 2027-01-02 (관리 · 오너 01-01 결정): 가입 때 '소개해 준 분'을 받지 않음(명단 메모 · 새 가입 메일에서 뺌) ·
+ *   등급 '맞춤형'(Code.gs 5.19.26~ 관리 화면에서 고름)을 결제 확인이 기본/상급으로 덮어쓰지 않음 · ad_custom_yearly = '맞춤형' · 등급 높낮이 기본 < 상급 < 맞춤형
  * 2026-12-28 보안 모의 점검 반영: 결제 알림이 236건 뒤 멈추던 것 · 계정을 지운 뒤 구독 갱신 알림으로 명단에 다시 생기던 것 ·
  *   결제 확인 되풀이 막기(하루 30번) · 광고 보상을 하루 몇백 명이 받아도 되게 · 계정 삭제 때 명단 줄이 밀리지 않게 · 맘껏 회원 등급 지키기 ·
  *   결제 회사에 주는 회원 번호를 메일 대신 지문으로 바꿀 준비(fn store 의 rcid – 앱이 쓰기 시작하기 전까지는 예전처럼 메일) (Code.gs 5.19.19 와 5.19.21 어느 쪽과도 됨)
@@ -35,7 +37,20 @@
  *   URL: <WEBAPP_URL>?fn=rc&k=<RC_HOOK_KEY>      (Authorization 헤더는 비워 둠: Apps Script 는 헤더를 못 읽음)
  */
 
-var STORE_SUBS = { ad_basic_monthly: '기본', ad_adv_monthly: '상급', ad_basic_yearly: '기본', ad_adv_yearly: '상급', ad_custom_yearly: '상급' };   // 연간: 오너 결정 2026-12-15 · ad_custom_yearly = 맞춤형 연간(내 시리즈 주 5회·그림 5장·최상급까지, 기능 전까지 등급은 상급과 같음)
+var STORE_SUBS = { ad_basic_monthly: '기본', ad_adv_monthly: '상급', ad_basic_yearly: '기본', ad_adv_yearly: '상급', ad_custom_yearly: '맞춤형' };   // 연간: 오너 결정 2026-12-15 · ad_custom_yearly = 맞춤형 연간(내 시리즈 주 5회·그림 5장·최상급까지, 기능 전까지 등급은 상급과 같음)
+var PLAN_RANK = { '기본': 1, '유료': 1, '상급': 2, '맞춤형': 3 };   // 2027-01-02 여럿이면 높은 쪽 · 올리기는 바로 · 내리기는 다음 갱신
+function planRank_(p) { return PLAN_RANK[String(p || '').trim()] || 0; }
+/** 2027-01-02 관리자가 '맞춤형'으로 정해 둔 사람은 스토어 맞춤형 구독이 아니면 등급 · 만료일을 그대로 둠.
+ *  스토어가 적은 맞춤형(RCC_<메일> 표시)은 관리자 것이 아니므로 스토어대로 내릴 수 있음 */
+function keepCustom_(sh, row, plan, email) {
+  if (plan === '맞춤형' || String(sh.getRange(row, 11).getValue() || '').trim() !== '맞춤형') return false;
+  return !PropertiesService.getScriptProperties().getProperty('RCC_' + norm_(email));
+}
+/** 스토어가 등급을 적을 때: 맞춤형이면 표시, 다른 등급이면 지움 */
+function storeCustomMark_(email, plan) {
+  var sp = PropertiesService.getScriptProperties(), k = 'RCC_' + norm_(email);
+  if (plan === '맞춤형') sp.setProperty(k, '1'); else sp.deleteProperty(k);
+}
 var STORE_TIPS = { ad_tip_coffee: 1, ad_tip_cake: 2, ad_tip_big: 3 };   // 상품 → 커피 잔 수
 var TIP_COL = 17, TIP_HEAD = '커피 응원';      // Q열
 var STORE_COL = 18, STORE_HEAD = '스토어';     // R열: 마지막 스토어 결제 상태 (관리자 참고용)
@@ -154,13 +169,14 @@ function rcEvent_(ev) {
     }
 
     var plan = STORE_SUBS[prod];
-    if (type === 'PRODUCT_CHANGE') {                // 올리기(기본→상급)는 바로, 내리기는 다음 갱신(RENEWAL)에서
+    if (type === 'PRODUCT_CHANGE') {                // 올리기(기본→상급→맞춤형)는 바로, 내리기 · 같은 등급은 다음 갱신(RENEWAL)에서
       var np = STORE_SUBS[rcProd_(ev.new_product_id)];
-      if (np !== '상급') return 'change later';
+      if (!np || planRank_(np) <= planRank_(plan)) return 'change later';
       plan = np;
     }
     if (!plan) return 'skip ' + prod;
     var comp = /^(comp|max)$/.test(plan_(r)) || email === OWNER;   // 12-28 맘껏도 그대로
+    var keep = !comp && keepCustom_(sh, row, plan, email);   // 2027-01-02 관리자가 정한 맞춤형
     var exp = ev.expiration_at_ms ? Utilities.formatDate(new Date(+ev.expiration_at_ms), 'Asia/Seoul', 'yyyy-MM-dd') : '';
     var tag = { INITIAL_PURCHASE: '구독 시작', RENEWAL: '갱신', PRODUCT_CHANGE: '등급 변경', CANCELLATION: '해지 예약', UNCANCELLATION: '해지 취소',
       EXPIRATION: '만료', BILLING_ISSUE: '결제 문제', SUBSCRIPTION_EXTENDED: '연장', SUBSCRIPTION_PAUSED: '일시 중지', TEMPORARY_ENTITLEMENT_GRANT: '임시 이용' }[type] || type;
@@ -169,13 +185,13 @@ function rcEvent_(ev) {
     if (type === 'RENEWAL' && ev.is_trial_conversion) tag = '체험 끝 첫 결제';
 
     if (!comp) {
-      if (type !== 'CANCELLATION' && type !== 'BILLING_ISSUE' && type !== 'SUBSCRIPTION_PAUSED') sh.getRange(row, 11).setValue(plan);
-      if (exp) sh.getRange(row, 4).setValue(exp);
+      if (!keep && type !== 'CANCELLATION' && type !== 'BILLING_ISSUE' && type !== 'SUBSCRIPTION_PAUSED') { sh.getRange(row, 11).setValue(plan); storeCustomMark_(email, plan); }
+      if (exp && !keep) sh.getRange(row, 4).setValue(exp);
       if (/대기|신청/.test(r.st)) { sh.getRange(row, 3).setValue('활성'); sh.getRange(row, 14).setValue(today_()); }
     }
     if (ev.period_type === 'TRIAL') { if (exp) storeTrialSet_(email, exp); }
     else if (ev.period_type || type === 'EXPIRATION') storeTrialSet_(email, '');   // 체험 끝 첫 결제·정상 갱신·만료 → 체험 표시 지움
-    note_(sh, row, store + ' ' + plan + ' ' + tag + (exp ? ' ~' + exp : '') + (comp ? ' (영구·관리자: 등급 그대로)' : ''));
+    note_(sh, row, store + ' ' + plan + ' ' + tag + (exp ? ' ~' + exp : '') + (comp ? ' (영구·관리자: 등급 그대로)' : keep ? ' (맞춤형: 등급 · 만료일 그대로)' : ''));
     CacheService.getScriptCache().remove('roster');
     return tag;
   } finally { storeDone_(lock); }
@@ -218,7 +234,7 @@ function rcSync_(email) {
     if (subs[id].refunded_at) x = Math.min(x, Date.parse(subs[id].refunded_at) || x);
     if (x > lastX) lastX = x;
     if (x > now && String(subs[id].period_type || '').toLowerCase() === 'trial') trialX = Math.max(trialX, x);
-    if (x > now && (!best || plan === '상급' || (best !== '상급' && x > bestX))) { best = plan; bestX = Math.max(bestX, x); }
+    if (x > now && (!best || planRank_(plan) > planRank_(best) || (planRank_(plan) === planRank_(best) && x > bestX))) { best = plan; bestX = Math.max(bestX, x); }
   }
   var cups = 0, ns = sub.non_subscriptions || {};
   for (var pid in ns) if (STORE_TIPS[rcProd_(pid)]) cups += STORE_TIPS[rcProd_(pid)] * (ns[pid] || []).length;
@@ -226,14 +242,15 @@ function rcSync_(email) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var r = storeRow_(email, 'app'), sh = rosterSheet_(), comp = /^(comp|max)$/.test(plan_(r)) || email === OWNER;
-    if (!comp && (best || lastX)) {
-      if (best) sh.getRange(r.row, 11).setValue(best);
+    var keep = !comp && keepCustom_(sh, r.row, best, email);   // 2027-01-02 관리자가 정한 맞춤형은 그대로
+    if (!comp && !keep && (best || lastX)) {
+      if (best) { sh.getRange(r.row, 11).setValue(best); storeCustomMark_(email, best); }
       sh.getRange(r.row, 4).setValue(Utilities.formatDate(new Date(best ? bestX : lastX), 'Asia/Seoul', 'yyyy-MM-dd'));
       if (/대기|신청/.test(r.st)) { sh.getRange(r.row, 3).setValue('활성'); sh.getRange(r.row, 14).setValue(today_()); }
     }
     storeTrialSet_(email, trialX ? Utilities.formatDate(new Date(trialX), 'Asia/Seoul', 'yyyy-MM-dd') : '');
     if (cups > (r.tips || 0)) { head_(sh, TIP_COL, TIP_HEAD); sh.getRange(r.row, TIP_COL).setValue(cups); }
-    if (best || lastX) note_(sh, r.row, '스토어 확인 ' + today_() + ': ' + (best ? best + ' ~' + Utilities.formatDate(new Date(bestX), 'Asia/Seoul', 'yyyy-MM-dd') : '구독 없음(만료)'));
+    if (best || lastX) note_(sh, r.row, '스토어 확인 ' + today_() + ': ' + (best ? best + ' ~' + Utilities.formatDate(new Date(bestX), 'Asia/Seoul', 'yyyy-MM-dd') : '구독 없음(만료)') + (keep ? ' (맞춤형: 등급 · 만료일 그대로)' : ''));
     CacheService.getScriptCache().remove('roster');
   } finally { storeDone_(lock); }
   return store_(email);
@@ -283,10 +300,10 @@ function appEnter_(email, extra) {
     if (!r) {
       var nm = typeof realName_ === 'function' ? realName_(extra) : String((extra && extra.name) || '').trim();   // v5.5.4: real name
       if (!nm) throw new Error('need:name');
-      var via = String((extra && extra.via) || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]+/g, ' ').trim().slice(0, 40);   // 12-28 줄바꿈 · 안 보이는 글자 빼기
-      sh.appendRow([email, nm, '활성', '', '스토어 앱 가입', today_(), '', via ? '소개: ' + via : '', '', refCode_(email), '무료', '', '', today_()]);
-      storeTell_('스토어 앱 새 가입: ' + nm + (via ? ' · 소개 ' + via : '') + ' (' + email + ')',
-        '실명: ' + nm + '\n소개해 준 분: ' + (via || '(안 적음)') + '\n로그인 주소: ' + email + '\n\n스토어 앱에서 가입했습니다 (무료로 바로 시작).');
+      // 2027-01-02 오너 01-01: '소개해 준 분'은 받지 않음 (예전 앱이 via 를 보내도 적지 않음)
+      sh.appendRow([email, nm, '활성', '', '스토어 앱 가입', today_(), '', '', '', refCode_(email), '무료', '', '', today_()]);
+      storeTell_('스토어 앱 새 가입: ' + nm + ' (' + email + ')',
+        '실명: ' + nm + '\n로그인 주소: ' + email + '\n\n스토어 앱에서 가입했습니다 (무료로 바로 시작).');
     } else if (/대기|신청/.test(r.st)) {
       sh.getRange(r.row, 3).setValue('활성'); sh.getRange(r.row, 14).setValue(today_());
       sh.getRange(r.row, 5).setValue(String(sh.getRange(r.row, 5).getValue()) + ' → 앱에서 시작 ' + today_());
@@ -331,7 +348,7 @@ function delAcct_(email) {
   } finally { storeDone_(lock); }   // 아래 정리(myWipe_)도 같은 잠금을 잡으므로 먼저 풂
   try { if (typeof convDir_ === 'function') { var cd = convDir_(email, false); if (cd) cd.setTrashed(true); } } catch (x) { }   // v5.8.0 '내 대화' 저장 폴더
   try { if (typeof myWipe_ === 'function') myWipe_(email); } catch (x) { }   // v5.14.2+ 나만의 드라마: 직접 적은 역할 글·참고 지침·참고 파일·만든 드라마 (Code.gs 가 정의)
-  var sp = PropertiesService.getScriptProperties(); ['RCT_', 'ADD_'].forEach(function (k) { sp.deleteProperty(k + email); }); try { sp.deleteProperty('RCU_' + rcId_(email)); rcTodo_(email, 1); } catch (x) { }   // 체험 끝 날짜 · 광고로 연 Day
+  var sp = PropertiesService.getScriptProperties(); ['RCT_', 'ADD_', 'RCC_'].forEach(function (k) { sp.deleteProperty(k + email); }); try { sp.deleteProperty('RCU_' + rcId_(email)); rcTodo_(email, 1); } catch (x) { }   // 체험 끝 날짜 · 광고로 연 Day
   storeTell_('계정 삭제: ' + email, email + ' 님이 앱에서 계정을 삭제했습니다. 명단에서 지웠습니다.');
   return { deleted: true };
 }
