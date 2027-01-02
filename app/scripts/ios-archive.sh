@@ -10,7 +10,8 @@ mkdir -p "$OUT"
 
 xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
   -archivePath "$ARC" -derivedDataPath "$OUT/dd" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > "$LOG" 2>&1 \
-  || { grep -E 'error:|\*\* ARCHIVE' "$LOG" || tail -40 "$LOG"; exit 1; }
+  || { grep -E 'error:|duplicate symbol|\*\* ARCHIVE' "$LOG" || tail -40 "$LOG"
+       grep -E 'error:|duplicate symbol' "$LOG" | sort -u | head -8 | sed 's/^/::error::/' || true; exit 1; }
 
 APP="$ARC/Products/Applications/App.app"
 test -f "$APP/PrivacyInfo.xcprivacy" || { echo "✗ PrivacyInfo.xcprivacy 가 앱에 없음"; exit 1; }

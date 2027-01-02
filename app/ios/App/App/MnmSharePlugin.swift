@@ -4,9 +4,9 @@ import UIKit
 /// 기능개선 35: 공유로 받은 것(ShareBox)을 화면이 묻고 · 나누어 읽고 · 지움. 안드로이드 SharePlugin 과 같은 부름
 /// list() → {items:[{id, batch, kind, name, type, size, at, text?, subject?}]} · read({id, at, len}) → {data(base64), at, n, size, eof}
 /// del({ids}) → {n} · clear() · 알림 'shared' {n} (앱이 켜져 있는 동안 새로 받은 것이 있으면, 앱으로 돌아올 때)
-@objc(SharePlugin)
-public class SharePlugin: CAPPlugin, CAPBridgedPlugin {
-    public let identifier = "SharePlugin"
+@objc(MnmSharePlugin)   // @capacitor/share 의 SharePlugin(보내기)과 이름이 겹치지 않게
+public class MnmSharePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "MnmSharePlugin"
     public let jsName = "MnmShare"
     public let pluginMethods: [CAPPluginMethod] = ["list", "read", "del", "clear"].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
     private let q = DispatchQueue(label: "mnm.share")

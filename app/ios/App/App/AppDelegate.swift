@@ -84,7 +84,7 @@ class MainViewController: CAPBridgeViewController {
 
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(VaultKeyPlugin())   // 비밀 자료함 보안 칩 열쇠 (native/vaultkey.js) – 1.0.7
-        bridge?.registerPluginInstance(SharePlugin())   // 다른 앱의 공유로 받은 것 (MnmShare) – 1.0.24
+        bridge?.registerPluginInstance(MnmSharePlugin())   // 다른 앱의 공유로 받은 것 (MnmShare) – 1.0.24
         bridge?.registerPluginInstance(VaultBioPlugin())   // 비밀 자료함 지문·얼굴 열쇠 (KDP_VKEY.bio) – 1.0.8
     }
 }
