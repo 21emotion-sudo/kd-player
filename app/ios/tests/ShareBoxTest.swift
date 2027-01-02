@@ -22,9 +22,9 @@ import Foundation
         func err(_ i: String, _ a: Int64) -> ShareBox.Bad? { do { _ = try b.read(i, at: a, len: 10); return nil } catch { return error as? ShareBox.Bad } }
         ok("잘못된 번호 · 자리", err("../원본", 0) == .bad && err(id, -1) == .bad && err(id, 1_300_001) == .bad && err(String(repeating: "a", count: 24), 0) == .gone)
         ok("원본은 그대로", try Data(contentsOf: f) == D)
-        let other = b.add(text: "다른 묶음", subject: nil, batch: "b2")!
+        t += 10; let other = b.add(text: "다른 묶음", subject: nil, batch: "b2")!
         let sent = b.send("b1", to: ["r1", "me"]), size2 = try b.read(id, at: 0, len: 10).1
-        ok("보낼 곳은 그 묶음에만 · 파일은 그대로", sent && b.list().filter { ($0["to"] as? [String]) == ["r1", "me"] }.count == 2 && b.list().last?["to"] == nil && size2 == Int64(D.count))
+        ok("보낼 곳은 그 묶음에만 · 파일은 그대로", sent && b.list().filter { ($0["to"] as? [String]) == ["r1", "me"] }.count == 2 && b.list().filter { $0["batch"] as? String == "b2" && $0["to"] == nil }.count == 1 && size2 == Int64(D.count))
         ok("없는 묶음", !b.send("zz", to: ["r1"])); _ = b.del([other])
         ok("지우기", b.del([id, id, "../원본"]) == 2 - 1 && b.list().count == 1 && b.del([tx]) == 1 && left() == 0)
         ok("빈 글은 안 받음", b.add(text: " \n", subject: nil, batch: "x") == nil && left() == 0)
