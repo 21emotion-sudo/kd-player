@@ -242,6 +242,7 @@ public class CallPlugin extends Plugin {
     public void off(PluginCall call) {
         getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().remove("fcm").remove("picUrl").remove("picTok").remove("rejUrl").remove("upUrl").apply();
         RingService.web = false; RingService.cancel(getContext());
+        try { ShareBox.clear(getContext()); } catch (Exception e) { }   // 1.0.24 공유로 받아 둔 것도 지움 (로그아웃 · 계정 지우기)
         try {
             com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken().addOnCompleteListener(t -> call.resolve(new JSObject().put("ok", t.isSuccessful())));
         } catch (Throwable e) { call.resolve(new JSObject().put("ok", false).put("why", "nofcm")); }

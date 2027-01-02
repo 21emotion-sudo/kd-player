@@ -1,47 +1,38 @@
 package com.airportdiaries.app;
 
 import android.util.Base64;
-import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import org.json.JSONArray;
 
-/* 1.0.24 기능개선 35: 공유로 받은 것 (ShareBox) 을 화면이 묻고 · 나누어 읽고 · 지움.
-   list() → {items:[{id, batch, kind:image|video|audio|pdf|file|text, name, type, size, at, text?, subject?}]}
-   read({id, at, len}) → {data(base64), at, n, size, eof}   (len 최대 512KB)
-   del({ids:[…]}) → {n} · clear() · 알림 'shared' {n} (앱이 켜져 있을 때 새로 받으면 · 화면이 늦게 붙어도 한 번은 받음) */
+/* 1.0.24 기능개선 35: 공유로 받은 묶음 (ShareBox) — 관리 01-02 모양 (아이폰과 같음)
+   list() → {at, text, items:[{id, name, mime, size}], over} · read({id, off, len}) → {d} (len ≤ 786432 · 끝이면 짧게)
+   done({at}) → {ok} 그때 받은 것만 지움 · clear() 모두 지움 · 알림 'share' {} (앱이 켜진 채 새로 받았을 때) */
 @CapacitorPlugin(name = "MnmShare")
 public class SharePlugin extends Plugin {
     static volatile SharePlugin inst;
-    @Override public void load() { inst = this; new Thread(() -> ShareBox.trim(getContext(), null), "mnm-share-trim").start(); }
-    static void ping(int n) { SharePlugin p = inst; if (p != null) try { p.notifyListeners("shared", new JSObject().put("n", n), true); } catch (Exception e) { } }
+    @Override public void load() { inst = this; new Thread(() -> ShareBox.sweep(getContext()), "mnm-share-sweep").start(); }
+    static void ping() { SharePlugin p = inst; if (p != null) try { p.notifyListeners("share", new JSObject(), false); } catch (Exception e) { } }
 
     @PluginMethod
     public void list(PluginCall call) {
-        getBridge().execute(() -> {
-            try { JSArray a = new JSArray(); JSONArray l = ShareBox.list(getContext()); for (int i = 0; i < l.length(); i++) a.put(l.get(i)); call.resolve(new JSObject().put("items", a)); }
-            catch (Exception e) { call.reject("list"); }
-        });
+        getBridge().execute(() -> { try { call.resolve(JSObject.fromJSONObject(ShareBox.list(getContext()))); } catch (Exception e) { call.reject("list"); } });
     }
     @PluginMethod
     public void read(PluginCall call) {
-        final String id = call.getString("id", ""); final long at = call.getLong("at", 0L); final int len = call.getInt("len", 256 * 1024);
+        final String id = call.getString("id", ""); final long off = call.getLong("off", 0L); final int len = call.getInt("len", ShareBox.MAX_READ);
         getBridge().execute(() -> {
-            try {
-                long size = ShareBox.size(getContext(), id);
-                byte[] b = ShareBox.read(getContext(), id, at, len);
-                call.resolve(new JSObject().put("data", Base64.encodeToString(b, Base64.NO_WRAP)).put("at", at).put("n", b.length).put("size", size).put("eof", at + b.length >= size));
-            } catch (java.io.FileNotFoundException e) { call.reject("gone"); }
+            try { call.resolve(new JSObject().put("d", Base64.encodeToString(ShareBox.read(getContext(), id, off, len), Base64.NO_WRAP))); }
+            catch (java.io.FileNotFoundException e) { call.reject("gone"); }
             catch (Exception e) { call.reject("bad"); }
         });
     }
     @PluginMethod
-    public void del(PluginCall call) {
-        JSArray ids = call.getArray("ids"); final JSONArray l = ids == null ? new JSONArray() : ids;
-        getBridge().execute(() -> call.resolve(new JSObject().put("n", ShareBox.del(getContext(), l))));
+    public void done(PluginCall call) {
+        final long at = call.getLong("at", 0L);
+        getBridge().execute(() -> call.resolve(new JSObject().put("ok", ShareBox.done(getContext(), at))));
     }
     @PluginMethod
     public void clear(PluginCall call) { getBridge().execute(() -> { ShareBox.clear(getContext()); call.resolve(); }); }
