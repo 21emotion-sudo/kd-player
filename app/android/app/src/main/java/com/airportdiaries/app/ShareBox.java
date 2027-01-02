@@ -20,7 +20,7 @@ final class ShareBox {
     static long MAX_SHARE = 1L << 30;                  // 1.0.25 한 번 공유에 모두 1GB
     static long MAX_TOTAL = 1200L << 20;               // 쌓인 것 모두 1.2GB (1.0.24 300MB – 큰 동영상 하나에 앞의 것이 다 지워지지 않게)
     static long READ_MAX = 100L << 20;                 // read() 는 100MB 이하만 (더 큰 것은 url – 옛 화면이 큰 것을 메모리에 모으지 않게)
-    static long MAX_LEN_MS = 210000;                   // 1.0.25 동영상 길이 3분 30초까지 (대화방은 3분)
+    static long MAX_LEN_MS = 1200000;                  // 1.0.25 동영상 길이 20분까지 (넉넉히 · 정확한 한도는 대화방 화면이 정하고 알림 – 관리 01-02)
     static long KEEP_FREE = 200L << 20;                // 담은 뒤에도 남겨 둘 자리
     static java.util.function.ToLongFunction<File> FREE = File::getUsableSpace;   // 시험에서 바꿈
     static final int MAX_TEXT = 100000;                // 글 10만 자

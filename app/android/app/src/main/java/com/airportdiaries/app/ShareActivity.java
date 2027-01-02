@@ -105,7 +105,7 @@ public class ShareActivity extends Activity {
     /** 하나도 못 담았을 때 알림 */
     static String whyText(String w) {
         switch (w == null ? "" : w) {
-            case "long": return "동영상이 너무 길어요 (3분까지 보낼 수 있어요)";
+            case "long": return "동영상이 너무 길어요";
             case "big": return "파일이 너무 커요 (동영상 1GB · 그 밖의 파일 100MB까지)";
             case "space": return "휴대폰 저장 공간이 모자라요";
             case "count": return "한 번에 20개까지 보낼 수 있어요";

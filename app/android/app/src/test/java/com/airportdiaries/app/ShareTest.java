@@ -124,11 +124,11 @@ public class ShareTest {
         Src.type = "application/zip"; assertEquals(0, ShareActivity.take(c, uris1(), null, null, null)); assertEquals("big", ShareActivity.lastWhy);
     }
     @Test public void long_video_not_copied_and_reason_kept() throws Exception {
-        Src.type = "video/mp4"; ShareActivity.DUR = (x, u) -> 211_000L;
+        Src.type = "video/mp4"; ShareActivity.DUR = (x, u) -> 1_200_001L;
         assertEquals(0, ShareActivity.take(c, uris1(), null, null, null)); assertEquals("long", ShareActivity.lastWhy);
         assertEquals(0, ShareBox.list(c).length());
         assertEquals("long", ShareBox.skipTake(c).getJSONObject(0).getString("why"));   // 하나도 못 담아도 까닭은 실음
-        ShareActivity.DUR = (x, u) -> 180_000L; assertEquals(1, ShareActivity.take(c, uris1(), null, null, null));
+        ShareActivity.DUR = (x, u) -> 1_200_000L; assertEquals(1, ShareActivity.take(c, uris1(), null, null, null));
         ShareActivity.DUR = (x, u) -> -1L; assertEquals(1, ShareActivity.take(c, uris1(), null, null, null));   // 길이를 못 읽으면 그대로
     }
     @Test public void space_checked_before_copy() throws Exception {
