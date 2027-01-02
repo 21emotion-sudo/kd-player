@@ -71,6 +71,7 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+        <activity android:name=".VideoBenchActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />   <!-- 1.0.26 벨 점검 숨은 줄 동영상 견주기 -->
         <activity android:name=".IncomingActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:taskAffinity="com.airportdiaries.app.incoming" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <service android:name=".CallService" android:exported="false" android:foregroundServiceType="microphone" />
     </application>

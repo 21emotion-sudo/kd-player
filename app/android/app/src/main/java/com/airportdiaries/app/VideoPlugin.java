@@ -1,35 +1,15 @@
 package com.airportdiaries.app;
 
-import android.media.MediaExtractor;
-import android.media.MediaFormat;
-import android.media.MediaMetadataRetriever;
 import android.os.Handler;
 import android.os.Looper;
-import androidx.media3.common.Effect;
-import androidx.media3.common.MediaItem;
-import androidx.media3.common.MimeTypes;
-import androidx.media3.effect.FrameDropEffect;
-import androidx.media3.effect.Presentation;
-import androidx.media3.transformer.AudioEncoderSettings;
-import androidx.media3.transformer.Composition;
-import androidx.media3.transformer.DefaultEncoderFactory;
-import androidx.media3.transformer.EditedMediaItem;
-import androidx.media3.transformer.EditedMediaItemSequence;
-import androidx.media3.transformer.Effects;
-import androidx.media3.transformer.ExportException;
-import androidx.media3.transformer.ExportResult;
-import androidx.media3.transformer.InAppMp4Muxer;
 import androidx.media3.transformer.ProgressHolder;
 import androidx.media3.transformer.Transformer;
-import androidx.media3.transformer.VideoEncoderSettings;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 
 /* 1.0.26 MnmVideo: 공유로 받은 동영상을 휴대폰 칩으로 줄임 (VideoShrink 규칙 · 관리 01-02)
    shrink({id, limit, sec, vbps?}) → {ok:true, id, url, size, w, h, vbps, ms} | {ok:false, why: busy|gone|bad|long|small|big|notsmaller|stuck|stop|fail}
@@ -58,26 +38,8 @@ public class VideoPlugin extends Plugin {
         if (src == null || dst == null) { no(call, "bad"); return; }
         if (!src.exists()) { no(call, "gone"); return; }
         VideoShrink.sweep(getContext(), System.currentTimeMillis());
-        int W = 0, H = 0; boolean avc = false, audio = false; double fps = 0, dur = 0;
-        MediaMetadataRetriever r = new MediaMetadataRetriever();
-        try {
-            r.setDataSource(src.getAbsolutePath());
-            W = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)); H = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
-            int rot = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)); if (rot == 90 || rot == 270) { int t = W; W = H; H = t; }
-            dur = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)) / 1000.0;
-            if (android.os.Build.VERSION.SDK_INT >= 28) { int fc = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT)); if (fc > 0 && dur > 0) fps = fc / dur; }
-        } catch (Exception e) { no(call, "bad"); return; } finally { try { r.release(); } catch (Exception e) { } }
-        MediaExtractor x = new MediaExtractor();
-        try {
-            x.setDataSource(src.getAbsolutePath());
-            for (int i = 0; i < x.getTrackCount(); i++) {
-                MediaFormat f = x.getTrackFormat(i); String m = f.getString(MediaFormat.KEY_MIME);
-                if (m == null) continue;
-                if (m.startsWith("video/")) { avc = MimeTypes.VIDEO_H264.equals(m); if (fps <= 0 && f.containsKey(MediaFormat.KEY_FRAME_RATE)) try { fps = f.getInteger(MediaFormat.KEY_FRAME_RATE); } catch (Exception e) { fps = f.getFloat(MediaFormat.KEY_FRAME_RATE); } }
-                if (m.startsWith("audio/")) audio = true;
-            }
-        } catch (Exception e) { } finally { x.release(); }
-        VideoShrink.Plan p = VideoShrink.plan(limit, sec > 0 ? sec : dur, vbps, W, H, src.length(), avc, audio, fps);
+        VideoShrink.Info in; try { in = VideoShrink.probe(src); } catch (Exception e) { no(call, "bad"); return; }
+        VideoShrink.Plan p = VideoShrink.plan(limit, sec > 0 ? sec : in.dur, vbps, in.W, in.H, src.length(), in.avc, in.audio, in.fps);
         if (!p.ok()) { no(call, p.why); return; }
         synchronized (this) { if (cur != null) { no(call, "busy"); return; } cur = call; curId = id; }
         call.setKeepAlive(true);
@@ -87,31 +49,17 @@ public class VideoPlugin extends Plugin {
 
     private void start(File src, File out, VideoShrink.Plan p, long limit, long srcSize) {
         try {
-            List<Effect> fx = new ArrayList<>();
-            if (p.fps30) fx.add(FrameDropEffect.createDefaultFrameDropEffect(30f));
-            fx.add(Presentation.createForWidthAndHeight(p.w, p.h, Presentation.LAYOUT_SCALE_TO_FIT));
-            EditedMediaItem item = new EditedMediaItem.Builder(MediaItem.fromUri(android.net.Uri.fromFile(src))).setEffects(new Effects(new ArrayList<>(), fx)).build();
-            Composition comp = new Composition.Builder(new EditedMediaItemSequence.Builder(item).build()).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL).build();
-            DefaultEncoderFactory enc = new DefaultEncoderFactory.Builder(getContext())
-                .setRequestedVideoEncoderSettings(new VideoEncoderSettings.Builder().setBitrate(p.vbps).build())
-                .setRequestedAudioEncoderSettings(new AudioEncoderSettings.Builder().setBitrate(VideoShrink.AUDIO_BPS).build())
-                .setEnableFallback(true).build();
-            tf = new Transformer.Builder(getContext()).setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC)
-                .setEncoderFactory(enc).setMuxerFactory(new InAppMp4Muxer.Factory(VideoShrink::strip)).setLooper(Looper.getMainLooper())
-                .addListener(new Transformer.Listener() {
-                    @Override public void onCompleted(Composition c, ExportResult res) {
-                        long sz = out.length();
-                        if (sz <= 0) { end("fail", null); out.delete(); return; }
-                        if (sz > limit) { out.delete(); end("big", null); return; }
-                        if (sz >= srcSize) { out.delete(); end("notsmaller", null); return; }
-                        JSObject o = new JSObject().put("ok", true).put("id", curId).put("size", sz).put("w", res.width > 0 ? res.width : p.w).put("h", res.height > 0 ? res.height : p.h).put("vbps", p.vbps).put("ms", System.currentTimeMillis() - t0)
-                            .put("url", getBridge().getLocalUrl() + "/_capacitor_file_" + out.getAbsolutePath());
-                        end(null, o);
-                    }
-                    @Override public void onError(Composition c, ExportResult res, ExportException e) { out.delete(); end("fail", null); }
-                }).build();
             t0 = lastMove = System.currentTimeMillis(); lastP = -1;
-            tf.start(comp, out.getAbsolutePath());
+            tf = VideoShrink.run(getContext(), src, out, p, (res, ok) -> {
+                if (!ok) { out.delete(); end("fail", null); return; }
+                long sz = out.length();
+                if (sz <= 0) { end("fail", null); out.delete(); return; }
+                if (sz > limit) { out.delete(); end("big", null); return; }
+                if (sz >= srcSize) { out.delete(); end("notsmaller", null); return; }
+                JSObject o = new JSObject().put("ok", true).put("id", curId).put("size", sz).put("w", res.width > 0 ? res.width : p.w).put("h", res.height > 0 ? res.height : p.h).put("vbps", p.vbps).put("ms", System.currentTimeMillis() - t0)
+                    .put("url", getBridge().getLocalUrl() + "/_capacitor_file_" + out.getAbsolutePath());
+                end(null, o);
+            });
             main.postDelayed(tick, 500);
         } catch (Throwable e) { out.delete(); end("fail", null); }
     }
@@ -156,5 +104,4 @@ public class VideoPlugin extends Plugin {
     @Override protected void handleOnDestroy() { if (me == this) me = null; main.post(() -> stopNow("stop")); }
 
     private static void no(PluginCall c, String why) { c.resolve(new JSObject().put("ok", false).put("why", why)); }
-    private static int num(String s) { try { return s == null ? 0 : (int) Math.round(Double.parseDouble(s)); } catch (Exception e) { return 0; } }
 }

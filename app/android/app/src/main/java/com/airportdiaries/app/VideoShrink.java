@@ -1,6 +1,28 @@
 package com.airportdiaries.app;
 
 import android.content.Context;
+import android.media.MediaExtractor;
+import android.media.MediaFormat;
+import android.media.MediaMetadataRetriever;
+import android.os.Looper;
+import androidx.media3.common.Effect;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.effect.FrameDropEffect;
+import androidx.media3.effect.Presentation;
+import androidx.media3.transformer.AudioEncoderSettings;
+import androidx.media3.transformer.Composition;
+import androidx.media3.transformer.DefaultEncoderFactory;
+import androidx.media3.transformer.EditedMediaItem;
+import androidx.media3.transformer.EditedMediaItemSequence;
+import androidx.media3.transformer.Effects;
+import androidx.media3.transformer.ExportException;
+import androidx.media3.transformer.ExportResult;
+import androidx.media3.transformer.InAppMp4Muxer;
+import androidx.media3.transformer.Transformer;
+import androidx.media3.transformer.VideoEncoderSettings;
+import java.util.ArrayList;
+import java.util.List;
 import androidx.media3.common.Metadata;
 import androidx.media3.container.Mp4OrientationData;
 import java.io.File;
@@ -47,5 +69,51 @@ final class VideoShrink {
         int n = 0; File[] fs = dir(c).listFiles(); if (fs == null) return 0;
         for (File f : fs) if (now - f.lastModified() > KEEP_MS && f.delete()) n++;
         return n;
+    }
+
+    /** 영상 정보: 보이는 방향의 가로 · 세로, 회전, 길이(초), 초당 프레임, H.264 인지, 소리가 있는지 */
+    static final class Info { int W, H, rot; double dur, fps; boolean avc, audio; }
+    static Info probe(File f) throws Exception {
+        Info n = new Info(); MediaMetadataRetriever r = new MediaMetadataRetriever();
+        try {
+            r.setDataSource(f.getAbsolutePath());
+            n.W = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)); n.H = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+            n.rot = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)); if (n.rot == 90 || n.rot == 270) { int t = n.W; n.W = n.H; n.H = t; }
+            n.dur = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)) / 1000.0;
+            if (android.os.Build.VERSION.SDK_INT >= 28) { int fc = num(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT)); if (fc > 0 && n.dur > 0) n.fps = fc / n.dur; }
+        } finally { try { r.release(); } catch (Exception e) { } }
+        MediaExtractor x = new MediaExtractor();
+        try {
+            x.setDataSource(f.getAbsolutePath());
+            for (int i = 0; i < x.getTrackCount(); i++) {
+                MediaFormat m = x.getTrackFormat(i); String t = m.getString(MediaFormat.KEY_MIME); if (t == null) continue;
+                if (t.startsWith("video/")) { n.avc = MimeTypes.VIDEO_H264.equals(t); if (n.fps <= 0 && m.containsKey(MediaFormat.KEY_FRAME_RATE)) try { n.fps = m.getInteger(MediaFormat.KEY_FRAME_RATE); } catch (Exception e) { try { n.fps = m.getFloat(MediaFormat.KEY_FRAME_RATE); } catch (Exception e2) { } } }
+                if (t.startsWith("audio/")) n.audio = true;
+            }
+        } catch (Exception e) { } finally { x.release(); }
+        return n;
+    }
+    static int num(String s) { try { return s == null ? 0 : (int) Math.round(Double.parseDouble(s)); } catch (Exception e) { return 0; } }
+
+    interface Done { void done(ExportResult res, boolean ok); }
+    /** 줄이기 시작 (메인 스레드에서) · 돌아온 Transformer 로 진행을 보고 멈춤 */
+    static Transformer run(Context c, File src, File out, Plan p, Done d) {
+        List<Effect> fx = new ArrayList<>();
+        if (p.fps30) fx.add(FrameDropEffect.createDefaultFrameDropEffect(30f));
+        fx.add(Presentation.createForWidthAndHeight(p.w, p.h, Presentation.LAYOUT_SCALE_TO_FIT));
+        EditedMediaItem item = new EditedMediaItem.Builder(MediaItem.fromUri(android.net.Uri.fromFile(src))).setEffects(new Effects(new ArrayList<>(), fx)).build();
+        Composition comp = new Composition.Builder(new EditedMediaItemSequence.Builder(item).build()).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL).build();
+        DefaultEncoderFactory enc = new DefaultEncoderFactory.Builder(c)
+            .setRequestedVideoEncoderSettings(new VideoEncoderSettings.Builder().setBitrate(p.vbps).build())
+            .setRequestedAudioEncoderSettings(new AudioEncoderSettings.Builder().setBitrate(AUDIO_BPS).build())
+            .setEnableFallback(true).build();
+        Transformer t = new Transformer.Builder(c).setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC)
+            .setEncoderFactory(enc).setMuxerFactory(new InAppMp4Muxer.Factory(VideoShrink::strip)).setLooper(Looper.getMainLooper())
+            .addListener(new Transformer.Listener() {
+                @Override public void onCompleted(Composition cc, ExportResult res) { d.done(res, true); }
+                @Override public void onError(Composition cc, ExportResult res, ExportException e) { d.done(res, false); }
+            }).build();
+        out.delete(); t.start(comp, out.getAbsolutePath());
+        return t;
     }
 }

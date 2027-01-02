@@ -37,6 +37,7 @@ final class BellCheck {
     }
 
     static void maybe(Activity a, Intent i) {
+        if (i != null && i.getIntExtra("mnmBench", 0) == 1) { i.removeExtra("mnmBench"); if (RingService.keyOk(a, i)) a.getWindow().getDecorView().postDelayed(() -> VideoBenchActivity.web(a), 600); return; }   // 1.0.26 동영상 견주기 2단계
         if (i == null || i.getIntExtra("mnmCheck", 0) != 1) return; if (!RingService.keyOk(a, i)) { i.removeExtra("mnmCheck"); return; }
         i.removeExtra("mnmCheck");
         a.getWindow().getDecorView().post(() -> {
@@ -116,8 +117,9 @@ final class BellCheck {
             if (!AudioSnap.last.isEmpty()) b.append("\n   소리 (시작 6초 뒤): ").append(AudioSnap.last);   // 1.0.25 (관리) 녹음 원 · 기기 AEC/NS · 재생 용도
         } catch (Throwable e) { }
         if (ct != null && !ct.isEmpty() && !"null".equals(ct)) { String t = ct.length() > 900 ? ct.substring(0, 900) + "…" : ct; b.append("\n받기까지 단계별 때: ").append(t); }
+        b.append("\n\n([닫기]를 길게 누르면 동영상 견주기)");   // 1.0.26
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");
-        new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())
+        final AlertDialog dlg = new AlertDialog.Builder(a).setTitle("전화 벨 점검 (" + Build.MANUFACTURER + " · 안드로이드 " + Build.VERSION.RELEASE + ")").setMessage(b.toString())
             .setPositiveButton("벨 시험 (5초)", (d, w) -> RingService.ring(a, "", 5000))
             .setNeutralButton(fs ? "알림 설정" : "전화 화면 허용", (d, w) -> {
                 try {
@@ -127,6 +129,8 @@ final class BellCheck {
                     a.startActivity(i);
                 } catch (Throwable e) { }
             })
-            .setNegativeButton("닫기", null).show();
+            .setNegativeButton("닫기", null).create();
+        dlg.setOnShowListener(x -> { try { dlg.getButton(AlertDialog.BUTTON_NEGATIVE).setOnLongClickListener(v -> { dlg.dismiss(); a.startActivity(new Intent(a, VideoBenchActivity.class)); return true; }); } catch (Throwable e) { } });   // 1.0.26 숨은 줄: 동영상 견주기
+        dlg.show();
     }
 }
