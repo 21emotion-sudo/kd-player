@@ -41,13 +41,19 @@ public class VideoPlugin extends Plugin {
     private final Handler main = new Handler(Looper.getMainLooper());
     private Transformer tf; private PluginCall cur; private String curId; private long t0, lastMove; private float lastP = -1;
 
-    @Override public void load() { try { VideoShrink.sweep(getContext(), System.currentTimeMillis()); } catch (Exception e) { } }
+    private static volatile VideoPlugin me;
+    /** 1.0.26 통화가 시작되면 줄이기를 멈추고 stop 으로 답함 (통화 소리 시험 전까지 · 관리 01-02) */
+    static void callStarted() { VideoPlugin p = me; if (p != null) p.main.post(() -> p.stopNow("stop")); }
+    static java.util.function.BooleanSupplier IN_CALL = () -> CallPlugin.inCall;
+
+    @Override public void load() { me = this; try { VideoShrink.sweep(getContext(), System.currentTimeMillis()); } catch (Exception e) { } }
 
     @PluginMethod
     public void shrink(PluginCall call) {
         String id = call.getString("id", ""); long limit = call.getLong("limit", 0L) == null ? 0 : call.getLong("limit", 0L);
         double sec = call.getDouble("sec", 0.0) == null ? 0 : call.getDouble("sec", 0.0); int vbps = call.getInt("vbps", 0) == null ? 0 : call.getInt("vbps", 0);
         synchronized (this) { if (cur != null) { no(call, "busy"); return; } }
+        if (IN_CALL.getAsBoolean()) { no(call, "busy"); return; }   // 통화 중에는 시작하지 않음
         File src = ShareBox.binFile(getContext(), id), dst = VideoShrink.out(getContext(), id);
         if (src == null || dst == null) { no(call, "bad"); return; }
         if (!src.exists()) { no(call, "gone"); return; }
@@ -132,7 +138,7 @@ public class VideoPlugin extends Plugin {
         String id = call.getString("id", "");
         main.post(() -> {
             boolean hit; synchronized (this) { hit = cur != null && (id.isEmpty() || id.equals(curId)); }
-            if (hit) { String cid = curId; try { if (tf != null) tf.cancel(); } catch (Exception e) { } File o = VideoShrink.out(getContext(), cid); if (o != null) o.delete(); end("stop", null); }
+            if (hit) stopNow("stop");
             call.resolve(new JSObject().put("ok", true).put("n", hit ? 1 : 0));
         });
     }
@@ -140,7 +146,14 @@ public class VideoPlugin extends Plugin {
     @PluginMethod
     public void del(PluginCall call) { call.resolve(new JSObject().put("ok", true).put("n", VideoShrink.del(getContext(), call.getString("id", "")) ? 1 : 0)); }
 
-    @Override protected void handleOnDestroy() { main.post(() -> { try { if (tf != null) tf.cancel(); } catch (Exception e) { } if (curId != null) { File o = VideoShrink.out(getContext(), curId); if (o != null) o.delete(); } end("stop", null); }); }
+    /** 지금 것을 멈추고 결과 파일을 지운 뒤 why 로 답함 (메인 스레드) */
+    void stopNow(String why) {
+        String cid; synchronized (this) { if (cur == null) return; cid = curId; }
+        try { if (tf != null) tf.cancel(); } catch (Exception e) { }
+        File o = VideoShrink.out(getContext(), cid); if (o != null) o.delete();
+        end(why, null);
+    }
+    @Override protected void handleOnDestroy() { if (me == this) me = null; main.post(() -> stopNow("stop")); }
 
     private static void no(PluginCall c, String why) { c.resolve(new JSObject().put("ok", false).put("why", why)); }
     private static int num(String s) { try { return s == null ? 0 : (int) Math.round(Double.parseDouble(s)); } catch (Exception e) { return 0; } }

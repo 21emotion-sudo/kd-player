@@ -278,6 +278,7 @@ public class CallPlugin extends Plugin {
     /* 통화 소리 설정: 통화 모드 · 소리 차례 · 다른 통화 점검 시작 · 수화기 · 귀에 대면 화면 끄기 */
     void startAudio() {
         synchronized (MODE) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } }
+        try { VideoPlugin.callStarted(); } catch (Throwable e) { }   // 1.0.26 동영상 줄이기는 통화가 시작되면 멈춤 (관리 01-02)
         owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
         focusOn(); preRelease(getContext()); holdWatch(true);   // 1.0.22 내 소리 차례를 잡은 뒤에 [받기] 때 잡아 둔 것을 놓음
         /* 1.0.21 (관리): 거는 중 · 받기 전에 이미 스피커를 골랐으면(2분 안) 그 길을 다시 적용 · 고른 적이 없으면 autoRoute: 바깥 기기 → 수화기(1.0.22 오너 결정) · 없으면 그대로 */
