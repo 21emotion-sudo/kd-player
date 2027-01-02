@@ -3,6 +3,7 @@ import Capacitor
 import CryptoKit
 import Security
 import LocalAuthentication
+import MnmCallPlugin
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -10,7 +11,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // 1.0.24 전화 화면(CallKit): 앱이 화면 없이 깨어나도 전화 알림을 받을 수 있게 가장 먼저. 벨이 울리면 웹 화면을 미리 만들어 연결을 준비함
+        NotificationCenter.default.addObserver(forName: MnmRing.warm, object: nil, queue: .main) { _ in MainViewController.warmUp() }
+        MnmRing.boot()
         return true
     }
 
@@ -68,6 +71,11 @@ final class LiveRouter: Router {
 }
 
 class MainViewController: CAPBridgeViewController {
+    private static var one: MainViewController?
+    /// 웹 화면은 하나만: 전화로 먼저 만들어 둔 것이 있으면 그것을 그대로 씀 (통화가 끊기지 않게)
+    static func make() -> MainViewController { let v = one ?? MainViewController(); one = v; return v }
+    static func warmUp() { make().loadViewIfNeeded() }
+
     override func router() -> Router {
         return LiveRouter()
     }

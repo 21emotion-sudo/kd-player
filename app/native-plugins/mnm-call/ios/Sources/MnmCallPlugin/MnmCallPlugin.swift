@@ -20,15 +20,19 @@ public class MnmCallPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCente
         CAPPluginMethod(name: "off", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "begin", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "speaker", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ans", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ringPic", returnType: CAPPluginReturnPromise)
     ]
 
-    private var web = false          // 웹(자료함)이 통화를 받을 수 있는 화면인지
-    private var pendingCall = false  // 벨 알림을 눌러 앱이 켜짐 → 다음 push() 답에 call:1
+    private(set) var web = false          // 웹(자료함)이 통화를 받을 수 있는 화면인지
+    private(set) var inCall = false  // 웹이 통화 중 (begin ~ end)
+    static var pendingCall = false  // 벨 알림을 눌러 앱이 켜짐 → 다음 push() 답에 call:1
     private var spk = false
     private var fcmOn = false
 
     override public func load() {
+        MnmRing.shared.plugin = self   // 전화 화면(CallKit) – MnmRing.swift
         // Firebase: 앱 안 firebase/GoogleService-Info.plist 가 있을 때만 (저장소가 공개라 빌드 때만 넣음)
         if FirebaseApp.app() == nil, let p = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist", inDirectory: "firebase"), let o = FirebaseOptions(contentsOfFile: p) {
             FirebaseApp.configure(options: o)
@@ -56,14 +60,15 @@ public class MnmCallPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCente
     }
 
     private func pushDone(_ call: CAPPluginCall, perm: Bool) {
-        let cl = pendingCall ? 1 : 0; pendingCall = false
-        if perm { DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications() } }
+        let cl = MnmCallPlugin.pendingCall ? 1 : 0; MnmCallPlugin.pendingCall = false
+        if perm { DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications(); MnmRing.shared.on() } }
         guard fcmOn else { call.resolve(["token": "", "ok": false, "why": "nofcm", "perm": perm, "call": cl, "platform": "ios"]); return }
         // 애플 알림 주소(APNs)가 Firebase 에 닿은 뒤에야 FCM 주소가 나옴 → 잠깐 기다렸다가 받음
         DispatchQueue.main.asyncAfter(deadline: .now() + (perm ? 1.5 : 0)) {
             Messaging.messaging().token { tk, _ in
                 let t = tk ?? ""
-                call.resolve(["token": t, "ok": !t.isEmpty, "perm": perm, "call": cl, "platform": "ios"])
+                // vt = 애플 전화 알림 주소 (서버가 이 주소로 보내면 전화 화면이 뜸. 모르는 서버는 그냥 넘어감)
+                DispatchQueue.main.async { call.resolve(["token": t, "ok": !t.isEmpty, "perm": perm, "call": cl, "platform": "ios", "vt": MnmRing.shared.token]) }
             }
         }
     }
@@ -71,7 +76,7 @@ public class MnmCallPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCente
     @objc func web(_ call: CAPPluginCall) { web = call.getBool("on") ?? false; call.resolve(["on": web]) }
 
     @objc func off(_ call: CAPPluginCall) {
-        web = false; clearRing()
+        web = false; clearRing(); DispatchQueue.main.async { MnmRing.shared.off() }
         guard fcmOn else { call.resolve(["ok": false, "why": "nofcm"]); return }
         Messaging.messaging().deleteToken { e in call.resolve(["ok": e == nil]) }
     }
@@ -79,10 +84,10 @@ public class MnmCallPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCente
     // MARK: 통화 중 (소리 길 · 화면)
     @objc func begin(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            self.clearRing(); self.spk = false
+            self.clearRing(); self.spk = false; self.inCall = true; let ck = MnmRing.shared.begin()
             let s = AVAudioSession.sharedInstance()
             try? s.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .allowBluetoothA2DP])
-            try? s.setActive(true)
+            if !ck { try? s.setActive(true) }   // 전화 화면에서 받은 통화는 아이폰이 소리 길을 엶
             try? s.overrideOutputAudioPort(.none)
             UIApplication.shared.isIdleTimerDisabled = true
             UIDevice.current.isProximityMonitoringEnabled = true   // 수화기로 들을 때 귀에 대면 화면 끄기
@@ -104,10 +109,24 @@ public class MnmCallPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCente
             try? AVAudioSession.sharedInstance().overrideOutputAudioPort(.none)
             UIApplication.shared.isIdleTimerDisabled = false
             UIDevice.current.isProximityMonitoringEnabled = false
-            self.spk = false
+            self.spk = false; self.inCall = false; MnmRing.shared.end()
             call.resolve(["ok": true])
         }
     }
+
+    // MARK: 전화 화면 (CallKit · MnmRing.swift)
+    /// 받기를 누른 때(at) · 번호표(id). 한 번 읽으면 지워짐. ck 1 = 전화 화면에서 받음 → 화면이 안 보여도(잠금) 바로 받아야 함
+    @objc func ans(_ call: CAPPluginCall) { DispatchQueue.main.async { let r = MnmRing.shared.takeAns(); call.resolve(["at": r.0, "id": r.1, "ck": r.0 > 0 ? 1 : 0]) } }
+    /// 건 사람 이름을 묻고 거절을 알리는 주소와 열쇠
+    @objc func ringPic(_ call: CAPPluginCall) {
+        let u = call.getString("url") ?? "", k = call.getString("tok") ?? ""
+        DispatchQueue.main.async { call.resolve(["ok": MnmRing.shared.config(u, k)]) }
+    }
+    func ringIn(_ id: String) { notifyListeners("call", data: ["id": id]) }
+    func ringTapped() { MnmCallPlugin.pendingCall = true; notifyListeners("ring", data: ["at": Int(Date().timeIntervalSince1970 * 1000), "ck": 1]) }
+    func hang() { MnmCallPlugin.pendingCall = false; notifyListeners("hang", data: [:]) }
+    func audio(_ on: Bool) { notifyListeners("audio", data: ["on": on]) }
+    func poke() { bridge?.webView?.evaluateJavaScript("1", completionHandler: nil) }
 
     // MARK: 벨 알림
     private static func isCall(_ n: UNNotification) -> Bool { (n.request.content.userInfo["t"] as? String) == "call" }
@@ -126,7 +145,7 @@ public class MnmCallPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCente
     // 벨 알림을 누름: 앱이 막 켜졌으면 push() 답의 call:1 로, 켜져 있었으면 'ring' 이벤트로 알림
     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
         if MnmCallPlugin.isCall(r.notification) {
-            pendingCall = true
+            MnmCallPlugin.pendingCall = true
             notifyListeners("ring", data: ["at": Int(Date().timeIntervalSince1970 * 1000)])
         }
         done()
