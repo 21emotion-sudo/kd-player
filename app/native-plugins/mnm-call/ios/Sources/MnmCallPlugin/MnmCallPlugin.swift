@@ -147,7 +147,7 @@ public class MnmCallPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCente
         if MnmCallPlugin.isCall(r.notification) {
             MnmCallPlugin.pendingCall = true
             notifyListeners("ring", data: ["at": Int(Date().timeIntervalSince1970 * 1000)])
-        }
+        } else if r.notification.request.content.threadIdentifier == "mnm-share" { NotificationCenter.default.post(name: Notification.Name("mnm.share.tap"), object: nil) }   // 공유로 담은 것 → MnmSharePlugin
         done()
     }
 

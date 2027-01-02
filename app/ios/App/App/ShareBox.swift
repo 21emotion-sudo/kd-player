@@ -8,6 +8,7 @@ struct ShareBox {
     static let maxItems = 20, maxRead = 512 * 1024, maxText = 100_000
     var maxKeep = 50, maxFile: Int64 = 100 << 20, maxTotal: Int64 = 300 << 20, keepMs: Double = 24 * 3600 * 1000
     var now: () -> Double = { (Date().timeIntervalSince1970 * 1000).rounded() }
+    var hold = false   // 공유 창에서 고르는 중: 담은 것에 표시해 두고 list() 에서 뺌. send() 가 풀고, 한 시간이 지나면 지움
     let dir: URL
     private var fm: FileManager { .default }
 
@@ -62,7 +63,7 @@ struct ShareBox {
         do {
             try copy(part); try? fm.setAttributes(ShareBox.prot, ofItemAtPath: part.path)
             guard let n = ShareBox.size(part), n <= maxFile else { try? fm.removeItem(at: part); return nil }   // 복사한 뒤 다시 셈
-            try write(id, ["id": id, "batch": batch, "kind": ShareBox.kind(ty), "name": ShareBox.cleanName(name), "type": ty, "size": n, "at": at])
+            try write(id, ["id": id, "batch": batch, "kind": ShareBox.kind(ty), "name": ShareBox.cleanName(name), "type": ty, "size": n, "at": at, "hold": hold])
             try fm.moveItem(at: part, to: bin(id))   // 마지막: 이것이 있어야 목록에 나옴
         } catch { try? fm.removeItem(at: part); drop(id); return nil }
         trim(keep: id); return id
@@ -72,19 +73,23 @@ struct ShareBox {
         let t = String((text ?? "").prefix(ShareBox.maxText)), s = String((subject ?? "").prefix(200)), ws = CharacterSet.whitespacesAndNewlines
         if t.trimmingCharacters(in: ws).isEmpty && s.trimmingCharacters(in: ws).isEmpty { return nil }
         let id = ShareBox.newId()
-        do { try write(id, ["id": id, "batch": batch, "kind": "text", "name": "", "type": "text/plain", "size": t.utf16.count, "at": now(), "text": t, "subject": s]) } catch { return nil }
+        do { try write(id, ["id": id, "batch": batch, "kind": "text", "name": "", "type": "text/plain", "size": t.utf16.count, "at": now(), "text": t, "subject": s, "hold": hold]) } catch { return nil }
         trim(keep: id); return id
     }
 
-    /// 한 묶음에 보낼 곳을 적음 (공유 창에서 고른 친구 · 대화방 번호) → 모두 적었으면 true
-    func send(_ batch: String, to: [String]) -> Bool {
-        let L = metas().filter { $0["batch"] as? String == batch }
-        for var m in L { m["to"] = to; do { try write(m["id"] as? String ?? "", m) } catch { return false } }
+    /// 한 묶음에 보낼 곳과 계정 표를 적고 '고르는 중'을 풂 → 담은 n 개에 모두 적었으면 true. 하나라도 덜 적힌 동안에는 그 묶음이 목록에 안 나옴 (일부만 보내지지 않게)
+    func send(_ batch: String, to: [String], o: String = "", n: Int) -> Bool {
+        let L = metas().filter { $0["batch"] as? String == batch }; if L.count != n { return false }
+        for var m in L { m["to"] = to; m["hold"] = false; if !o.isEmpty { m["o"] = o }; do { try write(m["id"] as? String ?? "", m) } catch { return false } }
         return !L.isEmpty
     }
 
     // MARK: 읽기 · 지우기 (앱)
-    func list() -> [[String: Any]] { trim(keep: nil); return metas().filter { ready($0) } }
+    func list() -> [[String: Any]] {
+        trim(keep: nil); let M = metas(), busy = Set(M.filter(held).compactMap { $0["batch"] as? String })
+        return M.filter { ready($0) && !busy.contains($0["batch"] as? String ?? "") }.map { var m = $0; m["hold"] = nil; return m }
+    }
+    private func held(_ m: [String: Any]) -> Bool { (m["hold"] as? NSNumber)?.boolValue ?? false }
     enum Bad: Error { case gone, bad }
     func read(_ id: String, at: Int64, len: Int) throws -> (Data, Int64) {
         guard ShareBox.okId(id) else { throw Bad.bad }
@@ -102,7 +107,7 @@ struct ShareBox {
         for f in files() {
             let n = f.lastPathComponent, p = n.split(separator: ".").map(String.init)
             if n.hasSuffix(".json") {
-                guard let m = meta(f), let at = m["at"] as? Double, t - at <= keepMs, t >= at - 60000, ready(m) || t - at < 60000 else { drop(p.first ?? ""); continue }
+                guard let m = meta(f), let at = m["at"] as? Double, t - at <= (held(m) ? min(keepMs, 3_600_000) : keepMs), t >= at - 60000, ready(m) || t - at < 60000 else { drop(p.first ?? ""); continue }
                 all.append(m)
             } else if n.hasSuffix(".part") { if p.count < 3 || t - (Double(p[1]) ?? 0) > 3_600_000 { try? fm.removeItem(at: f) } }
             else if n.hasSuffix(".bin"), !fm.fileExists(atPath: json(p.first ?? "").path) { try? fm.removeItem(at: f) }   // 설명을 먼저 쓰므로 설명 없는 파일은 쓸모없음

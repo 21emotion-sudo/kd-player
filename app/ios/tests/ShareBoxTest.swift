@@ -23,10 +23,16 @@ import Foundation
         ok("잘못된 번호 · 자리", err("../원본", 0) == .bad && err(id, -1) == .bad && err(id, 1_300_001) == .bad && err(String(repeating: "a", count: 24), 0) == .gone)
         ok("원본은 그대로", try Data(contentsOf: f) == D)
         t += 10; let other = b.add(text: "다른 묶음", subject: nil, batch: "b2")!
-        let sent = b.send("b1", to: ["r1", "me"]), size2 = try b.read(id, at: 0, len: 10).1
-        ok("보낼 곳은 그 묶음에만 · 파일은 그대로", sent && b.list().filter { ($0["to"] as? [String]) == ["r1", "me"] }.count == 2 && b.list().filter { $0["batch"] as? String == "b2" && $0["to"] == nil }.count == 1 && size2 == Int64(D.count))
-        ok("없는 묶음", !b.send("zz", to: ["r1"])); _ = b.del([other])
+        ok("담은 수가 다르면 적지 않음", !b.send("b1", to: ["r1"], n: 3) && b.list().allSatisfy { $0["to"] == nil })
+        let sent = b.send("b1", to: ["r1", "me"], o: "abc", n: 2), size2 = try b.read(id, at: 0, len: 10).1
+        let two = b.list().filter { ($0["to"] as? [String]) == ["r1", "me"] }; ok("계정 표도 같이 적힘", two.allSatisfy { ($0["o"] as? String) == "abc" && $0["hold"] == nil })
+        ok("보낼 곳은 그 묶음에만 · 파일은 그대로", sent && two.count == 2 && b.list().filter { $0["batch"] as? String == "b2" && $0["to"] == nil }.count == 1 && size2 == Int64(D.count))
+        ok("없는 묶음", !b.send("zz", to: ["r1"], n: 1)); _ = b.del([other])
         ok("지우기", b.del([id, id, "../원본"]) == 2 - 1 && b.list().count == 1 && b.del([tx]) == 1 && left() == 0)
+        b.hold = true; let h1 = b.add(data: Data([1]), name: "a", type: nil, batch: "h")!, h2 = b.add(text: "글", subject: nil, batch: "h")!
+        ok("고르는 중인 것은 목록에 없음", b.list().isEmpty && left() > 0); ok("고르면 나옴", b.send("h", to: ["r1"], o: "abc", n: 2) && b.list().count == 2)
+        _ = b.del([h1, h2]); _ = b.add(text: "버려진 것", subject: nil, batch: "h3")
+        t += 3_600_001; ok("고르다 만 것은 한 시간 뒤 지움", b.list().isEmpty && left() == 0); b.hold = false
         ok("빈 글은 안 받음", b.add(text: " \n", subject: nil, batch: "x") == nil && left() == 0)
         b.maxFile = 1000; ok("큰 파일은 안 받고 찌꺼기 없음", b.add(file: f, name: nil, type: nil, batch: "x") == nil && b.add(data: D, name: nil, type: nil, batch: "x") == nil && left() == 0)
         b.maxFile = 100 << 20; b.maxKeep = 3; var I = [String](); for i in 0..<5 { t += 10; I.append(b.add(data: Data([UInt8(i)]), name: "\(i)", type: nil, batch: "k")!) }

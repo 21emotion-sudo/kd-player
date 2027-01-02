@@ -23,9 +23,12 @@ import Foundation
         ok("찾기: 이름 · 치는 중인 글자 · 섞어 씀", ShareTo.hit("김철수", "철수") && ShareTo.hit("김철수", "기") && ShareTo.hit("김철수", "김처") && ShareTo.hit("김철수", "김ㅊ") && !ShareTo.hit("김철수", "기철") && !ShareTo.hit("김철수", "깁"))
         ok("찾기: 영어 · 띄어쓰기 · 긴 말 · 빈 말", ShareTo.hit("Mr. Kim", "mr.k") && ShareTo.hit("공항 모임", "항모") && !ShareTo.hit("강민", "강민호") && ShareTo.hit("강민", "  "))
         ok("찾기: 나뉜 한글(맥 글자)", ShareTo.hit("김철수".decomposedStringWithCanonicalMapping, "철수") && ShareTo.hit("김철수", "철수".decomposedStringWithCanonicalMapping))
+        _ = try t.save(A, o: "abc123"); t.used(["f1"]); ok("계정 표를 함께 적음", t.book().o == "abc123" && t.list().count == 6 && t.recent() == ["f1"])
+        ok("보내도 되는지: 같은 사람 · 남아 있는 곳", t.still("abc123", ["f1", "r1"]) && !t.still("zzz", ["f1"]) && !t.still("abc123", ["f1", "없음"]) && !t.still("abc123", []))
+        _ = try t.save(A, o: "def456"); ok("다른 사람이 로그인: 최근 공유도 비움", t.recent().isEmpty && !t.still("abc123", ["f1"])); _ = try t.save(A, o: "../x"); ok("이상한 계정 표는 빈 것으로", t.book().o == ""); t.used(["r1", "f1"])
         let r = try t.save([m("f1", "김철수", "friend")]); ok("통째로 바꿈: 없어진 번호 · 최근도 정리", Set(r.gone) == ["me", "f2", "r1", "r2", "f3"] && t.list().count == 1 && t.recent() == ["f1"])
         let b = ShareBox(root.appendingPathComponent("box"))!; b.clear(); ok("받은 것을 지워도 목록은 남음", t.list().count == 1)
-        ok("빈 목록 = 지움", try t.save([]).n == 0 && t.list().isEmpty); _ = try t.save(A); t.clear(); let left = try fm.contentsOfDirectory(atPath: t.dir.path); ok("로그아웃: 파일까지 지움", t.list().isEmpty && left.isEmpty)
+        ok("빈 목록 = 지움", try t.save([]).n == 0 && t.list().isEmpty); _ = try t.save(A); t.clear(); ok("로그아웃 뒤에는 보낼 수 없음", !t.still("", ["f1"])); let left = try fm.contentsOfDirectory(atPath: t.dir.path); ok("로그아웃: 파일까지 지움", t.list().isEmpty && left.isEmpty)
         if bad > 0 { exit(1) }; print("모두 통과")
     }
 }

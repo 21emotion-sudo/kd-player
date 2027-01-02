@@ -10,7 +10,8 @@ import UserNotifications
 final class ShareViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UISearchBarDelegate {
     private let card = UIStackView(), label = UILabel(), sub = UILabel(), spin = UIActivityIndicatorView(style: .medium), ok = UIButton(type: .system)
     private let panel = UIView(), find = UISearchBar(), tabs = UISegmentedControl(items: ["전체", "친구", "최근 공유"]), table = UITableView(frame: .zero, style: .plain), none = UILabel(), me = UIButton(type: .system), go = UIButton(type: .system), no = UIButton(type: .system)
-    private let batch = ShareBox.newId(), box = ShareBox.open(), book = ShareTo.open()
+    private let batch = ShareBox.newId(), book = ShareTo.open()
+    private var box = ShareBox.open(), who = ""   // who: 공유 창을 띄울 때의 계정 표
     private var got = [String](), skip = 0, fin = false, closed = false, job: Task<Void, Never>?
     private var all = [ShareTo.Target](), recent = [String](), rows = [(String, [ShareTo.Target])](), pick = [String](), low: NSLayoutConstraint?, high: NSLayoutConstraint?
     private let pics = NSCache<NSString, UIImage>()
@@ -19,7 +20,7 @@ final class ShareViewController: UIViewController, UITableViewDataSource, UITabl
         super.viewDidLoad()
         view.backgroundColor = UIColor.black.withAlphaComponent(0.25)
         makeCard()
-        all = box == nil ? [] : book?.list() ?? []; recent = book?.recent() ?? []
+        if box != nil, let b = book?.book() { all = b.items; who = b.o }; box?.hold = !all.isEmpty; recent = book?.recent() ?? []
         if all.isEmpty { card.isHidden = false } else {
             if let k = (extensionContext?.intent as? INSendMessageIntent)?.conversationIdentifier, all.contains(where: { $0.k == k }) { pick = [k] }   // 공유 창 윗줄에서 사람을 바로 눌렀음
             makePanel(); reload()
@@ -121,7 +122,7 @@ final class ShareViewController: UIViewController, UITableViewDataSource, UITabl
         view.endEditing(true); panel.isHidden = true; card.isHidden = false
         Task { @MainActor in
             await self.job?.value; if self.closed || self.fin { return }
-            guard box.send(self.batch, to: to) else { _ = box.del(self.got); self.show("담지 못했어요", "다시 공유해 주세요"); return }
+            guard self.book?.still(self.who, to) == true, box.send(self.batch, to: to, o: self.who, n: self.got.count) else { _ = box.del(self.got); self.show("담지 못했어요", "다시 공유해 주세요"); return }
             self.book?.used(to); self.notify("눌러서 보내기")
             let n = self.all.first { $0.k == to[0] }.map { $0.kind == "me" ? "나에게" : $0.n } ?? ""
             self.show("거의 다 됐어요", "말앤말을 열면 \(to.count == 1 ? "‘\(n)’ 대화방" : "고른 \(to.count)곳")으로 보내요.\n하루 안에 열어 주세요." + self.left())
