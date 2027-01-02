@@ -5765,7 +5765,7 @@ async function sync(manual) {
   try {
     const lib = libNmp(await gs('listLibrary', manual));
     if (SYNC_STOP) return;   // 2.9.30 넘기는 동안 전 채널 목록은 버림   // 1.46.0: 손으로 새로 고침 = 서버 목록 캐시를 건너뜀
-    LIB = lib; shSync(); await DB.put('kv', 'lib', lib); jaAccSave();   // 1.61.5
+    LIB = lib; await DB.put('kv', 'lib', lib); shSync(); jaAccSave();   // 1.61.5
     try { vltUI(); } catch (e) { }   /* 2.9.75 자료함 단추 */
     if (lib.track && lib.track.view) { CH_LC[lib.track.view] = lib; DB.put('kv', 'chl:' + lib.track.view, lib).catch(() => { }); }   // 2.9.12 채널별 목록 기억
     // 1.21.0 (오너: 목록을 받는 데 너무 오래 걸림): show the list at once – translations and portraits follow quietly,
@@ -11937,7 +11937,7 @@ setInterval(() => { if (cur && !au.paused && cur.f.sh) { SHPOS[cur.f.id] = au.cu
 au.addEventListener('ended', () => { if (cur && cur.f.sh) { delete SHPOS[cur.f.id]; return; } if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.19';
+const VER = '2.20.20';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
