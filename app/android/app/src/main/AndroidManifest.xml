@@ -85,6 +85,9 @@
     </queries>
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />   <!-- 1.0.26 나쁜 와이파이 → LTE (CellNet) -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />   <!-- 1.0.26 와이파이 신호 세기 (안드로이드 9 이하) -->
     <!-- AI 질문 🎤 받아쓰기 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

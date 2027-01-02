@@ -248,6 +248,14 @@ public class CallPlugin extends Plugin {
         } catch (Throwable e) { call.resolve(new JSObject().put("ok", false).put("why", "nofcm")); }
     }
 
+    /* 1.0.26 나쁜 와이파이 → LTE (CellNet · docs/call-cell-android.md) · {on:true} → {ok, why:notwifi|wifiok|nocell|nobind} · {on:false} → {ok:true} */
+    @PluginMethod
+    public void cell(PluginCall call) {
+        if (!Boolean.TRUE.equals(call.getBoolean("on", false))) { CellNet.off(getContext()); call.resolve(new JSObject().put("ok", true)); return; }
+        if (!inCall) { call.resolve(new JSObject().put("ok", false).put("why", "nocall")); return; }   // 통화 중에만
+        CellNet.on(getContext(), (ok, why) -> { JSObject o = new JSObject().put("ok", ok); if (!why.isEmpty()) o.put("why", why); call.resolve(o); });
+    }
+
     @PluginMethod
     public void speaker(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", !spk));
@@ -289,6 +297,7 @@ public class CallPlugin extends Plugin {
     void cleanup() { cleanup(false); }
     /* dying = 화면이 없어지는 중(handleOnDestroy · 최근 앱에서 밀어 닫기): 없어지는 화면·웹·이벤트는 건드리지 않고 소리 설정만 확실히 돌려줌 */
     void cleanup(boolean dying) {
+        try { CellNet.off(getContext()); } catch (Throwable e) { }   // 1.0.26 LTE 에 묶인 채 남지 않게 (통화 끝 · 화면이 없어질 때)
         RingService.quietUntil = Math.min(RingService.quietUntil, System.currentTimeMillis() + 2000);   // 1.0.19 끊고 바로 다시 걸면 울리게 (예전: 받은 뒤 45초 조용)
         boolean mine = owner == null || owner == this;
         if (mine) { inCall = false; owner = null; }
