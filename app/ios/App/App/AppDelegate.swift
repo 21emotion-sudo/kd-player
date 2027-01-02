@@ -14,6 +14,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 1.0.24 전화 화면(CallKit): 앱이 화면 없이 깨어나도 전화 알림을 받을 수 있게 가장 먼저. 벨이 울리면 웹 화면을 미리 만들어 연결을 준비함
         NotificationCenter.default.addObserver(forName: MnmRing.warm, object: nil, queue: .main) { _ in MainViewController.warmUp() }
         MnmRing.boot()
+        // 로그아웃 · 계정 지우기(MnmCall.off): 공유로 받아 둔 것도 지움
+        NotificationCenter.default.addObserver(forName: MnmRing.signedOut, object: nil, queue: nil) { _ in ShareBox.open()?.clear() }
         return true
     }
 
@@ -82,6 +84,7 @@ class MainViewController: CAPBridgeViewController {
 
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(VaultKeyPlugin())   // 비밀 자료함 보안 칩 열쇠 (native/vaultkey.js) – 1.0.7
+        bridge?.registerPluginInstance(SharePlugin())   // 다른 앱의 공유로 받은 것 (MnmShare) – 1.0.24
         bridge?.registerPluginInstance(VaultBioPlugin())   // 비밀 자료함 지문·얼굴 열쇠 (KDP_VKEY.bio) – 1.0.8
     }
 }

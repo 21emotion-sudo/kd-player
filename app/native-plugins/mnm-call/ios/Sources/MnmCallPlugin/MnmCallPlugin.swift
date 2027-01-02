@@ -76,7 +76,7 @@ public class MnmCallPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCente
     @objc func web(_ call: CAPPluginCall) { web = call.getBool("on") ?? false; call.resolve(["on": web]) }
 
     @objc func off(_ call: CAPPluginCall) {
-        web = false; clearRing(); DispatchQueue.main.async { MnmRing.shared.off() }
+        web = false; clearRing(); DispatchQueue.main.async { MnmRing.shared.off() }; NotificationCenter.default.post(name: MnmRing.signedOut, object: nil)
         guard fcmOn else { call.resolve(["ok": false, "why": "nofcm"]); return }
         Messaging.messaging().deleteToken { e in call.resolve(["ok": e == nil]) }
     }

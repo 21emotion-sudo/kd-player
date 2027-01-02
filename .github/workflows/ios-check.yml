@@ -47,6 +47,10 @@ jobs:
         run: |
           swiftc -swift-version 5 app/native-plugins/mnm-call/ios/Sources/MnmCallPlugin/MnmRingRule.swift app/ios/tests/MnmRingRuleTest.swift -o "$RUNNER_TEMP/ringtest"
           "$RUNNER_TEMP/ringtest"
+      - name: 공유 받기 시험
+        run: |
+          swiftc -swift-version 5 app/ios/App/App/ShareBox.swift app/ios/tests/ShareBoxTest.swift -o "$RUNNER_TEMP/sharetest"
+          "$RUNNER_TEMP/sharetest"
       - name: 부품 받기 (SPM)
         working-directory: app/ios/App
         run: |

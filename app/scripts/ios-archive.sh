@@ -27,7 +27,18 @@ cp ios/App/App/App.entitlements "$ENT"
 if [ -d "$APP/Frameworks" ]; then
   find "$APP/Frameworks" -mindepth 1 -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 | xargs -0 -n1 codesign --force --sign -
 fi
+# 공유 확장: 앱보다 먼저 서명 (안쪽부터)
+EXT="$APP/PlugIns/Share.appex"
+test -d "$EXT" || { echo "✗ 공유 확장이 앱에 없음"; exit 1; }
+codesign --force --sign - --entitlements ios/App/Share/Share.entitlements --generate-entitlement-der "$EXT"
 codesign --force --sign - --entitlements "$ENT" --generate-entitlement-der "$APP"
 codesign -d --entitlements - --xml "$APP" 2>/dev/null > "$OUT/signed.plist"
 [ "$(/usr/libexec/PlistBuddy -c 'Print :aps-environment' "$OUT/signed.plist")" = production ] || { echo "✗ 알림 권한이 담기지 않음"; exit 1; }
+for X in "$APP" "$EXT"; do
+  codesign -d --entitlements - --xml "$X" 2>/dev/null > "$OUT/x.plist"
+  [ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.application-groups:0' "$OUT/x.plist")" = group.com.airportdiaries.app ] || { echo "✗ 함께 쓰는 자리 권한이 없음: $X"; exit 1; }
+done
+for K in CFBundleShortVersionString CFBundleVersion; do
+  [ "$(/usr/libexec/PlistBuddy -c "Print :$K" "$APP/Info.plist")" = "$(/usr/libexec/PlistBuddy -c "Print :$K" "$EXT/Info.plist")" ] || { echo "✗ 앱과 공유 확장의 판 번호가 다름"; exit 1; }
+done
 echo "✓ 보관판 완성: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist"))"

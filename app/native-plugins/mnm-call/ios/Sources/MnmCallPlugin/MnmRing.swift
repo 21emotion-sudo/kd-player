@@ -15,6 +15,8 @@ public final class MnmRing: NSObject, PKPushRegistryDelegate, CXProviderDelegate
     public static let shared = MnmRing()
     public static let warm = Notification.Name("MnmRingWarm")   // 앱이 화면 없이 깨어남 → AppDelegate 가 웹 화면을 미리 만듦
 
+    public static let signedOut = Notification.Name("MnmSignedOut")   // MnmCall.off() → AppDelegate 가 공유로 받아 둔 것을 지움
+
     private final class Ring { let uuid = UUID(), id: String; var answered = false, begun = false, alive = MnmRingRule.Alive(); init(_ id: String) { self.id = id } }
     private var reg: PKPushRegistry?, cur: Ring?, tick: Timer?, ticks = 0
     private(set) var token = ""
