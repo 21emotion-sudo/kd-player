@@ -61,4 +61,24 @@ public class CellNetTest {
         assertEquals(cell, cm.getBoundNetworkForProcess()); k.onLost(cell); assertNull(cm.getBoundNetworkForProcess()); assertFalse(CellNet.isBound());
     }
     @Test public void unknownSignalNotCountedAsGood() { active(true, true, 0); on(); assertEquals(1, sc.getNetworkCallbacks().size()); }
+    // 전화 모듈 0.8.42: on 을 기다리는 동안 off → 'off' 로 답하고 늦게 와도 묶지 않음 · 두 번째 on (1분 뒤 다시 물음)
+    @Test public void offWhileWaiting_answersOff_neverBinds() {
+        active(true, false, -80); on(); ConnectivityManager.NetworkCallback k = cbk();
+        CellNet.off(c); ShadowLooper.idleMainLooper();
+        assertEquals("false:off", got[0]); assertTrue(sc.getNetworkCallbacks().isEmpty());
+        k.onAvailable(ShadowNetwork.newInstance(5)); assertNull(cm.getBoundNetworkForProcess());
+        ShadowLooper.idleMainLooper(5, java.util.concurrent.TimeUnit.SECONDS); assertEquals("false:off", got[0]);   // 4초 시계도 답을 바꾸지 않음
+    }
+    @Test public void secondAsk_afterWifiok_thenWeak_binds() {
+        active(true, true, -55); on(); assertEquals("false:wifiok", got[0]);
+        active(true, true, -82); got[0] = null; on(); Network cell = ShadowNetwork.newInstance(6); cbk().onAvailable(cell); ShadowLooper.idleMainLooper();
+        assertEquals("true:", got[0]); assertEquals(cell, cm.getBoundNetworkForProcess());
+    }
+    @Test public void secondAsk_afterNocell_asksAgain_andAlreadyWhenBound() {
+        active(true, false, 0); on(); ShadowLooper.idleMainLooper(4, java.util.concurrent.TimeUnit.SECONDS); assertEquals("false:nocell", got[0]);
+        got[0] = null; on(); assertEquals(1, sc.getNetworkCallbacks().size()); Network cell = ShadowNetwork.newInstance(7); cbk().onAvailable(cell); ShadowLooper.idleMainLooper();
+        assertEquals("true:", got[0]);
+        got[0] = null; on(); assertEquals("true:already", got[0]); assertEquals(1, sc.getNetworkCallbacks().size());
+    }
+    @Test public void offWithNothing_isQuiet() { CellNet.off(c); CellNet.off(c); ShadowLooper.idleMainLooper(); assertNull(got[0]); }
 }

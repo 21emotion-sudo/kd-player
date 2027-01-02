@@ -24,6 +24,7 @@ final class CellNet {
     private static ConnectivityManager.NetworkCallback cb;
     private static Network bound;
     private static int gen;          // 늦게 온 onAvailable 을 가려냄
+    private static Done pend;        // 0.8.42: 답을 기다리는 on (그 사이 off 가 오면 'off' 로 답하고 묶지 않음)
     static volatile String last = "";   // 벨 점검 · 기록용: 마지막 결과
 
     /** 지금 기본 망의 능력 (시험에서 바꿈) */
@@ -52,28 +53,33 @@ final class CellNet {
         drop(m);
         final int g = ++gen; final boolean[] answered = {false};
         final Handler h = new Handler(Looper.getMainLooper());
+        pend = d;
         cb = new ConnectivityManager.NetworkCallback() {
             @Override public void onAvailable(Network n) {
                 synchronized (CellNet.class) {
                     if (g != gen || answered[0]) { if (g != gen) try { m.unregisterNetworkCallback(this); } catch (Throwable e) { } return; }   // 4초 뒤 늦게 옴 → 묶지 않음
-                    answered[0] = true;
+                    answered[0] = true; pend = null;
                     boolean ok = false; try { ok = m.bindProcessToNetwork(n); } catch (Throwable e) { }
                     if (ok) { bound = n; last = "cell"; } else { drop(m); last = "nobind"; }
                     final boolean ok2 = ok; h.post(() -> d.done(ok2, ok2 ? "" : "nobind"));
                 }
             }
             @Override public void onLost(Network n) { synchronized (CellNet.class) { if (n.equals(bound)) { try { m.bindProcessToNetwork(null); } catch (Throwable e) { } bound = null; last = "lost"; } } }   // LTE 를 잃으면 풀어 와이파이로
-            @Override public void onUnavailable() { synchronized (CellNet.class) { if (g != gen || answered[0]) return; answered[0] = true; drop(m); last = "nocell"; h.post(() -> d.done(false, "nocell")); } }
+            @Override public void onUnavailable() { synchronized (CellNet.class) { if (g != gen || answered[0]) return; answered[0] = true; pend = null; drop(m); last = "nocell"; h.post(() -> d.done(false, "nocell")); } }
         };
         try {
             NetworkRequest rq = new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build();
             m.requestNetwork(rq, cb);
-        } catch (Throwable e) { cb = null; last = "noreq"; d.done(false, "nocell"); return; }
-        h.postDelayed(() -> { synchronized (CellNet.class) { if (g != gen || answered[0]) return; answered[0] = true; drop(m); last = "nocell(4s)"; } d.done(false, "nocell"); }, WAIT_MS);
+        } catch (Throwable e) { cb = null; pend = null; last = "noreq"; d.done(false, "nocell"); return; }
+        h.postDelayed(() -> { synchronized (CellNet.class) { if (g != gen || answered[0]) return; answered[0] = true; pend = null; drop(m); last = "nocell(4s)"; } d.done(false, "nocell"); }, WAIT_MS);
     }
 
     /** 풀기: 묶음 풀고 부탁 거둠 · 여러 번 불려도 괜찮음 */
-    static synchronized void off(Context c) { ++gen; drop(cm(c)); }
+    static synchronized void off(Context c) {
+        ++gen; drop(cm(c));
+        final Done p = pend; pend = null;
+        if (p != null) { last = "off"; new Handler(Looper.getMainLooper()).post(() -> p.done(false, "off")); }   // 0.8.42 기다리던 on 에 답 (묶지 않음)
+    }
     private static void drop(ConnectivityManager m) {
         if (bound != null) { try { m.bindProcessToNetwork(null); } catch (Throwable e) { } bound = null; }
         if (cb != null) { try { m.unregisterNetworkCallback(cb); } catch (Throwable e) { } cb = null; }
