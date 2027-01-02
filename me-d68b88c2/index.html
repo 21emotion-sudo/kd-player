@@ -9030,7 +9030,7 @@ async function kkMake(o) {   /* 초대장 하나 만들어 적어 둠 */
 let KK_PR = 0;
 async function kkPrep() {   /* 뒤에서 미리: 없는 것부터, 그다음 쓴 것 · 오래된 것 */
   if (KK_PR || !kkIos() || !ivCan() || !navigator.onLine) return; KK_PR = 1;
-  try { const L = [ivCardO(SHARE_URL, 0), ivCardO(KK_U, 1), vltCardO(KK_U)].map(o => [o, kkGet(o)]).filter(([, g]) => !g || g.us || Date.now() - g.at > 21600000).sort((a, b) => (a[1] ? 1 : 0) - (b[1] ? 1 : 0)); for (const [o] of L) { if (document.getElementById('ivPc')) break; await kkMake(o); } } catch (e) { } finally { KK_PR = 0; }
+  try { const L = [ivCardO(SHARE_URL, 0), ivCardO(KK_U, 1), vltCardO(KK_U), callCardO(KK_U)].map(o => [o, kkGet(o)]).filter(([, g]) => !g || g.us || Date.now() - g.at > 21600000).sort((a, b) => (a[1] ? 1 : 0) - (b[1] ? 1 : 0)); for (const [o] of L) { if (document.getElementById('ivPc')) break; await kkMake(o); } } catch (e) { } finally { KK_PR = 0; }
 }
 /* 창: why 'late' = 준비되면 누르기 · 'fail' = 안 열렸을 때. need = 초대 표를 받는 중이면 그 약속 */
 function kkAsk(o, why, need) {
@@ -9075,6 +9075,19 @@ const ivCardO = (url, vf, args) => ({ objectType: 'feed',
   content: { imageUrl: SHARE_URL + 'img/invite-card.png?v=2', imageWidth: 800, imageHeight: 500,   /* 2.10.54 (오너: "말앤말 초대도 아이콘을 좀 줄여주고" · 회화 실력 · 보안): 공부방 카드처럼 로고를 줄이고 제목·설명을 그림 안 가운데에 넣음 (tools/share-cards.cjs 로 만듦) · 카드 글은 뺌 */
     link: { mobileWebUrl: url, webUrl: url } },
   buttons: [{ title: vf ? '대화방 열기' : '말앤말 열기', link: { mobileWebUrl: url, webUrl: url } }], ...(args ? { serverCallbackArgs: args } : {}) });
+/* 2.20.17 (오너 01-02: "전화걸려는 상대가 앱이 설치가 안돼 있으면 어쩌지?"): 벨을 울릴 수 없는 상대에게 건 뒤 통화 화면의 [카톡으로 알리기]. 건 사람 이름 · 방은 넣지 않음. 기다림 없이 바로 열어야 아이폰에서 막히지 않음 */
+const callCardO = u => ({ objectType: 'feed', content: { imageUrl: SHARE_URL + 'img/call-card.png?v=1', imageWidth: 800, imageHeight: 500, link: { mobileWebUrl: u, webUrl: u } }, buttons: [{ title: '말앤말 켜기', link: { mobileWebUrl: u, webUrl: u } }] });
+const CALL_T = '말앤말에서 전화했는데 벨이 울리지 않았어요. 말앤말을 열고 알림을 켜 주세요.';
+function callTell() {
+  const u = SHARE_URL, cp = async () => { try { await navigator.clipboard.writeText(CALL_T + '\n' + u); toast('글과 주소를 복사했어요 · 카카오톡이나 문자에 붙여 넣어 보내세요', 4000); } catch (e) { window.prompt('이 글을 복사해서 보내 주세요', CALL_T + ' ' + u); } return true; };
+  if (!navigator.onLine) { toast('인터넷 연결이 필요해요'); return Promise.resolve(false); }
+  if (!ivCan()) return cp();
+  if (kkIos()) return kkBusy() ? Promise.resolve(true) : kkOpen(callCardO(u));
+  const go = () => { window.Kakao.Share.sendDefault(callCardO(u)); return true; };
+  if (ivPC()) return ivPcPick('알리기').then(k => k === 'copy' ? cp() : k ? ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); return go(); }).catch(cp) : false);
+  try { if (window.Kakao && window.Kakao.Share && window.Kakao.isInitialized()) return Promise.resolve(go()); } catch (e) { return cp(); }
+  return ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); return go(); }).catch(cp);
+}
 const vltCardO = (u, args) => ({ objectType: 'feed',
   content: { imageUrl: SHARE_URL + 'img/study-card.png?v=3', imageWidth: 800, imageHeight: 500,   /* 2.9.94 (오너: "이모티콘 사이즈를 1/3로" · "글자는 가운데정렬"): 카톡 카드는 글 정렬 설정이 없어 제목·설명을 그림 안 가운데에 넣고 카드 글은 뺌 · 그림 주소를 바꿔(?v=2) 카톡이 기억한 예전 그림을 안 씀 */
     link: { mobileWebUrl: u, webUrl: u } },
@@ -9966,6 +9979,7 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
     callOk: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan); }, callSec: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan && me.plan !== 'free' && !me.ended && !me.lite); }, callMax: () => { const me = LIB && LIB.me; return me && me.plan && me.plan !== 'free' && !me.ended && !me.lite ? 180 : 10; },
     say: o => { const t = String(o && o.text || '').slice(0, 300), l = String(o && o.lang || 'en-US'); if (!t || callNo()) return; exprStop(); exprSess(); const me = exprTk; exprSay(t, l, () => me === exprTk, () => { if (me === exprTk) exprFree(); }); },   /* 2.10.87 자료함 1.17.1 공부 카드 듣기 = 가장 좋은 기기 목소리 */
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
+      callTell,   /* 2.20.17 고침 33 */
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: o => ivSend(o && o.url),   /* 2.10.78 o.url = 대화방 초대 주소 (자료함 1.17 부터) · 없으면 예전처럼 앱 초대 */   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
       find: setRows,   /* 2.20.3 [내정보]의 찾기 칸 */
