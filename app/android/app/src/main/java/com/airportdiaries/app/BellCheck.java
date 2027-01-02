@@ -113,6 +113,7 @@ final class BellCheck {
                 b.append("\n통화 기기 (지금): ").append(CallPlugin.kinds(am.getAvailableCommunicationDevices())); }
             if (!CallPlugin.lastPick.isEmpty()) b.append("\n지난 통화 기기: ").append(CallPlugin.lastDevs).append(" → ").append(CallPlugin.lastPick);
             if (!CallPlugin.stages.isEmpty()) b.append("\n   단계: ").append(CallPlugin.stages);   // 1.0.23
+            if (!AudioSnap.last.isEmpty()) b.append("\n   소리 (시작 6초 뒤): ").append(AudioSnap.last);   // 1.0.25 (관리) 녹음 원 · 기기 AEC/NS · 재생 용도
         } catch (Throwable e) { }
         if (ct != null && !ct.isEmpty() && !"null".equals(ct)) { String t = ct.length() > 900 ? ct.substring(0, 900) + "…" : ct; b.append("\n받기까지 단계별 때: ").append(t); }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");

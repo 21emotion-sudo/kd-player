@@ -277,6 +277,7 @@ public class CallPlugin extends Plugin {
         if (keepPick(picked, pickedAt, System.currentTimeMillis())) { if (spk) { route(true, true); nearSync(); } else userRoute(); }
         else { spk = false; picked = false; route(false, false); nearOn(); autoRoute(0); }   // 1.0.23 (관리): 잘되는 시작 길은 1.0.22 와 똑같이
         comWatch(true); devWatch(true); volKeys(true);
+        AudioSnap.later(getContext());   // 1.0.25 벨 점검용 읽기만 (6초 뒤 · 바꾸는 것 없음)
     }
     static boolean keepPick(boolean picked, long at, long now) { return picked && at > 0 && now - at >= 0 && now - at < PICK_KEEP_MS; }
     /* 1.0.20 거는 중 · 연결 중 · 통화 중 모두 음량 버튼이 '통화 음량'을 바꾸게 (휴대폰 설정값을 앱이 바꾸지는 않음 · 끝나면 되돌림) */
