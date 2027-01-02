@@ -3571,7 +3571,6 @@ html.boot.dark{background-color:#111d2d}
         <div class="gsignh" id="gRefN" style="display:none">🎁 친구가 보낸 링크로 오셨어요. 가입하면 <b>바로</b> 쓸 수 있고, <b>정식 출시 전에 가입하면 상급 구독 회원 권한을 기한 없이</b> 무료로 써요.</div>
         <div class="gsignh">처음 오셨네요. <b>실명</b>을 적어 주세요.</div>
         <div class="gfield"><input id="gName" autocomplete="name" maxlength="40" placeholder="실명 (필수)"></div>
-        <div class="gfield"><input id="gVia" maxlength="80" placeholder="소개해 준 분 (선택)"></div>
         <button class="btn" id="gApply" style="display:none">시작하기</button>
       </div>
       <div class="gfield" id="gCodeRow" style="display:none"><input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="600" placeholder="메일로 온 6자리 코드"><button class="btn" id="gOk">확인</button></div>
@@ -4115,6 +4114,7 @@ async function gs(fn, ...args) { return gs1(fn, ...args); }
 async function gs1(fn, ...args) {
   if (/^https?:\/\//.test(API) && !(window.google && google.script && google.script.run)) {
     const q = new URLSearchParams(API_FN[fn](args)); if (window.KDP_NATIVE) q.set('app', '1');
+    if (q.get('fn') === 'lib' && ivNat()) { try { q.set('os', window.Capacitor.getPlatform()); } catch (e) { } }   /* 2.20.15 스토어 앱의 종류(안드로이드 · 아이폰)만 – 서버는 처리방침대로 2027-01-10부터 적음 */
     if (AUTH.t && !OPEN_FN[fn]) q.set('t', AUTH.t);
     let r;   /* 2.10.41 로그인 열쇠·인증코드가 주소(서버 기록·브라우저 기록)에 남지 않게 본문(POST)으로 보냄 – 서버 doPost 가 같은 api_ 를 부름. 값은 예전처럼 글자로 */
     r = await fetchT(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.fromEntries(q)), cache: 'no-store', redirect: 'follow' }, FN_MS[fn]);
@@ -4335,15 +4335,15 @@ function showGate(msg, err, stale) {
 const csGet = () => { try { const c = JSON.parse(localStorage.getItem('kdp.cs') || 'null'); return c && c.e && Date.now() - c.t < 590000 && Date.now() >= c.t ? c : null; } catch (e) { return null; } };
 const csPut = c => { try { if (c) localStorage.setItem('kdp.cs', JSON.stringify(c)); else localStorage.removeItem('kdp.cs'); } catch (e) { } };
 function codeRow(isNew) {
-  $('#gSign').style.display = isNew ? '' : 'none'; $('#gVia').style.display = isNew ? '' : 'none'; $('#gRefN').style.display = isNew && refPre() ? '' : 'none'; $('#gApply').style.display = 'none';
+  $('#gSign').style.display = isNew ? '' : 'none'; $('#gRefN').style.display = isNew && refPre() ? '' : 'none'; $('#gApply').style.display = 'none';
   $('#gOk').textContent = isNew ? '시작' : '확인'; $('#gCodeRow').style.display = '';
 }
 function codeBack() {
   const c = csGet(); if (!c || AUTH.t || NEED) return false; const m = $('#gEmail').value.trim().toLowerCase(); if (m && m !== c.e) return false;   /* 다른 메일을 적는 중이면 그대로 */
-  $('#gEmail').value = c.e; if (c.nm && !$('#gName').value) $('#gName').value = c.nm; if (c.vi && !$('#gVia').value) $('#gVia').value = c.vi; codeRow(c.n);
+  $('#gEmail').value = c.e; if (c.nm && !$('#gName').value) $('#gName').value = c.nm; codeRow(c.n);
   gateMsg(c.e + ' 주소로 보낸 6자리 코드를 넣어 주세요.\n' + (c.n ? '실명도 적고 "신청"을 눌러 주세요. ' : '') + '코드는 ' + Math.max(1, Math.ceil((c.t + 600000 - Date.now()) / 60000)) + '분 더 쓸 수 있어요.'); return true;
 }
-for (const [id, k] of [['#gName', 'nm'], ['#gVia', 'vi']]) $(id).addEventListener('input', () => { const c = csGet(); if (c) { c[k] = $(id).value.slice(0, 80); csPut(c); } });
+for (const [id, k] of [['#gName', 'nm']]) $(id).addEventListener('input', () => { const c = csGet(); if (c) { c[k] = $(id).value.slice(0, 80); csPut(c); } });
 function hideGate() { authFail.out = 0; authFail.why = ''; gateMode = ''; NEED = null; csPut(null); $('#gMailRow').style.display = ''; $('#gate').classList.remove('show'); $('#gCodeRow').style.display = 'none'; $('#gSign').style.display = 'none'; $('#gApply').style.display = 'none'; $('#gOk').textContent = '확인'; $('#gCode').value = ''; acctInfo(); }
 /* 1.22.0 (server 5.5.4): a NEW sign-up needs the real name – the server answers "need:name" and the same login is sent again with it */
 let NEED = null;
@@ -4355,11 +4355,11 @@ function realName() {
 /* 2.4.13: 공유 링크(?ref=)로 온 새 사람 – 서버 5.13.7부터 바로 승인 · 정식 출시 전까지 영구 */
 function refPre() { return false; }   // 앱: 웹 추천 링크 혜택(정식 출시 전 영구 회원) 안내 안 함
 function askName(p) {
-  NEED = p; $('#gSign').style.display = ''; $('#gVia').style.display = ''; $('#gRefN').style.display = refPre() ? '' : 'none';
+  NEED = p; $('#gSign').style.display = ''; $('#gRefN').style.display = refPre() ? '' : 'none';
   $('#gApply').style.display = p.type === 'code' ? 'none' : ''; if (p.type === 'code') $('#gOk').textContent = '시작'; $('#gMailRow').style.display = p.type === 'code' ? '' : 'none'; if (p.type === 'google' && gNat()) { $('#gGoogle').style.display = 'none'; const n = $('#gate .gnote'); n.innerHTML = '<button type="button" class="glnk">다른 계정으로 로그인</button>'; n.firstChild.onclick = () => { if ($('#gate').classList.contains('busy')) return; $('#gName').value = ''; hideGate(); showGate(); }; }   /* 2.15.4 링크 · 구글로 온 분은 메일이 이미 확인됨 */
   gateMsg('처음 오셨네요. 실명을 적고 "' + (p.type === 'code' ? '시작' : '시작하기') + '"을 눌러 주세요.'); $('#gName').focus();
 }
-$('#gApply').onclick = () => { if (!NEED || $('#gate').classList.contains('busy')) return; const n = realName(); if (!n) return; doLogin(Object.assign({}, NEED, { name: n, via: $('#gVia').value.trim() })); };
+$('#gApply').onclick = () => { if (!NEED || $('#gate').classList.contains('busy')) return; const n = realName(); if (!n) return; doLogin(Object.assign({}, NEED, { name: n })); };
 function loadGIS() {
   return gisP || (gisP = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
@@ -4457,12 +4457,12 @@ $('#gSend').onclick = async () => {
       authOk(); hideGate(); toast((r.name || AUTH.email) + ' 님, 환영합니다'); sync(true); return;
     }
     const isNew = r && r.member === false; NEED = null; authFail.why = '';
-    csPut({ e: AUTH.email, t: Date.now(), n: isNew ? 1 : 0, nm: $('#gName').value.slice(0, 40), vi: $('#gVia').value.slice(0, 80) }); $('#gCode').value = '';
+    csPut({ e: AUTH.email, t: Date.now(), n: isNew ? 1 : 0, nm: $('#gName').value.slice(0, 40) }); $('#gCode').value = '';
     codeRow(isNew); gateMsg(em + ' 주소로 인증코드를 보냈습니다.' + (r && r.ml ? '\n메일(스팸함 포함)에서 6자리 코드를 확인해 아래에 입력해 주세요.\n(메일의 [바로 로그인] 단추는 앱이 아니라 웹판을 엽니다)' : '\n메일(스팸함 포함)에서 6자리 코드를 확인해 입력해 주세요.') + (isNew ? (refPre() ? '\n처음 오셨네요. 실명과 코드를 넣고 "신청"을 누르면 바로 시작해요 (정식 출시 전 가입 = 상급 구독 회원 권한 · 기한 없음).' : '\n처음 오셨네요. 실명과 코드를 넣고 "시작"을 누르면 바로 무료 체험이 시작됩니다.') : '')); $('#gCode').focus();
   } catch (e) { gateMsg(e.message || String(e), true); }
   finally { gateBusy(false); }
 };
-$('#gOk').onclick = () => { if ($('#gate').classList.contains('busy')) return; const c = $('#gCode').value.replace(/\D/g, ''); if (c.length !== 6) { gateMsg('6자리 코드를 입력해 주세요.', true); return; } const sign = $('#gSign').style.display !== 'none', n = sign ? realName() : ''; if (sign && !n) return; doLogin({ type: 'code', email: $('#gEmail').value.trim(), code: c, rid: RID, name: n, via: sign ? $('#gVia').value.trim() : '', ref: localStorage.getItem('kdp.ref') || '' }); };
+$('#gOk').onclick = () => { if ($('#gate').classList.contains('busy')) return; const c = $('#gCode').value.replace(/\D/g, ''); if (c.length !== 6) { gateMsg('6자리 코드를 입력해 주세요.', true); return; } const sign = $('#gSign').style.display !== 'none', n = sign ? realName() : ''; if (sign && !n) return; doLogin({ type: 'code', email: $('#gEmail').value.trim(), code: c, rid: RID, name: n, ref: localStorage.getItem('kdp.ref') || '' }); };
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gOk').click(); });
 /* 2.15.4 메일에서 '인증코드: 123456' 줄째, 또는 메일 전체를 붙여 넣어도 여섯 자리만 골라 넣음 */
 $('#gCode').addEventListener('input', () => { const i = $('#gCode'), v = i.value; if (/^\d{0,6}$/.test(v)) return; const m = /(?:^|\D)(\d{3})[ -]?(\d{3})(?!\d)/.exec(v); i.value = m ? m[1] + m[2] : v.replace(/\D/g, '').slice(0, 6); });
@@ -4530,10 +4530,14 @@ $('#bDelAcct').onclick = async () => {
   const oth = await vltOther();   /* 첫 번에는 아무것도 지우지 않고 알려 줌 · 창을 닫을 수 없는 분도 있어 다음에는 물어보고 이어 감 */
   if (oth && !delOth) { delOth = 1; b.disabled = false; toast('다른 창에서 대화방이 열려 있어요. 그 창을 닫고 다시 눌러 주세요', 6000); return; }
   if (oth && !confirm('아직 다른 창에서 대화방이 열려 있어요. 그대로 삭제하면 이 기기에 대화방 글이 남을 수 있어요. 그래도 삭제할까요?')) { b.disabled = false; return; }
+  const em = AUTH.email;   /* 2.20.12 지우는 동안 다른 메일을 적어도 지울 계정이 바뀌지 않게 */
   try { await gsPost('delAcct', {}); }
   catch (e) { b.disabled = false; toast('삭제하지 못했어요: ' + (e && e.message || e)); return; }
-  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.gk'); localStorage.removeItem('kdj.acc'); hkDrop(); if (window.Vault) Vault.close(true);
-  await purgeAll(); const gone = await eraseTalk(AUTH.email); showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.' + (gone && !oth ? '' : '\n\n이 기기에 대화방 · 자료함 글이 남아 있을 수 있어요. 휴대폰이나 브라우저 설정에서 말앤말의 저장 공간을 지워 주세요.'), !gone || oth);
+  AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.gk'); localStorage.removeItem('kdj.acc'); hkDrop();
+  showGate('이 기기의 글과 자료를 지우는 중…'); gateBusy(true); const pg = purgeAll();
+  /* 2.20.12 자료함이 스스로 지움(1.25.2 · 안에서 12초 제한) → 닫음 → eraseTalk 가 남은 것을 한 번 더 지우고 셈. close 를 먼저 부르지 않음 */
+  if (window.Vault) { if (Vault.erase) { try { await Promise.race([Vault.erase(), new Promise(r => setTimeout(r, 15000))]); } catch (e) { } } Vault.close(true); }
+  await pg; const gone = await eraseTalk(em); gateBusy(false); b.disabled = false; delOth = 0; showGate('계정을 삭제했습니다. 그동안 이용해 주셔서 고맙습니다.' + (gone && !oth ? '' : '\n\n이 기기에 대화방 · 자료함 글이 남아 있을 수 있어요. 휴대폰이나 브라우저 설정에서 말앤말의 저장 공간을 지워 주세요.'), !gone || oth);
 };
 $('#bLogout').onclick = async () => {
   const ic = inCall(); if (!confirm((ic ? '통화 중이에요. 통화를 끝내고 로그아웃할까요?\n' : '로그아웃할까요? ') + '이 기기에 받은 다이어리 파일도 지워집니다.')) return; if (ic) try { VaultCall.end(); } catch (e) { }
@@ -8878,7 +8882,7 @@ function ivCardHTML() {
   const v = ivMe() || {}, left = ivLeft(v), n = v.n || 0;
   const st = left ? `🔓 ${v.on === 'all' ? '지난 Day 모두 열림' : '다음 Day 먼저 열림'} · ${left} 남음` : v.today ? '오늘 보상은 받았어요 · 내일 또 열 수 있어요' : ivGift() ? `친구에게 보내면 🔓 ${ivGift()}` : '친구에게 말앤말을 알려 주세요';
   const bd = IV_BADGE.map(x => `<span class="ivB${n >= x ? ' on' : ''}">${n >= x ? '🎖️' : '🔒'} ${x}명</span>`).join('');
-  return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b><svg class="ivIc" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C7 4 3 7.3 3 11.4c0 2.2 1.1 4.1 2.9 5.5L5.2 20.5l4-1.9c.9.2 1.8.3 2.8.3 5 0 9-3.3 9-7.5S17 4 12 4z"/><path d="M8.3 11.5h.01M12 11.5h.01M15.7 11.5h.01" stroke-width="3"/></svg>카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b ? `<span class="ivBn">⚡ 빠른 대화 보너스 ${v.b}분 (친구 가입 보상)</span>` : ''}<i>›</i></button>`;
+  return `<button class="ivCard${left ? ' on' : ''}" id="ivGo" type="button"><span class="ivK"><b><svg class="ivIc" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C7 4 3 7.3 3 11.4c0 2.2 1.1 4.1 2.9 5.5L5.2 20.5l4-1.9c.9.2 1.8.3 2.8.3 5 0 9-3.3 9-7.5S17 4 12 4z"/><path d="M8.3 11.5h.01M12 11.5h.01M15.7 11.5h.01" stroke-width="3"/></svg>카톡으로 초대하기</b><span>${esc(st)}</span></span><span class="ivBs" aria-label="초대 배지">${bd}</span>${v.b && !((LIB && LIB.me) || {}).unl ? `<span class="ivBn">🎁 친구 가입 선물 · AI와 대화 ${v.b}분 더</span>` : ''}<i>›</i></button>`;
 }
 let IV_PRE = null, IV_PRE_P = null;
 /* 2.19.0 (오너: "이름을 알수없으면 카카오톡 친구 n명을 기다리는 중"): 카카오가 서버에 '보냈어요'를 채팅방마다 알려 줌 → 간 곳의 수를 자료함(Vault.sent)에 넘김.
@@ -10336,12 +10340,12 @@ function callLgShow() {
 }
 /* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
 function pnShow() {
-  let old = 0, ty = 0; try { ty = Date.now() > Date.UTC(2027, 1, 9) || localStorage.getItem('kdp.pn0110f') ? 0 : localStorage.getItem('kdp.pn0110e') ? 2 : 1; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 · 2.20.4 전화 연결 설명을 바로잡아 한 번 더 · 2.20.10 바로 친구 추가 · 전화 벨 표시(1월 10일)를 더함: 앞의 것을 닫은 분(ty 2)께는 그것만 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
+  let old = 0, ty = 0; try { ty = Date.now() > Date.UTC(2027, 1, 9) || localStorage.getItem('kdp.pn0110h') ? 0 : localStorage.getItem('kdp.pn0110g') ? 4 : localStorage.getItem('kdp.pn0110f') ? 3 : localStorage.getItem('kdp.pn0110e') ? 2 : 1; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 · 2.20.4 전화 연결 설명을 바로잡아 한 번 더 · 2.20.10 바로 친구 추가 · 전화 벨 표시(1월 10일)를 더함: 앞의 것을 닫은 분(ty 2)께는 그것만 · 2.20.14 내 기기끼리 자료함 같이 쓰기(1월 10일)를 더함: 앞의 것을 닫은 분(ty 3)께는 그것만 · 2.20.15 스토어 앱 첫 로그인(1월 10일)을 더함: 앞의 것을 닫은 분(ty 4)께는 그것만 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
   if (document.getElementById('permW') || document.querySelector('#gate.show,#u2Why.on,#ob.on')) { setTimeout(pnShow, 15000); return; }   /* 2.15.4 처음 안내의 [시작하기]를 덮던 것 */
   const w = document.createElement('div'); w.id = 'pnW'; w.setAttribute('role', 'status');
   w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:35;max-width:440px;margin:0 auto;background:#ffffff;color:#172b43;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
-  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#5a6a7d;margin-top:2px">' + (ty === 2 ? '2027년 1월 10일 시행 · 같은 대화방 사람을 바로 친구로 추가하기 · 상대 휴대폰에 전화 벨이 울렸는지 알리기' : old === 5 || (old === 4 && ty) ? '2027년 1월 10일 시행 · 대화방 \'입력 중\' 표시 · 바로 친구 추가 · 전화 벨 표시에 쓰는 정보 · 전화 연결 설명을 바로잡음' : old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시에 쓰는 정보 · 전화 연결 설명' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 전화 연결 설명' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 전화 연결 설명' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 전화 연결 설명은 1월 10일부터)') + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#5a6a7d;padding:4px 2px">✕</button>';
-  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110e', '1'); localStorage.setItem('kdp.pn0110f', '1'); } catch (e2) { } w.remove(); };
+  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#5a6a7d;margin-top:2px">' + (ty === 4 ? '2027년 1월 10일 시행 · 스토어 앱으로 처음 로그인한 날과 종류(안드로이드 · 아이폰)' : ty === 3 ? '2027년 1월 10일 시행 · 연결한 내 기기끼리 자료함을 같이 쓰기 · 스토어 앱 첫 로그인 날' : ty === 2 ? '2027년 1월 10일 시행 · 같은 대화방 사람을 바로 친구로 추가하기 · 상대 휴대폰에 전화 벨이 울렸는지 알리기 · 내 기기끼리 자료함 같이 쓰기 · 스토어 앱 첫 로그인 날' : old === 5 || (old === 4 && ty) ? '2027년 1월 10일 시행 · 대화방 \'입력 중\' 표시 · 바로 친구 추가 · 전화 벨 표시 · 내 기기끼리 자료함 같이 쓰기에 쓰는 정보 · 전화 연결 설명을 바로잡음 · 스토어 앱 첫 로그인 날' : old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기에 쓰는 정보 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날은 1월 10일부터)') + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#5a6a7d;padding:4px 2px">✕</button>';
+  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110e', '1'); localStorage.setItem('kdp.pn0110f', '1'); localStorage.setItem('kdp.pn0110g', '1'); localStorage.setItem('kdp.pn0110h', '1'); } catch (e2) { } w.remove(); };
   document.body.appendChild(w);
 }
 setTimeout(pnShow, 4000);
@@ -11595,7 +11599,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.11';
+const VER = '2.20.15';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드

@@ -26,7 +26,7 @@
      - 보안 전화: start(k, { sec: 1 }) · off.p=1 · 모든 신호 api.send(…, { sec: 1 }) · 받은 쪽은 ans.p=1 로 답함(옛 판은 p 가 없어 건 쪽이 바로 끊음) · 대화방에 줄을 남기지 않음 */
 (() => {
   if (window.VaultCall) return;
-  const VER = '0.8.32', RING = 45000, RING_OUT = 52000 /* 건 쪽은 7초 더 기다림: 끝날 무렵 받아서 앱이 켜지는 중인 상대를 놓치지 않게 */, ICE_FAST = 2000, GONE = 26000, RE_EVERY = 4500, SDP_MAX = 20000, WARN = 300000;
+  const VER = '0.8.35', RING = 45000, RING_OUT = 52000 /* 건 쪽은 7초 더 기다림: 끝날 무렵 받아서 앱이 켜지는 중인 상대를 놓치지 않게 */, ICE_FAST = 2000, GONE = 26000, RE_EVERY = 4500, SDP_MAX = 20000, WARN = 300000;
   let MAX_CALL = 10800000;   /* 서버가 max(분)를 주면 그 값 · 앱 서버 1.4.0 은 180 */
   const ICE0 = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   let api = null, cur = null, ac = null, seen = new Map(), iceC = null, last = '';
@@ -44,15 +44,25 @@
   const unlock = () => { try { if (ac && acOld && IOS && !cur) acNew(); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running' && ac.state !== 'closed') return ac.resume().catch(() => { }); } catch (e) { } return Promise.resolve(); };   /* 0.8.11 'interrupted'(전화 · 화면 잠금 뒤)도 깨움 · 깨우기 약속을 돌려줌 */
   ['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, unlock, { capture: true, passive: true }));
   function tone(kind) {
-    let on = 1, t = 0, first = 1, ct = -1, stall = 0; const beep = async () => {
+    let on = 1, t = 0, first = 1, ct = -1, stall = 0, cut = null; const beep = async () => {
       if (!on) return; if (first) { first = 0; await Promise.race([unlock(), nap(400)]); if (!on) return; }   /* 0.8.11 쉬던 소리 장치가 깨어난 뒤 첫 소리 (첫 벨이 2초 빠지던 것) */ try { unlock(); if (IOS && ac && ac.state === 'running') { if (ct >= 0 && ac.currentTime <= ct + 0.05) { if (!stall++) { acNew(); try { ac.resume().catch(() => { }); } catch (e) { } } } ct = ac.currentTime; }   /* 0.8.24 울리는 동안 시간이 멈춤 → 한 번 새로 */
         if (ac && ac.state === 'running') { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime, f = kind === 'in' ? [880, 660] : [440, 440];
         o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(0, s);
         for (let i = 0; i < 2; i++) { o.frequency.setValueAtTime(f[i], s + i * 0.45); g.gain.linearRampToValueAtTime(kind === 'in' ? 0.25 : 0.25, s + i * 0.45 + 0.02); g.gain.linearRampToValueAtTime(0, s + i * 0.45 + 0.4); }
-        o.start(s); o.stop(s + 1); } } catch (e) { }
+        o.start(s); o.stop(s + 1); cut = () => { try { o.stop(); } catch (e) { } }; } } catch (e) { }
       if (kind === 'in' && navigator.vibrate) try { navigator.vibrate([400, 200, 400]); } catch (e) { }
       t = setTimeout(beep, kind === 'in' ? 2000 : 3000);
-    }; beep(); return () => { on = 0; clearTimeout(t); if (navigator.vibrate) try { navigator.vibrate(0); } catch (e) { } };
+    }; beep(); return () => { on = 0; clearTimeout(t); if (cut) cut(); if (navigator.vibrate) try { navigator.vibrate(0); } catch (e) { } };
+  }
+  /* 0.8.33 상대가 받았을 때 거는 쪽에만 짧은 '연결음' 두 번(0.3초 · 1320Hz) + 짧은 떨림 · 한 통화에 한 번 · 첫 말을 막지 않게 0.7초 넘게 늦으면 내지 않음 (오너 01-01: 받은 줄 모름) */
+  function ansTone(c) {
+    if (c.dir !== 'out' || c.anT) return; c.anT = 1; const t0 = Date.now(); try { if (!c.held && navigator.vibrate) navigator.vibrate(40); } catch (e) { }
+    unlock().then(() => { try {
+      if (cur !== c || c.st !== 'talk' || c.held || !ac || ac.state !== 'running' || Date.now() - t0 > 700) return; const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + 0.02;
+      o.connect(g); g.connect(ac.destination); o.frequency.value = 1320; g.gain.setValueAtTime(0, s);
+      for (const [a, b] of [[0, 0.09], [0.15, 0.28]]) { g.gain.setValueAtTime(0, s + a); g.gain.linearRampToValueAtTime(0.16, s + a + 0.01); g.gain.setValueAtTime(0.16, s + b - 0.03); g.gain.linearRampToValueAtTime(0, s + b); }
+      o.start(s); o.stop(s + 0.3); tmN(c, 'anT');
+    } catch (e) { } });
   }
 
   /* ---------- 화면 (오너 시안 2026-12-26: 짙은 파랑 + 아래 공항 그림 · 큰 얼굴 · 방 이름 · 잠금 상자 · 소리 막대) ---------- */
@@ -442,7 +452,7 @@ background:#14283F}
   /* ---------- 0.7.0 지키는 눈 ----------
      통화마다 0.5초에 한 번: 지금 단계(ph)와 걸린 시간을 보고 할 일을 함. 화면이 얼었다 깬 동안(타이머가 멈춘 때)은 세지 않음 */
   const NORING = '아직 받지 않아요 · 상대가 다른 통화 중이거나 휴대폰이 꺼져 있을 수도 있어요';
-  const RINGT = '벨이 울리고 있어요', NOREACH = '상대 휴대폰이 꺼져 있거나 인터넷이 끊긴 것 같아요';
+  const RINGT = '벨이 울리고 있어요', NOREACH = '상대 휴대폰에 벨이 울리지 않은 것 같아요 · 꺼져 있거나 인터넷이 끊겼을 수 있어요'   /* 0.8.34 막 거절 · 소식 유실일 수도 있어 단정하지 않음 */;
   const sayRing = (c, t) => { if (c.oth || (c.say && c.say !== c.sayOth)) return; c.say = c.sayOth = t; paint(c); };   /* 0.8.32 '다른 통화 중' · 다른 안내가 먼저 */
   const tm = (c, n) => { if (c.priv) return; const L = c.tl = c.tl || []; if (L.length < 40 && !L.some(x => x[0] === n)) L.push([n, Date.now() - (c.t00 || (c.t00 = Date.now()))]); };   /* 0.8.28 단계별 때(통화 시작부터 ms) · 이름 · 주소 · 방 번호 없음 · 비공개 전화는 남기지 않음 */
   const tmN = (c, n) => { if (c.priv) return; const L = c.tl = c.tl || []; if (L.length < 40) L.push([n, Date.now() - (c.t00 || (c.t00 = Date.now()))]); };   /* 0.8.29 되풀이되는 일(다시 찾기 · 길 상태)은 매번 */
@@ -453,7 +463,7 @@ background:#14283F}
   function step(c, el, t) {
     /* 받은 쪽: 건 쪽이 받았다는 답(rv)이 없으면 '받음'을 다시 보냄 (같은 번호 → 이미 받았으면 rv 만 다시 옴) */
     if (c.dir === 'in' && c.ansX && c.hA && c.rvd !== 1 && (c.ansN || 0) < 4 && t - c.ansAt > 3000) { c.ansN = (c.ansN || 0) + 1; c.ansAt = t; send(c, 'ans', c.ansX).catch(() => { }); }
-    if (nat() && /^(talk|conn)$/.test(c.st) && t - (c.hlAt || 0) >= 1500) { c.hlAt = t; holdLook(c); }
+    if (nat() && /^(talk|conn|out)$/.test(c.st) && t - (c.hlAt || 0) >= 1500) { c.hlAt = t; holdLook(c); }
     if (c.st === 'talk') { if (c.au && t - (c.apAt || 0) >= 1000) { c.apAt = t; if (c.auX && !c.au.paused) { c.auX = 0; if (c.say === AUXT || c.say === AUXF) c.say = ''; paint(c); } else if (lateAu() && !c.au.srcObject) auOn(c, c.t0 && t - c.t0 > 3000 && (!msLive(c) || c.micX === 2));   /* 0.8.17 마이크를 끝내 못 열어도 3초 뒤엔 상대 소리를 붙임 */ else if (c.au.paused && c.au.srcObject) auPlay(c); }   /* 0.8.16 [소리 켜기]가 보여도 다시 해 보기는 이어 감 · 저절로 살아나면 단추를 거둠 */ if (!c.lgAt) c.lgAt = t - 3000; if (t - c.lgAt >= 5000) { c.lgAt = t; lgTake(c); }   /* 0.8.28 첫 줄은 통화 2초 뒤 (소리가 나오기 전이라 세기가 없던 것) */ rxSee(c, t); if (c.re) reDone(c); else if (!c.dumb && c.rx && t - c.rxAt > 3000) lost(c); else if (!c.rx && !c.noRx && c.t0 && t - c.t0 > 5000) { c.noRx = 1; if (!c.say) { c.say = NORX; paint(c); } } return; }   /* 0.8.18 처음부터 상대 소리 조각이 하나도 안 옴 (상대가 소리를 끈 것은 조각이 계속 오므로 다름) */
     if (c.st === 'err') return;
     if (/^(make|off|conn)$/.test(c.ph) && t - c.ph1 > 60000) { dead(c, failT(c)); return; }
@@ -547,7 +557,7 @@ background:#14283F}
     pc.ontrack = e => { if (cur !== c) return; c.rs = e.streams[0] || new MediaStream([e.track]); if (lateAu()) { auOn(c); return; } if (c.am == null) c.am = msLive(c) ? 1 : 0; au.srcObject = c.rs; if (c.st !== 'in') auPlay(c); };   /* 0.8.15 아이폰 웹: 상대 소리는 마이크가 열린 뒤에 붙임 (0.8.0 부터 받는 쪽이 마이크 전에 재생하던 것) · 다른 기기는 그대로 */
     const look = () => {
       if (cur !== c) return; const s = pc.connectionState || ({ checking: 'connecting', completed: 'connected' }[pc.iceConnectionState] || pc.iceConnectionState); if (s !== c.lkS) { c.lkS = s; tmN(c, 'pc:' + s); }
-      if (s === 'connected') { if (c.st !== 'talk' && c.dir === 'in' && !c.ms) { if (!c.waitMic) { c.waitMic = 1; c.wmAt = Date.now(); tm(c, 'waitMic'); } return; }   /* 0.8.0 답을 먼저 보낸 받는 쪽: 마이크가 열려야 '통화'로 (내 소리가 아직 안 가는데 통화처럼 보이지 않게) */ if (c.st !== 'talk') { capSet(c); setTimeout(() => { if (c.pc && c.pc.connectionState !== 'closed') routeOf(c.pc).then(r => { if (r) c.route = last = r; }); }, 1500); c.st = 'talk'; ph(c, 'talk'); auOn(c); auPlay(c); setTimeout(() => { if (cur !== c) return; if (micGone(c)) micFix(c); else if (micBad(c)) setTimeout(() => { if (cur === c && micBad(c)) micFix(c); }, 4000); }, 1500);   /* 0.8.11 거는 중에 마이크가 죽었으면 */ if (c.ring) c.ring(); c.ring = null; clearTimeout(c.to); boost(pc); c.qT = setInterval(() => { if (cur === c) qOf(c).catch(() => { }); }, 5000); c.t0 = c.t0 || Date.now(); c.sec = 0; c.tick = setInterval(() => { if (cur !== c) return; const ms = Date.now() - c.t0; c.sec = Math.round(ms / 1000); if (ms >= c.max || (c.dir === 'in' && c.mx && ms >= c.mx + 30000)) { send(c, 'bye', { w: 'max' }).catch(() => { });   /* 0.8.18 받는 쪽도 상대가 알린 한도 + 30초에 끊음 */ finish(`한 통화는 ${Math.round((c.dir === 'in' && c.mx ? Math.min(c.max, c.mx) : c.max) / 60000)}분까지예요 · 다시 걸어 주세요`); return; } c.wN = Math.max(1, Math.min(Math.round(c.wb / 60000), Math.ceil((c.wmax - ms) / 60000)));   /* 0.8.12 남은 분 */ if (ms >= c.wmax - c.wb && !c.warn) { c.warn = 1; c.say = c.wsay; setTimeout(() => { if (cur === c && c.say === c.wsay) { c.say = ''; paint(c); } }, 10000); }   /* 0.8.11 안내는 10초 · 시간 줄에는 'N분 뒤 끊겨요'가 남음 */  paint(); }, 1000); paint(); } }
+      if (s === 'connected') { if (c.st !== 'talk' && c.dir === 'in' && !c.ms) { if (!c.waitMic) { c.waitMic = 1; c.wmAt = Date.now(); tm(c, 'waitMic'); } return; }   /* 0.8.0 답을 먼저 보낸 받는 쪽: 마이크가 열려야 '통화'로 (내 소리가 아직 안 가는데 통화처럼 보이지 않게) */ if (c.st !== 'talk') { capSet(c); setTimeout(() => { if (c.pc && c.pc.connectionState !== 'closed') routeOf(c.pc).then(r => { if (r) c.route = last = r; }); }, 1500); c.st = 'talk'; ph(c, 'talk'); auOn(c); auPlay(c); setTimeout(() => { if (cur !== c) return; if (micGone(c)) micFix(c); else if (micBad(c)) setTimeout(() => { if (cur === c && micBad(c)) micFix(c); }, 4000); }, 1500);   /* 0.8.11 거는 중에 마이크가 죽었으면 */ if (c.ring) c.ring(); c.ring = null; ansTone(c); if (nat()) { const rr = () => { if (cur === c && c.st === 'talk' && !c.held && !/^(bt|wired|hearing)$/.test(c.route2 || '')) reroute(c); }; Promise.resolve(c.nbP).then(() => nap(300)).then(() => Promise.race([holdLook(c), nap(900)])).then(rr, () => { }); }   /* 0.8.35 맞추기 직전 상태를 한 번 봄(벨 동안 시작된 휴대폰 전화 멈춤을 먼저 알기) */   /* 0.8.35 한 번만(3초 뒤 두 번째는 뺌: 버즈를 뺀 직후 다시 끌려가지 않게) · 휴대폰 전화로 멈춤 · 보청기 건너뜀 */   /* 0.8.33 받았을 때 소리 길 다시 맞춤(벨 동안 버즈 길이 끊겼을 때) · begin 이 끝난 뒤에만(옛 앱에서 begin 전 reroute 금지) · 첫 마이크 뒤 맞춤(rr1)이 버즈를 찾았으면 건너뜀 */ clearTimeout(c.to); boost(pc); c.qT = setInterval(() => { if (cur === c) qOf(c).catch(() => { }); }, 5000); c.t0 = c.t0 || Date.now(); c.sec = 0; c.tick = setInterval(() => { if (cur !== c) return; const ms = Date.now() - c.t0; c.sec = Math.round(ms / 1000); if (ms >= c.max || (c.dir === 'in' && c.mx && ms >= c.mx + 30000)) { send(c, 'bye', { w: 'max' }).catch(() => { });   /* 0.8.18 받는 쪽도 상대가 알린 한도 + 30초에 끊음 */ finish(`한 통화는 ${Math.round((c.dir === 'in' && c.mx ? Math.min(c.max, c.mx) : c.max) / 60000)}분까지예요 · 다시 걸어 주세요`); return; } c.wN = Math.max(1, Math.min(Math.round(c.wb / 60000), Math.ceil((c.wmax - ms) / 60000)));   /* 0.8.12 남은 분 */ if (ms >= c.wmax - c.wb && !c.warn) { c.warn = 1; c.say = c.wsay; setTimeout(() => { if (cur === c && c.say === c.wsay) { c.say = ''; paint(c); } }, 10000); }   /* 0.8.11 안내는 10초 · 시간 줄에는 'N분 뒤 끊겨요'가 남음 */  paint(); }, 1000); paint(); } }
       else if ((s === 'failed' || s === 'disconnected') && c.st === 'talk') lost(c);   /* 0.4.0 통화 중 망이 바뀌면(와이파이 ↔ 데이터) 끊지 않고 다시 이음 */
       else if (s === 'failed') c.icF = 1;   /* 0.7.0 바로 끝내지 않고 지키는 눈이 새 길로 다시 해 봄 */
     };
@@ -660,7 +670,9 @@ background:#14283F}
   const HOLDT = '다른 전화를 받는 동안 이 통화는 잠시 멈췄어요 · 끝나면 다시 이어져요', VOLT = '통화 소리가 작게 되어 있어요 · 소리 키우기 버튼을 눌러 주세요';
   function holdSet(c, on) { if (cur !== c || !!c.held === on) return; c.held = on; micSet(c); lg(c, { held: on ? 1 : 0 }); if (!on) setTimeout(() => { if (cur === c && micBad(c)) micFix(c); }, 1500); holdTx(c); if (on) c.say = HOLDT; else if (c.say === HOLDT) c.say = ''; paint(c); }
   async function holdLook(c) {
-    const N = nat(); if (!N || !N.state || c.hlBusy) return; c.hlBusy = 1; let v = null; try { v = await Promise.race([N.state(), nap(800)]); } catch (e) { } c.hlBusy = 0; if (cur !== c || !v || !/^(talk|conn)$/.test(c.st)) return;
+    const N = nat(); if (!N || !N.state || c.hlBusy) return; c.hlBusy = 1; let v = null; try { v = await Promise.race([N.state(), nap(800)]); } catch (e) { } c.hlBusy = 0; if (cur !== c || !v) return; c.ak = 'mvol' in v ? '1.0.21~' : ('route' in v ? '1.0.20~' : 'old');   /* 0.8.33 앱 종류 */
+    if (c.st === 'out') { if (v.route) c.route2 = v.route; c.mv = v.mvol != null ? `${v.mvol}/${v.mvolMax}` : ''; c.uv = v.useV != null ? v.useV : ''; c.um = v.useM != null ? v.useM : ''; c.md = v.mode != null ? v.mode : ''; return; }   /* 0.8.33 거는 중엔 적기만 (멈춤 판단은 conn · talk 에서만) */
+    if (!/^(talk|conn)$/.test(c.st)) return;
     routeSet(c, v); c.vol = v.vol; c.volMax = v.volMax; c.mv = v.mvol != null ? `${v.mvol}/${v.mvolMax}` : ''; c.uv = v.useV != null ? v.useV : ''; c.um = v.useM != null ? v.useM : ''; c.md = v.mode != null ? v.mode : '';   /* 0.8.26 1.0.21~ 미디어 음량 · 쓰임새 · 소리 방식 (없으면 빈칸) */
     if (newApp(v)) { c.hlY = c.hlN = 0; holdSet(c, !!v.hold); }
     else if (v.other && v.hold) { c.hlN = 0; const n = Date.now(); if (!c.hlY || n - (c.hlYt || 0) >= 1000) { c.hlY = (c.hlY || 0) + 1; c.hlYt = n; } if (c.hlY >= 2) holdSet(c, true); }   /* 0.8.17 옛 앱: 벨(other 참 · hold 거짓)만으로는 멈추지 않음 · 일반 전화를 받으면 둘 다 참 */ else { c.hlY = 0; c.hlN = (c.hlN || 0) + 1; if (c.hlN >= 2) holdSet(c, false); }
@@ -677,7 +689,7 @@ background:#14283F}
     let tx = ''; if (te != null) { tx = +(te - (c.lgT || 0)).toFixed(7); c.lgT = te; } else if (tl != null) tx = 'L' + tl.toFixed(3);   /* 0.8.20 보내는 소리 세기 (받는 쪽 rx 와 짝) */
     if (!c.lgS && k && k.getSettings) { c.lgS = 1; const g = k.getSettings(); lg(c, { agc: g.autoGainControl == null ? '' : g.autoGainControl ? 1 : 0, ec: g.echoCancellation == null ? '' : g.echoCancellation ? 1 : 0, ns: g.noiseSuppression == null ? '' : g.noiseSuppression ? 1 : 0, sr: g.sampleRate || '', ch: g.channelCount || '' }); }   /* 0.8.20 마이크 설정 한 번 (기기 이름은 적지 않음) */
     lg(c, { held: c.held ? 1 : 0, ph: c.peerHold ? 1 : 0, en: k ? (k.enabled ? 1 : 0) : -1, mu: k ? (k.muted ? 1 : 0) : -1, ap: au ? (au.paused ? 1 : 0) : -1, pe: c.pErr || '', rx: de, pk: dp, by: db, tx, acn: acN, am: c.am == null ? '' : c.am, mv: c.mv || '', uv: c.uv == null ? '' : c.uv, um: c.um == null ? '' : c.um, md: c.md == null ? '' : c.md, ...((c.lgN = (c.lgN || 0) + 1) > 1 ? {} : { b0: 1 }), vol: c.vol == null ? '' : `${c.vol}/${c.volMax}`, rt: c.route2 || '' }); } catch (e) { } }
-  function lgSave(c) { if (c.priv) return; try { if (c.lg && c.lg.length) localStorage.setItem('mnm-call-lg', JSON.stringify({ day: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), dir: c.dir, ios: iosWeb() ? 1 : 0, app: nat() ? 1 : 0, v: VER, lg: c.lg, tl: c.tl || [] })); } catch (e) { } }
+  function lgSave(c) { if (c.priv) return; try { if (c.lg && c.lg.length) localStorage.setItem('mnm-call-lg', JSON.stringify({ day: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), dir: c.dir, ios: iosWeb() ? 1 : 0, app: nat() ? 1 : 0, ak: c.ak || '', rt: c.route2 || '', v: VER, lg: c.lg, tl: c.tl || [] })); } catch (e) { } }
   function holdHook() { if (holdHooked) return; const N = nat(); if (!N || !N.addListener) return; holdHooked = 1; try { N.addListener('hold', v => { const c = cur; if (!c || (c.st !== 'talk' && c.st !== 'conn')) return; lg(c, { hev: v && v.on ? 1 : 0 }); holdLook(c); }); } catch (e) { } }   /* 0.8.15 알림만 믿지 않고 휴대폰 상태로 판단 */
   function natAns(n) {
     const N = nat(); if (!N || !N.ans) return;
