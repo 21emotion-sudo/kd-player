@@ -32,7 +32,7 @@ public class ShareActivity extends Activity {
                 if (got > 0) {
                     SharePlugin.ping(got);
                     try { startActivity(new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { }
-                } else android.widget.Toast.makeText(this, "가져올 수 있는 것이 없습니다", android.widget.Toast.LENGTH_SHORT).show();
+                } else android.widget.Toast.makeText(this, whyText(lastWhy), android.widget.Toast.LENGTH_LONG).show();
                 finish();
             });
         }, "mnm-share").start();
@@ -62,26 +62,53 @@ public class ShareActivity extends Activity {
         return true;
     }
 
+    /** 1.0.25 동영상 길이(ms) · 못 읽으면 -1 (시험에서 바꿈) */
+    static java.util.function.BiFunction<android.content.Context, Uri, Long> DUR = (c, u) -> {
+        android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
+        try { r.setDataSource(c, u); String d = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION); return d == null ? -1L : Long.parseLong(d.trim()); }
+        catch (Throwable e) { return -1L; } finally { try { r.release(); } catch (Throwable e) { } }
+    };
+    static volatile String lastWhy = "";
+    private static void skip(org.json.JSONArray sk, String why, String name) { try { sk.put(new org.json.JSONObject().put("why", why).put("name", ShareBox.cleanName(name))); } catch (Exception e) { } }
+
     static int take(android.content.Context c, ArrayList<Uri> uris, CharSequence text, String subject, String type) {
-        String batch = ShareBox.batch(); int got = 0;
+        String batch = ShareBox.batch(); int got = 0; long used = 0;
         boolean single = uris.size() == 1;
+        org.json.JSONArray sk = new org.json.JSONArray();
+        java.io.File dir = ShareBox.dir(c);
         for (Uri u : uris) {
-            if (got >= ShareBox.MAX_ITEMS) break;
             if (!okUri(c, u)) continue;
             String name = null; long sz = -1;
             try (Cursor q = c.getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE}, null, null, null)) {
                 if (q != null && q.moveToFirst()) { int i = q.getColumnIndex(OpenableColumns.DISPLAY_NAME); if (i >= 0) name = q.getString(i); int j = q.getColumnIndex(OpenableColumns.SIZE); if (j >= 0 && !q.isNull(j)) sz = q.getLong(j); }
             } catch (Exception e) { }
-            if (sz > ShareBox.MAX_FILE) continue;              // 알려 준 크기가 이미 넘으면 열지도 않음 (복사하면서도 다시 셈)
+            if (got >= ShareBox.MAX_ITEMS) { skip(sk, "count", name); continue; }
             String ty = null; try { ty = c.getContentResolver().getType(u); } catch (Exception e) { }
             if (ty == null && single) ty = type;
+            long room = ShareBox.MAX_SHARE - used;
+            if (sz > ShareBox.limitFor(ty) || sz > room) { skip(sk, "big", name); continue; }   // 알려 준 크기가 이미 넘으면 열지도 않음 (복사하면서도 다시 셈)
+            if (sz > 0 && ShareBox.FREE.applyAsLong(dir) < sz * 2 + ShareBox.KEEP_FREE) { skip(sk, "space", name); continue; }   // 관리: 화면이 한 벌 더 만들 자리까지
+            if ("video".equals(ShareBox.kind(ShareBox.cleanType(ty)))) { long d = DUR.apply(c, u); if (d > ShareBox.MAX_LEN_MS) { skip(sk, "long", name); continue; } }   // 길이를 못 읽으면 그대로 담음
             try (InputStream is = c.getContentResolver().openInputStream(u)) {
-                if (is != null && ShareBox.addFile(c, is, name, ty, batch) != null) got++;
-            } catch (Exception | OutOfMemoryError e) { }
+                if (is != null) { org.json.JSONObject m = ShareBox.addFile(c, is, name, ty, batch, room); used += m.optLong("size"); got++; }
+            } catch (ShareBox.Skip e) { skip(sk, e.why, name); }
+            catch (Exception | OutOfMemoryError e) { }
         }
         if (text != null || subject != null) {
             try { if (ShareBox.addText(c, text == null ? null : text.toString(), subject, batch) != null) got++; } catch (Exception e) { }
         }
+        lastWhy = sk.length() > 0 ? sk.optJSONObject(0).optString("why") : "";
+        ShareBox.skipSet(c, got > 0 ? sk : null);
         return got;
+    }
+    /** 하나도 못 담았을 때 알림 */
+    static String whyText(String w) {
+        switch (w == null ? "" : w) {
+            case "long": return "동영상이 너무 길어요 (3분까지 보낼 수 있어요)";
+            case "big": return "파일이 너무 커요 (동영상 1GB · 그 밖의 파일 100MB까지)";
+            case "space": return "휴대폰 저장 공간이 모자라요";
+            case "count": return "한 번에 20개까지 보낼 수 있어요";
+            default: return "가져올 수 있는 것이 없습니다";
+        }
     }
 }

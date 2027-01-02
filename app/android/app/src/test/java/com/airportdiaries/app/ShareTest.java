@@ -34,7 +34,8 @@ public class ShareTest {
         static File f; static String name = "../../shared_prefs/evil.xml"; static long lie = 5;
         @Override public boolean onCreate() { return true; }
         @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { MatrixCursor m = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE}); m.addRow(new Object[]{name, lie}); return m; }
-        @Override public String getType(Uri u) { return "image/JPEG; x=1"; }
+        static String type = "image/JPEG; x=1";
+        @Override public String getType(Uri u) { return type; }
         @Override public ParcelFileDescriptor openFile(Uri u, String mode) throws java.io.FileNotFoundException { return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY); }
         @Override public Uri insert(Uri u, ContentValues v) { return null; }
         @Override public int delete(Uri u, String s, String[] a) { return 0; }
@@ -42,7 +43,7 @@ public class ShareTest {
     }
     @Before public void up() throws Exception {
         c = ApplicationProvider.getApplicationContext(); ShareBox.clear(c);
-        ShareBox.MAX_FILE = 100L << 20; ShareBox.MAX_KEEP = 50; ShareBox.KEEP_MS = 24L * 3600 * 1000;
+        ShareBox.MAX_FILE = 100L << 20; ShareBox.MAX_KEEP = 50; ShareBox.KEEP_MS = 24L * 3600 * 1000; ShareBox.MAX_VIDEO = 1L << 30; ShareBox.MAX_SHARE = 1L << 30; ShareBox.READ_MAX = 100L << 20; ShareBox.FREE = File::getUsableSpace; ShareActivity.DUR = (x, u) -> -1L; Src.type = "image/JPEG; x=1";
         Src.f = File.createTempFile("src", ".bin"); try (FileOutputStream o = new FileOutputStream(Src.f)) { byte[] b = new byte[700_000]; for (int i = 0; i < b.length; i++) b[i] = (byte) i; o.write(b); }
         Robolectric.setupContentProvider(Src.class, "com.other.files");
     }
@@ -77,12 +78,12 @@ public class ShareTest {
         try { ShareBox.read(c, "../shared_prefs/x", 0, 10); fail(); } catch (IllegalArgumentException e) { }
         assertEquals(2, ShareBox.del(c, new JSONArray().put(f.getString("id")).put(t.getString("id")).put("../x")));
         assertEquals(0, ShareBox.list(c).length());
-        assertEquals(0, new File(c.getNoBackupFilesDir(), "mnm_share").list().length);
+        assertEquals(0, new File(c.getCacheDir(), "mnm_share").list().length);
     }
     @Test public void too_big_skipped_and_nothing_left() throws Exception {
         ShareBox.MAX_FILE = 1000;
-        assertNull(ShareBox.addFile(c, new ByteArrayInputStream(new byte[1001]), "x", "video/mp4", "b"));
-        assertEquals(0, new File(c.getNoBackupFilesDir(), "mnm_share").list().length);
+        try { ShareBox.addFile(c, new ByteArrayInputStream(new byte[1001]), "x", "image/png", "b"); fail(); } catch (ShareBox.Skip e) { assertEquals("big", e.why); }
+        assertEquals(0, new File(c.getCacheDir(), "mnm_share").list().length);
         ArrayList<Uri> l = new ArrayList<>(); l.add(Uri.parse("content://com.other.files/1"));
         Src.lie = -1; assertEquals(0, ShareActivity.take(c, l, null, null, null));   // 크기를 숨겨도 복사하며 셈
     }
@@ -116,4 +117,37 @@ public class ShareTest {
         ShareBox.addText(c, "hi", null, "b"); assertEquals(1, ShareBox.list(c).length());
         ShareBox.clear(c); assertEquals(0, ShareBox.list(c).length());
     }
+    // 1.0.25 (오너 01-02 '1기가까지' · 관리): 동영상 1GB · 3분 30초 · 자리 · 까닭 알림 · url · 큰 것은 read 안 됨
+    @Test public void video_uses_video_limit_others_keep_100mb() throws Exception {
+        ShareBox.MAX_FILE = 100_000; ShareBox.MAX_VIDEO = 2_000_000; Src.lie = -1;
+        Src.type = "video/mp4"; assertEquals(1, ShareActivity.take(c, uris1(), null, null, null));   // 70만 바이트 동영상은 담김
+        Src.type = "application/zip"; assertEquals(0, ShareActivity.take(c, uris1(), null, null, null)); assertEquals("big", ShareActivity.lastWhy);
+    }
+    @Test public void long_video_not_copied_and_reason_kept() throws Exception {
+        Src.type = "video/mp4"; ShareActivity.DUR = (x, u) -> 211_000L;
+        assertEquals(0, ShareActivity.take(c, uris1(), null, null, null)); assertEquals("long", ShareActivity.lastWhy);
+        assertEquals(0, ShareBox.list(c).length());
+        ShareActivity.DUR = (x, u) -> 180_000L; assertEquals(1, ShareActivity.take(c, uris1(), null, null, null));
+        ShareActivity.DUR = (x, u) -> -1L; assertEquals(1, ShareActivity.take(c, uris1(), null, null, null));   // 길이를 못 읽으면 그대로
+    }
+    @Test public void space_checked_before_copy() throws Exception {
+        Src.lie = 700_000; ShareBox.FREE = f -> 1_000_000L;   // 크기 × 2 + 200MB 보다 적음
+        assertEquals(0, ShareActivity.take(c, uris1(), null, null, null)); assertEquals("space", ShareActivity.lastWhy);
+    }
+    @Test public void skip_reported_once_with_taken_items() throws Exception {
+        ShareBox.MAX_SHARE = 1_000_000; Src.lie = -1;   // 두 번째는 이번 공유 한도(1MB)를 넘음
+        java.util.ArrayList<Uri> l = new java.util.ArrayList<>(); l.add(Uri.parse("content://com.other.files/a")); l.add(Uri.parse("content://com.other.files/b"));
+        assertEquals(1, ShareActivity.take(c, l, null, null, null));
+        org.json.JSONArray sk = ShareBox.skipTake(c); assertEquals(1, sk.length()); assertEquals("big", sk.getJSONObject(0).getString("why")); assertEquals("evil.xml", sk.getJSONObject(0).getString("name"));
+        assertEquals(0, ShareBox.skipTake(c).length());   // 한 번만
+    }
+    @Test public void big_file_read_refused_but_file_there() throws Exception {
+        ShareBox.READ_MAX = 500_000; assertEquals(1, ShareActivity.take(c, uris1(), null, null, null));
+        JSONObject f = ShareBox.list(c).getJSONObject(0);
+        try { ShareBox.read(c, f.getString("id"), 0, 10); fail(); } catch (ShareBox.Skip e) { assertEquals("big", e.why); }
+        File b = ShareBox.binFile(c, f.getString("id")); assertTrue(b.isFile()); assertEquals(700_000, b.length());
+        assertTrue(b.getCanonicalPath().startsWith(c.getCacheDir().getCanonicalPath() + File.separator));   // Capacitor 파일 주소가 여는 곳
+        assertNull(ShareBox.binFile(c, "../x"));
+    }
+    java.util.ArrayList<Uri> uris1() { java.util.ArrayList<Uri> l = new java.util.ArrayList<>(); l.add(Uri.parse("content://com.other.files/1")); return l; }
 }
