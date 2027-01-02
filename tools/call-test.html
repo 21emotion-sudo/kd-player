@@ -65,6 +65,8 @@ small{color:#666}#log{font-size:13px;color:#444;white-space:pre-wrap}
   VaultCall.attach({
     name: () => '둘이방', ok: () => true, ringStop: 1, sec: () => /[?&]sec=1/.test(location.search), face: () => new URL('../img/ui/role/' + FACE + '.webp', location.href).href, now: () => Date.now(),
     hush: (k, id) => !!window.__hush,   /* 시험용: 자료함 1.26.4 의 벨 끄기 흉내 */
+    get tell() { return window.__noTW ? undefined : (k => { (window.__tw = window.__tw || []).push('tell:' + (document.querySelector('.mnc') ? 'ui' : 'noui')); }); },   /* 시험용: 고침 33 */
+    get write() { return window.__noTW ? undefined : (k => { (window.__tw = window.__tw || []).push('write:' + (document.querySelector('.mnc') ? 'ui' : 'noui')); }); },
     note: async (k, t) => log('대화방에 남을 줄: ' + t),
     async send(k, sig, ring) {
       log('보냄: ' + sig.t + (ring ? ' (ring ' + ring + ')' : ''));
