@@ -3053,6 +3053,8 @@ html body #trkField button.myCh{background-origin:border-box}
 html body .xrCard .ko,html body .xrCard .en{font-size:var(--t3)}
 html body .qa.demo{padding:12px 14px;border-radius:14px}
 html body #gate .gnote>div{text-wrap:balance}html body #gate .gnote>div+div{margin-top:4px}html body #gate .gnote b{white-space:nowrap}
+#shBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:2147483601;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#172B43;color:#EEF2F7;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;line-height:1.4}
+#shBar[hidden],#shBar [hidden]{display:none}#shBar b{flex:1 1 150px;min-width:0;font-weight:600}#shBar button{flex:none;min-height:40px;padding:0 14px;border:1px solid #4A6784;border-radius:10px;background:#203B56;color:#EEF2F7;font:inherit;font-weight:600}#shBar [data-k=go]{background:#2F5B93;border-color:#2F5B93;color:#fff}#shBar button:disabled{opacity:.6}
 html body:has(#vaultHost) #appOpen{top:calc(env(safe-area-inset-top,0px) + 68px)!important}
 html body #lyrIn .dlErr small{font-weight:400;letter-spacing:0}
 html body .nw{white-space:nowrap}
@@ -4277,7 +4279,7 @@ async function hkPrep(show) {
     hkAddr(); await hkMani(r.k);
   } catch (e) { } finally { HK_BUSY = false; }
 }
-function hkDrop() { HK_AT = 0; HK_NOW = ''; HK_SHOW = 0; try { sessionStorage.removeItem('kdp.hkS'); } catch (e) { } hkAddr(); hkMani('').catch(() => { }); }
+function hkDrop() { HK_AT = 0; HK_NOW = ''; HK_SHOW = 0; try { sessionStorage.removeItem('kdp.hkS'); } catch (e) { } hkAddr(); hkMani('').catch(() => { }); if (!AUTH.t) { try { SHR = null; shBar(); shDrop(); } catch (e) { } } }   /* 2.20.17 로그아웃하면 공유받아 둔 것도 지움 */
 if (HK_CAN) { const tick = () => { if (document.visibilityState !== 'visible' || hkStand()) return; if ($('#sheetA2').classList.contains('open')) HK_SHOW = Math.max(HK_SHOW, Date.now() + 300000); hkPrep(); };
   setInterval(tick, 60000); document.addEventListener('visibilitychange', tick); }
 (() => { const m = /^#ml=([\w-]{16,80})$/.exec(location.hash || ''); if (!m) return; ML_K = m[1]; history.replaceState(null, '', location.pathname + location.search); })();
@@ -4437,7 +4439,7 @@ async function doLogin(p) {
     if (p.type === 'link' && r && r.email && (cs0 || {}).e !== r.email && !confirm((r.name ? r.name + ' 님 (' + r.email + ')' : r.email) + ' 계정으로 로그인할까요?\n\n내 계정이 아니면 [취소]를 눌러 주세요. 다른 사람이 보내 준 로그인 링크일 수 있어요.')) { gateMsg('로그인하지 않았어요. 내 메일 주소로 로그인해 주세요.'); return; }
     dkPut(r.email, r.dk); if (p.type === 'home') hkUsed(p.k);
     AUTH.t = r.t; AUTH.email = r.email; AUTH.req = true;
-    localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', r.email); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.oneWin', '1');   /* 2.15.6 방금 로그인한 분(새 회원)께는 '새 판으로 바뀌었어요 · 다른 창을 닫아 주세요' 안내가 필요 없음 */
+    setTimeout(shTake, 1500); localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', r.email); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.oneWin', '1');   /* 2.15.6 방금 로그인한 분(새 회원)께는 '새 판으로 바뀌었어요 · 다른 창을 닫아 주세요' 안내가 필요 없음 */
     const was = localStorage.getItem('kdp.own'); if (was && was !== ownId(r.email)) { await purgeAll(); ownSwap(r.email); try { if (!r.pending) sessionStorage.setItem('kdp.hi', r.name || r.email); } catch (e) { } location.reload(); return; } ownSwap(r.email);   /* 2.15.5 다른 사람: 화면에 남은 것까지 새로 */
     if (r.pending) { localStorage.removeItem('kdp.aok'); hideGate(); showGate(PEND_MSG, false, 'pending'); return; }
     authOk(); hideGate(); toast((r.name || r.email) + ' 님, 환영합니다'); sync(true); setTimeout(() => hkPrep(true), 1500);   /* 2.9.68 */
@@ -4453,7 +4455,7 @@ $('#gSend').onclick = async () => {
     const r = await gs('sendCode', em, { rid: RID, dk: dkGet(em), ref: localStorage.getItem('kdp.ref') || '' }); AUTH.email = em.toLowerCase(); localStorage.setItem('kdp.em', AUTH.email);
     if (r && r.direct && r.t) {   // 2.4.14 코드 없이 로그인 (서버가 direct를 줄 때만 · 2.4.16: 오너가 대신 '로그인 링크'를 골라 지금 서버는 안 줌)
       dkPut(r.email || AUTH.email, r.dk); AUTH.t = r.t; AUTH.email = r.email || AUTH.email; AUTH.req = true;
-      localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', AUTH.email); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.oneWin', '1');
+      setTimeout(shTake, 1500); localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', AUTH.email); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.oneWin', '1');
       authOk(); hideGate(); toast((r.name || AUTH.email) + ' 님, 환영합니다'); sync(true); return;
     }
     const isNew = r && r.member === false; NEED = null; authFail.why = '';
@@ -6114,7 +6116,7 @@ document.addEventListener('visibilitychange', () => { useTick(); if (document.hi
    [대화방] → [내정보]에 있는 것은 자리를 알려 주고 그리로 감 */
 const SQ_KW = { meCard: '내 정보 이름 사진 얼굴 프로필 별명 소개', useLine: '이용 시간', gemSet: '요금 사용량 잔액', a2Link: '설치 바로가기 앱', heroSet: '주인공 이름', jaTrk: '일본어 이야기 역할', trkSet: '분야 직업 트랙 역할 채널', myRoleSet: '나만의 드라마 맞춤형 직접 역할 파일', thSet: '어두운 화면 밤 검은 테마 밝기 색', walkSet: '걷는 움직이는 그림', vtAiSet: '번역 오타 맞춤법 도우미 인공지능', guideLink: '도움말 사용법 안내', bTut: '도움말 안내', bHTut: '도움말 안내', bWhy: '소개 안내', bCallLg: '전화 목소리 작아요 안 들려요 음량 마이크 점검', u2Set: '예전 화면 옛 화면', paceBox: '진도 따라잡기 처음부터', msSet: '소리 효과음 종소리', txsSet: '글씨 폰트 크게 작게 확대', fe: '글씨 폰트 크게 작게 자막', fk: '글씨 폰트 크게 작게 자막', ko: '한국어 해석 자막', sv: '문법', gl: '뜻풀이', ph: '얼굴', wake: '꺼짐 자동 잠금 배터리', office: '회사 조용히 음소거', gx: '쉐도잉 섀도잉 쉬는 시간 간격', rate: '빠르게 느리게 배속', akKeyBox: '열쇠 인공지능', bDelAcct: '탈퇴 회원', bOutAll: '분실 잃어버렸을 때', acctSet: '로그인 로그아웃 탈퇴 회원 메일 이메일 요금 결제 다른 기기', bWipe: '용량 지우기 삭제 정리 캐시 파일' };
 const SQ_GO = { '알림 설정': 'bell', '비밀번호 변경': 'pw', '자료함 보안 설정': 'sec', '다른 기기 연동': 'dev', '코드로 친구 연결': 'code', '읽음 · 접속 표시': 'seen', '사용량 보기': 'use', '언어 / 표시 설정': 'lang' };   /* 2.20.0 자료함 1.23.0: 그 자리를 바로 엶 */
-const SQ_ME = [['알림 설정', '알림 설정', '소리 벨 진동 방해금지 조용한 방 푸시'], ['자료함 비밀번호 바꾸기', '비밀번호 변경', '암호 비번 잠금'], ['바이오인증으로 자료함 열기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 로그인 잠금 등록', 1], ['바이오인증으로 대화방 잠그기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 잠금 등록', 1], ['복구 번호', '자료함 보안 설정', '비밀번호 잊었을 때 분실'], ['다른 기기 연동', '다른 기기 연동', '컴퓨터 PC 피씨 태블릿 아이패드 연결 QR'], ['코드로 친구 연결', '코드로 친구 연결', '친구 추가 등록'], ['읽음 · 접속 표시', '읽음 · 접속 표시', '온라인 오프라인 촌수 입력 중 숨기기' + (Date.now() >= 1799506800000 ? ' 같은 대화방 바로 친구 추가' : '')], ['사용량 보기', '사용량 보기', '통화 전화 한도 무료 남은 횟수'], ['언어 / 표시 설정', '언어 / 표시 설정', '엔터 키 새 창']];
+const SQ_ME = [['알림 설정', '알림 설정', '소리 벨 진동 방해금지 조용한 방 푸시'], ['자료함 비밀번호 바꾸기', '비밀번호 변경', '암호 비번 잠금'], ['바이오인증으로 자료함 열기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 로그인 잠금 등록', 1], ['바이오인증으로 대화방 잠그기', '자료함 보안 설정', '바이오 인증 생체 지문 얼굴 인식 잠금 등록', 1], ['복구 번호', '자료함 보안 설정', '비밀번호 잊었을 때 분실'], ['다른 기기 연동', '다른 기기 연동', '컴퓨터 PC 피씨 태블릿 아이패드 연결 QR'], ['코드로 친구 연결', '코드로 친구 연결', '친구 추가 등록'], ['읽음 · 접속 표시', '읽음 · 접속 표시', '온라인 오프라인 촌수 입력 중 숨기기' + (Date.now() >= 1798902000000 ? ' 같은 대화방 바로 친구 추가' : '')], ['사용량 보기', '사용량 보기', '통화 전화 한도 무료 남은 횟수'], ['언어 / 표시 설정', '언어 / 표시 설정', '엔터 키 새 창']];
 function setFind(v) {
   const sh = $('#sheetSet'), bd = sh.querySelector('.bd'), n = $('#setQn'), nm = s => String(s || '').toLowerCase().replace(/[\s·]+/g, ''), W = String(v || '').split(/\s+/).map(nm).filter(Boolean);
   bd.querySelectorAll('.sqNo').forEach(e => e.classList.remove('sqNo')); $('#setQx').hidden = !v; sh.classList.toggle('sqOn', !!W.length); n.hidden = true; n.textContent = ''; if (!W.length) return null;
@@ -8679,15 +8681,16 @@ function heroNmNow() {
   } catch (e) { return 'Joe Lee'; }
 }
 /* 2.8.0 처음 화면 카드 오른쪽 위 [✍️ 내 역할 직접 적기] – 누르면 설정의 '내 역할을 직접 적기' 칸으로 */
+function myHold() { const x = MYROLE || safeJSON(localStorage.getItem('kdp.myRole')) || {}; return !x.t ? '' : x.fl === 'ja' ? '설정에서 영어로 다시 저장해 주세요' : !MY_LVS.includes(x.lv) ? '설정에서 수준을 골라 저장해 주세요' : ''; }   // 2.20.16 만들 수 없는 까닭
 function myPill() {
   const me = (LIB && LIB.me) || null;
   if (myFull(me)) return '✍️ 내 역할 직접 적기';
-  if (me && me.myEnd && myTaste(me)) return '🎁 맛보기 끝 · 계속 받기';
+  if (me && myTaste(me) && (me.myEnd || (myUsedUp(me) && !myHasEp()))) return '🎁 맛보기 끝 · 계속 받기';
   if (myTaste(me)) return '✍️ 직접 적기 · 맛보기 3편';
   return '🔒 내 역할 직접 적기';
 }
 function myRoleGo() {
-  const me = (LIB && LIB.me) || null, msg = myTaste(me) ? (me.myEnd ? '🎁 맛보기 3편이 끝났어요. ' : '🎁 직접 적은 역할 드라마는 맛보기 3편까지예요. ') + MY_UP + '.' : !myFull(me) ? '🔒 구독 회원은 맛보기 3편 · ' + MY_UP + '.' : '';
+  const me = (LIB && LIB.me) || null, msg = myTaste(me) ? (me.myEnd || (myUsedUp(me) && !myHasEp()) ? '🎁 맛보기 3편이 끝났어요. ' : '🎁 직접 적은 역할 드라마는 맛보기 3편까지예요. ') + MY_UP + '.' : !myFull(me) ? '🔒 구독 회원은 맛보기 3편 · ' + MY_UP + '.' : '';
   openSet(); if (msg) setTimeout(() => toast(msg, 4500), 500);   /* 설정 처음 안내(0.4초 뒤)보다 늦게 */
   setTimeout(() => { const e = $('#myRoleSet'); if (e && e.style.display !== 'none') { e.scrollIntoView({ block: 'start', behavior: 'smooth' }); e.classList.add('hi'); setTimeout(() => e.classList.remove('hi'), 2200); } }, 350);
 }
@@ -8810,7 +8813,7 @@ function u2Pick(key) {
   if (key === 'my') {   // 2.6.9 (오너: "맞춤드라마 목록" → "단계 옆 4번째 칸") 나만의 드라마: 이어 듣기 → 안 들은 첫 편 → 마지막 편
     const fo = (LIB.folders || []).find(x => x.key === 'my'), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
     const fs = fo ? fo.files.slice().sort(sortFiles).map(f => fileById(f.id)).filter(Boolean) : [], lv = lastGet('L3'), lp = lv && fileById(lv);
-    if (!fs.length) return { t1: '나만의 드라마 준비 중', t2: MYROLE && MYROLE.t ? '적은 역할로 첫 편을 만들고 있어요 · 보통 다음 날 올라와요' : '설정 › 내 역할을 직접 적기에 내 상황을 적어 주세요', how: EN_LV.my, go: () => { openSet(); setTimeout(() => { const e = $('#myRoleSet'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } };
+    if (!fs.length) return { t1: '나만의 드라마 준비 중', t2: myHold() || (MYROLE && MYROLE.t ? '다음 평일 아침에 첫 ' + myFirstN(LIB && LIB.me) + '편이 와요' : '설정에서 내 역할을 적어 주세요'), how: EN_LV.my, go: () => { openSet(); setTimeout(() => { const e = $('#myRoleSet'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } };
     p = lp && isAdv(lp.name) === 3 ? pickLast(lp) : { f: fs.find(f => !seen[f.id]) || fs[fs.length - 1], how: fs.some(f => !seen[f.id]) ? '다음 편' : LIB.me && LIB.me.myEnd ? '🎁 맛보기 끝 · 다시 듣기' : '다시 듣기' };
   } else if (key === 'adv' || key === 'c1') {
     const E = key === 'c1' ? 2 : 1, last = lastGet('last'), lf = last && fileById(last), fo = (LIB.folders || []).find(x => x.key === key), seen = safeJSON(localStorage.getItem('kdp.seen')) || {};
@@ -8993,7 +8996,7 @@ async function kkMake(o) {   /* 초대장 하나 만들어 적어 둠 */
 let KK_PR = 0;
 async function kkPrep() {   /* 뒤에서 미리: 없는 것부터, 그다음 쓴 것 · 오래된 것 */
   if (KK_PR || !kkIos() || !ivCan() || !navigator.onLine) return; KK_PR = 1;
-  try { const L = [ivCardO(SHARE_URL, 0), ivCardO(KK_U, 1), vltCardO(KK_U)].map(o => [o, kkGet(o)]).filter(([, g]) => !g || g.us || Date.now() - g.at > 21600000).sort((a, b) => (a[1] ? 1 : 0) - (b[1] ? 1 : 0)); for (const [o] of L) { if (document.getElementById('ivPc')) break; await kkMake(o); } } catch (e) { } finally { KK_PR = 0; }
+  try { const L = [ivCardO(SHARE_URL, 0), ivCardO(KK_U, 1), vltCardO(KK_U), callCardO(KK_U)].map(o => [o, kkGet(o)]).filter(([, g]) => !g || g.us || Date.now() - g.at > 21600000).sort((a, b) => (a[1] ? 1 : 0) - (b[1] ? 1 : 0)); for (const [o] of L) { if (document.getElementById('ivPc')) break; await kkMake(o); } } catch (e) { } finally { KK_PR = 0; }
 }
 /* 창: why 'late' = 준비되면 누르기 · 'fail' = 안 열렸을 때. need = 초대 표를 받는 중이면 그 약속 */
 function kkAsk(o, why, need) {
@@ -9038,6 +9041,19 @@ const ivCardO = (url, vf, args) => ({ objectType: 'feed',
   content: { imageUrl: SHARE_URL + 'img/invite-card.png?v=2', imageWidth: 800, imageHeight: 500,   /* 2.10.54 (오너: "말앤말 초대도 아이콘을 좀 줄여주고" · 회화 실력 · 보안): 공부방 카드처럼 로고를 줄이고 제목·설명을 그림 안 가운데에 넣음 (tools/share-cards.cjs 로 만듦) · 카드 글은 뺌 */
     link: { mobileWebUrl: url, webUrl: url } },
   buttons: [{ title: vf ? '대화방 열기' : '말앤말 열기', link: { mobileWebUrl: url, webUrl: url } }], ...(args ? { serverCallbackArgs: args } : {}) });
+/* 2.20.17 (오너 01-02: "전화걸려는 상대가 앱이 설치가 안돼 있으면 어쩌지?"): 벨을 울릴 수 없는 상대에게 건 뒤 통화 화면의 [카톡으로 알리기]. 건 사람 이름 · 방은 넣지 않음. 기다림 없이 바로 열어야 아이폰에서 막히지 않음 */
+const callCardO = u => ({ objectType: 'feed', content: { imageUrl: SHARE_URL + 'img/call-card.png?v=1', imageWidth: 800, imageHeight: 500, link: { mobileWebUrl: u, webUrl: u } }, buttons: [{ title: '말앤말 켜기', link: { mobileWebUrl: u, webUrl: u } }] });
+const CALL_T = '말앤말에서 전화했는데 벨이 울리지 않았어요. 말앤말을 열고 알림을 켜 주세요.';
+function callTell() {
+  const u = SHARE_URL, cp = async () => { try { await navigator.clipboard.writeText(CALL_T + '\n' + u); toast('글과 주소를 복사했어요 · 카카오톡이나 문자에 붙여 넣어 보내세요', 4000); } catch (e) { window.prompt('이 글을 복사해서 보내 주세요', CALL_T + ' ' + u); } return true; };
+  if (!navigator.onLine) { toast('인터넷 연결이 필요해요'); return Promise.resolve(false); }
+  if (!ivCan()) return cp();
+  if (kkIos()) return kkBusy() ? Promise.resolve(true) : kkOpen(callCardO(u));
+  const go = () => { window.Kakao.Share.sendDefault(callCardO(u)); return true; };
+  if (ivPC()) return ivPcPick('알리기').then(k => k === 'copy' ? cp() : k ? ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); return go(); }).catch(cp) : false);
+  try { if (window.Kakao && window.Kakao.Share && window.Kakao.isInitialized()) return Promise.resolve(go()); } catch (e) { return cp(); }
+  return ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); return go(); }).catch(cp);
+}
 const vltCardO = (u, args) => ({ objectType: 'feed',
   content: { imageUrl: SHARE_URL + 'img/study-card.png?v=3', imageWidth: 800, imageHeight: 500,   /* 2.9.94 (오너: "이모티콘 사이즈를 1/3로" · "글자는 가운데정렬"): 카톡 카드는 글 정렬 설정이 없어 제목·설명을 그림 안 가운데에 넣고 카드 글은 뺌 · 그림 주소를 바꿔(?v=2) 카톡이 기억한 예전 그림을 안 씀 */
     link: { mobileWebUrl: u, webUrl: u } },
@@ -9550,6 +9566,7 @@ au.addEventListener('timeupdate', () => {
   if (cur.f.id !== dpId) { dpId = cur.f.id; dpAcc = 0; }
   dpAcc += dt; if (dpAcc >= 10 && dpAcc - dt < 10) dpSend(cur.f);
 });
+const DP_NO = new Set();   // 서버가 세지 않는 편(앞 역할의 드라마) – 앱을 켠 동안 한 번만 물음
 function dpSend(f) {
   try {
     if (!AUTH.t || !verGE(AUTH.v, '5.13.0') || !f) return;
@@ -9558,7 +9575,12 @@ function dpSend(f) {
     if (f.ja) { const s = jaSerK(); key = 'j' + (s || 'h'); d = +f.ja; call = () => gs1('jaProg', d, s); }
     else if (isAdv(f.name) === 3) { const r = dayRange(f.name || ''); d = r ? r[1] : 0; if (!d || !LIB || !LIB.me || LIB.me.myP == null) return; key = 'u'; call = () => gs1('myProg', d); }   // 2.6.9 나만의 드라마 들은 편 (서버가 me.myP 를 줄 때만)
     else { const r = dayRange(f.name || ''); d = r ? r[1] : 0; if (!d) return; const tk = f.trk || trkOfDay(d, isAdv(f.name)); key = 'e'; call = () => gs1('dayProg', d, tk); }
-    if (!d || (sent[key] || 0) >= d) return;
+    if (!d) return;
+    if (key === 'u') {   /* 2.20.16 나만의 드라마는 서버가 아는 들은 편과 견줌 (역할을 바꾸면 Day 1 부터 다시 셈 → 기기 기록으로는 알 수 없음) */
+      if ((+LIB.me.myP || 0) >= d || DP_NO.has(f.id)) return;
+      call().then(x => { if (!x) return; if (LIB && LIB.me) LIB.me.myP = +x.myP || 0; if ((+x.myP || 0) < d) DP_NO.add(f.id); }).catch(() => { }); return;
+    }
+    if ((sent[key] || 0) >= d) return;
     call().then(() => { const s2 = safeJSON(localStorage.getItem('kdp.dp')) || {}; s2[key] = Math.max(s2[key] || 0, d); localStorage.setItem('kdp.dp', JSON.stringify(s2)); }).catch(() => { });
   } catch (e) { }
 }
@@ -9923,6 +9945,7 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
     callOk: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan); }, callSec: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan && me.plan !== 'free' && !me.ended && !me.lite); }, callMax: () => { const me = LIB && LIB.me; return me && me.plan && me.plan !== 'free' && !me.ended && !me.lite ? 180 : 10; },
     say: o => { const t = String(o && o.text || '').slice(0, 300), l = String(o && o.lang || 'en-US'); if (!t || callNo()) return; exprStop(); exprSess(); const me = exprTk; exprSay(t, l, () => me === exprTk, () => { if (me === exprTk) exprFree(); }); },   /* 2.10.87 자료함 1.17.1 공부 카드 듣기 = 가장 좋은 기기 목소리 */
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
+      callTell,   /* 2.20.17 고침 33 */
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: o => ivSend(o && o.url),   /* 2.10.78 o.url = 대화방 초대 주소 (자료함 1.17 부터) · 없으면 예전처럼 앱 초대 */   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
       find: setRows,   /* 2.20.3 [내정보]의 찾기 칸 */
@@ -10340,12 +10363,12 @@ function callLgShow() {
 }
 /* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
 function pnShow() {
-  let old = 0, ty = 0; try { ty = Date.now() > Date.UTC(2027, 1, 9) || localStorage.getItem('kdp.pn0110h') ? 0 : localStorage.getItem('kdp.pn0110g') ? 4 : localStorage.getItem('kdp.pn0110f') ? 3 : localStorage.getItem('kdp.pn0110e') ? 2 : 1; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 · 2.20.4 전화 연결 설명을 바로잡아 한 번 더 · 2.20.10 바로 친구 추가 · 전화 벨 표시(1월 10일)를 더함: 앞의 것을 닫은 분(ty 2)께는 그것만 · 2.20.14 내 기기끼리 자료함 같이 쓰기(1월 10일)를 더함: 앞의 것을 닫은 분(ty 3)께는 그것만 · 2.20.15 스토어 앱 첫 로그인(1월 10일)을 더함: 앞의 것을 닫은 분(ty 4)께는 그것만 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
+  let old = 0, ty = 0; try { ty = Date.now() > Date.UTC(2027, 1, 9) || localStorage.getItem('kdp.pn0103') ? 0 : 1; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.20.18 (오너 01-02: "날짜는 정식출시 이후에 지켜"): 1월 10일로 알린 것을 1월 3일로 앞당김 → 앞의 안내를 닫은 분께도 한 번 더 (열쇠 pn0103) */ /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 · 2.20.4 전화 연결 설명을 바로잡아 한 번 더 · 2.20.10 바로 친구 추가 · 전화 벨 표시(1월 10일)를 더함: 앞의 것을 닫은 분(ty 2)께는 그것만 · 2.20.14 내 기기끼리 자료함 같이 쓰기(1월 10일)를 더함: 앞의 것을 닫은 분(ty 3)께는 그것만 · 2.20.15 스토어 앱 첫 로그인(1월 10일)을 더함: 앞의 것을 닫은 분(ty 4)께는 그것만 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
   if (document.getElementById('permW') || document.querySelector('#gate.show,#u2Why.on,#ob.on')) { setTimeout(pnShow, 15000); return; }   /* 2.15.4 처음 안내의 [시작하기]를 덮던 것 */
   const w = document.createElement('div'); w.id = 'pnW'; w.setAttribute('role', 'status');
   w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:35;max-width:440px;margin:0 auto;background:#ffffff;color:#172b43;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
-  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#5a6a7d;margin-top:2px">' + (ty === 4 ? '2027년 1월 10일 시행 · 스토어 앱으로 처음 로그인한 날과 종류(안드로이드 · 아이폰)' : ty === 3 ? '2027년 1월 10일 시행 · 연결한 내 기기끼리 자료함을 같이 쓰기 · 스토어 앱 첫 로그인 날' : ty === 2 ? '2027년 1월 10일 시행 · 같은 대화방 사람을 바로 친구로 추가하기 · 상대 휴대폰에 전화 벨이 울렸는지 알리기 · 내 기기끼리 자료함 같이 쓰기 · 스토어 앱 첫 로그인 날' : old === 5 || (old === 4 && ty) ? '2027년 1월 10일 시행 · 대화방 \'입력 중\' 표시 · 바로 친구 추가 · 전화 벨 표시 · 내 기기끼리 자료함 같이 쓰기에 쓰는 정보 · 전화 연결 설명을 바로잡음 · 스토어 앱 첫 로그인 날' : old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기에 쓰는 정보 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날은 1월 10일부터)') + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#5a6a7d;padding:4px 2px">✕</button>';
-  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110e', '1'); localStorage.setItem('kdp.pn0110f', '1'); localStorage.setItem('kdp.pn0110g', '1'); localStorage.setItem('kdp.pn0110h', '1'); } catch (e2) { } w.remove(); };
+  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#5a6a7d;margin-top:2px">' + (old === 4 && !ty ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : (old ? '' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등<br>') + '<b>2027년 1월 3일 시행</b>(1월 10일에서 앞당김) · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 같은 대화방 사람을 바로 친구로 추가하기 · 전화 벨이 울렸는지 알리기(울릴 수 없을 때 포함) · 내 기기끼리 자료함 같이 쓰기 · 스토어 앱 첫 로그인 날' + (old < 3 ? '<br>1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 이용 제한 기록' : '')) + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#5a6a7d;padding:4px 2px">✕</button>';
+  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110e', '1'); localStorage.setItem('kdp.pn0110f', '1'); localStorage.setItem('kdp.pn0110g', '1'); localStorage.setItem('kdp.pn0110h', '1'); localStorage.setItem('kdp.pn0110i', '1'); localStorage.setItem('kdp.pn0103', '1'); } catch (e2) { } w.remove(); };
   document.body.appendChild(w);
 }
 setTimeout(pnShow, 4000);
@@ -10373,6 +10396,52 @@ async function vltOpen(tab) { try { if (DOC) DOC.shut(1); } catch (e) { }   /* 2
 }
 /* 2.10.34 (오너: "저 메세지 나오는데도 5~10초"): 초대 링크로 켜졌고 로그인되어 있으면, 회원 정보를 받는 동안에도 '초대 확인 중…' 을 띄움 (공부방이 열리거나 열 수 없다고 알릴 때 닫음) */
 let vltIvT = 0;
+/* ---------- 2.20.17 다른 앱의 공유 창에서 받은 것 (오너 01-02) ----------
+   안드로이드 웹앱: sw.js 가 'mnm-share' 상자에 둠 · 스토어 앱: 플러그인 MnmShare (list · read · del · clear, 알림 shared — 스토어 1.0.24). 이 기기에만 잠깐 두고, 대화방을 고르고 확인하기 전에는 아무 데도 보내지 않음 */
+const shBase = () => new URL('./', location.href).pathname, shNat = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('MnmShare') ? C.Plugins.MnmShare : null; } catch (e) { return null; } };
+let SHR = null, shT = 0, shRun = 0;
+async function shDrop(x) {   /* x: 보냈거나 취소한 것 (없으면 모두) */
+  try { await caches.delete('mnm-share'); } catch (e) { } const P = shNat(); if (P) try { if (x && x.ids) await P.del({ ids: x.ids }); else await P.clear(); } catch (e) { }
+}
+async function shList() {   /* → { at, text, items: [{ name, mime, size, get() }], over, ids } 또는 null */
+  const P = shNat();
+  if (P) {   /* 여러 번 공유했으면 마지막 것만 (앞의 것도 함께 지움) */
+    const A = ((await P.list()) || {}).items || []; if (!A.length) return null; const z = A[A.length - 1], B = A.filter(x => x.batch === z.batch), T = B.filter(x => x.kind === 'text').map(x => String(x.text || x.subject || '')).filter(Boolean);
+    return { at: +z.at || Date.now(), ids: A.map(x => x.id), over: 0, text: T.join('\n').slice(0, 2000), items: B.filter(x => x.kind !== 'text').map(x => ({ name: x.name, mime: x.type, size: +x.size || 0, get: async () => { const L = []; for (let at = 0; ;) { const r = await P.read({ id: x.id, at, len: 393216 }), b = atob(String(r && r.data || '')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); L.push(u); at += b.length; if (r.eof) break; if (!b.length) throw new Error('자료를 다 읽지 못했어요'); } return new Blob(L, { type: x.type || '' }); } })) };
+  }
+  if (!window.caches || !await caches.has('mnm-share')) return null; const c = await caches.open('mnm-share'), r = await c.match(shBase() + '__share/list'); if (!r) return null; const j = await r.json(), T = [j.text, j.url].filter((x, i, a) => x && !(i && String(a[0] || '').includes(x)));
+  return { at: +j.at || 0, text: (T.length ? T.join('\n') : (j.items || []).length ? '' : String(j.title || '')), over: +j.over || 0, items: (j.items || []).map(x => ({ name: x.name, mime: x.mime, size: +x.size || 0, get: async () => { const b = await c.match(shBase() + '__share/' + x.id); if (!b) throw new Error('자료를 다 읽지 못했어요'); return b.blob(); } })) };
+}
+const shName = s => { const n = s.items.length, im = s.items.filter(x => /^image\//.test(x.mime || '')).length, vi = s.items.filter(x => /^video\//.test(x.mime || '')).length; return !n ? '글' : n === im ? `사진 ${n}장` : n === vi ? `영상 ${n}개` : `자료 ${n}개`; };
+const shTxt = R => { const t = R && R.querySelector('#txt'); return t && t.getClientRects().length ? t : null; };   /* 목록 뒤에 숨어 있는 글 칸은 아님 */
+const shRoot = () => { const h = document.getElementById('vaultHost'); return h && h.shadowRoot; };
+function shBar() {   /* 대화방 위에 뜨는 줄: 목록이면 '대화방을 눌러 주세요', 대화방 안이면 [여기에 보내기] */
+  let v = document.getElementById('shBar'); if (!SHR) { if (v) v.remove(); clearInterval(shT); shT = 0; return; }
+  if (!v) { v = document.createElement('div'); v.id = 'shBar'; v.setAttribute('role', 'status'); v.innerHTML = '<b></b><button type="button" data-k="go">여기에 보내기</button><button type="button" data-k="no">취소</button>'; v.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'no') { const x = SHR; SHR = null; shBar(); shDrop(x); toast('공유받은 것을 지웠어요'); } else shSend(); }; document.body.appendChild(v); }
+  const R = shRoot(), rm = !!shTxt(R), dl = !!(R && R.querySelector('.dlg')), tx = rm ? `공유받은 ${shName(SHR)}` : `공유받은 ${shName(SHR)} · 보낼 대화방을 눌러 주세요`, b = v.querySelector('b'), go = v.querySelector('[data-k=go]');
+  if (b.textContent !== tx) b.textContent = tx; go.hidden = !rm; go.disabled = !!shRun; v.hidden = !R || dl || inCall(); if (!shT) shT = setInterval(shBar, 300);
+}
+async function shSend() {
+  const s = SHR, R = shRoot(), t = shTxt(R); if (!s || !t || shRun) return; shRun = 1; shBar();
+  try {
+    if (s.items.length) {
+      const F = []; for (const x of s.items) { const b = await x.get(), ty = x.mime || b.type || 'application/octet-stream'; F.push(new File([b], x.name || ('공유받은_자료' + (F.length + 1) + (/^image\/jpeg/.test(ty) ? '.jpg' : /^image\/png/.test(ty) ? '.png' : '')), { type: ty })); }
+      if (SHR !== s || R !== shRoot() || shTxt(R) !== t) return;   /* 읽는 사이에 다른 방으로 옮겼으면 다시 누르게 */
+      const ev = new Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(ev, 'dataTransfer', { value: { files: F, types: ['Files'], dropEffect: 'copy' } }); t.dispatchEvent(ev);   /* 끌어다 놓기와 같은 길: 크기 · 종류를 보고 확인 창을 띄움 */
+      let ok = 0; for (let i = 0; i < 100 && !ok; i++) { await new Promise(r => setTimeout(r, 100)); ok = R.querySelector('.dlg') ? 1 : 0; } if (!ok) return;
+    }
+    if (s.text && shTxt(R)) { const q = shTxt(R), m = +q.maxLength > 0 ? +q.maxLength : 2000; q.value = ((q.value ? q.value + '\n' : '') + s.text).slice(0, m); q.dispatchEvent(new Event('input', { bubbles: true })); if (!s.items.length) q.focus(); }
+    SHR = null; shDrop(s);
+  } catch (e) { toast((e && /요$/.test(e.message) && e.message) || '공유받은 것을 열지 못했어요 · 다시 공유해 주세요'); } finally { shRun = 0; shBar(); }
+}
+async function shTake() {
+  if (vrWin()) return; let s = null; try { s = await shList(); } catch (e) { } if (!s || !(s.items.length || s.text.trim())) { if (s && s.over) toast('너무 커서 받지 못했어요 · 한 파일은 100MB까지예요', 4000); if (s) shDrop(s); return; }
+  if (Date.now() - s.at > 86400000) { shDrop(s); return; } if (SHR && SHR.at === s.at) return;
+  for (let i = 0; i < 4 && !AUTH.t; i++) await new Promise(r => setTimeout(r, 250)); if (!AUTH.t) { toast('로그인한 뒤 공유받은 것을 보낼 수 있어요', 4000); return; }   /* 로그인하면 다시 봄 */
+  for (let i = 0; i < 80 && !(LIB && LIB.me); i++) await new Promise(r => setTimeout(r, 250)); if (!vltOk()) { vltLocked(); return; }
+  SHR = s; if (s.over) toast(`${s.over}개는 너무 커서 뺐어요`, 4000); if (!document.getElementById('vaultHost')) await vltOpen('ch'); shBar();
+}
+(() => { try { const q = new URLSearchParams(location.search), w = q.has('share'); if (w) { q.delete('share'); const t = q.toString(); history.replaceState(history.state, '', location.pathname + (t ? '?' + t : '') + location.hash); } const P = shNat(); if (P) P.addListener('shared', () => { shTake(); }); if (w || P) setTimeout(shTake, 400); } catch (e) { } })();
 function vltIvEnd() { if (!vltIvT) return; vltIvT = 0; clearTimeout(toastT); if ($('#toast').textContent.indexOf('초대 확인 중') >= 0) $('#toast').style.display = 'none'; }
 function vltIvStart() { if (vltIvT || !vltVf || !AUTH.t || !/[?&]vf=/.test(location.search)) return; vltIvT = 1; toast('대화방 초대 확인 중…', 20000); }
 function vltUI() {
@@ -10532,7 +10601,7 @@ $('#trkSave').onclick = async () => {
   const k0 = trk.role + '_' + (trk.disc[0] || '');
   if (trk.disc.length === 1 && LIB && LIB.me && LIB.me.track === k0 && S.tab === 'my') { S.tab = 'continuous'; saveS(); trkUI(); if (MODE === 'home') homeRender(); toast(trkName(k0) + ' 채널로 들어요'); return; }   // 2.9.9 ✨ → 지금 채널로 돌아가기 (서버 안 부름)
   $('#trkSave').disabled = true;
-  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = me; if (S.tab === 'my') S.tab = 'continuous'; S.trkHint = 1; saveS(); trkUI(); toast('내 채널을 정했어요 · 오늘 에피소드부터 새 이야기가 나와요'); await sync(true); trkUI(); if (MODE === 'home') homeRender(); }
+  try { const me = await gs('setTrack', trk.role, trk.disc.join(',')); if (LIB) LIB.me = meKeep(me); if (S.tab === 'my') S.tab = 'continuous'; S.trkHint = 1; saveS(); trkUI(); toast('내 채널을 정했어요 · 오늘 에피소드부터 새 이야기가 나와요'); await sync(true); trkUI(); if (MODE === 'home') homeRender(); }
   catch (e) { toast('저장 실패: ' + (e.message || e)); }
   finally { $('#trkSave').disabled = false; }
 };
@@ -10827,7 +10896,7 @@ async function chView(k) {
     let c = CH_LC[k]; if (!c) try { c = await DB.get('kv', 'chl:' + k); } catch (e) { }
     if (c && c.me && !CH_TGT) { LIB = Object.assign({}, c, { me: Object.assign({}, me, { view: k }) }); chRender(); }   // 기억해 둔 목록 = 바로
     const r = await gs('viewChan', k); if (CH_TGT) return;   // 그새 또 넘겼으면 이 채널은 그만
-    if (r && (r.chans || r.plan) && LIB) LIB.me = r;
+    if (r && (r.chans || r.plan) && LIB) LIB.me = meKeep(r);
     SYNC_STOP = 1; for (let n = 0; syncing && n < 40; n++) await new Promise(ok => setTimeout(ok, 150));
     if (CH_TGT) return;
     sync(2);   // 목록만 먼저 오면 바로 그림 (소리 파일은 들을 때 받음)
@@ -10845,7 +10914,7 @@ function myChPick() {
   if (!myChOk()) { toast('직접 적은 역할 드라마는 맞춤형 회원 전용이에요 (구독 회원은 맛보기 3편)', 3500); return; }
   if (!myRoleTxt()) { const e = $('#myRoleT'); if (e) { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { try { e.focus(); } catch (x) { } }, 450); } toast('위 칸에 내 역할을 적고 [직접 적은 역할 저장]을 눌러 주세요', 3500); return; }
   S.tab = 'my'; saveS(); trkUI(); if (MODE === 'home') homeRender();
-  toast(myHasEp() ? '✨ 내가 정한 역할 드라마로 들어요 · 드라마 다이어리 화면에서 ‹ › 로 넘겨 볼 수 있어요' : '✨ 내가 정한 역할로 골랐어요 · 첫 편이 올라오면 바로 들을 수 있어요 (보통 다음 날)' + (me && myTaste(me) ? ' · 맛보기 3편' : ''), 4000);
+  toast(!myHasEp() && myHold() ? '✨ 내가 정한 역할로 골랐어요 · ' + myHold() : myHasEp() ? '✨ 내가 정한 역할 드라마로 들어요 · 드라마 다이어리 화면에서 ‹ › 로 넘겨 볼 수 있어요' : '✨ 내가 정한 역할로 골랐어요 · 첫 편이 올라오면 바로 들을 수 있어요 (보통 다음 평일 아침)' + (me && myTaste(me) ? ' · 맛보기 3편' : ''), 4000);
 }
 function chMineUI() {
   const box = $('#chMine'), me = LIB && LIB.me; if (!box) return;
@@ -10865,7 +10934,7 @@ function chNoteTxt(me, paid) {
 }
 async function chSave() {
   const me = LIB.me, to = trk.role + '_' + (trk.disc[0] || ''), mine = chMine();
-  const done = async (m, msg) => { if (m && (m.chans || m.plan)) LIB.me = m; if (S.tab === 'my') S.tab = 'continuous'; S.trkHint = 1; saveS(); $('#chRep').innerHTML = ''; trkUI(); toast(msg, 3500); for (let n = 0; syncing && n < 60; n++) await new Promise(ok => setTimeout(ok, 300)); await sync(true); trkUI(); if (MODE === 'home') homeRender(); };
+  const done = async (m, msg) => { if (m && (m.chans || m.plan)) LIB.me = meKeep(m); if (S.tab === 'my') S.tab = 'continuous'; S.trkHint = 1; saveS(); $('#chRep').innerHTML = ''; trkUI(); toast(msg, 3500); for (let n = 0; syncing && n < 60; n++) await new Promise(ok => setTimeout(ok, 300)); await sync(true); trkUI(); if (MODE === 'home') homeRender(); };
   if (me.chMax >= 99) {   // 2.9.12 전체 채널: 저장 = 그 역할로 듣기 (하루 1번 제한 없음)
     if (me.view === to && S.tab !== 'my') { toast('이미 ' + trkName(to) + ' 역할로 듣고 있어요'); return; }
     $('#trkSave').disabled = true;
@@ -10900,7 +10969,7 @@ function chKeep(lib) {
 
 /* 2.3.12 (오너: "주어진 역할 말고 내가 텍스트로 지정하는 것도 – 어떤 회원 등급이 되면 가능하다고 안내, 드라마에 내일부터 올라온다는 것도 안내")
    맞춤형 회원 (me.cus) · 맘껏 · 관리자 = 적어서 저장 → 서버 v5.12.3 fn myRole (그 전 서버면 이 기기에만 'kdp.myRole') · 그 밖 = 🔒 안내만 */
-let MYROLE = null;
+let MYROLE = null, MYROLE_OK = false;   // MYROLE_OK = 서버에 저장된 글을 실제로 읽음
 const MY_LVS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], MY_LV_TXT = { A1: '입문', A2: '초급', B1: '중급', B2: '중상급', C1: '상급', C2: '최상급' };
 let MY_LV_PICK = null, MY_LV_DIRTY = false, MY_T_DIRTY = false;
 /* 2.7.2 (오너: "파일을 직접 올려도 되게 해줘"): 참고 파일 올리기 (서버 v5.14.2 fn myRef put/list/del). 2.7.5 (오너: 참고 지침은 고르는 게 아니라 역할 글에 적는 것 · 인터넷 공개 자료만 참고 · 앱에서 제공 안 함): 참고 지침 버튼 뺌 */
@@ -10943,8 +11012,8 @@ function myRoleUI() {
   const ok = myRoleOk(me), ja = flSel() === 'ja', loc = safeJSON(localStorage.getItem('kdp.myRole'));
   box.classList.toggle('free', !ok); $('#myRoleT').disabled = !ok; $('#myRoleLk').style.display = ok ? 'none' : '';
   /* 2.7.0 서버가 lv를 아직 안 돌려주면 이 기기에 저장한 수준을 씀 */
-  if (ok && MYROLE === null && verGE(AUTH.v, '5.12.3')) { MYROLE = loc || {}; gs1('myRole', 'get').then(r => { MYROLE = r && r.t && !/^[\w-]{20,}\.[\w-]{20,}$/.test(r.t) ? r : (loc || {});
-    if (MYROLE && loc && MYROLE.t === loc.t && !MYROLE.lv && loc.lv) MYROLE.lv = loc.lv; myRoleUI(); }).catch(() => { }); }
+  if (ok && MYROLE === null && verGE(AUTH.v, '5.12.3')) { MYROLE = loc || {}; gs1('myRole', 'get').then(r => { MYROLE_OK = true; MYROLE = r && r.t && !/^[\w-]{20,}\.[\w-]{20,}$/.test(r.t) ? r : (loc || {});
+    if (MYROLE && loc && MYROLE.t === loc.t && !MYROLE.lv && loc.lv) MYROLE.lv = loc.lv; myRoleUI(); }).catch(() => { MYROLE = null; }); }   // 못 읽으면 다음에 다시
   const cur0 = MYROLE || loc || {};
   if (cur0.t && !cur0.lv && MY_LVS.includes(me.myLv)) cur0.lv = me.myLv;
   if (ok && document.activeElement !== $('#myRoleT') && !MY_T_DIRTY) $('#myRoleT').value = cur0.t || '';
@@ -10956,10 +11025,11 @@ function myRoleUI() {
   if (!ok && me.myLock) $('#myRoleLk').textContent = '🔒 지금은 잠겨 있어요';
   $('#myRoleN').textContent = !ok && me.myLock ? '🔒 ' + me.myLock : !ok && (me.plan === 'comp' || mySub(me)) ? '🔒 구독 회원에게 맛보기 3편이 열려요 · 서버가 새 버전으로 올라가면 바로 적을 수 있어요. ' + MY_UP + '.'
     : !ok
-    ? '🔒 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 ' + (ja ? '일본어' : '영어') + ' 드라마를 받을 수 있어요. 구독 회원은 맛보기로 3편, ' + MY_UP + '.\n예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조.'   // 2.6.8 (오너: "예제 텍스트도 이미지글로 써줘")
+    ? '🔒 주어진 역할 말고 내 상황을 직접 적어서, 그 역할의 주인공이 되는 나만의 영어 드라마를 받을 수 있어요. 구독 회원은 맛보기로 3편, ' + MY_UP + '.\n예) 공군 사병이 겪는 일상. 공군 화생방 담당 병사. 공개된 공군 매뉴얼 또는 미 공군 매뉴얼 참조. 공항 관련 규정 참조.'   // 2.6.8 (오너: "예제 텍스트도 이미지글로 써줘")
     : cur0.t && !MY_LVS.includes(cur0.lv) ? '지금: ' + cur0.t + '\n⚠️ 수준(A1~C2)을 아직 안 골랐어요. 위에서 수준을 고르고 다시 저장해 주세요 (맞춤형은 수준 선택이 필수예요).' + MYROLE_TASTE(me)
-    : cur0.t ? '지금: ' + cur0.t + ' · 수준 ' + cur0.lv + ' (' + MY_LV_TXT[cur0.lv] + ')' + (cur0.at ? ' (' + cur0.at + ' 저장)' : '') + '\n📅 내일 에피소드부터 이 역할로 드라마에 올라와요. 바꾸면 그다음 날부터 바뀌어요.' + MYROLE_TASTE(me)
-    : '내 상황을 적어서 저장하면 📅 내일 에피소드부터 그 역할로 ' + (ja ? '일본어' : '영어') + ' 드라마가 올라와요 (200자까지 · 지우고 저장하면 원래 역할로).' + MYROLE_TASTE(me);
+    : cur0.t ? '지금: ' + cur0.t + ' · 수준 ' + cur0.lv + ' (' + MY_LV_TXT[cur0.lv] + ')' + (cur0.at ? ' (' + cur0.at + ' 저장)' : '') + (cur0.fl === 'ja' ? '\n📅 ' + (ja ? MY_JA_NO : '직접 적는 역할 드라마는 영어로 만들어요. [직접 적은 역할 저장]을 한 번 눌러 주세요.')
+      : myUsedUp(me) ? '' : '\n📅 ' + (myHasEp() ? (myTaste(me) ? '' : '들은 편보다 늘 2편 앞서, 평일에 한 편씩 만들어 둬요. ') : myWhen(me) + ' ') + (myTaste(me) ? '역할 글을 바꾸면 남은 편만 새 이야기로 만들어요 (모두 더해 3편).' : '역할 글을 바꾸면 새 이야기로 Day 1부터 다시 만들어요 (수준만 바꾸면 다음에 만드는 편부터).')) + MYROLE_TASTE(me)
+    : ja ? '📅 ' + MY_JA_NO : myUsedUp(me) ? MY_USED_TXT : '내 상황을 적어서 저장하면 그 역할의 영어 드라마를 만들어요 (200자까지 · 지우고 저장하면 원래 역할로).\n📅 ' + myWhen(me) + MYROLE_TASTE(me);
 }
 /* 2.7.0 (오너: "맞춤형은 등급선택필수A1~C2중 선택필수"): 직접 적은 역할 드라마는 CEFR 수준 A1~C2 중 하나를 꼭 골라야 저장돼요. 서버에 lv로 보내고, 제작은 이 수준을 따라요 */
 function myLvPaint(ok) {
@@ -10997,14 +11067,34 @@ $('#myRefIn').addEventListener('change', async e => {
 function myLvRow() {
   const lv = (MYROLE && MYROLE.lv) || (safeJSON(localStorage.getItem('kdp.myRole')) || {}).lv || (LIB && LIB.me && LIB.me.myLv) || '';
   const D = { A1: '아주 짧은 말 · 기본 낱말 · 천천히', A2: '짧은 일상 문장 · 쉬운 낱말 · 조금 천천히', B1: '중급(B1)과 같은 짧은 말 · 현장 용어는 한글 뜻을 함께', B2: '중급(B2)처럼 길고 빠른 문장', C1: '상급(C1)처럼 실무 표현 · 원어민 빠르기', C2: '원어민 수준 그대로 · 관용 표현까지' };
-  return [MY_LVS.includes(lv) ? 'CEFR ' + lv + ' (' + MY_LV_TXT[lv] + ')' : '수준 선택 필요', '내 역할 맞춤', ['내가 적은 역할의 주인공이 되는 나만의 이야기 · 한 시즌 20 Day', MY_LVS.includes(lv) ? lv + ': ' + D[lv] : '역할 카드에서 수준(A1~C2)을 꼭 골라 주세요', '내가 들은 편보다 2편을 앞서 미리 만들어 둬요']];
+  return [MY_LVS.includes(lv) ? 'CEFR ' + lv + ' (' + MY_LV_TXT[lv] + ')' : '수준 선택 필요', '내 역할 맞춤', ['내가 적은 역할의 주인공이 되는 나만의 이야기 · 한 시즌 20 Day', MY_LVS.includes(lv) ? lv + ': ' + D[lv] : '역할 카드에서 수준(A1~C2)을 꼭 골라 주세요', myTaste(LIB && LIB.me) ? '맛보기 3편을 한꺼번에 만들어 드려요' : '처음 5편을 한꺼번에, 그 뒤로는 들은 편보다 늘 2편 앞서 만들어 둬요']];
 }
 /* 2.6.6 (오너: "영구회원은 맛보기 기능을 day3까지만 제공해"): 영구(베타 테스터) = 직접 적은 역할 드라마는 맛보기로 3편 (Day 3까지), 그다음은 원래 역할 이야기 */
-function MYROLE_TASTE(me) { return myTaste(me) ? '\n🎁 맛보기: 직접 적은 역할 드라마는 3편(Day 3)까지예요. 그다음은 원래 고른 역할 이야기로 이어져요. ' + MY_UP + '.' : ''; }
+/* 2.20.16 (오너 01-02: "처음 5편 한꺼번에, 그 뒤 늘 2편 앞서") 서버 5.19.28 · 평일 아침에 만듦 · 일본어는 아직 */
+const MY_JA_NO = '직접 적는 역할 드라마는 지금 영어로만 만들어요. 영어로 바꾼 뒤 저장해 주세요.';
+const mySameT = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');   // 서버 mySame_ 와 같음
+function myUsedUp(me) { return myTaste(me) && (+me.myUsed || 0) >= 3; }   // 서버 5.19.28 me.myUsed = 지금까지 받은 맛보기 (앞 역할까지)
+const MY_USED_TXT = '🎁 맛보기 3편을 모두 받았어요. ' + MY_UP + '.';
+function myFirstN(me) { return myTaste(me) ? Math.max(0, 3 - (+me.myUsed || 0)) : 5; }
+function myNoLimit(me) { return !!me && (me.plan === 'owner' || me.plan === 'max' || !!me.unl); }
+/* 서버에 없는 값을 돌려주는 답(이름 · 채널 바꾸기 등)으로 회원 정보를 갈아도 나만의 드라마 값은 남김 */
+function meKeep(n) { const o = LIB && LIB.me; if (o && n && n !== o) for (const k of ['myOk', 'myTaste', 'myLock', 'myP', 'myN', 'myMax', 'myEnd', 'myLv', 'myKey', 'myUsed']) if (n[k] === undefined && o[k] !== undefined) n[k] = o[k]; return n; }
+function myWhen(me) { return '저장한 다음 평일 아침에 첫 ' + myFirstN(me) + '편이 한꺼번에 올라와요.' + (myTaste(me) ? '' : ' 그 뒤로는 들은 편보다 늘 2편 앞서, 평일에 한 편씩 만들어 둬요.'); }
+function MYROLE_TASTE(me) { return myUsedUp(me) ? '\n' + MY_USED_TXT : myTaste(me) ? '\n🎁 맛보기: 직접 적은 역할 드라마는 3편(Day 3)까지예요. 그다음은 원래 고른 역할 이야기로 이어져요. ' + MY_UP + '.' : ''; }
 $('#myRoleSave').onclick = async () => {
   const me = LIB && LIB.me; if (!myRoleOk(me)) { toast('맞춤형 회원 전용이에요'); return; }
+  if (flSel() === 'ja' && $('#myRoleT').value.trim()) { toast(MY_JA_NO, 4000); return; }
   const t = $('#myRoleT').value.replace(/\s+/g, ' ').trim().slice(0, 200), fl = flSel() === 'ja' ? 'ja' : 'en', at = new Date().toISOString().slice(0, 10), lv = t ? MY_LV_PICK : '';
   if (t && !MY_LVS.includes(lv)) { $('#myRoleLv').classList.add('need'); toast('수준(A1~C2)을 먼저 골라 주세요 · 맞춤형 드라마는 수준 선택이 필수예요', 3500); return; }
+  if (!MYROLE_OK && verGE(AUTH.v, '5.12.3')) {   /* 저장된 글을 아직 못 읽었으면 먼저 읽음 – 모르고 지우거나 바꾸지 않게 */
+    try { const g = await gs('myRole', 'get'); MYROLE = g && g.t ? g : {}; MYROLE_OK = true; } catch (e) { toast('저장된 역할을 확인하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 4000); return; }
+  }
+  const old = (MYROLE && MYROLE.t) || '', same = !!old && !!t && MYROLE.fl !== 'ja' && mySameT(t) === mySameT(old), lim = !myNoLimit(me) && verGE(AUTH.v, '5.19.28'), had = myHasEp();
+  if (!t && !old && !had) { toast('위 칸에 내 역할을 적어 주세요', 3000); return; }
+  if (t && !same && myUsedUp(me)) { toast(MY_USED_TXT, 4500); return; }
+  if (!t && !(confirm('직접 적은 역할을 지울까요?' + (old ? '\n\n지금 역할: ' + old.slice(0, 60) : '') + '\n\n이 역할로 만든 드라마도 함께 지워져요. 다른 역할의 드라마를 듣기만 하려면 지우지 말고 위의 내 역할 선택에서 고르면 돼요.'
+    + (!had ? '' : myTaste(me) ? '\n\n맛보기는 모두 더해 3편이라, 지운 편은 다시 받을 수 없어요.' : lim ? '\n\n지우고 새로 적는 것도 새로 시작하기(30일에 2번까지)에 들어가요.' : '')))) { MY_T_DIRTY = false; myRoleUI(); return; }
+  if (t && old && had && !same && !(confirm('새 역할로 바꿀까요?\n\n' + (myTaste(me) ? '맛보기는 모두 더해 3편이에요. 이미 받은 편은 빼고 만들어요.' : '다음 평일 아침부터 새 이야기를 Day 1부터 만들어요.' + (lim ? ' 새로 시작하기는 30일에 2번까지예요.' : '')) + ' 새 편이 올라오면 지금 드라마는 목록에서 내려가요.'))) return;
   $('#myRoleSave').disabled = true;
   try {
     let r = { t, fl, lv, at: t ? at : '' };
@@ -11012,8 +11102,13 @@ $('#myRoleSave').onclick = async () => {
     r = await gs('myRole', 'set', t, fl, lv);
     if (r && t && !r.lv) r.lv = lv;
     MYROLE = r; MY_T_DIRTY = false; MY_LV_DIRTY = false; if (t) localStorage.setItem('kdp.myRole', JSON.stringify(r)); else localStorage.removeItem('kdp.myRole');
-    if (fl === 'en') { if (t && myHasEp()) S.tab = 'my'; else if (!t && S.tab === 'my') S.tab = 'continuous'; saveS(); trkUI(); if (MODE === 'home') homeRender(); }   // 2.9.9
-    myRoleUI(); toast(t ? '저장했어요 (수준 ' + lv + ') · 📅 내일 에피소드부터 이 역할로 드라마에 올라와요' + (myTaste(me) ? '\n🎁 맛보기 3편(Day 3)까지 · ' + MY_UP : '') : '직접 적은 역할을 지웠어요 · 원래 역할로 들어요', 4500);
+    MYROLE_OK = true;
+    if (!t) {   /* 지운 드라마는 목록에서 바로 내림 */
+      if (cur && cur.f && isAdv(cur.f.name) === 3) pause(); if (S.tab === 'my') S.tab = 'continuous';
+      if (LIB) { LIB.folders = (LIB.folders || []).filter(x => x.key !== 'my'); delete LIB.kou; if (LIB.me) for (const k of ['myP', 'myN', 'myEnd']) delete LIB.me[k]; }
+      saveS(); trkUI(); if (MODE === 'home') homeRender(); sync(true);
+    } else if (fl === 'en') { if (myHasEp()) S.tab = 'my'; saveS(); trkUI(); if (MODE === 'home') homeRender(); }   // 2.9.9
+    myRoleUI(); toast(t && same && had ? '저장했어요 (수준 ' + lv + ') · ' + (myUsedUp(me) ? '이미 만든 편은 그대로예요' : '다음에 만드는 편부터 이 수준이에요') : t ? '저장했어요 (수준 ' + lv + ') · 📅 다음 평일 아침에 첫 ' + myFirstN(me) + '편이 올라와요' + (myTaste(me) ? '\n🎁 맛보기 3편(Day 3)까지 · ' + MY_UP : '') : '직접 적은 역할을 지웠어요 · 원래 역할로 들어요', 4500);
   } catch (e) { toast('저장 실패: ' + (e.message || e), 4000); }
   finally { $('#myRoleSave').disabled = false; }
 };
@@ -11045,13 +11140,13 @@ function paceUI() {
 }
 $('#bCatch').onclick = async () => {
   $('#bCatch').disabled = true;
-  try { const r = await gs('catchup'); if (LIB && r.me) LIB.me = r.me; paceUI(); toast('Day ' + r.me.maxDay + jo(r.me.maxDay, '이', '가') + ' 열렸습니다'); await sync(true); paceUI(); }
+  try { const r = await gs('catchup'); if (LIB && r.me) LIB.me = meKeep(r.me); paceUI(); toast('Day ' + r.me.maxDay + jo(r.me.maxDay, '이', '가') + ' 열렸습니다'); await sync(true); paceUI(); }
   catch (e) { toast(e.message || String(e), 4000); paceUI(); }
 };
 $('#paceFrom').onchange = async e => {
   const v = e.target.value;
   if (!confirm(v === 'season' ? '이번 시즌 1화부터 시작할까요? 목록에는 그 회차부터 보입니다.' : '처음(Day 1)부터 볼까요?')) { paceUI(); return; }
-  try { const r = await gs('startAt', v); if (LIB && r.me) LIB.me = r.me; paceUI(); await sync(true); paceUI(); }
+  try { const r = await gs('startAt', v); if (LIB && r.me) LIB.me = meKeep(r.me); paceUI(); await sync(true); paceUI(); }
   catch (x) { toast(x.message || String(x), 4000); paceUI(); }
 };
 function mailUI() { paceUI();
@@ -11064,7 +11159,7 @@ function mailUI() { paceUI();
 $('#bMailTo').onclick = async () => {
   const v = $('#mailTo').value.trim(); $('#bMailTo').disabled = true;
   try {
-    const r = await gs('mailTo', v); if (LIB && r.me) LIB.me = r.me; MAIL_PEND = r.sent || ''; mailUI(); if (r.sent) $('#mailTo').value = r.sent;
+    const r = await gs('mailTo', v); if (LIB && r.me) LIB.me = meKeep(r.me); MAIL_PEND = r.sent || ''; mailUI(); if (r.sent) $('#mailTo').value = r.sent;
     toast(r.sent ? `${r.sent} 주소로 확인 메일을 보냈어요. 메일의 링크를 누르면 바뀌어요` : r.cleared ? '로그인 주소로 받도록 했습니다' : '이미 그 주소로 받고 있습니다');
   } catch (e) { toast('보내지 못했습니다: ' + (e.message || e)); }
   finally { $('#bMailTo').disabled = false; }
@@ -11100,7 +11195,7 @@ async function heroSave(clear) {
   if (!clear && !(LIB && LIB.me && LIB.me.plan === 'owner') && !confirm(`${f} ${l} (${g === 'F' ? '여성' : '남성'})\n\n한 번 저장하면 이름과 성별을 바꿀 수 없어요. 이대로 저장할까요?`)) return;
   $('#heroSave').disabled = $('#heroClr').disabled = true;
   try {
-    const me = await gs('setHero', f, l, g); if (LIB) { LIB.me = me; await DB.put('kv', 'lib', LIB); }
+    const me = await gs('setHero', f, l, g); if (LIB) { LIB.me = meKeep(me); await DB.put('kv', 'lib', LIB); }
     heroUI(); fillSpeakers(); if (MODE === 'home') homeRender();   // 1.61.0: 성별 → 처음 화면 캐릭터
     if (cur) { const st = $('#lyr').scrollTop; renderLyrics(); $('#lyr').scrollTop = st; tick(true, true); }
     toast(clear ? '원래 주인공으로 되돌렸습니다' : '저장했습니다 · 다음 제작 때(보통 다음 날 아침) 이미 나온 화까지 내 이름으로 들려 드려요', 4500);
@@ -11599,7 +11694,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.15';
+const VER = '2.20.18';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
