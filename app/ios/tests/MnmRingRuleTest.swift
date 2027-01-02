@@ -22,10 +22,10 @@ import Foundation
         ok("비공개 전화", MnmRingRule.title(["name": "비공개 전화"]) == "비공개 전화")
         ok("이름 없음", MnmRingRule.title(nil) == MnmRingRule.plain && MnmRingRule.title(["name": " \n "]) == MnmRingRule.plain)
         ok("긴 이름 · 줄바꿈", MnmRingRule.title(["name": String(repeating: "a", count: 90)]).count == 40 && MnmRingRule.title(["name": "가\n나"]) == "가 나")
-        var a = MnmRingRule.Alive(); ok("옛 서버(늘 404)는 끊지 않음", !a.ended(404) && !a.ended(404) && !a.ended(404))
+        var a = MnmRingRule.Alive(); ok("내 전화가 아니면(처음부터 404 두 번) 멈춤", !a.ended(404) && a.ended(404))
         a = .init(); ok("404 두 번이면 끝", !a.ended(204) && !a.ended(404) && a.ended(404))
         a = .init(); ok("404 한 번은 넘어감", !a.ended(204) && !a.ended(404) && !a.ended(204) && !a.ended(404))
-        a = .init(); ok("인터넷 끊김은 안 셈", !a.ended(204) && !a.ended(0) && !a.ended(0) && !a.ended(0))
+        a = .init(); ok("인터넷 끊김 · 서버 오류는 안 셈", !a.ended(0) && !a.ended(500) && !a.ended(503) && !a.ended(404) && !a.ended(0))
         if bad > 0 { exit(1) }; print("모두 통과")
     }
 }
