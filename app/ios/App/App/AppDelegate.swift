@@ -15,7 +15,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         NotificationCenter.default.addObserver(forName: MnmRing.warm, object: nil, queue: .main) { _ in MainViewController.warmUp() }
         MnmRing.boot()
         // 로그아웃 · 계정 지우기(MnmCall.off): 공유로 받아 둔 것도 지움
-        NotificationCenter.default.addObserver(forName: MnmRing.signedOut, object: nil, queue: nil) { _ in ShareBox.open()?.clear() }
+        NotificationCenter.default.addObserver(forName: MnmRing.signedOut, object: nil, queue: nil) { _ in MnmSharePlugin.wipe() }
         return true
     }
 

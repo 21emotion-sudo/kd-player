@@ -21,10 +21,10 @@ struct ShareBox {
     }
     #if os(iOS)
     private static let prot: [FileAttributeKey: Any] = [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
-    private static let wopt: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+    static let wopt: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
     #else
     private static let prot: [FileAttributeKey: Any] = [:]
-    private static let wopt: Data.WritingOptions = [.atomic]
+    static let wopt: Data.WritingOptions = [.atomic]
     #endif
 
     // MARK: 이름 · 종류
@@ -74,6 +74,13 @@ struct ShareBox {
         let id = ShareBox.newId()
         do { try write(id, ["id": id, "batch": batch, "kind": "text", "name": "", "type": "text/plain", "size": t.utf16.count, "at": now(), "text": t, "subject": s]) } catch { return nil }
         trim(keep: id); return id
+    }
+
+    /// 한 묶음에 보낼 곳을 적음 (공유 창에서 고른 친구 · 대화방 번호) → 모두 적었으면 true
+    func send(_ batch: String, to: [String]) -> Bool {
+        let L = metas().filter { $0["batch"] as? String == batch }
+        for var m in L { m["to"] = to; do { try write(m["id"] as? String ?? "", m) } catch { return false } }
+        return !L.isEmpty
     }
 
     // MARK: 읽기 · 지우기 (앱)

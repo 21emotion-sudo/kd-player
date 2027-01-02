@@ -51,6 +51,8 @@ jobs:
         run: |
           swiftc -swift-version 5 app/ios/App/App/ShareBox.swift app/ios/tests/ShareBoxTest.swift -o "$RUNNER_TEMP/sharetest"
           "$RUNNER_TEMP/sharetest"
+          swiftc -swift-version 5 app/ios/App/App/ShareBox.swift app/ios/App/App/ShareTo.swift app/ios/tests/ShareToTest.swift -o "$RUNNER_TEMP/sharetotest"
+          "$RUNNER_TEMP/sharetotest"
       - name: 부품 받기 (SPM)
         working-directory: app/ios/App
         run: |
