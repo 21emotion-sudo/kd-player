@@ -112,4 +112,15 @@ public class CellNetTest {
         got[0] = null; on(); assertEquals("true:already", got[0]); assertEquals(1, sc.getNetworkCallbacks().size());
     }
     @Test public void offWithNothing_isQuiet() { CellNet.off(c); CellNet.off(c); ShadowLooper.idleMainLooper(); assertNull(got[0]); }
+    // 전화 모듈 0.8.44+: 통화 중에도 off 가 한 번 올 수 있음 → 묶음만 풀고(통화는 그대로) · 다시 on 하면 또 묶을 수 있음 · 끝날 때 off 는 조용함
+    @Test public void offMidCall_unbindsOnly_thenOnAgain_thenEnd() {
+        CallPlugin.inCall = true;
+        try {
+            active(true, true, -85); on(); Network cell = ShadowNetwork.newInstance(12); avail(cbk(), cell); assertEquals(cell, cm.getBoundNetworkForProcess());
+            CellNet.off(c); ShadowLooper.idleMainLooper();
+            assertNull(cm.getBoundNetworkForProcess()); assertTrue(sc.getNetworkCallbacks().isEmpty()); assertTrue(CallPlugin.inCall); assertEquals("true:", got[0]);   // 이미 답한 on 은 다시 안 부름
+            got[0] = null; on(); Network cell2 = ShadowNetwork.newInstance(13); avail(cbk(), cell2); ShadowLooper.idleMainLooper(); assertEquals("true:", got[0]); assertEquals(cell2, cm.getBoundNetworkForProcess());
+            CellNet.off(c); CellNet.off(c); ShadowLooper.idleMainLooper(); assertNull(cm.getBoundNetworkForProcess());
+        } finally { CallPlugin.inCall = false; }
+    }
 }
