@@ -222,6 +222,8 @@ td select, td input { border: 1px solid var(--line); background: var(--surface-1
 .dupg .uc .meta { font-size: 13px; color: var(--text-secondary); flex: 1 1 100%; }
 .bd-keep { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
 .uc .hint { font-size: 13px; color: var(--text-tertiary); margin: 4px 0 0; }
+/* 2.20.15 스토어 앱 첫 로그인 (서버 5.19.27 · 2027-01-10부터) */
+.bd-app { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
 .bd-grp { color: var(--good-ink); background: transparent; border: 1px solid currentColor; }
 .bd-nogrp { color: var(--warn-ink); background: var(--warn-bg); }
 .shr { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; box-shadow: var(--shadow); }
@@ -1049,7 +1051,7 @@ function dupScore(r) {   // 남길 쪽: 활성 · 최근 접속 · 높은 등급
 const admShr = r => /공유 링크/.test(r.via || '');   // 서버 v5.13.7: 공유 링크로 바로 들어온 사람 (2026-12-19 오너: "링크로 들어오는 사용자는 이용자관리에서 알수있게 별도로 관리해줘. 그룹가입여부로")
 const G_MEM = 'https://groups.google.com/g/ad-player-testers/members';   // 서버 TESTER_GROUP 의 회원 추가 페이지
 st.ug = '';   // 서버 v5.13.7: 공유 링크로 바로 들어온 '영구(출시 전)'
-const admHit = (r, f) => !f || (f === '문제' ? admIss(r).length > 0 : f === '출시 전' ? admPre(r) && !admWait(r) : f === '공유 링크' ? admShr(r) : f === '대기' ? admWait(r) : f === '정지' ? /정지|거절/.test(r.st || '') : ADM_K[r.kind] === f && !admWait(r));
+const admHit = (r, f) => !f || (f === '문제' ? admIss(r).length > 0 : f === '출시 전' ? admPre(r) && !admWait(r) : f === '공유 링크' ? admShr(r) : f === '대기' ? admWait(r) : f === '안드로이드 앱' ? /안드로이드|^앱 /.test(r.app || '') : f === '정지' ? /정지|거절/.test(r.st || '') : ADM_K[r.kind] === f && !admWait(r));
 // 문제 있는 사람 (2026-12-19 오너: "메일 2번 돌아왔다거나 문제가 있는 사람들을 소팅해낼 수 있게 · 거기서 삭제를 하든지 변경을 하든지")
 // 무게 3 = 메일 실패 · 2 = 만료 지남 · 승인 오래 기다림 · 재시도 · 1 = 오래 접속 없음. 정지 · 거절인 사람은 메일 문제만 봄
 const dGap = (a, b) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5);
@@ -1097,11 +1099,11 @@ function renderUsers() {
   const u = st.users; if (!u) return;
   const rows = u.rows.filter(r => r.kind !== 'owner'), q = $('#uSearch').value.trim().toLowerCase(), W = costByEmail();
   const nDel = (u.del || []).length, DG = dupGroups(rows);
-  $('#uTabs').innerHTML = ['', '공유 링크', '문제', '중복', '대기', '준관리자', '상급 · 기한 없음', '출시 전', '상급 구독', '기본 구독', '무료', '정지'].filter(f => (f !== '출시 전' || rows.some(admPre)) && (f !== '공유 링크' || rows.some(admShr)) && (f !== '중복' || DG.length)).map(f =>
+  $('#uTabs').innerHTML = ['', '공유 링크', '문제', '중복', '대기', '준관리자', '상급 · 기한 없음', '출시 전', '상급 구독', '기본 구독', '무료', '안드로이드 앱', '정지'].filter(f => (f !== '안드로이드 앱' || rows.some(r => 'app' in r)) && (f !== '출시 전' || rows.some(admPre)) && (f !== '공유 링크' || rows.some(admShr)) && (f !== '중복' || DG.length)).map(f =>
     `<button type="button" data-f="${f}" aria-pressed="${st.uf === f}"${f === '문제' ? ' class="prob"' : ''}>${f === '문제' ? '문제 ⚠' : f || '전체'} <span>${f === '중복' ? DG.length : rows.filter(r => admHit(r, f)).length}</span></button>`).join('') +
     (nDel ? `<button type="button" data-f="삭제됨" aria-pressed="${st.uf === '삭제됨'}">삭제됨 <span>${nDel}</span></button>` : '');
   $('#uNote').innerHTML = st.uf === '문제' ? (u.mf ? '메일 반송은 내 Gmail 받은편지함의 반송 알림 (최근 30일 · 10분마다 새로) 으로 셉니다. 문제 많은 사람부터.' :
-    '<span class="ov">메일 반송은 말앤말 서버 v5.13.6 부터 보여요.</span> 지금은 만료 · 승인 대기 · 접속 없음만 봅니다.' + (u.mfErr ? ' (' + esc(u.mfErr) + ')' : '')) : '';
+    '<span class="ov">메일 반송은 말앤말 서버 v5.13.6 부터 보여요.</span> 지금은 만료 · 승인 대기 · 접속 없음만 봅니다.' + (u.mfErr ? ' (' + esc(u.mfErr) + ')' : '')) : st.uf === '안드로이드 앱' ? '말앤말 안드로이드 앱에서 로그인해 쓴 분이에요. 처리방침에 7일 전에 알린 대로 <b>2027년 1월 10일부터</b> 앱을 여는 분부터 표시돼요. 플레이 콘솔의 \'참여를 선택한 테스터\' 수와는 다를 수 있어요.' : '';
   if (st.uf === '삭제됨') { $('#uShr').innerHTML = ''; renderBin(u, q); return; }
   if (st.uf === '중복') { $('#uShr').innerHTML = ''; renderDup(DG, q); return; }
   if (st.uf === '공유 링크') shrPanel(u, rows); else $('#uShr').innerHTML = '';
@@ -1112,7 +1114,7 @@ function renderUsers() {
     const info = [r.via, r.by ? '추천 ' + r.by : '', r.start ? '시작 ' + r.start : '', r.exp ? '만료 ' + r.exp : '', r.disc ? '분야 ' + r.disc + (r.nd ? ' (' + r.nd + '개까지)' : '') : '', r.seen ? '최근 ' + r.seen : '아직 접속 없음'].filter(Boolean).join(' · ');
     const iss = admIss(r);
     return `<div class="uc${iss.some(x => x.w >= 2) ? ' bad' : ''}" data-e="${esc(r.email)}">
-      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">상급 · 출시 전까지</em>' : '<em class="bd bd-comp">상급 · 기한 없음</em>') : r.kind === 'max' ? '<em class="bd bd-max">준관리자</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}${r.grp ? '<em class="bd bd-grp">그룹 회원</em>' : admShr(r) && 'grp' in r ? '<em class="bd bd-nogrp">그룹 미가입</em>' : ''}
+      <div class="uc1"><b>${esc(r.name || r.email.split('@')[0])}</b><span class="muted">${esc(r.email)}</span>${r.kind === 'comp' ? (admPre(r) ? '<em class="bd bd-comp">상급 · 출시 전까지</em>' : '<em class="bd bd-comp">상급 · 기한 없음</em>') : r.kind === 'max' ? '<em class="bd bd-max">준관리자</em>' : ''}${admWait(r) ? '<em class="bd bd-wait">승인 대기</em>' : ''}${r.grp ? '<em class="bd bd-grp">그룹 회원</em>' : admShr(r) && 'grp' in r ? '<em class="bd bd-nogrp">그룹 미가입</em>' : ''}${(r.app || '').split(', ').filter(Boolean).map(x => '<em class="bd bd-app" title="' + esc(x.replace(/^\S+ /, '')) + ' 처음 로그인">' + (x.startsWith('안드로이드') ? '안드로이드 앱으로 로그인함' : x.startsWith('아이폰') ? '아이폰 앱으로 로그인함' : '스토어 앱으로 로그인함') + '</em>').join('')}
         <span class="sp"></span>${W[r.email] ? `<button type="button" class="lnk" data-cost="${esc(r.email)}" title="이용요금 표에서 보기">이번 달 ${won1(W[r.email])}</button>` : ''}</div>
       <div class="uc2 note">${esc(info)}${r.mail && r.mail !== r.email ? ' · 받는 메일 ' + esc(r.mail) : ''}${admShr(r) && admPre(r) && 'grp' in r ? ' · 출시 때 ' + (r.grp ? '상급 · 기한 없음 유지' : '30일 체험으로') : ''}</div>
       ${chBox(r)}
