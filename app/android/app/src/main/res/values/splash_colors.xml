@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.0.20 새 디자인: 시작 화면 바탕 (웹 바탕과 같게 · 열 때 번쩍임 방지). 앱 아이콘 배경(ic_launcher_background)은 그대로 -->
+    <color name="splash_bg">#F6F7F9</color>
+</resources>

@@ -97,3 +97,10 @@
 - 앱 판(빌드)이 바뀌어도 받아 둔 live 판을 치우지 않아 옛 파일과 새 파일이 섞일 수 있음 → 안드로이드 LiveLayer.prepare 처럼 판이 바뀌면 지우기.
 - 켤 때 서명(.m.json/.m.sig) · 파일 sha256 · minNative 확인이 없음(안드로이드만 있음) → 안드로이드 LiveLayer.verify · fileFor 와 같게.
 - 참고: 안드로이드는 12-31 'Missing parent directory'(Filesystem.copy 가 상위 폴더 안 만듦) 고침 · 폴더 표지 live-stamp.txt · live/seen 보존이 들어감 (STORE_GUIDE 12-31).
+
+## 12-31 추가: 보안 칩 열쇠 – 아이폰 출시 전 반드시 (관리 대조)
+- 지금 vaultkey.js 의 문(MIN_BUILD 22)은 **안드로이드만** 봄 → 아이폰은 available() 이 늘 참이라 새로 만드는 방 열쇠가 바로 Secure Enclave 로 감.
+- 문제: 자료함 vault.js rotate() 가 옛 열쇠(bk) 지우기와 새 칩 열쇠 적기를 한 번에 저장(되돌아갈 길 없음). 다시 켠 뒤 칩이 열쇠를 못 내주면 그 휴대폰의 대화 · 자료함을 모두 못 엶.
+- **출시 전에 둘 중 하나는 꼭**: (가) 자료함 '고침 29'(옛 열쇠를 한 번 남겨 두기)가 들어간 웹 판으로 내기, 또는 (나) 그 전까지 아이폰에서도 available() 을 거짓으로 두기(vaultkey.js buildOk 에 ios 도 문 걸기).
+- 이미 시험판에서 칩으로 옮겨진 열쇠는 unwrap 이 문을 보지 않으므로 그대로 열림 (지우지 말 것).
+- 안드로이드 1.0.20(-c 판)은 문 22 로 옮기지 않음. 자료함 고침 29 뒤 실시간 갱신으로 21 로 낮출 예정 – 그때 아이폰 문도 같이 정함.

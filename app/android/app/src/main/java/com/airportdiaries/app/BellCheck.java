@@ -43,7 +43,8 @@ final class BellCheck {
             // 자료함 1.18.3: 받기까지 단계별 때 (Vault.callT() · 시각 · 단계 이름만, 개인 정보 없음)
             try {
                 android.webkit.WebView w = a instanceof com.getcapacitor.BridgeActivity && ((com.getcapacitor.BridgeActivity) a).getBridge() != null ? ((com.getcapacitor.BridgeActivity) a).getBridge().getWebView() : null;
-                if (w != null) { w.evaluateJavascript("(function(){try{return window.Vault&&Vault.callT?Vault.callT():null}catch(e){return null}})()", v -> show(a, v)); return; }
+                /* 1.0.20 '마지막 통화 소리': 웹 전화가 남긴 마지막 보통 전화 기록(localStorage mnm-call-lg · 비공개 전화 없음)을 열 때 바로 읽어 요약 – 파일로 남기지 않음 */
+                if (w != null) { read(a, w, "(function(){if(!/^https?:$/.test(location.protocol)||document.readyState==='loading')return '{\"w\":1}';var o={};try{o.t=window.Vault&&Vault.callT?Vault.callT():null}catch(e){}try{var j=JSON.parse(localStorage.getItem('mnm-call-lg')||'null');if(j&&j.lg){var a=j.lg.map(function(x){return x&&x[1]}).filter(function(x){return x&&typeof x==='object'}),rx=a.map(function(x){return +x.rx}).filter(function(n){return isFinite(n)&&n>=0}).sort(function(p,q){return p-q});var L=function(k){for(var i=a.length-1;i>=0;i--)if(a[i][k]!=null&&a[i][k]!=='')return a[i][k];return '-'};o.c=(j.day||'?')+' '+(j.dir||'?')+' · 전화 '+(j.v||'?')+' · 받은 소리 가운데 '+(rx.length?rx[rx.length>>1]:'-')+' / 최대 '+(rx.length?rx[rx.length-1]:'-')+' · 보낸 소리 '+(function(){var t=a.map(function(x){return x.tx}).filter(function(n){return typeof n==='number'&&isFinite(n)&&n>=0}).sort(function(p,q){return p-q});if(t.length)return '가운데 '+t[t.length>>1]+' / 최대 '+t[t.length-1];var l=L('tx');return l}())+' · 마이크 '+(function(){for(var i=0;i<a.length;i++)if('agc' in a[i]){var m=a[i],f=function(v){return v===''||v==null?'-':v};return 'agc '+f(m.agc)+' ec '+f(m.ec)+' ns '+f(m.ns)+' sr '+f(m.sr)+' ch '+f(m.ch)}return '-'}())+' · 음량 '+L('vol')+' · 미디어 음량 '+L('mv')+' · 통화 소리 수 '+L('uv')+' · 소리길 '+L('rt')+' · 멈춤 '+(a.some(function(x){return x.held})?'있음':'없음')}}catch(e){}return JSON.stringify(o)})()", 0); return; }
             } catch (Throwable e) { }
             show(a, null);
         });
@@ -53,8 +54,24 @@ final class BellCheck {
     private static String rd(java.io.File f) { try { return f.isFile() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8").trim() : ""; } catch (Throwable e) { return ""; } }
     private static String ok(boolean b) { return b ? "✔" : "✖"; }
 
-    static void show(Activity a) { show(a, null); }
-    static void show(Activity a, String ct) {
+    /* 1.0.20 (관리 대조): 꺼진 앱에서 벨 점검을 열면 onCreate 직후라 웹뷰가 아직 빈 문서 → 300ms 마다 최대 5초 다시 읽음.
+       그래도 못 읽으면 '아직 못 읽음' (기록이 정말 없는 '없음'과 구분) · 화면이 닫혔으면 그만둠 · 창은 한 번만 */
+    static void read(final Activity a, final android.webkit.WebView w, final String js, final int n) {
+        if (a.isFinishing() || a.isDestroyed()) return;
+        try {
+            w.evaluateJavascript(js, v -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                String ct = null, cl = null; boolean wait = false;
+                try { String t = v == null ? null : new org.json.JSONTokener(v).nextValue().toString(); org.json.JSONObject o = new org.json.JSONObject(t);
+                    wait = o.optInt("w", 0) == 1; ct = o.has("t") && !o.isNull("t") ? String.valueOf(o.get("t")) : null; cl = o.optString("c", null); } catch (Throwable e) { wait = true; }
+                if (wait && n < 16) { w.postDelayed(() -> read(a, w, js, n + 1), 300); return; }
+                show(a, ct, wait ? "아직 못 읽음 · 앱을 연 뒤 다시 눌러 주세요" : cl);
+            });
+        } catch (Throwable e) { show(a, null, "아직 못 읽음 · 앱을 연 뒤 다시 눌러 주세요"); }
+    }
+    static void show(Activity a) { show(a, null, null); }
+    static void show(Activity a, String ct) { show(a, ct, null); }
+    static void show(Activity a, String ct, String cl) {
         SharedPreferences sp = a.getSharedPreferences("mnm_call", Context.MODE_PRIVATE);
         NotificationManager nm = a.getSystemService(NotificationManager.class);
         boolean perm = Build.VERSION.SDK_INT < 33 || a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
@@ -67,6 +84,7 @@ final class BellCheck {
         String tok = RingService.token(a);
         boolean pushOk = RingService.pushOk;
         StringBuilder b = new StringBuilder();
+        try { android.content.pm.PackageInfo pi = a.getPackageManager().getPackageInfo(a.getPackageName(), 0); b.append("앱 판: ").append(pi.versionName).append(" (").append(Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode).append(")\n"); } catch (Throwable e) { }   // 1.0.23 (관리) 옛 앱인지 바로 보이게
         b.append(ok(perm && all)).append(" 알림 허락\n");
         b.append("   전화 벨 알림 칸: ").append(ch).append('\n');
         b.append(ok(bat)).append(" 절전 예외 ").append(bat ? "" : "(권장: 제한 없음)").append('\n');
@@ -88,6 +106,13 @@ final class BellCheck {
             if (!bd.isEmpty()) b.append(" · 되돌린 판 ").append(bd.replace('\n', ','));
             String ls = rd(new java.io.File(L, "last"));   // 1.0.16 store.js 가 남긴 마지막 확인 결과 (시각 · ok/skip/err)
             b.append("\n   마지막 새 판 확인: ").append(ls.isEmpty() ? "없음" : ls.replace('\n', ' '));
+        } catch (Throwable e) { }
+        b.append("\n마지막 통화 소리: ").append(cl == null || cl.isEmpty() ? "없음" : cl);   // 1.0.20
+        try {   // 1.0.21 통화 기기 (종류만 · 이름 없음): 지금 고를 수 있는 것 · 지난 통화에서 앱이 고른 것
+            if (Build.VERSION.SDK_INT >= 31) { android.media.AudioManager am = (android.media.AudioManager) a.getApplicationContext().getSystemService(android.content.Context.AUDIO_SERVICE);
+                b.append("\n통화 기기 (지금): ").append(CallPlugin.kinds(am.getAvailableCommunicationDevices())); }
+            if (!CallPlugin.lastPick.isEmpty()) b.append("\n지난 통화 기기: ").append(CallPlugin.lastDevs).append(" → ").append(CallPlugin.lastPick);
+            if (!CallPlugin.stages.isEmpty()) b.append("\n   단계: ").append(CallPlugin.stages);   // 1.0.23
         } catch (Throwable e) { }
         if (ct != null && !ct.isEmpty() && !"null".equals(ct)) { String t = ct.length() > 900 ? ct.substring(0, 900) + "…" : ct; b.append("\n받기까지 단계별 때: ").append(t); }
         b.append("\n\n받은 신호가 '없음'이면 서버에서 휴대폰까지 오지 않은 것이고, 있는데 울리지 않았으면 휴대폰 설정 문제예요.");

@@ -106,9 +106,9 @@ public class CallPlugin extends Plugin {
        주소는 https 만 · 답은 그림(jpeg/png/webp, 256KB 까지) */
     @PluginMethod
     public void ringPic(PluginCall call) {
-        String u = call.getString("url", ""), t = call.getString("tok", ""), r = call.getString("rej", "");
+        String u = call.getString("url", ""), t = call.getString("tok", ""), r = call.getString("rej", ""), up = call.getString("up", "");   // 1.0.23 up: 'https://…/ring/up?id={id}' – 벨을 띄운 뒤 '울렸음' PUT
         SharedPreferences.Editor e = getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit();
-        if (u == null || !u.startsWith("https://") || t == null || t.isEmpty()) e.remove("picUrl").remove("picTok").remove("rejUrl"); else { e.putString("picUrl", u).putString("picTok", t); if (r != null && r.startsWith("https://")) e.putString("rejUrl", r); else e.remove("rejUrl"); }
+        if (u == null || !u.startsWith("https://") || t == null || t.isEmpty()) e.remove("picUrl").remove("picTok").remove("rejUrl").remove("upUrl"); else { e.putString("picUrl", u).putString("picTok", t); if (r != null && r.startsWith("https://")) e.putString("rejUrl", r); else e.remove("rejUrl"); if (up != null && up.startsWith("https://") && up.contains("{id}")) e.putString("upUrl", up); else e.remove("upUrl"); }
         e.apply(); call.resolve(new JSObject().put("ok", true));
     }
 
@@ -120,6 +120,50 @@ public class CallPlugin extends Plugin {
     void msgTapped() { pendingMsg = false; notifyListeners("msg", new JSObject().put("at", System.currentTimeMillis())); }
     /* 받기 화면에서 [받기] 를 누른 때 · 통화 id — 웹(vault-call 0.4.7)이 전화 신호를 받으면 ans() 로 한 번 물어 바로 받음 */
     static volatile long ansAt; static volatile String ansId = "";
+    /* 1.0.22 (관리): 전화로 켜졌는지 묻기만 (pendingCall 을 지우지 않음 – push() 의 한 번만 답하는 규칙은 그대로) */
+    @PluginMethod
+    public void peek(PluginCall call) { call.resolve(new JSObject().put("call", pendingCall ? 1 : 0).put("ans", ansAt > 0 ? 1 : 0)); }
+
+    /* 1.0.22 (관리 · 오너 12-31 '유튜브 보다 받았는데 연결 중 화면 동안 유튜브 소리가 안 멈춤'): [받기] 를 민 순간 소리 차례를 잡고,
+       begin() → startAudio 의 focusOn 이 잡은 뒤에 놓음(틈 없음). 통화가 시작 안 되면 25초 뒤 · 덮개 끝 · cleanup 에서 반드시 놓아 유튜브가 다시 이어지게. 벨이 울리는 동안은 잡지 않음(벨 소리와 부딪힘 방지) */
+    static final Object PRE = new Object(); static Object preReq; static final long PRE_MS = 25000;
+    static final AudioManager.OnAudioFocusChangeListener preL = f -> { };
+    static void preFocus(Context c) {
+        if (inCall) return;
+        synchronized (PRE) {
+            if (preReq != null) return;
+            try {
+                AudioManager a = AM(c);
+                if (Build.VERSION.SDK_INT >= 26) {
+                    android.media.AudioFocusRequest r = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                        .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                        .setOnAudioFocusChangeListener(preL).build();
+                    a.requestAudioFocus(r); preReq = r;
+                } else { a.requestAudioFocus(preL, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT); preReq = preL; }
+            } catch (Exception e) { return; }
+        }
+        final Context ac = c.getApplicationContext();
+        PRE_H.removeCallbacksAndMessages(PRE);   // 다음 판 (관리): 앞 전화의 25초 예약이 새 전화의 것을 일찍 놓지 않게
+        PRE_H.postAtTime(() -> preRelease(ac), PRE, android.os.SystemClock.uptimeMillis() + PRE_MS);
+    }
+    static final android.os.Handler PRE_H = new android.os.Handler(android.os.Looper.getMainLooper());
+    static void preRelease(Context c) {
+        synchronized (PRE) {
+            if (preReq == null) return;
+            try { AudioManager a = AM(c); if (Build.VERSION.SDK_INT >= 26 && preReq instanceof android.media.AudioFocusRequest) a.abandonAudioFocusRequest((android.media.AudioFocusRequest) preReq); else a.abandonAudioFocus(preL); } catch (Exception e) { }
+            preReq = null;
+        }
+    }
+
+    /* 1.0.22 위쪽 알림 [받기] 로 연 때만(keyOk 뒤 MainActivity.wake 가 부름): ansAt/ansId 를 적음. id 는 지금 울리는 전화(RingService.lastId) 우선 –
+       '표만 바꿈'(받기 화면이 떠 있는 동안 새 id)으로 알림 쪽 id 가 옛것이어도 맞게. id 가 비면 적지 않음(아무 전화나 받지 않게). 받기 화면으로 받은 때는 이 표시가 없어 덮어쓰지 않음 */
+    static boolean ansFrom(Intent i) {
+        if (i == null || i.getIntExtra("mnmAns", 0) != 1) return false;
+        i.removeExtra("mnmAns");
+        String cur = RingService.lastId, id = cur != null && !cur.isEmpty() ? cur : i.getStringExtra("id");
+        if (id == null || id.isEmpty()) return false;
+        ansAt = System.currentTimeMillis(); ansId = id; return true;
+    }
     @PluginMethod
     public void ans(PluginCall call) {
         JSObject r = new JSObject().put("at", ansAt).put("id", ansId == null ? "" : ansId); ansAt = 0; ansId = ""; call.resolve(r);
@@ -131,6 +175,8 @@ public class CallPlugin extends Plugin {
 
     private PowerManager.WakeLock near;
     private boolean spk, picked;   // picked: 이번 통화에서 사용자가 스피커 단추로 길을 골랐는지 (1.0.20)
+    private long pickedAt;   // 1.0.21 고른 때 – begin() 전에 고른 길을 이어 쓰되, 오래된 것(끝나지 않은 앞 통화)은 버림
+    static final long PICK_KEEP_MS = 120000;
 
     /* 1.0.19 AudioManager 는 앱 전체에서 하나(앱 Context)만 씀: 안드로이드 12+ 는 통화 기기(setCommunicationDevice)·스피커·통화 모드 요청을
        AudioManager 개체마다 따로 기억해서, 화면(Activity)이 바뀐 뒤 다른 개체로 clearCommunicationDevice 를 부르면 옛 요청이 안 풀림
@@ -182,7 +228,7 @@ public class CallPlugin extends Plugin {
                 String tk = t.isSuccessful() && t.getResult() != null ? t.getResult() : RingService.token(getContext());
                 RingService.pushAt = System.currentTimeMillis(); RingService.pushOk = tk != null && !tk.isEmpty();
                 if (tk != null && !tk.isEmpty()) getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().putString("fcm", tk).apply(); else RingService.pushErr = t.getException() == null ? "빈 주소" : t.getException().getClass().getSimpleName();
-                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl).put("msg", ms));
+                call.resolve(new JSObject().put("token", tk == null ? "" : tk).put("ok", tk != null && !tk.isEmpty()).put("perm", perm).put("call", cl).put("msg", ms).put("up", true));   // 1.0.23 up(true · 자료함 1.25.0 약속): 이 앱은 벨을 띄운 뒤 '울렸음'을 알릴 줄 앎 (웹이 벨 주소 등록 때 서버에 표시)
             });
         } catch (Throwable e) { call.resolve(new JSObject().put("token", "").put("ok", false).put("why", "nofcm").put("perm", perm).put("call", cl)); }
     }
@@ -194,7 +240,7 @@ public class CallPlugin extends Plugin {
     /* 로그아웃: 구글 알림 주소를 지우고 저장한 것도 지움 */
     @PluginMethod
     public void off(PluginCall call) {
-        getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().remove("fcm").remove("picUrl").remove("picTok").remove("rejUrl").apply();
+        getContext().getSharedPreferences("mnm_call", Context.MODE_PRIVATE).edit().remove("fcm").remove("picUrl").remove("picTok").remove("rejUrl").remove("upUrl").apply();
         RingService.web = false; RingService.cancel(getContext());
         try {
             com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken().addOnCompleteListener(t -> call.resolve(new JSObject().put("ok", t.isSuccessful())));
@@ -204,8 +250,8 @@ public class CallPlugin extends Plugin {
     @PluginMethod
     public void speaker(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", !spk));
-        picked = true; spk = route(on, true) ? on : spk;
-        if (spk) nearOff(); else nearOn();
+        picked = true; pickedAt = System.currentTimeMillis(); chkStop();   // 1.0.23 스피커 버튼은 앞 확인 일정을 취소
+        if (on) { spk = route(true, true) || spk; nearSync(); } else { spk = false; userRoute(); }
         call.resolve(sound(new JSObject().put("on", spk)));
     }
 
@@ -213,7 +259,7 @@ public class CallPlugin extends Plugin {
        사용자가 아직 고르지 않았으면 아무것도 바꾸지 않음(처음 길은 그대로) · 지금 실제 길을 돌려줌 */
     @PluginMethod
     public void reroute(PluginCall call) {
-        if (inCall && owner == this && picked) route(spk, true);
+        if (inCall && owner == this) { if (picked) { if (spk) { chkStop(); route(true, true); nearSync(); } else userRoute(); } else autoRoute(0); }
         call.resolve(sound(new JSObject().put("on", spk)));
     }
 
@@ -224,9 +270,17 @@ public class CallPlugin extends Plugin {
     void startAudio() {
         synchronized (MODE) { try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } }
         owner = this; inCall = true; hangAt = 0;   // 1.0.19 [끊기] 뒤 2초 안에 새 통화가 시작되면 앞 통화의 2초 정리가 새 통화를 끊지 않게
-        focusOn(); holdWatch(true);
-        spk = false; picked = false; route(false, false); nearOn();   // 처음 길은 예전 그대로(안드로이드·웹뷰에 맡김) – 사용자가 고르면 그때부터 직접 고름
-        devWatch(true);
+        focusOn(); preRelease(getContext()); holdWatch(true);   // 1.0.22 내 소리 차례를 잡은 뒤에 [받기] 때 잡아 둔 것을 놓음
+        /* 1.0.21 (관리): 거는 중 · 받기 전에 이미 스피커를 골랐으면(2분 안) 그 길을 다시 적용 · 고른 적이 없으면 autoRoute: 바깥 기기 → 수화기(1.0.22 오너 결정) · 없으면 그대로 */
+        stageReset();
+        if (keepPick(picked, pickedAt, System.currentTimeMillis())) { if (spk) { route(true, true); nearSync(); } else userRoute(); }
+        else { spk = false; picked = false; route(false, false); nearOn(); autoRoute(0); }   // 1.0.23 (관리): 잘되는 시작 길은 1.0.22 와 똑같이
+        comWatch(true); devWatch(true); volKeys(true);
+    }
+    static boolean keepPick(boolean picked, long at, long now) { return picked && at > 0 && now - at >= 0 && now - at < PICK_KEEP_MS; }
+    /* 1.0.20 거는 중 · 연결 중 · 통화 중 모두 음량 버튼이 '통화 음량'을 바꾸게 (휴대폰 설정값을 앱이 바꾸지는 않음 · 끝나면 되돌림) */
+    void volKeys(boolean on) {
+        try { android.app.Activity a = getActivity(); if (a != null) a.runOnUiThread(() -> { try { a.setVolumeControlStream(on ? AudioManager.STREAM_VOICE_CALL : AudioManager.USE_DEFAULT_STREAM_TYPE); } catch (Exception e) { } }); } catch (Exception e) { }
     }
 
     /* 통화 뒷정리 — end() 와, 1.0.19 통화 중에 웹 화면이 새로 열렸을 때(MainActivity) 공통 */
@@ -239,10 +293,11 @@ public class CallPlugin extends Plugin {
         if (!dying && mine) { try { MainActivity.callEnd(); } catch (Exception e) { } if (!fgOn) { fgOn = true; fgSet(false); } }   // 통화 중 뒤에 있었으면 이제 hidden 흉내를 냄
         if (mine) try { getContext().stopService(new Intent(getContext(), CallService.class)); } catch (Exception e) { }
         hh.removeCallbacks(holdTick); if (!dying) holdWatch(false); else held = false;
-        focusOff(); nearOff();
-        devWatch(false);
+        focusOff(); nearOff(); preRelease(getContext());
+        devWatch(false); chkStop(); comWatch(false);
+        if (mine && !dying) volKeys(false);
         if (mine) { route(false, false); synchronized (MODE) { try { if (!inCall) am().setMode(AudioManager.MODE_NORMAL); } catch (Exception e) { } modeMine = false; } }
-        spk = false; picked = false;
+        spk = false; picked = false; pickedAt = 0; autoExt = false;
     }
 
     /* 1.0.19 통화 주인: 통화를 시작한 화면의 플러그인. 화면이 새로 생겨도 옛 화면이 새 통화를 끊지 않게 */
@@ -265,7 +320,7 @@ public class CallPlugin extends Plugin {
         try { p.notifyListeners("hang", new JSObject()); } catch (Exception e) { }
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             if (hangAt != at || !inCall || owner != p) return;   // 웹이 끊었음 (end → cleanup)
-            p.cleanup(true);
+            p.cleanup(true); p.volKeys(false); try { MainActivity.callEnd(); } catch (Exception e) { }   // 1.0.20 2초 대비 길도 음량 버튼 · 잠금 위 표시를 되돌림
             try { com.getcapacitor.Bridge br = p.getBridge(); if (br != null && br.getWebView() != null) br.getWebView().reload(); } catch (Exception e) { }
         }, hangWaitMs);
     }
@@ -286,11 +341,11 @@ public class CallPlugin extends Plugin {
         AudioManager a = am();
         try {
             if (Build.VERSION.SDK_INT >= 31) {
-                if (on) { for (AudioDeviceInfo d : a.getAvailableCommunicationDevices()) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return a.setCommunicationDevice(d); return false; }
-                if (!hard) { a.clearCommunicationDevice(); return true; }
+                if (on) { for (AudioDeviceInfo d : a.getAvailableCommunicationDevices()) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return setDev(d); return false; }
+                if (!hard) { clearDev(); return true; }
                 AudioDeviceInfo d = earPick(a.getAvailableCommunicationDevices());
-                if (d != null) return a.setCommunicationDevice(d);
-                a.clearCommunicationDevice(); return true;
+                if (d != null) return setDev(d);
+                clearDev(); return true;
             }
             a.setSpeakerphoneOn(on); return true;
         } catch (Exception e) { return false; }
@@ -310,6 +365,18 @@ public class CallPlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= 31) { AudioDeviceInfo d = a.getCommunicationDevice(); r = d == null ? "none" : kind(d.getType()); }
             else r = a.isSpeakerphoneOn() ? "speaker" : (a.isWiredHeadsetOn() ? "wired" : a.isBluetoothScoOn() ? "bt" : "earpiece");
             o.put("vol", a.getStreamVolume(AudioManager.STREAM_VOICE_CALL)).put("volMax", a.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL));
+        } catch (Exception e) { }
+        /* 1.0.21 (관리) 읽기만: 미디어 음량 · 모드 · 지금 나는 소리의 용도별 개수 – 웹뷰가 통화 소리를 '미디어'로 내면 통화 음량 최대여도 작게 들림 → 통화 중 useV 0 이 단서 (useM 은 휴대폰 전체라 참고만) */
+        try {
+            o.put("mvol", a.getStreamVolume(AudioManager.STREAM_MUSIC)).put("mvolMax", a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)).put("mode", a.getMode());
+            if (Build.VERSION.SDK_INT >= 26) {
+                int v = 0, m = 0;
+                for (android.media.AudioPlaybackConfiguration c : a.getActivePlaybackConfigurations()) {
+                    int u = c.getAudioAttributes() == null ? -1 : c.getAudioAttributes().getUsage();
+                    if (u == android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION) v++; else if (u == android.media.AudioAttributes.USAGE_MEDIA) m++;
+                }
+                o.put("useV", v).put("useM", m);
+            }
         } catch (Exception e) { }
         return o.put("route", r).put("picked", picked);
     }
@@ -337,20 +404,152 @@ public class CallPlugin extends Plugin {
             am().registerAudioDeviceCallback(devCb, hh);
         } catch (Exception e) { }
     }
-    private void devRe() { if (inCall && owner == this && picked && !spk) route(false, true); }
+    private void devRe() {
+        if (!inCall || owner != this) return;
+        if (phoneNow()) { stage("기기 바뀜 · 일반 전화 중 → 나중에"); return; }   // 1.0.23 (관리) 일반 전화가 끝나면 holdCheck 가 한 번 다시 맞춤
+        if (picked) { if (!spk) userRoute(); }   // 사용자가 수화기 쪽을 골라 둠: 이어폰 → 블루투스 → 보청기 → 수화기 (스피커를 골랐으면 그대로) · 1.0.23 같은 확인 일정
+        else autoRoute(1);   // 1 = 기기 변화: 같은 기기를 이미 고른 중이면(확인 중이거나 맞음) 다시 고르지 않음 (등록 직후 '지금 있는 기기' 알림 포함)
+        afterEnd();
+    }
+    /* 1.0.21 (관리 · 오너 12-31 '버즈로 벨은 울리는데 통화는 폰으로만'): 사용자가 아직 고르지 않았어도 유선 · 블루투스 · 보청기가 있으면 앱이 그것을 고름.
+       없으면 수화기(1.0.22 오너 '귀에 대는 게 기본') · 수화기도 없으면(태블릿) 그대로. 앱이 골랐던 기기가 빠지면 내 요청을 지워 처음 길로. 고른 뒤 2초 안에 실제 길이 안 바뀌면 한 번만 다시 – 그래도 안 되면 지금 길 그대로.
+       안드로이드 12 아래는 웹뷰(크로미움)가 고르는 대로 둠 */
+    static final int[] EXT = { AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO, 26 /* TYPE_BLE_HEADSET */, AudioDeviceInfo.TYPE_HEARING_AID };
+    static boolean extType(int t) { for (int x : EXT) if (x == t) return true; return false; }
+    static AudioDeviceInfo extPick(java.util.List<AudioDeviceInfo> l) {
+        if (l == null) return null;
+        for (int t : EXT) for (AudioDeviceInfo d : l) if (d.getType() == t) return d;
+        return null;
+    }
+    private boolean autoExt;   // 이번 통화에서 앱이 스스로 바깥 기기를 골랐음
+    static volatile String lastDevs = "", lastPick = "";   // 벨 점검: 지난 통화에서 고를 수 있던 기기 종류 · 앱이 고른 것 (이름 없음)
+    private void autoRoute(final int tries) {
+        if (!inCall || owner != this || picked || Build.VERSION.SDK_INT < 31) return;
+        try {
+            AudioManager a = am(); java.util.List<AudioDeviceInfo> l = a.getAvailableCommunicationDevices();
+            lastDevs = kinds(l);
+            AudioDeviceInfo d = extPick(l); final boolean ext = d != null;
+            if (d == null) d = earOnly(l);   // 1.0.22 오너 12-31 '귀에 대는 게 기본': 바깥 기기가 없으면 수화기를 콕 집어 고름 · 수화기 없는 태블릿은 그대로
+            if (d != null && tries == 1 && same(d.getType(), reqType)) { AudioDeviceInfo cur = curDev(); if (chkOn() || (cur != null && same(cur.getType(), reqType))) return; }
+            if (d != null) {
+                final boolean ok = setDev(d); final int want = d.getType(); autoExt = ext;
+                if (ext) nearOff(); else nearOn();
+                lastPick = kind(want) + (ok ? "" : " (거절됨)"); stage("고름 " + kind(want) + (ok ? "" : " 거절"));
+                chkStart(want, false);
+            } else if (autoExt) { autoExt = false; chkStop(); clearDev(); lastPick = "빠짐 → 처음 길"; stage("빠짐 → 처음 길"); nearOn(); }
+            else { chkStop(); lastPick = "없음 (처음 길 그대로)"; }
+        } catch (Exception e) { }
+    }
+    /* 1.0.23 사용자가 '스피커 아님'을 고른 길(이어폰 → 블루투스 → 보청기 → 수화기)도 같은 확인 일정으로 */
+    private void userRoute() {
+        route(false, true); nearSync();
+        if (Build.VERSION.SDK_INT < 31) return;
+        try { AudioDeviceInfo d = earPick(am().getAvailableCommunicationDevices()); if (d != null) { lastPick = kind(d.getType()) + " (사용자)"; stage("고름(사용자) " + kind(d.getType())); chkStart(d.getType(), true); } else chkStop(); } catch (Exception e) { }
+    }
+    /* 기기 요청은 모두 여기로 (시험이 세어 봄) */
+    private int reqType = -1;   // 내가 마지막으로 고른 기기 종류 (지우면 -1)
+    boolean setDev(AudioDeviceInfo d) { boolean ok = devSet(d); reqType = ok ? d.getType() : -1; return ok; }
+    void clearDev() { reqType = -1; devClear(); }
+    boolean devSet(AudioDeviceInfo d) { try { return am().setCommunicationDevice(d); } catch (Exception e) { return false; } }
+    void devClear() { try { am().clearCommunicationDevice(); } catch (Exception e) { } }
+    AudioDeviceInfo curDev() { try { return am().getCommunicationDevice(); } catch (Exception e) { return null; } }
+    /* 1.0.23 (관리) 같은 기기인지는 종류로: 같은 버즈가 블루투스 SCO(7) 로 고르고 BLE(26) 로 돌아올 수 있음 */
+    static boolean same(int a, int b) { return a >= 0 && b >= 0 && kind(a).equals(kind(b)); }
+    /* 1.0.23 (관리) 휴대폰 일반 전화 중(보류 · MODE_IN_CALL · 통화 선별 4)에는 고르거나 지우지 않음 */
+    boolean otherCall() { if (held) return true; try { int m = am().getMode(); return m == AudioManager.MODE_IN_CALL || m == 4; } catch (Exception e) { return false; } }
+    /* 1.5초 점검보다 짧은 일반 전화도 끝난 뒤 다시 맞추게: 보이면 바로 held 를 켬 (메인 스레드에서만 – devRe · chkRun · comChanged) */
+    private boolean phoneNow() { if (!otherCall()) return false; if (!held) holdCheck(); return true; }
+    /* 다른 스레드의 cleanup 과 엇갈려 통화가 끝난 뒤에 고른 것이 남지 않게 */
+    private void afterEnd() { if (!inCall && owner == null) { chkStop(); clearDev(); } }
+    private void realign() {
+        if (!inCall || owner != this) return;
+        stage("일반 전화 끝 → 다시 맞춤");
+        if (picked) { if (spk) { route(true, true); nearSync(); } else userRoute(); } else autoRoute(0);
+    }
+
+    /* 1.0.23 (관리): 고른 뒤 실제 길 확인 – 마지막 기기 변화 뒤 1 · 2.5 · 5 · 10초. 맞으면 멈춤.
+       2.5초 · 5초에 틀리면 지우지 않고 한 번 더 고름 · 10초에도 틀리면 '(안 바뀜)'.
+       새 기기 변화 · reroute · 스피커 버튼 · cleanup 이 앞 일정을 취소 */
+    static final long[] CHK_MS = { 1000, 2500, 5000, 10000 };
+    private int chkWant = -1, chkStep; private boolean chkUser; private long chkT0;
+    private final Runnable chkR = this::chkRun;
+    private void chkStart(int want, boolean user) {
+        hh.removeCallbacks(chkR);
+        chkWant = want; chkUser = user; chkStep = 0; chkT0 = android.os.SystemClock.uptimeMillis();
+        hh.postAtTime(chkR, chkT0 + CHK_MS[0]);
+    }
+    void chkStop() { hh.removeCallbacks(chkR); chkWant = -1; }
+    boolean chkOn() { return chkWant >= 0; }
+    private boolean chkLive() { return inCall && owner == this && (chkUser ? picked && !spk : !picked); }
+    private void chkRun() {
+        if (chkWant < 0) return;
+        if (!chkLive()) { chkStop(); afterEnd(); return; }
+        if (phoneNow()) { stage("일반 전화 중 → 확인 멈춤"); chkStop(); return; }
+        AudioDeviceInfo cur = curDev();
+        if (cur != null && same(cur.getType(), chkWant)) { stage("실제 " + kind(chkWant) + " 맞음"); nearSync(); chkWant = -1; afterEnd(); return; }
+        long at = CHK_MS[chkStep++];
+        stage("실제 " + (cur == null ? "없음" : kind(cur.getType()))); nearSync();   // 관리: 수화기로 들리는 동안 귀에 대면 화면이 꺼지게 (1.0.22 처럼 빨리)
+        if (at == 2500 || at == 5000) { AudioDeviceInfo d = devOf(chkWant); if (d != null) { boolean ok = setDev(d); stage("다시 고름" + (ok ? "" : " 거절")); } }   // 지우지 않음 (잘 들리던 버즈를 끊지 않게)
+        if (chkStep < CHK_MS.length) hh.postAtTime(chkR, chkT0 + CHK_MS[chkStep]);
+        else { lastPick = lastPick.replace(" (안 바뀜 · 지금 길 그대로)", "") + " (안 바뀜 · 지금 길 그대로)"; stage("안 바뀜"); nearSync(); chkWant = -1; }
+        afterEnd();
+    }
+    private AudioDeviceInfo devOf(int type) {
+        try { java.util.List<AudioDeviceInfo> l = am().getAvailableCommunicationDevices(); for (AudioDeviceInfo d : l) if (d.getType() == type) return d; for (AudioDeviceInfo d : l) if (same(d.getType(), type)) return d; } catch (Exception e) { }
+        return null;
+    }
+    /* 1.0.23 (관리): 실제 길이 바뀔 때마다 기록 · 화면 끄기 맞춤만 (다시 고르지 않음 – 버즈를 빼서 폰으로 옮긴 소리를 버즈로 끌고 가지 않게) */
+    private Object comCb;
+    private void comWatch(boolean on) {
+        if (Build.VERSION.SDK_INT < 31) return;
+        try {
+            if (comCb != null) { am().removeOnCommunicationDeviceChangedListener((AudioManager.OnCommunicationDeviceChangedListener) comCb); comCb = null; }
+            if (!on) return;
+            AudioManager.OnCommunicationDeviceChangedListener cb = this::comChanged;
+            am().addOnCommunicationDeviceChangedListener(hh::post, cb); comCb = cb;
+        } catch (Throwable e) { comCb = null; }
+    }
+    void comChanged(AudioDeviceInfo d) {
+        if (!inCall || owner != this) return;
+        stage("길 " + (d == null ? "없음" : kind(d.getType())));
+        nearSync();
+        if (phoneNow()) chkStop();   // 일반 전화가 길을 바꾼 것 – 끝난 뒤 holdCheck 가 한 번 다시 맞춤
+        afterEnd();
+    }
+    /* 벨 점검: 지난 통화의 단계 기록 (시각 · 기기 종류 · 결과 · 실제 길 · 이름 없음) */
+    static volatile String stages = ""; private static long stageT0;
+    static void stageReset() { stageT0 = android.os.SystemClock.uptimeMillis(); stages = ""; }
+    static void stage(String w) {
+        String x = stages; if (x.length() > 700) return;
+        stages = x + (x.isEmpty() ? "" : " · ") + String.format(java.util.Locale.ROOT, "%.1f", (android.os.SystemClock.uptimeMillis() - stageT0) / 1000.0) + "s " + w;
+    }
+    static AudioDeviceInfo earOnly(java.util.List<AudioDeviceInfo> l) { if (l != null) for (AudioDeviceInfo d : l) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) return d; return null; }
+    static String kinds(java.util.List<AudioDeviceInfo> l) {
+        java.util.LinkedHashSet<String> k = new java.util.LinkedHashSet<>(); if (l != null) for (AudioDeviceInfo d : l) k.add(kind(d.getType()));
+        return android.text.TextUtils.join(" ", k);
+    }
+    /* 지금 길이 바깥 기기(이어폰 · 블루투스 · 보청기)면 귀에 대도 화면을 끄지 않음 */
+    private boolean extNow() {
+        if (Build.VERSION.SDK_INT < 31) return false;
+        try { AudioDeviceInfo d = am().getCommunicationDevice(); return d != null && extType(d.getType()); } catch (Exception e) { return false; }
+    }
+    private void nearSync() { if (spk || extNow()) nearOff(); else nearOn(); }
 
     /* 수화기로 들을 때 귀에 대면 화면을 꺼서 볼이 단추를 누르지 않게 */
+    static final Object NEAR = new Object();
     private void nearOn() {
-        try {
+        synchronized (NEAR) { try {
+            if (!inCall) return;   // 끊은 뒤에 잡히지 않게
             if (near == null) {
                 PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
                 if (pm == null || !pm.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) return;
-                near = pm.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "mnm:call");
+                near = pm.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "mnm:call"); near.setReferenceCounted(false);
             }
             if (!near.isHeld()) near.acquire(4 * 60 * 60 * 1000L);
-        } catch (Exception e) { }
+        } catch (Exception e) { } }
     }
-    private void nearOff() { try { if (near != null && near.isHeld()) near.release(); } catch (Exception e) { } }
+    private void nearOff() { synchronized (NEAR) { try { if (near != null && near.isHeld()) near.release(); } catch (Exception e) { } } }
 
     @Override
     protected void handleOnDestroy() {
@@ -389,7 +588,7 @@ public class CallPlugin extends Plugin {
         if (!inCall || owner != this) return; int m; try { m = am().getMode(); } catch (Exception e) { return; }
         boolean h = holdBy(m, lostFocus, micTaken());
         if (h == held) return; held = h;
-        if (!h) { synchronized (MODE) { if (!inCall || owner != this) { held = false; return; } try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } } focusOn(); }   // 다른 통화가 끝남 → 통화 소리 다시 (우리 통화가 이미 끝났으면 다시 잡지 않음)
+        if (!h) { synchronized (MODE) { if (!inCall || owner != this) { held = false; return; } try { am().setMode(AudioManager.MODE_IN_COMMUNICATION); modeMine = true; } catch (Exception e) { } } focusOn(); realign(); }   // 다른 통화가 끝남 → 통화 소리 다시 (우리 통화가 이미 끝났으면 다시 잡지 않음)
         notifyListeners("hold", new JSObject().put("on", h));
     }
     /* 1.0.20 hold 판단: 소리 차례를 잃은 것만으로는 멈추지 않음 – 웹뷰가 상대 목소리를 <audio> 로 내며 소리 차례를 따로 받아도
@@ -401,10 +600,21 @@ public class CallPlugin extends Plugin {
         if (mode == AudioManager.MODE_RINGTONE) return false;
         return lostFocus && micTaken;
     }
-    /* 내 앱의 녹음(웹뷰 마이크)이 다른 앱 때문에 막혔는지 (안드로이드 10+) */
+    /* 내 앱의 녹음(웹뷰 마이크)이 다른 앱 때문에 막혔는지 (안드로이드 10+)
+       1.0.20 (관리 검토 12-31): getActiveRecordingConfigurations 는 기기 전체 녹음이라, 뒤에서 녹음기를 켠 다른 앱이 막힌 것까지 '내 마이크가 막힘'으로
+       보면 hold 가 켜져 내 마이크를 끔 → 상대가 못 들음. 웹뷰 통화(WebRTC)의 녹음 소스는 VOICE_COMMUNICATION 이므로 그 녹음이 막힌 것만 셈 */
     boolean micTaken() {
         if (Build.VERSION.SDK_INT < 29) return false;
-        try { for (android.media.AudioRecordingConfiguration r : am().getActiveRecordingConfigurations()) if (r.isClientSilenced()) return true; } catch (Exception e) { }
+        try {
+            java.util.List<android.media.AudioRecordingConfiguration> L = am().getActiveRecordingConfigurations();
+            int[] src = new int[L.size()]; boolean[] sil = new boolean[L.size()];
+            for (int i = 0; i < L.size(); i++) { src[i] = L.get(i).getClientAudioSource(); sil[i] = L.get(i).isClientSilenced(); }
+            return oursSilenced(src, sil);
+        } catch (Exception e) { }
+        return false;
+    }
+    static boolean oursSilenced(int[] src, boolean[] sil) {
+        for (int i = 0; i < src.length && i < sil.length; i++) if (sil[i] && src[i] == android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION) return true;
         return false;
     }
     @PluginMethod

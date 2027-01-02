@@ -2,7 +2,7 @@
   "appId": "com.airportdiaries.app",
   "appName": "Mal N Mal",
   "webDir": "www",
-  "backgroundColor": "#fae6d9",
+  "backgroundColor": "#F6F7F9",
   "android": {
     "allowMixedContent": false
   },

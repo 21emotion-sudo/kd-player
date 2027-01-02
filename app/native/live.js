@@ -41,6 +41,7 @@ export async function liveUpdate({ fs, net, base, build, log = () => { } }) {
   if (sig != null && !(await liveVerify(mText, sig))) return { skip: 'bad sig ' + m.id };
   if (sig == null && (+build || 0) >= SIG_FROM) return { skip: 'no sig ' + m.id };   // 서명 안 된 판(오너 승인 전) → 이 앱은 쓰지 않음
   if ((+build || 0) < (+m.minNative || 0)) return { skip: 'native ' + build + ' < ' + m.minNative };
+  if (+base.at && +m.at && +m.at < +base.at) return { skip: 'older ' + m.id };   // 12-31 앱에 묶인 판보다 먼저 서명된 공개판은 받지 않음 (받아도 네이티브가 버림 · [업데이트]만 헛되이 뜸)
   const active = ((await fs.read('live/active')) || '').trim();
   const next = ((await fs.read('live/next')) || '').trim();
   const bad = ((await fs.read('live/bad')) || '').split('\n').map(s => s.trim()).filter(Boolean);
@@ -57,7 +58,9 @@ export async function liveUpdate({ fs, net, base, build, log = () => { } }) {
   for (const [p, h] of Object.entries(m.files)) {
     if (!/^[A-Za-z0-9_\-./@]+$/.test(p) || p.includes('..') || p.startsWith('/')) continue;
     if (base.files && base.files[p] === h) continue;               // 앱에 든 것과 같음
-    if (have[p] === h) { try { await fs.copy('live/' + active + '/' + p, dir + '/' + p); got[p] = h; continue; } catch (e) { } }   // 12-31 옮기기가 안 되면 새로 받음
+    if (have[p] === h) {   // 12-31 옮기기가 안 되거나(상위 폴더 등) 옮긴 것이 틀리면(1.0.20: 내용 확인) 새로 받음
+      try { await fs.copy('live/' + active + '/' + p, dir + '/' + p); if (!fs.readBin || (await sha256(await fs.readBin(dir + '/' + p))) === h) { got[p] = h; continue; } } catch (e) { }
+    }
     const buf = await net.bin(LIVE_WEB + p + '?h=' + h.slice(0, 12));
     if (buf.byteLength > MAX_FILE) throw new Error('too big ' + p);
     if ((await sha256(buf)) !== h) throw new Error('sha ' + p);     // 올리는 중이거나 캐시가 낡음 → 다음에 다시
@@ -83,6 +86,7 @@ export function capFs(Filesystem, Directory, platform) {
     async read(path) { try { return (await Filesystem.readFile({ path, directory, encoding: 'utf8' })).data; } catch (e) { return null; } },
     async write(path, data) { await Filesystem.writeFile({ path, directory, data, encoding: 'utf8', recursive: true }); },
     async writeBin(path, buf) { await Filesystem.writeFile({ path, directory, data: b64(buf), recursive: true }); },
+    async readBin(path) { const d = (await Filesystem.readFile({ path, directory })).data; if (typeof d !== 'string') return await d.arrayBuffer(); return Uint8Array.from(atob(d), c => c.charCodeAt(0)).buffer; },
     async copy(from, to) { const i = to.lastIndexOf('/'); if (i > 0) { try { await Filesystem.mkdir({ path: to.slice(0, i), directory, recursive: true }); } catch (e) { } } await Filesystem.copy({ from, to, directory, toDirectory: directory }); },   // 12-31 Filesystem.copy 는 상위 폴더를 만들지 않음 ('Missing parent directory')
     async list(dir) { try { return (await Filesystem.readdir({ path: dir, directory })).files.map(f => typeof f === 'string' ? f : f.name); } catch (e) { return []; } },
     async rm(path) { try { await Filesystem.rmdir({ path, directory, recursive: true }); } catch (e) { try { await Filesystem.deleteFile({ path, directory }); } catch (e2) { } } },

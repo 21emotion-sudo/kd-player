@@ -44,6 +44,7 @@ public class MainActivity extends BridgeActivity {
         try { final MnmChrome[] ch = new MnmChrome[1];
             androidx.activity.result.ActivityResultLauncher<String[]> ask = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(), m -> { if (ch[0] != null) ch[0].gate.done(); });
             ch[0] = new MnmChrome(bridge, ask); bridge.getWebView().setWebChromeClient(ch[0]); } catch (Exception e) { }
+        try { bridge.getWebView().setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.splash_bg)); } catch (Exception e) { }   // 1.0.20 다크 모드에서 시작 화면과 웹 화면 사이 밝은 번쩍임 막기 (밝게 #F6F7F9 / 어둡게 #111D2D)
         if (wake(getIntent())) CallPlugin.pendingCall = true;   // 꺼진 앱을 벨로 켬 → 웹이 push() 로 알아감
         if (msgTap(getIntent())) CallPlugin.pendingMsg = true;   // 새 글 알림을 눌러 켬 → push() 답 msg:1
         BellCheck.shortcut(this); BellCheck.maybe(this, getIntent());   // 앱 아이콘 길게 누르기 → '벨 점검'
@@ -82,11 +83,13 @@ public class MainActivity extends BridgeActivity {
     private boolean wake(Intent i) {
         if (i == null || i.getIntExtra("mnmCall", 0) != 1) return false; if (!RingService.keyOk(this, i)) { i.removeExtra("mnmCall"); return false; }   // 보안 점검: 다른 앱이 보낸 것은 따르지 않음
         i.removeExtra("mnmCall");
+        CallPlugin.ansFrom(i);   // 1.0.22 위쪽 알림 [받기] (keyOk 통과 뒤에만)
         RingService.quietUntil = System.currentTimeMillis() + 45000; RingService.cancel(this);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        CallPlugin.preFocus(this);   // 1.0.22 위쪽 알림 [받기] 도 그 순간부터 다른 앱 소리 멈춤
         lockCall = true; cur = this; showCover();
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
-        h.postDelayed(() -> { if (CallPlugin.inCall) return; RingService.quietUntil = Math.min(RingService.quietUntil, System.currentTimeMillis() + 2000);   /* 1.0.19 벨을 눌렀는데 통화가 시작 안 됐으면 조용한 시간 끝냄 */ if (locked()) lockDone(); else hideCover(); }, 20000);   // 20초 안에 통화가 시작되지 않으면: 잠겨 있으면 잠금 화면으로 돌아감(풀면 앱의 받기 화면) · 아니면 덮개만 걷음
+        h.postDelayed(() -> { if (CallPlugin.inCall) return; RingService.quietUntil = Math.min(RingService.quietUntil, System.currentTimeMillis() + 2000);   /* 1.0.19 벨을 눌렀는데 통화가 시작 안 됐으면 조용한 시간 끝냄 */ CallPlugin.preRelease(this); if (locked()) lockDone(); else hideCover(); }, 20000);   // 20초 안에 통화가 시작되지 않으면: 잠겨 있으면 잠금 화면으로 돌아감(풀면 앱의 받기 화면) · 아니면 덮개만 걷음
         return true;
     }
 
@@ -111,10 +114,17 @@ public class MainActivity extends BridgeActivity {
     private void showCover() {
         if (cover != null) return;
         cover = new IncomingView(this, getString(R.string.app_name), new IncomingView.Act() { @Override public void no() { if (!locked()) hideCover(); } @Override public void yes() { } });
-        String n = IncomingActivity.lastName; if (n != null && !n.isEmpty()) cover.setName(n); if (IncomingActivity.lastPic != null) cover.setPhoto(IncomingActivity.lastPic); if (IncomingActivity.lastSec) cover.setPriv(true);
+        /* 1.0.22 이번 전화의 이름 · 사진만 씀(받기 화면 없이 위쪽 알림에서 받으면 받기 화면이 안 받아 둠 → 여기서 받음 · 늦게 와도 coverUpdate) */
+        String id = RingService.lastId == null ? "" : RingService.lastId;
+        if (!id.isEmpty() && id.equals(IncomingActivity.lastFor)) coverFill(); else if (!id.isEmpty()) IncomingActivity.fetch(this, id, null);
         cover.connecting();
         ((android.view.ViewGroup) getWindow().getDecorView()).addView(cover, new android.view.ViewGroup.LayoutParams(-1, -1));
     }
+    private void coverFill() {
+        if (cover == null) return;
+        String n = IncomingActivity.lastName; if (n != null && !n.isEmpty()) cover.setName(n); if (IncomingActivity.lastPic != null) cover.setPhoto(IncomingActivity.lastPic); if (IncomingActivity.lastSec) cover.setPriv(true);
+    }
+    static void coverUpdate() { MainActivity a = cur; if (a != null) a.runOnUiThread(() -> { String id = RingService.lastId; if (id != null && id.equals(IncomingActivity.lastFor)) a.coverFill(); }); }
     private void hideCover() { if (cover == null) return; try { ((android.view.ViewGroup) cover.getParent()).removeView(cover); } catch (Exception e) { } cover = null; }
 
     private boolean msgTap(Intent i) { if (i == null || i.getIntExtra("mnmMsg", 0) != 1) return false; if (!RingService.keyOk(this, i)) { i.removeExtra("mnmMsg"); return false; } i.removeExtra("mnmMsg"); RingService.msgClear(this); return true; }

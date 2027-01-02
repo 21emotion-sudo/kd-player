@@ -27,7 +27,7 @@ public class CallService extends Service {
         PendingIntent pi = open == null ? null : PendingIntent.getActivity(this, 0, open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
         // 12-27 보안 점검: 상대 이름은 알림에 넣지 않음 (잠금 화면·안드로이드 알림 기록에 남지 않게)
-        b.setSmallIcon(android.R.drawable.sym_action_call).setContentTitle("음성 통화 중").setContentText("눌러서 통화 화면으로").setOngoing(true).setCategory(Notification.CATEGORY_CALL);
+        b.setColor(0xFF2F5B93).setSmallIcon(android.R.drawable.sym_action_call).setContentTitle("음성 통화 중").setContentText("눌러서 통화 화면으로").setOngoing(true).setCategory(Notification.CATEGORY_CALL);
         if (pi != null) b.setContentIntent(pi);
         /* 1.0.19 [끊기]: 잠금 화면에서도 보이고 눌리게 (알림에 이름이 없으니 공개해도 됨) · 웹이 멈췄을 때도 통화를 끝낼 수 있게 */
         PendingIntent ph = PendingIntent.getBroadcast(this, 7103, new Intent(this, CallHang.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
