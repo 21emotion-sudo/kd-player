@@ -14,10 +14,12 @@ import android.os.Looper;
    on:true  → 기본 망이 와이파이가 아니면 notwifi · 내 와이파이가 멀쩡하면 wifiok(상대 쪽 문제일 수 있음 → 옮기지 않음)
               · CELLULAR+INTERNET 을 부탁해 4초 안에 오면 bindProcessToNetwork 뒤 ok · 아니면 부탁을 거두고 nocell
    on:false · 통화 정리(cleanup) · 화면이 없어질 때 → 묶음을 풀고 부탁을 거둠 (여러 번 불려도 괜찮음)
-   '멀쩡한 와이파이' 기준: 인터넷 확인됨(NET_CAPABILITY_VALIDATED) 이고 신호가 -67 dBm 이상 (신호를 모르면 멀쩡하다고 보지 않음)
-     -67 dBm = 음성 · 영상 통화에 흔히 권하는 와이파이 신호 하한 */
+   '멀쩡한 와이파이' 기준 (관리 검토 01-02 반영): 인터넷 확인됨(NET_CAPABILITY_VALIDATED) 이고 신호가 -75 dBm 이상이거나 신호를 모름
+     -75 dBm: 멀쩡한 집 와이파이도 -68~-75 가 흔해 -67 은 너무 빡빡함. 전화 모듈은 소리가 나쁠 때만 묻고, 그보다 약하면 내 쪽 탓일 때가 많음
+     인터넷이 확인되지 않은 와이파이(포털 · 끊김)는 신호와 상관없이 나쁨
+   옮겨 갈 LTE: VALIDATED · NOT_ROAMING 이 확인된 뒤에만 묶음 (4초 안에 안 되면 nocell) · 묶은 뒤 VALIDATED 가 사라지면 풂 */
 final class CellNet {
-    static final int GOOD_RSSI = -67;
+    static final int GOOD_RSSI = -75;
     static final long WAIT_MS = 4000;
     interface Done { void done(boolean ok, String why); }
 
@@ -32,10 +34,13 @@ final class CellNet {
     static ConnectivityManager cm(Context c) { return (ConnectivityManager) c.getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE); }
 
     /** 내 와이파이가 멀쩡한가 (인터넷 확인됨 + 신호 -67 dBm 이상) */
+    /** 옮겨 갈 LTE 가 쓸 만한가: 인터넷 확인됨 · 로밍 아님 */
+    static boolean cellOk(NetworkCapabilities nc) { return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING); }
+
     static boolean wifiGood(Context c, NetworkCapabilities nc) {
         if (nc == null || !nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return false;
         int rssi = rssi(c, nc);
-        return rssi != Integer.MIN_VALUE && rssi >= GOOD_RSSI;
+        return rssi == Integer.MIN_VALUE || rssi >= GOOD_RSSI;   // 관리 검토 01-02: 신호를 모르면 옮기지 않음
     }
     @SuppressWarnings("deprecation")
     static int rssi(Context c, NetworkCapabilities nc) {
@@ -55,9 +60,17 @@ final class CellNet {
         final Handler h = new Handler(Looper.getMainLooper());
         pend = d;
         cb = new ConnectivityManager.NetworkCallback() {
+            /* 관리 검토 01-02: 첫 onAvailable 에 바로 묶지 않고, 인터넷이 실제로 되는 망(VALIDATED) · 로밍 아님(NOT_ROAMING) 이 확인된 뒤 묶음 */
             @Override public void onAvailable(Network n) {
+                synchronized (CellNet.class) { if (g != gen) { try { m.unregisterNetworkCallback(this); } catch (Throwable e) { } return; } }   // 4초 뒤 늦게 옴 → 묶지 않음
+                NetworkCapabilities c0 = null; try { c0 = m.getNetworkCapabilities(n); } catch (Throwable e) { }
+                if (c0 != null) onCapabilitiesChanged(n, c0);
+            }
+            @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities nc) {
                 synchronized (CellNet.class) {
-                    if (g != gen || answered[0]) { if (g != gen) try { m.unregisterNetworkCallback(this); } catch (Throwable e) { } return; }   // 4초 뒤 늦게 옴 → 묶지 않음
+                    if (g != gen) return;
+                    if (n.equals(bound)) { if (!cellOk(nc)) { try { m.bindProcessToNetwork(null); } catch (Throwable e) { } bound = null; last = "unvalidated"; } return; }   // 묶은 뒤 인터넷이 안 되면 풀어 와이파이로
+                    if (answered[0] || !cellOk(nc)) return;
                     answered[0] = true; pend = null;
                     boolean ok = false; try { ok = m.bindProcessToNetwork(n); } catch (Throwable e) { }
                     if (ok) { bound = n; last = "cell"; } else { drop(m); last = "nobind"; }
@@ -68,7 +81,7 @@ final class CellNet {
             @Override public void onUnavailable() { synchronized (CellNet.class) { if (g != gen || answered[0]) return; answered[0] = true; pend = null; drop(m); last = "nocell"; h.post(() -> d.done(false, "nocell")); } }
         };
         try {
-            NetworkRequest rq = new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build();
+            NetworkRequest rq = new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING).build();   // 해외 로밍이면 안 옮김 (4초 뒤 nocell)
             m.requestNetwork(rq, cb);
         } catch (Throwable e) { cb = null; pend = null; last = "noreq"; d.done(false, "nocell"); return; }
         h.postDelayed(() -> { synchronized (CellNet.class) { if (g != gen || answered[0]) return; answered[0] = true; pend = null; drop(m); last = "nocell(4s)"; } d.done(false, "nocell"); }, WAIT_MS);
