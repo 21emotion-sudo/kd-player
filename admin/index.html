@@ -276,6 +276,22 @@ details.ll.flash { box-shadow: 0 0 0 3px var(--accent); }
 details.ll .tscroll { padding: 0 16px 12px; }
 details.ll td.ttl { white-space: normal; min-width: 200px; }
 details.ll td.c-m { display: none; }
+/* 나만의 드라마 공개 확인 (서버 5.20.0) */
+.shp { margin: 0 16px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: 14px; white-space: normal; }
+.shp .st1 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.shp .ttl2 { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 10px 0; }
+.shp .ttl2 input { flex: 1 1 220px; min-width: 0; min-height: 44px; font: inherit; font-size: 16px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
+.shp .she { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.shp .she label { display: flex; gap: 8px; align-items: center; flex: 1 1 220px; min-width: 0; min-height: 44px; overflow-wrap: anywhere; }
+.shp .she input[type=checkbox] { width: 22px; height: 22px; flex: none; }
+.shp .btn, .shp .pl, .shp select { min-height: 44px; }
+.shp select { font: inherit; font-size: 15px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); max-width: 100%; }
+.shp .shx { flex: 1 0 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-1); padding: 10px 12px; max-height: 420px; overflow: auto; overflow-wrap: anywhere; }
+.shp .shx p { margin: 0 0 6px; }
+.shp .shx img { display: block; max-width: 100%; max-height: 360px; border-radius: 8px; }
+.shp .shact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.shp ul { margin: 6px 0 0; padding-left: 20px; }
+@media (max-width: 600px) { .shp { margin: 0 14px 10px; padding: 10px 12px; } }
 .pl { border: 1px solid var(--line); background: var(--surface-1); color: var(--accent-ink); border-radius: 999px; min-width: 40px; min-height: 36px; cursor: pointer; font-size: 15px; }
 .pl[aria-pressed="true"] { background: var(--sel); color: #fff; border-color: var(--sel); }
 .lplay { position: sticky; bottom: 8px; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.15); }
@@ -373,7 +389,7 @@ details.ll td.c-m { display: none; }
         <button class="tab" role="tab" data-tab="users" aria-selected="false">이용자 관리</button>
         <button class="tab" role="tab" data-tab="rep" aria-selected="false">신고 <b id="repN" class="repN hide"></b></button>
         <button class="tab" role="tab" data-tab="drama" aria-selected="false">제작비</button>
-        <button class="tab" role="tab" data-tab="list" aria-selected="false">드라마 목록</button>
+        <button class="tab" role="tab" data-tab="list" aria-selected="false">드라마 목록 <b id="shN" class="repN hide"></b></button>
         <button class="tab" role="tab" data-tab="prod" aria-selected="false">제작 현황</button>
       </div>
       <div class="sp"></div>
@@ -720,7 +736,7 @@ async function call(fn, params = {}, open = false) {
 async function call1(fn, params, open) {
   const q = new URLSearchParams(Object.assign({ fn }, params));
   if (!open && TOK) q.set('t', TOK);
-  let r; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.fromEntries(q)), cache: 'no-store', redirect: 'follow' }); }   /* 열쇠가 주소에 남지 않게 본문으로 */ catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
+  let r; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign(Object.fromEntries(q), Array.isArray(params.days) ? { days: params.days } : {})), cache: 'no-store', redirect: 'follow' }); }   /* 열쇠가 주소에 남지 않게 본문으로 */ catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
   if (!r.ok) throw new Error('서버 ' + r.status);
   const j = await r.json();
   if (!j.ok) { const e = new Error(j.e || '서버 오류'); e.auth = /^auth:|관리자 전용/.test(j.e || ''); throw e; }
@@ -1333,7 +1349,7 @@ async function loadDrama1(fresh) {
   ja.forEach(x => list.push(x));
   st.drama = { list, enErr: en.e ? (/unknown fn/.test(en.e.message) ? 'old' : en.e.message) : '', at: en.r && en.r.at, cached: en.r && en.r.cached,
     en: (en.r && en.r.tracks) || [], my: my.r ? my.r.list || [] : null, myErr: my.e ? (/unknown fn/.test(my.e.message) ? 'old' : my.e.message) : '' };
-  renderDrama(); if (st.tab === 'list') renderList();
+  shBadge(); renderDrama(); if (st.tab === 'list') renderList();
   if (mine) updFor('mt', '제작비 ' + new Date().toTimeString().slice(0, 5));
 }
 function enSeries(t) {
@@ -1427,9 +1443,10 @@ function renderList() {
   const D = st.drama; if (!D) return;
   st.lf = st.lf || '';
   const all = lKinds(), K = all.filter(x => !st.lf || (st.lf === 'my' ? x.my : !x.my && x.lang === st.lf));
-  $('#lTabs').innerHTML = L_F.map(([f, lab]) => `<button type="button" data-f="${f}" aria-pressed="${st.lf === f}">${lab} <span>${all.filter(x => !f || (f === 'my' ? x.my : !x.my && x.lang === f)).length}</span></button>`).join('');
+  $('#lTabs').innerHTML = L_F.map(([f, lab]) => `<button type="button" data-f="${f}" aria-pressed="${st.lf === f}">${lab} <span>${all.filter(x => !f || (f === 'my' ? x.my : !x.my && x.lang === f)).length}</span>${f === 'my' && shWait() ? ` <b class="repN" title="확인할 편">${shWait()}</b>` : ''}</button>`).join('');
   $('#lsMsg').innerHTML = [D.enErr === 'old' ? '영어 목록은 <b>서버 v5.13.4</b> 부터 보여요.' : D.enErr ? '영어 목록을 못 불러왔어요: ' + esc(D.enErr) : '',
     D.myErr === 'old' ? '나만의 드라마와 영어 미리 듣기는 <b>서버 v5.14.1</b> 을 배포하면 보여요.' : D.myErr ? '나만의 드라마를 못 불러왔어요: ' + esc(D.myErr) : ''].filter(Boolean).map(t => '<div class="warn">' + t + '</div>').join('');
+  $('#lsMsg').innerHTML += shTop();
   const last = x => x.eps.reduce((a, e) => Math.max(a, e.n || 0), 0), lastM = x => x.eps.reduce((a, e) => e.made > a ? e.made : a, '');
   const md = d => d ? (+d.slice(5, 7)) + '/' + (+d.slice(8)) : '<span class="muted">–</span>';
   $('#lSum').innerHTML = K.map(x => `<tr data-k="${esc(x.k)}"><td><span class="lang">${D_LANG[x.lang]}</span></td><td class="st">${esc(x.story)}</td><td>${esc(x.tier)}</td><td class="num">${x.eps.length}</td><td class="num">${last(x) || '–'}</td><td>${md(lastM(x))}</td></tr>`).join('')
@@ -1438,8 +1455,9 @@ function renderList() {
   $('#lList').innerHTML = K.map(x => {
     const m = x.my;
     let h = `<details class="ll" data-k="${esc(x.k)}"><summary><span class="lang">${D_LANG[x.lang]}</span><b>${esc(x.story)}</b><span class="muted">${esc(x.tier)}</span><span class="cnt muted">${x.eps.length}편 · 마지막 Day ${last(x) || '–'}</span>` +
-      (m ? `<span class="role muted">${m.t ? '역할: ' + esc(m.t) : '역할 아직 없음'} · ${m.fl === 'ja' ? '일본어' : '영어'}${m.rf ? ' · 참고 지침 ' + esc(rfTxt(m.rf)) : ''}${(m.refs || []).length ? ' · 참고 파일 ' + m.refs.length + '개' : ''}${m.wipe ? ' · <b>' + md(m.wipe) + ' 자동 삭제 예정</b> (못 쓰게 된 날 ' + md(m.off) + ')' : ''} · 들은 편 ${m.p} · 만든 편 ${m.m}${m.max ? ' · <b>맛보기 ' + m.max + '편</b>' + (m.plan === 'comp' ? ' (상급 · 기한 없음)' : m.plan === 'adv' ? ' (상급 구독)' : m.plan === 'paid' ? ' (기본 구독)' : '') : ''}${m.need ? ' · <b>더 만들 편 ' + m.need + '</b>' : ''}${m.hold === 'ja' ? ' · 일본어라 아직 안 만듦' : m.hold === 'lv' ? ' · 수준이 없어 안 만듦' : m.hold === 'stop' ? ' · 정지 · 끝난 회원이라 안 만듦' : ''}${m.ok ? '' : ' · 지금 등급으로는 못 씀'}${m.dir ? '' : ' · 아직 폴더 없음'}</span>` : '') + '</summary>';
+      (m ? `<span class="role muted">${m.t ? '역할: ' + esc(m.t) : '역할 아직 없음'} · ${m.fl === 'ja' ? '일본어' : '영어'}${m.rf ? ' · 참고 지침 ' + esc(rfTxt(m.rf)) : ''}${(m.refs || []).length ? ' · 참고 파일 ' + m.refs.length + '개' : ''}${m.wipe ? ' · <b>' + md(m.wipe) + ' 자동 삭제 예정</b> (못 쓰게 된 날 ' + md(m.off) + ')' : ''} · 들은 편 ${m.p} · 만든 편 ${m.m}${m.max ? ' · <b>맛보기 ' + m.max + '편</b>' + (m.plan === 'comp' ? ' (상급 · 기한 없음)' : m.plan === 'adv' ? ' (상급 구독)' : m.plan === 'paid' ? ' (기본 구독)' : '') : ''}${m.need ? ' · <b>더 만들 편 ' + m.need + '</b>' : ''}${m.hold === 'ja' ? ' · 일본어라 아직 안 만듦' : m.hold === 'lv' ? ' · 수준이 없어 안 만듦' : m.hold === 'stop' ? ' · 정지 · 끝난 회원이라 안 만듦' : ''}${m.ok ? '' : ' · 지금 등급으로는 못 씀'}${m.dir ? '' : ' · 아직 폴더 없음'}${shLine(m)}</span>` : '') + '</summary>';
     if (m && (m.refs || []).length) h += '<div class="lrefs"><div class="muted">참고 파일 (드라이브에서 열기)</div>' + m.refs.map(r => `<div class="lref"><a href="https://drive.google.com/file/d/${encodeURIComponent(r.id)}/view" target="_blank" rel="noopener">📄 ${esc(r.name)}</a> <span class="muted">${kbmb(r.size)} · ${md(r.at)}</span></div>`).join('') + '</div>';
+    if (m && m.sh) h += `<div class="shpW" data-sk="${esc(m.key)}">${shPanel(m)}</div>`;
     h += '<div class="tscroll"><table><thead><tr><th>Day</th><th>제목</th><th class="num">길이</th><th>만든 날</th><th>듣기</th></tr></thead><tbody>';
     x.eps.forEach((e, i) => {
       const can = e.url || e.id, fut = e.made && e.made > today;
@@ -1457,7 +1475,7 @@ function renderList() {
 $('#lTabs').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; st.lf = b.dataset.f; renderList(); });
 $('#lSum').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (!tr) return; const d = [...document.querySelectorAll('#lList details.ll')].find(x => x.dataset.k === tr.dataset.k); if (!d) return; d.open = true; d.classList.add('flash'); d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); setTimeout(() => d.classList.remove('flash'), 1800); });
 const L_BLOB = new Map();
-async function lBlob(id) {
+async function lBlob(id, type) {
   if (L_BLOB.has(id)) return L_BLOB.get(id);
   const N = 4 * 1024 * 1024, parts = [];
   for (let s0 = 0; s0 < 64 * 1024 * 1024; s0 += N) {
@@ -1465,8 +1483,121 @@ async function lBlob(id) {
     const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     parts.push(u); if (u.length < N) break;
   }
-  const url = URL.createObjectURL(new Blob(parts, { type: 'audio/mpeg' })); L_BLOB.set(id, url); return url;
+  const url = URL.createObjectURL(new Blob(parts, { type: type || 'audio/mpeg' })); L_BLOB.set(id, url); return url;
 }
+/* ===== 나만의 드라마 공개 확인 (서버 5.20.0 · adminMy 의 sh 칸이 없으면 아무것도 안 보임) =====
+ * 보냄: adminShare {op: 'see', email, n} → {ko, p, bad, left} · {op: 'ok', email, dir, title, days: [[Day, 표]]} → {n, add} · {op: 'off', email, n} 또는 {op: 'off', email, no} */
+const SH_NO = ['', '남이 알아볼 수 있는 내용', '권리 문제', '금지된 내용', '품질 문제'];   // no 1~4 · 회원 앱과 같은 차례
+const SH_WHY = ['', '실제 사람이나 회사가 나옴', '성적이거나 불쾌한 내용', '차별 · 혐오 · 위험한 내용', '다른 작품을 베낀 것 같음', '그 밖의 이유'];   // why 1~5 · 앱의 신고 칸과 같은 차례
+const SH_MAX = 5;
+let SH_BUSY = 0;
+st.shx = {};   // 회원 키 → {see: {Day: {p, ko, bad, left}}, open: Day, pic: Day, tick: {Day: 표}, title}
+const shX = m => { const id = m.key + '|' + m.dir; let x = st.shx[m.key]; if (!x || x.id !== id) x = st.shx[m.key] = { id, see: {}, tick: {}, open: 0, pic: 0, title: null }; return x; };
+const shLive = m => !!(m.sh && m.sh.c === 1 && !m.sh.ref && m.tier === 'full' && m.hold !== 'stop');   // 지금 공개할 수 있는 회원
+const shMy = () => (st.drama && st.drama.my || []).filter(m => m.sh);
+const shWait = () => shMy().filter(shLive).reduce((a, m) => a + (m.sh.wait || []).length, 0);
+const shOf = k => shMy().find(m => m.key === k);
+function shBadge() { const b = $('#shN'), n = shWait(); b.textContent = n || ''; b.title = '공개를 기다리는 편'; b.classList.toggle('hide', !n); }
+function shTop() {
+  const w = shWait(), r = shMy().reduce((a, m) => a + (m.sh.rp || []).length, 0);
+  return w || r ? `<div class="warn">${[w ? '공개를 기다리는 편이 <b>' + w + '편</b> 있어요' : '', r ? '공개된 드라마에 신고가 <b>' + r + '건</b> 있어요' : ''].filter(Boolean).join(' · ')}. 아래 ‘나만의 드라마’를 펼쳐 확인해 주세요.</div>` : '';
+}
+function shLine(m) {
+  const s = m.sh; if (!s || !m.t) return '';
+  return ' · ' + (s.ref ? '참고 파일을 써서 공개 안 함' : s.c === 1 ? (!shLive(m) ? '공개를 골랐지만 지금은 안 보임' : s.no ? '공개하지 않기로 함' : '<b>공개 골랐음</b> · 공개 중 ' + (s.ok || []).length + '편' + ((s.wait || []).length ? ' · <b>확인할 편 ' + s.wait.length + '</b>' : '')) : s.c === 0 ? '나만 보기' : '공개할지 아직 안 고름') + ((s.rp || []).length ? ' · <b>신고 ' + s.rp.length + '</b>' : '');
+}
+/** Day 마다 가장 새 소리 한 개 (서버가 고르는 것과 같게) */
+function shDays(m) { const D = {}; (m.days || []).forEach((d, i) => { if (!d.n) return; const q = D[d.n]; if (!q || d.mod > q.d.mod) D[d.n] = { d, i }; }); return Object.keys(D).map(Number).sort((a, b) => a - b).map(n => Object.assign({ n }, D[n])); }
+function shText(m, v) {
+  let j = null; try { j = JSON.parse(v.ko); } catch (e) { }
+  if (!j) return '<p>글을 읽지 못했어요.</p>';
+  return (v.bad ? '<div class="warn">메일 주소 · 회원 키 · 인터넷 주소가 들어 있어 공개할 수 없어요.</div>' : '') + (v.left ? '<div class="warn">글이나 소리 파일의 자막에 ‘참고’라는 말이 남아 있어요. 회원이 적은 자료 이름이 아닌지 봐 주세요.</div>' : '') +
+    `<p><b>${esc(j.title)}</b>${j.title_ko ? ' · ' + esc(j.title_ko) : ''}</p>` + (j.lines || []).map(l => `<p>${l.s ? '<b>' + esc(l.s) + '</b> ' : ''}${esc(l.ko).replace(/참고/g, '<mark>참고</mark>')} <span class="muted">${esc(l.k)}…</span></p>`).join('') + '<p class="muted">다른 회원이 받는 번역 글과 똑같아요. 영어는 첫머리만 있으니 ▶ 로 끝까지 들어 주세요.</p>';
+}
+function shPanel(m) {
+  const s = m.sh, x = shX(m), k = 'my_' + m.key; if (!m.t) return '';
+  const rp = (s.rp || []).length ? `<div class="shact"><b>신고 ${s.rp.length}건</b></div><ul>` + s.rp.slice().reverse().map(r => `<li>${esc(r[0])} · ${r[1] ? 'Day ' + (+r[1]) : '이야기 전체'} · ${esc(SH_WHY[+r[2]] || SH_WHY[5])}${r[3] ? ' · ' + esc(r[3]) : ''}</li>`).join('') + '</ul>' : '';
+  if (s.ref) return '<div class="shp">참고 파일을 올린 적이 있는 이야기라 공개할 수 없어요.</div>';
+  if (s.c !== 1) return `<div class="shp">${s.c === 0 ? '회원이 <b>나만 보기</b>를 골랐어요. 공개하지 않아요.' : '회원이 공개할지 아직 고르지 않았어요. 공개하지 않아요.'}</div>`;
+  if (!shLive(m)) return '<div class="shp">회원이 공개를 골랐지만 지금은 맞춤형이 아니거나 정지된 회원이라 다른 회원에게 보이지 않아요.' + rp + '</div>';
+  const ok = s.ok || [], D = shDays(m), nT = D.filter(q => x.tick[q.n]).length, dis = SH_BUSY ? ' disabled' : '';
+  return `<div class="shp"><div class="st1"><b>다른 회원에게 공개</b><span>공개 중 ${ok.length}편</span><span>확인할 편 ${(s.wait || []).length}편</span></div>` +
+    (s.no ? `<div class="warn">공개하지 않기로 한 이야기예요 · 까닭: ${esc(SH_NO[s.no] || '')} (회원 앱에 보여요). 다시 공개하려면 편을 골라 [고른 편 공개]를 눌러 주세요.</div>` : '') +
+    `<div class="ttl2"><label for="shT_${esc(m.key)}"><b>회원에게 보일 제목</b></label><input id="shT_${esc(m.key)}" data-sht maxlength="24" autocomplete="off" placeholder="2~24자 · 회원이 적은 글과 다르게" value="${esc(x.title == null ? s.t || '' : x.title)}"></div>` +
+    '<div class="muted">공개하기 전에 확인할 것</div><ul><li>실제 사람 이름이 없나요?</li><li>실제 회사 · 부대 · 기관 이름이 없나요?</li><li>아는 사람이 보면 누구인지 알 만한 내용이 없나요?</li><li>군사 · 업무 비밀이 없나요?</li><li>‘참고’ 자료 이름이 남아 있지 않나요?</li></ul>' +
+    '<p class="muted">[글 보기]로 글을 연 편만 고를 수 있어요. 한 번에 ' + SH_MAX + '편까지예요.</p>' +
+    D.map(q => {
+      const on = ok.includes(q.n), v = x.see[q.n], can = q.d.p && !on && v && v.p === q.d.p && !v.bad && (!v.left || x.lf && x.lf[q.n] === v.p), nk = (s.nk || []).includes(q.n);
+      return `<div class="she"><label><input type="checkbox" data-sht1="${q.n}"${x.tick[q.n] ? ' checked' : ''}${can && !SH_BUSY ? '' : ' disabled'} aria-label="Day ${q.n} 고르기"><span><b>Day ${q.n}</b> ${esc(q.d.t)} <span class="muted">· ${on ? '공개 중' : !q.d.p ? '번역이 아직 없어 공개 못 함' : v && v.p === q.d.p && v.bad ? '메일 · 회원 키 · 인터넷 주소가 있어 공개 못 함' : v && v.p === q.d.p && v.left && !can ? '‘참고’가 남아 있어 확인이 필요해요' : s.no || nk ? '내려져 있음' : '확인 기다림'}</span></span></label>` +
+        `<button type="button" class="pl" data-play="${esc(k)}|${q.i}" aria-label="Day ${q.n} 듣기" aria-pressed="${lCur === k + '|' + q.i && !$('#lAud').paused}">▶</button>` +
+        (q.d.i ? `<button type="button" class="btn sm" data-shb="pic" data-n="${q.n}" aria-expanded="${x.pic === q.n}"${dis}>그림 ${x.pic === q.n ? '닫기' : '보기'}</button>` : '<span class="muted">그림 없음</span>') +
+        (q.d.p ? `<button type="button" class="btn sm" data-shb="see" data-n="${q.n}" aria-expanded="${x.open === q.n}"${dis}>글 ${x.open === q.n ? '닫기' : '보기'}</button>` : '') +
+        (on ? `<button type="button" class="btn sm del" data-shb="off1" data-n="${q.n}"${dis}>이 편 내리기</button>` : '') +
+        (x.pic === q.n ? `<div class="shx">${x.url ? `<img src="${x.url}" alt="Day ${q.n} 그림">` : '불러오는 중…'}</div>` : '') +
+        (x.open === q.n ? `<div class="shx">${v ? (v.left && !v.bad && !on ? `<label><input type="checkbox" data-shlf="${q.n}"${x.lf && x.lf[q.n] === v.p ? ' checked' : ''}> 글과 소리를 모두 확인했고, 회원이 적은 자료 이름이 아니에요</label>` : '') + shText(m, v) : '불러오는 중…'}</div>` : '') + '</div>';
+    }).join('') + (D.length ? '' : '<div class="muted">아직 만든 편이 없어요</div>') +
+    `<div class="shact"><button type="button" class="btn pri" data-shb="ok"${nT && !SH_BUSY ? '' : ' disabled'}>고른 편 공개${nT ? ' (' + nT + ')' : ''}</button></div>` +
+    `<div class="shact"><select data-shno aria-label="내리는 까닭"><option value="">까닭 고르기</option>${SH_NO.slice(1).map((t, i) => `<option value="${i + 1}"${+x.no === i + 1 ? ' selected' : ''}>${t}</option>`).join('')}</select><button type="button" class="btn del" data-shb="off"${dis}>모두 내리기</button><span class="muted">까닭은 회원 앱에 보여요. 아직 공개하지 않은 이야기에 누르면 공개하지 않는 것으로 정해져요.</span></div>` + rp + '</div>';
+}
+function shPaint(m) { const w = [...document.querySelectorAll('#lList .shpW')].find(y => y.dataset.sk === m.key); if (w) w.innerHTML = shPanel(m); }
+/** 서버에서 목록을 다시 받아 펼쳐 둔 것은 그대로 두고 그림 */
+async function shReload() {
+  const r = await call('adminMy'); if (!st.drama) return; st.drama.my = r.list || [];
+  shMy().forEach(m => { const x = shX(m), P = {}; shDays(m).forEach(q => P[q.n] = (m.sh.ok || []).includes(q.n) ? '' : q.d.p); for (const n in x.tick) if (!P[n] || x.tick[n] !== P[n]) delete x.tick[n]; });
+  const open = [...document.querySelectorAll('#lList details.ll[open]')].map(d => d.dataset.k), y = scrollY;
+  shBadge(); renderList(); document.querySelectorAll('#lList details.ll').forEach(d => { if (open.includes(d.dataset.k)) d.open = true; }); scrollTo(0, y);
+}
+async function shSend(m, p, done) {
+  if (SH_BUSY) return; SH_BUSY = 1; shPaint(m);
+  try { const r = await call('adminShare', Object.assign({ email: m.email }, p)); done(r); }
+  catch (e) { if (e.auth) { showLogin('다시 로그인해 주세요.'); SH_BUSY = 0; return; } alert(/unknown fn/.test(e.message) ? '서버를 5.20.0으로 올린 뒤에 쓸 수 있어요.' : e.message); }
+  SH_BUSY = 0;
+  try { await shReload(); } catch (e) { shPaint(m); toast('목록을 다시 불러오지 못했어요 · 새로 고침을 눌러 주세요'); }
+}
+$('#lList').addEventListener('input', e => {
+  const w = e.target.closest('.shpW'), m = w && shOf(w.dataset.sk); if (!m) return; const x = shX(m);
+  if (e.target.matches('[data-sht]')) x.title = e.target.value;
+  else if (e.target.matches('[data-shno]')) x.no = e.target.value;
+  else if (e.target.dataset.shlf) { const n = +e.target.dataset.shlf, v = x.see[n]; x.lf = x.lf || {}; if (e.target.checked && v) x.lf[n] = v.p; else { delete x.lf[n]; delete x.tick[n]; } shPaint(m); const c = document.querySelector(`.shpW[data-sk="${CSS.escape(m.key)}"] [data-shlf="${n}"]`); if (c) c.focus({ preventScroll: true }); }
+  else if (e.target.dataset.sht1) {
+    const n = +e.target.dataset.sht1, v = x.see[n];
+    if (e.target.checked && v) { if (Object.keys(x.tick).length >= SH_MAX) { e.target.checked = false; toast('한 번에 ' + SH_MAX + '편까지 고를 수 있어요'); return; } x.tick[n] = v.p; } else delete x.tick[n];
+    shPaint(m); const c = document.querySelector(`.shpW[data-sk="${CSS.escape(m.key)}"] [data-sht1="${n}"]`); if (c) c.focus({ preventScroll: true });
+  }
+});
+$('#lList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-shb]'), w = b && b.closest('.shpW'), m = w && shOf(w.dataset.sk); if (!m || SH_BUSY) return;
+  const x = shX(m), n = +b.dataset.n || 0, op = b.dataset.shb, q = shDays(m).find(y => y.n === n);
+  if (op === 'see') {
+    if (x.open === n) { x.open = 0; shPaint(m); return; }
+    x.open = n; if (x.see[n] && x.see[n].p === q.d.p) { shPaint(m); return; }
+    delete x.see[n]; shPaint(m);
+    try {
+      const r = await call('adminShare', { op: 'see', email: m.email, n });
+      if (r.p !== q.d.p) { x.open = 0; toast('그 사이에 파일이 바뀌었어요 · 목록을 다시 불러와요'); await shReload(); return; }
+      x.see[n] = r;
+    } catch (e2) { x.open = 0; toast('글을 못 불러왔어요: ' + e2.message); }
+    shPaint(m); return;
+  }
+  if (op === 'pic') {
+    if (x.pic === n) { x.pic = 0; shPaint(m); return; }
+    x.pic = n; x.url = ''; shPaint(m);
+    try { const u = await lBlob(q.d.i, 'image/jpeg'); if (x.pic === n) x.url = u; } catch (e2) { x.pic = 0; toast('그림을 못 불러왔어요: ' + e2.message); }
+    shPaint(m); return;
+  }
+  if (op === 'ok') {
+    const t = String(x.title == null ? m.sh.t || '' : x.title).replace(/\s+/g, ' ').trim(), days = Object.keys(x.tick).map(Number).sort((a, c) => a - c).map(d => x.lf && x.lf[d] === x.tick[d] ? [d, x.tick[d], 1] : [d, x.tick[d]]);
+    if (t.length < 2 || t.length > 24) { toast('회원에게 보일 제목을 2~24자로 적어 주세요'); const i = w.querySelector('[data-sht]'); if (i) i.focus(); return; }
+    if (!days.length) return;
+    if (!confirm('‘' + t + '’ 제목으로 Day ' + days.map(d => d[0]).join(', ') + ' 을 공개할까요?\n\n확인할 것을 모두 보셨나요? 상급 구독 이상 회원이 바로 들을 수 있어요.')) return;
+    return shSend(m, { op: 'ok', dir: m.dir, title: t, days }, r => { x.tick = {}; x.title = null; x.open = 0; toast('공개했어요 · 지금 ' + r.n + '편 공개 중' + (r.add ? ' · 회원에게 빠른 대화 ' + r.add + '분을 더해 드렸어요' : '')); });
+  }
+  if (op === 'off1') { if (confirm('Day ' + n + ' 을 내릴까요?\n\n다른 회원의 목록에서 바로 사라져요. 내린 편은 ‘내려져 있음’으로 남고, 새로 만들어지기 전에는 기다리는 편에 세지 않아요. 다시 공개할 수도 있어요.')) shSend(m, { op: 'off', n }, () => toast('Day ' + n + ' 을 내렸어요')); return; }
+  if (op === 'off') {
+    const no = +x.no || 0; if (!no) { toast('내리는 까닭을 먼저 골라 주세요'); const i = w.querySelector('[data-shno]'); if (i) i.focus(); return; }
+    if (confirm('이 이야기를 모두 내릴까요?\n\n까닭: ' + SH_NO[no] + '\n다른 회원의 목록에서 바로 사라지고, 까닭이 회원 앱에 보여요.')) shSend(m, { op: 'off', no }, () => { x.tick = {}; x.no = ''; toast('모두 내렸어요'); });
+  }
+});
 let lCur = '';
 $('#lList').addEventListener('click', async e => {
   const b = e.target.closest('[data-play]'); if (!b) return;
@@ -2247,7 +2378,7 @@ $('#rpTbl').onclick = async e => {
   try { const r = await call('adminReports', p); toast(k === 'warn' ? '안내 메일을 보냈어요 (경고 ' + r.warn + '회)' : k === 'susp' ? r.until + '까지 정지했어요' : k === 'ban' ? '영구 제한했어요' : '정지를 풀었어요'); st.users = null; await loadRep(); }
   catch (er) { toast(er.message); b.disabled = false; }
 };
-const DASH_V = '2026-12-25h';   // 이 파일을 고칠 때마다 바꿈
+const DASH_V = '2027-01-02a';   // 이 파일을 고칠 때마다 바꿈
 function dashBusy() {
   const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
   return [...document.querySelectorAll('#app input, #app select')].some(el => el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.type !== 'search' && el.value !== el.defaultValue);

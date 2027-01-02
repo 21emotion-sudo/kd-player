@@ -61,6 +61,36 @@ jobs:
           HAS: ${{ secrets.ASC_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
         run: |
           [ "$HAS" = true ] || { echo "::error::환경 ios-testflight 의 비밀 칸이 비어 있음"; exit 1; }
+      - name: 애플 열쇠 확인 (읽기만)   # 앱을 만들기 전에 애플의 답을 봄. 열쇠 값 · 토큰 · 번호는 찍지 않음
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/asc.mjs" <<'JS'
+          import { createSign } from 'node:crypto';
+          const { ASC_KEY_P8: P, ASC_KEY_ID: K, ASC_ISSUER_ID: I } = process.env, b = o => Buffer.from(JSON.stringify(o)).toString('base64url'), now = Math.floor(Date.now() / 1000);
+          const esc = s => String(s ?? '').replace(/eyJ[\w.-]+/g, '…').replace(/[\r\n]+/g, ' ').slice(0, 400);
+          const bad = m => { console.log('::error::' + esc(m)); process.exitCode = 1; };
+          let t;
+          try { const h = b({ alg: 'ES256', kid: K.trim(), typ: 'JWT' }) + '.' + b({ iss: I.trim(), iat: now - 30, exp: now + 600, aud: 'appstoreconnect-v1' }); t = h + '.' + createSign('SHA256').update(h).sign({ key: P.trim() + '\n', dsaEncoding: 'ieee-p1363' }, 'base64url'); }
+          catch { bad('비밀 칸의 .p8 내용을 열쇠로 읽을 수 없음'); process.exit(); }
+          const get = async (n, u) => {
+            try {
+              const a = await fetch('https://api.appstoreconnect.apple.com/v1/' + u, { headers: { authorization: 'Bearer ' + t }, signal: AbortSignal.timeout(30000) }), j = await a.json().catch(() => ({}));
+              if (a.ok) { console.log('✓ ' + n); return j; }
+              bad(`애플이 거절함 – ${n}: ${a.status} ` + (j.errors || []).map(e => [e.code, e.title, e.detail].join(' | ')).join(' / '));
+            } catch (e) { bad(`애플에 닿지 못함 – ${n}: ${e.name}`); }
+          };
+          await get('앱', 'apps?limit=1&fields[apps]=bundleId'); await get('인증서', 'certificates?limit=1&fields[certificates]=certificateType'); await get('프로필', 'profiles?limit=1&fields[profiles]=profileType');
+          const j = await get('앱 ID', 'bundleIds?limit=200&include=bundleIdCapabilities&limit[bundleIdCapabilities]=50');
+          if (j) for (const id of ['com.airportdiaries.app', 'com.airportdiaries.app.share']) {
+            const d = j.data.find(x => x.attributes.identifier === id); if (!d) { bad(`애플에 등록되지 않은 앱 ID: ${id}`); continue; }
+            const c = (d.relationships?.bundleIdCapabilities?.data || []).map(x => (j.included || []).find(y => y.id === x.id)?.attributes?.capabilityType);
+            console.log(`${id}: ${c.join(', ')}`); if (!c.includes('APP_GROUPS')) bad(`App Groups 가 꺼져 있음: ${id}`);
+          }
+          JS
+          node "$RUNNER_TEMP/asc.mjs"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
         with:
           ref: ${{ needs.prepare.outputs.web }}
@@ -107,7 +137,13 @@ jobs:
             plutil -insert teamID -string 9W8X87GYFW "$o"   # 비밀 아님 (모든 앱 파일에 들어가는 공개 값)
             plutil -insert manageAppVersionAndBuildNumber -bool NO "$o"
             xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/arc/App.xcarchive" -exportOptionsPlist "$o" -exportPath "$RUNNER_TEMP/$1" \
-              -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+              -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" || why
+          }
+          why() {   # 서명이 멈추면 애플이 답한 까닭만 골라 보임 (토큰 · 메일 주소는 가림)
+            find "$(getconf DARWIN_USER_TEMP_DIR)" -path '*.xcdistributionlogs/*' -name '*.log' -exec cat {} + 2>/dev/null \
+              | grep -iE 'authenticat|unauthori|forbidden|agreement|resultCode|resultString|userString|httpCode|statusCode|"(status|code|title|detail)"|Error Domain' \
+              | sed -E 's/eyJ[A-Za-z0-9_.-]+/…/g; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/…/g; s/(Bearer|Authorization).*/\1 …/' | cut -c1-400 | sort -u | head -40 || true
+            exit 70
           }
           exp export
           mkdir "$RUNNER_TEMP/ipa"; unzip -q "$RUNNER_TEMP"/export/*.ipa -d "$RUNNER_TEMP/ipa"
