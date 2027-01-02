@@ -38,6 +38,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ScreenPlugin.class);   // 대화방·자료함이 열려 있는 동안 화면 캡처·최근 앱 미리보기 막기 – 1.0.17
         registerPlugin(BackupPlugin.class);   // 설정 › 휴대폰 백업 켜기/끄기 (기본 꺼짐 · MnmBackupAgent) – 1.0.15
         registerPlugin(GoogleLoginPlugin.class);   // 1.0.19 구글로 로그인 (안드로이드만 · 웹이 isPluginAvailable 로 단추를 보임)
+        registerPlugin(VideoPlugin.class);   // 1.0.26 공유 동영상을 휴대폰 칩으로 줄이기 (VideoShrink · 관리 01-02)
         registerPlugin(SharePlugin.class);   // 1.0.24 기능개선 35: 다른 앱의 공유로 받은 것 (ShareActivity · ShareBox)
         registerPlugin(VaultBioPlugin.class);   // 비밀 자료함: 지문·얼굴이 있어야 풀리는 열쇠 (KDP_VKEY.bio) – 1.0.8
         super.onCreate(savedInstanceState);

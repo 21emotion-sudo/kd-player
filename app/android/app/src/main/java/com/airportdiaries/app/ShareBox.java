@@ -152,6 +152,6 @@ final class ShareBox {
         int n = 0; synchronized (LOCK) { File d = dir(c); for (int i = 0; i < ids.length(); i++) { String id = ids.optString(i); if (okId(id) && new File(d, id + ".json").exists()) { drop(d, id); n++; } } }
         return n;
     }
-    static void clear(Context c) { synchronized (LOCK) { File[] fs = dir(c).listFiles(); if (fs != null) for (File f : fs) f.delete(); } }
+    static void clear(Context c) { synchronized (LOCK) { File[] fs = dir(c).listFiles(); if (fs != null) for (File f : fs) f.delete(); } File[] vs = VideoShrink.dir(c).listFiles(); if (vs != null) for (File f : vs) f.delete(); }   // 1.0.26 줄인 동영상도 (로그아웃 · 탈퇴)
     static String batch() { return newId(); }
 }
