@@ -97,10 +97,10 @@ final class ShareViewController: UIViewController, UITableViewDataSource, UITabl
     func tableView(_ t: UITableView, titleForHeaderInSection s: Int) -> String? { rows[s].0 }
     func tableView(_ t: UITableView, cellForRowAt i: IndexPath) -> UITableViewCell {
         let c = t.dequeueReusableCell(withIdentifier: "c") ?? UITableViewCell(style: .default, reuseIdentifier: "c"), x = rows[i.section].1[i.row], on = pick.contains(x.k)
-        var v = UIListContentConfiguration.cell(); v.text = x.n + (x.kind == "room" && x.mem > 2 ? "  \(x.mem)" : ""); v.textProperties.numberOfLines = 2
+        var v = UIListContentConfiguration.cell(); v.text = (x.lock ? "🔒 " : "") + x.n + (x.kind == "room" && x.mem > 2 ? "  \(x.mem)" : ""); v.textProperties.numberOfLines = 2
         v.image = face(x); v.imageProperties.maximumSize = CGSize(width: 44, height: 44); v.imageProperties.cornerRadius = 16; c.contentConfiguration = v; c.selectionStyle = .none
         let m = UIImageView(image: UIImage(systemName: on ? "checkmark.circle.fill" : "circle")); m.tintColor = on ? .systemBlue : .tertiaryLabel; c.accessoryView = m; m.sizeToFit()
-        c.accessibilityLabel = x.n; c.accessibilityTraits = on ? [.button, .selected] : .button; return c
+        c.accessibilityLabel = x.n + (x.lock ? ", 잠긴 대화방" : ""); c.accessibilityTraits = on ? [.button, .selected] : .button; return c
     }
     func tableView(_ t: UITableView, didSelectRowAt i: IndexPath) { flip(rows[i.section].1[i.row].k); t.reloadData() }
     /// 사진이 없으면 이름 첫 글자

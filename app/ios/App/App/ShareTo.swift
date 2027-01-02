@@ -1,10 +1,10 @@
 import Foundation
 
 /// 공유 창에서 바로 고를 친구 · 대화방 목록 (오너 01-02 "공유누르면 친구나 대화방이 바로"). 화면(웹)이 MnmShare.targets 로 통째로 바꿔 적고, 공유 확장은 읽기만 함
-/// 이름 · 작은 사진 · 대화방 번호뿐 – 글 · 열쇠 · 로그인은 없음. 보안 · 비공개 대화방은 화면이 아예 넘기지 않음. 로그아웃하면 지움 · 백업에서 뺌
+/// 이름 · 작은 사진 · 대화방 번호뿐 – 글 · 열쇠 · 로그인은 없음. 보안 · 비공개 대화방도 이름만 넣고(오너 01-02) 자물쇠를 보임. 로그아웃하면 지움 · 백업에서 뺌
 /// 받은 것을 두는 mnm_share 와 자리를 나눔 (그쪽 clear 는 보낼 때마다 불림). Foundation 만 씀
 struct ShareTo {
-    struct Target: Codable, Equatable { var k: String, n: String, kind: String, fav: Bool, at: Double, mem: Int, p: String?
+    struct Target: Codable, Equatable { var k: String, n: String, kind: String, fav: Bool, at: Double, mem: Int, p: String?, lock = false   // lock: 보안 · 비공개 대화방 – 아이폰 추천(맨 윗줄)에는 알리지 않음
         var photo: Data? { guard let s = p, let i = s.firstIndex(of: ",") else { return nil }; return Data(base64Encoded: String(s[s.index(after: i)...])) }
     }   // kind: me | friend | room
     static let maxItems = 300, maxPick = 10, maxPhoto = 80_000, maxPhotos = 6_000_000
@@ -27,7 +27,7 @@ struct ShareTo {
             if let s = p, s.utf8.count > maxPhoto || sum + s.utf8.count > maxPhotos || s.range(of: "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$", options: .regularExpression) == nil { p = nil }
             sum += p?.utf8.count ?? 0; seen.insert(k)
             let kind = m["kind"] as? String ?? ""
-            out.append(Target(k: k, n: n, kind: ["me", "friend"].contains(kind) ? kind : "room", fav: (m["fav"] as? NSNumber)?.boolValue ?? false, at: (m["at"] as? NSNumber)?.doubleValue ?? 0, mem: (m["mem"] as? NSNumber)?.intValue ?? 0, p: p))
+            out.append(Target(k: k, n: n, kind: ["me", "friend"].contains(kind) ? kind : "room", fav: (m["fav"] as? NSNumber)?.boolValue ?? false, at: (m["at"] as? NSNumber)?.doubleValue ?? 0, mem: (m["mem"] as? NSNumber)?.intValue ?? 0, p: p, lock: (m["lock"] as? NSNumber)?.boolValue ?? false))
         }
         return out
     }

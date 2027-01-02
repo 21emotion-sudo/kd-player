@@ -14,6 +14,7 @@ import Foundation
         ok("이상한 번호 · 빈 이름 · 겹침은 버림", ShareTo.clean([m("../x", "a", "room"), m("", "a", "room"), m("a b", "a", "room"), m("a", " \n", "room"), m("b", "첫째", "room"), m("b", "둘째", "room"), ["k": 3], [:]]).map(\.n) == ["첫째"])
         ok("이상한 사진 · 큰 사진은 빼고 이름만", ShareTo.clean([m("a", "a", "room", p: "https://x.y/z.png"), m("b", "b", "room", p: "data:image/jpeg;base64," + String(repeating: "A", count: 90_000)), m("c", "c", "room", p: "data:image/svg+xml;base64,AAAA")]).allSatisfy { $0.p == nil })
         ok("모르는 종류는 대화방 · 개수 한도", ShareTo.clean([m("a", "a", "x")])[0].kind == "room" && ShareTo.clean((0..<500).map { m("k\($0)", "n", "room") }).count == ShareTo.maxItems)
+        var z = m("s1", "비밀 모임", "room", at: 30); z["lock"] = true; ok("보안 · 비공개 대화방: 목록에 나오고 자물쇠 표시", ShareTo.clean([z, m("r9", "모임", "room")]).map(\.lock) == [true, false] && ShareTo.sections(ShareTo.clean([z]), recent: [], tab: 0, query: "ㅂㅁ").first?.1.first?.k == "s1")
         func S(_ tab: Int, _ q: String = "") -> [String] { ShareTo.sections(L, recent: t.recent(), tab: tab, query: q).map { $0.0 + ":" + $0.1.map(\.n).joined(separator: ",") } }
         ok("전체: 즐겨찾기 · 대화방(최근 먼저) · 친구(가나다)", S(0) == ["즐겨찾기:이영희", "대화방:점심,공항 모임", "친구:강민,김철수"])
         ok("친구만", S(1) == ["즐겨찾기:이영희", "친구:강민,김철수"]); ok("최근 없음", S(2).isEmpty)
