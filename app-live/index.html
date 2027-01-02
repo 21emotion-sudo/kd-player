@@ -4533,13 +4533,16 @@ function acctInfo() {
 }
 /* 2.10.39 웹에서도 계정 삭제 (오너 결정 – GPT 권유 검토 P0 7번) · 스토어 앱은 store.js 의 계정 삭제를 씀 (겹치지 않게 숨김) */
 /* 2.10.40 다른 기기 모두 로그아웃 (서버 v5.19.9 fn logoutAll: 그 전에 만든 로그인 열쇠는 모두 무효 · 이 기기는 새 열쇠) */
+async function outAll0() {
+  const em = AUTH.email, r = await gsPost('logoutAll', {}); if (!r || !r.t) throw new Error('새 열쇠를 받지 못했어요'); if (AUTH.email !== em || !AUTH.t) throw new Error('그사이 로그아웃했어요');
+  AUTH.t = r.t; localStorage.setItem('kdp.tok', r.t); hkDrop();
+}
+const outAll1 = () => outAll0().then(() => 1, () => 0);   /* 자료함의 [되돌리기]가 부름: 다른 기기의 로그인을 모두 끊음 · 오류를 던지지 않음 */
 $('#bOutAll').onclick = async () => {
   if (!confirm('다른 기기에서 모두 로그아웃할까요?\n이 기기는 그대로 로그인되어 있어요.')) return;
   const b = $('#bOutAll'); b.disabled = true;
   try {
-    const r = await gsPost('logoutAll', {});
-    if (!r || !r.t) throw new Error('새 열쇠를 받지 못했어요');
-    AUTH.t = r.t; localStorage.setItem('kdp.tok', r.t); hkDrop(); toast('다른 기기에서 모두 로그아웃했어요');
+    await outAll0(); toast('다른 기기에서 모두 로그아웃했어요');
   } catch (e) { toast(/unknown fn/i.test(String(e && e.message || e)) ? '서버 업데이트 뒤에 쓸 수 있어요' : '하지 못했어요: ' + (e && e.message || e)); }
   b.disabled = false;
 };
@@ -4587,6 +4590,7 @@ $('#bDelAcct').onclick = async () => {
   if (oth && !delOth) { delOth = 1; b.disabled = false; toast('다른 창에서 대화방이 열려 있어요. 그 창을 닫고 다시 눌러 주세요', 6000); return; }
   if (oth && !confirm('아직 다른 창에서 대화방이 열려 있어요. 그대로 삭제하면 이 기기에 대화방 글이 남을 수 있어요. 그래도 삭제할까요?')) { b.disabled = false; return; }
   const em = AUTH.email;   /* 2.20.12 지우는 동안 다른 메일을 적어도 지울 계정이 바뀌지 않게 */
+  if (window.Vault && typeof Vault.byeMark === 'function') try { await Promise.race([Vault.byeMark(), new Promise(r => setTimeout(r, 5000))]); } catch (e) { }   /* 연결된 기기에서 지운다는 표시 */
   try { await gsPost('delAcct', {}); }
   catch (e) { b.disabled = false; toast('삭제하지 못했어요: ' + (e && e.message || e)); return; }
   AUTH.t = ''; localStorage.removeItem('kdp.tok'); localStorage.removeItem('kdp.gk'); localStorage.removeItem('kdj.acc'); hkDrop();
@@ -10181,7 +10185,7 @@ let vltP = null, vltAcc = '', vltVf = /[?&]vf=/.test(location.search);
 setTimeout(() => { try { vltIvStart(); } catch (e) { } }, 300);   /* 2.10.34 초대 링크로 켜지면 바로 '초대 확인 중…' */
 function vltLocked() { toast('🔒 자료함은 구독 회원 전용입니다 · 친구끼리 글 · 사진 · 음성 · PDF를 암호화해 주고받는 곳이에요' + (LIB && LIB.me && LIB.me.price ? ' · ' + LIB.me.price : ''), 6000); }
 function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번역 · 오타 고치기를 바꾸면 Vault.init 다시) */
-  const a = { call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
+  const a = { outAll: outAll1, call: b => gsPost('vault', b), ok: vltOk, email: () => AUTH.email, base, onLocked: vltLocked,
     /* 2.19.0 전화는 누구나 걸 수 있음 (오너 12-30): 무료 한 번 10분 · 하루 5번 / 구독 180분 · 20번 + 비공개 전화. 횟수와 등급은 서버가 다시 봄 */
     callOk: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan); }, callSec: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan && me.plan !== 'free' && !me.ended && !me.lite); }, callMax: () => { const me = LIB && LIB.me; return me && me.plan && me.plan !== 'free' && !me.ended && !me.lite ? 180 : 10; },
     say: o => { const t = String(o && o.text || '').slice(0, 300), l = String(o && o.lang || 'en-US'); if (!t || callNo()) return; exprStop(); exprSess(); const me = exprTk; exprSay(t, l, () => me === exprTk, () => { if (me === exprTk) exprFree(); }); },   /* 2.10.87 자료함 1.17.1 공부 카드 듣기 = 가장 좋은 기기 목소리 */
@@ -10625,7 +10629,7 @@ function vltMe() {   /* 2.15.1 대화방 '내정보' 맨 위 칸(내 얼굴 · �
     const t = nmT(b); meEdOpen({ vm: 1, nm: t && t.nodeValue !== '이름 없음' ? t.nodeValue : '', back: put });
   }, true);
 }
-async function vltOpen(tab) { try { if (DOC) DOC.shut(1); } catch (e) { }   /* 2.18.2 약관을 보다가 알림 · 전화로 대화방을 열면 뒤에 가려지지 않게 */
+async function vltOpen(tab) { if (shQW && !shGo1) { shQW = 0; setTimeout(shTake, 600); } try { if (DOC) DOC.shut(1); } catch (e) { }   /* 2.18.2 약관을 보다가 알림 · 전화로 대화방을 열면 뒤에 가려지지 않게 */
     /* 2.9.91 tab: 'ch' 공부방부터 · 'vt' 자료함부터 (vault.js 1.1.4) */
   if (!vltOk()) { vltLocked(); return; }
   if ($('#sheetSet').classList.contains('open')) { setBk = 0; $('#sheetSet').classList.remove('open'); $('#veil').classList.remove('show'); }   /* 2.20.3 설정 창이 뒤에 열린 채 남지 않게 (알림 · 전화로 대화방이 열릴 때) */
@@ -10641,18 +10645,49 @@ let vltIvT = 0;
    안드로이드 웹앱: sw.js 가 'mnm-share' 상자에 둠 · 스토어 앱: 플러그인 MnmShare (list · read · del · clear, 알림 shared — 스토어 1.0.24). 이 기기에만 잠깐 두고, 대화방을 고르고 확인하기 전에는 아무 데도 보내지 않음 */
 const shBase = () => new URL('./', location.href).pathname, shNat = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('MnmShare') ? C.Plugins.MnmShare : null; } catch (e) { return null; } };
 let SHR = null, shT = 0, shRun = 0;
-async function shDrop(x) {   /* x: 보냈거나 취소한 것 (없으면 모두) */
-  try { localStorage.removeItem('kdp.shp'); } catch (e) { } try { await caches.delete('mnm-share'); } catch (e) { } const P = shNat(); if (P) try { if (x && x.ids) await P.del({ ids: x.ids }); else await P.clear(); } catch (e) { }
+async function shDrop(x) {   /* x: 보냈거나 취소한 것 (없으면 모두) · x.b 공유 창에서 고른 묶음이면 안 고른 것의 기록은 그대로 둠 */
+  if (!x || !x.b) { try { localStorage.removeItem('kdp.shp'); } catch (e) { } try { await caches.delete('mnm-share'); } catch (e) { } } const P = shNat(); if (P) try { if (x && x.ids) await P.del({ ids: x.ids }); else { if (!AUTH.t && P.targets) await P.targets({ items: [], o: '' }).catch(() => { }); await P.clear(); } } catch (e) { }   /* 로그아웃: 공유 창의 이름 목록도 비움 (자료함이 아직 안 열렸어도) */
 }
 /* 공유로 받은 큰 동영상: 앱이 준 앱 안 파일 주소(/_capacitor_file_/…)로 한 번에 받음 (나누어 읽으면 메모리를 원본만큼 씀). 모양이나 크기가 다르면 쓰지 않음 */
 const shUrl = async x => { if (!x.url) return null; try { const u = new URL(x.url, location.href); if (u.protocol !== location.protocol || u.host !== location.host || !u.pathname.startsWith('/_capacitor_file_/')) return null; const r = await fetch(u.href, { cache: 'no-store' }); if (!r.ok) return null; const b = await r.blob(); return b.size === +x.size ? b.slice(0, b.size, x.type || '') : null; } catch (e) { return null; } };
 /* 앱이 담지 못한 것과 그 까닭은 한 번만 옴 → 바로 알림 */
 const shLst = async P => { const r = (await P.list()) || {}, K = Array.isArray(r.skip) ? r.skip : [], n = w => K.filter(x => x && x.why === w).length, T = [n('long') && '동영상은 10분까지 보낼 수 있어요', n('space') && '휴대폰에 남은 자리가 모자라요', n('big') && '한 파일은 100MB, 동영상은 1GB까지예요', n('count') && '한 번에 20개까지예요'].filter(Boolean); if (K.length) toast(`${K.length}개는 받지 못했어요${T.length ? ' · ' + T.join(' · ') : ''}`, 5000); return r.items || []; };
+/* 아이폰 공유 창에서 보낼 곳까지 고른 것: to [대화방 번호…] + o 고른 계정의 표. 둘 다 있을 때만 고른 것으로 봄 (없으면 고르는 창) */
+const shToOf = x => { const t = x && x.to, L = Array.isArray(t) && typeof x.o === 'string' && x.o ? [...new Set(t.filter(k => typeof k === 'string' && k))].slice(0, 10) : []; return L.length ? L : null; };
+const shTag = async () => { const e = String(AUTH.email || '').toLowerCase(); if (!AUTH.t || !e) return ''; return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mnm:' + e)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24); };
+function shOne(P, B, ids) {   /* 한 번에 공유한 것 하나 */
+  const T = B.filter(x => x.kind === 'text').map(x => String(x.text || x.subject || '')).filter(Boolean).join('\n'), z = B[B.length - 1];
+  return { at: +z.at || Date.now(), ids, over: 0, text: T.slice(0, 20000) /* 5,000자 넘는 글은 자료함이 자르고 알림 */, items: B.filter(x => x.kind !== 'text').map(x => ({ name: x.name, mime: x.type, size: +x.size || 0, get: async () => { const q = await shUrl(x); if (q) return q; if (+x.size > 104857600) throw new Error('동영상을 열지 못했어요 · 대화방에서 [+] → [사진]으로 골라 주세요'); const L = []; for (let at = 0; ;) { const r = await P.read({ id: x.id, at, len: 393216 }), b = atob(String(r && r.data || '')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); L.push(u); at += b.length; if (r.eof) break; if (!b.length) throw new Error('자료를 다 읽지 못했어요'); } return new Blob(L, { type: x.type || '' }); } })) };
+}
+async function shQue() {   /* 고른 묶음들 · 오래된 것부터 */
+  const P = shNat(), M = new Map(); if (!P) return []; for (const x of await shLst(P)) if (shToOf(x)) { const b = String(x.batch || x.id); if (!M.has(b)) M.set(b, []); M.get(b).push(x); }
+  const st = shMem(), K = {}; for (const b of M.keys()) if (st[b]) K[b] = st[b]; if (Object.keys(K).length !== Object.keys(st).length) shMem(K);   /* 이미 지워진 묶음의 기록은 버림 */
+  return [...M].map(([b, B]) => Object.assign(shOne(P, B, B.map(x => x.id)), { b, to: shToOf(B[0]), o: B[0].o }));
+}
+/* 묶음마다: n 안 된 횟수 · c 읽다가 앱이 꺼진 횟수 · d 1 = 끝났는데 아직 못 지움 (다음에 켜도 다시 보내지 않고 지우기만) */
+function shMem(v) { try { if (v) { localStorage.setItem('mnm-shq', JSON.stringify(v)); return v; } return JSON.parse(localStorage.getItem('mnm-shq') || '{}') || {}; } catch (e) { return v || {}; } }
+let shGo1 = null, shGo2 = 0, shQW = 0, shPk = null;   /* shGo1 도는 중 · shGo2 그 사이 또 불림 · shQW 1 = 남겨 둔 것이 있음 → 대화방을 열 때 이어서 · shPk 떠 있는 고르는 창 */
+async function shSendQ(Q) {   /* → 'wait' 지금은 못 보냄(그대로 둠) · '' 다 봄 */
+  for (const s of Q) {
+    const set = (k, v) => { const m = shMem(); m[s.b] = Object.assign(m[s.b] || {}, { [k]: v }); shMem(m); }, me = shMem()[s.b] || {}, mine = async () => !!AUTH.t && await shTag() === s.o;
+    if (!AUTH.t || !vltOk()) return 'wait';
+    if (me.d || Date.now() - s.at > 86400000 || !(s.items.length || s.text.trim()) || !await mine()) { await shDrop(s); continue; }   /* 다른 계정이 고른 것은 보내지 않고 지움 */
+    if ((me.c || 0) >= 3) { toast('공유받은 파일이 너무 커서 열지 못했어요 · 나누어 다시 공유해 주세요', 5000); await shDrop(s); continue; }
+    if (shPk) await shPk; if (!document.getElementById('vaultHost')) await vltOpen('ch'); if (!window.Vault || typeof Vault.share !== 'function') return 'wait';
+    const pick = !Vault.shareTo || (me.n || 0) >= 3; let r = 'part';   /* pick: 고른 곳을 모르는 화면이거나 세 번 안 되면 직접 고르게 (id 를 함께 줘서 이미 받은 방은 자료함이 알아봄) */
+    try {
+      set('c', (me.c || 0) + 1); const F = await shGetAll(s); if (!await mine()) { set('c', 0); return 'wait'; }
+      const q = Vault.share(pick ? { text: s.text, files: F, id: s.b, was: s.to } : { text: s.text, files: F, to: s.to, id: s.b }); set('c', 0); r = await q;
+    } catch (e) { set('c', 0); toast((e && /요$/.test(e.message) && e.message) || '공유받은 것을 보내지 못했어요 · 대화방을 다시 열면 이어서 보낼게요', 4000); }
+    if (r === 'wait') return 'wait'; if (r === 'part') { set('n', (me.n || 0) + 1); shQW = 1; continue; }
+    set('d', 1); await shDrop(s);
+  }
+  return '';
+}
 async function shList() {   /* → { at, text, items: [{ name, mime, size, get() }], over, ids } 또는 null */
   const P = shNat();
   if (P) {   /* 여러 번 공유했으면 마지막 것만 (앞의 것도 함께 지움) */
-    const A = await shLst(P); if (!A.length) return null; const z = A[A.length - 1], B = A.filter(x => x.batch === z.batch), T = B.filter(x => x.kind === 'text').map(x => String(x.text || x.subject || '')).filter(Boolean);
-    return { at: +z.at || Date.now(), ids: A.map(x => x.id), over: 0, text: T.join('\n').slice(0, 20000) /* 5,000자 넘는 글은 자료함이 자르고 알림 */, items: B.filter(x => x.kind !== 'text').map(x => ({ name: x.name, mime: x.type, size: +x.size || 0, get: async () => { const q = await shUrl(x); if (q) return q; if (+x.size > 104857600) throw new Error('동영상을 열지 못했어요 · 대화방에서 [+] → [사진]으로 골라 주세요'); const L = []; for (let at = 0; ;) { const r = await P.read({ id: x.id, at, len: 393216 }), b = atob(String(r && r.data || '')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); L.push(u); at += b.length; if (r.eof) break; if (!b.length) throw new Error('자료를 다 읽지 못했어요'); } return new Blob(L, { type: x.type || '' }); } })) };
+    const A = (await shLst(P)).filter(x => !shToOf(x)); if (!A.length) return null; const z = A[A.length - 1]; return shOne(P, A.filter(x => x.batch === z.batch), A.map(x => x.id));
   }
   if (!window.caches || !await caches.has('mnm-share')) return null; const c = await caches.open('mnm-share'), r = await c.match(shBase() + '__share/list'); if (!r) return null; const j = await r.json(), T = [j.text, j.url].filter((x, i, a) => x && !(i && String(a[0] || '').includes(x)));
   return { at: +j.at || 0, text: (T.length ? T.join('\n') : (j.items || []).length ? '' : String(j.title || '')), over: +j.over || 0, items: (j.items || []).map(x => ({ name: x.name, mime: x.mime, size: +x.size || 0, get: async () => { const b = await c.match(shBase() + '__share/' + x.id); if (!b) throw new Error('자료를 다 읽지 못했어요'); return b.blob(); } })) };
@@ -10671,7 +10706,7 @@ async function shGetAll(s) { const F = []; for (const x of s.items) { const b = 
 async function shPick(s) {
   let r = ''; if (s.re) toast('지난번에 다 보내지 못한 것이에요 · 이미 보낸 것도 들어 있을 수 있어요', 5000);
   try { const F = await shGetAll(s); if (SHR !== s) return; r = await Vault.share({ text: s.re ? '' : s.text, files: F }); } catch (e) { toast((e && /요$/.test(e.message) && e.message) || '공유받은 것을 열지 못했어요 · 다시 공유해 주세요'); }
-  finally { if (SHR === s) { SHR = null; if (r === 'part' && !s.re && AUTH.t) { try { localStorage.setItem('kdp.shp', String(s.at)); } catch (e) { } toast('다 보내지 못한 것은 이 기기에 남겨 두었어요 · 앱을 다시 열면 한 번 더 물어볼게요', 5000); } else shDrop(s); } }   /* 2.20.22 'part' = 못 보낸 것이 남음(자료함 1.26.5): 한 번만 더 물어보고, 로그아웃 · 하루가 지나면 지움 */
+  finally { if (SHR === s) { SHR = null; if (r === 'wait') shQW = 1; /* 잠겨 있거나 아직 연결 안 된 기기: 그대로 두고 대화방을 열 때 다시 */ else if (r === 'part' && !s.re && AUTH.t) { try { localStorage.setItem('kdp.shp', String(s.at)); } catch (e) { } toast('다 보내지 못한 것은 이 기기에 남겨 두었어요 · 앱을 다시 열면 한 번 더 물어볼게요', 5000); } else shDrop(s); } }   /* 2.20.22 'part' = 못 보낸 것이 남음(자료함 1.26.5): 한 번만 더 물어보고, 로그아웃 · 하루가 지나면 지움 */
 }
 async function shSend() {
   const s = SHR, R = shRoot(), t = shTxt(R); if (!s || !t || shRun) return; shRun = 1; shBar();
@@ -10686,12 +10721,20 @@ async function shSend() {
     SHR = null; shDrop(s);
   } catch (e) { toast((e && /요$/.test(e.message) && e.message) || '공유받은 것을 열지 못했어요 · 다시 공유해 주세요'); } finally { shRun = 0; shBar(); }
 }
-async function shTake() {
-  if (vrWin()) return; let s = null; try { s = await shList(); } catch (e) { } if (!s || !(s.items.length || s.text.trim())) { if (s && s.over) toast('너무 커서 받지 못했어요 · 한 파일은 100MB까지예요', 4000); if (s) shDrop(s); return; }
-  if (Date.now() - s.at > 86400000) { shDrop(s); return; } if (SHR && SHR.at === s.at) return; try { s.re = localStorage.getItem('kdp.shp') === String(s.at) ? 1 : 0; } catch (e) { }
-  for (let i = 0; i < 4 && !AUTH.t; i++) await new Promise(r => setTimeout(r, 250)); if (!AUTH.t) { toast('로그인한 뒤 공유받은 것을 보낼 수 있어요', 4000); return; }   /* 로그인하면 다시 봄 */
-  for (let i = 0; i < 80 && !(LIB && LIB.me); i++) await new Promise(r => setTimeout(r, 250)); if (!vltOk()) { vltLocked(); return; }
-  SHR = s; if (s.over) toast(`${s.over}개는 너무 커서 뺐어요`, 4000); if (!document.getElementById('vaultHost')) await vltOpen('ch'); if (window.Vault && typeof Vault.share === 'function') { shPick(s); return; } shBar();
+/* 한 번에 하나만 돎: 고른 것을 오래된 것부터 모두 → 그다음 안 고른 것. 도는 중에 또 불리면 끝난 뒤 한 번 더 */
+function shTake() {
+  if (vrWin()) return Promise.resolve(); if (shGo1) { shGo2 = 1; return shGo1; }
+  return shGo1 = (async () => { let r = ''; try { do { shGo2 = 0; r = await shTake1(); } while (shGo2 && r !== 'wait'); } catch (e) { } finally { shGo1 = null; } })();
+}
+async function shTake1() {
+  let Q = [], s = null; try { Q = await shQue(); } catch (e) { } try { s = await shList(); } catch (e) { }
+  if (s && !(s.items.length || s.text.trim())) { if (s.over) toast('너무 커서 받지 못했어요 · 한 파일은 100MB까지예요', 4000); await shDrop(s); s = null; }
+  if (s && Date.now() - s.at > 86400000) { await shDrop(s); s = null; } if (s && SHR && SHR.at === s.at) s = null; if (s) try { s.re = localStorage.getItem('kdp.shp') === String(s.at) ? 1 : 0; } catch (e) { } if (!s && !Q.length) return '';
+  const W = () => { if (Q.length) shQW = 1; return 'wait'; };
+  for (let i = 0; i < 4 && !AUTH.t; i++) await new Promise(r => setTimeout(r, 250)); if (!AUTH.t) { toast('로그인한 뒤 공유받은 것을 보낼 수 있어요', 4000); return W(); }   /* 로그인하면 다시 봄 */
+  for (let i = 0; i < 80 && !(LIB && LIB.me); i++) await new Promise(r => setTimeout(r, 250)); if (!vltOk()) { vltLocked(); return W(); }
+  if (Q.length) { if (await shSendQ(Q) === 'wait') return W(); s = await shList(); if (s) try { s.re = localStorage.getItem('kdp.shp') === String(s.at) ? 1 : 0; } catch (e) { } if (!s || !(s.items.length || s.text.trim()) || Date.now() - s.at > 86400000 || (SHR && SHR.at === s.at)) return ''; }   /* 보내는 사이에 바뀌었을 수 있으니 다시 봄 */
+  SHR = s; if (s.over) toast(`${s.over}개는 너무 커서 뺐어요`, 4000); if (!document.getElementById('vaultHost')) await vltOpen('ch'); if (window.Vault && typeof Vault.share === 'function') { const q = shPk = shPick(s); q.then(() => { if (shPk === q) shPk = null; }); return ''; } shBar(); return '';
 }
 (() => { try { const q = new URLSearchParams(location.search), w = q.has('share'); if (w) { q.delete('share'); const t = q.toString(); history.replaceState(history.state, '', location.pathname + (t ? '?' + t : '') + location.hash); } const P = shNat(); if (P) P.addListener('shared', () => { shTake(); }); if (w || P) setTimeout(shTake, 400); } catch (e) { } })();
 function vltIvEnd() { if (!vltIvT) return; vltIvT = 0; clearTimeout(toastT); if ($('#toast').textContent.indexOf('초대 확인 중') >= 0) $('#toast').style.display = 'none'; }
@@ -11951,7 +11994,7 @@ setInterval(() => { if (cur && !au.paused && cur.f.sh) { SHPOS[cur.f.id] = au.cu
 au.addEventListener('ended', () => { if (cur && cur.f.sh) { delete SHPOS[cur.f.id]; return; } if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.22';
+const VER = '2.20.23';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드
