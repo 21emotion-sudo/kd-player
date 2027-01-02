@@ -3052,6 +3052,8 @@ html body #trkField button.myCh{background-origin:border-box}
 html body .xrCard .ko,html body .xrCard .en{font-size:var(--t3)}
 html body .qa.demo{padding:12px 14px;border-radius:14px}
 html body #gate .gnote>div{text-wrap:balance}html body #gate .gnote>div+div{margin-top:4px}html body #gate .gnote b{white-space:nowrap}
+#shBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:2147483601;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#172B43;color:#EEF2F7;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;line-height:1.4}
+#shBar[hidden],#shBar [hidden]{display:none}#shBar b{flex:1 1 150px;min-width:0;font-weight:600}#shBar button{flex:none;min-height:40px;padding:0 14px;border:1px solid #4A6784;border-radius:10px;background:#203B56;color:#EEF2F7;font:inherit;font-weight:600}#shBar [data-k=go]{background:#2F5B93;border-color:#2F5B93;color:#fff}#shBar button:disabled{opacity:.6}
 html body:has(#vaultHost) #appOpen{top:calc(env(safe-area-inset-top,0px) + 68px)!important}
 html body #lyrIn .dlErr small{font-weight:400;letter-spacing:0}
 html body .nw{white-space:nowrap}
@@ -4274,7 +4276,7 @@ async function hkPrep(show) {
     hkAddr(); await hkMani(r.k);
   } catch (e) { } finally { HK_BUSY = false; }
 }
-function hkDrop() { HK_AT = 0; HK_NOW = ''; HK_SHOW = 0; try { sessionStorage.removeItem('kdp.hkS'); } catch (e) { } hkAddr(); hkMani('').catch(() => { }); }
+function hkDrop() { HK_AT = 0; HK_NOW = ''; HK_SHOW = 0; try { sessionStorage.removeItem('kdp.hkS'); } catch (e) { } hkAddr(); hkMani('').catch(() => { }); if (!AUTH.t) { try { SHR = null; shBar(); shDrop(); } catch (e) { } } }   /* 2.20.17 로그아웃하면 공유받아 둔 것도 지움 */
 if (HK_CAN) { const tick = () => { if (document.visibilityState !== 'visible' || hkStand()) return; if ($('#sheetA2').classList.contains('open')) HK_SHOW = Math.max(HK_SHOW, Date.now() + 300000); hkPrep(); };
   setInterval(tick, 60000); document.addEventListener('visibilitychange', tick); }
 (() => { const m = /^#ml=([\w-]{16,80})$/.exec(location.hash || ''); if (!m) return; ML_K = m[1]; history.replaceState(null, '', location.pathname + location.search); })();
@@ -4434,7 +4436,7 @@ async function doLogin(p) {
     if (p.type === 'link' && r && r.email && (cs0 || {}).e !== r.email && !confirm((r.name ? r.name + ' 님 (' + r.email + ')' : r.email) + ' 계정으로 로그인할까요?\n\n내 계정이 아니면 [취소]를 눌러 주세요. 다른 사람이 보내 준 로그인 링크일 수 있어요.')) { gateMsg('로그인하지 않았어요. 내 메일 주소로 로그인해 주세요.'); return; }
     dkPut(r.email, r.dk); if (p.type === 'home') hkUsed(p.k);
     AUTH.t = r.t; AUTH.email = r.email; AUTH.req = true;
-    localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', r.email); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.oneWin', '1');   /* 2.15.6 방금 로그인한 분(새 회원)께는 '새 판으로 바뀌었어요 · 다른 창을 닫아 주세요' 안내가 필요 없음 */
+    setTimeout(shTake, 1500); localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', r.email); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.oneWin', '1');   /* 2.15.6 방금 로그인한 분(새 회원)께는 '새 판으로 바뀌었어요 · 다른 창을 닫아 주세요' 안내가 필요 없음 */
     const was = localStorage.getItem('kdp.own'); if (was && was !== ownId(r.email)) { await purgeAll(); ownSwap(r.email); try { if (!r.pending) sessionStorage.setItem('kdp.hi', r.name || r.email); } catch (e) { } location.reload(); return; } ownSwap(r.email);   /* 2.15.5 다른 사람: 화면에 남은 것까지 새로 */
     if (r.pending) { localStorage.removeItem('kdp.aok'); hideGate(); showGate(PEND_MSG, false, 'pending'); return; }
     authOk(); hideGate(); toast((r.name || r.email) + ' 님, 환영합니다'); sync(true); setTimeout(() => hkPrep(true), 1500);   /* 2.9.68 */
@@ -4450,7 +4452,7 @@ $('#gSend').onclick = async () => {
     const r = await gs('sendCode', em, { rid: RID, dk: dkGet(em), ref: localStorage.getItem('kdp.ref') || '' }); AUTH.email = em.toLowerCase(); localStorage.setItem('kdp.em', AUTH.email);
     if (r && r.direct && r.t) {   // 2.4.14 코드 없이 로그인 (서버가 direct를 줄 때만 · 2.4.16: 오너가 대신 '로그인 링크'를 골라 지금 서버는 안 줌)
       dkPut(r.email || AUTH.email, r.dk); AUTH.t = r.t; AUTH.email = r.email || AUTH.email; AUTH.req = true;
-      localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', AUTH.email); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.oneWin', '1');
+      setTimeout(shTake, 1500); localStorage.setItem('kdp.tok', r.t); localStorage.setItem('kdp.em', AUTH.email); localStorage.setItem('kdp.areq', '1'); localStorage.setItem('kdp.oneWin', '1');
       authOk(); hideGate(); toast((r.name || AUTH.email) + ' 님, 환영합니다'); sync(true); return;
     }
     const isNew = r && r.member === false; NEED = null; authFail.why = '';
@@ -8991,7 +8993,7 @@ async function kkMake(o) {   /* 초대장 하나 만들어 적어 둠 */
 let KK_PR = 0;
 async function kkPrep() {   /* 뒤에서 미리: 없는 것부터, 그다음 쓴 것 · 오래된 것 */
   if (KK_PR || !kkIos() || !ivCan() || !navigator.onLine) return; KK_PR = 1;
-  try { const L = [ivCardO(SHARE_URL, 0), ivCardO(KK_U, 1), vltCardO(KK_U)].map(o => [o, kkGet(o)]).filter(([, g]) => !g || g.us || Date.now() - g.at > 21600000).sort((a, b) => (a[1] ? 1 : 0) - (b[1] ? 1 : 0)); for (const [o] of L) { if (document.getElementById('ivPc')) break; await kkMake(o); } } catch (e) { } finally { KK_PR = 0; }
+  try { const L = [ivCardO(SHARE_URL, 0), ivCardO(KK_U, 1), vltCardO(KK_U), callCardO(KK_U)].map(o => [o, kkGet(o)]).filter(([, g]) => !g || g.us || Date.now() - g.at > 21600000).sort((a, b) => (a[1] ? 1 : 0) - (b[1] ? 1 : 0)); for (const [o] of L) { if (document.getElementById('ivPc')) break; await kkMake(o); } } catch (e) { } finally { KK_PR = 0; }
 }
 /* 창: why 'late' = 준비되면 누르기 · 'fail' = 안 열렸을 때. need = 초대 표를 받는 중이면 그 약속 */
 function kkAsk(o, why, need) {
@@ -9036,6 +9038,19 @@ const ivCardO = (url, vf, args) => ({ objectType: 'feed',
   content: { imageUrl: SHARE_URL + 'img/invite-card.png?v=2', imageWidth: 800, imageHeight: 500,   /* 2.10.54 (오너: "말앤말 초대도 아이콘을 좀 줄여주고" · 회화 실력 · 보안): 공부방 카드처럼 로고를 줄이고 제목·설명을 그림 안 가운데에 넣음 (tools/share-cards.cjs 로 만듦) · 카드 글은 뺌 */
     link: { mobileWebUrl: url, webUrl: url } },
   buttons: [{ title: vf ? '대화방 열기' : '말앤말 열기', link: { mobileWebUrl: url, webUrl: url } }], ...(args ? { serverCallbackArgs: args } : {}) });
+/* 2.20.17 (오너 01-02: "전화걸려는 상대가 앱이 설치가 안돼 있으면 어쩌지?"): 벨을 울릴 수 없는 상대에게 건 뒤 통화 화면의 [카톡으로 알리기]. 건 사람 이름 · 방은 넣지 않음. 기다림 없이 바로 열어야 아이폰에서 막히지 않음 */
+const callCardO = u => ({ objectType: 'feed', content: { imageUrl: SHARE_URL + 'img/call-card.png?v=1', imageWidth: 800, imageHeight: 500, link: { mobileWebUrl: u, webUrl: u } }, buttons: [{ title: '말앤말 켜기', link: { mobileWebUrl: u, webUrl: u } }] });
+const CALL_T = '말앤말에서 전화했는데 벨이 울리지 않았어요. 말앤말을 열고 알림을 켜 주세요.';
+function callTell() {
+  const u = SHARE_URL, cp = async () => { try { await navigator.clipboard.writeText(CALL_T + '\n' + u); toast('글과 주소를 복사했어요 · 카카오톡이나 문자에 붙여 넣어 보내세요', 4000); } catch (e) { window.prompt('이 글을 복사해서 보내 주세요', CALL_T + ' ' + u); } return true; };
+  if (!navigator.onLine) { toast('인터넷 연결이 필요해요'); return Promise.resolve(false); }
+  if (!ivCan()) return cp();
+  if (kkIos()) return kkBusy() ? Promise.resolve(true) : kkOpen(callCardO(u));
+  const go = () => { window.Kakao.Share.sendDefault(callCardO(u)); return true; };
+  if (ivPC()) return ivPcPick('알리기').then(k => k === 'copy' ? cp() : k ? ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); return go(); }).catch(cp) : false);
+  try { if (window.Kakao && window.Kakao.Share && window.Kakao.isInitialized()) return Promise.resolve(go()); } catch (e) { return cp(); }
+  return ivSdk().then(() => { if (!window.Kakao.isInitialized()) window.Kakao.init(ivKey()); return go(); }).catch(cp);
+}
 const vltCardO = (u, args) => ({ objectType: 'feed',
   content: { imageUrl: SHARE_URL + 'img/study-card.png?v=3', imageWidth: 800, imageHeight: 500,   /* 2.9.94 (오너: "이모티콘 사이즈를 1/3로" · "글자는 가운데정렬"): 카톡 카드는 글 정렬 설정이 없어 제목·설명을 그림 안 가운데에 넣고 카드 글은 뺌 · 그림 주소를 바꿔(?v=2) 카톡이 기억한 예전 그림을 안 씀 */
     link: { mobileWebUrl: u, webUrl: u } },
@@ -9927,6 +9942,7 @@ function vltArgs(base) {   /* 2.10.56 다시 부를 수 있게 (설정에서 번
     callOk: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan); }, callSec: () => { const me = LIB && LIB.me; return !!(AUTH.t && me && me.plan && me.plan !== 'free' && !me.ended && !me.lite); }, callMax: () => { const me = LIB && LIB.me; return me && me.plan && me.plan !== 'free' && !me.ended && !me.lite ? 180 : 10; },
     say: o => { const t = String(o && o.text || '').slice(0, 300), l = String(o && o.lang || 'en-US'); if (!t || callNo()) return; exprStop(); exprSess(); const me = exprTk; exprSay(t, l, () => me === exprTk, () => { if (me === exprTk) exprFree(); }); },   /* 2.10.87 자료함 1.17.1 공부 카드 듣기 = 가장 좋은 기기 목소리 */
       badge: n => { const e = $('#vltN'); e.textContent = n > 99 ? '99+' : n || ''; e.hidden = !n; },
+      callTell,   /* 2.20.17 고침 33 */
       invite: vltInvite, refUrl: vltRefUrl, profile: meProf, lang: () => (flSel() === 'ja' ? '일본어' : '영어'),
       appInvite: o => ivSend(o && o.url),   /* 2.10.78 o.url = 대화방 초대 주소 (자료함 1.17 부터) · 없으면 예전처럼 앱 초대 */   /* 2.10.49 공부방 1.12.0 라운지 [카카오톡으로 말앤말 초대하기] = 처음 화면의 카톡 초대 그대로 (오너 요청 · 자료함 작업 대화방 전달) */
       find: setRows,   /* 2.20.3 [내정보]의 찾기 칸 */
@@ -10344,12 +10360,12 @@ function callLgShow() {
 }
 /* 2.12.2 처리방침 71줄 "바뀌면 시행 7일 전에 앱과 이 페이지에 알립니다" 를 지킴 · 로그인한 회원에게 한 번 (닫으면 다시 안 뜸) · 시행 뒤 30일까지만 */
 function pnShow() {
-  let old = 0, ty = 0; try { ty = Date.now() > Date.UTC(2027, 1, 9) || localStorage.getItem('kdp.pn0110h') ? 0 : localStorage.getItem('kdp.pn0110g') ? 4 : localStorage.getItem('kdp.pn0110f') ? 3 : localStorage.getItem('kdp.pn0110e') ? 2 : 1; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 · 2.20.4 전화 연결 설명을 바로잡아 한 번 더 · 2.20.10 바로 친구 추가 · 전화 벨 표시(1월 10일)를 더함: 앞의 것을 닫은 분(ty 2)께는 그것만 · 2.20.14 내 기기끼리 자료함 같이 쓰기(1월 10일)를 더함: 앞의 것을 닫은 분(ty 3)께는 그것만 · 2.20.15 스토어 앱 첫 로그인(1월 10일)을 더함: 앞의 것을 닫은 분(ty 4)께는 그것만 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
+  let old = 0, ty = 0; try { ty = Date.now() > Date.UTC(2027, 1, 9) || localStorage.getItem('kdp.pn0110i') ? 0 : localStorage.getItem('kdp.pn0110h') ? 5 : localStorage.getItem('kdp.pn0110g') ? 4 : localStorage.getItem('kdp.pn0110f') ? 3 : localStorage.getItem('kdp.pn0110e') ? 2 : 1; old = localStorage.getItem('kdp.pn0130') ? 5 : localStorage.getItem('kdp.pn0110c') || Date.now() > Date.UTC(2027, 1, 9) ? 4 : localStorage.getItem('kdp.pn0110b') ? 3 : localStorage.getItem('kdp.pn0110') ? 2 : localStorage.getItem('kdp.pn0102') ? 1 : 0; if (!AUTH.t || (old === 5 && !ty) || Date.now() > Date.UTC(2027, 2, 1) || document.getElementById('pnW')) return; } catch (e) { return; }   /* 2.19.1 '입력 중' 표시(1월 10일)를 더함: 앞의 것을 모두 닫은 분(5)께는 그것만 · 2.20.4 전화 연결 설명을 바로잡아 한 번 더 · 2.20.10 바로 친구 추가 · 전화 벨 표시(1월 10일)를 더함: 앞의 것을 닫은 분(ty 2)께는 그것만 · 2.20.14 내 기기끼리 자료함 같이 쓰기(1월 10일)를 더함: 앞의 것을 닫은 분(ty 3)께는 그것만 · 2.20.15 스토어 앱 첫 로그인(1월 10일)을 더함: 앞의 것을 닫은 분(ty 4)께는 그것만 */   /* 2.15.6 1월 10일 시행분을 더함 · 앞의 것을 이미 닫은 분께는 새로 더한 것만 */
   if (document.getElementById('permW') || document.querySelector('#gate.show,#u2Why.on,#ob.on')) { setTimeout(pnShow, 15000); return; }   /* 2.15.4 처음 안내의 [시작하기]를 덮던 것 */
   const w = document.createElement('div'); w.id = 'pnW'; w.setAttribute('role', 'status');
   w.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b,0px));z-index:35;max-width:440px;margin:0 auto;background:#ffffff;color:#172b43;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px;display:flex;gap:10px;align-items:center';
-  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#5a6a7d;margin-top:2px">' + (ty === 4 ? '2027년 1월 10일 시행 · 스토어 앱으로 처음 로그인한 날과 종류(안드로이드 · 아이폰)' : ty === 3 ? '2027년 1월 10일 시행 · 연결한 내 기기끼리 자료함을 같이 쓰기 · 스토어 앱 첫 로그인 날' : ty === 2 ? '2027년 1월 10일 시행 · 같은 대화방 사람을 바로 친구로 추가하기 · 상대 휴대폰에 전화 벨이 울렸는지 알리기 · 내 기기끼리 자료함 같이 쓰기 · 스토어 앱 첫 로그인 날' : old === 5 || (old === 4 && ty) ? '2027년 1월 10일 시행 · 대화방 \'입력 중\' 표시 · 바로 친구 추가 · 전화 벨 표시 · 내 기기끼리 자료함 같이 쓰기에 쓰는 정보 · 전화 연결 설명을 바로잡음 · 스토어 앱 첫 로그인 날' : old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기에 쓰는 정보 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시 · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날은 1월 10일부터)') + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#5a6a7d;padding:4px 2px">✕</button>';
-  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110e', '1'); localStorage.setItem('kdp.pn0110f', '1'); localStorage.setItem('kdp.pn0110g', '1'); localStorage.setItem('kdp.pn0110h', '1'); } catch (e2) { } w.remove(); };
+  w.innerHTML = '<div style="flex:1;min-width:0"><b>' + (old === 5 ? '개인정보 처리방침이 바뀌어요' : old === 4 && !ty ? '이용약관이 바뀌어요' : '개인정보 처리방침 · 이용약관이 바뀌어요') + '</b><div style="font-size:calc(var(--s1)*var(--tm,1));color:#5a6a7d;margin-top:2px">' + (ty === 5 ? '2027년 1월 10일 시행 · 전화를 걸었을 때 상대에게 벨을 울릴 수 있는 기기가 없으면 건 사람에게 알리기' : ty === 4 ? '2027년 1월 10일 시행 · 전화 벨을 울릴 수 없을 때 알리기 · 스토어 앱으로 처음 로그인한 날과 종류(안드로이드 · 아이폰)' : ty === 3 ? '2027년 1월 10일 시행 · 전화 벨을 울릴 수 없을 때 알리기 · 연결한 내 기기끼리 자료함을 같이 쓰기 · 스토어 앱 첫 로그인 날' : ty === 2 ? '2027년 1월 10일 시행 · 같은 대화방 사람을 바로 친구로 추가하기 · 상대 휴대폰에 전화 벨이 울렸는지(울릴 수 없을 때 포함) 알리기 · 내 기기끼리 자료함 같이 쓰기 · 스토어 앱 첫 로그인 날' : old === 5 || (old === 4 && ty) ? '2027년 1월 10일 시행 · 대화방 \'입력 중\' 표시 · 바로 친구 추가 · 전화 벨 표시(울릴 수 없을 때 포함) · 내 기기끼리 자료함 같이 쓰기에 쓰는 정보 · 전화 연결 설명을 바로잡음 · 스토어 앱 첫 로그인 날' : old === 4 ? '2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계' : old === 3 ? '2027년 1월 10일 시행 · 대화방에서 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시(울릴 수 없을 때 포함) · 자료함 같이 쓰기에 쓰는 정보 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : old === 2 ? '2027년 1월 10일 시행 · 다시 가입할 때 무료 체험 확인 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시(울릴 수 없을 때 포함) · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : old ? '2027년 1월 10일 시행 · 이용 제한 기록과 탈퇴 날짜 · 나를 부른 글 알림 · 친구 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시(울릴 수 없을 때 포함) · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날' : '2027년 1월 2일 시행 · 대화방 · 전화 알림 · 휴대폰 백업 등 (이용 제한 기록 · 탈퇴 날짜 · 부른 글 알림 · 촌수 · 입력 중 표시 · 바로 친구 추가 · 전화 벨 표시(울릴 수 없을 때 포함) · 자료함 같이 쓰기 · 전화 연결 설명 · 스토어 앱 첫 로그인 날은 1월 10일부터)') + (old === 5 || (old === 4 && !ty) ? '' : '<br>약관은 2027년 1월 30일 시행 · 대화방 · 전화 보호의 범위와 한계 · <a href="https://malnmal.com/legal/terms.html" target="_blank" rel="noopener" data-k="terms" style="color:#b4532a">약관 보기</a>') + '</div></div><a href="https://malnmal.com/legal/' + (old === 4 && !ty ? 'terms' : 'privacy') + '.html" target="_blank" rel="noopener" data-k="see" style="white-space:nowrap;color:#b4532a;font-weight:700;text-decoration:none">보기</a><button type="button" data-k="x" aria-label="닫기" style="border:0;background:none;font-size:calc(var(--t3)*var(--tm,1));color:#5a6a7d;padding:4px 2px">✕</button>';
+  w.onclick = e => { const k = e.target.closest('[data-k]'); if (!k || k.dataset.k === 'terms') return; try { localStorage.setItem('kdp.pn0130', '1'); localStorage.setItem('kdp.pn0102', '1'); localStorage.setItem('kdp.pn0110', '1'); localStorage.setItem('kdp.pn0110b', '1'); localStorage.setItem('kdp.pn0110c', '1'); localStorage.setItem('kdp.pn0110e', '1'); localStorage.setItem('kdp.pn0110f', '1'); localStorage.setItem('kdp.pn0110g', '1'); localStorage.setItem('kdp.pn0110h', '1'); localStorage.setItem('kdp.pn0110i', '1'); } catch (e2) { } w.remove(); };
   document.body.appendChild(w);
 }
 setTimeout(pnShow, 4000);
@@ -10377,6 +10393,52 @@ async function vltOpen(tab) { try { if (DOC) DOC.shut(1); } catch (e) { }   /* 2
 }
 /* 2.10.34 (오너: "저 메세지 나오는데도 5~10초"): 초대 링크로 켜졌고 로그인되어 있으면, 회원 정보를 받는 동안에도 '초대 확인 중…' 을 띄움 (공부방이 열리거나 열 수 없다고 알릴 때 닫음) */
 let vltIvT = 0;
+/* ---------- 2.20.17 다른 앱의 공유 창에서 받은 것 (오너 01-02) ----------
+   안드로이드 웹앱: sw.js 가 'mnm-share' 상자에 둠 · 스토어 앱: 플러그인 MnmShare (list · read · del · clear, 알림 shared — 스토어 1.0.24). 이 기기에만 잠깐 두고, 대화방을 고르고 확인하기 전에는 아무 데도 보내지 않음 */
+const shBase = () => new URL('./', location.href).pathname, shNat = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('MnmShare') ? C.Plugins.MnmShare : null; } catch (e) { return null; } };
+let SHR = null, shT = 0, shRun = 0;
+async function shDrop(x) {   /* x: 보냈거나 취소한 것 (없으면 모두) */
+  try { await caches.delete('mnm-share'); } catch (e) { } const P = shNat(); if (P) try { if (x && x.ids) await P.del({ ids: x.ids }); else await P.clear(); } catch (e) { }
+}
+async function shList() {   /* → { at, text, items: [{ name, mime, size, get() }], over, ids } 또는 null */
+  const P = shNat();
+  if (P) {   /* 여러 번 공유했으면 마지막 것만 (앞의 것도 함께 지움) */
+    const A = ((await P.list()) || {}).items || []; if (!A.length) return null; const z = A[A.length - 1], B = A.filter(x => x.batch === z.batch), T = B.filter(x => x.kind === 'text').map(x => String(x.text || x.subject || '')).filter(Boolean);
+    return { at: +z.at || Date.now(), ids: A.map(x => x.id), over: 0, text: T.join('\n').slice(0, 2000), items: B.filter(x => x.kind !== 'text').map(x => ({ name: x.name, mime: x.type, size: +x.size || 0, get: async () => { const L = []; for (let at = 0; ;) { const r = await P.read({ id: x.id, at, len: 393216 }), b = atob(String(r && r.data || '')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); L.push(u); at += b.length; if (r.eof) break; if (!b.length) throw new Error('자료를 다 읽지 못했어요'); } return new Blob(L, { type: x.type || '' }); } })) };
+  }
+  if (!window.caches || !await caches.has('mnm-share')) return null; const c = await caches.open('mnm-share'), r = await c.match(shBase() + '__share/list'); if (!r) return null; const j = await r.json(), T = [j.text, j.url].filter((x, i, a) => x && !(i && String(a[0] || '').includes(x)));
+  return { at: +j.at || 0, text: (T.length ? T.join('\n') : (j.items || []).length ? '' : String(j.title || '')), over: +j.over || 0, items: (j.items || []).map(x => ({ name: x.name, mime: x.mime, size: +x.size || 0, get: async () => { const b = await c.match(shBase() + '__share/' + x.id); if (!b) throw new Error('자료를 다 읽지 못했어요'); return b.blob(); } })) };
+}
+const shName = s => { const n = s.items.length, im = s.items.filter(x => /^image\//.test(x.mime || '')).length, vi = s.items.filter(x => /^video\//.test(x.mime || '')).length; return !n ? '글' : n === im ? `사진 ${n}장` : n === vi ? `영상 ${n}개` : `자료 ${n}개`; };
+const shTxt = R => { const t = R && R.querySelector('#txt'); return t && t.getClientRects().length ? t : null; };   /* 목록 뒤에 숨어 있는 글 칸은 아님 */
+const shRoot = () => { const h = document.getElementById('vaultHost'); return h && h.shadowRoot; };
+function shBar() {   /* 대화방 위에 뜨는 줄: 목록이면 '대화방을 눌러 주세요', 대화방 안이면 [여기에 보내기] */
+  let v = document.getElementById('shBar'); if (!SHR) { if (v) v.remove(); clearInterval(shT); shT = 0; return; }
+  if (!v) { v = document.createElement('div'); v.id = 'shBar'; v.setAttribute('role', 'status'); v.innerHTML = '<b></b><button type="button" data-k="go">여기에 보내기</button><button type="button" data-k="no">취소</button>'; v.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'no') { const x = SHR; SHR = null; shBar(); shDrop(x); toast('공유받은 것을 지웠어요'); } else shSend(); }; document.body.appendChild(v); }
+  const R = shRoot(), rm = !!shTxt(R), dl = !!(R && R.querySelector('.dlg')), tx = rm ? `공유받은 ${shName(SHR)}` : `공유받은 ${shName(SHR)} · 보낼 대화방을 눌러 주세요`, b = v.querySelector('b'), go = v.querySelector('[data-k=go]');
+  if (b.textContent !== tx) b.textContent = tx; go.hidden = !rm; go.disabled = !!shRun; v.hidden = !R || dl || inCall(); if (!shT) shT = setInterval(shBar, 300);
+}
+async function shSend() {
+  const s = SHR, R = shRoot(), t = shTxt(R); if (!s || !t || shRun) return; shRun = 1; shBar();
+  try {
+    if (s.items.length) {
+      const F = []; for (const x of s.items) { const b = await x.get(), ty = x.mime || b.type || 'application/octet-stream'; F.push(new File([b], x.name || ('공유받은_자료' + (F.length + 1) + (/^image\/jpeg/.test(ty) ? '.jpg' : /^image\/png/.test(ty) ? '.png' : '')), { type: ty })); }
+      if (SHR !== s || R !== shRoot() || shTxt(R) !== t) return;   /* 읽는 사이에 다른 방으로 옮겼으면 다시 누르게 */
+      const ev = new Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(ev, 'dataTransfer', { value: { files: F, types: ['Files'], dropEffect: 'copy' } }); t.dispatchEvent(ev);   /* 끌어다 놓기와 같은 길: 크기 · 종류를 보고 확인 창을 띄움 */
+      let ok = 0; for (let i = 0; i < 100 && !ok; i++) { await new Promise(r => setTimeout(r, 100)); ok = R.querySelector('.dlg') ? 1 : 0; } if (!ok) return;
+    }
+    if (s.text && shTxt(R)) { const q = shTxt(R), m = +q.maxLength > 0 ? +q.maxLength : 2000; q.value = ((q.value ? q.value + '\n' : '') + s.text).slice(0, m); q.dispatchEvent(new Event('input', { bubbles: true })); if (!s.items.length) q.focus(); }
+    SHR = null; shDrop(s);
+  } catch (e) { toast((e && /요$/.test(e.message) && e.message) || '공유받은 것을 열지 못했어요 · 다시 공유해 주세요'); } finally { shRun = 0; shBar(); }
+}
+async function shTake() {
+  if (vrWin()) return; let s = null; try { s = await shList(); } catch (e) { } if (!s || !(s.items.length || s.text.trim())) { if (s && s.over) toast('너무 커서 받지 못했어요 · 한 파일은 100MB까지예요', 4000); if (s) shDrop(s); return; }
+  if (Date.now() - s.at > 86400000) { shDrop(s); return; } if (SHR && SHR.at === s.at) return;
+  for (let i = 0; i < 4 && !AUTH.t; i++) await new Promise(r => setTimeout(r, 250)); if (!AUTH.t) { toast('로그인한 뒤 공유받은 것을 보낼 수 있어요', 4000); return; }   /* 로그인하면 다시 봄 */
+  for (let i = 0; i < 80 && !(LIB && LIB.me); i++) await new Promise(r => setTimeout(r, 250)); if (!vltOk()) { vltLocked(); return; }
+  SHR = s; if (s.over) toast(`${s.over}개는 너무 커서 뺐어요`, 4000); if (!document.getElementById('vaultHost')) await vltOpen('ch'); shBar();
+}
+(() => { try { const q = new URLSearchParams(location.search), w = q.has('share'); if (w) { q.delete('share'); const t = q.toString(); history.replaceState(history.state, '', location.pathname + (t ? '?' + t : '') + location.hash); } const P = shNat(); if (P) P.addListener('shared', () => { shTake(); }); if (w || P) setTimeout(shTake, 400); } catch (e) { } })();
 function vltIvEnd() { if (!vltIvT) return; vltIvT = 0; clearTimeout(toastT); if ($('#toast').textContent.indexOf('초대 확인 중') >= 0) $('#toast').style.display = 'none'; }
 function vltIvStart() { if (vltIvT || !vltVf || !AUTH.t || !/[?&]vf=/.test(location.search)) return; vltIvT = 1; toast('대화방 초대 확인 중…', 20000); }
 function vltUI() {
@@ -11629,7 +11691,7 @@ setInterval(() => { if (cur && !au.paused) { localStorage.setItem('kdp.pos', JSO
 au.addEventListener('ended', () => { if (cur && !cur.f.ja) finMark(cur.f.id); });   // 2.9.33 끝까지 들음
 
 /* ---------- app updates (GitHub Pages) ---------- */
-const VER = '2.20.16';
+const VER = '2.20.17';
 try { if (!S.msV) { if (S.micSnd === 'a') delete S.micSnd; S.msV = 1; saveS(); } themeApply(); thUI(); msUI(); } catch (e) { }
 try { tzApply(); } catch (e) { }
 try { walkPlan(true); } catch (e) { }   // 2.4.4 기본 알림음 A → D (오너: "d가 젤나 그걸로해줘")   // 2.4.0 다크모드

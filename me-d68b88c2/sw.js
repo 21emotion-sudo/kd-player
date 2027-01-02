@@ -1,7 +1,7 @@
 /* 말통 (옛 Airport Diaries) – service worker: the app opens without internet; a refresh / relaunch picks up new versions. */
 try { importScripts((location.pathname.includes('/me-') ? '../' : '') + 'lib/vault-push.js'); } catch (e) { }   /* 2.10.65 공부방 1.15.0 알림 (push · notificationclick 만, 캐시는 건드리지 않음) */
 const PFX = location.pathname.includes('/me-') ? 'kdme-' : 'kd-';   // owner build and public app share the origin
-const CACHE = PFX + '2.20.16';
+const CACHE = PFX + '2.20.17';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png', 'img/intro.jpg', 'img/faces.webp', 'img/ui/talk.webp', 'img/ui/diary.webp', 'img/ui/hello.webp', 'img/ui/rest.webp', 'img/ui/interp.webp', 'img/ui/maltong.webp', 'img/ui/maltong-dark.webp', 'img/ui/share.webp', 'img/ui/micwait.webp?v=2', 'img/ui/listen.webp?v=1', 'img/ui/aibot.webp?v=1', 'fonts/fonts.css'];
 const LIBCODE = p => /\/lib\//.test(p) && !/\.(webp|png|jpe?g|svg|gif)$/i.test(p);   // 2.12.4 lib 안의 그림이 아닌 파일 (js · wasm 등)
 const BASE = new URL('./', location.href).pathname, HOME = p => p === BASE || p === BASE + 'index.html';   // 2.20.0 앱 화면은 주소 뒤가 무엇이든 한 자리(BASE)에 담음
@@ -12,8 +12,20 @@ self.addEventListener('activate', e => {
     .then(() => caches.open('kdimg-1')).then(c => c.keys().then(rs => Promise.all(rs.filter(r => LIBCODE(new URL(r.url).pathname)).map(r => c.delete(r))))).catch(() => { })
     .then(() => self.clients.claim()));
 });
+async function shareIn(q) {
+  const go = Response.redirect(BASE + '?share=1', 303);
+  try {
+    const d = await q.formData(), g = k => String(d.get(k) || '').slice(0, 2000), F = d.getAll('f').filter(f => f && typeof f === 'object' && f.size), at = Date.now(), L = []; let sum = 0, over = 0;
+    await caches.delete('mnm-share'); const c = await caches.open('mnm-share');
+    for (const f of F) { if (L.length >= 20 || f.size > 104857600 || sum + f.size > 209715200) { over++; continue; } sum += f.size; const id = String(L.length); await c.put(BASE + '__share/' + id, new Response(f, { headers: { 'content-type': f.type || 'application/octet-stream' } })); L.push({ id, name: String(f.name || '').replace(/^.*[\\/]/, '').slice(0, 120), mime: f.type || '', size: f.size }); }
+    await c.put(BASE + '__share/list', new Response(JSON.stringify({ at, title: g('title'), text: g('text'), url: g('url'), items: L, over })));
+  } catch (x) { }
+  return go;
+}
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
+  /* 2.20.17 (오너 01-02: "공유할때 편집에 말앤말이 없네?"): 안드로이드 웹앱이 공유 창에서 받은 것. 이 기기의 상자(mnm-share)에만 잠깐 두고 앱을 엶 · 서버로 안 보냄 · 한 번에 20개, 하나 100MB, 모두 200MB */
+  if (e.request.method === 'POST' && u.origin === location.origin && u.searchParams.has('share') && HOME(u.pathname)) { e.respondWith(shareIn(e.request)); return; }
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('version.json') || u.searchParams.has('nv')) return; // API calls go straight to the network
   // 1.50.0: 앱에 넣은 글꼴은 바뀌지 않음 → 기기에 있으면 바로 씀 (버전이 바뀌어도 'kdfont' 상자는 지우지 않음)
   if (u.pathname.includes('/fonts/') && /\.woff2$/.test(u.pathname)) {
