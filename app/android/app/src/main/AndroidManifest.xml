@@ -58,6 +58,19 @@
         </service>
         <receiver android:name=".RingOff" android:exported="false" />
         <receiver android:name=".CallHang" android:exported="false" />
+        <!-- 1.0.24 기능개선 35: 다른 앱의 공유 → 말앤말 (보이지 않는 창이 ShareBox 에 복사만 하고 닫음 · 앱 화면과는 MnmShare 로만 이어짐) -->
+        <activity android:name=".ShareActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="com.airportdiaries.app.share" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
         <activity android:name=".IncomingActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:taskAffinity="com.airportdiaries.app.incoming" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <service android:name=".CallService" android:exported="false" android:foregroundServiceType="microphone" />
     </application>
