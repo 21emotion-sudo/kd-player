@@ -127,6 +127,7 @@ public class ShareTest {
         Src.type = "video/mp4"; ShareActivity.DUR = (x, u) -> 211_000L;
         assertEquals(0, ShareActivity.take(c, uris1(), null, null, null)); assertEquals("long", ShareActivity.lastWhy);
         assertEquals(0, ShareBox.list(c).length());
+        assertEquals("long", ShareBox.skipTake(c).getJSONObject(0).getString("why"));   // 하나도 못 담아도 까닭은 실음
         ShareActivity.DUR = (x, u) -> 180_000L; assertEquals(1, ShareActivity.take(c, uris1(), null, null, null));
         ShareActivity.DUR = (x, u) -> -1L; assertEquals(1, ShareActivity.take(c, uris1(), null, null, null));   // 길이를 못 읽으면 그대로
     }

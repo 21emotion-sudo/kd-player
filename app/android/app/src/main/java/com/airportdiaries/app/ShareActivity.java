@@ -29,10 +29,11 @@ public class ShareActivity extends Activity {
         new Thread(() -> {
             int got = take(this, uris, text, subject, type);
             runOnUiThread(() -> {
-                if (got > 0) {
+                if (got > 0 || !lastWhy.isEmpty()) {   // 못 담은 까닭만 있어도 화면이 list() 로 알림 (관리 01-02)
                     SharePlugin.ping(got);
                     try { startActivity(new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { }
-                } else android.widget.Toast.makeText(this, whyText(lastWhy), android.widget.Toast.LENGTH_LONG).show();
+                }
+                if (got == 0) android.widget.Toast.makeText(this, whyText(lastWhy), android.widget.Toast.LENGTH_LONG).show();   // 옛 화면은 skip 을 모름
                 finish();
             });
         }, "mnm-share").start();
@@ -98,7 +99,7 @@ public class ShareActivity extends Activity {
             try { if (ShareBox.addText(c, text == null ? null : text.toString(), subject, batch) != null) got++; } catch (Exception e) { }
         }
         lastWhy = sk.length() > 0 ? sk.optJSONObject(0).optString("why") : "";
-        ShareBox.skipSet(c, got > 0 ? sk : null);
+        ShareBox.skipSet(c, sk);   // 관리 01-02: 하나도 못 담았어도 까닭은 list() 에 실음
         return got;
     }
     /** 하나도 못 담았을 때 알림 */
